@@ -1852,6 +1852,10 @@ const COMMON_WORDS = new Set(('the and of to in is for that find show value valu
   + 'variable variables let consider shown below above each total time distance correct decimal places exact form if then with from are be '
   + 'by on as at its this an or not has have will one two three all any maximum minimum gradient tangent derivative integral solve sketch '
   + 'state hence otherwise calculate determine write section instructions students working space use your their').split(' '));
+function commonWordCount(text) {
+  return (String(text).toLowerCase().match(/[a-z]+/g) || []).filter((t) => COMMON_WORDS.has(t)).length;
+}
+
 function looksGarbled(text) {
   // 另一种乱码几乎全是单个字母和符号（“a 9L C ; 3-. 6 9 I E t”）：三个字母以上的词不到三成。
   const letters = String(text).toLowerCase().match(/[a-z]+/g) || [];
@@ -4426,7 +4430,21 @@ async function readPdfRows(onPage = () => {}) {
     // 老扫描件常带一层当年自动识别的文字，几乎全是乱码（“* f 3 z = < a >”）：这种页面改用我们自己的 OCR。
     const garbled = !images && layout && layout.fullImage && textLength >= OCR_PAGE_MIN_CHARS && looksGarbled(await pageText(page));
     if (layout && !garbled && (textLength >= OCR_PAGE_MIN_CHARS || (textLength > 0 && !layout.fullImage))) {
-      pages.push({ number, rows: layoutRows(layout, viewport, number), height: viewport.height, width: viewport.width });
+      const rows = layoutRows(layout, viewport, number);
+      // 有的 PDF 只有公式是文字，正文（包括题号）是画出来的轮廓：文字层里几乎没有普通英文词。
+      // 这时整页再 OCR 一遍，OCR 读出的常见词明显更多才改用 OCR 的结果。
+      const words = commonWordCount(rows.map((row) => latexToPlain(row.text)).join(' '));
+      if (!images && words < 3 && window.Tesseract) {
+        if (!ocrWorker) ocrWorker = await window.Tesseract.createWorker('eng');
+        const scanned = await ocrPageCells(number, viewport);
+        if (commonWordCount(scanned.map((cell) => cell.text).join(' ')) >= words + 8) {
+          ocrCells.set(number, scanned);
+          pages.push({ number, rows: attachPlainWords(bestOcrRows(number, viewport, scanned), scanned), height: viewport.height, width: viewport.width });
+          continue;
+        }
+        ocrLayouts.delete(number);
+      }
+      pages.push({ number, rows, height: viewport.height, width: viewport.width });
       continue;
     }
     // 老扫描件常整页横放（一张纸印两页），OCR 只能读出乱码：先判断方向，转正后再读。

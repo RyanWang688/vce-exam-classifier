@@ -80,6 +80,8 @@
     { file: 'MAV/2018 MAV Exam 2.pdf', corpus: true, note: '选项里的 “577 marks” 不是分值', total: [24, 80], checks: [] },
     { file: 'QAT/2016-qats-exam-2.pdf', corpus: true, note: '答案部分的 Section 写法和题目部分不同，题号重来一遍也要认出是答案', total: [25, 80], checks: [] },
     { file: 'NEAP/2018 NEAP Exam 1.pdf', corpus: true, note: '扫描件文字层题号前有杂点：“. Question 4 (4 marks)”', scan: true, total: [7, 40], checks: [] },
+    { file: 'Engage/2006-engage-a-exam-1.pdf', corpus: true, note: '只有公式是文字、正文和题号是画出来的轮廓：要整页 OCR', scan: true, total: [10, 40], checks: [] },
+    { file: 'Engage/2017-engage-exam-1.pdf', corpus: true, note: '同上，较新的版式', scan: true, total: [11, 40], checks: [] },
   ];
 
   async function runFile(path, corpus) {
