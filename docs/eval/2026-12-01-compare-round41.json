@@ -1,0 +1,1775 @@
+{
+ "set": "val",
+ "before": {
+  "label": "基准 bbd50af（验证集）",
+  "commit": "bbd50af",
+  "date": "2026-12-01",
+  "results": "run2"
+ },
+ "after": {
+  "label": "第 41 轮 99e7d47（验证集）",
+  "commit": "99e7d47",
+  "date": "2026-12-01",
+  "results": "run3"
+ },
+ "overall": [
+  {
+   "key": "question_f1",
+   "name": "主问题 F1",
+   "before": 98.2,
+   "after": 98.2,
+   "delta": 0.0,
+   "verdict": "same"
+  },
+  {
+   "key": "question_precision",
+   "name": "主问题 Precision",
+   "before": 99.7,
+   "after": 99.7,
+   "delta": 0.0,
+   "verdict": "same"
+  },
+  {
+   "key": "question_recall",
+   "name": "主问题 Recall",
+   "before": 96.7,
+   "after": 96.7,
+   "delta": 0.0,
+   "verdict": "same"
+  },
+  {
+   "key": "question_marks_accuracy",
+   "name": "题分值准确率",
+   "before": 96.4,
+   "after": 96.4,
+   "delta": 0.0,
+   "verdict": "same"
+  },
+  {
+   "key": "subpart_accuracy",
+   "name": "小问准确率",
+   "before": 79.4,
+   "after": 79.4,
+   "delta": 0.0,
+   "verdict": "same"
+  },
+  {
+   "key": "total_match_gt",
+   "name": "总分匹配（标注）",
+   "before": 82.4,
+   "after": 82.4,
+   "delta": 0.0,
+   "verdict": "same"
+  },
+  {
+   "key": "subject_accuracy",
+   "name": "科目准确率",
+   "before": 82.4,
+   "after": 82.4,
+   "delta": 0.0,
+   "verdict": "same"
+  },
+  {
+   "key": "proxy_standard_total",
+   "name": "总分=40/80（代理）",
+   "before": 85.1,
+   "after": 86.6,
+   "delta": 1.5,
+   "verdict": "better"
+  },
+  {
+   "key": "failure_rate",
+   "name": "失败率",
+   "before": 6.5,
+   "after": 6.5,
+   "delta": 0.0,
+   "verdict": "same"
+  },
+  {
+   "key": "review_rate_questions",
+   "name": "复核率（题）",
+   "before": 37.1,
+   "after": 37.2,
+   "delta": 0.1,
+   "verdict": "worse"
+  },
+  {
+   "key": "mean_seconds",
+   "name": "平均秒/份",
+   "before": 9.4,
+   "after": 7.8,
+   "delta": -1.6,
+   "verdict": "better"
+  },
+  {
+   "key": "median_seconds",
+   "name": "中位秒/份",
+   "before": 4.0,
+   "after": 3.5,
+   "delta": -0.5,
+   "verdict": "better"
+  }
+ ],
+ "groups": {
+  "publisher_in_dev": [
+   {
+    "group": "开发集里有这个出版方",
+    "papers": 90,
+    "with_gt": 16,
+    "question_f1": {
+     "before": 98.0,
+     "after": 98.0
+    },
+    "question_precision": {
+     "before": 99.6,
+     "after": 99.6
+    },
+    "question_recall": {
+     "before": 96.5,
+     "after": 96.5
+    },
+    "question_marks_accuracy": {
+     "before": 96.2,
+     "after": 96.2
+    },
+    "subpart_accuracy": {
+     "before": 79.4,
+     "after": 79.4
+    },
+    "total_match_gt": {
+     "before": 81.2,
+     "after": 81.2
+    },
+    "subject_accuracy": {
+     "before": 81.2,
+     "after": 81.2
+    },
+    "proxy_standard_total": {
+     "before": 86.2,
+     "after": 87.7
+    },
+    "failure_rate": {
+     "before": 5.6,
+     "after": 5.6
+    },
+    "review_rate_questions": {
+     "before": 37.3,
+     "after": 37.4
+    },
+    "mean_seconds": {
+     "before": 9.6,
+     "after": 7.9
+    },
+    "median_seconds": {
+     "before": 4.0,
+     "after": 3.6
+    }
+   },
+   {
+    "group": "开发集里没有（未知排版）",
+    "papers": 3,
+    "with_gt": 1,
+    "question_f1": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_marks_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 50.0,
+     "after": 50.0
+    },
+    "failure_rate": {
+     "before": 33.3,
+     "after": 33.3
+    },
+    "review_rate_questions": {
+     "before": 27.3,
+     "after": 27.3
+    },
+    "mean_seconds": {
+     "before": 3.1,
+     "after": 3.3
+    },
+    "median_seconds": {
+     "before": 2.9,
+     "after": 2.9
+    }
+   }
+  ],
+  "publisher": [
+   {
+    "group": "heffernan",
+    "papers": 22,
+    "with_gt": 3,
+    "question_f1": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_marks_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "failure_rate": {
+     "before": 4.5,
+     "after": 4.5
+    },
+    "review_rate_questions": {
+     "before": 21.3,
+     "after": 21.3
+    },
+    "mean_seconds": {
+     "before": 5.2,
+     "after": 4.4
+    },
+    "median_seconds": {
+     "before": 3.0,
+     "after": 3.2
+    }
+   },
+   {
+    "group": "kilbaha",
+    "papers": 15,
+    "with_gt": 2,
+    "question_f1": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_marks_accuracy": {
+     "before": 93.3,
+     "after": 93.3
+    },
+    "subpart_accuracy": {
+     "before": 45.5,
+     "after": 45.5
+    },
+    "total_match_gt": {
+     "before": 50.0,
+     "after": 50.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 81.8,
+     "after": 81.8
+    },
+    "failure_rate": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "review_rate_questions": {
+     "before": 56.9,
+     "after": 56.9
+    },
+    "mean_seconds": {
+     "before": 9.7,
+     "after": 9.2
+    },
+    "median_seconds": {
+     "before": 5.0,
+     "after": 5.8
+    }
+   },
+   {
+    "group": "insight",
+    "papers": 13,
+    "with_gt": 2,
+    "question_f1": {
+     "before": 98.7,
+     "after": 98.7
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 97.4,
+     "after": 97.4
+    },
+    "question_marks_accuracy": {
+     "before": 97.4,
+     "after": 97.4
+    },
+    "subpart_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "total_match_gt": {
+     "before": 50.0,
+     "after": 50.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 83.3,
+     "after": 83.3
+    },
+    "failure_rate": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "review_rate_questions": {
+     "before": 38.8,
+     "after": 38.8
+    },
+    "mean_seconds": {
+     "before": 4.5,
+     "after": 4.4
+    },
+    "median_seconds": {
+     "before": 4.6,
+     "after": 4.6
+    }
+   },
+   {
+    "group": "mav",
+    "papers": 8,
+    "with_gt": 1,
+    "question_f1": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_marks_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "failure_rate": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "review_rate_questions": {
+     "before": 31.6,
+     "after": 31.6
+    },
+    "mean_seconds": {
+     "before": 3.5,
+     "after": 3.6
+    },
+    "median_seconds": {
+     "before": 3.5,
+     "after": 3.1
+    }
+   },
+   {
+    "group": "fhs",
+    "papers": 5,
+    "with_gt": 1,
+    "question_f1": {
+     "before": 96.3,
+     "after": 96.3
+    },
+    "question_precision": {
+     "before": 96.3,
+     "after": 96.3
+    },
+    "question_recall": {
+     "before": 96.3,
+     "after": 96.3
+    },
+    "question_marks_accuracy": {
+     "before": 96.3,
+     "after": 96.3
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 66.7,
+     "after": 66.7
+    },
+    "failure_rate": {
+     "before": 20.0,
+     "after": 20.0
+    },
+    "review_rate_questions": {
+     "before": 16.9,
+     "after": 16.9
+    },
+    "mean_seconds": {
+     "before": 1.6,
+     "after": 1.7
+    },
+    "median_seconds": {
+     "before": 0.4,
+     "after": 0.5
+    }
+   },
+   {
+    "group": "tssm",
+    "papers": 5,
+    "with_gt": 1,
+    "question_f1": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_marks_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 80.0,
+     "after": 80.0
+    },
+    "failure_rate": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "review_rate_questions": {
+     "before": 22.1,
+     "after": 22.1
+    },
+    "mean_seconds": {
+     "before": 3.3,
+     "after": 3.6
+    },
+    "median_seconds": {
+     "before": 2.6,
+     "after": 2.9
+    }
+   },
+   {
+    "group": "qat",
+    "papers": 4,
+    "with_gt": 1,
+    "question_f1": {
+     "before": null,
+     "after": null
+    },
+    "question_precision": {
+     "before": null,
+     "after": null
+    },
+    "question_recall": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "question_marks_accuracy": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "subpart_accuracy": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "total_match_gt": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "subject_accuracy": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "proxy_standard_total": {
+     "before": 66.7,
+     "after": 66.7
+    },
+    "failure_rate": {
+     "before": 25.0,
+     "after": 25.0
+    },
+    "review_rate_questions": {
+     "before": 8.5,
+     "after": 8.5
+    },
+    "mean_seconds": {
+     "before": 1.8,
+     "after": 1.9
+    },
+    "median_seconds": {
+     "before": 1.4,
+     "after": 1.5
+    }
+   },
+   {
+    "group": "engage",
+    "papers": 3,
+    "with_gt": 1,
+    "question_f1": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_marks_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subpart_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "total_match_gt": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subject_accuracy": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "proxy_standard_total": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "failure_rate": {
+     "before": 33.3,
+     "after": 33.3
+    },
+    "review_rate_questions": {
+     "before": 72.7,
+     "after": 72.7
+    },
+    "mean_seconds": {
+     "before": 6.2,
+     "after": 3.7
+    },
+    "median_seconds": {
+     "before": 1.9,
+     "after": 2.1
+    }
+   },
+   {
+    "group": "?",
+    "papers": 3,
+    "with_gt": 1,
+    "question_f1": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_marks_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 50.0,
+     "after": 50.0
+    },
+    "failure_rate": {
+     "before": 33.3,
+     "after": 33.3
+    },
+    "review_rate_questions": {
+     "before": 27.3,
+     "after": 27.3
+    },
+    "mean_seconds": {
+     "before": 3.1,
+     "after": 3.3
+    },
+    "median_seconds": {
+     "before": 2.9,
+     "after": 2.9
+    }
+   },
+   {
+    "group": "vcaa",
+    "papers": 3,
+    "with_gt": 1,
+    "question_f1": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_marks_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "failure_rate": {
+     "before": 33.3,
+     "after": 33.3
+    },
+    "review_rate_questions": {
+     "before": 28.6,
+     "after": 28.6
+    },
+    "mean_seconds": {
+     "before": 30.7,
+     "after": 17.3
+    },
+    "median_seconds": {
+     "before": 7.4,
+     "after": 7.7
+    }
+   },
+   {
+    "group": "triumph",
+    "papers": 3,
+    "with_gt": 1,
+    "question_f1": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_marks_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subject_accuracy": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "proxy_standard_total": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "failure_rate": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "review_rate_questions": {
+     "before": 48.3,
+     "after": 48.3
+    },
+    "mean_seconds": {
+     "before": 4.1,
+     "after": 2.6
+    },
+    "median_seconds": {
+     "before": 4.1,
+     "after": 2.7
+    }
+   },
+   {
+    "group": "exampro",
+    "papers": 3,
+    "with_gt": 0,
+    "question_f1": {
+     "before": null,
+     "after": null
+    },
+    "question_precision": {
+     "before": null,
+     "after": null
+    },
+    "question_recall": {
+     "before": null,
+     "after": null
+    },
+    "question_marks_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": null,
+     "after": null
+    },
+    "subject_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "proxy_standard_total": {
+     "before": null,
+     "after": null
+    },
+    "failure_rate": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "review_rate_questions": {
+     "before": 93.8,
+     "after": 92.4
+    },
+    "mean_seconds": {
+     "before": 79.2,
+     "after": 64.7
+    },
+    "median_seconds": {
+     "before": 107.7,
+     "after": 86.6
+    }
+   },
+   {
+    "group": "legac",
+    "papers": 2,
+    "with_gt": 1,
+    "question_f1": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_marks_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "failure_rate": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "review_rate_questions": {
+     "before": 50.0,
+     "after": 50.0
+    },
+    "mean_seconds": {
+     "before": 3.1,
+     "after": 1.9
+    },
+    "median_seconds": {
+     "before": 3.1,
+     "after": 1.9
+    }
+   },
+   {
+    "group": "sace",
+    "papers": 2,
+    "with_gt": 0,
+    "question_f1": {
+     "before": null,
+     "after": null
+    },
+    "question_precision": {
+     "before": null,
+     "after": null
+    },
+    "question_recall": {
+     "before": null,
+     "after": null
+    },
+    "question_marks_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": null,
+     "after": null
+    },
+    "subject_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "proxy_standard_total": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "failure_rate": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "review_rate_questions": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "mean_seconds": {
+     "before": 6.8,
+     "after": 6.9
+    },
+    "median_seconds": {
+     "before": 6.8,
+     "after": 6.9
+    }
+   },
+   {
+    "group": "girton",
+    "papers": 1,
+    "with_gt": 0,
+    "question_f1": {
+     "before": null,
+     "after": null
+    },
+    "question_precision": {
+     "before": null,
+     "after": null
+    },
+    "question_recall": {
+     "before": null,
+     "after": null
+    },
+    "question_marks_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": null,
+     "after": null
+    },
+    "subject_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "proxy_standard_total": {
+     "before": 0.0,
+     "after": 100.0
+    },
+    "failure_rate": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "review_rate_questions": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "mean_seconds": {
+     "before": 104.1,
+     "after": 73.5
+    },
+    "median_seconds": {
+     "before": 104.1,
+     "after": 73.5
+    }
+   },
+   {
+    "group": "neap",
+    "papers": 1,
+    "with_gt": 1,
+    "question_f1": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_marks_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subpart_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "total_match_gt": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "failure_rate": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "review_rate_questions": {
+     "before": 7.7,
+     "after": 7.7
+    },
+    "mean_seconds": {
+     "before": 5.3,
+     "after": 4.7
+    },
+    "median_seconds": {
+     "before": 5.3,
+     "after": 4.7
+    }
+   }
+  ],
+  "era": [
+   {
+    "group": "2016+",
+    "papers": 57,
+    "with_gt": 12,
+    "question_f1": {
+     "before": 97.7,
+     "after": 97.7
+    },
+    "question_precision": {
+     "before": 99.5,
+     "after": 99.5
+    },
+    "question_recall": {
+     "before": 95.9,
+     "after": 95.9
+    },
+    "question_marks_accuracy": {
+     "before": 95.9,
+     "after": 95.9
+    },
+    "subpart_accuracy": {
+     "before": 82.2,
+     "after": 82.2
+    },
+    "total_match_gt": {
+     "before": 91.7,
+     "after": 91.7
+    },
+    "subject_accuracy": {
+     "before": 75.0,
+     "after": 75.0
+    },
+    "proxy_standard_total": {
+     "before": 84.0,
+     "after": 86.0
+    },
+    "failure_rate": {
+     "before": 7.0,
+     "after": 7.0
+    },
+    "review_rate_questions": {
+     "before": 33.4,
+     "after": 33.6
+    },
+    "mean_seconds": {
+     "before": 7.6,
+     "after": 6.2
+    },
+    "median_seconds": {
+     "before": 3.5,
+     "after": 3.0
+    }
+   },
+   {
+    "group": "2006-2015",
+    "papers": 17,
+    "with_gt": 3,
+    "question_f1": {
+     "before": 99.0,
+     "after": 99.0
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 98.0,
+     "after": 98.0
+    },
+    "question_marks_accuracy": {
+     "before": 98.0,
+     "after": 98.0
+    },
+    "subpart_accuracy": {
+     "before": 73.9,
+     "after": 73.9
+    },
+    "total_match_gt": {
+     "before": 66.7,
+     "after": 66.7
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 88.2,
+     "after": 88.2
+    },
+    "failure_rate": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "review_rate_questions": {
+     "before": 35.3,
+     "after": 35.3
+    },
+    "mean_seconds": {
+     "before": 6.9,
+     "after": 5.7
+    },
+    "median_seconds": {
+     "before": 4.0,
+     "after": 4.3
+    }
+   },
+   {
+    "group": "pre2006",
+    "papers": 15,
+    "with_gt": 2,
+    "question_f1": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_marks_accuracy": {
+     "before": 97.4,
+     "after": 97.4
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": 50.0,
+     "after": 50.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": null,
+     "after": null
+    },
+    "failure_rate": {
+     "before": 13.3,
+     "after": 13.3
+    },
+    "review_rate_questions": {
+     "before": 34.9,
+     "after": 34.9
+    },
+    "mean_seconds": {
+     "before": 5.4,
+     "after": 4.6
+    },
+    "median_seconds": {
+     "before": 4.4,
+     "after": 4.3
+    }
+   },
+   {
+    "group": "unknown",
+    "papers": 4,
+    "with_gt": 0,
+    "question_f1": {
+     "before": null,
+     "after": null
+    },
+    "question_precision": {
+     "before": null,
+     "after": null
+    },
+    "question_recall": {
+     "before": null,
+     "after": null
+    },
+    "question_marks_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": null,
+     "after": null
+    },
+    "subject_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "proxy_standard_total": {
+     "before": null,
+     "after": null
+    },
+    "failure_rate": {
+     "before": 0.0,
+     "after": 0.0
+    },
+    "review_rate_questions": {
+     "before": 94.9,
+     "after": 93.8
+    },
+    "mean_seconds": {
+     "before": 61.7,
+     "after": 51.0
+    },
+    "median_seconds": {
+     "before": 58.6,
+     "after": 48.1
+    }
+   }
+  ],
+  "format": [
+   {
+    "group": "pdf",
+    "papers": 80,
+    "with_gt": 15,
+    "question_f1": {
+     "before": 98.3,
+     "after": 98.3
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 96.7,
+     "after": 96.7
+    },
+    "question_marks_accuracy": {
+     "before": 96.3,
+     "after": 96.3
+    },
+    "subpart_accuracy": {
+     "before": 79.4,
+     "after": 79.4
+    },
+    "total_match_gt": {
+     "before": 80.0,
+     "after": 80.0
+    },
+    "subject_accuracy": {
+     "before": 80.0,
+     "after": 80.0
+    },
+    "proxy_standard_total": {
+     "before": 87.3,
+     "after": 89.1
+    },
+    "failure_rate": {
+     "before": 6.2,
+     "after": 6.2
+    },
+    "review_rate_questions": {
+     "before": 41.5,
+     "after": 41.6
+    },
+    "mean_seconds": {
+     "before": 10.9,
+     "after": 9.0
+    },
+    "median_seconds": {
+     "before": 4.5,
+     "after": 4.4
+    }
+   },
+   {
+    "group": "docx",
+    "papers": 13,
+    "with_gt": 2,
+    "question_f1": {
+     "before": 97.2,
+     "after": 97.2
+    },
+    "question_precision": {
+     "before": 97.2,
+     "after": 97.2
+    },
+    "question_recall": {
+     "before": 97.2,
+     "after": 97.2
+    },
+    "question_marks_accuracy": {
+     "before": 97.2,
+     "after": 97.2
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 75.0,
+     "after": 75.0
+    },
+    "failure_rate": {
+     "before": 7.7,
+     "after": 7.7
+    },
+    "review_rate_questions": {
+     "before": 13.2,
+     "after": 13.2
+    },
+    "mean_seconds": {
+     "before": 0.5,
+     "after": 0.5
+    },
+    "median_seconds": {
+     "before": 0.4,
+     "after": 0.4
+    }
+   }
+  ],
+  "scan": [
+   {
+    "group": "text",
+    "papers": 74,
+    "with_gt": 15,
+    "question_f1": {
+     "before": 98.3,
+     "after": 98.3
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 96.7,
+     "after": 96.7
+    },
+    "question_marks_accuracy": {
+     "before": 96.3,
+     "after": 96.3
+    },
+    "subpart_accuracy": {
+     "before": 79.4,
+     "after": 79.4
+    },
+    "total_match_gt": {
+     "before": 80.0,
+     "after": 80.0
+    },
+    "subject_accuracy": {
+     "before": 80.0,
+     "after": 80.0
+    },
+    "proxy_standard_total": {
+     "before": 86.8,
+     "after": 88.7
+    },
+    "failure_rate": {
+     "before": 4.1,
+     "after": 4.1
+    },
+    "review_rate_questions": {
+     "before": 38.1,
+     "after": 38.2
+    },
+    "mean_seconds": {
+     "before": 6.5,
+     "after": 6.1
+    },
+    "median_seconds": {
+     "before": 4.3,
+     "after": 4.2
+    }
+   },
+   {
+    "group": "word",
+    "papers": 13,
+    "with_gt": 2,
+    "question_f1": {
+     "before": 97.2,
+     "after": 97.2
+    },
+    "question_precision": {
+     "before": 97.2,
+     "after": 97.2
+    },
+    "question_recall": {
+     "before": 97.2,
+     "after": 97.2
+    },
+    "question_marks_accuracy": {
+     "before": 97.2,
+     "after": 97.2
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 75.0,
+     "after": 75.0
+    },
+    "failure_rate": {
+     "before": 7.7,
+     "after": 7.7
+    },
+    "review_rate_questions": {
+     "before": 13.2,
+     "after": 13.2
+    },
+    "mean_seconds": {
+     "before": 0.5,
+     "after": 0.5
+    },
+    "median_seconds": {
+     "before": 0.4,
+     "after": 0.4
+    }
+   },
+   {
+    "group": "scan",
+    "papers": 6,
+    "with_gt": 0,
+    "question_f1": {
+     "before": null,
+     "after": null
+    },
+    "question_precision": {
+     "before": null,
+     "after": null
+    },
+    "question_recall": {
+     "before": null,
+     "after": null
+    },
+    "question_marks_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": null,
+     "after": null
+    },
+    "subject_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "proxy_standard_total": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "failure_rate": {
+     "before": 33.3,
+     "after": 33.3
+    },
+    "review_rate_questions": {
+     "before": 100.0,
+     "after": 98.7
+    },
+    "mean_seconds": {
+     "before": 64.2,
+     "after": 44.9
+    },
+    "median_seconds": {
+     "before": 69.9,
+     "after": 37.6
+    }
+   }
+  ],
+  "exam": [
+   {
+    "group": "1",
+    "papers": 47,
+    "with_gt": 9,
+    "question_f1": {
+     "before": 96.6,
+     "after": 96.6
+    },
+    "question_precision": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "question_recall": {
+     "before": 93.5,
+     "after": 93.5
+    },
+    "question_marks_accuracy": {
+     "before": 93.5,
+     "after": 93.5
+    },
+    "subpart_accuracy": {
+     "before": 66.7,
+     "after": 66.7
+    },
+    "total_match_gt": {
+     "before": 88.9,
+     "after": 88.9
+    },
+    "subject_accuracy": {
+     "before": 66.7,
+     "after": 66.7
+    },
+    "proxy_standard_total": {
+     "before": 91.2,
+     "after": 91.2
+    },
+    "failure_rate": {
+     "before": 6.4,
+     "after": 6.4
+    },
+    "review_rate_questions": {
+     "before": 39.8,
+     "after": 39.8
+    },
+    "mean_seconds": {
+     "before": 6.5,
+     "after": 4.7
+    },
+    "median_seconds": {
+     "before": 2.7,
+     "after": 2.8
+    }
+   },
+   {
+    "group": "2",
+    "papers": 39,
+    "with_gt": 8,
+    "question_f1": {
+     "before": 99.2,
+     "after": 99.2
+    },
+    "question_precision": {
+     "before": 99.5,
+     "after": 99.5
+    },
+    "question_recall": {
+     "before": 98.9,
+     "after": 98.9
+    },
+    "question_marks_accuracy": {
+     "before": 98.4,
+     "after": 98.4
+    },
+    "subpart_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "total_match_gt": {
+     "before": 75.0,
+     "after": 75.0
+    },
+    "subject_accuracy": {
+     "before": 100.0,
+     "after": 100.0
+    },
+    "proxy_standard_total": {
+     "before": 78.8,
+     "after": 81.8
+    },
+    "failure_rate": {
+     "before": 5.1,
+     "after": 5.1
+    },
+    "review_rate_questions": {
+     "before": 30.8,
+     "after": 30.8
+    },
+    "mean_seconds": {
+     "before": 10.6,
+     "after": 9.6
+    },
+    "median_seconds": {
+     "before": 4.8,
+     "after": 5.1
+    }
+   },
+   {
+    "group": "?",
+    "papers": 7,
+    "with_gt": 0,
+    "question_f1": {
+     "before": null,
+     "after": null
+    },
+    "question_precision": {
+     "before": null,
+     "after": null
+    },
+    "question_recall": {
+     "before": null,
+     "after": null
+    },
+    "question_marks_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "subpart_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "total_match_gt": {
+     "before": null,
+     "after": null
+    },
+    "subject_accuracy": {
+     "before": null,
+     "after": null
+    },
+    "proxy_standard_total": {
+     "before": null,
+     "after": null
+    },
+    "failure_rate": {
+     "before": 14.3,
+     "after": 14.3
+    },
+    "review_rate_questions": {
+     "before": 72.3,
+     "after": 72.8
+    },
+    "mean_seconds": {
+     "before": 22.0,
+     "after": 18.9
+    },
+    "median_seconds": {
+     "before": 6.0,
+     "after": 6.2
+    }
+   }
+  ]
+ },
+ "changes": [
+  {
+   "rel": "girton/2017-girton-exam-2.pdf",
+   "publisher": "girton",
+   "exam": "2",
+   "era": "2016+",
+   "before": {
+    "n": 23,
+    "marks": 78,
+    "error": false
+   },
+   "after": {
+    "n": 25,
+    "marks": 80,
+    "error": false
+   }
+  },
+  {
+   "rel": "exampro (full tests and exams)/exampro-pp-161-178-set-2-exam-2.pdf",
+   "publisher": "exampro",
+   "exam": "2",
+   "era": "unknown",
+   "before": {
+    "n": 26,
+    "marks": 56,
+    "error": false
+   },
+   "after": {
+    "n": 26,
+    "marks": 52,
+    "error": false
+   }
+  },
+  {
+   "rel": "exampro (full tests and exams)/exampro-pp-090-108-probability-tests.pdf",
+   "publisher": "exampro",
+   "exam": "?",
+   "era": "unknown",
+   "before": {
+    "n": 29,
+    "marks": 102,
+    "error": false
+   },
+   "after": {
+    "n": 31,
+    "marks": 93,
+    "error": false
+   }
+  }
+ ],
+ "unverified": [
+  "裁图完整性",
+  "题干文字准确率",
+  "CER / WER",
+  "公式语义正确率",
+  "图表提取完整性",
+  "知识点严格分类准确率"
+ ]
+}
