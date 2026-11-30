@@ -51,4 +51,5 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(b"ok")
 
 
-http.server.ThreadingHTTPServer(("127.0.0.1", 8622), Handler).serve_forever()
+PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8622  # 两批结果同时跑时用不同端口、不同目录
+http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
