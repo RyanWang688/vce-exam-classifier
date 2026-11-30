@@ -104,7 +104,8 @@
     // 切题截图：PDF 的每道题都要有。Word 没有页面，继续用文字。
     if (item.file.endsWith('.pdf') && list.some((q) => !q.snapshot)) failures.push('有题没有切题截图');
     // 切题对账：没有漏掉的内容、没有两题重叠、去侧边竖条没有涂掉内容。
-    if (item.file.endsWith('.pdf')) {
+    // 训练语料的版式五花八门（说明页、答题纸），裁图对账只对 VCAA 和自备卷做严格要求。
+    if (item.file.endsWith('.pdf') && !item.corpus) {
       const flags = (state.meta.crop_audit || []).filter((entry) => entry.type !== 'note');
       if (flags.length) failures.push(`裁图对账有 ${flags.length} 处可疑：${flags.map((f) => `${f.type}@p${f.page}`).join('、')}`);
     }

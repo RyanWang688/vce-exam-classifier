@@ -1,0 +1,72 @@
+// 训练语料批量跑卷：逐份用算法模式分析，题目记录和裁图 POST 到本机的接收程序（tests/classification/receive_many.py），不进浏览器题库。语料和结果都不进仓库，用法见 tools/corpus/README.md。
+window.__corpusRun = async ({ from = 0, to = Infinity, only = null, out = 'http://127.0.0.1:8622/' } = {}) => {
+  const list = await (await fetch('/tmp-fixtures/corpus-list.json?x=' + Date.now())).json();
+  const run = window.__corpus = { done: false, index: from, total: list.length, log: [], stop: false };
+  // 写本地题库偶尔会连接失败，重试三次。
+  const post = async (name, body) => {
+    for (let attempt = 0; ; attempt++) {
+      try { const r = await fetch(out + encodeURIComponent(name), { method: 'POST', body }); if (r.ok) return r; throw new Error(r.status); }
+      catch (e) { if (attempt >= 2) throw e; await new Promise((r) => setTimeout(r, 800)); }
+    }
+  };
+  bank.use(memoryDriver()); // 不写浏览器题库，结果直接写到本地文件夹
+  $('provider').value = 'rules';
+  $('provider').dispatchEvent(new Event('change'));
+  if ($('handwriting')) $('handwriting').checked = false;
+  for (let i = from; i < Math.min(to, list.length); i++) {
+    if (run.stop) break;
+    const item = list[i];
+    if (only && !only.includes(item.rel)) continue;
+    run.index = i;
+    const key = item.sha.slice(0, 12);
+    const started = performance.now();
+    const entry = { i, rel: item.rel, sha: item.sha, key };
+    try {
+      const blob = await (await fetch((item.base === 'nested' ? '/tmp-fixtures/nested/' : '/tmp-fixtures/corpus/') + item.rel.split('/').map(encodeURIComponent).join('/'))).blob();
+      const type = item.ext === '.pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      const name = item.rel.split('/').pop();
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([blob], name, { type }));
+      $('file').files = transfer.files;
+      $('file').dispatchEvent(new Event('change', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 200));
+      await analyzeCurrent();
+      clearTimeout(bankTimer);
+      entry.ms = Math.round(performance.now() - started);
+      entry.error = $('error').hidden ? '' : $('error').textContent.slice(0, 300);
+      entry.warning = $('warning').hidden ? '' : $('warning').textContent.slice(0, 300);
+      entry.cover = state.meta.cover_check || '';
+      entry.paper = state.paper || null;
+      const qs = state.questions || [];
+      entry.n = qs.length;
+      entry.marks = qs.reduce((s, q) => s + (q.marks || 0), 0);
+      entry.noMarks = qs.filter((q) => q.marks == null).length;
+      entry.noSnapshot = qs.filter((q) => !q.snapshot).length;
+      entry.review = qs.filter(needsReview).length;
+      entry.other = qs.filter((q) => q.topic === OTHER_TOPIC).length;
+      entry.cropFlags = qs.reduce((s, q) => s + (q.crop_flags || []).length, 0);
+      entry.sections = [...new Set(qs.map((q) => q.section || ''))];
+      entry.numbers = qs.map((q) => `${(q.section || '').slice(-1)}${q.question_number}`).join(',');
+      entry.pages = state.pdf ? state.pdf.numPages : null;
+      if (qs.length && state.paper) {
+        const { paper, questions, assets } = currentPaperRecords();
+        const files = [];
+        for (const asset of assets) {
+          if (asset.kind === 'source') continue;
+          const ext = asset.mime === 'image/png' ? '.png' : asset.mime === 'image/jpeg' ? '.jpg' : '';
+          const file = `${key}__${asset.id.replace(/[^\w.-]+/g, '_').slice(-90)}${ext}`;
+          await post(file, asset.blob);
+          files.push({ id: asset.id, kind: asset.kind, owner: asset.owner, mime: asset.mime, size: asset.size, file });
+        }
+        paper.corpus = { rel: item.rel, sha: item.sha };
+        await post(`${key}.bank.json`, new Blob([JSON.stringify({ paper, questions, assets: files })], { type: 'application/json' }));
+      }
+    } catch (e) {
+      entry.error = `运行失败：${e.message || e}`;
+      entry.ms = Math.round(performance.now() - started);
+    }
+    run.log.push(entry);
+    await post(`${key}.result.json`, new Blob([JSON.stringify(entry)], { type: 'application/json' }));
+  }
+  run.done = true;
+};
