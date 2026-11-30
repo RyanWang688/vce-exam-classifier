@@ -133,6 +133,30 @@
     failures.push('KaTeX 没有加载，跳过 Word 公式检查');
   }
 
+  // 题库搜索：词尾变化、近义词、整句、来源和知识点都能搜到，按匹配程度排序，全不中时退到部分匹配。
+  {
+    const make = (id, text, topic, extra = {}) => ({ source_id: id, subject: 'Mathematical Methods', topic, text, sub_parts: [], snapshot: 'x', source: { year: 2019, publisher: 'NEAP', label: 'NEAP 2019' }, ...extra });
+    const saved = paperState.rows;
+    paperState.rows = [
+      make('s1', 'Find the derivative of f(x) = x^2 sin(x). Hence find the gradient of the tangent at x = 0.', 'Calculus: differentiation'),
+      make('s2', 'The random variable X has a binomial distribution with n = 10 and p = 0.3.', 'Probability: discrete random variables'),
+      make('s3', 'Differentiate \\(\\log_e(x^2+1)\\) with respect to x.', 'Calculus: differentiation', { source: { year: 2021, publisher: 'MAV', label: 'MAV 2021' } }),
+      make('s4', 'Evaluate the integral of 2x from 0 to 1.', 'Calculus: anti-differentiation and integration'),
+    ];
+    ['kSubject', 'kTopic', 'kLevel', 'kType', 'kPaper'].forEach((id) => { $(id).textContent = ''; $(id).append(new Option('', '')); $(id).value = ''; });
+    const ids = (query) => { $('kSearch').value = query; return pickRows().map((row) => row.source_id).join(','); };
+    check('搜索：复数和词尾变化', ids('derivatives').startsWith('s1') && ids('differentiating').includes('s3'));
+    check('搜索：近义词（derivative 找到 differentiate）', ids('derivative').includes('s3'));
+    check('搜索：多个词都要出现', ids('gradient tangent') === 's1');
+    check('搜索：整句加引号', ids('"binomial distribution"') === 's2' && ids('"distribution binomial"') === '');
+    check('搜索：来源年份和出版方', ids('MAV 2021') === 's3');
+    check('搜索：公式里的文字', ids('log').includes('s3'));
+    check('搜索：没有全中时给部分匹配', ids('binomial zzzz') === 's2' && pickSearch.partial);
+    check('搜索：空搜索不过滤', ids('').split(',').length === 4);
+    $('kSearch').value = '';
+    paperState.rows = saved;
+  }
+
   window.paperCheckReport = failures;
   console.log(failures.length ? `组卷检查失败：${failures.join('；')}` : '组卷检查全部通过');
 })();

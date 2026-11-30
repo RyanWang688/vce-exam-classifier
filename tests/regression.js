@@ -70,10 +70,15 @@
     { file: 'AURORA2.pdf', note: 'LaTeX 排版、Part 大题', total: [4, 60], checks: [{ n: 'A', has: ['\\begin{cases}', '\\mathbb{R}'] }] },
     { file: 'AURORA1.pdf', note: 'Part A | 标题、(a) 小问、[2] 分值', total: [4, 60], checks: [] },
     { file: 'mocksac.docx', note: 'Word 公式结构', total: [11, 60], checks: [{ n: 6, has: ['\\int_{0}^{\\pi}'] }, { n: 11, has: ['{\\theta}_{1}'] }] },
+    // 下面几份来自本地训练语料（tmp-fixtures/corpus 指向语料目录，不进仓库），只核对题数和总分。
+    { file: 'MAV/2007 MAV Exam 1.pdf', corpus: true, note: '“3marks” 没有空格；“1 + 3 + 1 = 5 marks” 是小问分值之和，不能再加一遍', total: [8, 40], checks: [] },
+    { file: 'NEAP/2011 NEAP Exam 2.pdf', corpus: true, note: '题末 “Total 16 marks” 是整题总分，不能算进最后一问', total: [26, 80], checks: [] },
   ];
 
-  async function runFile(name) {
-    const blob = await (await fetch(`/tmp-fixtures/vcaa/${name}`)).blob();
+  async function runFile(path, corpus) {
+    const url = corpus ? `/tmp-fixtures/corpus/${path.split('/').map(encodeURIComponent).join('/')}` : `/tmp-fixtures/vcaa/${path}`;
+    const name = path.split('/').pop();
+    const blob = await (await fetch(url)).blob();
     const type = name.endsWith('.pdf') ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     const transfer = new DataTransfer();
     transfer.items.add(new File([blob], name, { type }));
@@ -90,7 +95,7 @@
 
   async function runCase(item) {
     const failures = [];
-    const list = await runFile(item.file);
+    const list = await runFile(item.file, item.corpus);
     const marks = list.reduce((sum, q) => sum + (q.marks || 0), 0);
     if (list.length !== item.total[0] || marks !== item.total[1]) failures.push(`总数：${list.length} 题 ${marks} 分，应为 ${item.total.join(' 题 ')} 分`);
     // 切题截图：PDF 的每道题都要有。Word 没有页面，继续用文字。

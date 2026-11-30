@@ -37,18 +37,30 @@
     await bank.savePaper(paper(['x1', 'x2']), [question('x1'), question('x2')], [...files('x1'), ...files('x2'), makeAsset('P#source-0', 'source', 'P', new Blob(['pdf']))]);
     const firstSave = await bank.getQuestion('x1');
     check('第一次保存有创建时间和操作人', firstSave.created_at && firstSave.created_by === BANK_USER);
+    const x2Created = (await bank.getQuestion('x2')).created_at;
     const removed = await bank.savePaper(paper(['y1', 'x2']), [question('y1'), question('x2')], files('y1'));
     const left = (await bank.listQuestions()).map((q) => q.source_id).sort().join();
     const assetsLeft = (await bank.driver.getAll('assets')).map((a) => a.id);
     check('改 ID 后旧题删掉', left === 'x2,y1');
     check('旧题的图片删掉并告诉调用方', removed.sort().join() === 'x1#figure-0,x1#snapshot' && !assetsLeft.some((id) => id.startsWith('x1#')));
     check('没变的图片和原卷保留', assetsLeft.includes('x2#snapshot') && assetsLeft.includes('P#source-0'));
-    check('再保存时保留创建时间', (await bank.getQuestion('x2')).created_at === firstSave.created_at);
+    check('再保存时保留创建时间', (await bank.getQuestion('x2')).created_at === x2Created);
 
     // 3. 删除试卷：题目、图片、原卷一起删
     await bank.deletePaper('P');
     check('删试卷后没有题', (await bank.listQuestions()).length === 0);
     check('删试卷后没有文件', (await bank.driver.getAll('assets')).length === 0);
+
+    // 3b. 整卷记录：没有切出题的试卷也在题库里，带原卷和答案、考试报告附件；重新分析后附件留着，删试卷时一起删
+    const whole = { paper_id: 'W', subject: 'Mathematical Methods', kind: 'exam', question_ids: [], source_assets: ['W#source-0'], file_type: 'doc',
+      attachments: [{ kind: 'solutions', asset: 'W#solutions-0', file_name: 'sol.pdf' }], meta: { parse_status: 'unsupported' } };
+    await bank.savePaper(whole, [], [makeAsset('W#source-0', 'source', 'W', new Blob(['doc'])), makeAsset('W#solutions-0', 'source', 'W', new Blob(['sol']))]);
+    check('整卷记录能存', (await bank.listPapers()).some((p) => p.paper_id === 'W' && !p.question_ids.length));
+    await bank.savePaper({ paper_id: 'W', subject: 'Mathematical Methods', question_ids: [], source_assets: ['W#source-0'] }, [], []);
+    const resaved = await bank.getPaper('W');
+    check('重新分析后保留类型和附件', resaved.kind === 'exam' && resaved.attachments.length === 1 && Boolean(await bank.assetBlob('W#solutions-0')));
+    await bank.deletePaper('W');
+    check('删整卷时附件一起删', !(await bank.driver.getAll('assets')).length);
 
     // 4. 合并：较新的覆盖，较旧的跳过
     await bank.write([{ table: 'questions', put: [{ source_id: 'm1', updated_at: '2026-11-10', topic: 'old' }, { source_id: 'm2', updated_at: '2026-11-10', topic: 'keep' }] }]);

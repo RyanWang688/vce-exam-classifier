@@ -212,6 +212,13 @@
   .picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; max-height: 520px; overflow: auto; margin-top: 8px; }
   .pick { border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px; align-content: start; background: var(--panel); }
   .pick-img { width: 100%; height: auto; background: #fff; }
+  .search-field { margin-top: 8px; }
+  .search-field input { font-size: 15px; width: 100%; box-sizing: border-box; }
+  #kList > p.hint { grid-column: 1 / -1; margin: 0; }
+  .bank-search { margin: 8px 0; }
+  .bank-search input { flex: 1; min-width: 0; }
+  .pick-snippet { font-size: 13px; line-height: 1.5; color: var(--muted, #555); overflow-wrap: anywhere; }
+  .pick-snippet mark { background: #fde68a; color: #111; padding: 0 1px; border-radius: 2px; }
   .chip-x { padding: 0 6px; margin-left: 4px; line-height: 1.2; }
   .tag.warn { background: var(--warn-soft); color: var(--warn-ink, inherit); }
   @media print {
@@ -225,6 +232,9 @@
     .print-answers { break-before: page; }
   }
   .bank-table th { white-space: nowrap; }
+  .bank-paper-filters { margin: 6px 0; gap: 6px; flex-wrap: wrap; }
+  .bank-paper-filters input { flex: 1; min-width: 160px; }
+  .bank-actions button { margin: 1px 2px; }
   .bank summary { font-weight: 600; cursor: pointer; }
   .bank-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
   .bank-table th, .bank-table td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line, #ddd); }
@@ -457,8 +467,9 @@
           <label class="field"><span>难度</span><select id="kLevel"></select></label>
           <label class="field"><span>题型</span><select id="kType"></select></label>
           <label class="field"><span>来源试卷</span><select id="kPaper"></select></label>
-          <label class="field"><span>搜索题目文字</span><input id="kSearch" type="search" placeholder="例如 normal distribution"></label>
         </div>
+        <label class="field search-field"><span>搜索题干或关键词（多个词用空格分开，整句加引号，也可以搜年份、出版方、知识点）</span>
+          <input id="kSearch" type="search" placeholder='例如 normal distribution、"hence find"、2019 NEAP tangent' autocomplete="off"></label>
         <label class="check"><input id="kAi" type="checkbox"> 包括审核通过的 AI 题</label>
         <div class="row" style="margin-top:8px">
           <button id="kAll" type="button">全选当前筛出的题</button>
@@ -532,6 +543,10 @@
 
     <details id="bank" class="panel bank" hidden>
       <summary id="bankTitle"></summary>
+      <form id="bankSearchForm" class="row bank-search">
+        <input id="bankSearch" type="search" placeholder="在题库里搜题：题干里的词或关键词，例如 binomial、chain rule" autocomplete="off" aria-label="在题库里搜题">
+        <button type="submit">搜索题库</button>
+      </form>
       <div id="bankBody"></div>
       <div id="bankPapers"></div>
       <p class="hint" id="bankHint">题库存在这台电脑的浏览器里，清除浏览器数据会一起删掉。请定期“导出完整题库”备份；换电脑或迁到网站时用“导入题库”。</p>
@@ -1647,7 +1662,7 @@ const END_LINE = /^End of (?:examination|question|multiple|section|paper|book)/i
 const NOISE_LINE = /(?:do not write|^\d{4}\s+VCE\b|\b\d{4}\s+VCE\b.*\bExamination\b|^\d{4}\s+[A-Z]+\s+EXAM\b|continues on the next page|^continues? (?:over|on) (?:the )?(?:next )?page\.?$|^Part\s+[A-Z]:?\s*contin|^SECTION\b.*contin|[–—-]\s*contin\w*\s*$|\bpage \d+ of \d+\b|^page\s+\d+\s+of\b|^copyright|^©|^\d+$|turn over|^end$|^this page (?:is )?(?:intentionally )?(?:left )?blank\.?$)/i;
 // 多道题共用一段材料：“Use the following information to answer Questions 1 and 2.”
 const SHARED_LINE = /^(?:Use the|The) following\b.*\bQuestions?\s+(\S+?)(?:\s*(?:and|to|,|[-–—])\s*(\S+?))?[.\s]*$/i;
-const MARKS_ONLY = /^(\d+)\s+marks?$/i;
+const MARKS_ONLY = /^(\d+)\s*marks?\.?$/i; // 有的卷子写成 “3marks”。
 const PART_LINE = /^\(?([a-l])[.)]\s*(.*)$/;
 const ROMAN_LINE = /^\(?(iv|v?i{1,3}|v)[.)]\s*(.*)$/;
 const OPTION_LINE = /^[A-E]\.\s/;
@@ -1660,6 +1675,10 @@ const OCR_DIGITS = { O: '0', o: '0', I: '1', l: '1', '|': '1', S: '5', s: '5', G
 const OCR_PART_MISREADS = { b: 'h6D', c: 'eC(', d: 'cl', e: 'cC', f: 'tF£{r', g: 'q9', h: 'bn' };
 const ocrCells = new Map();     // 页码 → OCR 结果，遮挡文字时复用。
 const ocrLayouts = new Map();   // 页码 → 字形和线条，用来还原公式。
+const pageTurns = new Map();    // 页码 → 横放扫描件要补转的角度（90 或 270），渲染和读文字都按转正后的页面。
+function turnedViewport(page, scale) {
+  return page.getViewport({ scale, rotation: (page.rotate + (pageTurns.get(page.pageNumber) || 0)) % 360 });
+}
 let ocrWorker = null;
 
 function cleanPdfText(text) {
@@ -1819,6 +1838,96 @@ async function ocrPageCells(number, viewport) {
   return cells;
 }
 
+// 判断扫描页自带的文字层是不是乱码：常见英文单词占的比例。正常试卷通常在两成以上，乱码只有百分之几。
+// 单词太少的页面（全是公式）不判断。
+const COMMON_WORDS = new Set(('the and of to in is for that find show value values function functions graph given where which what when marks mark '
+  + 'question questions answer following real number numbers equation equations point points line lines curve area probability random '
+  + 'variable variables let consider shown below above each total time distance correct decimal places exact form if then with from are be '
+  + 'by on as at its this an or not has have will one two three all any maximum minimum gradient tangent derivative integral solve sketch '
+  + 'state hence otherwise calculate determine write section instructions students working space use your their').split(' '));
+function looksGarbled(text) {
+  // 另一种乱码几乎全是单个字母和符号（“a 9L C ; 3-. 6 9 I E t”）：三个字母以上的词不到三成。
+  const letters = String(text).toLowerCase().match(/[a-z]+/g) || [];
+  if (letters.length >= 30 && letters.filter((t) => t.length >= 3).length / letters.length < 0.3) return true;
+  const tokens = String(text).toLowerCase().split(/[^a-z]+/).filter((t) => t.length >= 2);
+  if (tokens.length < 15) return false;
+  return tokens.filter((t) => COMMON_WORDS.has(t)).length / tokens.length < 0.08;
+}
+
+async function pageText(page) {
+  try {
+    return (await page.getTextContent()).items.map((item) => item.str).join(' ');
+  } catch (e) {
+    return '';
+  }
+}
+
+// 文字行是横的：按行累计墨迹，行和行间距交替，起伏很大；按列累计就平缓得多。整页横放时正好反过来。
+function sidewaysRatio(canvas) {
+  const scale = Math.min(1, 700 / Math.max(canvas.width, canvas.height));
+  const small = document.createElement('canvas');
+  small.width = Math.max(1, Math.round(canvas.width * scale));
+  small.height = Math.max(1, Math.round(canvas.height * scale));
+  const ctx = small.getContext('2d');
+  ctx.drawImage(canvas, 0, 0, small.width, small.height);
+  const { data } = ctx.getImageData(0, 0, small.width, small.height);
+  const rows = new Float64Array(small.height);
+  const cols = new Float64Array(small.width);
+  for (let y = 0; y < small.height; y++) {
+    for (let x = 0; x < small.width; x++) {
+      const i = (y * small.width + x) * 4;
+      if (data[i] + data[i + 1] + data[i + 2] < 480) { rows[y] += 1; cols[x] += 1; }
+    }
+  }
+  const swing = (list) => {
+    let change = 0;
+    let total = 0;
+    for (let i = 1; i < list.length; i++) { change += Math.abs(list[i] - list[i - 1]); total += list[i]; }
+    return total ? change / total : 0;
+  };
+  const across = swing(rows);
+  return across ? swing(cols) / across : 0;
+}
+
+// 横放判断：墨迹起伏明显是竖排才算候选（一张纸印两页的正放扫描件也会有点像），再用 OCR 比较转正前后常见英文词的数量。
+// 同一份卷子的横放方向通常一致：第一次把 90 和 270 都试一遍，之后只试那个方向。
+let documentTurn = null;
+let uprightVotes = 0; // 已经有两页拿不准、OCR 后确认是正放的：这份卷子是正放的，之后拿不准的页不再试（每页要多 OCR 三遍）。
+async function commonWordHits(canvas, turn) {
+  const scale = Math.min(1, 1400 / Math.max(canvas.width, canvas.height));
+  const turned = document.createElement('canvas');
+  const sideways = turn % 180 !== 0;
+  turned.width = Math.round((sideways ? canvas.height : canvas.width) * scale);
+  turned.height = Math.round((sideways ? canvas.width : canvas.height) * scale);
+  const ctx = turned.getContext('2d');
+  ctx.translate(turned.width / 2, turned.height / 2);
+  ctx.rotate(turn * Math.PI / 180);
+  ctx.drawImage(canvas, -canvas.width * scale / 2, -canvas.height * scale / 2, canvas.width * scale, canvas.height * scale);
+  const { data } = await ocrWorker.recognize(turned);
+  return String(data.text || '').toLowerCase().split(/[^a-z]+/).filter((t) => COMMON_WORDS.has(t)).length;
+}
+async function orientPage(page, number) {
+  if (pageTurns.has(number) || !window.Tesseract) return false;
+  const canvas = await getPageCanvas(number);
+  const ratio = sidewaysRatio(canvas);
+  if (ratio < 1.1 || (ratio < 2.5 && !documentTurn && uprightVotes >= 2)) return false;
+  if (!ocrWorker) ocrWorker = await window.Tesseract.createWorker('eng');
+  const upright = ratio >= 2.5 ? 0 : await commonWordHits(canvas, 0);
+  let best = { turn: 0, hits: -1 };
+  for (const turn of documentTurn ? [documentTurn] : [90, 270]) {
+    const hits = await commonWordHits(canvas, turn);
+    if (hits > best.hits) best = { turn, hits };
+  }
+  if (best.hits < 5 || best.hits < upright * 2) {
+    uprightVotes += 1;
+    return false;
+  }
+  documentTurn = best.turn;
+  pageTurns.set(number, best.turn);
+  pageCache.delete(number);
+  return true;
+}
+
 async function pageCells(page, number, viewport) {
   const cells = (await page.getTextContent()).items
     // 页面两侧竖排的 “Do not write in this area” 会和正文挤进同一行，要先排除。
@@ -1827,7 +1936,9 @@ async function pageCells(page, number, viewport) {
       const [x, y] = viewport.convertToViewportPoint(item.transform[4], item.transform[5]);
       return { x, y, width: item.width, height: item.height || 10, text: item.str };
     });
-  if (cells.reduce((sum, cell) => sum + cell.text.length, 0) >= OCR_PAGE_MIN_CHARS) return cells;
+  // 转正过的页面和乱码文字层都不能用自带的文字，要自己 OCR。
+  const usable = !pageTurns.has(number) && !looksGarbled(cells.map((cell) => cell.text).join(' '));
+  if (usable && cells.reduce((sum, cell) => sum + cell.text.length, 0) >= OCR_PAGE_MIN_CHARS) return cells;
   const scanned = await ocrPageCells(number, viewport);
   ocrCells.set(number, scanned);
   return scanned;
@@ -4268,10 +4379,12 @@ async function readPdfRows(onPage = () => {}) {
   const pdf = images ? null : await ensurePdf();
   const total = await pageCount();
   const pages = [];
+  documentTurn = null;
+  uprightVotes = 0;
   for (let number = 1; number <= total; number++) {
     onPage(number, total);
     const page = images ? null : await pdf.getPage(number);
-    const viewport = images ? await imageViewport(number) : page.getViewport({ scale: 1 });
+    let viewport = images ? await imageViewport(number) : turnedViewport(page, 1);
     let layout = null;
     if (!images) {
       try {
@@ -4283,12 +4396,19 @@ async function readPdfRows(onPage = () => {}) {
     }
     // 字很少的页面（比如只有一张图的一题）不一定是扫描件，只有整页是图片时才 OCR。
     const textLength = layout ? layout.glyphs.filter((g) => (g.ch || '').trim()).length : 0;
-    if (layout && (textLength >= OCR_PAGE_MIN_CHARS || (textLength > 0 && !layout.fullImage))) {
+    // 老扫描件常带一层当年自动识别的文字，几乎全是乱码（“* f 3 z = < a >”）：这种页面改用我们自己的 OCR。
+    const garbled = !images && layout && layout.fullImage && textLength >= OCR_PAGE_MIN_CHARS && looksGarbled(await pageText(page));
+    if (layout && !garbled && (textLength >= OCR_PAGE_MIN_CHARS || (textLength > 0 && !layout.fullImage))) {
       pages.push({ number, rows: layoutRows(layout, viewport, number), height: viewport.height, width: viewport.width });
       continue;
     }
+    // 老扫描件常整页横放（一张纸印两页），OCR 只能读出乱码：先判断方向，转正后再读。
+    if (!images && (!layout || layout.fullImage) && await orientPage(page, number)) viewport = turnedViewport(page, 1);
     let unsorted;
-    if (images) {
+    if (garbled) {
+      unsorted = await ocrPageCells(number, viewport);
+      ocrCells.set(number, unsorted);
+    } else if (images) {
       unsorted = await ocrPageCells(number, viewport);
       ocrCells.set(number, unsorted);
     } else {
@@ -4298,6 +4418,7 @@ async function readPdfRows(onPage = () => {}) {
     pages.push({ number, rows: scannedRows, height: viewport.height, width: viewport.width });
   }
   await recoverMissingQuestions(pages);
+  if (pageTurns.size && state.meta) state.meta.page_turns = Object.fromEntries(pageTurns); // 从题库重新打开时按同样方向渲染。
   return pages;
 }
 
@@ -4419,6 +4540,36 @@ function ocrQuestionHeading(text, previous) {
   return [text, number, `${isMarks ? match[1] : ''} ${match[2]}`];
 }
 
+// 九十年代的卷子把题号写成英文数字：“QUESTION ONE (15 MARKS)”。OCR 还会读散成 “Q U E S T I O \ O N E ( 1 5m a t k s )”、“QUESTIONT'O (I5 MARKS)”。
+const NUMBER_WORDS = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN', 'ELEVEN', 'TWELVE'];
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  }
+  return d[a.length][b.length];
+}
+function wordQuestionHeading(text, previous, fuzzy) {
+  const plain = latexToPlain(text);
+  if (/contin/i.test(plain) || /[a-z]/.test(plain.replace(/\(.*$/, '').replace(/\s+/g, ''))) return null; // 题号部分必须全大写，正文句子不算。
+  const marks = /\(\s*([\dIlOoSs ]{1,4})\s*m\s*a\s*[rt]\s*k\s*s?\s*\)/i.exec(plain);
+  const head = plain.replace(/\(.*$/, '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  const match = /^QUE?ST?I?O?N?(.*)$/.exec(head);
+  if (!match || head.length < 8) return null;
+  const word = match[1].replace(/1/g, 'W');
+  let index = NUMBER_WORDS.indexOf(word);
+  if (index < 0 && fuzzy && word.length >= 3) {
+    const best = NUMBER_WORDS.map((w, i) => [editDistance(word, w), i]).sort((a, b) => a[0] - b[0])[0];
+    if (best[0] <= 1) index = best[1];
+  }
+  if (index < 0 && !(fuzzy && marks && word.length <= 6)) return null;
+  const expected = previous ? Number(previous.question_number) + 1 : 1;
+  const number = index >= 0 && (!fuzzy || Math.abs(index + 1 - expected) <= 1) ? index + 1 : expected;
+  const total = marks ? marks[1].replace(/./g, (c) => OCR_DIGITS[c] || c).replace(/\D/g, '') : '';
+  return [text, String(number), total ? `(${total} marks)` : ''];
+}
+
 // 同时处理 PDF 和 Word：输入是按阅读顺序排好的行。
 function parseQuestions(rows) {
   // 校内卷常用 “Part A: 标题” 分大题，没有 Question 编号。
@@ -4506,7 +4657,7 @@ function parseQuestions(rows) {
       continue;
     }
     const partHeading = usesParts ? PART_HEADING.exec(text) : null;
-    let heading = QUESTION_LINE.exec(text) || (partHeading ? [text, partHeading[1], partHeading[2]] : null) || (row.ocr ? ocrQuestionHeading(text, question) : null);
+    let heading = QUESTION_LINE.exec(text) || (partHeading ? [text, partHeading[1], partHeading[2]] : null) || (row.ocr ? ocrQuestionHeading(text, question) : null) || wordQuestionHeading(text, question, !!row.ocr);
     // OCR 读错的页眉不能算新题：题号必须往后走，或者带着分值。
     // 这样的行可能是题目里的表格（比如表头 “Question 1 2 3 4 5”），留在当前题里，不能当噪声涂掉。
     if (heading && row.ocr && question && question.section === section && Number(heading[1]) <= Number(question.question_number) && !/mark/i.test(text)) heading = null;
@@ -4567,6 +4718,19 @@ function parseQuestions(rows) {
       return '';
     }).trim();
 
+    // 题末的 “Total 16 marks”：整道题的总分，不是最后一个小问的分值（NEAP 等模拟卷）。
+    const plainLine = latexToPlain(text).replace(/\s+/g, ' ').trim();
+    const totalLine = /^Total\s*:?\s*(\d+)\s*marks?\.?$/i.exec(plainLine);
+    if (totalLine) {
+      question.stated_total = Number(totalLine[1]);
+      continue;
+    }
+    // “1 + 3 + 1 = 5 marks”：几个小问的分值写在一行（MAV、NEAP 等）。
+    const sumLine = /^((?:\d+\s*\+\s*)+\d+)\s*=\s*(\d+)\s*marks?\.?$/i.exec(plainLine);
+    if (sumLine) {
+      applyMarkSum(question, sumLine[1].split('+').map(Number), Number(sumLine[2]));
+      continue;
+    }
     const only = MARKS_ONLY.exec(text);
     if (only) {
       if (part) part.marks = Number(only[1]);
@@ -4574,7 +4738,7 @@ function parseQuestions(rows) {
       continue;
     }
     // 行尾的分值属于这一行的小问，要等小问建好后再记录。
-    const trailing = /^(.*?)\s*(?:(\d+)\s+marks?|\[(\d+)\])$/i.exec(text); // “2 marks” 或校内卷的 “[2]”。
+    const trailing = /^(.*?)\s*(?:\b(\d+)\s*marks?\.?|\[(\d+)\])$/i.exec(text); // “2 marks”、“3marks” 或校内卷的 “[2]”。
     if (trailing) text = trailing[1];
 
     // OCR 常把粗体的小问字母读错：只有形状接近、且正好是下一个字母时才纠正。
@@ -4622,9 +4786,30 @@ function parseQuestions(rows) {
   return questions;
 }
 
+// “a + b + c = N marks” 一行：
+//   前面最后几个小问已经逐个标了同样的分 → 这一行只是汇总，不再计分；
+//   这几个小问还没有分值 → 按顺序分给它们（如 e.i、e.ii、e.iii 各 2 分）；
+//   都不是 → 记到当前小问上。
+function applyMarkSum(q, addends, total) {
+  const leaves = q.sub_parts.filter((p) => !q.sub_parts.some((other) => other.label.startsWith(`${p.label}.`)));
+  const recent = leaves.slice(-addends.length);
+  if (recent.length === addends.length) {
+    // 已标的和这一行一致、没标的补上（也包括全都没标、全都标过的情况）。
+    if (recent.every((p, i) => p.marks === null || p.marks === addends[i])) {
+      recent.forEach((p, i) => { p.marks = addends[i]; });
+      return;
+    }
+  }
+  const last = q.sub_parts[q.sub_parts.length - 1];
+  if (last && last.marks === null) last.marks = total;
+  else if (!q.sub_parts.length && q.marks === null) q.marks = total;
+}
+
 function finishQuestion(q) {
   // 只有标题的父小问（如 a. 后面全是 i、ii）保留题干，不计分。
   const partMarks = q.sub_parts.reduce((sum, p) => sum + (p.marks || 0), 0);
+  // 题末写了 “Total N marks” 时以它为准。
+  if (q.marks === null && q.stated_total) q.marks = q.stated_total;
   q.marks = q.marks !== null ? q.marks : (partMarks || (q.options >= 3 ? 1 : null));
   q.marks_mismatch = q.sub_parts.length > 0 && partMarks !== q.marks;
   if (q.options >= 3) q.question_type = 'multiple choice';
@@ -6491,28 +6676,134 @@ function fillSelect(select, options, keep = true) {
   if (keep && options.some(([value]) => value === previous)) select.value = previous;
 }
 
+/* ---------- 题库搜索 ----------
+ * 老师输入题干里的词或关键词：不分大小写，公式按纯文字比较，复数和词尾变化也算（derivatives、differentiation 能搜到 derivative、differentiate）。
+ * 引号里的整句要原样出现。每个词都要在题目里出现（题干、小问、选项、知识点或来源都算），按匹配程度排序；
+ * 没有同时包含所有词的题时，退一步列出部分匹配的题。 */
+const SEARCH_SUFFIXES = ['ations', 'ation', 'ating', 'ated', 'ates', 'ings', 'ing', 'ions', 'ion', 'ies', 'ied', 'ate', 'es', 'ed', 'ly', 's', 'e', 'y'];
+function searchStem(word) {
+  for (const suffix of SEARCH_SUFFIXES) {
+    if (word.endsWith(suffix) && word.length - suffix.length >= 4) return word.slice(0, -suffix.length);
+  }
+  return word;
+}
+// 老师常用的说法和卷子里的写法不一样：搜 derivative 也要找到 differentiate 的题。值是词干前缀。
+const SEARCH_SYNONYMS = {
+  derivative: ['differenti'], differenti: ['derivativ'], integral: ['integr', 'antiderivativ', 'antidifferenti'], integr: ['integral', 'antiderivativ'],
+  antiderivativ: ['antidifferenti', 'integral'], antidifferenti: ['antiderivativ', 'integral'], gradient: ['slope'], slope: ['gradient'],
+  binomial: ['bernoulli'], prob: ['probabilit'], stat: ['statistic'], trig: ['trigonometr', 'sin', 'cos', 'tan'], log: ['logarithm', 'ln'], logarithm: ['log', 'ln'],
+  expon: ['exponential'], vector: ['vectors'], matrix: ['matric'], matric: ['matrix'],
+};
+const searchTokens = (text) => String(text || '').toLowerCase().match(/[a-z0-9]+/g) || [];
+const searchPlain = (text) => searchTokens(latexToPlain(String(text || ''))).join(' ');
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function parseSearch(query) {
+  const phrases = [];
+  const rest = String(query || '').replace(/["“”]([^"“”]+)["“”]?/g, (m, phrase) => {
+    const tokens = searchTokens(phrase).join(' ');
+    if (tokens) phrases.push(tokens);
+    return ' ';
+  });
+  const words = [...new Set(searchTokens(rest))].map((word) => {
+    const stem = /^\d+$/.test(word) ? word : searchStem(word);
+    return { word, stem, also: SEARCH_SYNONYMS[word] || SEARCH_SYNONYMS[stem] || [] };
+  });
+  return { phrases, words, empty: !phrases.length && !words.length };
+}
+
+// 每道题的可搜文字只算一次（题库可能上千题，每按一次键都要重新筛）。
+const searchCache = new WeakMap();
+function searchBody(row, labels) {
+  return [row.text, row.stem, ...(row.sub_parts || []).map((p) => `${labels ? `${p.label || ''}. ` : ''}${p.text || ''}`),
+    ...(row.gen_parts || []).map((p) => p.text), ...(row.options || []).map((o) => (typeof o === 'string' ? o : o && o.text))].filter(Boolean).join(' ');
+}
+function searchFields(row) {
+  let fields = searchCache.get(row);
+  if (fields) return fields;
+  fields = [
+    { weight: 1, text: searchPlain(searchBody(row, false)) },
+    { weight: 3, text: searchPlain([row.topic, row.question_type, ...(row.alternative_topics || [])].filter(Boolean).join(' ')) },
+    { weight: 2, text: searchPlain([row.subject, row.unit, row.generated ? 'AI' : paperLabel(row), row.source && row.source.label, row.section, row.area].filter(Boolean).join(' ')) },
+  ];
+  fields.forEach((field) => { field.tokens = field.text.split(' '); });
+  searchCache.set(row, fields);
+  return fields;
+}
+
+// 返回 { score, matched }：matched 是命中的词数（整句算一个）。
+function searchScore(row, search) {
+  const fields = searchFields(row);
+  let score = 0;
+  let matched = 0;
+  search.phrases.forEach((phrase) => {
+    const best = Math.max(0, ...fields.map((f) => (` ${f.text} `.includes(` ${phrase} `) ? f.weight * 3 : 0)));
+    if (best) { matched += 1; score += best; }
+  });
+  search.words.forEach(({ word, stem, also }) => {
+    let best = 0;
+    fields.forEach((field) => {
+      let count = 0;
+      let exact = false;
+      field.tokens.forEach((token) => {
+        if (token === word) { count += 1; exact = true; } else if ((stem.length >= 4 && token.startsWith(stem)) || also.some((a) => (a.length <= 3 ? token === a : token.startsWith(a)))) count += 1;
+      });
+      if (count) best = Math.max(best, field.weight * (1 + Math.log(count)) * (exact ? 1 : 0.8));
+    });
+    if (best) { matched += 1; score += best; }
+  });
+  return { score, matched };
+}
+
+// 题干里第一个命中的位置前后各取一段，命中的词标黄。用 DOM 拼，不拼 HTML，题目文字里有尖括号也安全。
+function searchSnippet(row, search) {
+  const body = latexToPlain(searchBody(row, true)).replace(/\s+/g, ' ').trim();
+  if (!body) return null;
+  const parts = [...search.phrases.map((p) => p.split(' ').map(escapeRegex).join('[^a-z0-9]+')),
+    ...search.words.flatMap(({ word, stem, also }) => [`${escapeRegex(stem.length >= 4 ? stem : word)}[a-z]*`, ...also.map((a) => (a.length <= 3 ? `${escapeRegex(a)}\\b` : `${escapeRegex(a)}[a-z]*`))])];
+  const pattern = new RegExp(`\\b(?:${parts.join('|')})`, 'gi');
+  const first = body.search(pattern);
+  const from = Math.max(0, first - 70);
+  let text = body.slice(from, from + 240);
+  if (from > 0) text = `…${text}`;
+  if (from + 240 < body.length) text += '…';
+  const node = el('div', 'pick-snippet');
+  let last = 0;
+  for (const match of text.matchAll(pattern)) {
+    node.append(document.createTextNode(text.slice(last, match.index)), el('mark', '', match[0]));
+    last = match.index + match[0].length;
+  }
+  node.append(document.createTextNode(text.slice(last)));
+  return node;
+}
+
+const pickSearch = { parsed: null, partial: false };
+
 function pickRows() {
   const subject = $('kSubject').value;
   const topic = $('kTopic').value;
   const level = $('kLevel').value;
   const type = $('kType').value;
   const paper = $('kPaper').value;
-  const words = $('kSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return paperState.rows
+  const search = parseSearch($('kSearch').value);
+  pickSearch.parsed = search.empty ? null : search;
+  pickSearch.partial = false;
+  const filtered = paperState.rows
     .filter((row) => (row.generated ? $('kAi').checked && row.status === 'approved' : hasImage(row)))
     .filter((row) => !subject || row.subject === subject)
     .filter((row) => !topic || row.topic === topic)
     .filter((row) => !level || (row.difficulty || 'none') === level)
     .filter((row) => !type || row.question_type === type)
     .filter((row) => !paper || paperLabel(row) === paper)
-    .filter((row) => {
-      if (!words.length) return true;
-      // 真题的小问在 sub_parts，AI 题的在 gen_parts，选项在 options。
-      const text = latexToPlain([row.text, row.stem || '', ...(row.sub_parts || []).map((p) => p.text), ...(row.gen_parts || []).map((p) => p.text), ...(row.options || [])].join(' ')).toLowerCase();
-      return words.every((word) => text.includes(word));
-    })
     .sort((a, b) => paperLabel(a).localeCompare(paperLabel(b)) || String(a.section || '').localeCompare(String(b.section || ''))
       || naturalNumber(a.question_number) - naturalNumber(b.question_number) || String(a.created || '').localeCompare(String(b.created || '')));
+  if (search.empty) return filtered;
+  // 有搜索词时按匹配程度排序（同分时保持试卷、题号顺序）。
+  const total = search.phrases.length + search.words.length;
+  const scored = filtered.map((row, order) => ({ row, order, ...searchScore(row, search) })).filter((item) => item.matched);
+  let hits = scored.filter((item) => item.matched === total);
+  if (!hits.length && total > 1) { hits = scored; pickSearch.partial = hits.length > 0; }
+  return hits.sort((a, b) => b.matched - a.matched || b.score - a.score || a.order - b.order).map((item) => item.row);
 }
 
 function refreshPickFilters() {
@@ -6554,6 +6845,8 @@ function renderPickList() {
     const head = el('div', 'row');
     head.append(box, el('span', 'hint', `${row.generated ? 'AI 出题' : row.source.label} · ${row.marks} 分 · ${DIFFICULTY_LABELS[row.difficulty] || '未标难度'}`));
     item.append(head, el('div', 'hint', row.topic || ''));
+    const snippet = pickSearch.parsed ? searchSnippet(row, pickSearch.parsed) : null;
+    if (snippet) item.append(snippet);
     if (row.generated) {
       item.append(generatedBody(row, true));
     } else {
@@ -6566,7 +6859,12 @@ function renderPickList() {
     host.append(item);
   });
   renderMath(host);
-  if (!rows.length) host.append(el('p', 'hint', '没有符合条件的题。'));
+  if (pickSearch.parsed && rows.length) {
+    host.prepend(el('p', 'hint', pickSearch.partial
+      ? `没有同时包含所有搜索词的题，下面是部分匹配的 ${rows.length} 题（按匹配程度排序）。`
+      : `找到 ${rows.length} 道题，按匹配程度排序。`));
+  }
+  if (!rows.length) host.append(el('p', 'hint', pickSearch.parsed ? '题库里没有搜到。可以换个说法、减少搜索词，或者把上面的科目、知识点等筛选改成“全部”。' : '没有符合条件的题。'));
   $('kMore').hidden = rows.length <= pickState.shown;
   $('kMore').textContent = `显示更多（还有 ${Math.max(0, rows.length - pickState.shown)} 题）`;
   renderPickCount();
@@ -6615,6 +6913,10 @@ function initBankPicker() {
   let timer = null;
   $('kSearch').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(rerender, 250); });
   $('kMore').addEventListener('click', () => { pickState.shown += PICK_PAGE; renderPickList(); });
+  $('bankSearchForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    searchBankFrom($('bankSearch').value.trim()).catch((e) => showAlert($('paperWarn'), '题库读取失败', String(e)));
+  });
   $('kAll').addEventListener('click', () => {
     pickRows().forEach((row) => { if (!pickState.selected.includes(row.source_id)) pickState.selected.push(row.source_id); });
     renderPickList();
@@ -6622,6 +6924,21 @@ function initBankPicker() {
   $('kNone').addEventListener('click', () => { pickState.selected = []; renderPickList(); });
   $('kWord').addEventListener('click', exportPickedWord);
   $('kAdd').addEventListener('click', addPickedToPaper);
+}
+
+// 分析页的题库栏里直接搜：跳到组卷页的“从题库选题”，带上搜索词，其他筛选放宽到全部。
+async function searchBankFrom(query) {
+  showView('paper');
+  await openPaperView();
+  if ($('paperForm').hidden) return;
+  ['kSubject', 'kTopic', 'kLevel', 'kType', 'kPaper'].forEach((id) => { $(id).value = ''; });
+  $('kSearch').value = query;
+  $('pickPanel').open = true;
+  refreshPickFilters();
+  pickState.shown = PICK_PAGE;
+  renderPickList();
+  $('pickPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('kSearch').focus();
 }
 
 function showView(name) {
@@ -7893,8 +8210,111 @@ async function parseByRules(taxonomy) {
   return { paper, questions, coverNote: coverWarning(readCover(paperText), questions) };
 }
 
+// 老扫描件常把两页印在一张横放的纸上（左右两栏各是一页）。按行读文字会把左右两页拼成一行，裁图也会把两页裁在一起。
+// 整份都是扫描页时：先把每页转正，横向的页面中间有一条空白竖缝就从缝里切成两页，之后按图片处理。原卷的指纹按原 PDF 算。
+function twoUpGutter(canvas) {
+  if (canvas.width < canvas.height * 1.15) return null;
+  const scale = Math.min(1, 800 / canvas.width);
+  const small = document.createElement('canvas');
+  small.width = Math.round(canvas.width * scale);
+  small.height = Math.round(canvas.height * scale);
+  const ctx = small.getContext('2d');
+  ctx.drawImage(canvas, 0, 0, small.width, small.height);
+  const { data } = ctx.getImageData(0, 0, small.width, small.height);
+  const cols = new Float64Array(small.width);
+  // 上下各去掉 8%，页眉横线和装订说明常常横跨两页。
+  for (let y = Math.round(small.height * 0.08); y < small.height * 0.92; y++) {
+    for (let x = 0; x < small.width; x++) {
+      const i = (y * small.width + x) * 4;
+      if (data[i] + data[i + 1] + data[i + 2] < 450) cols[x] += 1;
+    }
+  }
+  const total = cols.reduce((sum, v) => sum + v, 0) / small.width;
+  let best = null;
+  for (let x = Math.round(small.width * 0.4); x <= small.width * 0.6; x++) {
+    const around = (cols[x - 1] + cols[x] + cols[x + 1]) / 3;
+    if (!best || around < best.ink) best = { x, ink: around };
+  }
+  // 竖缝几乎没有墨迹（扫描噪点或装订线允许一点），两边都有正文。
+  if (!best || best.ink > Math.max(2, total * 0.08)) return null;
+  const left = cols.slice(0, best.x).reduce((sum, v) => sum + v, 0);
+  const right = cols.slice(best.x).reduce((sum, v) => sum + v, 0);
+  if (left < total * small.width * 0.15 || right < total * small.width * 0.15) return null;
+  return best.x / scale;
+}
+
+async function splitTwoUpScan() {
+  const pdf = await ensurePdf();
+  if (pdf.numPages > 40) return false;
+  // 大部分页面有能用的文字层就不是扫描件（扫描件里偶尔夹一页打印的公式表，不影响）。
+  let typed = 0;
+  for (let number = 1; number <= pdf.numPages; number++) {
+    const text = await pageText(await pdf.getPage(number));
+    if (text.replace(/\s+/g, '').length >= OCR_PAGE_MIN_CHARS && !looksGarbled(text)) typed += 1;
+  }
+  if (typed > pdf.numPages / 2) return false;
+  const original = state.sourceFiles;
+  const sha = await fileSha256(new Blob(original));
+  documentTurn = null;
+  uprightVotes = 0;
+  const sheets = [];
+  for (let number = 1; number <= pdf.numPages; number++) {
+    $('loaderText').textContent = `正在整理扫描页（${number} / ${pdf.numPages}）…`;
+    const page = await pdf.getPage(number);
+    await orientPage(page, number);
+    const preview = await getPageCanvas(number);
+    sheets.push({ page, preview, gutter: twoUpGutter(preview) });
+  }
+  // 一张横纸两页的扫描件每张都是这样；只有一两张横页（比如封面勘误）不算。
+  const split = sheets.filter((sheet) => sheet.gutter !== null).length;
+  if (split < Math.max(2, pdf.numPages / 2)) return false;
+  const halves = [];
+  for (const { page, preview, gutter } of sheets) {
+    if (gutter === null) {
+      halves.push(preview);
+      continue;
+    }
+    const base = turnedViewport(page, 1);
+    // 切开后每半页的长边仍是 PAGE_LONG_SIDE_PX，清晰度不降。
+    const viewport = turnedViewport(page, PAGE_LONG_SIDE_PX / Math.max(base.width / 2, base.height));
+    const full = document.createElement('canvas');
+    full.width = Math.round(viewport.width);
+    full.height = Math.round(viewport.height);
+    await page.render({ canvasContext: full.getContext('2d'), viewport, intent: 'print' }).promise;
+    const cut = Math.round(gutter / preview.width * full.width);
+    [[0, cut], [cut, full.width]].forEach(([from, to]) => {
+      const half = document.createElement('canvas');
+      half.width = to - from;
+      half.height = full.height;
+      const hctx = half.getContext('2d');
+      hctx.fillStyle = '#fff';
+      hctx.fillRect(0, 0, half.width, half.height);
+      hctx.drawImage(full, from, 0, half.width, half.height, 0, 0, half.width, half.height);
+      halves.push(half);
+    });
+  }
+  const base = (state.sourceFile.name || 'scan').replace(/\.pdf$/i, '');
+  const files = [];
+  for (const [index, canvas] of halves.entries()) {
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+    files.push(new File([blob], `${base}-p${index + 1}.jpg`, { type: 'image/jpeg' }));
+  }
+  if (state.pdf) state.pdf.destroy();
+  state.pdf = null;
+  pageCache.clear();
+  pageTurns.clear();
+  state.sourceKind = 'images';
+  state.sourceFiles = files;
+  state.meta.file_type = 'images';
+  state.meta.files = files.map((file) => file.name);
+  state.meta.file_sha256 = sha;
+  state.meta.two_up = { from: original.map((file) => file.name), sheets: pdf.numPages, split, pages: files.length };
+  return true;
+}
+
 async function runRules(taxonomy, started) {
   state.figuresSkipped = false;
+  if (state.sourceKind === 'pdf') await splitTwoUpScan();
   const { paper, questions, coverNote } = await parseByRules(taxonomy);
   if (state.sourceKind !== 'docx') {
     await attachPdfImages(questions, (index, total) => {
@@ -7902,7 +8322,7 @@ async function runRules(taxonomy, started) {
     });
   }
   state.paper = paper;
-  state.meta.file_sha256 = await fileSha256(new Blob(state.sourceFiles));
+  state.meta.file_sha256 = state.meta.file_sha256 || await fileSha256(new Blob(state.sourceFiles));
   const raw = questions.map((q) => ({
     ...q,
     difficulty: '', // 难度由人工标注。
@@ -8628,8 +9048,8 @@ async function renderImagePage(pageNumber) {
 async function renderPdfPage(pageNumber) {
   const pdf = await ensurePdf();
   const page = await pdf.getPage(pageNumber);
-  const base = page.getViewport({ scale: 1 });
-  const viewport = page.getViewport({ scale: PAGE_LONG_SIDE_PX / Math.max(base.width, base.height) });
+  const base = turnedViewport(page, 1);
+  const viewport = turnedViewport(page, PAGE_LONG_SIDE_PX / Math.max(base.width, base.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(viewport.width);
   canvas.height = Math.round(viewport.height);
@@ -8682,7 +9102,7 @@ function cropImage(canvas, box) {
 // 找出页面上的正文行：去掉它们后，剩下的墨迹基本就是配图。
 async function bodyTextRects(pageNumber, width, height) {
   const page = state.sourceKind === 'images' ? null : await (await ensurePdf()).getPage(pageNumber);
-  const viewport = page ? page.getViewport({ scale: 1 }) : await imageViewport(pageNumber);
+  const viewport = page ? turnedViewport(page, 1) : await imageViewport(pageNumber);
   const rows = new Map();
   const addCell = (x, y, item) => {
     const key = Math.round(y / 3);
@@ -9404,9 +9824,14 @@ const bank = {
     const newIds = new Set(questions.map((q) => q.source_id));
     questions.forEach((q) => this.stamp(q, byId.get(q.source_id)));
     this.stamp(paper, old);
+    // 整卷导入时带的类型和答案、考试报告，重新分析这份试卷后也要留着。
+    if (old) {
+      if (!paper.kind && old.kind) paper.kind = old.kind;
+      if (!paper.attachments && old.attachments) paper.attachments = old.attachments;
+    }
     const used = new Set([
       ...questions.flatMap((q) => [q.snapshot_asset, ...(q.figures || []).map((f) => f.image_asset)]),
-      ...paper.source_assets,
+      ...paper.source_assets, ...(paper.attachments || []).map((item) => item.asset),
     ].filter(Boolean));
     const oldAssets = [
       ...oldRecords.flatMap((q) => [q.snapshot_asset, ...(q.figures || []).map((f) => f.image_asset)]),
@@ -9424,7 +9849,8 @@ const bank = {
     const paper = await this.getPaper(paperId);
     if (!paper) return;
     const records = (await this.getQuestions(paper.question_ids)).filter(Boolean);
-    const assets = [...records.flatMap((q) => [q.snapshot_asset, ...(q.figures || []).map((f) => f.image_asset)]), ...paper.source_assets].filter(Boolean);
+    const assets = [...records.flatMap((q) => [q.snapshot_asset, ...(q.figures || []).map((f) => f.image_asset)]), ...paper.source_assets,
+      ...(paper.attachments || []).map((item) => item.asset)].filter(Boolean);
     await this.write([
       { table: 'questions', remove: paper.question_ids },
       { table: 'papers', remove: [paperId] },
@@ -9862,24 +10288,85 @@ async function renderBank() {
 }
 
 // 题库里的试卷：可以重新打开（继续审核、调整裁图），也可以单独删除。
+// 整卷也在题库里：每份试卷一条，带原卷文件，按科目、类型、年份分类。切不出题的老卷、Word 97 的 .doc 也收录，只是不能打开审核。
+// 训练语料导入的试卷还可能带着答案和考试报告（attachments），可以直接下载。
+const PAPER_KINDS = { exam: '试卷', solutions: '答案', report: '考试报告' };
+const PAPER_LIST_LIMIT = 80;
+const bankPaperFilter = { subject: '', kind: '', text: '', shown: PAPER_LIST_LIMIT };
+const paperName = (paper) => [paper.year, paper.publisher, paper.paper_title, paper.paper_type].filter((part) => part !== null && part !== undefined && part !== '' && part !== 'Unknown').join(' ') || paper.file_name || paper.paper_id;
+
+async function downloadBankAsset(id, name) {
+  const blob = await bank.assetBlob(id);
+  if (!blob) { window.alert('题库里找不到这个文件。'); return; }
+  download(name || id, blob, blob.type);
+}
+
 async function renderBankPapers() {
   const host = $('bankPapers');
   host.textContent = '';
-  const papers = (await bank.listPapers()).sort((a, b) => String(b.year || '').localeCompare(String(a.year || '')) || String(a.paper_title || '').localeCompare(String(b.paper_title || '')));
-  if (!papers.length) return;
+  const all = (await bank.listPapers()).sort((a, b) => String(a.subject || '').localeCompare(String(b.subject || ''))
+    || String(b.year || '').localeCompare(String(a.year || '')) || String(a.publisher || '').localeCompare(String(b.publisher || ''))
+    || String(a.paper_type || '').localeCompare(String(b.paper_type || '')));
+  if (!all.length) return;
+  const subjects = [...new Set(all.map((paper) => paper.subject || '未识别'))].sort();
+  const kinds = [...new Set(all.map((paper) => paper.kind || 'exam'))];
+  const words = bankPaperFilter.text.toLowerCase().split(/\s+/).filter(Boolean);
+  const papers = all
+    .filter((paper) => !bankPaperFilter.subject || (paper.subject || '未识别') === bankPaperFilter.subject)
+    .filter((paper) => !bankPaperFilter.kind || (paper.kind || 'exam') === bankPaperFilter.kind)
+    .filter((paper) => words.every((word) => `${paperName(paper)} ${paper.file_name || ''} ${paper.subject || ''}`.toLowerCase().includes(word)));
+
+  const filters = el('div', 'row bank-paper-filters');
+  const subject = el('select');
+  [['', `全部科目（${all.length} 份）`], ...subjects.map((name) => [name, `${name}（${all.filter((p) => (p.subject || '未识别') === name).length}）`])]
+    .forEach(([value, label]) => subject.append(new Option(label, value)));
+  subject.value = bankPaperFilter.subject;
+  subject.setAttribute('aria-label', '按科目筛选试卷');
+  const kind = el('select');
+  [['', '全部类型'], ...kinds.map((name) => [name, PAPER_KINDS[name] || name])].forEach(([value, label]) => kind.append(new Option(label, value)));
+  kind.value = bankPaperFilter.kind;
+  kind.setAttribute('aria-label', '按类型筛选试卷');
+  const text = el('input');
+  text.type = 'search';
+  text.placeholder = '筛选试卷：年份、出版方、文件名';
+  text.value = bankPaperFilter.text;
+  text.setAttribute('aria-label', '筛选试卷');
+  const rerender = () => { bankPaperFilter.shown = PAPER_LIST_LIMIT; renderBankPapers(); };
+  subject.addEventListener('change', () => { bankPaperFilter.subject = subject.value; rerender(); });
+  kind.addEventListener('change', () => { bankPaperFilter.kind = kind.value; rerender(); });
+  let timer = null;
+  text.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { bankPaperFilter.text = text.value; rerender().then(() => { const box = $('bankPapers').querySelector('input[type=search]'); if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } }); }, 300); });
+  filters.append(subject, kind, text);
+
   const table = el('table', 'bank-table');
   const header = el('tr');
-  [['试卷', ''], ['题数', 'num'], ['原卷', ''], ['', '']].forEach(([label, name]) => header.append(el('th', name, label)));
+  [['试卷', ''], ['科目', ''], ['题数', 'num'], ['原卷', ''], ['', '']].forEach(([label, name]) => header.append(el('th', name, label)));
   table.append(header);
-  papers.forEach((paper) => {
+  papers.slice(0, bankPaperFilter.shown).forEach((paper) => {
     const row = el('tr');
-    const name = [paper.year, paper.publisher, paper.paper_title, paper.paper_type].filter((part) => part !== null && part !== undefined && part !== '').join(' ');
+    const name = paperName(paper);
     const actions = el('td', 'bank-actions');
+    const openable = paper.source_assets.length && ['pdf', 'docx', 'images'].includes(paper.file_type || 'pdf');
     const open = el('button', '', '打开');
     open.type = 'button';
-    open.disabled = !paper.source_assets.length;
-    open.title = paper.source_assets.length ? '打开这份试卷，继续审核或调整裁图' : '旧版本入库的试卷没有保存原卷，请重新分析原卷文件';
+    open.disabled = !openable;
+    open.title = !paper.source_assets.length ? '旧版本入库的试卷没有保存原卷，请重新分析原卷文件'
+      : openable ? (paper.question_ids.length ? '打开这份试卷，继续审核或调整裁图' : '这份试卷还没有切出题，打开后可以看原卷') : '这种格式不能在页面里打开，请下载原卷';
     open.addEventListener('click', () => openPaperFromBank(paper.paper_id));
+    actions.append(open);
+    if (paper.source_assets.length) {
+      const original = el('button', '', '下载原卷');
+      original.type = 'button';
+      original.addEventListener('click', () => downloadBankAsset(paper.source_assets[0], paper.file_name));
+      actions.append(original);
+    }
+    (paper.attachments || []).forEach((item) => {
+      const extra = el('button', '', PAPER_KINDS[item.kind] || '附件');
+      extra.type = 'button';
+      extra.title = item.file_name || '';
+      extra.addEventListener('click', () => downloadBankAsset(item.asset, item.file_name));
+      actions.append(extra);
+    });
     const remove = el('button', '', '删除');
     remove.type = 'button';
     remove.addEventListener('click', async () => {
@@ -9892,12 +10379,21 @@ async function renderBankPapers() {
       }
       await renderBank();
     });
-    actions.append(open, remove);
-    row.append(el('td', '', name || paper.file_name || paper.paper_id), el('td', 'num', String(paper.question_ids.length)),
-      el('td', '', paper.source_assets.length ? '已保存' : '没有'), actions);
+    actions.append(remove);
+    const status = paper.meta && paper.meta.parse_status;
+    const count = paper.question_ids.length ? String(paper.question_ids.length) : (status === 'unsupported' ? '只存整卷' : (paper.kind && paper.kind !== 'exam') ? '—' : '0');
+    const label = el('td', '', name);
+    if ((paper.kind || 'exam') !== 'exam') label.append(el('span', 'hint', ` · ${PAPER_KINDS[paper.kind] || paper.kind}`));
+    row.append(label, el('td', '', paper.subject || '未识别'), el('td', 'num', count), el('td', '', paper.source_assets.length ? (paper.file_type || 'pdf').toUpperCase() : '没有'), actions);
     table.append(row);
   });
-  host.append(el('h4', '', '试卷'), table);
+  host.append(el('h4', '', `试卷（${papers.length === all.length ? `${all.length} 份` : `筛出 ${papers.length} / ${all.length} 份`}）`), filters, table);
+  if (papers.length > bankPaperFilter.shown) {
+    const more = el('button', '', `显示更多（还有 ${papers.length - bankPaperFilter.shown} 份）`);
+    more.type = 'button';
+    more.addEventListener('click', () => { bankPaperFilter.shown += PAPER_LIST_LIMIT; renderBankPapers(); });
+    host.append(more);
+  }
 }
 
 // 题库记录 → 页面上的题（重新打开试卷时用）。图片读成 data URL，导出和打印都能直接用。
@@ -9947,6 +10443,8 @@ async function openPaperFromBank(paperId) {
     if (state.pdf) state.pdf.destroy();
     state.pdf = null;
     pageCache.clear();
+    pageTurns.clear();
+    Object.entries((paper.meta && paper.meta.page_turns) || {}).forEach(([page, turn]) => pageTurns.set(Number(page), turn));
     state.meta = { ...paper.meta, opened_from_bank: new Date().toISOString() };
     state.paper = { ...(paper.info || {}), subject: paper.subject, unit: paper.unit, year: paper.year, publisher: paper.publisher, paper_title: paper.paper_title, paper_type: paper.paper_type };
     state.cropPages = paper.crop ? new Map(paper.crop.pages) : null;
@@ -10589,6 +11087,7 @@ async function analyzeCurrent() {
   if (state.pdf) state.pdf.destroy();
   state.pdf = null;
   pageCache.clear();
+  pageTurns.clear();
   state.savedAssets = new Map();   // 新的一份试卷：图片和原卷都要重新存。
   state.sourceSavedFor = null;
   state.cropPages = null;
