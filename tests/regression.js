@@ -76,6 +76,10 @@
     { file: 'TSFX/2009 TSFX Exam 2.pdf', corpus: true, note: '答案装订在同一文件里，题号重来一遍不能算新题；“Total = 12 marks”', total: [26, 80], checks: [] },
     { file: 'MAV/2010 MAV Exam 2.pdf', corpus: true, note: '续页页眉 “SECTION 2 (Cont’d)” 不是新的 Section', total: [26, 80], checks: [] },
     { file: 'MAV/2008 MAV Exam 1.pdf', corpus: true, note: '正文字体缺编码表，分值里的数字要按字形认', total: [9, 40], checks: [] },
+    { file: 'MAV/2003 MAV Exam 1.pdf', corpus: true, note: '选项整行在公式里（“\(A b>0\)”）也要认成选项', total: [32, 50], checks: [] },
+    { file: 'MAV/2018 MAV Exam 2.pdf', corpus: true, note: '选项里的 “577 marks” 不是分值', total: [24, 80], checks: [] },
+    { file: 'QAT/2016-qats-exam-2.pdf', corpus: true, note: '答案部分的 Section 写法和题目部分不同，题号重来一遍也要认出是答案', total: [25, 80], checks: [] },
+    { file: 'NEAP/2018 NEAP Exam 1.pdf', corpus: true, note: '扫描件文字层题号前有杂点：“. Question 4 (4 marks)”', scan: true, total: [7, 40], checks: [] },
   ];
 
   async function runFile(path, corpus) {

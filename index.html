@@ -1666,6 +1666,8 @@ const NOISE_LINE = /(?:do not write|^\d{4}\s+VCE\b|\b\d{4}\s+VCE\b.*\bExaminatio
 // 多道题共用一段材料：“Use the following information to answer Questions 1 and 2.”
 const SHARED_LINE = /^(?:Use the|The) following\b.*\bQuestions?\s+(\S+?)(?:\s*(?:and|to|,|[-–—])\s*(\S+?))?[.\s]*$/i;
 const MARKS_ONLY = /^(\d+)\s*marks?\.?$/i; // 有的卷子写成 “3marks”。
+// VCE 一道题最多二十几分、一问最多十来分。更大的 “N marks” 是题目内容（比如选项 “577 marks”），不是分值。
+const MAX_QUESTION_MARKS = 30;
 const PART_LINE = /^\(?([a-l])[.)]\s*(.*)$/;
 const ROMAN_LINE = /^\(?(iv|v?i{1,3}|v)[.)]\s*(.*)$/;
 const OPTION_LINE = /^[A-E]\.\s/;
@@ -4682,7 +4684,8 @@ function parseQuestions(rows) {
       continue;
     }
     const partHeading = usesParts ? PART_HEADING.exec(text) : null;
-    let heading = QUESTION_LINE.exec(text) || (partHeading ? [text, partHeading[1], partHeading[2]] : null) || (row.ocr ? ocrQuestionHeading(text, question) : null) || wordQuestionHeading(text, question, !!row.ocr);
+    const headingText = text.replace(/^[^\w\\(]{1,3}\s*(?=Question\b)/i, '');
+    let heading = QUESTION_LINE.exec(headingText) || (partHeading ? [text, partHeading[1], partHeading[2]] : null) || (row.ocr ? ocrQuestionHeading(text, question) : null) || wordQuestionHeading(text, question, !!row.ocr);
     // OCR 读错的页眉不能算新题：题号必须往后走，或者带着分值。
     // 这样的行可能是题目里的表格（比如表头 “Question 1 2 3 4 5”），留在当前题里，不能当噪声涂掉。
     if (heading && row.ocr && question && question.section === section && Number(heading[1]) <= Number(question.question_number) && !/mark/i.test(text)) heading = null;
@@ -4757,13 +4760,14 @@ function parseQuestions(rows) {
       continue;
     }
     const only = MARKS_ONLY.exec(text);
-    if (only) {
+    if (only && Number(only[1]) <= MAX_QUESTION_MARKS) {
       if (part) part.marks = Number(only[1]);
       else if (question.marks === null) question.marks = Number(only[1]); // “Part A … 15 marks” 的总分单独一行。
       continue;
     }
     // 行尾的分值属于这一行的小问，要等小问建好后再记录。
-    const trailing = /^(.*?)\s*(?:\b(\d+)\s*marks?\.?|\[(\d+)\])$/i.exec(text); // “2 marks”、“3marks” 或校内卷的 “[2]”。
+    let trailing = /^(.*?)\s*(?:\b(\d+)\s*marks?\.?|\[(\d+)\])$/i.exec(text); // “2 marks”、“3marks” 或校内卷的 “[2]”。
+    if (trailing && Number(trailing[2] || trailing[3]) > MAX_QUESTION_MARKS) trailing = null;
     if (trailing) text = trailing[1];
 
     // OCR 常把粗体的小问字母读错：只有形状接近、且正好是下一个字母时才纠正。
@@ -4798,8 +4802,10 @@ function parseQuestions(rows) {
         };
         questions.push(question);
       }
-      if (OPTION_LINE.test(text)) question.options += 1;
-      else if (BARE_OPTION_LINE.test(text)) question.bareOptions = `${question.bareOptions || ''}${BARE_OPTION_LINE.exec(text)[1]}`;
+      // 选项行可能整行在公式里（“\(A b>0\)”），按纯文字判断。
+      const optionText = latexToPlain(text).replace(/\s+/g, ' ').trim();
+      if (OPTION_LINE.test(text) || OPTION_LINE.test(optionText)) question.options += 1;
+      else if (BARE_OPTION_LINE.test(optionText)) question.bareOptions = `${question.bareOptions || ''}${BARE_OPTION_LINE.exec(optionText)[1]}`;
       addLine(text);
     }
     if (trailing && part) part.marks = Number(trailing[2] || trailing[3]);
@@ -4849,10 +4855,14 @@ function finishQuestion(q) {
 // 有的卷子把答案装订在同一个文件里：题号从头再来一遍，而且和前面一一对得上（同一个 Section、同样的题号顺序）。
 // 第二遍是答案，不能当成新题。和 restartSections 的区别：选择题 1–20 之后大题从 1 开始只对得上开头几题，不算。
 function repeatedRunStart(questions) {
-  const key = (q) => `${q.section || ''}|${q.question_number}`;
+  const withSection = (q) => `${q.section || ''}|${q.question_number}`;
+  const numberOnly = (q) => String(q.question_number);
   for (let i = 3; i < questions.length; i++) {
-    if (key(questions[i]) !== key(questions[0])) continue;
     const first = questions.slice(0, i);
+    // 答案部分的 Section 标题常常和题目部分写得不一样（或者没有）。前面已经跨了几个 Section 时，只比题号顺序；
+    // 只有一个 Section 时仍要求 Section 相同，免得把 “Part A 1–9、Part B 1–9” 这种卷子误切。
+    const key = new Set(first.map((q) => q.section || '')).size >= 2 ? numberOnly : withSection;
+    if (key(questions[i]) !== key(questions[0])) continue;
     const second = questions.slice(i);
     let matched = 0;
     while (matched < Math.min(first.length, second.length) && key(first[matched]) === key(second[matched])) matched += 1;
