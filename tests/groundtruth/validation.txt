@@ -1,0 +1,225 @@
+# 验证集标准标注（结构：Section、题号、分值、小问）。只有结构，没有题目文字。
+# 写法：
+#   ## <语料里的路径>
+#   subject: 科目；exam: 第几卷；total: 卷面总分
+#   source: 标注依据；parts: complete（小问都标了）或 partial（只标了题和分值）
+#   A1-20: 1            Section A 第 1 到 20 题，每题 1 分（选择题）
+#   B3: 12 [a 1, b 2, c 2, d 3, e 4]   Section B 第 3 题 12 分，小问及分值；小问分值不知道时写 ?
+#   -5: 3               没有 Section 的卷子用 -
+# 标注方法：用 pdfplumber / python-docx 读原卷文字层（tools/corpus/gt_dump.py，不经过本项目的切题代码），
+# 逐题核对题号、“(N marks)”、小问后的分值和封面的题数总分；看不清的打开原卷页面确认。
+# 标注人：Claude，2026-12-01，未经老师复核。
+
+## 2023/Neap/2023-neap-exam-2.pdf
+subject: Specialist Mathematics; exam: 2; total: 80
+source: 文字层；B3d、B4a 的分值由该题总分减去其余小问得出; parts: complete
+A1-20: 1
+B1: 7 [a.i 1, a.ii 1, b 3, c 2]
+B2: 9 [a 2, b 3, c 2, d 2]
+B3: 12 [a 1, b 2, c 2, d 3, e 4]
+B4: 12 [a 2, b 2, c 2, d 4, e 2]
+B5: 11 [a 1, b 4, c 2, d.i 1, d.ii 3]
+B6: 9 [a 2, b 2, c 2, d.i 1, d.ii 2]
+
+## 2023/Qats/2023-qats-exam-1.pdf
+subject: Specialist Mathematics; exam: 1; total: 40
+source: 文字层（卷后附答案，不算题）; parts: complete
+-1: 4 [a 2, b 2]
+-2: 9 [a 4, b 2, c 3]
+-3: 4
+-4: 3
+-5: 3 [a 2, b 1]
+-6: 5 [a 2, b 3]
+-7: 6 [a 1, b 1, c 2, d 2]
+-8: 6 [a 1, b 4, c 1]
+
+## Engage/2016-engage-a-exam-1.pdf
+subject: Mathematical Methods; exam: 1; total: 40
+source: 文字层，每题末尾有 Total; parts: complete
+-1: 4 [a 2, b 2]
+-2: 2
+-3: 4
+-4: 2
+-5: 4 [a 1, b 3]
+-6: 7 [a 5, b 2]
+-7: 4 [a.i 1, a.ii 1, b 2]
+-8: 3
+-9: 2
+-10: 3 [a 2, b 1]
+-11: 5 [a 2, b 1, c 2]
+
+## Insight/2008 Insight Exam 1.pdf
+subject: Mathematical Methods; exam: 1; total: 40
+source: 文字层; parts: complete
+-1: 4 [a 2, b 2]
+-2: 4 [a 2, b 2]
+-3: 4 [a 1, b 2, c 1]
+-4: 6 [a 3, b 2, c 1]
+-5: 2
+-6: 2
+-7: 2
+-8: 4 [a 2, b 2]
+-9: 3 [a 1, b 1, c 1]
+-10: 3
+-11: 3
+-12: 3
+
+## Kilbaha/2013 KILBAHA Exam 1.pdf
+subject: Mathematical Methods; exam: 1; total: 40
+source: 文字层，题号行写 “2 + 2 = 4 marks”; 第 2 题小问是 i、ii，分值没有分开写; parts: complete
+-1: 4 [a 2, b 2]
+-2: 3 [i ?, ii ?]
+-3: 3
+-4: 5 [a 2, b 3]
+-5: 3
+-6: 3
+-7: 5 [a 3, b 2]
+-8: 3 [a 2, b 1]
+-9: 2
+-10: 6 [a 1, b 2, c 3]
+-11: 3
+
+## Insight/2015 Insight Exam 2.pdf
+subject: Mathematical Methods; exam: 2; total: 80
+source: 文字层，“Question N (M marks)”; parts: partial
+A1-22: 1
+B1: 8
+B2: 13
+B3: 11
+B4: 13
+B5: 13
+
+## Kilbaha/2004 Kilbaha Exam 2.pdf
+subject: Mathematical Methods; exam: 2; total: 55
+source: 文字层，每题末尾 “(Total = N marks)”，封面 4 题 55 分; parts: partial
+-1: 12
+-2: 17
+-3: 13
+-4: 13
+
+## 2026/2026-NHT-SpecialistMath2.pdf
+subject: Specialist Mathematics; exam: 2; total: 80
+source: 文字层，封面 Section A 20 题 20 分、Section B 6 题 60 分; parts: partial
+A1-20: 1
+B1: 11
+B2: 9
+B3: 10
+B4: 10
+B5: 10
+B6: 10
+
+## FHS/2023/2023 MM Unit 3 Exam 2.docx
+subject: Mathematical Methods; exam: 2; total: 80
+source: Word 原文，每题 “(2+2+1+3 = 8 marks)”；原卷把最后一题误印成第二个 “Question 6”，按顺序记作第 7 题; parts: partial
+A1-20: 1
+B1: 8
+B2: 6
+B3: 6
+B4: 6
+B5: 11
+B6: 12
+B7: 11
+
+## Heffernan/2022-heffernan-exam-1.docx
+subject: Mathematical Methods; exam: 1; total: 40
+source: Word 原文，“Question N (M marks)”; parts: partial
+-1: 3
+-2: 2
+-3: 4
+-4: 4
+-5: 7
+-6: 4
+-7: 5
+-8: 6
+-9: 5
+
+## Heffernan/2003 Heffernan Exam 1.pdf
+subject: Mathematical Methods; exam: 1; total: 50
+source: 文字层；封面 Part I 27 分（选择题）、Part II 23 分，Part II 每题 “1 + 1 + 1 = 3 marks”; parts: partial
+A1-27: 1
+B1: 3
+B2: 2
+B3: 3
+B4: 3
+B5: 2
+B6: 3
+B7: 4
+B8: 3
+
+## Heffernan/2017 Hefferman Exam 2.pdf
+subject: Mathematical Methods; exam: 2; total: 80
+source: 文字层，封面 A 20 分、B 60 分; parts: partial
+A1-20: 1
+B1: 13
+B2: 14
+B3: 16
+B4: 17
+
+## TSSM/2023-tssm-units-3-4-exam-2.pdf
+subject: Mathematical Methods; exam: 2; total: 80
+source: 文字层，每题末尾 “Total N marks”; parts: partial
+A1-20: 1
+B1: 11
+B2: 9
+B3: 8
+B4: 15
+B5: 17
+
+## MAV/2025 MM Trial Exam 2 Final.pdf
+subject: Mathematical Methods; exam: 2; total: 80
+source: 文字层，封面 A 20 题 20 分、B 5 题 60 分; parts: partial
+A1-20: 1
+B1: 11
+B2: 14
+B3: 9
+B4: 14
+B5: 12
+
+## triumph/2019-triumph-a-exam-1.pdf
+subject: Mathematical Methods; exam: 1; total: 40
+source: 文字层，“Question1(4marks)” 没有空格; parts: partial
+-1: 4
+-2: 3
+-3: 3
+-4: 2
+-5: 3
+-6: 5
+-7: 3
+-8: 4
+-9: 7
+-10: 6
+
+## Legac/2020 MM 3&4 Exam1 paper New.pdf
+subject: Mathematical Methods; exam: 1; total: 40
+source: 文字层; parts: partial
+-1: 4
+-2: 4
+-3: 6
+-4: 4
+-5: 5
+-6: 5
+-7: 7
+-8: 5
+
+## 2023 Sample/specmath1-samp-w.pdf
+subject: Specialist Mathematics; exam: 1; total: 76
+source: 文字层；VCAA 2023 新课程样题，不是完整试卷，题号连续 1–19; parts: partial
+-1: 4
+-2: 4
+-3: 4
+-4: 3
+-5: 3
+-6: 4
+-7: 5
+-8: 4
+-9: 3
+-10: 7
+-11: 4
+-12: 3
+-13: 6
+-14: 3
+-15: 5
+-16: 4
+-17: 3
+-18: 3
+-19: 4

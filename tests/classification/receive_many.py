@@ -1,4 +1,5 @@
-"""Local receiver for batch test output. POST /<name> writes the body to <outdir>/<name>."""
+"""Local receiver for batch test output. POST /<name> writes the body to <outdir>/<name>;
+GET /<name> returns it (404 when missing), so a batch run can skip papers that are already done."""
 import base64
 import http.server
 import os
@@ -16,12 +17,26 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def _cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Headers", "*")
-        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 
     def do_OPTIONS(self):
         self.send_response(204)
         self._cors()
         self.end_headers()
+
+    def do_GET(self):
+        name = re.sub(r"[^\w.\-]", "_", self.path.lstrip("/"))
+        path = os.path.join(OUT, name)
+        if not name or not os.path.isfile(path):
+            self.send_response(404)
+            self._cors()
+            self.end_headers()
+            return
+        body = open(path, "rb").read()
+        self.send_response(200)
+        self._cors()
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_POST(self):
         name = re.sub(r"[^\w.\-]", "_", self.path.lstrip("/"))

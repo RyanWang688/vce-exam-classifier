@@ -1,0 +1,128 @@
+# 独立盲测集（准盲测）标准标注。写法同 validation.txt。
+# 这些卷子在建立划分前没有被逐份看过；标注时只看原卷文字层，没有看任何算法输出。
+# 只在阶段性验收时用 tools/corpus/evaluate.py 评估，不做错误分析、不据此改代码。
+# 标注人：Claude，2026-12-01，未经老师复核。抽样：holdout 集合中用种子 7 随机抽 22 份，能从文字层确认分值的 11 份。
+
+## 2017/2017 Specialist Mathematics NHT Exam 2.pdf
+subject: Specialist Mathematics; exam: 2; total: 80
+source: 文字层，“Question N (M marks)”; parts: partial
+A1-20: 1
+B1: 12
+B2: 11
+B3: 12
+B4: 8
+B5: 10
+B6: 7
+
+## 2018/Heffernan/2018 Specialist Maths Units 3 4 Exam 2.pdf
+subject: Specialist Mathematics; exam: 2; total: 80
+source: 文字层，封面 A 20 分、B 60 分; parts: partial
+A1-20: 1
+B1: 10
+B2: 12
+B3: 10
+B4: 10
+B5: 9
+B6: 9
+
+## 2026/2026 QATS/2026-MSP-VIC-U34-NA-EX1-QATS.docx
+subject: Specialist Mathematics; exam: 1; total: 40
+source: Word 原文；文件后半是答案，题号重来一遍，不算题; parts: partial
+-1: 3
+-2: 3
+-3: 4
+-4: 6
+-5: 6
+-6: 3
+-7: 3
+-8: 5
+-9: 7
+
+## 2026/2026-NHT-SpecialistMaths1.pdf
+subject: Specialist Mathematics; exam: 1; total: 40
+source: 文字层; parts: partial
+-1: 3
+-2: 3
+-3: 3
+-4: 4
+-5: 4
+-6: 3
+-7: 3
+-8: 3
+-9: 6
+-10: 4
+-11: 4
+
+## Engage/2016-engage-a-exam-2.pdf
+subject: Mathematical Methods; exam: 2; total: 80
+source: 文字层，每题末尾 “Total: N marks”; parts: partial
+A1-20: 1
+B1: 14
+B2: 20
+B3: 13
+B4: 13
+
+## FHS/2021/2021 Methods Trial Exam 1.pdf
+subject: Mathematical Methods; exam: 1; total: 40
+source: 文字层; parts: partial
+-1: 3
+-2: 2
+-3: 4
+-4: 3
+-5: 4
+-6: 8
+-7: 6
+-8: 10
+
+## Heffernan/2018-heffernan-exam-1.pdf
+subject: Mathematical Methods; exam: 1; total: 40
+source: 文字层; parts: partial
+-1: 4
+-2: 4
+-3: 2
+-4: 5
+-5: 4
+-6: 5
+-7: 5
+-8: 4
+-9: 7
+
+## Heffernan/2026 Maths Methods Units 3 & 4 Exam 1.docx
+subject: Mathematical Methods; exam: 1; total: 40
+source: Word 原文; parts: partial
+-1: 3
+-2: 6
+-3: 6
+-4: 3
+-5: 6
+-6: 5
+-7: 4
+-8: 7
+
+## Insight/2010 Insight Exam 2.pdf
+subject: Mathematical Methods; exam: 2; total: 80
+source: 文字层，每题末尾 “Total N marks”; parts: partial
+A1-22: 1
+B1: 14
+B2: 12
+B3: 17
+B4: 15
+
+## Kilbaha/2023-kilbaha-exam-2.pdf
+subject: Mathematical Methods; exam: 2; total: 80
+source: 文字层; parts: partial
+A1-20: 1
+B1: 11
+B2: 12
+B3: 14
+B4: 11
+B5: 12
+
+## TSSM/2020 Units 3&4 Trial Exam 2.pdf
+subject: Mathematical Methods; exam: 2; total: 80
+source: 文字层; parts: partial
+A1-20: 1
+B1: 13
+B2: 17
+B3: 12
+B4: 18
