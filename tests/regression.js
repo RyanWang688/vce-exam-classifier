@@ -73,6 +73,9 @@
     // 下面几份来自本地训练语料（tmp-fixtures/corpus 指向语料目录，不进仓库），只核对题数和总分。
     { file: 'MAV/2007 MAV Exam 1.pdf', corpus: true, note: '“3marks” 没有空格；“1 + 3 + 1 = 5 marks” 是小问分值之和，不能再加一遍', total: [8, 40], checks: [] },
     { file: 'NEAP/2011 NEAP Exam 2.pdf', corpus: true, note: '题末 “Total 16 marks” 是整题总分，不能算进最后一问', total: [26, 80], checks: [] },
+    { file: 'TSFX/2009 TSFX Exam 2.pdf', corpus: true, note: '答案装订在同一文件里，题号重来一遍不能算新题；“Total = 12 marks”', total: [26, 80], checks: [] },
+    { file: 'MAV/2010 MAV Exam 2.pdf', corpus: true, note: '续页页眉 “SECTION 2 (Cont’d)” 不是新的 Section', total: [26, 80], checks: [] },
+    { file: 'MAV/2008 MAV Exam 1.pdf', corpus: true, note: '正文字体缺编码表，分值里的数字要按字形认', total: [9, 40], checks: [] },
   ];
 
   async function runFile(path, corpus) {

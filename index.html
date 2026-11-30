@@ -1655,11 +1655,11 @@ function parseResult(data) {
 
 /* ---------- 非 AI 模式：规则切题 ---------- */
 // VCE 试卷格式规整：题号、Section、小问、选项和分值都有固定写法，用规则就能解析。
-const QUESTION_LINE = /^Question\s+(\d+)\b(?![,;:])(?!.*\bcontin)\s*(.*)$/i; // OCR 常把 continued 读成 continuec。
+const QUESTION_LINE = /^Question\s+(\d+)\b(?![,;:])(?!.*\bcont(?:in|['’]?d\b))\s*(.*)$/i; // OCR 常把 continued 读成 continuec；有的卷子写 Cont’d。
 const PART_HEADING = /^Part\s+([A-Z])\s*[:|]\s*(.*)$/;
-const SECTION_LINE = /^SECTION\s*([A-Z0-9])\b(?!.*\bcontin)/i;
+const SECTION_LINE = /^SECTION\s*([A-Z0-9])\b(?!.*\bcont(?:in|['’]?d\b))/i;
 const END_LINE = /^End of (?:examination|question|multiple|section|paper|book)/i;
-const NOISE_LINE = /(?:do not write|^\d{4}\s+VCE\b|\b\d{4}\s+VCE\b.*\bExamination\b|^\d{4}\s+[A-Z]+\s+EXAM\b|continues on the next page|^continues? (?:over|on) (?:the )?(?:next )?page\.?$|^Part\s+[A-Z]:?\s*contin|^SECTION\b.*contin|[–—-]\s*contin\w*\s*$|\bpage \d+ of \d+\b|^page\s+\d+\s+of\b|^copyright|^©|^\d+$|turn over|^end$|^this page (?:is )?(?:intentionally )?(?:left )?blank\.?$)/i;
+const NOISE_LINE = /(?:do not write|^\d{4}\s+VCE\b|\b\d{4}\s+VCE\b.*\bExamination\b|^\d{4}\s+[A-Z]+\s+EXAM\b|continues on the next page|^continues? (?:over|on) (?:the )?(?:next )?page\.?$|^Part\s+[A-Z]:?\s*contin|^SECTION\b.*\bcont(?:in|['’]?d\b)|[–—-]\s*contin\w*\s*$|\bpage \d+ of \d+\b|^page\s+\d+\s+of\b|^copyright|^©|^\d+$|turn over|^end$|^this page (?:is )?(?:intentionally )?(?:left )?blank\.?$)/i;
 // 多道题共用一段材料：“Use the following information to answer Questions 1 and 2.”
 const SHARED_LINE = /^(?:Use the|The) following\b.*\bQuestions?\s+(\S+?)(?:\s*(?:and|to|,|[-–—])\s*(\S+?))?[.\s]*$/i;
 const MARKS_ONLY = /^(\d+)\s*marks?\.?$/i; // 有的卷子写成 “3marks”。
@@ -2638,6 +2638,21 @@ function figureAreas(drawings) {
   return areas.filter((a) => a.curved && a.x1 - a.x0 >= 40 && a.y1 - a.y0 >= 30);
 }
 
+// 标准数字的字形（衬线和无衬线各一套），第一次用到时画出来。
+let digitRefCache = null;
+function digitRefs() {
+  if (!digitRefCache) {
+    digitRefCache = [];
+    for (const font of ['Times New Roman', 'Arial']) {
+      for (const d of '0123456789') {
+        const signature = glyphSignature(font, d);
+        if (signature) digitRefCache.push({ ch: d, ...signature });
+      }
+    }
+  }
+  return digitRefCache;
+}
+
 function glyphSignature(font, ch) {
   const px = 96;
   const side = 240;
@@ -2739,6 +2754,11 @@ async function resolveGlyphs(glyphs) {
     if (ch === UNKNOWN_GLYPH && visible && labels.get(`${glyph.font}\n${glyph.clean}`).size === 1) ch = glyph.clean;
     if (ch === UNKNOWN_GLYPH && signature) ch = matchGlyph(signature, refs, true, glyph.clean);
     if (ch === UNKNOWN_GLYPH && signature && isArrowPiece(signature)) ch = ARROW_PIECE;
+    // 有的老 PDF 正文字体缺编码表，数字变成控制字符（“� marks”）。正文字体里认不出的字形和标准数字比对。
+    if (ch === UNKNOWN_GLYPH && signature && /Times|Arial|Helvetica|Roman|Calibri|Garamond/i.test(glyph.fontName || '') && !/Symbol|Math|Wingding/i.test(glyph.fontName || '')) {
+      const digit = matchGlyph(signature, digitRefs());
+      if (/^\d$/.test(digit)) ch = digit;
+    }
     if (ch === UNKNOWN_GLYPH && (glyph.isSpace || !glyph.clean.trim())) ch = ' '; // 空格的字形有时会画成缺字方框。
     found.set(key, ch);
   }
@@ -4720,7 +4740,7 @@ function parseQuestions(rows) {
 
     // 题末的 “Total 16 marks”：整道题的总分，不是最后一个小问的分值（NEAP 等模拟卷）。
     const plainLine = latexToPlain(text).replace(/\s+/g, ' ').trim();
-    const totalLine = /^Total\s*:?\s*(\d+)\s*marks?\.?$/i.exec(plainLine);
+    const totalLine = /^\(?Total\s*[:=]?\s*(\d+)\s*marks?\.?\)?$/i.exec(plainLine); // “Total = 12 marks”、“(Total 12 marks)”
     if (totalLine) {
       question.stated_total = Number(totalLine[1]);
       continue;
@@ -4818,6 +4838,43 @@ function finishQuestion(q) {
 }
 
 // OCR 可能漏掉 “SECTION B” 这一行。题号从头开始，说明进入了下一个 Section，否则两区的题号会撞车。
+// 有的卷子把答案装订在同一个文件里：题号从头再来一遍，而且和前面一一对得上（同一个 Section、同样的题号顺序）。
+// 第二遍是答案，不能当成新题。和 restartSections 的区别：选择题 1–20 之后大题从 1 开始只对得上开头几题，不算。
+function repeatedRunStart(questions) {
+  const key = (q) => `${q.section || ''}|${q.question_number}`;
+  for (let i = 3; i < questions.length; i++) {
+    if (key(questions[i]) !== key(questions[0])) continue;
+    const first = questions.slice(0, i);
+    const second = questions.slice(i);
+    let matched = 0;
+    while (matched < Math.min(first.length, second.length) && key(first[matched]) === key(second[matched])) matched += 1;
+    if (matched >= Math.max(3, first.length * 0.6)) return i;
+  }
+  return 0;
+}
+
+// 答案部分从哪里开始：第二遍题号之前、最后一道题之后，如果某页开头写着 Solutions / Answers，从那页起都是答案；
+// 否则从第二遍的第一题起。答案页的行不再参与切题和裁图。
+function cutSolutionPages(pages, last, again) {
+  // 只认标题样的短行，“Write your answers in the spaces provided” 这种说明不算。
+  const title = /\b(?:solutions?|answers?|marking (?:scheme|guide)|worked)\b/i;
+  const word = { test: (text) => text.length <= 40 && title.test(text) };
+  let page = again.page;
+  for (let number = (last.page || 0) + 1; number < again.page; number++) {
+    const found = pages.find((item) => item.number === number);
+    if (found && found.rows.slice(0, 6).some((row) => word.test(latexToPlain(row.text)))) { page = number; break; }
+  }
+  const start = page === again.page ? (again.regions[0] ? again.regions[0].top : 0) : 0;
+  const onPage = pages.find((item) => item.number === page);
+  const titled = page === again.page && onPage && onPage.rows.some((row) => row.top < start && word.test(latexToPlain(row.text)));
+  const top = titled ? 0 : start;
+  pages.forEach((item) => {
+    if (item.number > page) item.rows = [];
+    else if (item.number === page) item.rows = item.rows.filter((row) => row.top < top);
+  });
+  return page;
+}
+
 function restartSections(questions) {
   let shift = 0;
   questions.forEach((q, index) => {
@@ -8201,7 +8258,15 @@ async function parseByRules(taxonomy) {
   }
 
   const paper = detectPaper(paperText, (state.sourceFile || state.sourceFiles[0]).name, taxonomy);
-  const questions = fillLeadingArea(restartSections(inferChoiceQuestions(parseQuestions(rows).map(finishQuestion))));
+  let parsed = parseQuestions(rows).map(finishQuestion);
+  const repeat = repeatedRunStart(parsed);
+  if (repeat) {
+    const again = parsed[repeat];
+    parsed = parsed.slice(0, repeat);
+    state.meta.solutions_from_page = pages ? cutSolutionPages(pages, parsed[parsed.length - 1], again) : null;
+    state.meta.solutions_included = true;
+  }
+  const questions = fillLeadingArea(restartSections(inferChoiceQuestions(parsed)));
   if (!questions.length) {
     throw new UserError('没有识别出题目', '没有找到 “Question 1” 这样的题号。这种格式暂时不支持，可以改用 AI 服务。');
   }
