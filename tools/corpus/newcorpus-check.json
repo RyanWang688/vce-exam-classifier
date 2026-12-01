@@ -1,0 +1,137 @@
+{
+ "threshold": 0.5,
+ "new_unique": 264,
+ "pairs": [
+  {
+   "a": "extra:2025GM2.pdf",
+   "b": "new:2025-GeneralMaths2.pdf",
+   "containment": 0.955,
+   "jaccard": 0.955,
+   "kind": "new-seen"
+  },
+  {
+   "a": "extra:2024MM2-nht-w.pdf",
+   "b": "new:2024MM2-nht-w.pdf",
+   "containment": 0.939,
+   "jaccard": 0.939,
+   "kind": "new-seen"
+  },
+  {
+   "a": "extra:2025MM2.pdf",
+   "b": "new:2025-MathMethods2.pdf",
+   "containment": 0.924,
+   "jaccard": 0.924,
+   "kind": "new-seen"
+  },
+  {
+   "a": "extra:2023genmath2-w.pdf",
+   "b": "new:2023genmath2-w.pdf",
+   "containment": 0.921,
+   "jaccard": 0.921,
+   "kind": "new-seen"
+  },
+  {
+   "a": "extra:2023genmath1-w.pdf",
+   "b": "new:2023genmath1-w.pdf",
+   "containment": 0.918,
+   "jaccard": 0.918,
+   "kind": "new-seen"
+  },
+  {
+   "a": "extra:2023specmath1-w.pdf",
+   "b": "new:2023specmath1-w.pdf",
+   "containment": 0.908,
+   "jaccard": 0.908,
+   "kind": "new-seen"
+  },
+  {
+   "a": "extra:2025MM1.pdf",
+   "b": "new:2025-MathMethods1.pdf",
+   "containment": 0.881,
+   "jaccard": 0.881,
+   "kind": "new-seen"
+  },
+  {
+   "a": "extra:2023MM2-w.pdf",
+   "b": "new:2023MM2-w.pdf",
+   "containment": 0.875,
+   "jaccard": 0.875,
+   "kind": "new-seen"
+  },
+  {
+   "a": "new:2011mmcas1-w.pdf",
+   "b": "new:2011mmcas2-w.pdf",
+   "containment": 0.624,
+   "jaccard": 0.267,
+   "kind": "new-new"
+  },
+  {
+   "a": "new:2011furmath2-w.pdf",
+   "b": "new:2011mmcas1-w.pdf",
+   "containment": 0.539,
+   "jaccard": 0.186,
+   "kind": "new-new"
+  },
+  {
+   "a": "new:2011furmath1-w.pdf",
+   "b": "new:2011mmcas1-w.pdf",
+   "containment": 0.525,
+   "jaccard": 0.156,
+   "kind": "new-new"
+  }
+ ],
+ "thin": [
+  "2024GeneralMaths1-w.pdf",
+  "2024GeneralMaths2-w.pdf",
+  "2024MM1-w.pdf",
+  "2024MM2-w.pdf",
+  "2024specmaths1-w.pdf",
+  "2024specmaths2-w.pdf",
+  "2025-NHT-generalmaths1.pdf",
+  "2025-NHT-generalmaths2.pdf",
+  "2025-NHT-mathsmethods1.pdf",
+  "2025-NHT-mathsmethods2.pdf"
+ ],
+ "sha_seen": [
+  {
+   "new": "2023MM2-w.pdf",
+   "seen": "tmp-fixtures/vcaa/2023MM2-w.pdf"
+  },
+  {
+   "new": "2023genmath1-w.pdf",
+   "seen": "tmp-fixtures/vcaa/2023genmath1-w.pdf"
+  },
+  {
+   "new": "2023genmath2-w.pdf",
+   "seen": "tmp-fixtures/vcaa/2023genmath2-w.pdf"
+  },
+  {
+   "new": "2023specmath1-w.pdf",
+   "seen": "tmp-fixtures/vcaa/2023specmath1-w.pdf"
+  },
+  {
+   "new": "2024GeneralMaths1-w.pdf",
+   "seen": "tmp-fixtures/vcaa/2024GeneralMaths1-w.pdf"
+  },
+  {
+   "new": "2024MM1-w.pdf",
+   "seen": "tmp-fixtures/vcaa/2024MM1-w.pdf"
+  },
+  {
+   "new": "2024MM2-nht-w.pdf",
+   "seen": "tmp-fixtures/vcaa/2024MM2-nht-w.pdf"
+  },
+  {
+   "new": "2025-GeneralMaths2.pdf",
+   "seen": "tmp-fixtures/vcaa/2025GM2.pdf"
+  },
+  {
+   "new": "2025-MathMethods1.pdf",
+   "seen": "tmp-fixtures/vcaa/2025MM1.pdf"
+  },
+  {
+   "new": "2025-MathMethods2.pdf",
+   "seen": "tmp-fixtures/vcaa/2025MM2.pdf"
+  }
+ ]
+}

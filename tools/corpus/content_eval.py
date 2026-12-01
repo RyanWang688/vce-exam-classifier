@@ -38,6 +38,7 @@ ap.add_argument("--label", default="")
 ap.add_argument("--history")
 ap.add_argument("--report")
 ap.add_argument("--limit", type=int)
+ap.add_argument("--per-paper", help="write per-paper metrics {rel: {crop, text, formula}} to this json (numbers only)")
 ap.add_argument("--scan-cache", default=os.path.join(os.path.dirname(__file__), "..", "..", "tmp-fixtures", "scan-cache.json"))
 args = ap.parse_args()
 
@@ -408,7 +409,7 @@ for p in papers:
     questions = bank.get("questions") or []
     if not questions:
         continue
-    path = os.path.join(roots[p["base"]], p["rel"])
+    path = os.path.join(roots.get(p["base"]) or os.path.join(os.path.dirname(args.corpus), p["base"]), p["rel"])
     row = {"rel": p["rel"], "publisher": p["publisher"], "format": p["format"], "era": p["era"],
            "scan": scan_cache.get(p["sha"], "unknown"), "input_type": p.get("input_type") or ("unsupported:sace" if p["publisher"] == "sace" else "vce")}
     try:
@@ -487,6 +488,9 @@ md += ["", "### 未验证", "", "、".join(entry["unverified"]) + "。", ""]
 if entry["errors"]:
     md += ["读取出错的卷子：" + "、".join(entry["errors"]), ""]
 text = "\n".join(md)
+if args.per_paper:
+    json.dump({r["rel"]: {k: r.get(k) for k in ("crop", "text", "formula", "error") if r.get(k)} for r in rows},
+              open(args.per_paper, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
 if args.report:
     open(args.report, "w", encoding="utf-8", newline="\n").write(text)
 if args.history:

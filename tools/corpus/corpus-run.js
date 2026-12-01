@@ -1,9 +1,10 @@
 // 训练语料批量跑卷：逐份用算法模式分析，题目记录和裁图 POST 到本机的接收程序（tests/classification/receive_many.py），不进浏览器题库。语料和结果都不进仓库，用法见 tools/corpus/README.md。
 // version：生成这批结果的代码版本（git 提交号），写进每份结果，不同版本的结果不能混在一起统计。
 // resume：已经有同一版本结果的卷子跳过（断点续跑）。只跑某个数据集：only 传清单里的路径。
-window.__corpusRun = async ({ from = 0, to = Infinity, only = null, out = 'http://127.0.0.1:8622/', version = null, resume = true } = {}) => {
+window.__corpusRun = async ({ from = 0, to = Infinity, only = null, out = 'http://127.0.0.1:8622/', version = null, resume = true, items = null } = {}) => {
   if (!version) throw new Error("请传入 version（当前代码的 git 提交号），例如 __corpusRun({ version: '9970a72' })");
-  const list = await (await fetch('/tmp-fixtures/corpus-list.json?x=' + Date.now())).json();
+  // items：直接传入卷子清单（{ rel, sha, base, ext }，base 是 tmp-fixtures 下的目录名），不传就读 corpus-list.json。
+  const list = items || await (await fetch('/tmp-fixtures/corpus-list.json?x=' + Date.now())).json();
   const run = window.__corpus = { done: false, index: from, total: list.length, log: [], stop: false };
   // 写本地题库偶尔会连接失败，重试三次。
   const post = async (name, body) => {
@@ -31,7 +32,7 @@ window.__corpusRun = async ({ from = 0, to = Infinity, only = null, out = 'http:
       } catch (e) { /* 读不到就重跑 */ }
     }
     try {
-      const blob = await (await fetch((item.base === 'nested' ? '/tmp-fixtures/nested/' : '/tmp-fixtures/corpus/') + item.rel.split('/').map(encodeURIComponent).join('/'))).blob();
+      const blob = await (await fetch(`/tmp-fixtures/${item.base || 'corpus'}/` + item.rel.split('/').map(encodeURIComponent).join('/'))).blob();
       const type = item.ext === '.pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       const name = item.rel.split('/').pop();
       const transfer = new DataTransfer();

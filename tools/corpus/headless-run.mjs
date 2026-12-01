@@ -1,0 +1,174 @@
+// Headless batch runner: runs the app's own rules pipeline on corpus papers in N headless Chrome instances
+// in parallel, without a visible browser (no background-tab throttling), and writes the same result files
+// as corpus-run.js (<key>.result.json, <key>.bank.json, crops) to an output folder.
+//
+// Usage (repo root):
+//   node tools/corpus/headless-run.mjs --version <git commit> --out D:/workshop/vce-bank/run7 \
+//        --split tools/corpus/split-2026-12-01-v3.json --set val [--workers 6] [--port 8700] [--no-resume] [--limit N]
+//
+// One Node process serves the repo (and tmp-fixtures junctions) over HTTP, receives results under /out/,
+// starts the Chrome instances and hands out papers from one shared queue (a slow scan does not hold up the
+// others). Each instance reloads the page every --recycle papers to keep memory flat. Resume: a paper whose
+// result already carries the same version is skipped. Writes <out>/_run.json with the configuration,
+// machine, wall time, throughput and peak memory so every run is reproducible and comparable.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { spawn } from 'node:child_process';
+
+const argv = process.argv.slice(2);
+const opt = (name, def) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : def; };
+const flag = (name) => argv.includes(`--${name}`);
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..');
+const version = opt('version');
+const out = path.resolve(opt('out', ''));
+const splitPath = opt('split');
+const sets = (opt('set', 'val')).split(',');
+const workers = Number(opt('workers', Math.max(1, Math.min(8, os.cpus().length >> 1))));
+const port = Number(opt('port', 8700));
+const recycle = Number(opt('recycle', 20));
+const limit = Number(opt('limit', 0));
+const resume = !flag('no-resume');
+const chrome = opt('chrome', ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p)));
+if (!version || !opt('out') || !splitPath) { console.error('need --version --out --split'); process.exit(2); }
+fs.mkdirSync(out, { recursive: true });
+
+const split = JSON.parse(fs.readFileSync(splitPath, 'utf8'));
+let items = split.papers.filter((p) => sets.includes(p.set)).map((p) => ({ rel: p.rel, sha: p.sha, base: p.base || 'corpus', ext: path.extname(p.rel).toLowerCase() }));
+if (limit) items = items.slice(0, limit);
+const done = (item) => {
+  const f = path.join(out, `${item.sha.slice(0, 12)}.result.json`);
+  if (!resume || !fs.existsSync(f)) return false;
+  try { return JSON.parse(fs.readFileSync(f, 'utf8')).version === version; } catch { return false; }
+};
+const queue = items.filter((item) => !done(item));
+console.log(`${items.length} papers, ${items.length - queue.length} already done for ${version}, ${queue.length} to run, ${workers} workers`);
+
+// ---------- HTTP: static files + result receiver ----------
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css',
+  '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg', '.wasm': 'application/wasm', '.docx': 'application/octet-stream', '.svg': 'image/svg+xml' };
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://x');
+  const rel = decodeURIComponent(url.pathname);
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  if (rel.startsWith('/out/')) {
+    const file = path.join(out, path.basename(rel));
+    if (req.method === 'POST') {
+      const chunks = [];
+      req.on('data', (c) => chunks.push(c));
+      req.on('end', () => { fs.writeFileSync(file, Buffer.concat(chunks)); res.end('ok'); });
+      return;
+    }
+    if (!fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
+    return fs.createReadStream(file).pipe(res);
+  }
+  const file = path.join(ROOT, rel === '/' ? 'index.html' : rel);
+  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = 404; return res.end(); }
+  res.setHeader('Content-Type', TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream');
+  fs.createReadStream(file).pipe(res);
+});
+await new Promise((r) => server.listen(port, '127.0.0.1', r));
+
+// ---------- Chrome DevTools Protocol ----------
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function cdp(wsUrl) {
+  const ws = new WebSocket(wsUrl);
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  let id = 0;
+  const pending = new Map();
+  const listeners = [];
+  ws.onmessage = (m) => {
+    const msg = JSON.parse(m.data);
+    if (msg.id && pending.has(msg.id)) { const { resolve, reject } = pending.get(msg.id); pending.delete(msg.id); msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result); }
+    else listeners.forEach((fn) => fn(msg));
+  };
+  return {
+    send: (method, params = {}) => new Promise((resolve, reject) => { const i = ++id; pending.set(i, { resolve, reject }); ws.send(JSON.stringify({ id: i, method, params })); }),
+    on: (fn) => listeners.push(fn),
+    close: () => ws.close(),
+  };
+}
+
+async function startChrome(n) {
+  const debugPort = port + 100 + n;
+  const profile = path.join(os.tmpdir(), `vce-headless-${port}-${n}`);
+  const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, '--no-first-run',
+    '--no-default-browser-check', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
+  for (let i = 0; i < 100; i++) {
+    try {
+      const list = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json();
+      const page = list.find((t) => t.type === 'page');
+      if (page) return { proc, client: await cdp(page.webSocketDebuggerUrl) };
+    } catch { /* not up yet */ }
+    await sleep(200);
+  }
+  throw new Error('chrome did not start');
+}
+
+async function evaluate(client, expression) {
+  const r = await client.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+  return r.result.value;
+}
+
+async function loadPage(client) {
+  await client.send('Page.enable');
+  await client.send('Runtime.enable');
+  await client.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?t=${Date.now()}` });
+  for (let i = 0; i < 300; i++) {
+    await sleep(200);
+    try { if (await evaluate(client, `typeof analyzeCurrent === 'function' && typeof memoryDriver === 'function' && document.readyState === 'complete'`)) break; } catch { /* navigating */ }
+  }
+  await evaluate(client, `new Promise((r, j) => { const s = document.createElement('script'); s.src = '/tools/corpus/corpus-run.js?' + Date.now(); s.onload = r; s.onerror = j; document.head.append(s); })`);
+}
+
+// ---------- run ----------
+const started = Date.now();
+let finished = 0;
+let peakRss = 0;
+const results = [];
+const monitor = setInterval(() => {
+  const used = os.totalmem() - os.freemem();
+  peakRss = Math.max(peakRss, used);
+}, 1000);
+
+async function worker(n) {
+  const { proc, client } = await startChrome(n);
+  try {
+    await loadPage(client);
+    let sinceLoad = 0;
+    while (queue.length) {
+      const item = queue.shift();
+      if (sinceLoad >= recycle) { await loadPage(client); sinceLoad = 0; }
+      const t = Date.now();
+      try {
+        await evaluate(client, `__corpusRun({ version: ${JSON.stringify(version)}, items: [${JSON.stringify(item)}], out: 'http://127.0.0.1:${port}/out/', resume: false })`);
+      } catch (e) {
+        console.log(`worker ${n} failed on ${item.rel}: ${e.message}; reloading`);
+        await loadPage(client); sinceLoad = 0;
+      }
+      sinceLoad += 1;
+      finished += 1;
+      results.push({ rel: item.rel, wall_ms: Date.now() - t, worker: n });
+      if (finished % 10 === 0 || !queue.length) console.log(`${finished}/${finished + queue.length} done, ${((Date.now() - started) / 1000).toFixed(0)} s`);
+    }
+  } finally {
+    client.close();
+    proc.kill();
+  }
+}
+
+await Promise.all(Array.from({ length: Math.min(workers, Math.max(1, queue.length)) }, (_, n) => worker(n)));
+clearInterval(monitor);
+server.close();
+const wall = (Date.now() - started) / 1000;
+const summary = {
+  version, split: path.basename(splitPath), sets, workers, recycle, resume, papers: items.length, ran: results.length,
+  wall_seconds: Math.round(wall), papers_per_minute: results.length ? +(results.length / wall * 60).toFixed(2) : 0,
+  machine: { cpus: os.cpus().length, cpu: os.cpus()[0].model, ram_gb: +(os.totalmem() / 2 ** 30).toFixed(1), system_ram_used_peak_gb: +(peakRss / 2 ** 30).toFixed(1), node: process.version, chrome },
+  date: new Date().toISOString(), per_paper: results,
+};
+fs.writeFileSync(path.join(out, '_run.json'), JSON.stringify(summary, null, 1));
+console.log(`done: ${results.length} papers in ${Math.round(wall)} s (${summary.papers_per_minute}/min), system RAM in use at peak ${summary.machine.system_ram_used_peak_gb} GB`);
+process.exit(0);

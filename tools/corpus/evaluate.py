@@ -112,7 +112,7 @@ def scan_kind(p):
         return "word"
     if p["sha"] in cache:
         return cache[p["sha"]]
-    root = args.nested if p.get("base") == "nested" and args.nested else args.corpus
+    root = args.nested if p.get("base") == "nested" and args.nested else args.corpus if p.get("base", "corpus") == "corpus" else os.path.join(os.path.dirname(args.corpus), p["base"])
     try:
         import pdfplumber
         with pdfplumber.open(os.path.join(root, p["rel"])) as pdf:
