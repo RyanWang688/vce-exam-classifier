@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 from collections.abc import Iterator
 from typing import Any, Protocol
+
+import httpx
 
 from mie.ai_gateway.models import (
     AIGatewayRequest,
@@ -240,6 +243,37 @@ class GeminiAdapter(_GuardedHttpAdapter):
             input_cost_per_1m=0.0 if free_tier else 0.30,
             output_cost_per_1m=0.0 if free_tier else 2.50,
         )
+
+    def complete_structured(self, req: AIGatewayRequest) -> tuple[dict[str, Any], int, int]:
+        _ensure_paid_api_allowed(self.provider_kind.value, allow_free_gemini_env=self.allow_free_gemini_env)
+        key = os.environ.get(self.api_key_env)
+        if not key:
+            raise PermissionError(f"Missing environment variable {self.api_key_env}")
+
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model_id}:generateContent"
+        body = {
+            "systemInstruction": {"parts": [{"text": req.system_prompt or "Output valid JSON only."}]},
+            "contents": [{"role": "user", "parts": [{"text": json.dumps(req.user_payload, ensure_ascii=False)}]}],
+            "generationConfig": {
+                "temperature": req.temperature,
+                "maxOutputTokens": req.max_tokens,
+                "responseMimeType": "application/json",
+            },
+        }
+        resp = httpx.post(url, params={"key": key}, json=body, timeout=req.timeout_sec)
+        if resp.status_code == 429:
+            retry_after = resp.headers.get("Retry-After", "60")
+            raise RuntimeError(f"HTTP 429 Gemini quota rate limit exceeded (Retry-After={retry_after}s)")
+        resp.raise_for_status()
+        data = resp.json()
+        text = data["candidates"][0]["content"]["parts"][0]["text"]
+        usage = data.get("usageMetadata") or {}
+        p_tok = int(usage.get("promptTokenCount") or 0)
+        c_tok = int(usage.get("candidatesTokenCount") or 0)
+        parsed = json.loads(text)
+        if not isinstance(parsed, dict):
+            raise ValueError("Gemini JSON output was not an object")
+        return parsed, p_tok, c_tok
 
 
 class OpenAIAdapter(_GuardedHttpAdapter):

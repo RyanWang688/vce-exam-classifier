@@ -74,3 +74,11 @@
 - git 不在 PATH 上，用 GitHub Desktop 自带的：`$env:LOCALAPPDATA\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`。
 - Python 用 `-I` 运行；读取语料的脚本不要放在语料目录里运行。
 - `index.html` 和 `README.md` 是 LF 换行，`tests/regression.js` 是 CRLF，改文件时保持原样。
+
+## Mathematical Intelligence Engine (`engine/`) 永久工程约束
+
+针对独立数学智能引擎子系统（`engine/`，当前研发分支 `feature/mathematical-intelligence-engine`），须额外遵守 [engine/AGENTS.md](engine/AGENTS.md) 的 **Permanent Engineering Mandate**：
+- 以世界一流工程质量、数学严谨性、VCAA 教学专业性与生产可靠性为永久标准；严禁临时补丁、降低验收标准或针对测试集硬编码。
+- 严格区分 **已实现 / 离线确定性验证 / 模拟验证 / 独立真实语料验证 / Unverified（真实验证未执行）**，不得将模拟结果包装为生产验收通过。
+- **Local-First & 配额治理**：外部 AI 属于稀缺认知资源，能由确定性数学引擎、VCAA 知识库、结构化记忆与本地 RAG 完成的工作禁止消耗外部 API；未经明确授权不得调用付费或受限免费额度 API。
+- 明确区分持久化结构化记忆、检索增强（RAG）、参数化符号合成与真实模型权重训练；严格执行解析质量门禁与盲测隔离，并保持与主解析引擎的稳定数据契约对接。

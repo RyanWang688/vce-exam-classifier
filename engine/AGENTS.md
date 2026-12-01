@@ -25,3 +25,11 @@ Before committing any change inside `engine/`:
 1. `uv run ruff check src tests benchmarks` — 0 errors.
 2. `uv run pytest --cov=mie --cov-fail-under=95 --cov-report=term-missing` — 100% pass, `>= 95%` core coverage.
 3. Update relevant ADRs (`docs/adr/`) and contracts (`docs/contracts/`) if schemas or architecture change.
+
+## 5. Permanent Engineering Mandate — World-Class Quality Standard
+All ongoing work inside `engine/` and `docs/` adheres to world-class software engineering, mathematical rigor, educational validity, and production reliability standards:
+1. Solve root causes through clean architecture and mathematical correctness; never paper over bugs with test-specific hardcoding or lowered acceptance bars.
+2. Treat external AI APIs as scarce cognitive resources (Local-First: deterministic math engines, `mie.vcaa` knowledge, `mie.memory`, `mie.retrieval`, and `ParametricMathSynthesizer` handle all deterministic work).
+3. Maintain strict 5-tier verification honesty: distinguish **Implemented**, **Offline Deterministic Verified**, **Simulated/Mock Verified**, **Independent Real-Corpus Verified**, and **Live Production Verified / Unverified** — never present simulated or finite-test results as real production acceptance.
+4. Keep conceptual boundaries explicit: **Persistent Structured Memory** (versioned rules/feedback/preferences), **Hybrid Retrieval (RAG)**, **Parametric Symbolic Synthesis**, and **Model Weight Training** (not performed here).
+5. Respect data provenance, quarantine low-confidence/damaged parsed inputs before RAG indexing, preserve audit trails and reproducible benchmark history, and never execute unauthorized paid or free external API calls or modify another engineer's active `main` files.

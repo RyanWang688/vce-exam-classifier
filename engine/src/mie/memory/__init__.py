@@ -9,6 +9,9 @@ from mie.memory.models import (
     RulePolarity,
     RuleScope,
     RuleStatus,
+    TeacherPreferenceProfile,
+    TeacherRevisionRecord,
+    VerifiedStructurePattern,
 )
 from mie.memory.store import DEFAULT_SEED_RULES, PersistentMemoryEngine
 
@@ -23,4 +26,7 @@ __all__ = [
     "RulePolarity",
     "RuleScope",
     "RuleStatus",
+    "TeacherPreferenceProfile",
+    "TeacherRevisionRecord",
+    "VerifiedStructurePattern",
 ]

@@ -19,6 +19,9 @@ from mie.memory.models import (
     RulePolarity,
     RuleScope,
     RuleStatus,
+    TeacherPreferenceProfile,
+    TeacherRevisionRecord,
+    VerifiedStructurePattern,
 )
 
 DEFAULT_SEED_RULES: list[dict] = [
@@ -139,6 +142,29 @@ class PersistentMemoryEngine:
                     latency_ms REAL NOT NULL,
                     cost_usd REAL NOT NULL,
                     recorded_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS teacher_revisions (
+                    revision_id TEXT PRIMARY KEY,
+                    question_source_id TEXT NOT NULL,
+                    teacher_id TEXT NOT NULL,
+                    subject TEXT NOT NULL,
+                    topic TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS verified_structures (
+                    pattern_id TEXT PRIMARY KEY,
+                    subject TEXT NOT NULL,
+                    topic TEXT NOT NULL,
+                    question_type TEXT NOT NULL,
+                    marks INTEGER NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS teacher_preferences (
+                    teacher_id TEXT PRIMARY KEY,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
                 );
                 """
             )
@@ -266,6 +292,9 @@ class PersistentMemoryEngine:
         conflicts = self.detect_rule_conflicts(cur)
         if conflicts and not force_override_conflicts:
             raise RuleConflictError(f"Rule {rule_id} conflicts with active rules: {[c.rule_id for c in conflicts]}")
+        reg_ok, reg_issues = self.run_rule_regression_gate(cur)
+        if not reg_ok and not force_override_conflicts:
+            raise RuleConflictError(f"Rule {rule_id} failed VCAA regression gate: {reg_issues}")
         next_ver = cur.version + (1 if cur.status == RuleStatus.ACTIVE_APPROVED else 0)
         approved = cur.model_copy(
             update={
@@ -461,3 +490,109 @@ class PersistentMemoryEngine:
         md = "\n".join(f"- {r.statement}" for r in active)
         max_ver = max((r.version for r in active), default=1)
         return [{"version": max_ver, "text": f"## 通用\n{md}", "created": datetime.now(UTC).isoformat()}]
+
+    @staticmethod
+    def run_rule_regression_gate(rule: MemoryRule) -> tuple[bool, list[str]]:
+        """Prevent new memory rules from weakening VCAA Study Design or verification invariants."""
+        issues: list[str] = []
+        low = rule.statement.lower()
+        if any(kw in low for kw in ("skip verification", "disable verification", "allow unverified")):
+            issues.append("Rule attempts to weaken mandatory verification gate")
+        if rule.subject == Subject.MATHEMATICAL_METHODS and rule.polarity != RulePolarity.FORBID:
+            if any(kw in low for kw in ("allow complex numbers", "integration by parts", "argand")):
+                issues.append("Rule introduces Specialist-only constructs into Mathematical Methods")
+        if "exam 1" in low and rule.polarity != RulePolarity.FORBID and "allow approximate decimals" in low:
+            issues.append("Rule violates Exam 1 Technology-Free exact-value convention")
+        if rule.question_type == QuestionType.MULTIPLE_CHOICE and rule.polarity != RulePolarity.FORBID:
+            if "allow duplicate options" in low:
+                issues.append("Rule violates MC option distinctness invariant")
+        return not issues, issues
+
+    def record_teacher_revision(self, rev: TeacherRevisionRecord) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO teacher_revisions(
+                    revision_id, question_source_id, teacher_id, subject, topic, payload_json, created_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    rev.revision_id,
+                    rev.question_source_id,
+                    rev.teacher_id,
+                    rev.subject.value,
+                    rev.topic,
+                    rev.model_dump_json(),
+                    rev.created_at.isoformat(),
+                ),
+            )
+            conn.commit()
+
+    def list_teacher_revisions(self, *, subject: Subject | None = None, limit: int = 50) -> list[TeacherRevisionRecord]:
+        with self._connect() as conn:
+            if subject is not None:
+                rows = conn.execute(
+                    "SELECT payload_json FROM teacher_revisions WHERE subject = ? ORDER BY created_at DESC LIMIT ?",
+                    (subject.value, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT payload_json FROM teacher_revisions ORDER BY created_at DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+        return [TeacherRevisionRecord.model_validate_json(r["payload_json"]) for r in rows]
+
+    def save_verified_structure(self, pat: VerifiedStructurePattern) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO verified_structures(
+                    pattern_id, subject, topic, question_type, marks, payload_json, created_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(pattern_id) DO UPDATE SET
+                    payload_json=excluded.payload_json
+                """,
+                (
+                    pat.pattern_id,
+                    pat.subject.value,
+                    pat.topic,
+                    pat.question_type.value,
+                    pat.marks,
+                    pat.model_dump_json(),
+                    pat.created_at.isoformat(),
+                ),
+            )
+            conn.commit()
+
+    def list_verified_structures(self, *, subject: Subject | None = None, topic: str | None = None) -> list[VerifiedStructurePattern]:
+        clauses: list[str] = []
+        params: list[str] = []
+        if subject is not None:
+            clauses.append("subject = ?")
+            params.append(subject.value)
+        if topic is not None:
+            clauses.append("topic = ?")
+            params.append(topic)
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        with self._connect() as conn:
+            rows = conn.execute(f"SELECT payload_json FROM verified_structures {where} ORDER BY created_at DESC", params).fetchall()
+        return [VerifiedStructurePattern.model_validate_json(r["payload_json"]) for r in rows]
+
+    def upsert_teacher_preference(self, pref: TeacherPreferenceProfile) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO teacher_preferences(teacher_id, payload_json, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(teacher_id) DO UPDATE SET payload_json=excluded.payload_json, updated_at=excluded.updated_at
+                """,
+                (pref.teacher_id, pref.model_dump_json(), pref.updated_at.isoformat()),
+            )
+            conn.commit()
+
+    def get_teacher_preference(self, teacher_id: str) -> TeacherPreferenceProfile | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT payload_json FROM teacher_preferences WHERE teacher_id = ?", (teacher_id,)).fetchone()
+        return TeacherPreferenceProfile.model_validate_json(row["payload_json"]) if row else None

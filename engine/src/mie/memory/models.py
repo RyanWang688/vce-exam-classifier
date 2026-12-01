@@ -75,3 +75,36 @@ class CompiledGenerationContext(StrictModel):
     failure_warnings_text: str
     token_estimate: int
     cache_hit: bool = False
+
+
+class TeacherRevisionRecord(StrictModel):
+    revision_id: str
+    question_source_id: str
+    teacher_id: str
+    subject: Subject
+    topic: str
+    original_excerpt: str
+    edited_excerpt: str
+    rationale: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class VerifiedStructurePattern(StrictModel):
+    pattern_id: str
+    subject: Subject
+    topic: str
+    question_type: QuestionType
+    marks: int
+    structure_summary: str
+    verified_count: int = 1
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class TeacherPreferenceProfile(StrictModel):
+    teacher_id: str
+    preferred_exam_mode: str = "Exam 1 (Technology-Free)"
+    preferred_difficulty_mix: dict[str, float] = Field(
+        default_factory=lambda: {"easy": 0.3, "medium": 0.45, "hard": 0.25}
+    )
+    notes: str = ""
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

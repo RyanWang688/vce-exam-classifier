@@ -1,6 +1,8 @@
 """FastAPI REST service & Wix compatibility bridge for VCE Mathematical Intelligence Engine."""
 
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Annotated, Any
 
@@ -12,7 +14,7 @@ from mie.data.migration import VceBankAdapter
 from mie.data.schemas import DatasetSplit, QuestionType, Subject
 from mie.data.storage import SQLiteQuestionRepository
 from mie.generation import AutonomousGenerationPipeline, GenerationRequest
-from mie.math_engine import MathVerificationEngine
+from mie.math_engine import MathVerificationEngine, SandboxedMathVerifier
 from mie.memory import MemoryRule, PersistentMemoryEngine
 from mie.retrieval import HybridMathRetrievalEngine, RetrievalQuery
 
@@ -57,8 +59,19 @@ def create_app(
     db_path: str | None = None,
     mem_db_path: str | None = None,
     token_map: dict[str, AuthContext] | None = None,
+    use_sandbox: bool = True,
 ) -> FastAPI:
-    app = FastAPI(title="VCE Mathematical Intelligence Engine API", version="0.1.0")
+    sandbox_verifier = SandboxedMathVerifier(timeout_sec=1.5) if use_sandbox else None
+
+    @asynccontextmanager
+    async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        try:
+            yield
+        finally:
+            if sandbox_verifier is not None:
+                sandbox_verifier.close()
+
+    app = FastAPI(title="VCE Mathematical Intelligence Engine API", version="0.1.0", lifespan=_lifespan)
     base_dir = os.environ.get("MIE_DATA_DIR", os.path.join(os.getcwd(), "tmp-bench"))
     os.makedirs(base_dir, exist_ok=True)
     repo = SQLiteQuestionRepository(db_path or os.path.join(base_dir, "mie_core.db"))
@@ -92,6 +105,7 @@ def create_app(
     app.state.repo = repo
     app.state.memory = memory
     app.state.verifier = verifier
+    app.state.sandbox_verifier = sandbox_verifier
     app.state.retrieval = retrieval
     app.state.pipeline = pipeline
 
@@ -105,7 +119,8 @@ def create_app(
         _ctx: Annotated[AuthContext, Depends(require_teacher)],
     ) -> dict[str, Any]:
         try:
-            res = verifier.verify_equivalence(
+            active_verifier = sandbox_verifier or verifier
+            res = active_verifier.verify_equivalence(
                 payload.expr_a,
                 payload.expr_b,
                 var_name=payload.var_name,

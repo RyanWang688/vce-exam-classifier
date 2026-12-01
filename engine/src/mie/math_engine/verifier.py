@@ -424,7 +424,15 @@ class MathVerificationEngine:
         return res
 
     @_timed
-    def verify_antiderivative(self, integrand_raw: str, candidate_raw: str, *, var_name: str = "x") -> VerificationResult:
+    def verify_antiderivative(
+        self,
+        integrand_raw: str,
+        candidate_raw: str,
+        *,
+        var_name: str = "x",
+        domain_raw: str | None = None,
+        positive_assumptions: bool = False,
+    ) -> VerificationResult:
         pf = parse_math_expression(integrand_raw)
         pc = parse_math_expression(candidate_raw)
         if not pf.parse_ok or not pc.parse_ok:
@@ -436,9 +444,72 @@ class MathVerificationEngine:
             csym = sp.Symbol(cname)
             if csym in cand_expr.free_symbols:
                 cand_expr = cand_expr.subs(csym, 0)
+        target_dom = sp.Interval.open(0, sp.oo) if positive_assumptions else sp.S.Reals
+        if domain_raw:
+            pd = parse_math_expression(domain_raw)
+            if pd.parse_ok and isinstance(pd.sympy_obj, sp.Set):
+                target_dom = pd.sympy_obj
+
+        # Domain coverage check: F(x) must be defined wherever integrand f(x) is defined on target_dom
+        int_dom = _real_domain(pf.sympy_obj, x, target_dom)
+        cand_dom = _real_domain(cand_expr, x, target_dom)
+        if int_dom is not None and cand_dom is not None:
+            for pt in (sp.Integer(-3), sp.Integer(-2), sp.Integer(-1), sp.Rational(1, 2), sp.Integer(2), sp.Integer(3)):
+                try:
+                    if int_dom.contains(pt) is sp.true and cand_dom.contains(pt) is sp.false:
+                        return self._result(
+                            VerificationEpistemicStatus.PROVED_INCORRECT,
+                            1.0,
+                            [f"Antiderivative domain {cand_dom} misses integrand point {var_name}={pt} in {int_dom}"],
+                            domain=str(target_dom),
+                            counterexample=f"{var_name}={pt}",
+                        )
+                except Exception:
+                    continue
+            if not int_dom.has(sp.ImageSet) and not cand_dom.has(sp.ImageSet):
+                try:
+                    missing = sp.Complement(int_dom, cand_dom)
+                    if isinstance(missing, sp.Interval) or (isinstance(missing, sp.Union) and missing is not sp.EmptySet):
+                        return self._result(
+                            VerificationEpistemicStatus.PROVED_INCORRECT,
+                            1.0,
+                            [f"Antiderivative domain {cand_dom} excludes sub-interval {missing} of integrand domain {int_dom}"],
+                            domain=str(target_dom),
+                            counterexample=str(missing),
+                        )
+                except Exception:
+                    pass
+
         deriv = sp.diff(cand_expr, x)
-        res = self.verify_equivalence(str(deriv), str(pf.sympy_obj), var_name=var_name, positive_assumptions=True)
-        res.proof_trace.insert(0, f"Differentiated candidate F'(x) = {deriv}")
+        if deriv.has(sp.sign, sp.Abs):
+            diff_expr = sp.simplify(deriv - pf.sympy_obj)
+            if diff_expr == 0:
+                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, [f"Symbolic F'(x) == f(x) on {target_dom}"], domain=str(target_dom))
+            if isinstance(diff_expr, sp.Piecewise):
+                bad_branch = False
+                for br_expr, br_cond in diff_expr.args:
+                    if br_expr == 0:
+                        continue
+                    # Singularities outside int_dom (e.g. Eq(x, 0) for 1/x) do not invalidate antiderivative
+                    if isinstance(br_cond, sp.Eq) and br_cond.lhs == x and int_dom is not None and int_dom.contains(br_cond.rhs) is sp.false:
+                        continue
+                    bad_branch = True
+                    break
+                if not bad_branch:
+                    return self._result(
+                        VerificationEpistemicStatus.PROVED_CORRECT,
+                        1.0,
+                        [f"Symbolic Piecewise F'(x) == f(x) everywhere on domain {int_dom or target_dom}"],
+                        domain=str(int_dom or target_dom),
+                    )
+        res = self.verify_equivalence(
+            str(deriv),
+            str(pf.sympy_obj),
+            var_name=var_name,
+            domain=target_dom,
+            positive_assumptions=positive_assumptions,
+        )
+        res.proof_trace.insert(0, f"Differentiated candidate F'(x) = {deriv} on {target_dom}")
         return res
 
     @_timed
@@ -568,15 +639,65 @@ class MathVerificationEngine:
         try:
             lo_f = float(plo.sympy_obj.evalf())
             hi_f = float(phi.sympy_obj.evalf())
-            for i in range(1, 20):
-                pt = lo_f + (hi_f - lo_f) * i / 20.0
+            if hi_f <= lo_f:
+                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, ["PDF support upper <= lower"])
+
+            # 1. Dense interior falsification check
+            for i in range(1, 64):
+                pt = lo_f + (hi_f - lo_f) * i / 64.0
                 v = float(pf.sympy_obj.subs(x, pt).evalf())
                 if v < -1e-12:
-                    return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"PDF negative at x={pt}: {v}"], counterexample=f"f({pt})={v}")
+                    return self._result(
+                        VerificationEpistemicStatus.PROVED_INCORRECT,
+                        1.0,
+                        [f"PDF negative at x={pt}: {v}"],
+                        domain=f"[{lower_raw}, {upper_raw}]",
+                        counterexample=f"f({pt})={v}",
+                    )
+
+            # 2. Exact symbolic normalization integral == 1
             area = sp.simplify(sp.integrate(pf.sympy_obj, (x, plo.sympy_obj, phi.sympy_obj)))
-            if sp.simplify(area - 1) == 0:
-                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["PDF >= 0 on support and integral == 1"], computed="1")
-            return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"PDF integral={area} != 1"], counterexample=f"integral={area}", computed=str(area))
+            if sp.simplify(area - 1) != 0:
+                return self._result(
+                    VerificationEpistemicStatus.PROVED_INCORRECT,
+                    1.0,
+                    [f"PDF integral={area} != 1"],
+                    domain=f"[{lower_raw}, {upper_raw}]",
+                    counterexample=f"integral={area}",
+                    computed=str(area),
+                )
+
+            # 3. Symbolic non-negativity proof via solveset (NEVER promote sampling alone to PROVED_CORRECT)
+            support = sp.Interval(plo.sympy_obj, phi.sympy_obj)
+            try:
+                neg_set = sp.solveset(sp.Lt(pf.sympy_obj, 0), x, domain=support)
+            except Exception:
+                neg_set = None
+
+            if neg_set is sp.EmptySet:
+                return self._result(
+                    VerificationEpistemicStatus.PROVED_CORRECT,
+                    1.0,
+                    ["Symbolic solveset confirmed f(x) >= 0 across support and integral == 1"],
+                    domain=str(support),
+                    computed="1",
+                )
+            if neg_set is not None and not isinstance(neg_set, sp.ConditionSet):
+                return self._result(
+                    VerificationEpistemicStatus.PROVED_INCORRECT,
+                    1.0,
+                    [f"Symbolic solveset found f(x) < 0 on {neg_set}"],
+                    domain=str(support),
+                    counterexample=str(neg_set),
+                    computed="1",
+                )
+            return self._result(
+                VerificationEpistemicStatus.NUMERICALLY_PLAUSIBLE_UNPROVED,
+                0.75,
+                ["PDF integral == 1 proved and 63 interior samples >= 0, but symbolic non-negativity yielded ConditionSet"],
+                domain=str(support),
+                computed="1",
+            )
         except Exception as exc:
             return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.2, [f"PDF check failed: {exc}"])
 
@@ -642,11 +763,57 @@ class MathVerificationEngine:
         T, S = pm.sympy_obj, pv.sympy_obj
         if not (isinstance(T, sp.MatrixBase) and isinstance(S, sp.MatrixBase)):
             return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0, ["Expected Matrix inputs"])
-        if sp.simplify(sum(S) - 1) != 0:
-            return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"State vector sum={sum(S)} != 1"])
-        if sp.simplify(T * S - S).is_zero_matrix:
+        if T.rows != T.cols or T.cols != S.rows or S.cols != 1:
+            return self._result(
+                VerificationEpistemicStatus.PROVED_INCORRECT,
+                1.0,
+                [f"Dimension mismatch: T is {T.rows}x{T.cols}, S is {S.rows}x{S.cols}"],
+            )
+
+        def _rationalize(val: Any) -> Any:
+            try:
+                return sp.nsimplify(val, rational=True)
+            except Exception:
+                return val
+
+        T_rat = T.applyfunc(_rationalize)
+        S_rat = S.applyfunc(_rationalize)
+
+        # Verify column stochasticity when entries are concrete numbers
+        for col in range(T_rat.cols):
+            col_entries = [T_rat[r, col] for r in range(T_rat.rows)]
+            if all(getattr(v, "is_number", False) for v in col_entries):
+                for v in col_entries:
+                    if float(sp.N(v)) < -1e-9:
+                        return self._result(
+                            VerificationEpistemicStatus.PROVED_INCORRECT,
+                            1.0,
+                            [f"Negative transition probability {v} in column {col}"],
+                        )
+                col_sum = sp.simplify(sum(col_entries) - 1)
+                if col_sum != 0 and abs(float(sp.N(col_sum))) > 1e-9:
+                    return self._result(
+                        VerificationEpistemicStatus.PROVED_INCORRECT,
+                        1.0,
+                        [f"Column {col} of transition matrix sums to {sum(col_entries)} != 1"],
+                    )
+
+        sum_diff = sp.simplify(sum(S_rat) - 1)
+        if sum_diff != 0 and (not getattr(sum_diff, "is_number", False) or abs(float(sp.N(sum_diff))) > 1e-9):
+            return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"State vector sum={sum(S_rat)} != 1"])
+
+        diff = sp.simplify(T_rat * S_rat - S_rat)
+        if diff.is_zero_matrix:
             return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["T * S == S and sum(S) == 1 verified"])
-        return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"T * S != S (diff={sp.simplify(T*S-S)})"])
+        if all(getattr(v, "is_number", False) for v in diff):
+            max_err = max(abs(complex(sp.N(v))) for v in diff)
+            if max_err <= 1e-12:
+                return self._result(
+                    VerificationEpistemicStatus.PROVED_CORRECT,
+                    0.99,
+                    [f"T * S == S verified within 1e-12 (max_err={max_err:.2e}) and sum(S) == 1"],
+                )
+        return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"T * S != S (diff={diff})"])
 
     @_timed
     def verify_recurrence_term(self, u0: float, r: float, d: float, n: int, candidate_un: float, *, tolerance: float = 1e-4) -> VerificationResult:

@@ -72,6 +72,7 @@ _ALLOWED_CALLABLES = frozenset(
         "sqrt",
         "root",
         "Abs",
+        "sign",
         "factorial",
     }
 )
@@ -180,12 +181,16 @@ def _validate_ast_and_complexity(code_str: str) -> None:
                     raise UnsafeMathInputError(f"Factorial argument {arg_val} exceeds complexity cap 200")
 
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow):
-            # Reject chained power towers like 9^9^9
+            # Reject dangerous numeric power towers (9^9^9) and triple-nested powers, while allowing e^(x^2)
             if isinstance(node.right, ast.BinOp) and isinstance(node.right.op, ast.Pow):
+                if isinstance(node.right.right, ast.BinOp) and isinstance(node.right.right.op, ast.Pow):
+                    raise UnsafeMathInputError("Triple-nested power tower exceeds complexity cap")
                 top_exp = _extract_const_num(node.right.right)
                 base_right = _extract_const_num(node.right.left)
-                if top_exp is None or base_right is None or abs(base_right**top_exp) > 16:
+                if base_right is not None and top_exp is not None and abs(base_right) ** abs(top_exp) > 16:
                     raise UnsafeMathInputError("Nested power tower exceeds exponent complexity cap")
+                if top_exp is not None and abs(top_exp) > MAX_SYMBOLIC_EXPONENT:
+                    raise UnsafeMathInputError("Nested exponent exceeds complexity cap")
             exp_val = _extract_const_num(node.right)
             if exp_val is not None:
                 base_val = _extract_const_num(node.left)
@@ -376,6 +381,7 @@ def _local_dict(*, real_vars: bool = True) -> dict[str, Any]:
         "sqrt": sp.sqrt,
         "root": sp.root,
         "Abs": sp.Abs,
+        "sign": sp.sign,
         "factorial": sp.factorial,
     }
 

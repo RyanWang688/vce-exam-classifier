@@ -355,11 +355,13 @@ class HybridMathRetrievalEngine:
         for sid in all_cands:
             s = 0.0
             if sid in bm25_ranks:
-                s += 1.0 / (rrf_k + bm25_ranks[sid])
+                s += 1.65 / (rrf_k + bm25_ranks[sid])
             if sid in ast_ranks:
-                s += 1.25 / (rrf_k + ast_ranks[sid])
+                s += 1.10 / (rrf_k + ast_ranks[sid])
             if sid in dense_ranks:
-                s += 0.90 / (rrf_k + dense_ranks[sid])
+                s += 0.45 / (rrf_k + dense_ranks[sid])
+            if sid in bm25_ranks and sid in ast_ranks:
+                s *= 1.15
             q = self._questions[sid]
             if q_ast_motifs:
                 cand_tags = self._ast_tags.get(sid, set())
@@ -390,7 +392,7 @@ class HybridMathRetrievalEngine:
                 if self._dense_mat is not None and sid in self._sid_to_idx and seen_vecs:
                     v = self._dense_mat[self._sid_to_idx[sid]]
                     redun = max(float(np.dot(v, sv)) for sv in seen_vecs)
-                mmr_score = lam * rel_score - (1.0 - lam) * redun * 0.03
+                mmr_score = lam * rel_score - (1.0 - lam) * redun * 0.01
                 if mmr_score > best_mmr:
                     best_mmr = mmr_score
                     best_idx = i

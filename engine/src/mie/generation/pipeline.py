@@ -146,7 +146,7 @@ class AutonomousGenerationPipeline:
         )
         stages.append(StageTrace(stage_num=2, stage_name="memory_rule_retrieval", passed=True, detail=f"Compiled {len(ctx.rule_versions)} rules"))
 
-        # Stage 3: Hybrid reference retrieval (excluding sealed blind-test splits)
+        # Stage 3: Hybrid reference retrieval (excluding sealed & low-confidence/quarantined RAW_PARSED items)
         refs = self.retrieval.search(
             RetrievalQuery(
                 query_text=f"{req.subject.value} {req.topic}",
@@ -154,6 +154,11 @@ class AutonomousGenerationPipeline:
                 subject=req.subject,
                 topic=req.topic,
                 question_type=req.question_type,
+                quality_tiers=[
+                    QualityTier.GOLD_GROUND_TRUTH,
+                    QualityTier.TEACHER_APPROVED,
+                    QualityTier.AUTO_VERIFIED,
+                ],
                 top_k=3,
             )
         )

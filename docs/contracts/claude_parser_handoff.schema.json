@@ -46,6 +46,23 @@
       "title": "Missing Answers Count",
       "type": "integer"
     },
+    "rag_eligible_count": {
+      "default": 0,
+      "title": "Rag Eligible Count",
+      "type": "integer"
+    },
+    "quarantined_count": {
+      "default": 0,
+      "title": "Quarantined Count",
+      "type": "integer"
+    },
+    "quarantine_reasons": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Quarantine Reasons",
+      "type": "object"
+    },
     "warnings": {
       "items": {
         "type": "string"
