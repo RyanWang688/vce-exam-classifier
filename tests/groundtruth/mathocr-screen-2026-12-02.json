@@ -1,0 +1,42 @@
+{
+ "about": "Math-OCR screening set (dev only): multiple-choice option formulas cropped from native-text dev PDFs by tools/corpus/mathocr_crops.py (glyph-based boxes, 300 dpi). Reference LaTeX transcribed by a person from the rendered page images, not taken from any text layer or parser output. set1_A and mat_A were excluded because their crops contain stem text. Clean digital renders only: this set says nothing about scans.",
+ "reviewer": "Claude, 2026-12-02, not teacher-checked",
+ "crop_spec": [
+  {"id": "int1", "rel": "MAV/2000 MAV Exam 1.pdf", "question": "Question 11"},
+  {"id": "int2", "rel": "TSSM/2007 TSSM Exam 2.pdf", "question": "Question 22"},
+  {"id": "set1", "rel": "MAV/2016 MAV Exam 2.pdf", "question": "Question 3"},
+  {"id": "cplx", "rel": "2021/MAV/2021-mav-exam-2.pdf", "question": "Question 4"},
+  {"id": "frac", "rel": "2019/Heffernan/2019-heffernan-exam-2.pdf", "question": "Question 2"},
+  {"id": "mat", "rel": "MAV/2011 MAV Exam 2.pdf", "question": "Question 20"}
+ ],
+ "items": {
+  "int1_A": "\\int_{0}^{2}[f(x)-g(x)]dx",
+  "int1_B": "\\int_{1}^{2}[f(x)-g(x)]dx",
+  "int1_C": "\\int_{1}^{2}[g(x)-f(x)]dx",
+  "int1_D": "\\int_{0}^{2}[g(x)-f(x)]dx",
+  "int1_E": "\\int_{0}^{2}[f(x)+g(x)]dx",
+  "int2_A": "\\int_{-3}^{1}f(x)dx+\\int_{1}^{5}f(x)dx",
+  "int2_B": "-\\int_{-3}^{1}f(x)dx+\\int_{1}^{5}f(x)dx",
+  "int2_C": "\\left|\\int_{-3}^{5}f(x)dx\\right|",
+  "int2_D": "2\\int_{-3}^{1}f(x)dx",
+  "int2_E": "\\int_{-3}^{5}f(x)dx",
+  "set1_B": "[0,2]",
+  "set1_C": "R\\setminus\\left\\{\\frac{1}{2}+k\\right\\},k\\in R",
+  "set1_D": "R\\setminus\\left\\{\\frac{\\pi}{2}+\\pi k\\right\\},k\\in R",
+  "set1_E": "R\\setminus\\left\\{\\frac{1}{2}+k\\right\\},k\\in Z",
+  "cplx_A": "\\frac{a^{2}-b^{2}}{a^{2}+b^{2}}",
+  "cplx_B": "-\\frac{2ab}{a^{2}+b^{2}}",
+  "cplx_C": "\\frac{b^{2}-a^{2}}{a^{2}+b^{2}}",
+  "cplx_D": "\\frac{a^{2}+b^{2}}{a^{2}-b^{2}}",
+  "cplx_E": "\\frac{2ab}{a^{2}-b^{2}}",
+  "frac_A": "\\frac{A}{x-1}+\\frac{B}{x^{2}+2}",
+  "frac_B": "\\frac{Ax+B}{(x-1)^{2}}+\\frac{Cx+D}{x^{2}+2}",
+  "frac_C": "\\frac{A}{(x-1)^{2}}+\\frac{Bx+D}{x^{2}+2}",
+  "frac_D": "\\frac{A}{x-1}+\\frac{B}{x-1}+\\frac{Cx+D}{x^{2}+2}",
+  "frac_E": "\\frac{A}{x-1}+\\frac{B}{(x-1)^{2}}+\\frac{Cx+D}{x^{2}+2}",
+  "mat_B": "\\begin{bmatrix}0.5\\\\0.5\\end{bmatrix}\\begin{bmatrix}0.8&0.4\\\\0.2&0.6\\end{bmatrix}",
+  "mat_C": "\\begin{bmatrix}0.5\\\\0.5\\end{bmatrix}\\begin{bmatrix}0.8&0.6\\\\0.2&0.4\\end{bmatrix}",
+  "mat_D": "\\begin{bmatrix}0.8&0.6\\\\0.2&0.4\\end{bmatrix}\\begin{bmatrix}0.5\\\\0.5\\end{bmatrix}",
+  "mat_E": "\\begin{bmatrix}0.2\\\\0.4\\end{bmatrix}\\begin{bmatrix}0.8&0.6\\\\0.5&0.5\\end{bmatrix}"
+ }
+}
