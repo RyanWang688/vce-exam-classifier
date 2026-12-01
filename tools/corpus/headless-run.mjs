@@ -20,7 +20,24 @@ import { spawn } from 'node:child_process';
 const argv = process.argv.slice(2);
 const opt = (name, def) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : def; };
 const flag = (name) => argv.includes(`--${name}`);
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..');
+const SCRIPT_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..');
+// --root <checkout>: serve the app from a frozen checkout (git worktree at the tested commit) instead of the live
+// working tree. Without it, edits made while a run is going leak into later page loads (round 46 incident).
+const ROOT = argv.includes('--root') ? path.resolve(argv[argv.indexOf('--root') + 1]) : SCRIPT_ROOT;
+function checkoutCommit(dir) {
+  try {
+    let gitDir = path.join(dir, '.git');
+    if (fs.statSync(gitDir).isFile()) gitDir = path.resolve(dir, fs.readFileSync(gitDir, 'utf8').replace(/^gitdir:\s*/, '').trim());
+    const head = fs.readFileSync(path.join(gitDir, 'HEAD'), 'utf8').trim();
+    if (!head.startsWith('ref:')) return head;
+    const ref = head.slice(4).trim();
+    const loose = path.join(gitDir, ref);
+    if (fs.existsSync(loose)) return fs.readFileSync(loose, 'utf8').trim();
+    const common = fs.existsSync(path.join(gitDir, 'commondir')) ? path.resolve(gitDir, fs.readFileSync(path.join(gitDir, 'commondir'), 'utf8').trim()) : gitDir;
+    const packed = fs.readFileSync(path.join(common, 'packed-refs'), 'utf8').split('\n').find((l) => l.endsWith(' ' + ref));
+    return packed ? packed.split(' ')[0] : null;
+  } catch { return null; }
+}
 const version = opt('version');
 const out = path.resolve(opt('out', ''));
 const splitPath = opt('split');
@@ -35,6 +52,12 @@ const chrome = opt('chrome', ['C:/Program Files/Google/Chrome/Application/chrome
 const regression = flag('regression');
 if (!regression && (!version || !opt('out') || !splitPath)) { console.error('need --version --out --split (or --regression)'); process.exit(2); }
 if (!regression) fs.mkdirSync(out, { recursive: true });
+const servedCommit = checkoutCommit(ROOT);
+if (!regression && argv.includes('--root') && !(servedCommit || '').startsWith(String(version).split('+')[0])) {
+  console.error(`--root ${ROOT} is at ${servedCommit}, not ${version}: refusing to label results with the wrong version`);
+  process.exit(2);
+}
+if (!regression && !argv.includes('--root')) console.log('warning: serving the live working tree; edits during the run will leak into results (use --root <frozen checkout>)');
 
 const split = regression ? { papers: [] } : JSON.parse(fs.readFileSync(splitPath, 'utf8'));
 let items = split.papers.filter((p) => sets.includes(p.set)).map((p) => ({ rel: p.rel, sha: p.sha, base: p.base || 'corpus', ext: path.extname(p.rel).toLowerCase() }));
@@ -214,7 +237,7 @@ clearInterval(monitor);
 server.close();
 const wall = (Date.now() - started) / 1000;
 const summary = {
-  version, split: path.basename(splitPath), sets, workers, recycle, resume, papers: items.length, ran: results.length,
+  version, served_root: ROOT, served_commit: servedCommit, split: path.basename(splitPath), sets, workers, recycle, resume, papers: items.length, ran: results.length,
   wall_seconds: Math.round(wall), papers_per_minute: results.length ? +(results.length / wall * 60).toFixed(2) : 0,
   runner_failed: failedRuns,
   paper_wall_ms: (() => {

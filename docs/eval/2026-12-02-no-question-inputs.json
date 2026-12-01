@@ -1,0 +1,38 @@
+{
+ "about": "The 24 of 635 dev+val inputs that produced no questions (r45 / abB). Classified by opening the file content (first pages), not by file name. Validation files were opened only to decide the input type (data hygiene); no parsing was debugged on them. No exam text.",
+ "expected_exclusions": [
+  {"rel": "SACE/1993_2001 Exams.pdf", "set": "dev", "type": "unsupported:sace"},
+  {"rel": "vcaa/further1_assessrep_10.pdf", "set": "dev", "type": "non_exam:report"},
+  {"rel": "vcaa/mm2_assessrep12.pdf", "set": "dev", "type": "non_exam:report"},
+  {"rel": "vcaa/spec2_assessrep_07.pdf", "set": "dev", "type": "non_exam:report"},
+  {"rel": "vcaa/spec2_assessrep_09.pdf", "set": "dev", "type": "non_exam:report"}
+ ],
+ "non_exam_by_content": [
+  {"rel": "2005/[Specialist] 2005 VTAC Scaling.pdf", "set": "val", "content": "one-page study score scaling table"},
+  {"rel": "FHS/2022/2022 MM Units 3&4 Exam 2 MCQ.docx", "set": "val", "content": "multiple-choice answer sheet"},
+  {"rel": "2013/NEAP/MAS34 Exam 2 Formt.pdf", "set": "dev", "content": "formula sheet"}
+ ],
+ "not_exam_format": [
+  {"rel": "2026 Specialist Math Holiday Homework.pdf", "set": "dev", "content": "practice booklet with sections, checklists and questions; not in exam question format (unsupported layout, real mathematical content)"}
+ ],
+ "undetermined_image_only": [
+  {"rel": "exampro (full tests and exams)/exampro-pp-001-005-preface.pdf", "set": "dev", "content": "no text layer; name suggests a preface; needs OCR to confirm"},
+  {"rel": "FHS/2022/2022 MM Unit 3 Exam 1 Comments.pdf", "set": "dev", "content": "no text layer; name suggests teacher comments; needs OCR to confirm"}
+ ],
+ "real_parse_failures": [
+  {"rel": "2026/2026 Heffernan/2026 Specialist Maths Units 3 & 4 Exam 2.pdf", "set": "dev", "note": "modern text-layer exam, 'Question 1' present in the text layer: high-priority failure"},
+  {"rel": "2026 Y11 SM Vectors SAC Wantirna.pdf", "set": "dev", "note": "Unit 2 SAC with question and answer book"},
+  {"rel": "2026 Wantirna SM Exam 1.pdf", "set": "dev"},
+  {"rel": "2026 Wantirna SM Exam 2.pdf", "set": "dev"},
+  {"rel": "2026 Wantirna SM Practice Exam 2.pdf", "set": "dev"},
+  {"rel": "Legac/2017-legac-exam-1.pdf", "set": "dev"},
+  {"rel": "iartv/1995-iartv-exam-2.PDF", "set": "dev"},
+  {"rel": "NEAP/2001-neap-exam-2.PDF", "set": "dev"},
+  {"rel": "NEAP/2002-neap-exam-2.PDF", "set": "dev"},
+  {"rel": "2019/Heffernan/2019-heffernan-exam-1.docx", "set": "dev", "note": "Word file cannot be opened by the parser"},
+  {"rel": "2023/Qats/2023-qats-exam-1.pdf", "set": "val", "note": "not inspected (validation)"},
+  {"rel": "Heffernan/2002-heffernan-exam-2.PDF", "set": "val", "note": "not inspected (validation)"},
+  {"rel": "2026 Wantirna SM Practice Exam 1.pdf", "set": "val", "note": "not inspected (validation)"}
+ ],
+ "counts": {"expected_exclusions": 5, "non_exam_by_content": 3, "not_exam_format": 1, "undetermined_image_only": 2, "real_parse_failures_dev": 10, "real_parse_failures_val": 3}
+}

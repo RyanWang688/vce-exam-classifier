@@ -100,6 +100,12 @@
       // 正确答案仍是 2，要靠按整卷版面习惯归属分值（待做），这一项只报告，不算新的退化。
       { n: 2, labels: ['a', 'b', 'c'], marks: [1, 2, 2], known: true },
     ] },
+    { file: 'MAV/2000 MAV Exam 1.pdf', corpus: true, note: '积分上下限叠在小积分号的正上方和正下方，要配给对应的积分号（第 46 轮，无警告样本发现；总分未按原卷核实，不查）', checks: [
+      { s: 'A', n: 11, has: ['\\int_{0}^{2}', '\\int_{1}^{2}'], lacks: ['\\int_{2}^{2}', '\\int_{1}^{0}'] },
+    ] },
+    { file: 'TSSM/2007 TSSM Exam 2.pdf', corpus: true, note: '同上；下限是负数时负号不能和下限分开', total: [26, 80], checks: [
+      { s: '1', n: 22, has: ['\\int_{-3}^{1}', '\\int_{1}^{5}', '\\int_{-3}^{5}'], lacks: ['\\int_{3}^{1}'] },
+    ] },
     { file: 'NEAP/2018 NEAP Exam 1.pdf', corpus: true, note: '扫描件文字层题号前有杂点：“. Question 4 (4 marks)”', scan: true, total: [7, 40], checks: [] },
     { file: 'Engage/2006-engage-a-exam-1.pdf', corpus: true, note: '只有公式是文字、正文和题号是画出来的轮廓：要整页 OCR', scan: true, total: [10, 40], checks: [] },
     { file: 'Engage/2017-engage-exam-1.pdf', corpus: true, note: '同上，较新的版式', scan: true, total: [11, 40], checks: [] },
@@ -127,7 +133,7 @@
     const failures = [];
     const list = await runFile(item.file, item.corpus);
     const marks = list.reduce((sum, q) => sum + (q.marks || 0), 0);
-    if (list.length !== item.total[0] || marks !== item.total[1]) failures.push(`总数：${list.length} 题 ${marks} 分，应为 ${item.total.join(' 题 ')} 分`);
+    if (item.total && (list.length !== item.total[0] || marks !== item.total[1])) failures.push(`总数：${list.length} 题 ${marks} 分，应为 ${item.total.join(' 题 ')} 分`);
     // 切题截图：PDF 的每道题都要有。Word 没有页面，继续用文字。
     if (item.file.endsWith('.pdf') && list.some((q) => !q.snapshot)) failures.push('有题没有切题截图');
     // 切题对账：没有漏掉的内容、没有两题重叠、去侧边竖条没有涂掉内容。

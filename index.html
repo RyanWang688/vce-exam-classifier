@@ -3180,18 +3180,41 @@ function applyLimits(atoms) {
 function applyBigOperators(atoms) {
   markTallOperators(atoms);
   let list = applyLimits(atoms);
-  atoms.filter((a) => a.ch === '∫' || a.ch === '∑' || a.ch === '∏').forEach((op) => {
-    const integral = op.ch === '∫';
+  const ops = atoms.filter((a) => a.ch === '∫' || a.ch === '∑' || a.ch === '∏');
+  const geometry = (op) => {
     const mid = op.stacked ? (op.top + op.bottom) / 2 : op.y - op.size * 0.25;
     const reach = op.stacked ? (op.bottom - op.top) / 2 + op.size * 0.5 : op.size * (op.tallGlyph ? 1.9 : 1.05);
-    const small = list.filter((a) => a !== op && a.size < Math.min(op.size, 12.5) * SCRIPT_RATIO && Math.abs(a.y - mid) < reach && Math.abs(a.y - mid) >= op.size * 0.15);
+    return { mid, reach };
+  };
+  // 一个小字只能是一个运算符的上下限：几个运算符上下叠放（选择题选项）时，归竖直距离最近、水平方向压得上的那个。
+  // 否则一个积分号的搜索范围会伸到下一个选项，把下一个积分的上限当成自己的下限（第 46 轮，开发集无警告样本）。
+  const nearestOp = new Map();
+  if (ops.length > 1) {
+    list.forEach((a) => {
+      let best = null;
+      let bestDistance = Infinity;
+      ops.forEach((op) => {
+        if (a === op || a.x1 < op.x0 - op.size * 0.6 || a.x0 > op.x1 + op.size * 3) return;
+        const d = Math.abs(a.y - geometry(op).mid);
+        if (d < bestDistance) { best = op; bestDistance = d; }
+      });
+      if (best) nearestOp.set(a, best);
+    });
+  }
+  ops.forEach((op) => {
+    const integral = op.ch === '∫';
+    const { mid, reach } = geometry(op);
+    const small = list.filter((a) => a !== op && a.size < Math.min(op.size, 12.5) * SCRIPT_RATIO && Math.abs(a.y - mid) < reach && Math.abs(a.y - mid) >= op.size * 0.15 &&
+      (!nearestOp.has(a) || nearestOp.get(a) === op));
     const pick = (group) => {
       const sorted = group.sort((a, b) => a.x0 - b.x0);
       if (!integral) return sorted.filter((a) => a.x1 > op.x0 - op.size * 0.6 && a.x0 < op.x1 + op.size * 0.6);
       const out = [];
       sorted.forEach((a) => {
         const edge = out.length ? out[out.length - 1].x1 : op.x1 - op.size * 0.2;
-        if (a.x0 >= edge - op.size * 0.2 && a.x0 - edge <= op.size * 0.5) out.push(a);
+        // 叠在积分号正上方 / 正下方的上下限可以从积分号左边一点开始（如 “−3” 的负号），只要和积分号水平重叠。
+        const centred = !out.length && a.x1 > op.x0 && a.x0 >= op.x0 - op.size * 0.5;
+        if ((a.x0 >= edge - op.size * 0.2 || centred) && a.x0 - edge <= op.size * 0.5) out.push(a);
       });
       return out;
     };
