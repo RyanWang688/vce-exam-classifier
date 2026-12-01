@@ -1196,6 +1196,35 @@ class SQLiteQuestionRepository:
             return False, "audit_merkle_root_mismatch_against_checkpoint"
         return True, f"verified_{len(checkpoints)}_checkpoints_up_to_seq_{latest['max_seq']}"
 
+    def export_dev_snapshot_manifest(self, *, tenant_id: str = "shared_vcaa") -> dict[str, Any]:
+        """Freeze deterministic DEV-only snapshot digest immune to subsequent production/val inserts."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT source_id, content_hash, usage_tier, admitted_for_generation
+                FROM questions
+                WHERE split_set = 'dev' AND tenant_id = ?
+                ORDER BY source_id ASC
+                """,
+                (tenant_id,),
+            ).fetchall()
+        pairs = [(str(r["source_id"]), str(r["content_hash"] or "")) for r in rows]
+        tier_counts: dict[str, int] = {}
+        for r in rows:
+            t = str(r["usage_tier"])
+            tier_counts[t] = tier_counts.get(t, 0) + 1
+        digest = hashlib.sha256(
+            json.dumps(pairs, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        return {
+            "split": DatasetSplit.DEV.value,
+            "tenant_id": tenant_id,
+            "dev_count": len(rows),
+            "dev_manifest_sha256": digest,
+            "usage_tier_counts": tier_counts,
+            "admitted_for_generation_count": sum(int(r["admitted_for_generation"]) for r in rows),
+        }
+
 
 def compute_audit_merkle_root(hashes: list[str]) -> str:
     """Compute SHA-256 binary Merkle root over audit log entry hashes."""

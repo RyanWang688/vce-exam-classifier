@@ -129,9 +129,12 @@ class FormulaCandidateEvidence(StrictModel):
 
     candidate_id: str = Field(..., min_length=1, max_length=256)
     source_kind: Literal["text-layer", "glyph_runs", "ocr", "pix2text_mfr", "omml", "other"] = "text-layer"
+    route: str | None = None
     latex: str = ""
+    raw_payload: str | None = None
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     font_decoding_evidence: dict[str, Any] = Field(default_factory=dict)
+    glyph_verification: dict[str, Any] = Field(default_factory=dict)
     spatial_bbox: dict[str, Any] | None = None
     renders_syntax_ok: bool = False
     math_ir_parse_ok: bool = False
@@ -143,6 +146,12 @@ class FormulaEvidenceRecord(StrictModel):
     """Formula-level provenance, MathIR lowering, multi-candidate evidence, and verification chain."""
 
     formula_id: str = Field(..., min_length=1, max_length=256)
+    occurrence_id: str | None = None
+    source_anchor: str | None = None
+    content_fingerprint: str | None = None
+    structural_fingerprint: str | None = None
+    localisation: dict[str, Any] | None = None
+    extraction_meta: dict[str, Any] = Field(default_factory=dict)
     record_id: str = Field(..., min_length=1, max_length=256)
     document_id: str = ""
     split_set: DatasetSplit = DatasetSplit.DEV
@@ -178,7 +187,11 @@ class FormulaEvidenceRecord(StrictModel):
     selection_rationale: str = ""
     uncertainty_reasons: list[str] = Field(default_factory=list)
     contract_version: str = "question-record/v1.1"
-    engine_version: str = "mie-phase4b"
+    engine_version: str = "mie-phase4c"
+    semantic_version: str = "mathir-v2.2"
+    verification_version: str = "verifier-v2.2"
+    bound_content_fingerprint: str | None = None
+    evidence_stale: bool = False
 
 
 class MathExpressionRecord(StrictModel):

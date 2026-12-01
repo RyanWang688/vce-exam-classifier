@@ -460,13 +460,47 @@ def ingest_claude_bank_export(
                     frec.semantic_parse_ok = ir.parse_ok
                     frec.math_ast_sexpr = ir.canonical_sexpr
                     frec.structural_hash = ir.structural_hash
+                    frec.structural_fingerprint = ir.structural_hash
                     frec.math_object_kind = ir.kind.value
                     frec.variables = list(ir.variables)
                     frec.domain_str = ir.domain_str
                     frec.units = ir.units
                     frec.diagnostic_category = ir.diagnostic.value
+                # Preserve optional Contract v1.2 identity/localisation/versioning without fabricating missing evidence
+                occ_id = f_entry.get("occurrence_id")
+                src_anc = f_entry.get("source_anchor")
+                c_fp = f_entry.get("content_fingerprint")
+                loc_d = f_entry.get("localisation") if isinstance(f_entry.get("localisation"), dict) else None
+                ext_meta = f_entry.get("extraction") if isinstance(f_entry.get("extraction"), dict) else {}
+                bound_fp = f_entry.get("bound_content_fingerprint")
+                frec = frec.model_copy(
+                    update={
+                        "occurrence_id": str(occ_id) if occ_id else None,
+                        "source_anchor": str(src_anc) if src_anc else None,
+                        "content_fingerprint": str(c_fp) if c_fp else None,
+                        "structural_fingerprint": frec.structural_hash or None,
+                        "localisation": loc_d,
+                        "extraction_meta": dict(ext_meta),
+                        "bound_content_fingerprint": str(bound_fp or c_fp) if (bound_fp or c_fp) else None,
+                        "evidence_stale": bool(bound_fp and c_fp and str(bound_fp) != str(c_fp)),
+                    }
+                )
                 if isinstance(f_entry.get("candidates"), list):
                     frec = ingest_formula_candidates(frec, f_entry["candidates"])
+                # Respect upstream conflict / unselected v1.2 marker even if candidate parsing happens to agree
+                if f_entry.get("uncertainty") == "conflict" or (
+                    isinstance(f_entry.get("selected"), dict) and f_entry["selected"].get("reason") == "none"
+                ):
+                    unc_list = list(frec.uncertainty_reasons)
+                    if "upstream_candidate_conflict" not in unc_list:
+                        unc_list.append("upstream_candidate_conflict")
+                    frec = frec.model_copy(
+                        update={
+                            "candidate_conflict": True,
+                            "candidate_agreement_status": "conflicting",
+                            "uncertainty_reasons": unc_list,
+                        }
+                    )
                 q_formula_recs.append(frec)
                 if not frec.renders_syntax_ok or (parse_formula_ir and not frec.semantic_parse_ok):
                     attr = attribute_formula_outcome(

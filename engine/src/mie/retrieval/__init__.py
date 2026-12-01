@@ -16,6 +16,7 @@ from mie.retrieval.math_features import (
     extract_core_terms,
     extract_math_structural_tokens,
     extract_polarity_flags,
+    extract_typed_math_ir_tokens,
     question_search_document,
 )
 
@@ -33,5 +34,6 @@ __all__ = [
     "extract_core_terms",
     "extract_math_structural_tokens",
     "extract_polarity_flags",
+    "extract_typed_math_ir_tokens",
     "question_search_document",
 ]

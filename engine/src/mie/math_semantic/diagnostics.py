@@ -10,6 +10,10 @@ from mie.math_semantic.ir import ParseDiagnosticCategory
 _OCR_CORRUPTION_RE = re.compile(
     r"[\ufffd\x00-\x08\x0b-\x1f\x7f-\x9f\u00a1-\u00af\u00b1-\u00b4\u00b6-\u00bf\u2190-\u21ff\u0399\u039f]|\[OCR_ERROR\]"
 )
+_SYMBOL_FONT_MOJIBAKE_RE = re.compile(
+    r'(?:[A-Za-z]\s*:\s*[^"]*\"|[0-9A-Za-z]\s*\\?#\s*[A-Za-z0-9\\]|![0-9]+-[A-Za-z])'
+)
+_TALL_BRACKET_GLYPH_RE = re.compile(r"[\u239b-\u23ad]")
 _DIGIT_DOT_GREEK_RE = re.compile(r"\d\.\s*\\(?:alpha|beta|gamma|delta|epsilon|varepsilon|theta|sigma|mu)")
 _NON_MATH_ARTIFACT_RE = re.compile(
     r"(?:\\textit\{continued\}|\(e\.g\b|\bp\.m\b|\ba\.m\b|\bcontinued\b|19\d\d\\?s\b|\\mathrm\{[A-Z]\}\.\\mathrm\{[A-Z]\})",
@@ -25,14 +29,20 @@ def classify_input_corruption_or_artifact(raw: str) -> tuple[ParseDiagnosticCate
     # 1. Genuine OCR / PDF Symbol-font corruption (never conflated with grammar issues)
     if _OCR_CORRUPTION_RE.search(raw) or _DIGIT_DOT_GREEK_RE.search(raw):
         return (ParseDiagnosticCategory.OCR_OR_FONT_ENCODING_CORRUPTION, "ocr_replacement_or_c1_font_glyph")
+    if _SYMBOL_FONT_MOJIBAKE_RE.search(raw):
+        return (ParseDiagnosticCategory.OCR_OR_FONT_ENCODING_CORRUPTION, "symbol_font_encoding_corruption")
 
-    # 2. Non-mathematical text / table / section-label extraction artifacts
+    # 2. Non-mathematical text / table / section-label / tall Unicode glyph fragments
     s = raw.strip()
     for delim_l, delim_r in [(r"\(", r"\)"), (r"\[", r"\]"), ("$$", "$$"), ("$", "$")]:
         if s.startswith(delim_l) and s.endswith(delim_r):
             s = s[len(delim_l) : len(s) - len(delim_r)].strip()
             break
 
+    if _TALL_BRACKET_GLYPH_RE.search(s):
+        return (ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX, "unicode_stacked_bracket_glyph_fragment")
+    if re.match(r"^(?:\\displaystyle\s*)?(?:[A-E])?\.\s*\\quad\b", s):
+        return (ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT, "leaked_mc_option_label_prefix")
     if _NON_MATH_ARTIFACT_RE.search(s) or (
         r"\begin{array}" in s and not re.search(r"\\Pr\s*\(|\\mathrm\{Pr\}|\bP\s*\(", s)
     ):

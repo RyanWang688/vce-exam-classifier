@@ -78,6 +78,13 @@ _ALLOWED_CALLABLES = frozenset(
         "root",
         "Abs",
         "conjugate",
+        "arg",
+        "Arg",
+        "re",
+        "Re",
+        "im",
+        "Im",
+        "cis",
         "sign",
         "factorial",
         "binomial",
@@ -94,6 +101,9 @@ _SAFE_GLOBALS: dict[str, Any] = {
     "Rational": sp.Rational,
     "Symbol": sp.Symbol,
     "binomial": sp.binomial,
+    "arg": sp.arg,
+    "re": sp.re,
+    "im": sp.im,
     "Derivative": sp.Derivative,
     "Integral": sp.Integral,
     "Limit": sp.Limit,
@@ -126,8 +136,8 @@ def validate_latex_safety(text: str) -> None:
         raise UnsafeMathInputError(f"Math input length {len(text)} exceeds {MAX_LATEX_LENGTH}")
     if FORBIDDEN_MACROS.search(text):
         raise UnsafeMathInputError("Forbidden TeX macro detected in math input")
-    # Permit mathematical prime notation after identifiers/closing brackets (f'(x), V'(40)) while still blocking string literals ('os')
-    quote_safe = re.sub(r"(?<=[A-Za-z0-9\}\)])'{1,3}", "", text)
+    # Permit mathematical prime notation (f'(x), L^{'}(3), V^{\prime}(40)) while still blocking string literals ('os')
+    quote_safe = re.sub(r"\{\s*'{1,3}\s*\}|(?<=[A-Za-z0-9\}\)\]])'{1,3}", "", text)
     if FORBIDDEN_CHARS_RE.search(quote_safe) or ATTRIBUTE_ACCESS_RE.search(quote_safe):
         raise UnsafeMathInputError("Forbidden code syntax or attribute access detected in math input")
     if FORBIDDEN_CODE_KEYWORDS.search(text):
@@ -256,7 +266,51 @@ def _rewrite_overline_conjugates_and_vectors(s: str) -> str:
         elif inner.isdigit():
             out = out[:idx] + inner + out[i:]
         else:
-            out = out[:idx] + f"conjugate({inner})" + out[i:]
+            out = out[:idx] + f" conjugate({inner})" + out[i:]
+    return out
+
+
+def _extract_balanced_group(s: str, pos: int, open_ch: str = "{", close_ch: str = "}") -> tuple[str, int] | None:
+    """Extract balanced delimited slice starting at `pos` (after skipping whitespace)."""
+    i = pos
+    while i < len(s) and s[i].isspace():
+        i += 1
+    if i >= len(s) or s[i] != open_ch:
+        return None
+    depth = 0
+    start = i + 1
+    while i < len(s):
+        if s[i] == open_ch:
+            depth += 1
+        elif s[i] == close_ch:
+            depth -= 1
+            if depth == 0:
+                return s[start:i], i + 1
+        i += 1
+    return None
+
+
+def _unwrap_tex_wrappers(s: str) -> str:
+    """Safely unwrap font/text macros preserving inner expressions without corrupting brace/prime syntax."""
+    out = re.sub(r"\^\s*\{\s*(?:\\prime|')\s*(?:\\prime|')?\s*\}", lambda m: "''" if m.group(0).count("prime") + m.group(0).count("'") >= 2 else "'", s)
+    out = out.replace(r"\prime", "'")
+    wrap_re = re.compile(r"\\(?:mathrm|mathbf|boldsymbol|mathit|mathsf|textbf|textit|text|operatorname\*?|mbox)\s*(?=\{)")
+    for _ in range(32):
+        m = wrap_re.search(out)
+        if not m:
+            break
+        grp = _extract_balanced_group(out, m.end())
+        if grp is None:
+            break
+        inner, end_pos = grp
+        inner_s = inner.strip()
+        if inner_s.lower() in ("or", "and", "if", "for", "otherwise", "elsewhere"):
+            rep = f" {inner_s} "
+        elif inner_s in ("Pr", "P", "E", "Var", "cis", "Re", "Im", "Arg", "arg", "det", "log", "ln", "sin", "cos", "tan"):
+            rep = f" {inner_s} " if inner_s in ("cis",) else inner_s
+        else:
+            rep = inner_s
+        out = out[: m.start()] + rep + out[end_pos:]
     return out
 
 
@@ -269,8 +323,9 @@ def _strip_delimiters(raw: str) -> str:
     elif s.startswith("$") and s.endswith("$"):
         s = s[1:-1].strip()
     s = _rewrite_overline_conjugates_and_vectors(s)
+    s = _unwrap_tex_wrappers(s)
     s = re.sub(
-        r"\\(?:left|right|big|Big|bigg|Bigg|displaystyle|textstyle|scriptstyle|mathrm|mathbf|boldsymbol|mathit|mathsf|rm|bf|it|text|operatorname|widehat|hat|tilde|bar|dot|ddot|underline|overline|vec)\s*",
+        r"\\(?:left|right|big|Big|bigg|Bigg|displaystyle|textstyle|scriptstyle|mathrm|mathbf|boldsymbol|mathit|mathsf|rm|bf|it|text|operatorname\*?|widehat|hat|tilde|bar|dot|ddot|underline|overline|vec)\s*",
         "",
         s,
     )
@@ -285,35 +340,15 @@ def _replace_frac(s: str) -> str:
     s = s.replace(r"\dfrac", r"\frac").replace(r"\tfrac", r"\frac")
     while r"\frac" in s:
         idx = s.find(r"\frac")
-        i = idx + 5
-        while i < len(s) and s[i].isspace():
-            i += 1
-        args: list[str] = []
-        ok = True
-        for _ in range(2):
-            if i >= len(s) or s[i] != "{":
-                ok = False
-                break
-            depth = 0
-            start = i + 1
-            while i < len(s):
-                if s[i] == "{":
-                    depth += 1
-                elif s[i] == "}":
-                    depth -= 1
-                    if depth == 0:
-                        args.append(s[start:i])
-                        i += 1
-                        break
-                i += 1
-            else:
-                ok = False
-                break
-            while i < len(s) and s[i].isspace():
-                i += 1
-        if not ok or len(args) != 2:
+        g1 = _extract_balanced_group(s, idx + 5)
+        if g1 is None:
             break
-        s = s[:idx] + f"(({args[0]})/({args[1]}))" + s[i:]
+        num, p1 = g1
+        g2 = _extract_balanced_group(s, p1)
+        if g2 is None:
+            break
+        den, p2 = g2
+        s = s[:idx] + f"(({num})/({den}))" + s[p2:]
     return s
 
 
@@ -327,27 +362,12 @@ def _replace_sqrt(s: str) -> str:
             if end_b != -1:
                 root_n = s[i + 1 : end_b].strip()
                 i = end_b + 1
-        while i < len(s) and s[i].isspace():
-            i += 1
-        if i < len(s) and s[i] == "{":
-            depth = 0
-            start = i + 1
-            while i < len(s):
-                if s[i] == "{":
-                    depth += 1
-                elif s[i] == "}":
-                    depth -= 1
-                    if depth == 0:
-                        inner = s[start:i]
-                        i += 1
-                        break
-                i += 1
-            else:
-                break
-        else:
+        g1 = _extract_balanced_group(s, i)
+        if g1 is None:
             break
+        inner, p1 = g1
         rep = f"root(({inner}), {root_n})" if root_n else f"sqrt({inner})"
-        s = s[:idx] + rep + s[i:]
+        s = s[:idx] + rep + s[p1:]
     return s
 
 
@@ -404,6 +424,13 @@ _KNOWN_CALLABLES_IN_TEXT = frozenset(
         "root",
         "Abs",
         "conjugate",
+        "arg",
+        "Arg",
+        "re",
+        "Re",
+        "im",
+        "Im",
+        "cis",
         "sign",
         "factorial",
         "binomial",
@@ -417,6 +444,96 @@ _KNOWN_CALLABLES_IN_TEXT = frozenset(
         "Symbol",
     }
 )
+
+
+def _rewrite_balanced_integrals(s: str) -> str:
+    """Scan \\int occurrences with arbitrarily nested braces in limits and differential numerator support."""
+    out = s
+    for _ in range(16):
+        idx = out.find(r"\int")
+        if idx == -1:
+            break
+        # Ensure we don't match already-converted text if somehow present
+        i = idx + 4
+        while i < len(out) and out[i].isspace():
+            i += 1
+        lo: str | None = None
+        hi: str | None = None
+        if i < len(out) and out[i] == "_":
+            i += 1
+            grp = _extract_balanced_group(out, i)
+            if grp is not None:
+                lo, i = grp
+            else:
+                m_tok = re.match(r"\s*([A-Za-z0-9\-]+)", out[i:])
+                if m_tok:
+                    lo = m_tok.group(1)
+                    i += m_tok.end()
+            while i < len(out) and out[i].isspace():
+                i += 1
+            if i < len(out) and out[i] == "^":
+                i += 1
+                grp2 = _extract_balanced_group(out, i)
+                if grp2 is not None:
+                    hi, i = grp2
+                else:
+                    m_tok2 = re.match(r"\s*([A-Za-z0-9\-]+)", out[i:])
+                    if m_tok2:
+                        hi = m_tok2.group(1)
+                        i += m_tok2.end()
+        elif i < len(out) and out[i] == "^":
+            # Reversed order \int^{hi}_{lo}
+            i += 1
+            grp2 = _extract_balanced_group(out, i)
+            if grp2 is not None:
+                hi, i = grp2
+            while i < len(out) and out[i].isspace():
+                i += 1
+            if i < len(out) and out[i] == "_":
+                i += 1
+                grp = _extract_balanced_group(out, i)
+                if grp is not None:
+                    lo, i = grp
+
+        # Stop body before next top-level \int, binary separator if after dx, or end of string
+        rest = out[i:]
+        m_dx = re.search(r"^(.*?)(?:\\,?|\s|^|(?<=[)\]}0-9]))d\s*([A-Za-z])\b(.*)$", rest)
+        if m_dx and not re.match(r"^\s*\\frac\s*\{\s*d", rest):
+            body_raw = m_dx.group(1).strip()
+            var = m_dx.group(2)
+            tail = m_dx.group(3)
+        elif re.match(r"^\s*\\frac\s*\{\s*d\s*([A-Za-z])\s*\}", rest):
+            m_f = re.match(r"^\s*\\frac\s*\{\s*d\s*([A-Za-z])\s*\}(.*)$", rest)
+            assert m_f is not None
+            var = m_f.group(1)
+            after = m_f.group(2)
+            grp_den = _extract_balanced_group(after, 0)
+            if grp_den is not None:
+                den_s, p_end = grp_den
+                body_raw = rf"\frac{{1}}{{{den_s}}}"
+                tail = after[p_end:]
+            else:
+                body_raw = rest.strip()
+                tail = ""
+        else:
+            # Allow definite integral without trailing dx if both bounds present (e.g. \int_0^2 [f(x)-g(x)])
+            body_raw = rest.strip()
+            var = "x"
+            tail = ""
+
+        # Reject missing upper bound when lower bound is numeric (incomplete OCR truncation)
+        if lo is not None and hi is None:
+            if re.fullmatch(r"[A-Za-z]", lo.strip()):
+                # Domain integral \int_D f(x) dx -> treat as domain-tagged integral
+                rep = f"Integral(({body_raw}), {var})"
+            else:
+                break
+        elif lo is not None and hi is not None:
+            rep = f"Integral(({body_raw}), ({var}, {lo}, {hi}))"
+        else:
+            rep = f"Integral(({body_raw}), {var})"
+        out = out[:idx] + rep + tail
+    return out
 
 
 def _rewrite_inline_calculus(s: str) -> str:
@@ -434,50 +551,69 @@ def _rewrite_inline_calculus(s: str) -> str:
         r"Derivative(_fn_\1(\2), \2)",
         s,
     )
-    s = re.sub(
-        r"\\frac\s*\{\s*\{?d\}?\s*\}\s*\{\s*\{?d\}?\s*([A-Za-z])\s*\}\s*(?:\[([^\[\]]+)\]|\(([^()]+)\)|([A-Za-z0-9_]+))",
-        lambda m: f"Derivative({m.group(2) or m.group(3) or m.group(4)}, {m.group(1)})",
-        s,
-    )
-    # Definite integrals: \int_{lo}^{hi} body dx  (also without braces or missing trailing dx)
-    def _def_int_sub(m: re.Match[str]) -> str:
-        lo = m.group(1) if m.group(1) is not None else m.group(2)
-        hi = m.group(3) if m.group(3) is not None else m.group(4)
-        body = m.group(5).strip()
-        var = m.group(6)
-        return f"Integral(({body}), ({var}, {lo}, {hi}))"
-
-    s = re.sub(
-        r"\\int\s*_(?:\{([^{}]+)\}|([A-Za-z0-9\-]+))\s*\^(?:\{([^{}]+)\}|([A-Za-z0-9\-]+))\s*(.+?)\s*(?:\{?\\,?d\}?|\{d\}|d)\s*([A-Za-z])\b",
-        _def_int_sub,
-        s,
-    )
-    if re.search(r"\\int\s*_", s) and "Integral(" not in s:
-        s = re.sub(
-            r"\\int\s*_(?:\{([^{}]+)\}|([A-Za-z0-9\-]+))\s*\^(?:\{([^{}]+)\}|([A-Za-z0-9\-]+))\s*(.+)$",
-            lambda m: f"Integral(({m.group(5).strip()}), (x, {m.group(1) or m.group(2)}, {m.group(3) or m.group(4)}))",
-            s,
-        )
-    # Indefinite integrals: \int body dx (or trailing variable default x)
-    s = re.sub(
-        r"\\int\s+(.+?)\s*(?:\{?\\,?d\}?|\{d\}|d)\s*([A-Za-z])\b",
-        r"Integral((\1), \2)",
-        s,
-    )
-    if r"\int" in s and "Integral(" not in s:
-        s = re.sub(r"\\int\s+(.+)$", r"Integral((\1), x)", s)
-    # Limits: \lim_{x \to a} body
-    s = re.sub(
-        r"\\lim\s*_\{([A-Za-z])\s*(?:\\to|->)\s*([^{}]+)\}\s*(.+)$",
-        r"Limit((\3), \1, (\2))",
-        s,
-    )
-    # Summations: \sum_{k=a}^{b} body
-    s = re.sub(
-        r"\\sum\s*_\{([A-Za-z])\s*=\s*([^{}]+)\}\s*\^\{([^{}]+)\}\s*(.+)$",
-        r"Sum((\4), (\1, (\2), (\3)))",
-        s,
-    )
+    # Balanced Leibniz derivative operator: \frac{d}{dx}(...) or \frac{d}{dx}[...] supporting nested parens
+    for _ in range(8):
+        m_lop = re.search(r"\\frac\s*\{\s*\{?d\}?\s*\}\s*\{\s*\{?d\}?\s*([A-Za-z])\s*\}\s*", s)
+        if not m_lop:
+            break
+        v_d = m_lop.group(1)
+        pos_after = m_lop.end()
+        grp_p = _extract_balanced_group(s, pos_after, "(", ")") or _extract_balanced_group(s, pos_after, "[", "]")
+        if grp_p is not None:
+            inner_d, end_d = grp_p
+            s = s[: m_lop.start()] + f"Derivative(({inner_d}), {v_d})" + s[end_d:]
+        else:
+            m_tok = re.match(r"([A-Za-z0-9_]+)", s[pos_after:])
+            if not m_tok:
+                break
+            s = s[: m_lop.start()] + f"Derivative(({m_tok.group(1)}), {v_d})" + s[pos_after + m_tok.end() :]
+    s = _rewrite_balanced_integrals(s)
+    # Balanced Limits: \lim_{x \to a} body
+    for _ in range(4):
+        idx_lim = s.find(r"\lim")
+        if idx_lim == -1:
+            break
+        i = idx_lim + 4
+        while i < len(s) and s[i].isspace():
+            i += 1
+        if i >= len(s) or s[i] != "_":
+            break
+        grp = _extract_balanced_group(s, i + 1)
+        if grp is None:
+            break
+        spec, p_end = grp
+        m_lim = re.match(r"^\s*([A-Za-z])\s*(?:\\to|\\rightarrow|->)\s*(.+)$", spec)
+        if not m_lim:
+            break
+        body = s[p_end:].strip()
+        s = s[:idx_lim] + f"Limit(({body}), {m_lim.group(1)}, ({m_lim.group(2).strip()}))"
+    # Balanced Summations: \sum_{k=a}^{b} body
+    for _ in range(4):
+        idx_sum = s.find(r"\sum")
+        if idx_sum == -1:
+            break
+        i = idx_sum + 4
+        while i < len(s) and s[i].isspace():
+            i += 1
+        if i >= len(s) or s[i] != "_":
+            break
+        g_lo = _extract_balanced_group(s, i + 1)
+        if g_lo is None:
+            break
+        lo_spec, p1 = g_lo
+        m_var = re.match(r"^\s*([A-Za-z])\s*=\s*(.+)$", lo_spec)
+        if not m_var:
+            break
+        while p1 < len(s) and s[p1].isspace():
+            p1 += 1
+        if p1 >= len(s) or s[p1] != "^":
+            break
+        g_hi = _extract_balanced_group(s, p1 + 1)
+        if g_hi is None:
+            break
+        hi_s, p2 = g_hi
+        body = s[p2:].strip()
+        s = s[:idx_sum] + f"Sum(({body}), ({m_var.group(1)}, ({m_var.group(2).strip()}), ({hi_s})))"
     return s
 
 
@@ -485,6 +621,18 @@ def _latex_to_sympy_str(raw: str) -> str:
     pre = raw.replace(r"\overline{|}", "|").replace(r"\%", "%")
     s = _strip_delimiters(pre)
     s = s.replace("−", "-").replace("×", "*").replace("÷", "/").replace("·", "*")
+    # Normalize prefix combinations {}^{n}C_{r} / ^{n}C_{r} and factorial C_r^n before power lowering
+    s = re.sub(
+        r"(?:\{\s*\}\s*)?\^\s*\{?\s*([A-Za-z0-9]+)\s*\}?\s*C\s*_\s*\{?\s*([A-Za-z0-9]+)\s*\}?",
+        r"binomial(\1, \2)",
+        s,
+    )
+    # Complex cis, Re, Im, Arg normalization
+    s = re.sub(r"\bcis\s*\(([^()]+)\)", r"((cos(\1)) + I*(sin(\1)))", s)
+    s = re.sub(r"\\?Arg\s*\(", "arg(", s)
+    s = re.sub(r"\\?Re\s*\(", "re(", s)
+    s = re.sub(r"\\?Im\s*\(", "im(", s)
+    s = re.sub(r"\\arg\b", "arg", s)
     # Degrees Celsius / numeric or symbolic degree angles & \pm symbol preservation
     s = re.sub(r"\^\s*\{\s*\\circ\s*\}\s*C\b", "", s)
     s = re.sub(r"(\\[A-Za-z]+|\d+(?:\.\d+)?|[A-Za-z]+|\([^()]+\))\s*\^\s*\{\s*\\circ\s*\}", r"((\1)*pi/180)", s)
@@ -499,17 +647,21 @@ def _latex_to_sympy_str(raw: str) -> str:
             break
         s = s[: m.start()] + f"binomial({m.group(1)}, {m.group(2)})" + s[m.end() :]
     s = _replace_sqrt(s)
+    # Remaining square brackets after \sqrt[n] and matrices act strictly as algebraic parentheses
+    s = s.replace("[", "(").replace("]", ")")
     s = re.sub(r"C_\{?([a-zA-Z0-9]+)\}?\^\{?([a-zA-Z0-9]+)\}?", r"binomial(\2, \1)", s)
-    # VCE logarithm (including spaced `\log _{e}(4)`) & determinant conventions
-    s = re.sub(r"\\log\s*_\s*\{?\s*e\s*\}?", "log", s)
-    s = re.sub(r"\\log\s*_\s*\{?\s*10\s*\}?\s*\(([^()]+)\)", r"log(\1, 10)", s)
-    s = re.sub(r"\\log\s*_\s*\{?\s*(\d+|[A-Za-z])\s*\}?\s*\(([^()]+)\)", r"log(\2, \1)", s)
-    s = s.replace(r"\ln", "log").replace(r"\log", "log").replace(r"\det", "det")
+    # VCE logarithm (including spaced `\log _{e}(4)`, `\log _{e}5`, `\log _{e}\frac{6}{5}`) & determinant conventions
+    s = re.sub(r"\\log\s*_\s*\{?\s*e\s*\}?", " log ", s)
+    s = re.sub(r"\\log\s*_\s*\{?\s*10\s*\}?\s*\(([^()]+)\)", r" log(\1, 10)", s)
+    s = re.sub(r"\\log\s*_\s*\{?\s*(\d+|[A-Za-z])\s*\}?\s*\(([^()]+)\)", r" log(\2, \1)", s)
+    s = s.replace(r"\ln", " log ").replace(r"\log", " log ").replace(r"\det", " det ")
     s = s.replace(r"\sin^{-1}", "asin").replace(r"\cos^{-1}", "acos").replace(r"\tan^{-1}", "atan")
     s = s.replace(r"\arcsin", "asin").replace(r"\arccos", "acos").replace(r"\arctan", "atan")
-    # Convert \sin^2(x) or \sin^2 x -> (sin(x))**2
-    s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\^\{?(\d+)\}?\s*\(([^()]+)\)", r"(\1(\3))**\2", s)
-    s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\^\{?(\d+)\}?\s+([A-Za-z0-9]+)", r"(\1(\3))**\2", s)
+    # Convert \sin^{2}(x), \cos ^{3}(x) or \sin^2 x -> (sin(x))**2
+    s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\s*\^\s*\{?(\d+)\}?\s*\(([^()]+)\)", r"(\1(\3))**\2", s)
+    s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\s*\^\s*\{?(\d+)\}?\s+([A-Za-z0-9]+)", r"(\1(\3))**\2", s)
+    # Scaled unparenthesized trig argument: \cos 2(x+a) -> cos(2*(x+a))
+    s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\s+(\d+)\s*\(([^()]+)\)", r"\1(\2*(\3))", s)
     for fn in ("sin", "cos", "tan", "sec", "csc", "cot", "exp", "abs"):
         s = s.replace(f"\\{fn}", fn)
     s = s.replace(r"\pi", "pi").replace(r"\infty", "oo").replace("∞", "oo")
@@ -520,12 +672,13 @@ def _latex_to_sympy_str(raw: str) -> str:
     s = re.sub(r"\b([A-Za-z]{1,8})\s*_\s*([A-Za-z0-9])\b", r"\1_\2", s)
     s = s.replace(r"\cdot", "*").replace(r"\times", "*")
     s = s.replace("{", "(").replace("}", ")")
-    # Prefix trig/log/det application without parens: `log x`, `sin 2x`, `det A`
+    # Prefix trig/log/det application without parens: `log x`, `log5`, `sin 2x`, `det A`
     s = re.sub(
-        r"\b(sin|cos|tan|sec|csc|cot|log|exp|asin|acos|atan|sqrt|det)\s+(?!\()(\d*[A-Za-z][A-Za-z0-9_]*|\d+)",
+        r"\b(sin|cos|tan|sec|csc|cot|log|exp|asin|acos|atan|sqrt|det|arg|re|im)\s*(?!\()(\d*[A-Za-z][A-Za-z0-9_]*|\d+)",
         r"\1(\2)",
         s,
     )
+    # Implicit log application when followed by nested parens like log((6)/(5)) -> already matched by `(?!\()`
     # Prime derivatives: first pure symbol arg f''(x), f'(x) -> Derivative; then numeric/composite V'(40), f'(g(x)) -> _fn_V_d(40)
     s = re.sub(r"\b([A-Za-z])''\s*\(\s*([A-Za-z])\s*\)", r"Derivative(_fn_\1(\2), \2, 2)", s)
     s = re.sub(r"\b([A-Za-z])'\s*\(\s*([A-Za-z])\s*\)", r"Derivative(_fn_\1(\2), \2)", s)
@@ -534,12 +687,16 @@ def _latex_to_sympy_str(raw: str) -> str:
     s = re.sub(r"\b([A-Za-z])''\b", r"\1_dd", s)
     s = re.sub(r"\b([A-Za-z])'\b", r"\1_d", s)
 
-    # Uninterpreted function symbols: f(x), A(-2, 7), C(t), mu(p)
+    # Uninterpreted function symbols: f(x), A(-2, 7), C(t); treat self-referencing x(x-3) as implicit product
     def _fn_sub(m: re.Match[str]) -> str:
         ident = m.group(1)
         if ident in _KNOWN_CALLABLES_IN_TEXT or ident == "det":
             return m.group(0)
         if len(ident) == 1 and ident.isalpha():
+            if ident in ("x", "y", "z", "t", "n", "k", "u", "v", "a", "b", "c", "p", "q", "r"):
+                grp = _extract_balanced_group(m.string, m.end() - 1, "(", ")")
+                if grp is not None and re.search(rf"\b{ident}\b", grp[0]):
+                    return f"{ident}*("
             return f"_fn_{ident}("
         return m.group(0)
 
@@ -550,8 +707,8 @@ def _latex_to_sympy_str(raw: str) -> str:
     s = re.sub(r"\be\s*\^", "E**", s)
     # Replace |expr| with Abs(expr)
     s = re.sub(r"\|([^|]+)\|", r"Abs(\1)", s)
-    # Handle trailing percentage like 25% -> (25/100); preserve malformed \cmd backslashes so parse_ok=False
-    s = re.sub(r"(\d+(?:\.\d+)?)\s*%", r"((\1)/100)", s)
+    # Handle numeric and symbolic percentages: `25%`, `p%`, `(p - 4)%`
+    s = re.sub(r"(\([^()]+\)|[A-Za-z]|\d+(?:\.\d+)?)\s*%", r"((\1)/100)", s)
     s = s.replace("^", "**")
     return s.strip()
 
@@ -629,6 +786,9 @@ def _local_dict(*, real_vars: bool = True) -> dict[str, Any]:
             "root": sp.root,
             "Abs": sp.Abs,
             "conjugate": sp.conjugate,
+            "arg": sp.arg,
+            "re": sp.re,
+            "im": sp.im,
             "sign": sp.sign,
             "factorial": sp.factorial,
             "binomial": sp.binomial,
@@ -725,15 +885,17 @@ def _parse_condition(cond_str: str) -> Any:
 
 
 def _parse_number_set(token: str) -> sp.Set | None:
-    t = token.strip().replace(r"\mathrm{R}", "R").replace(r"\mathrm{Z}", "Z").replace(r"\mathrm{C}", "C").replace(r"\mathrm{N}", "N")
+    t = token.strip().replace(r"\mathrm{R}", "R").replace(r"\mathrm{Z}", "Z").replace(r"\mathrm{C}", "C").replace(r"\mathrm{N}", "N").replace(r"\mathrm{J}", "J").replace(r"\mathrm{Q}", "Q")
     t_nospace = re.sub(r"\s+", "", t)
     if t_nospace in ("R", r"\mathbb{R}"):
         return sp.S.Reals
     if t_nospace in ("C", r"\mathbb{C}"):
         return sp.S.Complexes
-    if t_nospace in ("Z", r"\mathbb{Z}"):
+    if t_nospace in ("Z", r"\mathbb{Z}", "J", r"\mathbb{J}"):
         return sp.S.Integers
-    if t_nospace in ("N", r"\mathbb{N}", "Z^+", "Z^{+}", r"\mathbb{Z}^+", r"\mathbb{Z}^{+}"):
+    if t_nospace in ("Q", r"\mathbb{Q}"):
+        return sp.S.Rationals
+    if t_nospace in ("N", r"\mathbb{N}", "Z^+", "Z^{+}", r"\mathbb{Z}^+", r"\mathbb{Z}^{+}", "J^+", "J^{+}"):
         return sp.S.Naturals
     if t_nospace in ("R^+", "R^{+}", r"\mathbb{R}^+", r"\mathbb{R}^{+}"):
         return sp.Interval.open(0, sp.oo)
@@ -845,9 +1007,17 @@ def parse_math_expression(raw: str, *, real_vars: bool = True) -> ParsedMath:
                 v, ops = _sympy_ast_signature(iv)
                 return ParsedMath(raw=raw, normalized_expr=str(iv), sympy_obj=iv, variables=v, operator_signature=ops, parse_ok=True)
 
-        # Finite set \{1, 2\}
+        # Set-builder notation \{x : P(x)\} / \{x \mid P(x)\} or finite set \{1, 2\}
         if stripped.startswith(r"\{") and stripped.endswith(r"\}"):
             inner = stripped[2:-2]
+            sb_m = re.match(r"^\s*([A-Za-z](?:_[A-Za-z0-9]+)?)\s*(?::|\\mid|\|)\s*(.+)$", inner)
+            if sb_m:
+                var_sym = _parse_scalar(sb_m.group(1), real_vars=real_vars)
+                cond_obj = _parse_condition(sb_m.group(2))
+                if cond_obj is not True and isinstance(var_sym, sp.Symbol):
+                    cs = sp.ConditionSet(var_sym, cond_obj, sp.S.Reals)
+                    v, ops = _sympy_ast_signature(cs)
+                    return ParsedMath(raw=raw, normalized_expr=str(cs), sympy_obj=cs, variables=v, operator_signature=ops, parse_ok=True)
             items = [_parse_scalar(x, real_vars=real_vars) for x in _split_top_level_commas(inner)]
             fs = sp.FiniteSet(*items)
             v, ops = _sympy_ast_signature(fs)

@@ -76,7 +76,7 @@ class EvidenceDrivenAdmissionPolicy:
     ) -> tuple[bool, str | None]:
         if contract_name not in KNOWN_CONTRACTS:
             return False, f"unknown_contract:{contract_name}"
-        if contract_name == "question-record/v1" and contract_minor not in (None, 0, 1):
+        if contract_name == "question-record/v1" and contract_minor not in (None, 0, 1, 2):
             return False, f"unsupported_contract_minor:{contract_minor}"
         return True, None
 

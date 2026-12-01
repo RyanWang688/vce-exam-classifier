@@ -6,9 +6,11 @@ import xml.etree.ElementTree as ET
 
 from mie.math_engine.omml_parser import omml_to_latex
 from mie.math_semantic.ir import (
+    AssumptionOrigin,
     CanonicalMathIR,
     MathASTNode,
     MathObjectKind,
+    MathValueType,
     ParseDiagnosticCategory,
     compute_structural_hash,
 )
@@ -43,6 +45,9 @@ _OP_TO_MML = {
     "sqrt": "root",
     "Abs": "abs",
     "Conjugate": "conjugate",
+    "arg": "arg",
+    "re": "real",
+    "im": "imaginary",
     "Diff": "diff",
     "Int": "int",
     "Lim": "limit",
@@ -120,8 +125,10 @@ def ir_to_content_mathml(ir: CanonicalMathIR) -> str:
     attrs = {
         "xmlns": MATHML_NS,
         "data-kind": ir.kind.value,
+        "data-value-type": ir.value_type.value,
         "data-structural-hash": ir.structural_hash,
         "data-assumptions": ",".join(ir.assumptions),
+        "data-assumption-origin": ir.assumption_origin.value,
     }
     if ir.domain_str:
         attrs["data-domain"] = ir.domain_str
@@ -191,18 +198,24 @@ def content_mathml_to_ir(xml_str: str) -> CanonicalMathIR:
     shash = compute_structural_hash(ast_root)
     raw_kind = root.get("data-kind")
     kind = MathObjectKind(raw_kind) if raw_kind in {k.value for k in MathObjectKind} else MathObjectKind.ALGEBRAIC_EXPR
+    raw_vt = root.get("data-value-type")
+    vtype = MathValueType(raw_vt) if raw_vt in {v.value for v in MathValueType} else MathValueType.SCALAR
     assump_raw = root.get("data-assumptions")
-    assumptions = [a for a in (assump_raw or "real").split(",") if a]
+    assumptions = [a for a in (assump_raw or "unconstrained").split(",") if a]
+    raw_ao = root.get("data-assumption-origin")
+    aorigin = AssumptionOrigin(raw_ao) if raw_ao in {a.value for a in AssumptionOrigin} else AssumptionOrigin.UNKNOWN
     domain_str = root.get("data-domain") or ""
     return CanonicalMathIR(
         raw_input=xml_str,
         source_format="content_mathml",
         cleaned_latex="",
         kind=kind,
+        value_type=vtype,
         ast_root=ast_root,
         canonical_sexpr=sexpr,
         structural_hash=shash,
         assumptions=assumptions,
+        assumption_origin=aorigin,
         domain_str=domain_str,
         domain_constraints=domain_constraints,
         parse_confidence=1.0 if ast_root else 0.0,
@@ -252,6 +265,14 @@ def ast_to_canonical_latex(node: MathASTNode | None) -> str:
         return f"{fn}({ast_to_canonical_latex(node.args[0])})"
     if node.op == "Abs" and node.args:
         return f"|{ast_to_canonical_latex(node.args[0])}|"
+    if node.op == "Conjugate" and node.args:
+        return rf"\overline{{{ast_to_canonical_latex(node.args[0])}}}"
+    if node.op in ("arg", "re", "im") and node.args:
+        return rf"\mathrm{{{node.op}}}({ast_to_canonical_latex(node.args[0])})"
+    if node.op == "FunctionSignature" and len(node.args) == 2:
+        return rf"{node.value or 'f'}: {ast_to_canonical_latex(node.args[0])} \to {ast_to_canonical_latex(node.args[1])}"
+    if node.op == "MappingTransform" and len(node.args) == 2:
+        return rf"{ast_to_canonical_latex(node.args[0])} \to {ast_to_canonical_latex(node.args[1])}"
     return f"{node.op}({', '.join(ast_to_canonical_latex(a) for a in node.args)})"
 
 

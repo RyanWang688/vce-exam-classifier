@@ -24,8 +24,12 @@ class AttributionCertainty(StrEnum):
 
     CONFIRMED_EXTRACTION_ERROR = "confirmed_extraction_error"
     SUSPECTED_EXTRACTION_ERROR = "suspected_extraction_error"
+    CONFIRMED_CONVERSION_ERROR = "confirmed_conversion_error"
+    SUSPECTED_CONVERSION_ERROR = "suspected_conversion_error"
     CONFIRMED_SEMANTIC_ERROR = "confirmed_semantic_error"
     SUSPECTED_SEMANTIC_ERROR = "suspected_semantic_error"
+    UNSUPPORTED_MATH_STRUCTURE = "unsupported_math_structure"
+    VERIFICATION_LIMITATION = "verification_limitation"
     INSUFFICIENT_EVIDENCE = "insufficient_evidence"
     UNKNOWN = "unknown"
 
@@ -114,9 +118,12 @@ def ingest_formula_candidates(
             FormulaCandidateEvidence(
                 candidate_id=str(rc.get("candidate_id") or f"{formula_rec.formula_id}#c{idx}"),
                 source_kind=src_k,  # type: ignore[arg-type]
+                route=str(rc["route"]) if rc.get("route") is not None else None,
                 latex=ltx,
+                raw_payload=str(rc["raw"]) if rc.get("raw") is not None else None,
                 confidence=conf_f,
                 font_decoding_evidence=dict(rc.get("font_decoding_evidence") or {}),
+                glyph_verification=dict(rc.get("verification") or {}) if isinstance(rc.get("verification"), dict) else {},
                 spatial_bbox=rc.get("spatial_bbox") if isinstance(rc.get("spatial_bbox"), dict) else None,
                 renders_syntax_ok=bool(rc.get("renders", True)) and not bool(deg),
                 math_ir_parse_ok=ok_ir,
@@ -180,7 +187,17 @@ def build_formula_evaluation_ledger_row(
     domain_need = bool(
         re.search(r"\\to\s*(?:\\mathbb\{R\}|R)|\\in\b|\\setminus|\\overline|\\le|\\ge|<|>|\\ne", formula_rec.latex_normalized or "")
     )
-    domain_kept = (not domain_need) or (bool(ir and (ir.domain_str or ir.domain_constraints or "Conjugate" in ir.canonical_sexpr or "SetIn" in ir.canonical_sexpr or "Complement" in ir.canonical_sexpr)))
+    domain_kept = (not domain_need) or bool(
+        ir
+        and (
+            ir.domain_str
+            or ir.domain_constraints
+            or any(
+                t in ir.canonical_sexpr
+                for t in ("Conjugate", "SetIn", "Complement", "FunctionSignature", "ConditionSet", "MappingTransform")
+            )
+        )
+    )
     sem_state = "valid" if (ir_ok and not formula_rec.candidate_conflict) else (
         "diagnostic_excluded" if not struct_ok else "failed"
     )
@@ -429,9 +446,9 @@ def attribute_formula_outcome(
         if "omml_latex_structural_mismatch" in formula_rec.conversion_loss_flags:
             secondary.append(ErrorAttributionCategory.D_MATH_SEMANTIC_ERROR)
         cert = (
-            AttributionCertainty.CONFIRMED_EXTRACTION_ERROR
+            AttributionCertainty.CONFIRMED_CONVERSION_ERROR
             if (has_raw_source or not formula_rec.renders_syntax_ok)
-            else AttributionCertainty.SUSPECTED_EXTRACTION_ERROR
+            else AttributionCertainty.SUSPECTED_CONVERSION_ERROR
         )
         return FormulaErrorAttribution(
             formula_id=formula_rec.formula_id,
@@ -453,7 +470,7 @@ def attribute_formula_outcome(
             record_id=formula_rec.record_id,
             split_set=formula_rec.split_set,
             primary_category=ErrorAttributionCategory.B_STRUCTURE_FORMAT_CONVERSION,
-            attribution_certainty=AttributionCertainty.CONFIRMED_SEMANTIC_ERROR,
+            attribution_certainty=AttributionCertainty.CONFIRMED_CONVERSION_ERROR,
             first_fault_stage="omml_vs_latex_codec",
             responsible_engine=ResponsibleEngine.GEMINI_MIE,
             semantic_impact="OMML lowering diverges structurally from extracted LaTeX.",
@@ -488,9 +505,22 @@ def attribute_formula_outcome(
                 severity=2,
                 raw_evidence={"diagnostic": diagnostic.value},
             )
+        if diagnostic == ParseDiagnosticCategory.UNSUPPORTED_MATH_SYNTAX:
+            return FormulaErrorAttribution(
+                formula_id=formula_rec.formula_id,
+                record_id=formula_rec.record_id,
+                split_set=formula_rec.split_set,
+                primary_category=ErrorAttributionCategory.D_MATH_SEMANTIC_ERROR,
+                attribution_certainty=AttributionCertainty.UNSUPPORTED_MATH_STRUCTURE,
+                first_fault_stage="unsupported_math_structure",
+                responsible_engine=ResponsibleEngine.GEMINI_MIE,
+                semantic_impact=f"Structure explicitly outside supported grammar ({diagnostic.value}).",
+                severity=2,
+                raw_evidence={"diagnostic": diagnostic.value, "latex": formula_rec.latex_extracted[:120]},
+            )
         cert = (
             AttributionCertainty.CONFIRMED_SEMANTIC_ERROR
-            if diagnostic in (ParseDiagnosticCategory.UNSUPPORTED_MATH_SYNTAX, ParseDiagnosticCategory.SANDBOX_SAFETY_BLOCK)
+            if (formula_rec.source_fidelity_status == "verified" or diagnostic == ParseDiagnosticCategory.SANDBOX_SAFETY_BLOCK)
             else AttributionCertainty.SUSPECTED_SEMANTIC_ERROR
         )
         return FormulaErrorAttribution(
@@ -515,7 +545,7 @@ def attribute_formula_outcome(
             record_id=formula_rec.record_id,
             split_set=formula_rec.split_set,
             primary_category=ErrorAttributionCategory.E_VERIFICATION_LIMITATION,
-            attribution_certainty=AttributionCertainty.CONFIRMED_SEMANTIC_ERROR,
+            attribution_certainty=AttributionCertainty.VERIFICATION_LIMITATION,
             first_fault_stage="symbolic_proof_engine",
             responsible_engine=ResponsibleEngine.GEMINI_MIE,
             semantic_impact=f"Formula parsed cleanly into MathIR, but proof remained {epistemic_status.value}.",

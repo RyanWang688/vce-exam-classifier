@@ -10,11 +10,14 @@ from mie.math_semantic.codecs import (
 )
 from mie.math_semantic.diagnostics import classify_input_corruption_or_artifact
 from mie.math_semantic.ir import (
+    AssumptionOrigin,
     CanonicalMathIR,
     FormulaEvaluationLedgerRow,
     MathASTNode,
     MathObjectKind,
+    MathValueType,
     ParseDiagnosticCategory,
+    VariableBinding,
     compute_structural_hash,
     compute_structural_skeleton,
 )
@@ -33,6 +36,7 @@ from mie.math_semantic.attribution import (
 # isort: on
 
 __all__ = [
+    "AssumptionOrigin",
     "AttributionCertainty",
     "CanonicalMathIR",
     "ErrorAttributionCategory",
@@ -40,8 +44,10 @@ __all__ = [
     "FormulaEvaluationLedgerRow",
     "MathASTNode",
     "MathObjectKind",
+    "MathValueType",
     "ParseDiagnosticCategory",
     "ResponsibleEngine",
+    "VariableBinding",
     "ast_to_canonical_latex",
     "attribute_formula_outcome",
     "build_formula_evaluation_ledger_row",

@@ -46,6 +46,48 @@ class ParseDiagnosticCategory(StrEnum):
     MISSING_EXTERNAL_CONTEXT = "missing_external_context"
 
 
+class MathValueType(StrEnum):
+    """Typed value sort of a parsed mathematical object without ungrounded CAS collapse."""
+
+    SCALAR = "scalar"
+    REAL_SCALAR = "real_scalar"
+    COMPLEX_SCALAR = "complex_scalar"
+    INTEGER_SCALAR = "integer_scalar"
+    VECTOR = "vector"
+    MATRIX = "matrix"
+    SET = "set"
+    INTERVAL = "interval"
+    FUNCTION_RULE = "function_rule"
+    FUNCTION_SIGNATURE = "function_signature"
+    MAPPING_TRANSFORM = "mapping_transform"
+    EQUATION = "equation"
+    IDENTITY = "identity"
+    INEQUALITY = "inequality"
+    LOGICAL_PROPOSITION = "logical_proposition"
+    PROBABILITY_EXPR = "probability_expr"
+    DISTRIBUTION_SPEC = "distribution_spec"
+    TUPLE_COORDS = "tuple_coords"
+    DERIVATION_CONTINUATION = "derivation_continuation"
+
+
+class AssumptionOrigin(StrEnum):
+    """Tracks whether variable/domain assumptions were explicitly stated, operator-inferred, or unknown."""
+
+    EXPLICIT = "explicit"
+    INFERRED_FROM_OPERATOR = "inferred_from_operator"
+    UNKNOWN = "unknown"
+
+
+class VariableBinding(StrictModel):
+    """Distinguishes free unknowns, parameters, and bound dummy variables (dx, sum index, set var)."""
+
+    name: str
+    role: str = "free"  # free | bound_integral | bound_sum | bound_limit | bound_set_builder | function_arg | parameter
+    value_type: MathValueType = MathValueType.SCALAR
+    domain_constraint: str = ""
+    assumption_origin: AssumptionOrigin = AssumptionOrigin.UNKNOWN
+
+
 class MathASTNode(StrictModel):
     """Typed operator-first semantic AST node with canonical S-expression & structural hashing."""
 
@@ -74,7 +116,13 @@ class CanonicalMathIR(StrictModel):
     operator_signature: list[str] = Field(default_factory=list)
     variables: list[str] = Field(default_factory=list)
     defined_symbols: list[str] = Field(default_factory=list)
-    assumptions: list[str] = Field(default_factory=lambda: ["real"])
+    value_type: MathValueType = MathValueType.SCALAR
+    assumptions: list[str] = Field(default_factory=lambda: ["unconstrained"])
+    assumption_origin: AssumptionOrigin = AssumptionOrigin.UNKNOWN
+    bound_variables: list[str] = Field(default_factory=list)
+    variable_bindings: list[VariableBinding] = Field(default_factory=list)
+    numeric_precision: str = "exact_symbolic"
+    conversion_warnings: list[str] = Field(default_factory=list)
     domain_str: str = ""
     domain_constraints: list[MathASTNode] = Field(default_factory=list)
     units: str = ""

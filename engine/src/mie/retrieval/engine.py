@@ -246,7 +246,12 @@ class HybridMathRetrievalEngine:
                 subj_buckets[q.subject.value].append(idx)
                 doc = question_search_document(q)
                 docs.append(doc)
-                tags = extract_math_structural_tokens(doc)
+                tags = extract_math_structural_tokens(doc, use_ir=True)
+                for rec in q.formula_records[:6]:
+                    if rec.math_object_kind:
+                        tags.add(f"ir_kind:{rec.math_object_kind}")
+                    if rec.structural_hash:
+                        tags.add(f"ir_hash:{rec.structural_hash[:12]}")
                 self._ast_tags[q.source_id] = tags
                 for tg in tags:
                     self._ast_inv[tg].append(q.source_id)
@@ -406,19 +411,15 @@ class HybridMathRetrievalEngine:
         intent = classify_query_intent(req.query_text) if req.enable_adaptive_routing else QueryIntent.FORMULA_STRUCTURAL
         q_core = extract_core_terms(req.query_text) if req.enable_core_coverage else frozenset()
         q_pol = extract_polarity_flags(req.query_text) if req.enable_adaptive_routing else frozenset()
-        q_tags = extract_math_structural_tokens(req.query_text) if req.query_text.strip() else set()
+        q_tags = extract_math_structural_tokens(req.query_text, use_ir=True) if req.query_text.strip() else set()
 
-        # Adaptive routing: enable Dense-SVD on CONCEPT_METHOD prose queries (strong topic synonym recall),
-        # disable Dense-SVD on FORMULA_STRUCTURAL queries where formula polarity governs accuracy.
+        # Phase IV-C Typed-MathIR routing: keep Dense-SVD active across all non-empty query intents
+        # (including FORMULA_STRUCTURAL & MIXED_CONCEPT_FORMULA) so 98.75% Pool@60 recall reaches ranking.
         explicit_dense_only = req.enable_dense and not req.enable_bm25 and not req.enable_ast
-        use_dense = req.enable_dense and (
-            explicit_dense_only
-            or not req.enable_adaptive_routing
-            or intent == QueryIntent.CONCEPT_METHOD
-        )
+        use_dense = req.enable_dense and (explicit_dense_only or bool(req.query_text.strip()))
         use_ast = req.enable_ast and (
             not req.enable_adaptive_routing
-            or intent == QueryIntent.FORMULA_STRUCTURAL
+            or intent in (QueryIntent.FORMULA_STRUCTURAL, QueryIntent.MIXED_CONCEPT_FORMULA)
             or bool(q_tags)
         )
 
@@ -462,17 +463,21 @@ class HybridMathRetrievalEngine:
                             if rank > pool_k:
                                 break
 
-        # 2. MathIR / MathAST structural channel (subject-partitioned & ir:*/ast:* prioritized for sub-10ms 100k latency)
+        # 2. Typed-MathIR / MathAST structural channel (subject-partitioned & prioritized for sub-15ms latency)
         ast_ranks: dict[str, int] = {}
         q_ast_motifs: set[str] = set()
         if use_ast and req.query_text.strip() and self._sids:
-            q_ast_motifs = {tg for tg in q_tags if tg.startswith(("ast:", "ir:"))}
+            q_ast_motifs = {
+                tg
+                for tg in q_tags
+                if tg.startswith(("ast:", "ir:", "ir_kind:", "ir_type:", "ir_op:", "ir_dom:", "ir_hash:"))
+            }
             subj_filter = req.subject.value if req.subject else None
             def _postings(tg: str) -> list[str]:
                 return self._subj_ast_inv.get((subj_filter, tg), []) if subj_filter is not None else self._ast_inv.get(tg, [])
 
             hi_tags = sorted((tg for tg in q_ast_motifs if _postings(tg)), key=lambda tg: len(_postings(tg)))
-            sorted_tags = hi_tags[:8] if hi_tags else sorted(
+            sorted_tags = hi_tags[:10] if hi_tags else sorted(
                 (tg for tg in q_tags if 0 < len(_postings(tg)) <= 2500),
                 key=lambda tg: len(_postings(tg)),
             )[:6]
@@ -481,7 +486,16 @@ class HybridMathRetrievalEngine:
                 overlap_cnt: dict[str, int] = defaultdict(int)
                 for tg in sorted_tags:
                     postings = _postings(tg)
-                    wt = 6.0 if tg.startswith("ir:") else (3.5 if tg.startswith("ast:") else 0.75)
+                    if tg.startswith("ir:"):
+                        wt = 6.0
+                    elif tg.startswith(("ir_kind:", "ir_type:", "ir_hash:")):
+                        wt = 4.5
+                    elif tg.startswith("ast:"):
+                        wt = 3.5
+                    elif tg.startswith(("ir_op:", "ir_dom:")):
+                        wt = 2.0
+                    else:
+                        wt = 0.75
                     for sid in postings:
                         overlap_w[sid] += wt
                         overlap_cnt[sid] += 1
@@ -568,27 +582,37 @@ class HybridMathRetrievalEngine:
             )
             return [RetrievalHit(question=q, score=1.0, bm25_rank=None, ast_rank=None, dense_rank=None) for q in rows]
 
-        # Reciprocal Rank Fusion + Core-Term Coverage + Exact Polarity & Task Veto Reranker
+        # Reciprocal Rank Fusion + Core-Term Coverage + Intent-Aware Weights + Confounder Veto Reranker
         rrf_k = 60.0
         q_kg_set = set(matched_q_kg)
+        if intent == QueryIntent.CONCEPT_METHOD:
+            w_bm25, w_dense, w_ast, w_kg = 1.45, 1.55, 0.80, 0.85
+        elif intent == QueryIntent.MIXED_CONCEPT_FORMULA:
+            w_bm25, w_dense, w_ast, w_kg = 1.35, 1.45, 1.45, 0.90
+        else:
+            w_bm25, w_dense, w_ast, w_kg = 1.25, 1.15, 1.65, 0.85
+
         fused: list[tuple[float, str]] = []
         for sid in all_cands:
             s = 0.0
             if sid in bm25_ranks:
-                s += (1.75 if intent == QueryIntent.CONCEPT_METHOD else 1.45) / (rrf_k + bm25_ranks[sid])
+                s += w_bm25 / (rrf_k + bm25_ranks[sid])
             if sid in ast_ranks:
-                s += (1.65 if intent == QueryIntent.FORMULA_STRUCTURAL else 0.90) / (rrf_k + ast_ranks[sid])
+                s += w_ast / (rrf_k + ast_ranks[sid])
             if sid in kg_ranks:
-                s += 0.95 / (rrf_k + kg_ranks[sid])
+                s += w_kg / (rrf_k + kg_ranks[sid])
             if sid in dense_ranks:
-                d_wt = 1.0 if explicit_dense_only else (0.70 if intent == QueryIntent.CONCEPT_METHOD else 0.35)
+                d_wt = 1.0 if explicit_dense_only else w_dense
                 s += d_wt / (rrf_k + dense_ranks[sid])
 
             if req.enable_core_coverage and q_core and sid in self._core_terms:
                 d_core = self._core_terms[sid]
                 cov = len(q_core & d_core) / len(q_core)
                 if cov == 0.0 and sid not in bm25_ranks:
-                    s *= 0.25
+                    if dense_ranks.get(sid, 999) <= 15 and ast_ranks.get(sid, 999) <= 15:
+                        s *= 0.60
+                    else:
+                        s *= 0.25
                 else:
                     s *= 1.0 + 1.85 * cov
 
@@ -598,7 +622,7 @@ class HybridMathRetrievalEngine:
 
             if req.enable_adaptive_routing and q_pol:
                 d_pol = self._polarities.get(sid, frozenset())
-                # Hard-negative polarity & mathematical task vetoes
+                # Hard-negative polarity & mathematical task vetoes (no cross-calculus derivative/integral veto)
                 veto = False
                 if "exp_neg" in q_pol and "exp_pos_scaled" in d_pol:
                     veto = True
@@ -607,10 +631,6 @@ class HybridMathRetrievalEngine:
                 elif "cond_prob" in q_pol and "uncond_prob" in d_pol and "cond_prob" not in d_pol:
                     veto = True
                 elif "ode_analytic" in q_pol and "ode_euler" in d_pol:
-                    veto = True
-                elif "has_integral" in q_pol and "has_integral" not in d_pol and "has_derivative" in d_pol:
-                    veto = True
-                elif "has_derivative" in q_pol and "has_derivative" not in d_pol and "has_integral" in d_pol:
                     veto = True
                 elif "consumer_gst" in q_pol and "consumer_gst" not in d_pol:
                     veto = True
