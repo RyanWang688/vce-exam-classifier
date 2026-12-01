@@ -8342,6 +8342,13 @@ async function parseByRules(taxonomy) {
   } else {
     ocrCells.clear();
     ocrLayouts.clear();
+    // Tesseract 的自适应分类器会从识别过的页面学习：同一个 worker 连续处理几份卷子时，后面卷子的识别结果
+    // 取决于前面处理过什么（同一份扫描件单独跑 28 题、排在别的卷子后面跑 27 题）。每份卷子换一个新的 worker。
+    if (ocrWorker) {
+      const old = ocrWorker;
+      ocrWorker = null;
+      await old.terminate();
+    }
     pages = await readPdfRows((number, total) => {
       $('loaderText').textContent = `正在读取第 ${number} / ${total} 页…`;
     });
