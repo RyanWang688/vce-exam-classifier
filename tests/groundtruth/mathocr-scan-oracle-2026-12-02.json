@@ -1,0 +1,748 @@
+{
+ "name": "scan oracle-crop benchmark, layer A",
+ "created": "2026-12-02",
+ "split": "v4 dev only",
+ "method": "boxes chosen by hand on 150-dpi grid pages (tools/mathocr/grid_page.py); reference LaTeX written by a person from the page image, not from any text layer or parser output; crops cut at 300 dpi by tools/mathocr/oracle_crops.py",
+ "box_dpi": 150,
+ "roots": {
+  "corpus": "tmp-fixtures/corpus",
+  "newcorpus": "tmp-fixtures/newcorpus"
+ },
+ "papers": {
+  "MAV/1994-mav-exam-1.PDF": {
+   "base": "corpus",
+   "sha256": "78e23497451e13bc674e38e0f8ced543187ac158f71617f7f35982fbb3b0c01b",
+   "set": "dev",
+   "input": "image-only scan, 1994, typeset maths"
+  },
+  "NEAP/2002-neap-exam-1.PDF": {
+   "base": "corpus",
+   "sha256": "9fb6d2031fde5bc465c5a8a4310d15292a96346efeaaed2e9b1988f2e83ea38e",
+   "set": "dev",
+   "input": "image-only scan, binarised, low resolution"
+  },
+  "vcaa/2024MM2-w.pdf": {
+   "base": "newcorpus",
+   "sha256": "1449adba0a5449ed7004bf97bd6bb282150f2ccebce95a2c84a080301a8612d8",
+   "set": "dev",
+   "input": "image-only page images of a modern exam (high resolution)"
+  },
+  "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf": {
+   "base": "corpus",
+   "sha256": "0fd3b2b8580c813b815cf181fe9a511196236d3e31896c19228d195a6867905d",
+   "set": "dev",
+   "input": "skewed photocopy scan with edge noise"
+  }
+ },
+ "items": {
+  "mav94q15_stem": "\\frac{d}{dx}(x^{2}\\cos x)",
+  "mav94q15_A": "-2x\\sin x",
+  "mav94q15_B": "2x\\cos x+x^{2}\\sin x",
+  "mav94q15_C": "2x-\\sin x",
+  "mav94q15_D": "2x\\cos x-x^{2}\\sin x",
+  "mav94q15_E": "\\frac{1}{3}x^{2}\\cos x+x^{2}\\sin x",
+  "mav94q16_stem": "f(x)=\\sqrt{x^{4}+9}",
+  "mav94q16_A": "2x^{3}\\sqrt{x^{4}+9}",
+  "mav94q16_B": "\\frac{4x^{3}}{\\sqrt{x^{4}+9}}",
+  "mav94q16_C": "\\frac{2x}{\\sqrt{x^{4}+9}}",
+  "mav94q16_D": "\\frac{2x^{3}}{\\sqrt{x^{4}+9}}",
+  "mav94q16_E": "\\frac{2x^{3}}{x^{2}+3}",
+  "mav94q17_stem": "y=\\log_{e}(x^{2}+1)",
+  "mav94q17_A": "\\frac{1}{26}",
+  "mav94q17_B": "\\frac{10}{26}",
+  "mav94q17_C": "\\frac{1}{25}",
+  "mav94q17_D": "\\frac{2}{5}",
+  "mav94q17_E": "\\frac{26}{5}+10\\log_{e}5",
+  "vc24p11_f": "f:R\\to R,f(x)=(x+1)(x+a)(x-2)(x-2a)",
+  "vc24p11_a": "a\\in R",
+  "vc24p11_root": "f(x)=0",
+  "vc24p11_graph": "y=f(x)",
+  "vc24p12_g": "g:R\\to R,g(x)=(x+1)^{2}(x-2)^{2}",
+  "vc24p12_a1": "a=1",
+  "vc24p12_gp": "g'(x)",
+  "vc24p12_gpos": "g'(x)>0",
+  "vc24p12_graph": "y=g(x)",
+  "vc24p12_x1": "x=\\frac{-\\sqrt{3}+1}{2}",
+  "vc24p12_x2": "x=\\frac{\\sqrt{3}+1}{2}",
+  "neap02q11_label": "\\left(0,\\frac{c}{a}+b\\right)",
+  "neap02q11_A": "y=\\frac{c-bx}{a-x}",
+  "neap02q11_B": "y=\\frac{c}{b-x}+a",
+  "neap02q11_C": "y=\\frac{c}{x-b}+a",
+  "neap02q11_D": "y=\\frac{c}{a-x}+b",
+  "neap02q11_E": "y=\\frac{c}{x-a}+b",
+  "neap02q12_stem": "e^{x^{2}+1}",
+  "neap02q12_A": "2xe^{x^{2}+1}",
+  "neap02q12_B": "2xe^{2x}",
+  "neap02q12_C": "2x",
+  "neap02q12_D": "(x^{2}+1)e^{x^{2}}",
+  "neap02q12_E": "(x^{2}+1)e^{2x}",
+  "exq1_stem": "5\\times2^{3x}=1",
+  "exq1_A": "x=\\frac{1}{5}\\log_{2}\\left(\\frac{1}{3}\\right)",
+  "exq1_B": "x=3\\log_{2}\\left(\\frac{1}{5}\\right)",
+  "exq1_C": "x=-\\frac{1}{3}",
+  "exq1_D": "x=\\frac{1}{3}\\times2^{\\frac{1}{5}}",
+  "exq1_E": "x=\\frac{1}{3}\\log_{2}\\left(\\frac{1}{5}\\right)",
+  "exq2_eq": "2\\cos(2x)=1",
+  "exq2_dom": "x\\in[0,2\\pi]",
+  "exq2_A": "\\frac{2\\pi}{3}",
+  "exq2_B": "\\pi",
+  "exq2_C": "2\\pi",
+  "exq2_D": "4\\pi",
+  "exq2_E": "\\frac{\\pi}{3}"
+ },
+ "groups": {
+  "mav94q15_stem": "mav94q15",
+  "mav94q15_A": "mav94q15",
+  "mav94q15_B": "mav94q15",
+  "mav94q15_C": "mav94q15",
+  "mav94q15_D": "mav94q15",
+  "mav94q15_E": "mav94q15",
+  "mav94q16_stem": "mav94q16",
+  "mav94q16_A": "mav94q16",
+  "mav94q16_B": "mav94q16",
+  "mav94q16_C": "mav94q16",
+  "mav94q16_D": "mav94q16",
+  "mav94q16_E": "mav94q16",
+  "mav94q17_stem": "mav94q17",
+  "mav94q17_A": "mav94q17",
+  "mav94q17_B": "mav94q17",
+  "mav94q17_C": "mav94q17",
+  "mav94q17_D": "mav94q17",
+  "mav94q17_E": "mav94q17",
+  "vc24p11_f": "vc24p11",
+  "vc24p11_a": "vc24p11",
+  "vc24p11_root": "vc24p11",
+  "vc24p11_graph": "vc24p11",
+  "vc24p12_g": "vc24p12",
+  "vc24p12_a1": "vc24p12",
+  "vc24p12_gp": "vc24p12",
+  "vc24p12_gpos": "vc24p12",
+  "vc24p12_graph": "vc24p12",
+  "vc24p12_x1": "vc24p12",
+  "vc24p12_x2": "vc24p12",
+  "neap02q11_label": "neap02q11",
+  "neap02q11_A": "neap02q11",
+  "neap02q11_B": "neap02q11",
+  "neap02q11_C": "neap02q11",
+  "neap02q11_D": "neap02q11",
+  "neap02q11_E": "neap02q11",
+  "neap02q12_stem": "neap02q12",
+  "neap02q12_A": "neap02q12",
+  "neap02q12_B": "neap02q12",
+  "neap02q12_C": "neap02q12",
+  "neap02q12_D": "neap02q12",
+  "neap02q12_E": "neap02q12",
+  "exq1_stem": "exq1",
+  "exq1_A": "exq1",
+  "exq1_B": "exq1",
+  "exq1_C": "exq1",
+  "exq1_D": "exq1",
+  "exq1_E": "exq1",
+  "exq2_eq": "exq2",
+  "exq2_dom": "exq2",
+  "exq2_A": "exq2",
+  "exq2_B": "exq2",
+  "exq2_C": "exq2",
+  "exq2_D": "exq2",
+  "exq2_E": "exq2"
+ },
+ "kinds": {
+  "mav94q15_stem": "fraction,trig",
+  "mav94q15_A": "sign,trig",
+  "mav94q15_B": "trig",
+  "mav94q15_C": "trig",
+  "mav94q15_D": "trig",
+  "mav94q15_E": "fraction,trig",
+  "mav94q16_stem": "radical",
+  "mav94q16_A": "radical",
+  "mav94q16_B": "fraction,radical",
+  "mav94q16_C": "fraction,radical",
+  "mav94q16_D": "fraction,radical",
+  "mav94q16_E": "fraction",
+  "mav94q17_stem": "log",
+  "mav94q17_A": "fraction",
+  "mav94q17_B": "fraction",
+  "mav94q17_C": "fraction",
+  "mav94q17_D": "fraction",
+  "mav94q17_E": "fraction,log",
+  "vc24p11_f": "mapping",
+  "vc24p11_a": "relation",
+  "vc24p11_root": "small",
+  "vc24p11_graph": "small",
+  "vc24p12_g": "mapping",
+  "vc24p12_a1": "small",
+  "vc24p12_gp": "prime,small",
+  "vc24p12_gpos": "prime,relation",
+  "vc24p12_graph": "small",
+  "vc24p12_x1": "fraction,radical,sign",
+  "vc24p12_x2": "fraction,radical",
+  "neap02q11_label": "fraction,in-graph",
+  "neap02q11_A": "fraction",
+  "neap02q11_B": "fraction",
+  "neap02q11_C": "fraction,clipped-glyph",
+  "neap02q11_D": "fraction",
+  "neap02q11_E": "fraction",
+  "neap02q12_stem": "nested-exponent",
+  "neap02q12_A": "nested-exponent",
+  "neap02q12_B": "exponent",
+  "neap02q12_C": "small",
+  "neap02q12_D": "nested-exponent",
+  "neap02q12_E": "exponent",
+  "exq1_stem": "exponent",
+  "exq1_A": "fraction,log",
+  "exq1_B": "fraction,log",
+  "exq1_C": "fraction,sign",
+  "exq1_D": "fraction,exponent,small",
+  "exq1_E": "fraction,log",
+  "exq2_eq": "trig",
+  "exq2_dom": "interval",
+  "exq2_A": "fraction",
+  "exq2_B": "small",
+  "exq2_C": "small",
+  "exq2_D": "small",
+  "exq2_E": "fraction"
+ },
+ "sources": {
+  "mav94q15_stem": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    105,
+    120,
+    232,
+    170
+   ]
+  },
+  "mav94q15_A": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    170,
+    222,
+    265,
+    252
+   ]
+  },
+  "mav94q15_B": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    170,
+    260,
+    360,
+    290
+   ]
+  },
+  "mav94q15_C": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    170,
+    298,
+    280,
+    328
+   ]
+  },
+  "mav94q15_D": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    170,
+    335,
+    355,
+    365
+   ]
+  },
+  "mav94q15_E": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    170,
+    360,
+    378,
+    412
+   ]
+  },
+  "mav94q16_stem": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    238,
+    528,
+    388,
+    570
+   ]
+  },
+  "mav94q16_A": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    172,
+    605,
+    295,
+    645
+   ]
+  },
+  "mav94q16_B": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    172,
+    645,
+    265,
+    710
+   ]
+  },
+  "mav94q16_C": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    172,
+    710,
+    265,
+    775
+   ]
+  },
+  "mav94q16_D": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    172,
+    778,
+    265,
+    843
+   ]
+  },
+  "mav94q16_E": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    172,
+    845,
+    235,
+    905
+   ]
+  },
+  "mav94q17_stem": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    419,
+    1025,
+    566,
+    1060
+   ]
+  },
+  "mav94q17_A": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    175,
+    1095,
+    212,
+    1148
+   ]
+  },
+  "mav94q17_B": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    175,
+    1148,
+    212,
+    1200
+   ]
+  },
+  "mav94q17_C": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    175,
+    1200,
+    212,
+    1252
+   ]
+  },
+  "mav94q17_D": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    175,
+    1252,
+    212,
+    1302
+   ]
+  },
+  "mav94q17_E": {
+   "paper": "MAV/1994-mav-exam-1.PDF",
+   "page": 7,
+   "box": [
+    175,
+    1303,
+    318,
+    1355
+   ]
+  },
+  "vc24p11_f": {
+   "paper": "vcaa/2024MM2-w.pdf",
+   "page": 11,
+   "box": [
+    405,
+    498,
+    862,
+    532
+   ]
+  },
+  "vc24p11_a": {
+   "paper": "vcaa/2024MM2-w.pdf",
+   "page": 11,
+   "box": [
+    938,
+    500,
+    990,
+    530
+   ]
+  },
+  "vc24p11_root": {
+   "paper": "vcaa/2024MM2-w.pdf",
+   "page": 11,
+   "box": [
+    841,
+    548,
+    921,
+    580
+   ]
+  },
+  "vc24p11_graph": {
+   "paper": "vcaa/2024MM2-w.pdf",
+   "page": 11,
+   "box": [
+    665,
+    742,
+    742,
+    775
+   ]
+  },
+  "vc24p12_g": {
+   "paper": "vcaa/2024MM2-w.pdf",
+   "page": 12,
+   "box": [
+    340,
+    128,
+    667,
+    162
+   ]
+  },
+  "vc24p12_a1": {
+   "paper": "vcaa/2024MM2-w.pdf",
+   "page": 12,
+   "box": [
+    420,
+    165,
+    476,
+    190
+   ]
+  },
+  "vc24p12_gp": {
+   "paper": "vcaa/2024MM2-w.pdf",
+   "page": 12,
+   "box": [
+    208,
+    210,
+    256,
+    240
+   ]
+  },
+  "vc24p12_gpos": {
+   "paper": "vcaa/2024MM2-w.pdf",
+   "page": 12,
+   "box": [
+    465,
+    655,
+    548,
+    685
+   ]
+  },
+  "vc24p12_graph": {
+   "paper": "vcaa/2024MM2-w.pdf",
+   "page": 12,
+   "box": [
+    621,
+    903,
+    700,
+    935
+   ]
+  },
+  "vc24p12_x1": {
+   "paper": "vcaa/2024MM2-w.pdf",
+   "page": 12,
+   "box": [
+    160,
+    950,
+    282,
+    1018
+   ]
+  },
+  "vc24p12_x2": {
+   "paper": "vcaa/2024MM2-w.pdf",
+   "page": 12,
+   "box": [
+    333,
+    950,
+    440,
+    1018
+   ]
+  },
+  "neap02q11_label": {
+   "paper": "NEAP/2002-neap-exam-1.PDF",
+   "page": 6,
+   "box": [
+    400,
+    255,
+    505,
+    305
+   ]
+  },
+  "neap02q11_A": {
+   "paper": "NEAP/2002-neap-exam-1.PDF",
+   "page": 6,
+   "box": [
+    145,
+    560,
+    245,
+    612
+   ]
+  },
+  "neap02q11_B": {
+   "paper": "NEAP/2002-neap-exam-1.PDF",
+   "page": 6,
+   "box": [
+    145,
+    628,
+    270,
+    680
+   ]
+  },
+  "neap02q11_C": {
+   "paper": "NEAP/2002-neap-exam-1.PDF",
+   "page": 6,
+   "box": [
+    145,
+    692,
+    270,
+    745
+   ]
+  },
+  "neap02q11_D": {
+   "paper": "NEAP/2002-neap-exam-1.PDF",
+   "page": 6,
+   "box": [
+    145,
+    760,
+    270,
+    812
+   ]
+  },
+  "neap02q11_E": {
+   "paper": "NEAP/2002-neap-exam-1.PDF",
+   "page": 6,
+   "box": [
+    145,
+    826,
+    270,
+    878
+   ]
+  },
+  "neap02q12_stem": {
+   "paper": "NEAP/2002-neap-exam-1.PDF",
+   "page": 6,
+   "box": [
+    150,
+    958,
+    205,
+    990
+   ]
+  },
+  "neap02q12_A": {
+   "paper": "NEAP/2002-neap-exam-1.PDF",
+   "page": 6,
+   "box": [
+    145,
+    1000,
+    230,
+    1030
+   ]
+  },
+  "neap02q12_B": {
+   "paper": "NEAP/2002-neap-exam-1.PDF",
+   "page": 6,
+   "box": [
+    145,
+    1040,
+    205,
+    1068
+   ]
+  },
+  "neap02q12_C": {
+   "paper": "NEAP/2002-neap-exam-1.PDF",
+   "page": 6,
+   "box": [
+    145,
+    1080,
+    180,
+    1102
+   ]
+  },
+  "neap02q12_D": {
+   "paper": "NEAP/2002-neap-exam-1.PDF",
+   "page": 6,
+   "box": [
+    145,
+    1118,
+    255,
+    1150
+   ]
+  },
+  "neap02q12_E": {
+   "paper": "NEAP/2002-neap-exam-1.PDF",
+   "page": 6,
+   "box": [
+    145,
+    1158,
+    255,
+    1188
+   ]
+  },
+  "exq1_stem": {
+   "paper": "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf",
+   "page": 17,
+   "box": [
+    645,
+    835,
+    750,
+    865
+   ]
+  },
+  "exq1_A": {
+   "paper": "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf",
+   "page": 17,
+   "box": [
+    170,
+    872,
+    320,
+    928
+   ]
+  },
+  "exq1_B": {
+   "paper": "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf",
+   "page": 17,
+   "box": [
+    170,
+    928,
+    312,
+    985
+   ]
+  },
+  "exq1_C": {
+   "paper": "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf",
+   "page": 17,
+   "box": [
+    170,
+    985,
+    250,
+    1032
+   ]
+  },
+  "exq1_D": {
+   "paper": "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf",
+   "page": 17,
+   "box": [
+    165,
+    1035,
+    280,
+    1085
+   ]
+  },
+  "exq1_E": {
+   "paper": "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf",
+   "page": 17,
+   "box": [
+    165,
+    1090,
+    315,
+    1145
+   ]
+  },
+  "exq2_eq": {
+   "paper": "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf",
+   "page": 17,
+   "box": [
+    480,
+    1205,
+    600,
+    1238
+   ]
+  },
+  "exq2_dom": {
+   "paper": "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf",
+   "page": 17,
+   "box": [
+    635,
+    1205,
+    728,
+    1240
+   ]
+  },
+  "exq2_A": {
+   "paper": "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf",
+   "page": 17,
+   "box": [
+    160,
+    1240,
+    200,
+    1295
+   ]
+  },
+  "exq2_B": {
+   "paper": "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf",
+   "page": 17,
+   "box": [
+    160,
+    1300,
+    190,
+    1330
+   ]
+  },
+  "exq2_C": {
+   "paper": "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf",
+   "page": 17,
+   "box": [
+    160,
+    1350,
+    195,
+    1380
+   ]
+  },
+  "exq2_D": {
+   "paper": "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf",
+   "page": 17,
+   "box": [
+    160,
+    1398,
+    195,
+    1430
+   ]
+  },
+  "exq2_E": {
+   "paper": "exampro (full tests and exams)/exampro-pp-039-061-algebra-tests.pdf",
+   "page": 17,
+   "box": [
+    158,
+    1440,
+    185,
+    1495
+   ]
+  }
+ },
+ "reference_checks": {}
+}

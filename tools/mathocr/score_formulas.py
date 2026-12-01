@@ -20,17 +20,38 @@ mathematical semantic engine. An expression that parses or evaluates is not ther
 """
 import argparse, json, re, sys
 
-SCORER_VERSION = "2.1"  # 2.1: pure grouping braces are not meaningful (found on the screening set, see docs)
+SCORER_VERSION = "2.2"  # 2.1: grouping braces; 2.2: nested font wrappers, function names, \rightarrow, prime, ~, \frac 2 5 (found on the scan set, see docs)
 # word spacing commands need a non-letter after them; symbol ones (\, \: \; \! and "\ ") do not, but "\ " must not be
 # the second half of a row separator "\\ ".
 NORMALISE_SPACING = r"\\(?:quad|qquad)(?![a-zA-Z])|\\[,:;!]|(?<!\\)\\ "
 SIZE_COMMANDS = r"\\(?:big|Big|bigg|Bigg)[lrm]?(?![a-zA-Z])"
 
 
+FONT_WRAPPERS = ("mathrm", "mathit", "mathbf", "boldsymbol", "pmb", "bm", "operatorname", "text", "textit", "textbf",
+                 "textrm", "mathsf", "mathnormal")
+FUNCTION_NAMES = ("sin", "cos", "tan", "sec", "csc", "cot", "log", "ln", "exp")
+
+
+def _strip_balanced(t, cmd):
+    """\\cmd{...} -> ... with nested braces (v2.1 only handled a flat argument)."""
+    pat = re.compile(r"\\" + cmd + r"(?![a-zA-Z])\s*\{")
+    while True:
+        m = pat.search(t)
+        if not m:
+            return t
+        depth, j = 1, m.end()
+        while j < len(t) and depth:
+            depth += t[j] == "{"
+            depth -= t[j] == "}"
+            j += 1
+        t = t[:m.start()] + " " + t[m.end():j - 1] + " " + t[j:]
+
+
 def _strip_wrappers(t):
     t = re.sub(r"\\(?:displaystyle|textstyle|limits|nolimits)(?![a-zA-Z])", "", t)
-    for cmd in ("mathrm", "mathit", "mathbf", "boldsymbol", "operatorname", "text", "textit", "textbf", "mathsf"):
-        t = re.sub(r"\\" + cmd + r"\s*\{([^{}]*)\}", r"\1", t)
+    for cmd in FONT_WRAPPERS:
+        t = _strip_balanced(t, cmd)
+    t = re.sub(r"\\(?:bf|rm|it|sf)(?![a-zA-Z])", "", t)  # v2.2: old-style font switches
     return t
 
 
@@ -38,6 +59,12 @@ def normalise(tex):
     t = tex or ""
     t = _strip_wrappers(t)
     t = re.sub(r"\\[cdt]frac(?![a-zA-Z])", r"\\frac", t)
+    # v2.2: a named function and its upright letters are the same mark on the page (\sin x == \operatorname{sin} x)
+    t = re.sub(r"\\(" + "|".join(FUNCTION_NAMES) + r")(?![a-zA-Z])", lambda m: " " + " ".join(m.group(1)) + " ", t)
+    t = re.sub(r"\\rightarrow(?![a-zA-Z])", r"\\to ", t)  # v2.2: synonyms
+    t = re.sub(r"'{2}", r"^{\\prime\\prime}", t)  # v2.2: f'' == f^{\prime\prime}
+    t = re.sub(r"'", r"^{\\prime}", t)
+    t = t.replace("~", " ")  # v2.2: non-breaking space
     t = re.sub(SIZE_COMMANDS, "", t)
     t = re.sub(NORMALISE_SPACING, " ", t)
     t = re.sub(r"\\substack\s*\{", "{", t)
@@ -73,6 +100,19 @@ def _brace_single(toks):
         if tok in ("^", "_") and i + 1 < len(toks) and toks[i + 1] != "{":
             out += ["{", toks[i + 1], "}"]
             i += 2
+            continue
+        # v2.2: \frac 2 5 == \frac{2}{5}, \sqrt x == \sqrt{x} (single-token arguments)
+        nargs = 2 if tok == "\\frac" else 1 if tok == "\\sqrt" else 0
+        if nargs:
+            i += 1
+            for _ in range(nargs):
+                if i < len(toks) and toks[i] == "{":
+                    j = _group_end(toks, i)
+                    out += _brace_single(toks[i:j + 1])
+                    i = j + 1
+                elif i < len(toks) and toks[i] != "[":
+                    out += ["{", toks[i], "}"]
+                    i += 1
             continue
         i += 1
     return out

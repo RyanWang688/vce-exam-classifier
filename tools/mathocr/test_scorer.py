@@ -21,6 +21,17 @@ SAME = [  # (reference, prediction): equivalent spellings -> norm_exact and not 
     (r"\begin{bmatrix}0.5\\0.5\end{bmatrix}", r"\begin{bmatrix}{0.5}\\{0.5}\end{bmatrix}"),
     (r"\frac{2ab}{a^{2}-b^{2}}", r"\frac{2ab}{{a^{2}-b^{2}}}"),
     (r"a+b", r"{a+b}"),
+    # v2.2 (scan oracle set): nested font wrappers, function names, synonyms, primes, unbraced arguments
+    (r"2xe^{2x}", r"\boldsymbol { 2 x e ^ { 2 x } }"),
+    (r"(x^{2}+1)", r"( \pmb { x } ^ { 2 } + 1 )"),
+    (r"-2x\sin x", r"\mathrm { - 2 x } \operatorname { s i n } \, \mathrm { \bf x }"),
+    (r"\log_{e}5", r"{ \operatorname { l o g } } _ { \mathrm { e } } 5"),
+    (r"f:R\to R", r"f \! : \! R \! \rightarrow \! R"),
+    (r"g'(x)", r"g ^ { \prime } ( x )"),
+    (r"f''(x)", r"f ^ { \prime \prime } ( x )"),
+    (r"\frac{2}{5}", r"\frac 2 5"),
+    (r"\sqrt{x}", r"\sqrt x"),
+    (r"x\cos x", r"x \mathrm { c o s ~ } x"),
 ]
 DIFFERENT = [  # (reference, prediction, must_be_severe): real changes -> not norm_exact
     (r"\int_{0}^{2}f(x)dx", r"\int_{2}^{0}f(x)dx", True),           # swapped limits
@@ -36,6 +47,15 @@ DIFFERENT = [  # (reference, prediction, must_be_severe): real changes -> not no
     (r"k\in Z", r"k\in R", False),                                   # different set: not norm_exact, not an operator change
     (r"x^{a+b}", r"x^{a}+b", False),                                # script scope (argument braces are meaningful)
     (r"\frac{a+b}{c}", r"a+\frac{b}{c}", False),                   # fraction scope
+    # v2.2 equivalences must not swallow real differences
+    (r"\overline{z}", r"z", False),                                  # conjugate / vinculum is meaningful
+    (r"\sqrt{x^{4}+9}", r"\sqrt{\overline{x^{4}+9}}", False),        # overline under a radical is not dropped
+    (r"g'(x)", r"g(x)", False),                                      # lost prime
+    (r"f''(x)", r"f'(x)", False),                                    # second vs first derivative
+    (r"f:R\to R", r"f:R=R", True),                                   # arrow is not equality
+    (r"\frac{2}{5}", r"\frac{25}{}", False),                         # wrong split: structure error (digit order kept)
+    (r"\sin x", r"\cos x", False),                                   # different function
+    (r"\sqrt{x+1}", r"\sqrt x+1", False),                            # single-token radical argument is only x
 ]
 
 failures = []
