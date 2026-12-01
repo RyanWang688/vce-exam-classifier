@@ -36,7 +36,9 @@ def to_bank_v2(rec):
         "text": rec["content"]["text"], "marks": rec["marks"]["value"], "marks_mismatch": not rec["marks"]["parts_consistent"],
         "question_type": q["type"], "subject": rec["document"]["subject"], "unit": None, "topic": None,
         "sub_parts": [{"label": p["label"], "marks": p["marks"], "text": p["text"]} for p in q["parts"]],
-        "extraction_confidence": rec["content"]["confidence"],
+        # Until source fidelity is verified, the confidence handed to MIE is capped below its RAG threshold (0.85):
+        # warning-free is not verified (round 46: 4 of 12 unflagged questions had silent severe errors).
+        "extraction_confidence": rec["content"]["confidence"] if (rec.get("verification") or {}).get("source_fidelity", {}).get("status") == "verified" else min(rec["content"]["confidence"], 0.5),
         "source": {"publisher": rec["document"]["publisher"], "year": rec["document"]["year"], "paper_title": rec["document"]["file_name"],
                    "paper_type": rec["document"]["paper_type"]},
     }
