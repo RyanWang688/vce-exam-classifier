@@ -3847,6 +3847,12 @@ function mathProblems(text) {
   const problems = [];
   if (text.includes(UNKNOWN_GLYPH)) problems.push('有无法识别的符号');
   if (text.includes('\\surd')) problems.push('根号范围不确定');
+  // 第 48 轮原文审查里没被报出来的错误特征（ADR-002 自检；效果要在新样本上验证）。
+  if (text.includes('EQUATION OR OBJECT: unreadable')) problems.push('有没转换的公式对象');
+  if (/[-�]/.test(text)) problems.push('有无法识别的符号');
+  if (/-{2,}|–{2,}/.test(text)) problems.push('可能有没认出来的分数');
+  if (/\\sqrt\{\\overline|\\sqrt\{\\sqrt|\\sqrt\[\\frac/.test(text)) problems.push('根号范围不确定');
+  if (/\\\(\s*\\\)/.test(text)) problems.push('有空的公式');
   if (typeof window.katex === 'object') {
     (text.match(/\\[([].*?\\[)\]]/g) || []).forEach((piece) => {
       try { window.katex.renderToString(piece.slice(2, -2), { throwOnError: true }); } catch (e) { problems.push('公式解析失败'); }
@@ -8572,7 +8578,11 @@ async function parseByRules(taxonomy) {
     const parsed = await parseDocx(state.sourceFile);
     state.docxImages = parsed.images;
     state.docxNote = docxWarning(parsed);
-    rows = parsed.text.split('\n').map((text) => ({ text: cleanPdfText(text) }));
+    // Word 的公式也要做同样的自检（第 48 轮：未转换的公式对象没有报警）。
+    rows = parsed.text.split('\n').map((text) => {
+      const clean = cleanPdfText(text);
+      return { text: clean, math_problems: mathProblems(clean) };
+    });
     paperText = `${parsed.headers.join('\n')}\n${parsed.text}`;
   } else {
     ocrCells.clear();
