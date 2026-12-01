@@ -4,7 +4,10 @@
 
 | 文件 | 内容 |
 |---|---|
-| `tools/corpus/split-2026-12-01.json` | 固定的数据集划分清单（种子 20261201，冻结，不再改动；见下文“清单变更”） |
+| `tools/corpus/split-2026-12-01.json` | v1 数据集划分清单（种子 20261201，冻结，原样保留） |
+| `tools/corpus/split-2026-12-01-v2.json` | **当前**清单 v2：去掉跨集合重复卷（第 43 轮），带 `input_type`、`changes` |
+| `tools/corpus/near_dupes.py`、`dupes-r43.json` | 重复卷 / 泄漏检查及第 43 轮的结果（只有路径和分数） |
+| `tools/corpus/content_eval.py` | 内容指标：裁图完整性、正文 CER/WER、Word 公式结构一致率 |
 | `tools/corpus/seen.txt` | 建立划分前已经逐份看过的卷子，所在家族强制归开发集 |
 | `tests/groundtruth/validation.txt` | 验证集标准标注（结构，无原文） |
 | `tests/groundtruth/holdout.txt` | 盲测集标准标注，只在验收时使用 |
@@ -17,7 +20,9 @@
 1. 记下当前代码的提交号，例如 `9970a72`。改了代码没提交就不要跑正式评估。
 2. 启动接收程序 `python -I tests/classification/receive_many.py <输出目录>`，打开页面，加载 `tools/corpus/corpus-run.js`，运行
    `__corpusRun({ version: '9970a72', only: [...验证集路径] })`。每份结果都带 `version`。中断后用同样的参数再跑一次会跳过已完成的卷子（断点续跑）；换了代码版本就会全部重跑，不会混用。
-3. `python -I tools/corpus/evaluate.py --results <输出目录> --split tools/corpus/split-2026-12-01.json --gt tests/groundtruth/validation.txt --set val --corpus tmp-fixtures/corpus --nested <压缩包目录> --commit 9970a72 --label "第 N 轮" --report docs/eval/<日期>-<名字>.md --history docs/eval/history.json`
+3. `python -I tools/corpus/evaluate.py --results <输出目录> --split tools/corpus/split-2026-12-01-v2.json --gt tests/groundtruth/validation.txt --set val --corpus tmp-fixtures/corpus --nested <压缩包目录> --commit 9970a72 --label "第 N 轮" --report docs/eval/<日期>-<名字>.md --history docs/eval/history.json`
+
+4. 内容指标：`python -I tools/corpus/content_eval.py --results <输出目录> --split tools/corpus/split-2026-12-01-v2.json --set val --corpus tmp-fixtures/corpus --nested <压缩包目录> --commit <提交号> --label "第 N 轮" --report docs/eval/<日期>-<名字>-content.md --history docs/eval/history.json`。`--set dev,val` 可以合并几个集合。
 
 ## 指标怎么算
 
@@ -29,26 +34,32 @@
 - **总分 = 40/80（代理）**：2006 年以后的 Exam 1 / Exam 2 总分等于标准总分的比例。不需要标注，覆盖全部卷子，但只是代理指标：总分对不等于每道题都对。
 - **失败率**：出错或一道题都没切出来的卷子比例。**复核率**：被标记需要人工复核的题的比例。**耗时**：每份卷子从读文件到切完的时间（浏览器里测，和机器负载有关）。
 - **分组**：出版方、年代、文件格式、扫描情况（PDF 前 8 页文字层平均每页 ≥ 300 字算文字版，否则算扫描件；Word 单列）、第几卷。只看总体平均会掩盖某一类卷子完全失败的情况。
+- **全部输入 / VCE 支持范围**：两组数并列。SACE 等标为 `unsupported:*` 的卷子只从后一组排除，不从数据里删除。
+- **裁图完整性**（`content_eval.py`，文字版 PDF）：从第一题顶部到最后一题结束，文字层里每行字是否落在某道题的裁图里。页眉页脚（40% 以上页面重复出现的行）、答题横线、Section 标题、“continued”、标准说明句、公式表和答题纸页不算内容。报告：被裁到的字数比例、被两道题同时裁到的比例、裁图后面没有漏内容的题的比例。
+- **正文 CER / WER**（`content_eval.py`，文字版 PDF 和 Word）：去掉公式，只比较 3 个字母以上的英文词（sin、log、mark、question 等函数名和结构词两边都去掉）。每道题先用最长的连续匹配在原卷里定位，再算到最接近的一段原文的编辑距离；分母是结果的词数 / 字符数。PDF 文字层的阅读顺序有时和版面不同（表格、双栏），会让个别题的错误率偏高。
+- **公式结构一致率**（`content_eval.py`，Word）：原卷每个 OMML 公式和结果里每个 LaTeX 公式都转成同一种结构写法（frac(a,b)、x^(2)、sqrt(...)、括号、运算符，同义符号统一），按顺序对齐，完全相同的比例。只覆盖用 OMML 的 Word 卷（MathType 对象没有可读的结构）。是结构相等，不是数学等价。
 - **未知出版方（Leave-One-Publisher-Out 视角）**：规则系统没法“去掉一个出版方重新训练”，所以用开发集里一份都没有的出版方的卷子来衡量对陌生排版的泛化能力，和开发集里有的出版方分开统计。样本少时只能作为参考。
 
 ## 还没有测的指标和补测方法
 
-| 指标 | 为什么现在不报 | 补测方法 |
+| 指标 | 现状 | 补测方法 |
 |---|---|---|
-| 裁图完整性 | 现有的“裁图对账”是算法自查，不能当标准答案 | 每轮从验证集随机抽 50 道题，人工看裁图有没有缺行、多了别的题，记录在 `tests/groundtruth/crops-<日期>.json`（只记题号和判断） |
-| 题干文字准确率、CER / WER | 需要逐字的标准文字，含版权原文 | 选同时有 Word 和 PDF 版本的卷子，用 Word 原文作参照算 PDF 的 CER / WER；参照文字只放本机 `tmp-fixtures/groundtruth-text/` |
-| 公式语义正确率 | 渲染成功不代表公式对 | 抽 100 个公式，人工对照原卷判断，或用 Word 公式（OMML）作参照比较结构 |
+| 裁图完整性 | 文字版 PDF 已自动测（第 43 轮起）；扫描件没有文字参照 | 扫描件每轮抽 30 道题人工看裁图，记录题号和判断 |
+| 正文 CER / WER | 文字版 PDF 和 Word 已自动测（只比英文词）；扫描件未测 | 人工转写少量扫描页，参照文字只放本机 `tmp-fixtures/groundtruth-text/` |
+| 公式 | Word（OMML）已测结构一致率；PDF 公式和完全语义等价未测 | 选同时有 Word 和 PDF 的卷子，用 Word 的 OMML 作 PDF 公式的参照；语义等价需要装 CAS（sympy）在随机点求值比较 |
 | 图表提取完整性 | 没有标注 | 标注每题图表个数，和切出的配图个数比较 |
-| 知识点严格准确率 | 语料没有知识点标注（第 26 轮的盲测是 VCAA 卷，Claude 标注） | 请老师给验证集抽样标注主知识点 |
-| 扫描件文字准确率 | 扫描件没有文字参照 | 人工转写少量扫描页作参照 |
+| 知识点严格准确率 | 语料没有知识点标注 | 请老师给验证集抽样标注主知识点 |
 
 ## 已知局限
 
 - 划分是在整批语料已经用于规则开发之后建立的。看过的卷子都放进了开发集，但通用规则本身受过整批语料的影响，所以盲测集只能算“准盲测”。真正的盲测需要从没用过的新卷子。
 - **NEAP 和 TSFX** 的卷子几乎都在开发集（验证集 NEAP 1 份、盲测集 NEAP 1 份、TSFX 0 份），这两家的指标不能代表对新卷子的表现，需要另找没用过的 NEAP、TSFX 卷子补充。MAV 的老卷也大多在开发集。
-- 标准标注由 Claude 对照原卷文字层完成，未经老师复核；扫描件还没有标注。
-- 目前多数标注只到“题号和题分值”（`parts: partial`），小问准确率的样本较少。
+- 标准标注由 Claude 对照原卷（文字层或页面图像）完成，未经老师复核。第 43 轮起有 3 份没有可用文字层的卷子（2 份扫描件、1 份轮廓字）按页面图像标注。
+- 小问级别标注（`parts: complete`）第 43 轮扩到 10 份，仍然偏少。
+- **重复发行**：Engage 有多份卷子在不同年份、不同文件名下重复发行（2016 A/教师版 = 2017；“2006 A/B/D” 实为 2012/2013 的重印，文件名年份不可信）；FHS 文件夹里有 MAV 2023 和 Insight 2021 卷子的转存。第 43 轮之前的验证集 / 盲测集指标因此混有开发集卷子的副本，v1 清单上的历史报告保留原样，但要按这一点理解。
 
 ## 清单变更
 
-划分清单冻结后只允许：把验证集里需要看原卷才能定位问题的家族移到开发集（写进迭代记录）。盲测集不改；如果盲测集被用于调试，就在记录里注明作废，并另建新的盲测集。
+- 冻结后只允许两种变更：把验证集里需要看原卷才能定位问题的家族移到开发集；查出跨集合的重复卷（泄漏）后把非开发集的那份移到开发集。盲测集只出不进。
+- 每次变更发新版本清单（`-v2`、`-v3` …），写明原因和每份卷子的去向，旧清单和旧报告保留，不覆盖。
+- **v2（第 43 轮）**：`near_dupes.py --images` 查出 13 份跨集合重复卷（7 份盲测、6 份验证），全部移入开发集：验证 93 → 87，盲测 91 → 84，开发 431 → 444。明细在 `split-2026-12-01-v2.json` 的 `changes`。

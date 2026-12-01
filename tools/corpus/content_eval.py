@@ -42,7 +42,7 @@ ap.add_argument("--scan-cache", default=os.path.join(os.path.dirname(__file__), 
 args = ap.parse_args()
 
 split = json.load(open(args.split, encoding="utf-8"))
-papers = [p for p in split["papers"] if p["set"] == args.set]
+papers = [p for p in split["papers"] if p["set"] in args.set.split(",")]
 if args.limit:
     papers = papers[: args.limit]
 roots = {"corpus": args.corpus, "nested": args.nested or ""}
@@ -420,7 +420,8 @@ for p in papers:
         elif p["format"] == "docx":
             formulas, ref = docx_reference(path)
             row["text"] = text_metrics(ref, questions)
-            row["formula"] = formula_metrics(formulas, questions)
+            if formulas:  # Word files with MathType objects have no OMML to compare against
+                row["formula"] = formula_metrics(formulas, questions)
     except Exception as e:
         row["error"] = str(e)[:200]
     rows.append(row)

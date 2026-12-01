@@ -35,7 +35,7 @@ ap.add_argument("--scan-cache", default=os.path.join(os.path.dirname(__file__), 
 args = ap.parse_args()
 
 split = json.load(open(args.split, encoding="utf-8"))
-papers = [p for p in split["papers"] if args.set == "all" or p["set"] == args.set]
+papers = [p for p in split["papers"] if args.set == "all" or p["set"] in args.set.split(",")]  # "dev,val": several sets
 
 
 # ---------- ground truth ----------
@@ -221,7 +221,8 @@ for field in ("input_type", "publisher_in_dev", "publisher", "era", "format", "s
     breakdowns[field] = {k: summarise(v) for k, v in sorted(groups.items(), key=lambda kv: -len(kv[1]))}
 versions = collections.Counter(r.get("version") or "unrecorded" for r in rows if not r.get("missing"))
 
-UNVERIFIED = ["裁图完整性", "题干文字准确率", "CER / WER", "公式语义正确率", "图表提取完整性", "知识点严格分类准确率"]
+# Crop completeness, prose CER/WER (text PDFs, Word) and Word formula structure are measured by content_eval.py.
+UNVERIFIED = ["扫描件的裁图完整性和 CER / WER", "PDF 公式", "公式完全语义等价", "图表提取完整性", "知识点严格分类准确率"]
 entry = {"date": datetime.date.today().isoformat(), "label": args.label, "set": args.set, "commit": args.commit,
          "results": os.path.basename(os.path.normpath(args.results)), "result_versions": dict(versions),
          "split": os.path.basename(args.split), "split_version": split.get("version", 1),

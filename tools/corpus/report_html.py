@@ -12,6 +12,13 @@ ap.add_argument("--labels", nargs="+", required=True)
 ap.add_argument("--corpus-label")
 ap.add_argument("--changes", nargs="*", default=[])
 ap.add_argument("--out", required=True)
+ap.add_argument("--title", default="验证集上的切题质量：基准和两轮优化")
+ap.add_argument("--lede", default="同一批验证集卷子，用三个代码版本各跑一遍。带“标注”的指标对照人工标准答案计算，“代理”和“全部”不需要标注。")
+ap.add_argument("--content-labels", nargs="*", default=[], help="history labels of content_eval runs, first to last")
+ap.add_argument("--scope-label", help="history label of an evaluation that has both overall and overall_vce")
+ap.add_argument("--split", help="split manifest whose 'changes' list the leakage moves")
+ap.add_argument("--page-title", default="切题质量对比")
+ap.add_argument("--notes", nargs="*", default=[], help="short notes shown under the overall table")
 args = ap.parse_args()
 
 history = json.load(open(args.history, encoding="utf-8"))
@@ -109,8 +116,59 @@ if corpus:
                     "<div class=\"scroll\"><table class=\"grid\"><thead><tr><th scope=\"col\">出版方</th><th scope=\"col\">卷数</th><th scope=\"col\">总分 = 40/80</th>"
                     "<th scope=\"col\">失败率</th><th scope=\"col\">秒/份</th></tr></thead><tbody>" + "".join(items) + "</tbody></table></div></section>")
 
+content_block = ""
+if args.content_labels:
+    cruns = [pick(l) for l in args.content_labels]
+    CMETRICS = [("crop_word_coverage", "裁图覆盖的文字", False), ("crop_complete_questions", "裁图完整的题", False),
+                ("crop_overlap_words", "被两题重复裁到的文字", True), ("prose_wer", "正文 WER", True), ("prose_cer", "正文 CER", True),
+                ("formula_structure_match", "Word 公式结构一致", False)]
+    crows = []
+    for key, name, lower in CMETRICS:
+        vals = [r["overall"].get(key) for r in cruns]
+        if lower:
+            LOWER.add(key)
+        cls, text = trend(key, vals[0], vals[-1])
+        crows.append(f"<tr><th scope=\"row\">{e(name)}</th>" + "".join(f"<td>{fmt(v, key)}</td>" for v in vals) + f"<td class=\"delta {cls}\">{e(text)}</td></tr>")
+    co = cruns[-1]["overall"]
+    content_block = (f"<section class=\"panel\"><h2>内容质量（对照原卷，不用标注）</h2>"
+                     f"<p class=\"note\">参照物是原卷本身：PDF 文字层（pdfplumber）和 Word 原文 / OMML 公式（python-docx），和本项目的解析代码无关。"
+                     f"裁图可测 {co['crop_papers']} 份（文字版 PDF），正文可测 {co['text_papers']} 份 {co['text_questions']} 题，Word 公式 {co['formulas']} 个（{co['formula_papers']} 份用 OMML 的 Word 卷）。"
+                     f"WER / CER 只比较英文词，公式不计入；越低越好。</p><div class=\"scroll\"><table><thead><tr><th scope=\"col\">指标</th>"
+                     + "".join(f"<th scope=\"col\">{e(r['label'])}<span class=\"commit\">{e(r['commit'])}</span></th>" for r in cruns)
+                     + "<th scope=\"col\">变化</th></tr></thead><tbody>" + "".join(crows) + "</tbody></table></div></section>")
+
+scope_block = ""
+if args.scope_label:
+    sc = pick(args.scope_label)
+    a, v = sc["overall"], sc["overall_vce"]
+    unsupported = {k: s for k, s in sc["breakdowns"].get("input_type", {}).items() if k != "vce"}
+    srow = lambda name, s: (f"<tr><th scope=\"row\">{e(name)}</th><td>{s['papers']}</td><td>{fmt(s.get('proxy_standard_total'), 'x')}</td>"
+                            f"<td>{fmt(s.get('failure_rate'), 'x')}</td><td>{fmt(s.get('review_rate_questions'), 'x')}</td></tr>")
+    scope_block = (f"<section class=\"panel\"><h2>全部输入和 VCE 支持范围</h2>"
+                   f"<p class=\"note\">{e(sc['set'])}，代码 {e(sc['commit'])}。SACE（南澳）等格式标为不支持，但不删除：两组数并列。</p>"
+                   "<div class=\"scroll\"><table class=\"grid\"><thead><tr><th scope=\"col\">范围</th><th scope=\"col\">卷数</th><th scope=\"col\">总分 = 40/80</th>"
+                   "<th scope=\"col\">失败率</th><th scope=\"col\">复核率</th></tr></thead><tbody>"
+                   + srow("全部输入", a) + srow("VCE 支持范围", v) + "".join(srow(f"不支持：{k.split(':')[-1].upper()}", s) for k, s in unsupported.items())
+                   + "</tbody></table></div></section>")
+
+leak_block = ""
+split_name = "split-2026-12-01（冻结）"
+if args.split:
+    sp = json.load(open(args.split, encoding="utf-8"))
+    split_name = f"{args.split.replace(chr(92), '/').split('/')[-1]}（v{sp.get('version', 1)}）"
+    lrows = "".join(f"<tr><td class=\"file\">{e(c['rel'])}</td><td>{e(c['from'])} → {e(c['to'])}</td><td class=\"file\">{e(c['matches'])}</td>"
+                    f"<td>{'页面图像' if c['method'] == 'image' else '文字'} {c['score']:.2f}</td></tr>" for c in sp.get("changes", []))
+    if lrows:
+        cv1, cv2 = sp.get("counts_v1", {}), sp.get("counts", {})
+        leak_block = (f"<section class=\"panel\"><h2>数据泄漏：跨集合的重复卷</h2>"
+                      f"<p>按题目文字片段和页面缩略图比较全部卷子，查出 {len(sp['changes'])} 份验证 / 盲测卷是开发集卷子的重印或转存"
+                      f"（跨年份重新发行、换文件名、别的出版方文件夹里的副本）。按规定移入开发集，盲测集只出不进：验证集 {cv1.get('val')} → {cv2.get('val')}，"
+                      f"盲测集 {cv1.get('holdout')} → {cv2.get('holdout')}。旧清单和旧报告原样保留；本页的前后对比都在新清单上重新计算。</p>"
+                      "<div class=\"scroll\"><table class=\"grid\"><thead><tr><th scope=\"col\">卷子</th><th scope=\"col\">去向</th><th scope=\"col\">重复的开发集卷子</th>"
+                      "<th scope=\"col\">相似度</th></tr></thead><tbody>" + lrows + "</tbody></table></div></section>")
+
 last = runs[-1]["overall"]
-page = f"""<title>切题质量对比</title>
+page = f"""<title>{e(args.page_title)}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;600;700&display=swap">
@@ -167,9 +225,9 @@ code {{ font-family: var(--mono); font-size: 0.9em; }}
 <main>
 <header>
   <div class="eyebrow">VCE 试卷分类器 · 切题质量</div>
-  <h1>验证集上的切题质量：基准和两轮优化</h1>
-  <p class="lede">同一批验证集卷子，用三个代码版本各跑一遍。带“标注”的指标对照人工标准答案计算，“代理”和“全部”不需要标注。</p>
-  <div class="facts"><span>验证集 {last['papers']} 份</span><span>其中有标准标注 {last['with_gt']} 份</span><span>划分清单 split-2026-12-01（冻结）</span><span>{e(runs[-1]['date'])}</span></div>
+  <h1>{e(args.title)}</h1>
+  <p class="lede">{e(args.lede)}</p>
+  <div class="facts"><span>验证集 {last['papers']} 份</span><span>其中有标准标注 {last['with_gt']} 份</span><span>划分清单 {e(split_name)}</span><span>{e(runs[-1]['date'])}</span></div>
 </header>
 
 <section class="panel">
@@ -179,7 +237,14 @@ code {{ font-family: var(--mono); font-size: 0.9em; }}
     <tbody>{''.join(rows)}</tbody>
   </table></div>
   <p class="note">小问准确率只算标注了全部小问的卷子（{runs[-1]['overall']['subpart_papers']} 份）。“总分 = 40/80” 只说明总分对上，不代表每道题都切对。</p>
+  {('<ul class="note">' + ''.join('<li>' + e(n) + '</li>' for n in args.notes) + '</ul>') if args.notes else ''}
 </section>
+
+{content_block}
+
+{leak_block}
+
+{scope_block}
 
 <section>
   <h2>分组结果（最新版本，括号里是基准）</h2>
@@ -201,7 +266,7 @@ code {{ font-family: var(--mono); font-size: 0.9em; }}
   <h2>局限</h2>
   <ul>
     <li>划分在整批语料用于规则开发之后建立，盲测集只能算准盲测；本报告没有使用盲测集。</li>
-    <li>标准标注由 Claude 对照原卷文字层完成，未经老师复核；扫描件还没有标注，多数卷子只标到题号和题分值。</li>
+    <li>标准标注由 Claude 对照原卷（文字层或页面图像）完成，未经老师复核；扫描件只标了少数几份，约一半卷子只标到题号和题分值。</li>
     <li>NEAP、TSFX 和 MAV 老卷大多在开发集，它们在验证集里的指标不代表新卷子。</li>
     <li>耗时在浏览器里测，受机器负载影响，几次运行之间有波动。</li>
   </ul>
