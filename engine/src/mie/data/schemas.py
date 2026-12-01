@@ -124,8 +124,23 @@ class VerificationEvidenceBundle(StrictModel):
     kb_eligible_legacy_hint: bool | None = None
 
 
+class FormulaCandidateEvidence(StrictModel):
+    """Preserved upstream/OCR/MFR candidate for hybrid math recognition without silent substitution."""
+
+    candidate_id: str = Field(..., min_length=1, max_length=256)
+    source_kind: Literal["text-layer", "glyph_runs", "ocr", "pix2text_mfr", "omml", "other"] = "text-layer"
+    latex: str = ""
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    font_decoding_evidence: dict[str, Any] = Field(default_factory=dict)
+    spatial_bbox: dict[str, Any] | None = None
+    renders_syntax_ok: bool = False
+    math_ir_parse_ok: bool = False
+    structural_hash: str = ""
+    degeneracy_flags: list[str] = Field(default_factory=list)
+
+
 class FormulaEvidenceRecord(StrictModel):
-    """Formula-level provenance, MathIR lowering, and verification chain."""
+    """Formula-level provenance, MathIR lowering, multi-candidate evidence, and verification chain."""
 
     formula_id: str = Field(..., min_length=1, max_length=256)
     record_id: str = Field(..., min_length=1, max_length=256)
@@ -157,8 +172,13 @@ class FormulaEvidenceRecord(StrictModel):
     diagnostic_category: str = ""
     epistemic_status: VerificationEpistemicStatus = VerificationEpistemicStatus.UNVERIFIABLE
     uncertainty_flags: list[str] = Field(default_factory=list)
+    candidates: list[FormulaCandidateEvidence] = Field(default_factory=list)
+    candidate_conflict: bool = False
+    candidate_agreement_status: Literal["single_source", "agreed", "conflicting", "unverified"] = "single_source"
+    selection_rationale: str = ""
+    uncertainty_reasons: list[str] = Field(default_factory=list)
     contract_version: str = "question-record/v1.1"
-    engine_version: str = "mie-phase4"
+    engine_version: str = "mie-phase4b"
 
 
 class MathExpressionRecord(StrictModel):

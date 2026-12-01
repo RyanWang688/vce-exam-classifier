@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import time
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
@@ -105,7 +106,7 @@ class LocalSVDEmbeddingProvider:
         if k < 2:
             self.proj = np.eye(v_size, min(self.dim, v_size), dtype=np.float32)
             return
-        _, _, vt = svds(fit_mat, k=k)
+        _, _, vt = svds(fit_mat, k=k, random_state=42)
         self.proj = vt.T.astype(np.float32)
 
     def _tfidf_matrix(self, docs: list[str]) -> csr_matrix:
@@ -157,6 +158,7 @@ class RetrievalQuery(StrictModel):
     quality_tiers: list[QualityTier] | None = None
     splits: list[DatasetSplit] | None = None
     usage_context: RetrievalUsageContext = RetrievalUsageContext.CURATED_SEARCH
+    include_dev_diagnostic: bool = False
     top_k: int = Field(default=10, ge=1, le=100)
     enable_bm25: bool = True
     enable_ast: bool = True
@@ -198,12 +200,23 @@ class HybridMathRetrievalEngine:
         self._kg_inv: dict[str, list[str]] = defaultdict(list)
         self._dense_mat: np.ndarray | None = None
         self._subj_indices: dict[str, np.ndarray] = {}
-        # (subject, topic, qtype, diff, marks, tier, tenant, split_set, input_type, retrievable, admitted_for_generation)
-        self._meta: dict[str, tuple[str, str, str, str | None, int, str, str, str, str, bool, bool]] = {}
+        # (subject, topic, qtype, diff, marks, tier, tenant, split_set, input_type, retrievable, admitted_for_generation, usage_tier)
+        self._meta: dict[str, tuple[str, str, str, str | None, int, str, str, str, str, bool, bool, str]] = {}
+        self.indexed_splits: tuple[str, ...] = (DatasetSplit.DEV.value, DatasetSplit.PRODUCTION.value)
         self.last_build_ms: float = 0.0
         self.index_epoch: int = 0
 
-    def rebuild_index(self, *, tenant_id: str = "shared_vcaa", batch_size: int = 5000) -> int:
+    def rebuild_index(
+        self,
+        *,
+        tenant_id: str = "shared_vcaa",
+        allowed_splits: Sequence[DatasetSplit] = (DatasetSplit.DEV, DatasetSplit.PRODUCTION),
+        batch_size: int = 5000,
+    ) -> int:
+        safe_splits = tuple(s for s in allowed_splits if s not in SEALED_SPLITS)
+        if any(s in SEALED_SPLITS for s in allowed_splits):
+            raise DatasetLeakageError("Sealed holdout/blind-test splits cannot be indexed")
+        self.indexed_splits = tuple(s.value for s in safe_splits)
         t0 = time.perf_counter()
         self._sids.clear()
         self._sid_to_idx.clear()
@@ -220,7 +233,11 @@ class HybridMathRetrievalEngine:
 
         docs: list[str] = []
         subj_buckets: dict[str, list[int]] = defaultdict(list)
-        for batch in self.repo.iter_indexable_questions(tenant_id=tenant_id, batch_size=batch_size):
+        for batch in self.repo.iter_indexable_questions(
+            tenant_id=tenant_id,
+            allowed_splits=safe_splits,
+            batch_size=batch_size,
+        ):
             for q in batch:
                 idx = len(self._sids)
                 self._sids.append(q.source_id)
@@ -252,6 +269,7 @@ class HybridMathRetrievalEngine:
                     q.input_type,
                     q.retrievable,
                     q.admitted_for_generation,
+                    q.usage_tier.value,
                 )
         self._subj_indices = {k: np.asarray(v, dtype=np.int64) for k, v in subj_buckets.items()}
 
@@ -266,7 +284,7 @@ class HybridMathRetrievalEngine:
 
     def sync_question(self, q: CanonicalQuestion) -> None:
         """Synchronize updated question metadata/admission flags immediately without stale index leakage."""
-        if q.split_set in SEALED_SPLITS:
+        if q.split_set in SEALED_SPLITS or q.split_set.value not in self.indexed_splits:
             self._questions.pop(q.source_id, None)
             self._meta.pop(q.source_id, None)
             return
@@ -283,6 +301,7 @@ class HybridMathRetrievalEngine:
             q.input_type,
             q.retrievable,
             q.admitted_for_generation,
+            q.usage_tier.value,
         )
         self.index_epoch += 1
 
@@ -290,7 +309,7 @@ class HybridMathRetrievalEngine:
         m = self._meta.get(sid)
         if m is None:
             return False
-        subj, topic, qtype, diff, marks, tier, q_tenant, split_val, in_type, retrievable, admitted_gen = m
+        subj, topic, qtype, diff, marks, tier, q_tenant, split_val, in_type, retrievable, admitted_gen, usage_tier = m
         if split_val in ("holdout_sealed", "blind_external_sealed"):
             return False
         if q_tenant not in ("shared_vcaa", req.tenant_id):
@@ -306,7 +325,14 @@ class HybridMathRetrievalEngine:
             ):
                 return False
         elif req.usage_context == RetrievalUsageContext.CURATED_SEARCH:
-            if not retrievable or in_type != "vce" or tier == "rejected":
+            if (
+                not retrievable
+                or in_type != "vce"
+                or tier == "rejected"
+                or split_val not in ("dev", "production", "synthetic_benchmark")
+                or usage_tier == "archive_only"
+                or (usage_tier == "dev_diagnostic" and not req.include_dev_diagnostic)
+            ):
                 return False
         elif req.usage_context == RetrievalUsageContext.VAL_EVALUATION:
             if split_val != "val" or in_type != "vce":
@@ -330,9 +356,52 @@ class HybridMathRetrievalEngine:
             return False
         return True
 
+    def _search_val_isolated(self, req: RetrievalQuery) -> list[RetrievalHit]:
+        """Execute validation queries strictly against questions_fts_val without touching the DEV index."""
+        if req.query_text.strip():
+            fts_q = build_fts_query(req.query_text)
+            rows = (
+                self.repo.fts_search(
+                    fts_q,
+                    tenant_id=req.tenant_id,
+                    subject=req.subject,
+                    topic=req.topic,
+                    allowed_splits=[DatasetSplit.VAL],
+                    limit=req.top_k * 2,
+                )
+                if fts_q
+                else []
+            )
+            hits: list[RetrievalHit] = []
+            for idx, (_, sc, q) in enumerate(rows, 1):
+                if q.split_set != DatasetSplit.VAL or q.input_type != "vce":
+                    continue
+                if req.question_type and q.question_type != req.question_type:
+                    continue
+                if req.difficulty and (q.difficulty.value if q.difficulty else None) != req.difficulty:
+                    continue
+                hits.append(RetrievalHit(question=q, score=round(sc, 6), bm25_rank=idx, ast_rank=None, dense_rank=None))
+                if len(hits) >= req.top_k:
+                    break
+            return hits
+        qs = self.repo.query_questions(
+            tenant_id=req.tenant_id,
+            subject=req.subject,
+            topic=req.topic,
+            question_type=req.question_type,
+            difficulty=req.difficulty,
+            splits=[DatasetSplit.VAL],
+            vce_only=True,
+            limit=req.top_k,
+        )
+        return [RetrievalHit(question=q, score=1.0, bm25_rank=None, ast_rank=None, dense_rank=None) for q in qs]
+
     def search(self, req: RetrievalQuery) -> list[RetrievalHit]:
         if req.splits and any(s in SEALED_SPLITS for s in req.splits):
             raise DatasetLeakageError("Sealed holdout/blind-test splits cannot be queried via HybridMathRetrievalEngine")
+        if req.usage_context == RetrievalUsageContext.VAL_EVALUATION:
+            return self._search_val_isolated(req)
+        allowed_fts_splits = list(req.splits) if req.splits else [DatasetSplit(s) for s in self.indexed_splits if s != DatasetSplit.VAL.value]
         pool_k = max(60, req.top_k * 6)
         intent = classify_query_intent(req.query_text) if req.enable_adaptive_routing else QueryIntent.FORMULA_STRUCTURAL
         q_core = extract_core_terms(req.query_text) if req.enable_core_coverage else frozenset()
@@ -353,7 +422,7 @@ class HybridMathRetrievalEngine:
             or bool(q_tags)
         )
 
-        # 1. BM25 via SQLite FTS5 (lightweight ID-only path when corpus is already cached in memory)
+        # 1. BM25 via physically split-isolated SQLite FTS5
         bm25_ranks: dict[str, int] = {}
         if req.enable_bm25 and req.query_text.strip():
             fts_q = build_fts_query(req.query_text)
@@ -364,6 +433,7 @@ class HybridMathRetrievalEngine:
                         tenant_id=req.tenant_id,
                         subject=req.subject,
                         topic=req.topic,
+                        allowed_splits=allowed_fts_splits,
                         limit=pool_k * 2,
                     )
                     rank = 1
@@ -379,6 +449,7 @@ class HybridMathRetrievalEngine:
                         tenant_id=req.tenant_id,
                         subject=req.subject,
                         topic=req.topic,
+                        allowed_splits=allowed_fts_splits,
                         limit=pool_k * 2,
                     )
                     rank = 1

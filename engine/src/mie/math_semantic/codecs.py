@@ -8,6 +8,7 @@ from mie.math_engine.omml_parser import omml_to_latex
 from mie.math_semantic.ir import (
     CanonicalMathIR,
     MathASTNode,
+    MathObjectKind,
     ParseDiagnosticCategory,
     compute_structural_hash,
 )
@@ -27,6 +28,7 @@ _OP_TO_MML = {
     "Ge": "geq",
     "Ne": "neq",
     "ChainedAnd": "and",
+    "LogicOr": "or",
     "sin": "sin",
     "cos": "cos",
     "tan": "tan",
@@ -40,6 +42,7 @@ _OP_TO_MML = {
     "log": "ln",
     "sqrt": "root",
     "Abs": "abs",
+    "Conjugate": "conjugate",
     "Diff": "diff",
     "Int": "int",
     "Lim": "limit",
@@ -50,6 +53,10 @@ _OP_TO_MML = {
     "Piecewise": "piecewise",
     "Branch": "piece",
     "FiniteSet": "set",
+    "SetIn": "in",
+    "Union": "union",
+    "Intersection": "intersect",
+    "Complement": "setdiff",
     "Tuple": "vector",
     "Interval": "interval",
 }
@@ -70,7 +77,16 @@ def _ast_to_mml_elem(node: MathASTNode) -> ET.Element:
         el.text = node.value or "x"
         return el
     if node.op == "Const":
-        c_map = {"E": "exponentiale", "pi": "pi", "I": "imaginaryi", "oo": "infinity", "Reals": "reals"}
+        c_map = {
+            "E": "exponentiale",
+            "pi": "pi",
+            "I": "imaginaryi",
+            "oo": "infinity",
+            "Reals": "reals",
+            "Integers": "integers",
+            "Naturals": "naturalnumbers",
+            "Complexes": "complexes",
+        }
         return ET.Element(c_map.get(node.value or "", "ci"))
     if node.op == "Otherwise":
         return ET.Element("otherwise")
@@ -100,17 +116,23 @@ def _ast_to_mml_elem(node: MathASTNode) -> ET.Element:
 
 
 def ir_to_content_mathml(ir: CanonicalMathIR) -> str:
-    """Serialize CanonicalMathIR deterministically to Content MathML XML."""
-    root = ET.Element(
-        "math",
-        {
-            "xmlns": MATHML_NS,
-            "data-kind": ir.kind.value,
-            "data-structural-hash": ir.structural_hash,
-        },
-    )
+    """Serialize CanonicalMathIR deterministically to Content MathML XML preserving domain, kind & assumptions."""
+    attrs = {
+        "xmlns": MATHML_NS,
+        "data-kind": ir.kind.value,
+        "data-structural-hash": ir.structural_hash,
+        "data-assumptions": ",".join(ir.assumptions),
+    }
+    if ir.domain_str:
+        attrs["data-domain"] = ir.domain_str
+    root = ET.Element("math", attrs)
     if ir.ast_root is not None:
         root.append(_ast_to_mml_elem(ir.ast_root))
+    if ir.domain_constraints:
+        cond_el = ET.Element("condition")
+        for dc in ir.domain_constraints:
+            cond_el.append(_ast_to_mml_elem(dc))
+        root.append(cond_el)
     return ET.tostring(root, encoding="unicode")
 
 
@@ -123,8 +145,17 @@ def _mml_elem_to_ast(elem: ET.Element) -> MathASTNode:
         return MathASTNode(op="Num", value=txt)
     if tag == "ci":
         return MathASTNode(op="Sym", value=(elem.text or "x").strip())
-    if tag in ("exponentiale", "pi", "imaginaryi", "infinity", "reals"):
-        rev = {"exponentiale": "E", "pi": "pi", "imaginaryi": "I", "infinity": "oo", "reals": "Reals"}
+    if tag in ("exponentiale", "pi", "imaginaryi", "infinity", "reals", "integers", "naturalnumbers", "complexes"):
+        rev = {
+            "exponentiale": "E",
+            "pi": "pi",
+            "imaginaryi": "I",
+            "infinity": "oo",
+            "reals": "Reals",
+            "integers": "Integers",
+            "naturalnumbers": "Naturals",
+            "complexes": "Complexes",
+        }
         return MathASTNode(op="Const", value=rev[tag])
     if tag == "otherwise":
         return MathASTNode(op="Otherwise")
@@ -150,19 +181,30 @@ def _mml_elem_to_ast(elem: ET.Element) -> MathASTNode:
 
 
 def content_mathml_to_ir(xml_str: str) -> CanonicalMathIR:
-    """Reconstruct CanonicalMathIR losslessly from Content MathML XML."""
+    """Reconstruct CanonicalMathIR losslessly from Content MathML XML including constraints & assumptions."""
     root = ET.fromstring(xml_str)
-    children = list(root)
+    children = [c for c in list(root) if (c.tag.split("}", 1)[1] if "}" in c.tag else c.tag) != "condition"]
+    cond_elems = [c for c in list(root) if (c.tag.split("}", 1)[1] if "}" in c.tag else c.tag) == "condition"]
     ast_root = _mml_elem_to_ast(children[0]) if children else None
+    domain_constraints = [_mml_elem_to_ast(sub) for ce in cond_elems for sub in list(ce)]
     sexpr = ast_root.to_sexpr() if ast_root else ""
     shash = compute_structural_hash(ast_root)
+    raw_kind = root.get("data-kind")
+    kind = MathObjectKind(raw_kind) if raw_kind in {k.value for k in MathObjectKind} else MathObjectKind.ALGEBRAIC_EXPR
+    assump_raw = root.get("data-assumptions")
+    assumptions = [a for a in (assump_raw or "real").split(",") if a]
+    domain_str = root.get("data-domain") or ""
     return CanonicalMathIR(
         raw_input=xml_str,
         source_format="content_mathml",
         cleaned_latex="",
+        kind=kind,
         ast_root=ast_root,
         canonical_sexpr=sexpr,
         structural_hash=shash,
+        assumptions=assumptions,
+        domain_str=domain_str,
+        domain_constraints=domain_constraints,
         parse_confidence=1.0 if ast_root else 0.0,
         diagnostic=ParseDiagnosticCategory.VALID_PARSED if ast_root else ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX,
         parse_ok=bool(ast_root),
@@ -214,7 +256,7 @@ def ast_to_canonical_latex(node: MathASTNode | None) -> str:
 
 
 def verify_semantic_roundtrip(raw_latex: str) -> tuple[bool, CanonicalMathIR, str]:
-    """Verify LaTeX -> CanonicalMathIR -> Content MathML -> CanonicalMathIR structural identity."""
+    """Verify LaTeX -> CanonicalMathIR -> Content MathML -> CanonicalMathIR structural + domain + assumption identity."""
     ir1 = parse_to_canonical_ir(raw_latex)
     if not ir1.parse_ok or ir1.ast_root is None:
         return False, ir1, ""
@@ -224,5 +266,8 @@ def verify_semantic_roundtrip(raw_latex: str) -> tuple[bool, CanonicalMathIR, st
         ir2.parse_ok
         and ir1.canonical_sexpr == ir2.canonical_sexpr
         and ir1.structural_hash == ir2.structural_hash
+        and ir1.domain_str == ir2.domain_str
+        and ir1.assumptions == ir2.assumptions
+        and [c.to_sexpr() for c in ir1.domain_constraints] == [c.to_sexpr() for c in ir2.domain_constraints]
     )
     return ok, ir1, mml

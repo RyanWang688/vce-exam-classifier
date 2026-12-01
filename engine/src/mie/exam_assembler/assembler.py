@@ -95,6 +95,23 @@ class ExamQualitySummary(StrictModel):
     api_calls_used: int
 
 
+class ExamProvenanceManifest(StrictModel):
+    """Explicit epistemic & source-boundary audit manifest for assembled mock examinations."""
+
+    paper_source: str = "assembled_mock_blueprint"
+    bank_records_queried: int = 0
+    verified_bank_questions_used: int = 0
+    unadmitted_rag_records_used: int = 0
+    origin_breakdown: dict[str, int] = Field(default_factory=dict)
+    uses_templates_or_rules: bool = True
+    uses_mock_provider: bool = False
+    independent_solver_verified_count: int = 0
+    structural_diversity_ratio: float = 0.0
+    vcaa_blueprint_conformity_notes: list[str] = Field(default_factory=list)
+    real_teacher_approved: bool = False
+    live_api_used: bool = False
+
+
 class AssembledExamPaper(StrictModel):
     exam_id: str
     blueprint_id: str
@@ -114,6 +131,7 @@ class AssembledExamPaper(StrictModel):
     quality_reports: list[QuestionQualityReport]
     cross_leaks: list[CrossQuestionLeak] = Field(default_factory=list)
     summary: ExamQualitySummary
+    provenance_manifest: ExamProvenanceManifest = Field(default_factory=ExamProvenanceManifest)
     worked_solutions_markdown: str
     marking_guide_markdown: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
@@ -379,6 +397,9 @@ class ExamAssemblyEngine:
         local_synth = 0
         ai_gen = 0
         api_calls = 0
+        bank_queried_total = 0
+        unadmitted_used = 0
+        origin_counts: dict[str, int] = {}
 
         for slot in ordered_slots:
             chosen: CanonicalQuestion | None = None
@@ -403,14 +424,18 @@ class ExamAssemblyEngine:
                 ],
                 limit=10,
             )
+            bank_queried_total += len(bank_cands)
             for cand in bank_cands:
-                if paper_deduper.check(cand) is not None:
+                if paper_deduper.check(cand) is not None or detect_cross_question_leakage([*assembled_qs, cand]):
                     continue
                 rep = self.evaluator.evaluate(cand, exam_mode=blueprint.exam_mode)
                 if rep.deterministic_pass:
                     chosen = cand
                     chosen_rep = rep
                     local_reused += 1
+                    origin_counts["verified_dev_bank"] = origin_counts.get("verified_dev_bank", 0) + 1
+                    if not cand.admitted_for_generation or cand.split_set not in (DatasetSplit.DEV, DatasetSplit.PRODUCTION):
+                        unadmitted_used += 1
                     break
 
             # 2. Compositional Inverse Synthesis (verified by IndependentCandidateSolver, 0 API calls)
@@ -431,9 +456,10 @@ class ExamAssemblyEngine:
                         rep_comp = self.evaluator.evaluate(q_comp, exam_mode=blueprint.exam_mode)
                         ind_rep = self.independent_solver.verify_question(q_comp)
                         if rep_comp.deterministic_pass and ind_rep.passed:
-                            if fallback_cand is None:
+                            has_leak = bool(detect_cross_question_leakage([*assembled_qs, q_comp]))
+                            if fallback_cand is None and not has_leak:
                                 fallback_cand = (q_comp, rep_comp)
-                            if paper_deduper.check(q_comp) is None:
+                            if paper_deduper.check(q_comp) is None and not has_leak:
                                 chosen = q_comp
                                 chosen_rep = rep_comp
                                 local_synth += 1
@@ -481,7 +507,11 @@ class ExamAssemblyEngine:
                         )
                         q_syn.content_hash = compute_content_hash(q_syn)
                         rep_syn = self.evaluator.evaluate(q_syn, exam_mode=blueprint.exam_mode)
-                        if rep_syn.deterministic_pass and paper_deduper.check(q_syn) is None:
+                        if (
+                            rep_syn.deterministic_pass
+                            and paper_deduper.check(q_syn) is None
+                            and not detect_cross_question_leakage([*assembled_qs, q_syn])
+                        ):
                             chosen = q_syn
                             chosen_rep = rep_syn
                             local_synth += 1
@@ -563,6 +593,38 @@ class ExamAssemblyEngine:
             api_calls_used=api_calls,
         )
 
+        if ai_gen > 0:
+            origin_counts["ai_or_mock_pipeline"] = ai_gen
+        comp_cnt = sum(1 for q in assembled_qs if "compositional" in (q.provenance.created_by or ""))
+        param_cnt = sum(1 for q in assembled_qs if "parametric" in (q.provenance.created_by or ""))
+        if comp_cnt:
+            origin_counts["compositional_sympy"] = comp_cnt
+        if param_cnt:
+            origin_counts["parametric_template"] = param_cnt
+
+        conf_notes: list[str] = [
+            f"marks_match_target:{actual_total == blueprint.total_marks}",
+            f"duration_min:{blueprint.duration_minutes}",
+        ]
+        if orig_rep.distinct_math_ir_structures < len(assembled_qs):
+            conf_notes.append(
+                f"structural_template_repetition:{len(assembled_qs) - orig_rep.distinct_math_ir_structures}/{len(assembled_qs)}"
+            )
+        prov_manifest = ExamProvenanceManifest(
+            paper_source=f"blueprint:{blueprint.blueprint_id}",
+            bank_records_queried=bank_queried_total,
+            verified_bank_questions_used=local_reused,
+            unadmitted_rag_records_used=unadmitted_used,
+            origin_breakdown=origin_counts,
+            uses_templates_or_rules=bool(comp_cnt or param_cnt),
+            uses_mock_provider=(ai_gen > 0 and api_calls == 0),
+            independent_solver_verified_count=ind_pass,
+            structural_diversity_ratio=round(orig_rep.distinct_math_ir_structures / max(1, len(assembled_qs)), 4),
+            vcaa_blueprint_conformity_notes=conf_notes,
+            real_teacher_approved=False,
+            live_api_used=(api_calls > 0),
+        )
+
         return AssembledExamPaper(
             exam_id=exam_id,
             blueprint_id=blueprint.blueprint_id,
@@ -580,6 +642,7 @@ class ExamAssemblyEngine:
             quality_reports=reports,
             cross_leaks=leaks,
             summary=summary,
+            provenance_manifest=prov_manifest,
             worked_solutions_markdown="\n\n".join(sol_blocks),
             marking_guide_markdown="\n\n".join(mark_blocks),
         )

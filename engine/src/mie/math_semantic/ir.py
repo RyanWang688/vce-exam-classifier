@@ -76,6 +76,7 @@ class CanonicalMathIR(StrictModel):
     defined_symbols: list[str] = Field(default_factory=list)
     assumptions: list[str] = Field(default_factory=lambda: ["real"])
     domain_str: str = ""
+    domain_constraints: list[MathASTNode] = Field(default_factory=list)
     units: str = ""
     provenance: str = "unknown"
     parse_confidence: float = Field(default=0.0, ge=0.0, le=1.0)
@@ -84,6 +85,28 @@ class CanonicalMathIR(StrictModel):
     parse_ok: bool = False
     sympy_obj_repr: str = ""
     metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class FormulaEvaluationLedgerRow(StrictModel):
+    """12-stage auditable evaluation ledger row separating syntax, AST/IR, domain, semantics & proof."""
+
+    formula_id: str
+    record_id: str
+    document_id: str
+    raw_input_present: bool
+    input_structurally_complete: bool
+    claude_extracted_latex: str
+    source_evidence_available: bool
+    latex_syntax_valid: bool
+    math_structure_complete: bool
+    math_ast_built: bool
+    math_ir_built: bool
+    domain_and_assumptions_preserved: bool
+    math_semantics_status: str = "unassessed"  # valid | partial | failed | diagnostic_excluded
+    symbolic_proof_status: str = "not_checked"  # proved_correct | unverifiable | proved_incorrect | not_checked
+    abstention_required: bool = True
+    diagnostic_category: str = ParseDiagnosticCategory.VALID_PARSED.value
+    structural_hash: str = ""
 
 
 def compute_structural_skeleton(node: MathASTNode) -> str:

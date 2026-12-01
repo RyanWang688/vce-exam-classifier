@@ -255,14 +255,14 @@ def test_claude_parser_handoff_and_migration_roundtrip(tmp_path):
     assert repo.count_questions(tenant_id="school_a") == 3
     assert report.reconciliation is not None and report.reconciliation.conservation_verified is True
 
-    # Migration v3 <-> v2 <-> v1 reversible roundtrip
+    # Migration v4 <-> v3 <-> v2 <-> v1 reversible roundtrip
     repo.close()
     runner = MigrationRunner(db_path, CORE_MIGRATIONS)
-    assert runner.current_version() == 3
-    assert runner.rollback_to(1) == [3, 2]
+    assert runner.current_version() == 4
+    assert runner.rollback_to(1) == [4, 3, 2]
     assert runner.current_version() == 1
-    assert runner.apply_all() == [2, 3]
-    assert runner.current_version() == 3
+    assert runner.apply_all() == [2, 3, 4]
+    assert runner.current_version() == 4
 
 
 def test_quota_scheduler_concurrency_and_local_first(tmp_path):

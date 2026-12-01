@@ -84,6 +84,17 @@ def sympy_to_math_ast(obj: Any, *, depth: int = 0) -> MathASTNode:
         return MathASTNode(op="Neg", args=[MathASTNode(op="Const", value="oo")])
     if obj is sp.S.Reals:
         return MathASTNode(op="Const", value="Reals")
+    if obj is sp.S.Integers:
+        return MathASTNode(op="Const", value="Integers")
+    if obj is sp.S.Naturals:
+        return MathASTNode(op="Const", value="Naturals")
+    if obj is sp.S.Complexes:
+        return MathASTNode(op="Const", value="Complexes")
+    if isinstance(obj, sp.Contains):
+        return MathASTNode(
+            op="SetIn",
+            args=[sympy_to_math_ast(obj.args[0], depth=depth + 1), sympy_to_math_ast(obj.args[1], depth=depth + 1)],
+        )
     if isinstance(obj, sp.Symbol):
         return MathASTNode(op="Sym", value=obj.name)
     if isinstance(obj, AppliedUndef):
@@ -110,6 +121,10 @@ def sympy_to_math_ast(obj: Any, *, depth: int = 0) -> MathASTNode:
             op_name = "Sum"
         elif isinstance(obj, sp.And):
             op_name = "ChainedAnd"
+        elif isinstance(obj, sp.Or):
+            op_name = "LogicOr"
+        elif isinstance(obj, sp.conjugate):
+            op_name = "Conjugate"
         return MathASTNode(op=op_name, args=[sympy_to_math_ast(a, depth=depth + 1) for a in obj.args])
     return MathASTNode(op="Atom", value=str(obj))
 
@@ -137,7 +152,7 @@ def _infer_kind(raw: str, obj: Any) -> MathObjectKind:
             return MathObjectKind.DIFFERENTIAL_EQUATION
         if obj.has(sp.Derivative, sp.Integral, sp.Limit):
             return MathObjectKind.CALCULUS_OBJ
-        if obj.has(sp.I):
+        if obj.has(sp.I, sp.conjugate) or r"\mathbb{c}" in low or r"\overline" in low:
             return MathObjectKind.COMPLEX_EXPR
         if isinstance(obj, sp.Eq) and any(isinstance(a, AppliedUndef) for a in (obj.lhs, obj.rhs)):
             return MathObjectKind.FUNCTION_SIGNATURE_AND_RULE
@@ -259,6 +274,80 @@ def _try_structured_prob_or_proof(cleaned: str, raw: str, provenance: str, domai
     return None
 
 
+def _split_top_level_comma_clauses(s: str) -> list[str]:
+    parts: list[str] = []
+    depth = 0
+    start = 0
+    for idx, ch in enumerate(s):
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth = max(0, depth - 1)
+        elif ch == "," and depth == 0:
+            parts.append(s[start:idx].strip())
+            start = idx + 1
+    tail = s[start:].strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+def _try_structured_hyp_or_table(cleaned: str, raw: str, provenance: str, domain_str: str, units: str) -> CanonicalMathIR | None:
+    """Parse VCE statistical hypothesis pairs (H_0/H_1) and discrete Pr(X=x) tables cleanly."""
+    m_hyp = re.search(
+        r"H\s*_?\s*\{?\s*0\s*\}?\s*:\s*(.+?)\s*(?:\\quad|,|;|\s)\s*H\s*_?\s*\{?\s*1\s*\}?\s*:\s*(.+)$",
+        cleaned,
+    )
+    if m_hyp:
+        h0_s, h1_s = m_hyp.groups()
+        p0 = parse_math_expression(h0_s.strip())
+        p1 = parse_math_expression(h1_s.strip())
+        if p0.parse_ok and p1.parse_ok and p0.sympy_obj is not None and p1.sympy_obj is not None:
+            ast_node = MathASTNode(
+                op="HypothesisPair",
+                args=[sympy_to_math_ast(p0.sympy_obj), sympy_to_math_ast(p1.sympy_obj)],
+            )
+            return CanonicalMathIR(
+                raw_input=raw,
+                cleaned_latex=cleaned,
+                kind=MathObjectKind.PROBABILITY_STAT_OBJ,
+                ast_root=ast_node,
+                canonical_sexpr=ast_node.to_sexpr(),
+                structural_hash=compute_structural_hash(ast_node),
+                operator_signature=["HypothesisPair"],
+                variables=sorted(set(p0.variables + p1.variables)),
+                domain_str=domain_str,
+                units=units,
+                provenance=provenance,
+                parse_confidence=0.94,
+                diagnostic=ParseDiagnosticCategory.VALID_PARSED,
+                parse_ok=True,
+                sympy_obj_repr=ast_node.to_sexpr(),
+            )
+    if r"\begin{array}" in cleaned and re.search(r"\\Pr\s*\(|\\mathrm\{Pr\}|\bP\s*\(", cleaned):
+        rows = [r.strip() for r in cleaned.split(r"\\") if "&" in r]
+        if rows:
+            ast_node = MathASTNode(op="ProbTable", value=f"{len(rows)}rows", args=[MathASTNode(op="Atom", value=f"rows:{len(rows)}")])
+            return CanonicalMathIR(
+                raw_input=raw,
+                cleaned_latex=cleaned,
+                kind=MathObjectKind.PROBABILITY_STAT_OBJ,
+                ast_root=ast_node,
+                canonical_sexpr=ast_node.to_sexpr(),
+                structural_hash=compute_structural_hash(ast_node),
+                operator_signature=["ProbTable"],
+                variables=["X"],
+                domain_str=domain_str,
+                units=units,
+                provenance=provenance,
+                parse_confidence=0.88,
+                diagnostic=ParseDiagnosticCategory.VALID_PARSED,
+                parse_ok=True,
+                sympy_obj_repr=f"ProbTable({len(rows)})",
+            )
+    return None
+
+
 def parse_to_canonical_ir(
     raw: str,
     *,
@@ -286,12 +375,53 @@ def parse_to_canonical_ir(
         )
 
     try:
+        hyp_ir = _try_structured_hyp_or_table(cleaned_body, raw, provenance, domain_str, units)
+        if hyp_ir is not None:
+            return hyp_ir
+
+        eff_real = real_vars and not (
+            r"\overline" in raw or r"\mathbb{C}" in raw or r"\mathbb{c}" in raw.lower()
+        )
+
+        # Extract trailing side-constraints (`expr, z \in \mathbb{C}` / `expr, x > 0` / `expr, z_2 \ne 0`)
+        constraint_nodes: list[MathASTNode] = []
+        parse_target = cleaned_body
+        clauses = _split_top_level_comma_clauses(cleaned_body)
+        is_cond_re = re.compile(r"\\in\b|<=|>=|!=|\\le|\\ge|\\ne|\\neq|<|>")
+        if len(clauses) >= 2 and all(is_cond_re.search(c) for c in clauses[1:]):
+            cand_constraints: list[MathASTNode] = []
+            all_c_ok = True
+            c_strs: list[str] = []
+            for cond_clause in clauses[1:]:
+                p_cond = parse_math_expression(cond_clause, real_vars=eff_real)
+                if p_cond.parse_ok and p_cond.sympy_obj is not None:
+                    cand_constraints.append(sympy_to_math_ast(p_cond.sympy_obj))
+                    c_strs.append(cond_clause)
+                else:
+                    all_c_ok = False
+                    break
+            if all_c_ok and cand_constraints:
+                parse_target = clauses[0]
+                constraint_nodes = cand_constraints
+                joined_c = ", ".join(c_strs)
+                domain_str = f"{domain_str}; {joined_c}".strip("; ") if domain_str else joined_c
+
+        # Handle multi-line derivation steps starting with `= rhs`
+        is_continuation = False
+        if parse_target.startswith("="):
+            rhs_only = parse_target[1:].strip()
+            if rhs_only and not rhs_only.startswith("="):
+                is_continuation = True
+                parse_target = rhs_only
+
         # Try specialized VCE probability / distribution patterns first
-        prob_ir = _try_structured_prob_or_proof(cleaned_body, raw, provenance, domain_str, units)
+        prob_ir = _try_structured_prob_or_proof(parse_target, raw, provenance, domain_str, units)
         if prob_ir is not None:
+            if constraint_nodes:
+                prob_ir.domain_constraints = constraint_nodes
             return prob_ir
 
-        pm = parse_math_expression(cleaned_body, real_vars=real_vars)
+        pm = parse_math_expression(parse_target, real_vars=eff_real)
     except UnsafeMathInputError as exc:
         return CanonicalMathIR(
             raw_input=raw,
@@ -326,10 +456,16 @@ def parse_to_canonical_ir(
         )
 
     ast_root = sympy_to_math_ast(pm.sympy_obj)
+    if is_continuation:
+        ast_root = MathASTNode(op="ContinuationEq", args=[ast_root])
     kind = _infer_kind(raw, pm.sympy_obj)
     defined_syms: list[str] = []
     if isinstance(pm.sympy_obj, sp.Eq) and isinstance(pm.sympy_obj.lhs, (sp.Symbol, AppliedUndef)):
         defined_syms.append(str(pm.sympy_obj.lhs))
+    assumptions = ["complex"] if (r"\mathbb{C}" in domain_str or r"\mathbb{c}" in domain_str.lower() or "Conjugate" in ast_root.to_sexpr()) else (
+        ["real"] if real_vars else ["complex"]
+    )
+    meta = {"continuation_fragment": True} if is_continuation else {}
 
     return CanonicalMathIR(
         raw_input=raw,
@@ -342,14 +478,16 @@ def parse_to_canonical_ir(
         operator_signature=pm.operator_signature,
         variables=pm.variables,
         defined_symbols=defined_syms,
-        assumptions=["real" if real_vars else "complex"],
+        assumptions=assumptions,
         domain_str=domain_str,
+        domain_constraints=constraint_nodes,
         units=units,
         provenance=provenance,
         parse_confidence=0.98 if kind != MathObjectKind.PARAMETRIC_GEOMETRIC_OBJ else 0.92,
         diagnostic=ParseDiagnosticCategory.VALID_PARSED,
         parse_ok=True,
         sympy_obj_repr=str(pm.sympy_obj),
+        metadata=meta,
     )
 
 

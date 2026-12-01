@@ -11,7 +11,11 @@ from enum import StrEnum
 from mie.data.schemas import CanonicalQuestion, StrictModel
 from mie.math_engine.latex_parser import extract_latex_blocks
 
-DEDUPE_ALGO_VERSION = "identity-graph-v2.0"
+DEDUPE_ALGO_VERSION = "identity-graph-v2.1"
+
+_PRESENTATION_MACRO_RE = re.compile(
+    r"\\(?:displaystyle|textstyle|scriptstyle|left|right|big|Big|bigg|Bigg|quad|qquad|mathrm|text|textbf|textit|boldsymbol)\b|\\[,;!]"
+)
 
 # Non-mathematical exam layout / page furniture stripped ONLY during similarity comparison
 _BOILERPLATE_RE = re.compile(
@@ -100,7 +104,61 @@ def compute_content_hash(q: CanonicalQuestion) -> str:
     norm = re.sub(r"\s+", " ", raw_txt.lower()).strip()
     if not norm:
         return hashlib.sha256(f"__empty__:{q.source_id}".encode()).hexdigest()
-    return hashlib.sha256(norm.encode("utf-8")).hexdigest()
+    # Preserve directional inequality & interval constraints in exact content hash
+    c_sig = "|".join(sorted(extract_constraint_signature(q)))
+    payload = f"{norm}||c:{c_sig}" if c_sig else norm
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def extract_constraint_signature(q: CanonicalQuestion) -> set[str]:
+    """Extract directional inequalities, interval closures, and domain set tokens to block false merges."""
+    txt = strip_exam_boilerplate_for_comparison(canonical_text_for_question(q)).lower()
+    sigs: set[str] = set()
+    # Normalized inequalities with explicit orientation
+    c_norm = txt.replace(r"\leq", "<=").replace(r"\geq", ">=").replace(r"\le", "<=").replace(r"\ge", ">=").replace(r"\neq", "!=").replace(r"\ne", "!=")
+    for m in re.finditer(r"([a-z])\s*(<=|>=|!=|<|>)\s*(-?\d+(?:\.\d+)?)", c_norm):
+        sigs.add(f"cmp:{m.group(1)}{m.group(2)}{m.group(3)}")
+    if re.search(r"<=", c_norm):
+        sigs.add("rel:le")
+    elif "<" in re.sub(r"<=", "", c_norm):
+        sigs.add("rel:lt")
+    if re.search(r">=", c_norm):
+        sigs.add("rel:ge")
+    elif ">" in re.sub(r">=", "", c_norm):
+        sigs.add("rel:gt")
+    if "!=" in c_norm:
+        sigs.add("rel:ne")
+    for m in re.finditer(r"(\(|\[)\s*([^,\s\]\)]+)\s*,\s*([^,\s\]\)]+)\s*(\)|\])", c_norm):
+        sigs.add(f"iv:{m.group(1)}{m.group(2)},{m.group(3)}{m.group(4)}")
+    if r"\mathbb{r}^+" in txt or r"\mathbb{r}^{+}" in txt or "r^+" in c_norm:
+        sigs.add("dom:r_pos")
+    if r"\mathbb{r}^-" in txt or r"\mathbb{r}^{-}" in txt or "r^-" in c_norm:
+        sigs.add("dom:r_neg")
+    if r"\setminus" in txt or r"\backslash" in txt:
+        sigs.add("set:setminus")
+    return sigs
+
+
+def parts_compatible_for_duplicate(qa: CanonicalQuestion, qb: CanonicalQuestion) -> bool:
+    """Require matching part count, numeric literals, and part-level lexical similarity when sub-parts exist."""
+    if not qa.parts and not qb.parts:
+        return True
+    if len(qa.parts) != len(qb.parts):
+        return False
+    for pa, pb in zip(qa.parts, qb.parts, strict=True):
+        na = extract_numeric_literals(pa.text)
+        nb = extract_numeric_literals(pb.text)
+        if na != nb:
+            return False
+        wa = word_shingles(pa.text, k=3)
+        wb = word_shingles(pb.text, k=3)
+        if wa and wb:
+            jacc, cont = jaccard_or_containment(wa, wb)
+            if max(jacc, cont) < 0.72:
+                return False
+        elif re.sub(r"\s+", " ", pa.text.lower()).strip() != re.sub(r"\s+", " ", pb.text.lower()).strip():
+            return False
+    return True
 
 
 def extract_math_operator_motifs(q: CanonicalQuestion) -> set[str]:
@@ -129,6 +187,7 @@ def extract_numeric_literals(text: str) -> list[str]:
 
 def word_shingles(text: str, k: int = 5) -> set[str]:
     cleaned = strip_exam_boilerplate_for_comparison(text)
+    cleaned = _PRESENTATION_MACRO_RE.sub(" ", cleaned)
     words = re.findall(r"[a-z]+|\d+(?:\.\d+)?", cleaned.lower())
     if len(words) < k:
         return set()
@@ -277,6 +336,7 @@ class QuestionDeduplicator:
         self._substantive: dict[str, bool] = {}
         self._visual: dict[str, bool] = {}
         self._paper_ids: dict[str, str | None] = {}
+        self._questions_by_id: dict[str, CanonicalQuestion] = {}
         self._word_inv: dict[str, list[str]] = defaultdict(list)
         self._skel_inv: dict[str, list[str]] = defaultdict(list)
 
@@ -288,6 +348,7 @@ class QuestionDeduplicator:
             self._substantive[sid] = sub
             self._visual[sid] = has_visual_dependency(q)
             self._paper_ids[sid] = q.provenance.paper_id
+            self._questions_by_id[sid] = q
             if not sub:
                 self._shingles[sid] = set()
                 self._skeletons[sid] = set()
@@ -357,9 +418,17 @@ class QuestionDeduplicator:
             ref_tasks = {t for t in ref_ast if t.startswith("task:")}
             ast_jacc, _ = jaccard_or_containment(c_ast, ref_ast)
 
-            # Never merge conflicting mathematical solving targets (e.g. differentiation vs integral vs domain)
+            # Never merge conflicting mathematical solving targets, domains, or incompatible sub-parts
             if c_tasks and ref_tasks and not (c_tasks & ref_tasks):
                 continue
+            ref_q = self._questions_by_id.get(sid)
+            if ref_q is not None:
+                c_con = extract_constraint_signature(candidate)
+                r_con = extract_constraint_signature(ref_q)
+                if (c_con or r_con) and c_con != r_con:
+                    continue
+                if not parts_compatible_for_duplicate(candidate, ref_q):
+                    continue
 
             is_text_dup = len(c_sh) >= 5 and len(ref_sh) >= 5 and max(text_jacc, text_bcont) >= self.text_threshold and (
                 not c_ast or not ref_ast or ast_jacc >= 0.55
@@ -413,15 +482,19 @@ class CorpusRelationshipAnalyzer:
 
         exact_groups = 0
         for _h, grp in sorted(hash_groups.items()):
-            # Do not merge figure-dependent stems across different exam papers as exact duplicates
+            # Group strictly within split_set and visual dependency scope so VAL never owns DEV representatives
             sub_groups: dict[str, list[CanonicalQuestion]] = defaultdict(list)
+            splits_seen: set[str] = set()
             for item in grp:
+                splits_seen.add(item.split_set.value)
                 if has_visual_dependency(item):
-                    sub_groups[f"vis:{item.provenance.paper_id or item.source_id}"].append(item)
+                    sub_groups[f"{item.split_set.value}:vis:{item.provenance.paper_id or item.source_id}"].append(item)
                 else:
-                    sub_groups["nonvis"].append(item)
-            for sub_list in sub_groups.values():
+                    sub_groups[f"{item.split_set.value}:nonvis"].append(item)
+            split_reps: list[tuple[str, str]] = []
+            for _gk, sub_list in sorted(sub_groups.items()):
                 rep_id = min(x.source_id for x in sub_list)
+                split_reps.append((sub_list[0].split_set.value, rep_id))
                 for item in sub_list:
                     canonical_reps[item.source_id] = rep_id
                 if len(sub_list) > 1:
@@ -438,7 +511,25 @@ class CorpusRelationshipAnalyzer:
                                 status="confirmed",
                                 confidence=1.0,
                                 match_method="normalized_content_sha256",
-                                rationale="Exact normalized text+LaTeX match with non-visual substantive content.",
+                                rationale="Exact normalized text+LaTeX match within split with non-visual substantive content.",
+                                algo_version=self.algo_version,
+                            )
+                        )
+            if len(splits_seen) > 1 and len(split_reps) > 1:
+                sp_a, r_a = split_reps[0]
+                for sp_b, r_b in split_reps[1:]:
+                    if sp_a != sp_b:
+                        a_id, b_id = sorted((r_a, r_b))
+                        edges.append(
+                            RelationshipEdge(
+                                edge_id=f"xsplit:{a_id}->{b_id}",
+                                source_id=a_id,
+                                target_id=b_id,
+                                relationship_type=QuestionRelationshipType.STRUCTURAL_SIMILARITY,
+                                status="audit_only",
+                                confidence=1.0,
+                                match_method="cross_split_homology_audit",
+                                rationale="Identical content hash across separate dataset splits; kept strictly split-isolated.",
                                 algo_version=self.algo_version,
                             )
                         )
@@ -448,6 +539,7 @@ class CorpusRelationshipAnalyzer:
         skel_map: dict[str, set[str]] = {}
         motif_map: dict[str, set[str]] = {}
         nums_map: dict[str, tuple[str, ...]] = {}
+        con_map: dict[str, set[str]] = {}
         word_inv: dict[str, list[str]] = defaultdict(list)
         skel_inv: dict[str, list[str]] = defaultdict(list)
         motif_sig_groups: dict[str, list[str]] = defaultdict(list)
@@ -462,6 +554,7 @@ class CorpusRelationshipAnalyzer:
             skel_map[sid] = sk_sh
             motif_map[sid] = motifs
             nums_map[sid] = tuple(extract_numeric_literals(txt))
+            con_map[sid] = extract_constraint_signature(q)
             for sh in w_sh:
                 word_inv[sh].append(sid)
             for sk in sk_sh:
@@ -495,6 +588,9 @@ class CorpusRelationshipAnalyzer:
             for sid_b, cnt in cand_hits.most_common(12):
                 if cnt < 3:
                     continue
+                qb = by_id[sid_b]
+                if qb.split_set != q.split_set:
+                    continue  # Never form near-dup or template clusters across dev/val split boundaries
                 if canonical_reps.get(sid_b, sid_b) == rep_a:
                     continue  # Already exact duplicates
                 pair = (sid_a, sid_b)
@@ -502,7 +598,6 @@ class CorpusRelationshipAnalyzer:
                     continue
                 seen_pairs.add(pair)
 
-                qb = by_id[sid_b]
                 w_jacc, w_cont = jaccard_or_containment(word_map[sid_a], word_map[sid_b])
                 sk_jacc, sk_cont = jaccard_or_containment(skel_map[sid_a], skel_map[sid_b])
                 m_a, m_b = motif_map[sid_a], motif_map[sid_b]
@@ -510,9 +605,17 @@ class CorpusRelationshipAnalyzer:
                 t_b = {t for t in m_b if t.startswith("task:")}
                 ast_jacc, _ = jaccard_or_containment(m_a, m_b)
 
-                # Conflicting solving targets -> NEVER near-duplicate; may share structural similarity
-                if t_a and t_b and not (t_a & t_b):
-                    if ast_jacc >= 0.50:
+                # Conflicting solving targets, directional domain constraints, or incompatible sub-parts -> NEVER near-duplicate
+                con_a, con_b = con_map[sid_a], con_map[sid_b]
+                constraints_equal = not ((con_a or con_b) and con_a != con_b)
+                parts_ok = parts_compatible_for_duplicate(q, qb)
+                if (t_a and t_b and not (t_a & t_b)) or not constraints_equal or not parts_ok:
+                    if ast_jacc >= 0.50 or max(sk_jacc, sk_cont) >= 0.70:
+                        reason_m = (
+                            "math_operator_motif"
+                            if (t_a and t_b and not (t_a & t_b))
+                            else ("shared_stem_distinct_constraints" if not constraints_equal else "shared_stem_distinct_subparts")
+                        )
                         edges.append(
                             RelationshipEdge(
                                 edge_id=f"struct:{sid_a}->{sid_b}",
@@ -520,9 +623,9 @@ class CorpusRelationshipAnalyzer:
                                 target_id=sid_b,
                                 relationship_type=QuestionRelationshipType.STRUCTURAL_SIMILARITY,
                                 status="linked",
-                                confidence=round(ast_jacc, 4),
-                                match_method="math_operator_motif",
-                                rationale="Shared mathematical object/operators but distinct solving targets.",
+                                confidence=round(max(ast_jacc, sk_jacc), 4),
+                                match_method=reason_m,
+                                rationale=f"Separated via {reason_m}: shared template/stem with distinct target, domain, or sub-parts.",
                                 algo_version=self.algo_version,
                             )
                         )
@@ -532,7 +635,12 @@ class CorpusRelationshipAnalyzer:
                 vis_pair = has_visual_dependency(q) or has_visual_dependency(qb)
                 # Distinguish Near-Duplicate (same numbers/formula re-typeset) vs Template Family (changed numbers/parameters)
                 same_nums = nums_map[sid_a] == nums_map[sid_b]
-                if max(w_jacc, w_cont) >= 0.72 and (not m_a or not m_b or ast_jacc >= 0.60) and same_nums and not vis_pair:
+                math_ast_ok = not m_a or not m_b or ast_jacc >= 0.60
+                high_text_dup = max(w_jacc, w_cont) >= 0.72 and math_ast_ok
+                high_fmt_dup = len(skel_map[sid_a]) >= 6 and len(skel_map[sid_b]) >= 6 and max(sk_jacc, sk_cont) >= 0.88 and (
+                    not m_a or not m_b or ast_jacc >= 0.65
+                )
+                if same_nums and not vis_pair and (high_text_dup or high_fmt_dup):
                     near_dup_links += 1
                     edges.append(
                         RelationshipEdge(
@@ -540,15 +648,15 @@ class CorpusRelationshipAnalyzer:
                             source_id=sid_a,
                             target_id=sid_b,
                             relationship_type=QuestionRelationshipType.NEAR_DUPLICATE,
-                            status="confirmed" if w_jacc >= 0.78 else "candidate",
-                            confidence=round(max(w_jacc, w_cont), 4),
-                            match_method="shingle_plus_math_ir_and_constants",
-                            rationale="High prose+formula match with matching numeric constants across typesetting/publishers.",
+                            status="confirmed" if (w_jacc >= 0.78 or sk_jacc >= 0.90) else "candidate",
+                            confidence=round(max(w_jacc, w_cont, sk_jacc), 4),
+                            match_method="shingle_plus_math_ir_and_constants" if high_text_dup else "skeleton_and_constants_retypeset",
+                            rationale="High prose+formula match with matching numeric constants and constraints across typesetting/publishers.",
                             algo_version=self.algo_version,
                         )
                     )
-                elif len(skel_map[sid_a]) >= 8 and len(skel_map[sid_b]) >= 8 and max(sk_jacc, sk_cont) >= 0.76 and ast_jacc >= 0.60:
-                    if vis_pair:
+                elif len(skel_map[sid_a]) >= 8 and len(skel_map[sid_b]) >= 8 and max(sk_jacc, sk_cont) >= 0.76 and math_ast_ok:
+                    if vis_pair and same_nums:
                         near_dup_links += 1
                         edges.append(
                             RelationshipEdge(
@@ -559,7 +667,7 @@ class CorpusRelationshipAnalyzer:
                                 status="candidate",
                                 confidence=round(sk_jacc * 0.75, 4),
                                 match_method="visual_stem_candidate_review",
-                                rationale="Similar stem referencing diagram/graph; requires visual crop comparison before confirming duplicate.",
+                                rationale="Similar visual-dependent stem with identical numeric constants; requires crop comparison before confirming.",
                                 algo_version=self.algo_version,
                             )
                         )

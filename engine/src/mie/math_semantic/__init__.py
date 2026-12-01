@@ -11,6 +11,7 @@ from mie.math_semantic.codecs import (
 from mie.math_semantic.diagnostics import classify_input_corruption_or_artifact
 from mie.math_semantic.ir import (
     CanonicalMathIR,
+    FormulaEvaluationLedgerRow,
     MathASTNode,
     MathObjectKind,
     ParseDiagnosticCategory,
@@ -19,30 +20,39 @@ from mie.math_semantic.ir import (
 )
 from mie.math_semantic.parser import extract_multipart_dependencies, parse_to_canonical_ir, sympy_to_math_ast
 from mie.math_semantic.attribution import (
+    AttributionCertainty,
     ErrorAttributionCategory,
     FormulaErrorAttribution,
     ResponsibleEngine,
     attribute_formula_outcome,
+    build_formula_evaluation_ledger_row,
     build_formula_evidence_record,
+    detect_ocr_degeneracy_flags,
+    ingest_formula_candidates,
 )
 # isort: on
 
 __all__ = [
+    "AttributionCertainty",
     "CanonicalMathIR",
     "ErrorAttributionCategory",
     "FormulaErrorAttribution",
+    "FormulaEvaluationLedgerRow",
     "MathASTNode",
     "MathObjectKind",
     "ParseDiagnosticCategory",
     "ResponsibleEngine",
     "ast_to_canonical_latex",
     "attribute_formula_outcome",
+    "build_formula_evaluation_ledger_row",
     "build_formula_evidence_record",
     "classify_input_corruption_or_artifact",
     "compute_structural_hash",
     "compute_structural_skeleton",
     "content_mathml_to_ir",
+    "detect_ocr_degeneracy_flags",
     "extract_multipart_dependencies",
+    "ingest_formula_candidates",
     "ir_to_content_mathml",
     "omml_to_ir",
     "parse_to_canonical_ir",

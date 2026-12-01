@@ -209,6 +209,58 @@ CORE_MIGRATIONS = [
         ALTER TABLE questions DROP COLUMN input_type;
         """,
     ),
+    SchemaMigration(
+        version=4,
+        name="physical_split_fts_and_reversible_relationships",
+        up_sql="""
+        ALTER TABLE question_relationships ADD COLUMN revoked INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE question_relationships ADD COLUMN revoked_reason TEXT;
+        CREATE INDEX IF NOT EXISTS idx_rel_active ON question_relationships(source_id, revoked, relationship_type);
+
+        CREATE VIRTUAL TABLE IF NOT EXISTS questions_fts_val USING fts5(
+            source_id UNINDEXED,
+            topic,
+            stem_body,
+            skill,
+            math_tags,
+            tokenize='porter unicode61'
+        );
+        CREATE VIRTUAL TABLE IF NOT EXISTS questions_fts_bench USING fts5(
+            source_id UNINDEXED,
+            topic,
+            stem_body,
+            skill,
+            math_tags,
+            tokenize='porter unicode61'
+        );
+
+        INSERT INTO questions_fts_val(rowid, source_id, topic, stem_body, skill, math_tags)
+        SELECT f.rowid, f.source_id, f.topic, f.stem_body, f.skill, f.math_tags
+        FROM questions_fts f
+        JOIN questions q ON q.rowid = f.rowid
+        WHERE q.split_set = 'val'
+          AND f.rowid NOT IN (SELECT rowid FROM questions_fts_val);
+
+        INSERT INTO questions_fts_bench(rowid, source_id, topic, stem_body, skill, math_tags)
+        SELECT f.rowid, f.source_id, f.topic, f.stem_body, f.skill, f.math_tags
+        FROM questions_fts f
+        JOIN questions q ON q.rowid = f.rowid
+        WHERE q.split_set = 'synthetic_benchmark'
+          AND f.rowid NOT IN (SELECT rowid FROM questions_fts_bench);
+
+        DELETE FROM questions_fts
+        WHERE rowid IN (
+            SELECT rowid FROM questions WHERE split_set NOT IN ('dev', 'production')
+        );
+        """,
+        down_sql="""
+        DROP TABLE IF EXISTS questions_fts_bench;
+        DROP TABLE IF EXISTS questions_fts_val;
+        DROP INDEX IF EXISTS idx_rel_active;
+        ALTER TABLE question_relationships DROP COLUMN revoked_reason;
+        ALTER TABLE question_relationships DROP COLUMN revoked;
+        """,
+    ),
 ]
 
 
@@ -354,7 +406,9 @@ class SQLiteQuestionRepository:
             for q in questions
         ]
         eligible_fts_qs = [q for q in questions if self.is_fts_eligible(q)]
-        fts_rows = [self._fts_fields(q) for q in eligible_fts_qs]
+        fts_dev = [self._fts_fields(q) for q in eligible_fts_qs if q.split_set in (DatasetSplit.DEV, DatasetSplit.PRODUCTION)]
+        fts_val = [self._fts_fields(q) for q in eligible_fts_qs if q.split_set == DatasetSplit.VAL]
+        fts_bench = [self._fts_fields(q) for q in eligible_fts_qs if q.split_set == DatasetSplit.SYNTHETIC_BENCHMARK]
         with self._connect() as conn:
             conn.executemany(
                 """
@@ -377,7 +431,7 @@ class SQLiteQuestionRepository:
                 """,
                 q_rows,
             )
-            # Always purge stale FTS5 rows first (batched in chunks <= 900 SQL params for SQLite safety)
+            # Always purge stale FTS5 rows across all physical split tables first (batched <= 800 params)
             sids = [q.source_id for q in questions]
             rowid_map: dict[str, int] = {}
             for i in range(0, len(sids), 800):
@@ -391,10 +445,22 @@ class SQLiteQuestionRepository:
             del_rowids = [(rowid_map[q.source_id],) for q in questions if q.source_id in rowid_map]
             if del_rowids:
                 conn.executemany("DELETE FROM questions_fts WHERE rowid = ?", del_rowids)
-            if fts_rows:
+                conn.executemany("DELETE FROM questions_fts_val WHERE rowid = ?", del_rowids)
+                conn.executemany("DELETE FROM questions_fts_bench WHERE rowid = ?", del_rowids)
+            if fts_dev:
                 conn.executemany(
                     "INSERT INTO questions_fts(rowid, source_id, topic, stem_body, skill, math_tags) VALUES (?, ?, ?, ?, ?, ?)",
-                    [(rowid_map[sid], sid, t, sb, sk, mt) for sid, t, sb, sk, mt in fts_rows],
+                    [(rowid_map[sid], sid, t, sb, sk, mt) for sid, t, sb, sk, mt in fts_dev],
+                )
+            if fts_val:
+                conn.executemany(
+                    "INSERT INTO questions_fts_val(rowid, source_id, topic, stem_body, skill, math_tags) VALUES (?, ?, ?, ?, ?, ?)",
+                    [(rowid_map[sid], sid, t, sb, sk, mt) for sid, t, sb, sk, mt in fts_val],
+                )
+            if fts_bench:
+                conn.executemany(
+                    "INSERT INTO questions_fts_bench(rowid, source_id, topic, stem_body, skill, math_tags) VALUES (?, ?, ?, ?, ?, ?)",
+                    [(rowid_map[sid], sid, t, sb, sk, mt) for sid, t, sb, sk, mt in fts_bench],
                 )
             conn.commit()
         return len(q_rows)
@@ -505,13 +571,17 @@ class SQLiteQuestionRepository:
         *,
         tenant_id: str = "shared_vcaa",
         include_shared: bool = True,
+        allowed_splits: Sequence[DatasetSplit] = (DatasetSplit.DEV, DatasetSplit.PRODUCTION),
         batch_size: int = 5000,
     ) -> Iterator[list[CanonicalQuestion]]:
-        """Keyset-paginated O(N) iteration over non-sealed questions ordered by SQLite rowid."""
-        sealed_vals = tuple(s.value for s in SEALED_SPLITS)
+        """Keyset-paginated O(N) iteration over physically split-isolated non-sealed questions ordered by SQLite rowid."""
+        safe_splits = [s for s in allowed_splits if s not in SEALED_SPLITS]
+        if not safe_splits:
+            return
+        split_vals = tuple(s.value for s in safe_splits)
         clauses = [
             "rowid > ?",
-            f"split_set NOT IN ({','.join('?' for _ in sealed_vals)})",
+            f"split_set IN ({','.join('?' for _ in split_vals)})",
         ]
         if include_shared and tenant_id != "shared_vcaa":
             clauses.append("tenant_id IN (?, 'shared_vcaa')")
@@ -529,7 +599,7 @@ class SQLiteQuestionRepository:
             while True:
                 rows = conn.execute(
                     sql,
-                    [last_rowid, *sealed_vals, *tenant_params, batch_size],
+                    [last_rowid, *split_vals, *tenant_params, batch_size],
                 ).fetchall()
                 if not rows:
                     break
@@ -538,6 +608,20 @@ class SQLiteQuestionRepository:
                     break
                 last_rowid = int(rows[-1]["rowid"])
 
+    @staticmethod
+    def _fts_tables_for_splits(allowed_splits: Sequence[DatasetSplit] | None) -> list[str]:
+        splits = allowed_splits or (DatasetSplit.DEV, DatasetSplit.PRODUCTION)
+        if any(s in SEALED_SPLITS for s in splits):
+            raise DatasetLeakageError("Sealed holdout/blind-test splits cannot query FTS5")
+        tables: list[str] = []
+        if any(s in (DatasetSplit.DEV, DatasetSplit.PRODUCTION) for s in splits):
+            tables.append("questions_fts")
+        if any(s == DatasetSplit.VAL for s in splits):
+            tables.append("questions_fts_val")
+        if any(s == DatasetSplit.SYNTHETIC_BENCHMARK for s in splits):
+            tables.append("questions_fts_bench")
+        return tables
+
     def fts_search(
         self,
         fts_query: str,
@@ -545,9 +629,13 @@ class SQLiteQuestionRepository:
         tenant_id: str = "shared_vcaa",
         subject: Subject | None = None,
         topic: str | None = None,
+        allowed_splits: Sequence[DatasetSplit] | None = None,
         limit: int = 50,
     ) -> list[tuple[str, float, CanonicalQuestion]]:
         if not fts_query.strip():
+            return []
+        fts_tables = self._fts_tables_for_splits(allowed_splits)
+        if not fts_tables:
             return []
         sealed_vals = tuple(s.value for s in SEALED_SPLITS)
         clauses = [
@@ -557,6 +645,10 @@ class SQLiteQuestionRepository:
             "q.quality_tier != 'rejected'",
         ]
         filter_params: list[Any] = [*sealed_vals]
+        if allowed_splits:
+            sp_vals = [s.value for s in allowed_splits]
+            clauses.append(f"q.split_set IN ({','.join('?' for _ in sp_vals)})")
+            filter_params.extend(sp_vals)
         if tenant_id != "shared_vcaa":
             clauses.append("q.tenant_id IN (?, 'shared_vcaa')")
             filter_params.append(tenant_id)
@@ -571,13 +663,31 @@ class SQLiteQuestionRepository:
             filter_params.append(topic)
 
         candidate_limit = max(limit * 35, 3500) if (subject or topic) else max(limit * 10, 500)
-        sql = f"""
-        WITH top_fts AS MATERIALIZED (
-            SELECT rowid, bm25(questions_fts, 3.0, 1.0, 1.5, 2.0) AS rank_score
-            FROM questions_fts
-            WHERE questions_fts MATCH ?
+        if len(fts_tables) == 1:
+            tbl = fts_tables[0]
+            cte_sql = f"""
+            SELECT rowid, bm25({tbl}, 3.0, 1.0, 1.5, 2.0) AS rank_score
+            FROM {tbl}
+            WHERE {tbl} MATCH ?
             ORDER BY rank_score ASC
             LIMIT ?
+            """
+            fts_params: list[Any] = [fts_query, candidate_limit]
+        else:
+            unions = " UNION ALL ".join(
+                f"SELECT rowid, bm25({t}, 3.0, 1.0, 1.5, 2.0) AS rank_score FROM {t} WHERE {t} MATCH ?"
+                for t in fts_tables
+            )
+            cte_sql = f"""
+            SELECT rowid, rank_score FROM ({unions})
+            ORDER BY rank_score ASC
+            LIMIT ?
+            """
+            fts_params = [fts_query] * len(fts_tables) + [candidate_limit]
+
+        sql = f"""
+        WITH top_fts AS MATERIALIZED (
+            {cte_sql}
         )
         SELECT q.source_id, top_fts.rank_score, q.payload_json
         FROM top_fts
@@ -586,7 +696,7 @@ class SQLiteQuestionRepository:
         ORDER BY top_fts.rank_score ASC
         LIMIT ?
         """
-        params: list[Any] = [fts_query, candidate_limit, *filter_params, limit]
+        params: list[Any] = [*fts_params, *filter_params, limit]
         with self._connect() as conn:
             rows = conn.execute(sql, params).fetchall()
         return [
@@ -601,10 +711,14 @@ class SQLiteQuestionRepository:
         tenant_id: str = "shared_vcaa",
         subject: Subject | None = None,
         topic: str | None = None,
+        allowed_splits: Sequence[DatasetSplit] | None = None,
         limit: int = 60,
     ) -> list[tuple[str, float]]:
-        """Fast lightweight FTS5 ID search skipping payload_json reads & Pydantic validation."""
+        """Fast lightweight split-isolated FTS5 ID search skipping payload_json reads & Pydantic validation."""
         if not fts_query.strip():
+            return []
+        fts_tables = self._fts_tables_for_splits(allowed_splits)
+        if not fts_tables:
             return []
         sealed_vals = tuple(s.value for s in SEALED_SPLITS)
         clauses = [
@@ -614,6 +728,10 @@ class SQLiteQuestionRepository:
             "q.quality_tier != 'rejected'",
         ]
         filter_params: list[Any] = [*sealed_vals]
+        if allowed_splits:
+            sp_vals = [s.value for s in allowed_splits]
+            clauses.append(f"q.split_set IN ({','.join('?' for _ in sp_vals)})")
+            filter_params.extend(sp_vals)
         if tenant_id != "shared_vcaa":
             clauses.append("q.tenant_id IN (?, 'shared_vcaa')")
             filter_params.append(tenant_id)
@@ -628,13 +746,31 @@ class SQLiteQuestionRepository:
             filter_params.append(topic)
 
         candidate_limit = max(limit * 12, 720) if (subject or topic) else max(limit * 4, 240)
-        sql = f"""
-        WITH top_fts AS MATERIALIZED (
-            SELECT rowid, bm25(questions_fts, 3.0, 1.0, 1.5, 2.0) AS rank_score
-            FROM questions_fts
-            WHERE questions_fts MATCH ?
+        if len(fts_tables) == 1:
+            tbl = fts_tables[0]
+            cte_sql = f"""
+            SELECT rowid, bm25({tbl}, 3.0, 1.0, 1.5, 2.0) AS rank_score
+            FROM {tbl}
+            WHERE {tbl} MATCH ?
             ORDER BY rank_score ASC
             LIMIT ?
+            """
+            fts_params: list[Any] = [fts_query, candidate_limit]
+        else:
+            unions = " UNION ALL ".join(
+                f"SELECT rowid, bm25({t}, 3.0, 1.0, 1.5, 2.0) AS rank_score FROM {t} WHERE {t} MATCH ?"
+                for t in fts_tables
+            )
+            cte_sql = f"""
+            SELECT rowid, rank_score FROM ({unions})
+            ORDER BY rank_score ASC
+            LIMIT ?
+            """
+            fts_params = [fts_query] * len(fts_tables) + [candidate_limit]
+
+        sql = f"""
+        WITH top_fts AS MATERIALIZED (
+            {cte_sql}
         )
         SELECT q.source_id, top_fts.rank_score
         FROM top_fts
@@ -643,7 +779,7 @@ class SQLiteQuestionRepository:
         ORDER BY top_fts.rank_score ASC
         LIMIT ?
         """
-        params: list[Any] = [fts_query, candidate_limit, *filter_params, limit]
+        params: list[Any] = [*fts_params, *filter_params, limit]
         with self._connect() as conn:
             rows = conn.execute(sql, params).fetchall()
         return [(str(r["source_id"]), float(-r["rank_score"])) for r in rows]
@@ -753,16 +889,38 @@ class SQLiteQuestionRepository:
             conn.commit()
         return len(rows)
 
-    def get_relationships(self, source_id: str | None = None) -> list[RelationshipEdge]:
+    def get_relationships(self, source_id: str | None = None, *, active_only: bool = True) -> list[RelationshipEdge]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if active_only:
+            clauses.append("revoked = 0")
+        if source_id:
+            clauses.append("(source_id = ? OR target_id = ?)")
+            params.extend([source_id, source_id])
+        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
         with self._connect() as conn:
-            if source_id:
-                rows = conn.execute(
-                    "SELECT payload_json FROM question_relationships WHERE source_id = ? OR target_id = ?",
-                    (source_id, source_id),
-                ).fetchall()
-            else:
-                rows = conn.execute("SELECT payload_json FROM question_relationships").fetchall()
+            rows = conn.execute(f"SELECT payload_json FROM question_relationships{where}", params).fetchall()
         return [RelationshipEdge.model_validate_json(r["payload_json"]) for r in rows]
+
+    def revoke_relationship_edge(self, edge_id: str, reason: str = "manual_audit_revocation") -> bool:
+        """Non-destructively revoke an erroneous relationship link while retaining both questions."""
+        with self._connect() as conn:
+            cur = conn.execute(
+                "UPDATE question_relationships SET revoked = 1, revoked_reason = ? WHERE edge_id = ?",
+                (reason, edge_id),
+            )
+            conn.commit()
+            return cur.rowcount > 0
+
+    def restore_relationship_edge(self, edge_id: str) -> bool:
+        """Restore a previously revoked relationship edge."""
+        with self._connect() as conn:
+            cur = conn.execute(
+                "UPDATE question_relationships SET revoked = 0, revoked_reason = NULL WHERE edge_id = ?",
+                (edge_id,),
+            )
+            conn.commit()
+            return cur.rowcount > 0
 
     def upsert_formula_records(self, records: Sequence[FormulaEvidenceRecord]) -> int:
         if not records:
@@ -859,7 +1017,8 @@ class SQLiteQuestionRepository:
             db_vce = int(conn.execute("SELECT COUNT(*) FROM questions WHERE input_type = 'vce' AND tenant_id IN (?, 'shared_vcaa')", (tenant_id,)).fetchone()[0])
             db_arch = int(conn.execute("SELECT COUNT(*) FROM questions WHERE input_type != 'vce' OR usage_tier = 'archive_only'").fetchone()[0])
             db_fts = int(conn.execute("SELECT COUNT(*) FROM questions_fts").fetchone()[0])
-            db_rel = int(conn.execute("SELECT COUNT(*) FROM question_relationships").fetchone()[0])
+            db_fts_val = int(conn.execute("SELECT COUNT(*) FROM questions_fts_val").fetchone()[0])
+            db_rel = int(conn.execute("SELECT COUNT(*) FROM question_relationships WHERE revoked = 0").fetchone()[0])
             db_rag = int(conn.execute("SELECT COUNT(*) FROM questions WHERE admitted_for_generation = 1").fetchone()[0])
             db_prov = int(conn.execute("SELECT COUNT(*) FROM questions WHERE source_id != '' AND source_id IS NOT NULL").fetchone()[0])
             bad_rag = int(
@@ -869,7 +1028,12 @@ class SQLiteQuestionRepository:
             )
             bad_fts = int(
                 conn.execute(
-                    "SELECT COUNT(*) FROM questions_fts f JOIN questions q ON q.source_id = f.source_id WHERE q.input_type != 'vce' OR q.retrievable = 0 OR q.quality_tier = 'rejected'"
+                    "SELECT COUNT(*) FROM questions_fts f JOIN questions q ON q.source_id = f.source_id WHERE q.input_type != 'vce' OR q.retrievable = 0 OR q.quality_tier = 'rejected' OR q.split_set NOT IN ('dev', 'production')"
+                ).fetchone()[0]
+            )
+            bad_fts_val = int(
+                conn.execute(
+                    "SELECT COUNT(*) FROM questions_fts_val f JOIN questions q ON q.source_id = f.source_id WHERE q.split_set != 'val' OR q.input_type != 'vce' OR q.retrievable = 0"
                 ).fetchone()[0]
             )
 
@@ -884,14 +1048,10 @@ class SQLiteQuestionRepository:
             disc.append(f"ledger_loss: received={rec_c} accepted={acc_c} stored={str_c}")
         if db_q < str_c:
             disc.append(f"db_missing_rows: db_questions={db_q} < ledger_stored={str_c}")
-        if db_fts != idx_c and db_fts != db_vce - int(
-            agg["rej_cnt"] or 0
-        ):  # multi-run DBs may have additional records; verify zero forbidden FTS entries
-            pass
         if bad_rag > 0:
             disc.append(f"illegal_rag_admission_rows={bad_rag}")
-        if bad_fts > 0:
-            disc.append(f"illegal_fts_rows={bad_fts}")
+        if bad_fts > 0 or bad_fts_val > 0:
+            disc.append(f"illegal_fts_rows: dev={bad_fts} val={bad_fts_val}")
         return ReconciliationReport(
             run_id=run_id,
             received_count=rec_c,
@@ -909,7 +1069,7 @@ class SQLiteQuestionRepository:
             db_questions_count=db_q,
             db_vce_count=db_vce,
             db_archive_count=db_arch,
-            db_fts_indexed_count=db_fts,
+            db_fts_indexed_count=db_fts + db_fts_val,
             db_relationship_edges_count=db_rel,
             db_admitted_generation_count=db_rag,
             db_provenance_intact_count=db_prov,

@@ -45,6 +45,7 @@ from mie.math_semantic.attribution import (
     FormulaErrorAttribution,
     attribute_formula_outcome,
     build_formula_evidence_record,
+    ingest_formula_candidates,
 )
 from mie.math_semantic.ir import CanonicalMathIR, ParseDiagnosticCategory
 from mie.math_semantic.parser import parse_to_canonical_ir
@@ -464,11 +465,14 @@ def ingest_claude_bank_export(
                     frec.domain_str = ir.domain_str
                     frec.units = ir.units
                     frec.diagnostic_category = ir.diagnostic.value
+                if isinstance(f_entry.get("candidates"), list):
+                    frec = ingest_formula_candidates(frec, f_entry["candidates"])
                 q_formula_recs.append(frec)
-                if not frec.renders_syntax_ok or (parse_formula_ir and not frec.semantic_parse_ok) or q_flags:
+                if not frec.renders_syntax_ok or (parse_formula_ir and not frec.semantic_parse_ok):
                     attr = attribute_formula_outcome(
                         formula_rec=frec,
-                        question_flags=[*q_flags, *f_flags],
+                        question_flags=q_flags,
+                        formula_flags=f_flags,
                         diagnostic=ir.diagnostic if ir is not None else (
                             None if parse_formula_ir else ParseDiagnosticCategory.VALID_PARSED
                         ),

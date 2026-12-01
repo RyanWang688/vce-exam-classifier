@@ -33,7 +33,9 @@ def classify_input_corruption_or_artifact(raw: str) -> tuple[ParseDiagnosticCate
             s = s[len(delim_l) : len(s) - len(delim_r)].strip()
             break
 
-    if _NON_MATH_ARTIFACT_RE.search(s) or r"\begin{array}" in s:
+    if _NON_MATH_ARTIFACT_RE.search(s) or (
+        r"\begin{array}" in s and not re.search(r"\\Pr\s*\(|\\mathrm\{Pr\}|\bP\s*\(", s)
+    ):
         return (ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT, "prose_time_table_or_section_artifact")
     stripped_rm = re.sub(r"\\(?:mathrm|text|textbf|textit)\{([^}]*)\}", r"\1", s)
     if re.fullmatch(r"\(?[a-dvi]+\)?(?:\s*,\s*\(?[a-dvi]+\)?)*", stripped_rm, re.I) and stripped_rm.lower() not in ("x", "y", "a", "b", "c", "i"):
@@ -42,22 +44,23 @@ def classify_input_corruption_or_artifact(raw: str) -> tuple[ParseDiagnosticCate
             return (ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT, "part_label_fragment")
     if re.fullmatch(r"\d+\([a-z]+\)(?:\([ivx]+\))?.*", s, re.I):
         return (ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT, "question_part_label")
-    if re.fullmatch(r"\\mathrm\{(?:[a-zA-Z]{1,4})\}\)?", s):
+    if re.fullmatch(r"\\mathrm\{(?:[a-zA-Z]{2,4})\}\)?", s):
         return (ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT, "dangling_unit_or_label")
     if re.fullmatch(r"(?:[A-Z]\.){2,}[A-Z]?", re.sub(r"\\mathrm\{([^}]*)\}", r"\1", s)):
         return (ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT, "acronym_label")
 
     # 3. Clear structural LaTeX syntax truncation or unbalanced delimiters
-    # Exclude leading function mapping domain headers (which validly contain half-open intervals like [0, \infty))
+    # Strip valid leading function mapping domain headers and embedded half-open intervals [a, b) / (a, b]
     s_syntax = re.sub(
         r"^[A-Za-z]\s*:\s*.+?\s*(?:\\to|\\rightarrow|->)\s*(?:\\mathbb\{R\}(?:\^\{?[+\-]?\}?)?|R)\s*[,;]\s*",
         "",
         s,
     )
-    is_half_open_iv = bool(re.fullmatch(r"(\[|\()\s*[^,]+,\s*[^,]+\s*(\]|\))", s_syntax))
-    if not is_half_open_iv:
-        if s_syntax.count("(") != s_syntax.count(")"):
-            return (ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX, "unbalanced_parentheses")
+    s_syntax_no_iv = re.sub(r"(?:\[|\()\s*[^,\[\]()]+,\s*[^,\[\]()]+(?:\]|\))", "", s_syntax)
+    if s_syntax_no_iv.count("(") != s_syntax_no_iv.count(")"):
+        return (ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX, "unbalanced_parentheses")
+    if s_syntax_no_iv.count("[") != s_syntax_no_iv.count("]"):
+        return (ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX, "unbalanced_square_brackets")
     if s.count("{") != s.count("}"):
         return (ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX, "unbalanced_curly_braces")
     if re.search(r"[+\-*/]\s*$", s):

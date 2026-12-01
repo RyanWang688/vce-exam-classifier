@@ -27,7 +27,7 @@ FORBIDDEN_MACROS = re.compile(
     r"\\(?:def|gdef|edef|xdef|csname|endcsname|repeat|loop|input|include|write|openin|openout|catcode)\b"
 )
 FORBIDDEN_CODE_KEYWORDS = re.compile(
-    r"\b(?:import|exec|eval|open|lambda|getattr|setattr|delattr|builtins|globals|locals|compile|breakpoint|class|subclasses|mro|os|sys|subprocess)\b",
+    r"(?<!\\)\b(?:import|exec|eval|open|lambda|getattr|setattr|delattr|builtins|globals|locals|compile|breakpoint|class|subclasses|mro|os|sys|subprocess)\b",
     re.I,
 )
 ATTRIBUTE_ACCESS_RE = re.compile(r"[A-Za-z_\)\]\}]\s*\.\s*[A-Za-z_]")
@@ -77,6 +77,7 @@ _ALLOWED_CALLABLES = frozenset(
         "sqrt",
         "root",
         "Abs",
+        "conjugate",
         "sign",
         "factorial",
         "binomial",
@@ -221,6 +222,44 @@ def _validate_ast_and_complexity(code_str: str) -> None:
     walk(tree, 0)
 
 
+def _rewrite_overline_conjugates_and_vectors(s: str) -> str:
+    """Preserve complex conjugates (\\overline{z}) and VCE vector accents BEFORE stripping layout macros."""
+    out = s
+    # Rewrite VCE tilde-under / vec accents first so unit vector i does not collide with imaginary I
+    out = re.sub(r"\\underset\s*\{\s*\\sim\s*\}\s*\{\s*(?:\\mathrm|mathbf)?\{?\s*([A-Za-z]+)\s*\}?\s*\}", r"vec_\1", out)
+    out = re.sub(r"\\tilde\s*\{\s*(?:\\mathrm|mathbf)?\{?\s*([A-Za-z]+)\s*\}?\s*\}", r"vec_\1", out)
+    out = re.sub(r"\\vec\s*\{\s*([A-Za-z]+)\s*\}", r"vec_\1", out)
+    # Balanced \overline{expr} -> conjugate(expr) unless placeholder '|' or pure decimal overline digits
+    while r"\overline" in out:
+        idx = out.find(r"\overline")
+        i = idx + 9
+        while i < len(out) and out[i].isspace():
+            i += 1
+        if i >= len(out) or out[i] != "{":
+            break
+        depth = 0
+        start = i + 1
+        while i < len(out):
+            if out[i] == "{":
+                depth += 1
+            elif out[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    inner = out[start:i].strip()
+                    i += 1
+                    break
+            i += 1
+        else:
+            break
+        if inner == "|":
+            out = out[:idx] + "|" + out[i:]
+        elif inner.isdigit():
+            out = out[:idx] + inner + out[i:]
+        else:
+            out = out[:idx] + f"conjugate({inner})" + out[i:]
+    return out
+
+
 def _strip_delimiters(raw: str) -> str:
     s = raw.strip()
     if (s.startswith(r"\(") and s.endswith(r"\)")) or (s.startswith(r"\[") and s.endswith(r"\]")):
@@ -229,6 +268,7 @@ def _strip_delimiters(raw: str) -> str:
         s = s[2:-2].strip()
     elif s.startswith("$") and s.endswith("$"):
         s = s[1:-1].strip()
+    s = _rewrite_overline_conjugates_and_vectors(s)
     s = re.sub(
         r"\\(?:left|right|big|Big|bigg|Bigg|displaystyle|textstyle|scriptstyle|mathrm|mathbf|boldsymbol|mathit|mathsf|rm|bf|it|text|operatorname|widehat|hat|tilde|bar|dot|ddot|underline|overline|vec)\s*",
         "",
@@ -363,6 +403,7 @@ _KNOWN_CALLABLES_IN_TEXT = frozenset(
         "sqrt",
         "root",
         "Abs",
+        "conjugate",
         "sign",
         "factorial",
         "binomial",
@@ -394,8 +435,8 @@ def _rewrite_inline_calculus(s: str) -> str:
         s,
     )
     s = re.sub(
-        r"\\frac\s*\{\s*\{?d\}?\s*\}\s*\{\s*\{?d\}?\s*([A-Za-z])\s*\}\s*(?:\(([^()]+)\)|([A-Za-z0-9_]+))",
-        lambda m: f"Derivative({m.group(2) or m.group(3)}, {m.group(1)})",
+        r"\\frac\s*\{\s*\{?d\}?\s*\}\s*\{\s*\{?d\}?\s*([A-Za-z])\s*\}\s*(?:\[([^\[\]]+)\]|\(([^()]+)\)|([A-Za-z0-9_]+))",
+        lambda m: f"Derivative({m.group(2) or m.group(3) or m.group(4)}, {m.group(1)})",
         s,
     )
     # Definite integrals: \int_{lo}^{hi} body dx  (also without braces or missing trailing dx)
@@ -444,9 +485,9 @@ def _latex_to_sympy_str(raw: str) -> str:
     pre = raw.replace(r"\overline{|}", "|").replace(r"\%", "%")
     s = _strip_delimiters(pre)
     s = s.replace("−", "-").replace("×", "*").replace("÷", "/").replace("·", "*")
-    # Degrees Celsius / degree angles & \pm symbol preservation
-    s = re.sub(r"\^\{\s*\\circ\s*\}\s*C\b", "", s)
-    s = re.sub(r"(\d+(?:\.\d+)?)\s*\^\{\s*\\circ\s*\}", r"((\1)*pi/180)", s)
+    # Degrees Celsius / numeric or symbolic degree angles & \pm symbol preservation
+    s = re.sub(r"\^\s*\{\s*\\circ\s*\}\s*C\b", "", s)
+    s = re.sub(r"(\\[A-Za-z]+|\d+(?:\.\d+)?|[A-Za-z]+|\([^()]+\))\s*\^\s*\{\s*\\circ\s*\}", r"((\1)*pi/180)", s)
     s = re.sub(r"([A-Za-z])\s*\^\{\s*\*\s*\}", r"\1_star", s)
     s = re.sub(r"\\pm|±", " + pm_sign * ", s)
     s = _rewrite_inline_calculus(s)
@@ -459,10 +500,10 @@ def _latex_to_sympy_str(raw: str) -> str:
         s = s[: m.start()] + f"binomial({m.group(1)}, {m.group(2)})" + s[m.end() :]
     s = _replace_sqrt(s)
     s = re.sub(r"C_\{?([a-zA-Z0-9]+)\}?\^\{?([a-zA-Z0-9]+)\}?", r"binomial(\2, \1)", s)
-    # VCE logarithm & determinant conventions
-    s = re.sub(r"\\log_\{?e\}?", "log", s)
-    s = re.sub(r"\\log_\{?10\}?\s*\(([^()]+)\)", r"log(\1, 10)", s)
-    s = re.sub(r"\\log_\{?(\d+)\}?\s*\(([^()]+)\)", r"log(\2, \1)", s)
+    # VCE logarithm (including spaced `\log _{e}(4)`) & determinant conventions
+    s = re.sub(r"\\log\s*_\s*\{?\s*e\s*\}?", "log", s)
+    s = re.sub(r"\\log\s*_\s*\{?\s*10\s*\}?\s*\(([^()]+)\)", r"log(\1, 10)", s)
+    s = re.sub(r"\\log\s*_\s*\{?\s*(\d+|[A-Za-z])\s*\}?\s*\(([^()]+)\)", r"log(\2, \1)", s)
     s = s.replace(r"\ln", "log").replace(r"\log", "log").replace(r"\det", "det")
     s = s.replace(r"\sin^{-1}", "asin").replace(r"\cos^{-1}", "acos").replace(r"\tan^{-1}", "atan")
     s = s.replace(r"\arcsin", "asin").replace(r"\arccos", "acos").replace(r"\arctan", "atan")
@@ -474,9 +515,9 @@ def _latex_to_sympy_str(raw: str) -> str:
     s = s.replace(r"\pi", "pi").replace(r"\infty", "oo").replace("∞", "oo")
     for tex_g, py_g in _GREEK_REPLACEMENTS:
         s = s.replace(tex_g, py_g)
-    # Normalize Greek & Latin subscript identifiers cleanly (e.g. \mu_{x} -> mu_x, C_{A} -> C_A)
-    s = re.sub(r"\b([A-Za-z]{1,8})_\{([A-Za-z0-9]{1,4})\}", r"\1_\2", s)
-    s = re.sub(r"\b([A-Za-z]{1,8})_([A-Za-z0-9])\b", r"\1_\2", s)
+    # Normalize Greek & Latin subscript identifiers cleanly (including `I_{n}` / `\mu _{x}` spaced subscripts)
+    s = re.sub(r"\b([A-Za-z]{1,8})\s*_\s*\{([A-Za-z0-9]{1,4})\}", r"\1_\2", s)
+    s = re.sub(r"\b([A-Za-z]{1,8})\s*_\s*([A-Za-z0-9])\b", r"\1_\2", s)
     s = s.replace(r"\cdot", "*").replace(r"\times", "*")
     s = s.replace("{", "(").replace("}", ")")
     # Prefix trig/log/det application without parens: `log x`, `sin 2x`, `det A`
@@ -587,6 +628,7 @@ def _local_dict(*, real_vars: bool = True) -> dict[str, Any]:
             "sqrt": sp.sqrt,
             "root": sp.root,
             "Abs": sp.Abs,
+            "conjugate": sp.conjugate,
             "sign": sp.sign,
             "factorial": sp.factorial,
             "binomial": sp.binomial,
@@ -617,10 +659,11 @@ def _try_parse_matrix(s: str) -> sp.Matrix | None:
     return sp.Matrix(rows)
 
 
-def _try_parse_piecewise(s: str) -> sp.Piecewise | None:
+def _try_parse_piecewise(s: str) -> Any:
     m = re.search(r"\\begin\{cases\}(.*?)\\end\{cases\}", s, re.S)
     if not m:
         return None
+    prefix = s[: m.start()].strip()
     body = m.group(1).strip()
     clauses = []
     for row_str in body.split(r"\\"):
@@ -628,26 +671,75 @@ def _try_parse_piecewise(s: str) -> sp.Piecewise | None:
         if not row_str:
             continue
         parts = row_str.split("&")
-        expr = _parse_scalar(parts[0].strip())
+        expr_s = re.sub(r",\s*$", "", parts[0].strip())
+        expr = _parse_scalar(expr_s)
         if len(parts) > 1:
             cond_str = parts[1].strip()
-            cond_str = re.sub(r"\\(?:text|mathrm)\{[^}]*\}", "", cond_str).replace(",", "").strip()
-            if "otherwise" in cond_str.lower() or not cond_str:
+            cond_str = re.sub(r"\\(?:text|mathrm)\{([^}]*)\}", r" \1 ", cond_str)
+            cond_str = re.sub(r"\{\s*(or|otherwise|elsewhere|if|for|and)\s*\}", r" \1 ", cond_str, flags=re.I)
+            cond_str = cond_str.replace(r"\ ", " ").replace(",", "").strip()
+            if "otherwise" in cond_str.lower() or "elsewhere" in cond_str.lower() or not cond_str:
                 clauses.append((expr, True))
             else:
                 clauses.append((expr, _parse_condition(cond_str)))
         else:
             clauses.append((expr, True))
-    return sp.Piecewise(*clauses)
+    pw = sp.Piecewise(*clauses)
+    if prefix.endswith("="):
+        lhs_str = prefix[:-1].strip()
+        if lhs_str:
+            try:
+                lhs_obj = _parse_scalar(lhs_str)
+                return sp.Eq(lhs_obj, pw)
+            except Exception:
+                pass
+    return pw
 
 
 def _parse_condition(cond_str: str) -> Any:
-    c = cond_str.replace(r"\leq", "<=").replace(r"\geq", ">=").replace(r"\le", "<=").replace(r"\ge", ">=")
-    for op, sym_op in [("<=", sp.Le), (">=", sp.Ge), ("<", sp.Lt), (">", sp.Gt), ("=", sp.Eq)]:
-        if op in c:
-            lhs, rhs = c.split(op, 1)
-            return sym_op(_parse_scalar(lhs), _parse_scalar(rhs))
+    c = (
+        cond_str.replace(r"\leq", "<=")
+        .replace(r"\geq", ">=")
+        .replace(r"\le", "<=")
+        .replace(r"\ge", ">=")
+        .replace(r"\neq", "!=")
+        .replace(r"\ne", "!=")
+    )
+    if re.search(r"\bor\b", c, re.I):
+        subs = [_parse_condition(p.strip()) for p in re.split(r"\bor\b", c, flags=re.I) if p.strip()]
+        if all(x is not True for x in subs):
+            return sp.Or(*subs)
+    if re.search(r"\\in\b", c):
+        lhs_in, rhs_in = re.split(r"\\in\b", c, maxsplit=1)
+        rhs_s = _parse_number_set(rhs_in.strip())
+        if rhs_s is not None:
+            return sp.Contains(_parse_scalar(lhs_in.strip()), rhs_s)
+    rel_map = {"<=": sp.Le, ">=": sp.Ge, "!=": sp.Ne, "<": sp.Lt, ">": sp.Gt, "=": sp.Eq}
+    toks = [t.strip() for t in re.split(r"(<=|>=|!=|<|>|=)", c) if t.strip()]
+    if len(toks) == 3 and toks[1] in rel_map:
+        return rel_map[toks[1]](_parse_scalar(toks[0]), _parse_scalar(toks[2]))
+    if len(toks) == 5 and toks[1] in rel_map and toks[3] in rel_map:
+        p0, p1, p2 = _parse_scalar(toks[0]), _parse_scalar(toks[2]), _parse_scalar(toks[4])
+        return sp.And(rel_map[toks[1]](p0, p1), rel_map[toks[3]](p1, p2))
     return True
+
+
+def _parse_number_set(token: str) -> sp.Set | None:
+    t = token.strip().replace(r"\mathrm{R}", "R").replace(r"\mathrm{Z}", "Z").replace(r"\mathrm{C}", "C").replace(r"\mathrm{N}", "N")
+    t_nospace = re.sub(r"\s+", "", t)
+    if t_nospace in ("R", r"\mathbb{R}"):
+        return sp.S.Reals
+    if t_nospace in ("C", r"\mathbb{C}"):
+        return sp.S.Complexes
+    if t_nospace in ("Z", r"\mathbb{Z}"):
+        return sp.S.Integers
+    if t_nospace in ("N", r"\mathbb{N}", "Z^+", "Z^{+}", r"\mathbb{Z}^+", r"\mathbb{Z}^{+}"):
+        return sp.S.Naturals
+    if t_nospace in ("R^+", "R^{+}", r"\mathbb{R}^+", r"\mathbb{R}^{+}"):
+        return sp.Interval.open(0, sp.oo)
+    if t_nospace in ("R^-", "R^{-}", r"\mathbb{R}^-", r"\mathbb{R}^{-}"):
+        return sp.Interval.open(-sp.oo, 0)
+    return _try_parse_interval(t)
 
 
 def _try_parse_interval(s: str) -> sp.Set | None:
@@ -655,15 +747,21 @@ def _try_parse_interval(s: str) -> sp.Set | None:
     # e.g. R \setminus \{0\} or (-oo, 3]
     if r"\setminus" in stripped or r"\backslash" in stripped:
         parts = re.split(r"\\(?:setminus|backslash)", stripped, maxsplit=1)
-        base_set = sp.S.Reals if any(t in parts[0] for t in ("R", r"\mathbb{R}")) else _try_parse_interval(parts[0])
+        base_set = _parse_number_set(parts[0])
+        if base_set is None and any(t in parts[0] for t in ("R", r"\mathbb{R}")):
+            base_set = sp.S.Reals
         if base_set is not None and len(parts) == 2:
             exc = parts[1].strip().lstrip(r"\{").rstrip(r"\}").strip("{} ")
             vals = [_parse_scalar(v) for v in exc.split(",") if v.strip()]
             return sp.Complement(base_set, sp.FiniteSet(*vals))
     if r"\cup" in stripped:
-        subs = [_try_parse_interval(p) for p in stripped.split(r"\cup")]
+        subs = [_try_parse_interval(p) or _parse_number_set(p) for p in stripped.split(r"\cup")]
         if all(x is not None for x in subs):
             return sp.Union(*subs)  # type: ignore[arg-type]
+    if r"\cap" in stripped:
+        subs = [_try_parse_interval(p) or _parse_number_set(p) for p in stripped.split(r"\cap")]
+        if all(x is not None for x in subs):
+            return sp.Intersection(*subs)  # type: ignore[arg-type]
     m = re.fullmatch(r"(\[|\()\s*([^,]+)\s*,\s*([^,]+)\s*(\]|\))", stripped)
     if not m:
         return None
@@ -764,12 +862,14 @@ def parse_math_expression(raw: str, *, real_vars: bool = True) -> ParsedMath:
             v, ops = _sympy_ast_signature(parsed_items)
             return ParsedMath(raw=raw, normalized_expr=str(parsed_items), sympy_obj=parsed_items, variables=v, operator_signature=ops, parse_ok=True)
 
-        # Equation / Inequality / Chained comparison / Membership (`x \in R`)
+        # Equation / Inequality / Chained comparison / Membership (`x \in R`, `b \in \mathbb{Z}^+`)
         if re.search(r"\\in\b", stripped):
             lhs_in, rhs_in = re.split(r"\\in\b", stripped, maxsplit=1)
             lhs_obj = _parse_scalar(lhs_in, real_vars=real_vars)
             rhs_clean = rhs_in.strip()
-            rhs_set = sp.S.Reals if rhs_clean in ("R", r"\mathbb{R}") else (_try_parse_interval(rhs_clean) or _parse_scalar(rhs_clean, real_vars=real_vars))
+            rhs_set = _parse_number_set(rhs_clean)
+            if rhs_set is None:
+                rhs_set = _parse_scalar(rhs_clean, real_vars=real_vars)
             obj = sp.Contains(lhs_obj, rhs_set)
             v, ops = _sympy_ast_signature(obj)
             return ParsedMath(raw=raw, normalized_expr=str(obj), sympy_obj=obj, variables=v, operator_signature=ops, parse_ok=True)
