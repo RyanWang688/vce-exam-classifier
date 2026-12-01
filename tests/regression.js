@@ -107,12 +107,38 @@
       { s: '1', n: 22, has: ['\\int_{-3}^{1}', '\\int_{1}^{5}', '\\int_{-3}^{5}'], lacks: ['\\int_{3}^{1}'] },
     ] },
     { file: '2019/NEAP/2019-neap-exam-2.pdf', corpus: true, note: '积分号右边被积函数的指数（x²、u^{3/2}）不是积分上限，也不能丢掉（第 48 轮，积分修复差异核对发现：3 被丢失）', total: [26, 80], checks: [
-      { s: 'A', n: 7, has: ['\\int x^{2}', '3--'], lacks: ['\\int^{2}', '\\int^{3', '\\int^{-'] },
-      // known：这份 PDF 的分数线是破折号字形（“1--”“3--”），1/6、3/2 都没还原成分数；与积分无关，属于字体 / 分数重建问题（待做）。
-      { s: 'A', n: 7, has: ['\\frac{3}{2}', '\\frac{1}{6}'], known: true },
+      // ADR-002 之后：破折号分数线和斜线根号都还原了（1/6、√u、√(2x³+1)），3 也没有丢。
+      { s: 'A', n: 7, has: ['\\int x^{2}\\sqrt{2x^{3}+1}', '\\frac{1}{6}\\int \\sqrt{u}du', '\\frac{3}{2}'], lacks: ['\\int^{2}', '\\int^{3', '\\int^{-', '3--'] },
+      // known：选项 E 的指数 3/2 还单独成一行，没有挂到 u 上（u^{3/2}），待做。
+      { s: 'A', n: 7, has: ['u^{\\frac{3}{2}}'], known: true },
     ] },
     { file: '2005/[Specialist] 2005 MAV Exam 2.pdf', corpus: true, note: '小积分号正上方的分数上限 ¼ 和被积函数的 3 横向几乎对齐：完全在积分号上方的小字仍是上限（第 48 轮，积分修复后的回退）', checks: [
       { n: 2, has: ['\\int_{0}^{1'] },
+    ] },
+    // ADR-002（统一空间模型）的底线用例：来自第 48 轮 112 题原文审查（F 编号），对照原卷页面写出。只作为必须通过的底线，不作为成绩。
+    { file: '2020/MAV/2020-mav-exam-2.pdf', corpus: true, note: 'F050：选项 B 的积分上限 π/4 不能被旁边的根号拿去当根指数', checks: [
+      { s: 'A', n: 8, has: ['\\int_{0}^{\\frac{\\pi }{4}}\\sqrt{8'], lacks: ['\\sqrt[\\frac'] },
+    ] },
+    { file: '2024/2024SM2-nht-w.pdf', corpus: true, note: 'F088：选项 A 的下标 n−1 不能被题干积分吸成下限', checks: [
+      { s: 'A', n: 11, has: ['I_{n-1}'], lacks: ['\\int_{1\\ n-1}'] },
+    ] },
+    { file: '2017/MAV/Trial Exam 2 - 2017 Specialist Mathematics - Exam.pdf', corpus: true, note: 'F108：选项 A 的 3√7/16 不能被吸进题干的分母', checks: [
+      { s: 'A', n: 4, has: ['\\frac{4\\sqrt{7}}{7}'], lacks: ['\\frac{3\\frac'] },
+    ] },
+    { file: '2016/NEAP/2016 MAS NEAP Trial Exam 2.pdf', corpus: true, note: 'F092：分数线是破折号字形（dT ------ dt），要还原成分数', checks: [
+      { s: 'A', n: 13, has: ['\\frac{dT}{dt}'], lacks: ['------'] },
+    ] },
+    { file: 'NEAP/2017 NEAP Exam 2.pdf', corpus: true, note: 'F064：区间 (a/25, b/25) 的分数线是破折号字形，不能变成二项式', checks: [
+      { s: 'B', n: 3, has: ['\\frac{a}{25}'], lacks: ['\\binom'] },
+    ] },
+    { file: 'Elite/2019 Maths Methods 3 _ 4 (version 1)/2019 Methods 3 & 4 v1 Exam 2.pdf', corpus: true, note: 'F044：根号不能读两次（√x 不是 √√x）', checks: [
+      { s: 'A', n: 10, lacks: ['\\sqrt{\\sqrt'] },
+    ] },
+    { file: 'TSFX/2005-tsfx-exam-1.pdf', corpus: true, note: 'F070：根号横线不能读成共轭横线（1/(2√a)）', checks: [
+      { s: 'A', n: 13, has: ['2\\sqrt{a}'], lacks: ['\\overline{a}'] },
+    ] },
+    { file: 'MAV/2024-mav-units-3-4-exam-2.pdf', corpus: true, note: 'F045：1/√(18π) 的根号不能丢', checks: [
+      { s: 'A', n: 19, has: ['\\sqrt{18\\pi'] },
     ] },
     { file: 'NEAP/2018 NEAP Exam 1.pdf', corpus: true, note: '扫描件文字层题号前有杂点：“. Question 4 (4 marks)”', scan: true, total: [7, 40], checks: [] },
     { file: 'Engage/2006-engage-a-exam-1.pdf', corpus: true, note: '只有公式是文字、正文和题号是画出来的轮廓：要整页 OCR', scan: true, total: [10, 40], checks: [] },

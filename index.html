@@ -2421,6 +2421,8 @@ async function readPageLayout(page, viewport) {
   const drawings = [];
   let pending = [];
   let shapes = [];
+  let pendingDiagonals = [];
+  const diagonals = [];
   let isRect = false;
   let pendingRadical = null;
   let pendingBracket = null;
@@ -2551,9 +2553,16 @@ async function readPageLayout(page, viewport) {
   };
   const addBox = (x0, y0, x1, y1) => {
     const box = boxOf(x0, y0, x1, y1);
-    // 斜线属于图形，不是分数线。
-    if (Math.min(box.x1 - box.x0, box.y1 - box.y0) > 0.8 && (x0 !== x1 && y0 !== y1) && !isRect) shapes.push({ ...box, curved: true });
-    else pending.push(box);
+    // 斜线属于图形，不是分数线。短斜线另外记下：根号的钩有时是几段单独的斜线（ADR-002：画出来的线也是证据）。
+    if (Math.min(box.x1 - box.x0, box.y1 - box.y0) > 0.8 && (x0 !== x1 && y0 !== y1) && !isRect) {
+      shapes.push({ ...box, curved: true });
+      if (box.x1 - box.x0 <= 12 && box.y1 - box.y0 <= 40) {
+        const [ax, ay] = point(x0, y0);
+        const [bx, by] = point(x1, y1);
+        // 记下哪一端高：根号的长斜笔从左下升到右上，和横线的左端相接。
+        pendingDiagonals.push({ ...box, risesRight: (ax < bx) === (ay > by) });
+      }
+    } else pending.push(box);
   };
   const paints = new Set([OPS.stroke, OPS.closeStroke, OPS.fill, OPS.eoFill, OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke]);
 
@@ -2631,7 +2640,7 @@ async function readPageLayout(page, viewport) {
         });
         break;
       }
-      case OPS.endPath: pending = []; shapes = []; pendingRadical = null; pendingBracket = null; pendingOutline = null; pendingStroke = null; break;
+      case OPS.endPath: pending = []; shapes = []; pendingDiagonals = []; pendingRadical = null; pendingBracket = null; pendingOutline = null; pendingStroke = null; break;
       case OPS.paintImageXObject:
       case OPS.paintInlineImageXObject:
       case OPS.paintImageMaskXObject: {
@@ -2652,8 +2661,10 @@ async function readPageLayout(page, viewport) {
           pendingOutline = null;
           lines.push(...pending);
           drawings.push(...pending, ...shapes);
+          diagonals.push(...pendingDiagonals);
           pending = [];
           shapes = [];
+          pendingDiagonals = [];
         }
     }
   });
@@ -2667,6 +2678,7 @@ async function readPageLayout(page, viewport) {
     brackets,
     outlines,
     strokes,
+    diagonals,
     figures: figureAreas(drawings),
   };
 }
@@ -3048,7 +3060,7 @@ function tryRadical(rule, atoms) {
     a.top >= ruleY - 2 && a.top <= ruleY + a.size * 1.3);
   if (!inside.length) return null;
   const index = atoms.filter((a) => a !== root && a.size < root.size * 0.8 && a.x1 <= root.x0 + (root.x1 - root.x0) * 0.7 &&
-    a.x1 >= root.x0 - root.size * 0.6 && a.y < root.y - root.size * 0.1 && a.y > root.y - root.size * 1.4);
+    a.x1 >= root.x0 + 0.5 && a.y < root.y - root.size * 0.1 && a.y > root.y - root.size * 1.4); // 必须和根号字形横向重叠（同 tryDrawnRadical）
   const degree = index.length ? `[${atomsToTex(index)}]` : '';
   const main = inside.reduce((a, b) => (b.size > a.size ? b : a));
   const box = makeBox({
@@ -3063,14 +3075,17 @@ function tryDrawnRadical(mark, atoms) {
   const ruleY = mark.y0 + 0.4;
   const inside = atoms.filter((a) => centerX(a) > mark.ruleX0 - 0.5 && centerX(a) < mark.x1 + 0.5 && a.top >= ruleY - 2.5 && a.top <= mark.bottom + 1);
   if (!inside.length) return null;
-  const index = atoms.filter((a) => !inside.includes(a) && a.x1 <= mark.ruleX0 + 1 && a.x0 >= mark.x0 - 8 && a.size <= 9 && a.y <= ruleY + (mark.bottom - ruleY) * 0.6 && a.y >= ruleY);
+  // 根指数压在根号的短钩上方，横向一定和钩重叠；完全在钩左边的小字属于左边的结构（例如积分上限 π/4，第 48 轮 F050）。
+  const index = atoms.filter((a) => !inside.includes(a) && a.x1 <= mark.ruleX0 + 1 && a.x1 >= mark.x0 + 1 && a.x0 >= mark.x0 - 8 && a.size <= 9 && a.y <= ruleY + (mark.bottom - ruleY) * 0.6 && a.y >= ruleY);
   const degree = index.length ? `[${atomsToTex(index)}]` : '';
   const main = inside.reduce((a, b) => (b.size > a.size ? b : a));
   const box = makeBox({
     tex: `\\sqrt${degree}{${atomsToTex(inside)}}`, x0: Math.min(mark.x0, ...index.map((a) => a.x0)), x1: mark.x1, y: main.y, size: main.size,
     top: ruleY, bottom: Math.max(mark.bottom, ...inside.map((a) => a.bottom)),
   });
-  return { box, used: [...inside, ...index] };
+  // 同一个根号既画了钩又有 √ 字形：字形也归这个根号，不能再单独组成一个根号（ADR-002 唯一归属）。
+  const glyph = atoms.filter((a) => a.ch === '√' && a.x1 >= mark.x0 - 1 && a.x0 <= mark.ruleX0 + 1 && a.top <= mark.bottom && a.bottom >= ruleY);
+  return { box, used: [...inside, ...index, ...glyph] };
 }
 
 function tryFraction(rule, atoms, bars, rules) {
@@ -3146,14 +3161,17 @@ function applyRules(atoms, rules, bars, radicals) {
   const used = new Set();
   // 从窄到宽处理，里层的分数和根号先收起来。
   [...rules, ...radicals].sort((a, b) => (a.x1 - a.x0) - (b.x1 - b.x0)).forEach((rule) => {
-    const hit = rule.radical ? tryDrawnRadical(rule, list) : tryRadical(rule, list) || tryFraction(rule, list, bars, rules) || tryOverline(rule, list);
+    // 破折号字形串成的横线只能当分数线；组成分数时这些破折号字形一起用掉，否则原样保留。
+    const hit = rule.radical ? tryDrawnRadical(rule, list)
+      : rule.dashes ? tryFraction(rule, list.filter((a) => !rule.dashes.includes(a)), bars, rules)
+        : tryRadical(rule, list) || tryFraction(rule, list, bars, rules) || tryOverline(rule, list);
     if (!hit) return;
     used.add(rule);
     rule.used = true;
-    list = list.filter((a) => !hit.used.includes(a));
+    list = list.filter((a) => !hit.used.includes(a) && !(rule.dashes || []).includes(a));
     list.push(hit.box);
   });
-  return drawnSymbols(list, rules.filter((rule) => !used.has(rule)), bars);
+  return drawnSymbols(list, rules.filter((rule) => !used.has(rule) && !rule.dashes), bars);
 }
 
 // MathType 有时把 = 和 − 画成细线，文字层里没有这个字符，漏掉就会改变题意。
@@ -3839,7 +3857,130 @@ function mathProblems(text) {
 
 let pageBlanks = [];
 
+/* ---------- ADR-002：统一数学空间模型（第 48 轮起） ----------
+ * 原语：字形、画出来的横线 / 竖线 / 斜线 / 根号、破折号字形串成的横线。
+ * 区域：选项（A. B. C. …）各自是一个区域，题干是另一个；结构识别只在区域内进行，相邻选项和题干不能互相拿字形。
+ * 唯一归属：同一处墨迹画两遍只算一次；一条横线只能有一个角色（分数线 / 根号横线 / 上划线 / 负号）。
+ */
+
+// 同一处墨迹画了两遍（加粗或先填充再描边）只算一个原语；斜线 + 横线组成的根号合成一个根号原语。
+function assemblePrimitives(layout) {
+  const same = (a, b, keys) => keys.every((k) => Math.abs(a[k] - b[k]) <= 1);
+  const radicals = [];
+  layout.radicals.forEach((r) => {
+    if (!radicals.some((o) => same(o, r, ['x0', 'x1', 'y0', 'bottom']))) radicals.push(r);
+  });
+  const diagonals = layout.diagonals || [];
+  const rules = [];
+  layout.rules.forEach((rule) => {
+    if (rules.some((o) => same(o, rule, ['x0', 'x1', 'y0', 'y1']))) return;
+    const y = (rule.y0 + rule.y1) / 2;
+    // 根号的长斜笔从左下升到右上，上端正好接在横线左端。
+    const stem = diagonals.find((d) => d.risesRight && Math.abs(d.x1 - rule.x0) <= 1.5 && Math.abs(d.y0 - y) <= 1.5 && d.y1 - d.y0 >= 4);
+    if (!stem) { rules.push(rule); return; }
+    let x0 = stem.x0;
+    let bottom = stem.y1;
+    diagonals.forEach((d) => {
+      if (d !== stem && d.x1 >= x0 - 1.5 && d.x0 < stem.x0 && d.y0 >= y && d.y1 <= stem.y1 + 1.5) {
+        x0 = Math.min(x0, d.x0);
+        bottom = Math.max(bottom, d.y1);
+      }
+    });
+    if (!radicals.some((o) => Math.abs(o.ruleX0 - rule.x0) <= 1.5 && Math.abs(o.y0 - rule.y0) <= 1.5)) {
+      radicals.push({ x0, ruleX0: rule.x0, x1: rule.x1, y0: rule.y0, y1: rule.y0 + 0.8, bottom, radical: true });
+    }
+  });
+  return { ...layout, rules, radicals };
+}
+
+// 有的字体把分数线排成一串破折号字形（“1--”“------”）。连成一条候选横线；只有真的组成分数时才用掉这些字形。
+const DASH_CHARS = '-–—−‐';
+function dashRules(atoms) {
+  const dashes = atoms.filter((a) => hasChar(DASH_CHARS, a.ch)).sort((a, b) => a.y - b.y || a.x0 - b.x0);
+  const runs = [];
+  dashes.forEach((d) => {
+    const run = runs.find((r) => Math.abs(r.y - d.y) <= 0.5 && d.x0 - r.x1 <= d.size * 0.3 && d.x0 >= r.x0);
+    if (run) { run.x1 = Math.max(run.x1, d.x1); run.dashes.push(d); } else runs.push({ x0: d.x0, x1: d.x1, y: d.y, size: d.size, dashes: [d] });
+  });
+  return runs.filter((r) => r.dashes.length >= 2 || r.x1 - r.x0 >= r.size * 0.9).map((r) => {
+    const axis = r.y - r.size * 0.27; // 破折号画在数学轴上，比基线高约四分之一字号。
+    return { x0: r.x0, x1: r.x1, y0: axis - 0.3, y1: axis + 0.3, dashes: r.dashes };
+  });
+}
+
+// 选项区域：同一列、按 A、B、C… 顺序往下排的选项字母。区域边界取两个选项之间真正的空白；
+// 找不到空白（内容上下相连）就不切开，宁可保持原来的整体处理。
+function mathRegions(atoms, layout, viewport) {
+  const labelAt = (a) => {
+    if (!/^[A-E]$/.test(a.ch) || a.box) return false;
+    const line = atoms.filter((b) => b !== a && Math.abs(b.y - a.y) < a.size * 0.35);
+    if (line.some((b) => b.x1 <= a.x0 + 0.5 && a.x0 - b.x1 < viewport.width * 0.35)) return false;
+    const next = line.filter((b) => b.x0 >= a.x1 - 0.5).sort((p, q) => p.x0 - q.x0)[0];
+    if (!next) return false;
+    return next.ch === '.' || next.x0 - a.x1 >= a.size * 0.6;
+  };
+  const labels = atoms.filter(labelAt).sort((a, b) => a.y - b.y);
+  const columns = [];
+  labels.forEach((label) => {
+    const col = columns.find((c) => Math.abs(c[c.length - 1].x0 - label.x0) <= 3 &&
+      label.ch.charCodeAt(0) === c[c.length - 1].ch.charCodeAt(0) + 1 && label.y > c[c.length - 1].y);
+    if (col) col.push(label);
+    else if (label.ch === 'A') columns.push([label]);
+  });
+  const ink = [
+    ...atoms.map((a) => [a.top, a.bottom, a.x0, a.x1]),
+    ...layout.rules.map((r) => [r.y0, r.y1, r.x0, r.x1]),
+    ...layout.radicals.map((r) => [r.y0, r.bottom, r.x0, r.x1]),
+    ...(layout.brackets || []).map((r) => [r.y0, r.y1, r.x0, r.x1]),
+    ...(layout.strokes || []).map((r) => [r.top, r.bottom, r.x0, r.x1]),
+  ];
+  // [from, to] 之间最大的一段空白的中点；没有至少 0.8 的空白就返回 null。
+  const gapIn = (from, to, xMin) => {
+    const spans = ink.filter(([t, b, x0, x1]) => x1 >= xMin && b > from && t < to).map(([t, b]) => [Math.max(t, from), Math.min(b, to)]).sort((p, q) => p[0] - q[0]);
+    let best = null;
+    let cursor = from;
+    spans.forEach(([t, b]) => {
+      if (t - cursor >= 0.8 && (!best || t - cursor > best[1] - best[0])) best = [cursor, t];
+      cursor = Math.max(cursor, b);
+    });
+    if (to - cursor >= 0.8 && (!best || to - cursor > best[1] - best[0])) best = [cursor, to];
+    return best ? (best[0] + best[1]) / 2 : null;
+  };
+  const bands = [];
+  columns.filter((c) => c.length >= 2).forEach((col) => {
+    const xMin = col[0].x0 - 2;
+    const size = col[0].size;
+    const cuts = [gapIn(col[0].y - size * 4, col[0].top - 0.5, xMin)];
+    for (let i = 0; i + 1 < col.length; i++) cuts.push(gapIn(col[i].y, col[i + 1].top, xMin));
+    cuts.push(gapIn(col[col.length - 1].bottom + 0.5, col[col.length - 1].y + size * 4, xMin));
+    // 相邻两个选项之间没有空白：这两个选项合成一个区域。
+    let start = cuts[0];
+    for (let i = 1; i < cuts.length; i++) {
+      if (cuts[i] === null) continue;
+      if (start !== null) bands.push([start, cuts[i]]);
+      start = cuts[i];
+    }
+  });
+  // 不同选项列的区域互相重叠（两栏排版）：不切，整页一起处理。
+  const overlapping = bands.some((a, i) => bands.some((b, k) => k !== i && a[0] < b[1] - 0.5 && b[0] < a[1] - 0.5));
+  if (!bands.length || overlapping) return null;
+  return bands.sort((a, b) => a[0] - b[0]);
+}
+
+// 按区域分组：每个原语按自己的竖直中心落在哪个区域；不在任何选项区域里的归入题干 / 其余区域。
+function splitByRegions(bands, items, mid) {
+  const groups = bands.map(() => []);
+  const rest = [];
+  items.forEach((item) => {
+    const y = mid(item);
+    const k = bands.findIndex(([y0, y1]) => y >= y0 && y < y1);
+    (k >= 0 ? groups[k] : rest).push(item);
+  });
+  return [...groups, rest];
+}
+
 function layoutRows(layout, viewport, number) {
+  layout = assemblePrimitives(layout);
   pageBlanks = layout.glyphs.filter((g) => g.ch !== undefined && !g.ch.trim());
   const seen = new Set();
   const atoms = [];
@@ -3897,10 +4038,22 @@ function layoutRows(layout, viewport, number) {
     });
   });
   atoms.push(...outlineAtoms(layout.outlines, atoms, layout.figures.filter((f) => (f.x1 - f.x0) * (f.y1 - f.y0) < viewport.width * viewport.height * 0.45)));
-  let list = mergeStacks(applyAccents(atoms)).concat(bracketAtoms(layout.brackets));
-  list = applyRules(list, layout.rules, layout.bars, layout.radicals);
-  list = applyBigOperators(list);
-  list = applyDelimiters(list);
+  // ADR-002：结构识别按区域进行（选项各自一个区域），区域之间不互相拿字形和横线。
+  const bands = mathRegions(atoms, layout, viewport) || [];
+  const atomMid = (a) => (a.top + a.bottom) / 2;
+  const glyphRules = dashRules(atoms);
+  const regionAtoms = splitByRegions(bands, atoms, atomMid);
+  const regionRules = splitByRegions(bands, [...layout.rules, ...glyphRules], (r) => (r.y0 + r.y1) / 2);
+  const regionRadicals = splitByRegions(bands, layout.radicals, (r) => (r.y0 + r.bottom) / 2);
+  const regionBrackets = splitByRegions(bands, layout.brackets, (r) => (r.y0 + r.y1) / 2);
+  let list = [];
+  regionAtoms.forEach((part, k) => {
+    let region = mergeStacks(applyAccents(part)).concat(bracketAtoms(regionBrackets[k]));
+    region = applyRules(region, regionRules[k], layout.bars, regionRadicals[k]);
+    region = applyBigOperators(region);
+    region = applyDelimiters(region);
+    list.push(...region);
+  });
   list = applyTables(list, layout.rules, layout.bars, layout.figures);
   const rows = [];
   const footers = [];
