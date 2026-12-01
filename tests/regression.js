@@ -109,6 +109,9 @@
     { file: 'NEAP/2018 NEAP Exam 1.pdf', corpus: true, note: '扫描件文字层题号前有杂点：“. Question 4 (4 marks)”', scan: true, total: [7, 40], checks: [] },
     { file: 'Engage/2006-engage-a-exam-1.pdf', corpus: true, note: '只有公式是文字、正文和题号是画出来的轮廓：要整页 OCR', scan: true, total: [10, 40], checks: [] },
     { file: 'Engage/2017-engage-exam-1.pdf', corpus: true, note: '同上，较新的版式', scan: true, total: [11, 40], checks: [] },
+    // after：先在同一页面里跑另一份卷子，结果必须和单独跑一样（确定性矩阵 d736f6d 发现：一纸两页的切分判断
+    // 用了上一份卷子的 OCR worker，单独跑 4 题 60 分，排在 IARTV 1994 后面只剩 1 题 11 分）。
+    { file: 'Heffernan/1998-heffernan-exam-2.PDF', corpus: true, after: 'iartv/1994-iartv-exam-1.PDF', note: '一纸两页的扫描件：切分结果不能取决于前一份卷子', scan: true, total: [4, 60], checks: [] },
   ];
 
   async function runFile(path, corpus) {
@@ -131,6 +134,7 @@
 
   async function runCase(item) {
     const failures = [];
+    if (item.after) await runFile(item.after, item.corpus);
     const list = await runFile(item.file, item.corpus);
     const marks = list.reduce((sum, q) => sum + (q.marks || 0), 0);
     if (item.total && (list.length !== item.total[0] || marks !== item.total[1])) failures.push(`总数：${list.length} 题 ${marks} 分，应为 ${item.total.join(' 题 ')} 分`);

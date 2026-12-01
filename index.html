@@ -8369,13 +8369,8 @@ async function parseByRules(taxonomy) {
   } else {
     ocrCells.clear();
     ocrLayouts.clear();
-    // Tesseract 的自适应分类器会从识别过的页面学习：同一个 worker 连续处理几份卷子时，后面卷子的识别结果
-    // 取决于前面处理过什么（同一份扫描件单独跑 28 题、排在别的卷子后面跑 27 题）。每份卷子换一个新的 worker。
-    if (ocrWorker) {
-      const old = ocrWorker;
-      ocrWorker = null;
-      await old.terminate();
-    }
+    // 读题前再换一次：切分时判断方向用过的 worker 不带进读题，读题结果和不切分时一样只取决于这份卷子本身。
+    await freshOcrWorker();
     pages = await readPdfRows((number, total) => {
       $('loaderText').textContent = `正在读取第 ${number} / ${total} 页…`;
     });
@@ -8505,8 +8500,20 @@ async function splitTwoUpScan() {
   return true;
 }
 
+// Tesseract 的自适应分类器会从识别过的页面学习：同一个 worker 连续处理几份卷子时，后面卷子的识别结果
+// 取决于前面处理过什么（同一份扫描件单独跑 28 题、排在别的卷子后面跑 27 题）。每份卷子换一个新的 worker，
+// 而且要在第一次 OCR 之前换：一纸两页的切分会先用 OCR 判断页面方向（单独跑 4 题 60 分，排在 IARTV 1994 后面 1 题 11 分）。
+async function freshOcrWorker() {
+  if (ocrWorker) {
+    const old = ocrWorker;
+    ocrWorker = null;
+    await old.terminate();
+  }
+}
+
 async function runRules(taxonomy, started) {
   state.figuresSkipped = false;
+  await freshOcrWorker();
   if (state.sourceKind === 'pdf') await splitTwoUpScan();
   const { paper, questions, coverNote } = await parseByRules(taxonomy);
   if (state.sourceKind !== 'docx') {
