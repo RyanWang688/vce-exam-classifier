@@ -16,6 +16,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
+
+const sha256File = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 const argv = process.argv.slice(2);
 const opt = (name, def) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : def; };
@@ -73,6 +76,33 @@ const done = (item) => {
   if (!resume || !fs.existsSync(f)) return false;
   try { return JSON.parse(fs.readFileSync(f, 'utf8')).version === version; } catch { return false; }
 };
+// ---------- immutable run: id, lock, fingerprints ----------
+let browserVersion = null;
+const runId = `${version}-${new Date().toISOString().replace(/[:.]/g, '')}-${process.pid}`;
+const FINGERPRINT_FILES = ['index.html', 'tools/corpus/corpus-run.js'];
+const fingerprint = () => Object.fromEntries(FINGERPRINT_FILES.map((f) => [f, fs.existsSync(path.join(ROOT, f)) ? sha256File(path.join(ROOT, f)) : null]));
+const startPrint = regression ? null : fingerprint();
+const lockFile = regression ? null : path.join(out, '_run.lock');
+if (lockFile) {
+  if (fs.existsSync(lockFile)) {
+    const other = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
+    let alive = false;
+    try { process.kill(other.pid, 0); alive = true; } catch { /* not running */ }
+    if (alive) { console.error(`another run (${other.run_id}, pid ${other.pid}) is writing to ${out}; refusing`); process.exit(2); }
+    if (other.version !== version) { console.error(`${out} holds results of ${other.version}; use a new folder for ${version}`); process.exit(2); }
+  }
+  fs.writeFileSync(lockFile, JSON.stringify({ run_id: runId, pid: process.pid, version, started: new Date().toISOString() }));
+}
+// inputs must match the manifest's fingerprints (no silently replaced files)
+const inputMismatch = [];
+if (!regression && !flag('skip-input-check')) {
+  for (const item of items) {
+    const file = path.join(ROOT, 'tmp-fixtures', item.base || 'corpus', item.rel);
+    if (!fs.existsSync(file)) inputMismatch.push({ rel: item.rel, problem: 'missing' });
+    else if (sha256File(file) !== item.sha) inputMismatch.push({ rel: item.rel, problem: 'sha differs' });
+  }
+  if (inputMismatch.length) { console.error(`${inputMismatch.length} inputs differ from the manifest, e.g. ${JSON.stringify(inputMismatch.slice(0, 3))}; refusing`); process.exit(2); }
+}
 const queue = items.filter((item) => !done(item));
 console.log(`${items.length} papers, ${items.length - queue.length} already done for ${version}, ${queue.length} to run, ${workers} workers`);
 
@@ -130,7 +160,10 @@ async function startChrome(n) {
     try {
       const list = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json();
       const page = list.find((t) => t.type === 'page');
-      if (page) return { proc, client: await cdp(page.webSocketDebuggerUrl) };
+      if (page) {
+        if (!browserVersion) { try { browserVersion = (await (await fetch(`http://127.0.0.1:${debugPort}/json/version`)).json()).Browser; } catch { /* optional */ } }
+        return { proc, client: await cdp(page.webSocketDebuggerUrl) };
+      }
     } catch { /* not up yet */ }
     await sleep(200);
   }
@@ -236,7 +269,13 @@ await Promise.all(Array.from({ length: Math.min(workers, Math.max(1, queue.lengt
 clearInterval(monitor);
 server.close();
 const wall = (Date.now() - started) / 1000;
+const endPrint = fingerprint();
+const integrity = JSON.stringify(endPrint) === JSON.stringify(startPrint) && servedCommit && String(servedCommit).startsWith(String(version).split('+')[0]) && argv.includes('--root')
+  ? 'ok' : (JSON.stringify(endPrint) !== JSON.stringify(startPrint) ? 'FAILED: served code changed during the run' : 'unverified: not served from a frozen --root checkout at the tested commit');
 const summary = {
+  run_id: runId, integrity, code_fingerprint_start: startPrint, code_fingerprint_end: endPrint,
+  split_sha256: sha256File(splitPath), inputs_verified: !flag('skip-input-check'), browser: browserVersion,
+  argv,
   version, served_root: ROOT, served_commit: servedCommit, split: path.basename(splitPath), sets, workers, recycle, resume, papers: items.length, ran: results.length,
   wall_seconds: Math.round(wall), papers_per_minute: results.length ? +(results.length / wall * 60).toFixed(2) : 0,
   runner_failed: failedRuns,
@@ -250,4 +289,6 @@ const summary = {
 };
 fs.writeFileSync(path.join(out, '_run.json'), JSON.stringify(summary, null, 1));
 console.log(`done: ${results.length} papers in ${Math.round(wall)} s (${summary.papers_per_minute}/min), system RAM in use at peak ${summary.machine.system_ram_used_peak_gb} GB`);
-process.exit(0);
+if (lockFile && fs.existsSync(lockFile)) fs.unlinkSync(lockFile);
+console.log(`run ${runId}: integrity ${integrity}`);
+process.exit(integrity === "ok" || !argv.includes("--root") ? 0 : 3);
