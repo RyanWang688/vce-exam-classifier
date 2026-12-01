@@ -142,7 +142,7 @@ if (regression) {
     await evaluate(client, `window.regressionOnly = ${JSON.stringify(only)}`);
     await load('regression.js', 'window.regressionReport');
     const report = await evaluate(client, 'window.regressionReport');
-    report.forEach((r) => console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.file}${r.ok ? '' : '  ' + r.failures.join(' | ')}`));
+    report.forEach((r) => console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.file}${r.ok ? '' : '  ' + r.failures.join(' | ')}${(r.known || []).length ? '  KNOWN: ' + r.known.join(' | ') : ''}`));
     failed += report.filter((r) => !r.ok).length;
     console.log(`regression: ${report.filter((r) => r.ok).length} / ${report.length} passed`);
     if (!only) {

@@ -10,7 +10,7 @@ import { spawn } from 'node:child_process';
 const argv = process.argv.slice(2);
 const pi = argv.indexOf('--port');
 const port = pi >= 0 ? Number(argv[pi + 1]) : 8820;
-const rels = argv.filter((a, i) => !a.startsWith('--') && (pi < 0 || i !== pi + 1));
+const rels = argv.filter((a, i) => !a.startsWith('--') && (pi < 0 || i !== pi + 1) && argv[i - 1] !== '--eval');
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..');
 const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.pdf': 'application/pdf', '.wasm': 'application/wasm' };
@@ -35,6 +35,13 @@ const evaluate = async (expression) => (await send('Runtime.evaluate', { express
 await send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html` });
 for (let i = 0; i < 300; i++) { await sleep(200); if (await evaluate(`typeof analyzeCurrent === 'function' && document.readyState === 'complete'`)) break; }
 await evaluate(`new Promise((r) => { const s = document.createElement('script'); s.src = '/tools/corpus/corpus-try.js'; s.onload = r; document.head.append(s); })`);
+// --eval "<js expression>": after analysing the first paper, evaluate an expression in the page and print it (debugging).
+const ei = argv.indexOf('--eval');
+if (ei >= 0) {
+  await evaluate(`__try(${JSON.stringify(rels[0])})`);
+  console.log(JSON.stringify(await evaluate(argv[ei + 1]), null, 1));
+  ws.close(); proc.kill(); server.close(); process.exit(0);
+}
 for (const rel of rels) {
   const r = await evaluate(`__try(${JSON.stringify(rel)}).then((x) => ({ n: x.n, marks: x.marks, q: x.q.join(' ') }))`);
   console.log(`${rel}: ${r.n} questions ${r.marks} marks`);

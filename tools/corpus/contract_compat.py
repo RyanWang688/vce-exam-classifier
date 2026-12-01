@@ -18,6 +18,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--records", required=True)
 ap.add_argument("--mie", required=True)
 ap.add_argument("--limit", type=int, default=0)
+ap.add_argument("--status-out", help="per-record MIE outcome jsonl (record_id, set, status, tier, reasons); local only")
 args = ap.parse_args()
 sys.path.insert(0, args.mie)
 sys.stdout.reconfigure(encoding="utf-8")
@@ -52,6 +53,7 @@ for r in records:
     by_set[r["dataset"]["set"]].append(r)
 ingested = 0
 quarantine_by_id = {}
+status_rows = []
 for name, recs in by_set.items():
     payload = {"format": "vce-question-bank", "schema_version": 2,
                "papers": [{"paper_id": sha, "file_name": recs[0]["document"]["file_name"]} for sha in sorted({r["document"]["sha256"] for r in recs})],
@@ -60,6 +62,14 @@ for name, recs in by_set.items():
     ingested += report.questions_accepted + report.duplicates_skipped
     for q in accepted:
         quarantine_by_id[q.source_id] = q.quality_tier.value
+        # provenance must survive: the MIE record keeps our record id, paper and question number
+        provenance_ok = q.source_id in {r["record_id"] for r in recs}
+        status_rows.append({"record_id": q.source_id, "set": name, "status": "quarantined" if q.quality_tier.value == "raw_parsed" else "accepted",
+                            "tier": q.quality_tier.value, "provenance_kept": provenance_ok})
+    seen_ids = {q.source_id for q in accepted}
+    for r in recs:
+        if r["record_id"] not in seen_ids:
+            status_rows.append({"record_id": r["record_id"], "set": name, "status": "deduplicated", "tier": None, "provenance_kept": None})
     print(f"set {name}: parsed {report.questions_parsed}, accepted {report.questions_accepted}, duplicates {report.duplicates_skipped}, "
           f"rag eligible {report.rag_eligible_count}, quarantined {report.quarantined_count}, reasons {dict(sorted(report.quarantine_reasons.items()))}")
 ok1 = ingested == len(records)
@@ -97,6 +107,19 @@ for r in records:
     elif ours and not mie:
         d4["we flagged, MIE sees no damage"] += 1
 results.append(("4 LaTeX damage agreement", not any(k.startswith("MIE damaged") for k in d4), dict(d4)))
+
+# 5: record-level conservation: every exported record has exactly one MIE outcome, ids are unique, provenance kept
+ids = [s["record_id"] for s in status_rows]
+outcome = collections.Counter(s["status"] for s in status_rows)
+lost = len({r["record_id"] for r in records}) - len(set(ids))
+dupe_ids = len(records) - len({r["record_id"] for r in records})
+prov_bad = sum(1 for s in status_rows if s["provenance_kept"] is False)
+results.append(("5 record-level conservation", lost == 0 and len(ids) == len(set(ids)) and prov_bad == 0,
+                f"exported {len(records)} (duplicate record ids {dupe_ids}) -> {dict(outcome)}, missing {lost}, provenance lost {prov_bad}"))
+if args.status_out:
+    with open(args.status_out, "w", encoding="utf-8") as f:
+        for s in status_rows:
+            f.write(json.dumps(s, ensure_ascii=False) + "\n")
 
 for name, ok, detail in results:
     print(f"{'PASS' if ok else 'FAIL'}  {name}: {detail}")

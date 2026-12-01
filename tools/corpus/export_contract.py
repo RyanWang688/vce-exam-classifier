@@ -37,6 +37,7 @@ with open(args.out, "w", encoding="utf-8", newline="\n") as out:
             stats["papers_missing"] += 1
             continue
         bank = json.load(open(bf, encoding="utf-8"))
+        occurrence = collections.Counter()
         paper = bank["paper"]
         ocr_pages = {n for n, pg in (paper.get("crop") or {}).get("pages", []) if pg.get("ocrPage")}
         snapshots = {a["owner"]: a["id"] for a in bank.get("assets", []) if a.get("kind") == "snapshot"}
@@ -88,7 +89,12 @@ with open(args.out, "w", encoding="utf-8", newline="\n") as out:
             if source in ("ocr", "mixed"):
                 confidence = min(confidence, 0.6)
             section = q.get("section")
-            record_id = f"{p['sha'][:12]}:{section or '-'}:{q['question_number']}"
+            base_id = f"{p['sha'][:12]}:{section or '-'}:{q['question_number']}"
+            # the same section + number twice in one paper is a numbering error; ids stay unique and stable (#2, #3 ...)
+            occurrence[base_id] += 1
+            record_id = base_id if occurrence[base_id] == 1 else f"{base_id}#{occurrence[base_id]}"
+            if occurrence[base_id] > 1:
+                flags.append("duplicate-question-number")
             # v1.1 per-formula entries (raw glyphs / OMML are not retained by the parser yet)
             formulas = []
             for where, t in [("stem", q.get("text") or "")] + [(x["label"], x.get("text") or "") for x in parts]:
@@ -113,8 +119,11 @@ with open(args.out, "w", encoding="utf-8", newline="\n") as out:
             whole_damaged = balance != 0 or whole.count("\\(") != whole.count("\\)") or whole.count("\\[") != whole.count("\\]")
             if (whole_damaged or any(not f["renders"] for f in formulas)) and "formula-unparsed" not in flags:
                 flags.append("formula-structure-damaged")  # caught independently of the parser's own detectors
+            # inputs that are not supported VCE exams (SACE, examiner reports) are archived, never knowledge-base candidates
+            if p.get("input_type", "vce") != "vce":
+                flags.append(f"input:{p.get('input_type')}")
             # admission tier the parser can certify
-            if not (q.get("text") or parts):
+            if not (q.get("text") or parts) or p.get("input_type", "vce") != "vce":
                 tier = "archive"
             elif flags or source in ("ocr", "mixed"):
                 tier = "extracted"

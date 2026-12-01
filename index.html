@@ -4662,7 +4662,7 @@ function parseQuestions(rows) {
     question.sub_parts.push(part);
   };
 
-  for (const row of rows) {
+  for (const [rowIndex, row] of rows.entries()) {
     // Word 里有人把小问编号也写进公式框。
     let text = row.text.trim().replace(/^\\\(\s*([a-l]|i{1,3}|iv|v)\.\s*\\\)\s*/, '$1. ').replace(/^\\\(\s*([a-l])\s*\\\)\.\s*/, '$1. ');
     // OCR 可能把旁边的残字读到题号前面，比如 “2a Question 6”。
@@ -4805,9 +4805,13 @@ function parseQuestions(rows) {
     }
     const only = MARKS_ONLY.exec(text);
     if (only && Number(only[1]) <= MAX_QUESTION_MARKS) {
-      // 当前小问已经有分值时，这一行是下一问的分值：文字层里它常常排在下一问文字之前（分值印得稍高）。
-      // 不覆盖上一问，留给下一个有内容的小问。
-      if (part && part.marks !== null) pendingMarks = Number(only[1]);
+      // 当前小问已经有分值时，这一行可能是下一问的分值：文字层里它会排在下一问文字之前（分值印得稍高）。
+      // 只在有版面证据时这样处理：紧接着的下一行就是小问，而且两行在竖直方向上重叠（同一页、同一视觉行）。
+      // 第 45 轮全量 A/B：不加这个条件时，改动了很多原本没问题的卷子的小问分值，收益不确定。
+      const next = rows[rowIndex + 1];
+      const sameBaseline = next && next.page === row.page && row.top !== undefined && next.top !== undefined &&
+        next.top < row.bottom && next.bottom > row.top && PART_LINE.test(next.text.trim());
+      if (part && part.marks !== null && sameBaseline) pendingMarks = Number(only[1]);
       else if (part) part.marks = Number(only[1]);
       else if (question.marks === null) question.marks = Number(only[1]); // “Part A … 15 marks” 的总分单独一行。
       continue;
