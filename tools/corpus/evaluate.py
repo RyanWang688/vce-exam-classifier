@@ -141,7 +141,8 @@ for p in papers:
     row.update({"ms": result.get("ms", 0), "error": bool(result.get("error")), "n": result.get("n", 0), "marks": result.get("marks", 0),
                 "review": result.get("review", 0), "version": result.get("version"), "subject_pred": (result.get("paper") or {}).get("subject")})
     years_ok = p["era"] in ("2006-2015", "2016+")
-    standard = {"1": 40, "2": 80}.get(p["exam"]) if years_ok else None
+    # 40/80 is the Methods / Specialist standard; Further, General and Foundation papers have other totals (not used).
+    standard = {"1": 40, "2": 80}.get(p["exam"]) if years_ok and p.get("subject_hint", "?") not in ("Further Mathematics", "General Mathematics", "Foundation Mathematics") and p.get("input_type", "vce") == "vce" else None
     row["proxy_total_ok"] = None if standard is None or row["error"] else row["marks"] == standard
     truth = gt.get(p["rel"])
     if truth:

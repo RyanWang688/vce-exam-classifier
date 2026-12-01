@@ -92,7 +92,14 @@ FURNITURE = re.compile(r"(?i)^(section\s+[a-d1-4]\b.*|.*\bcontinued\b.*|end of (
                        r"this page (is|has been) (intentionally )?(left )?blank.*|instructions.*|turn over.*|question \d+ \(continued\).*|"
                        r"answer all questions.*|.*decimal approximation.*|.*more than one mark is available.*|.*instruction to use calculus.*|"
                        r"(or )?(anti-?)?derivative or anti-?derivative\.?|or anti-?derivative\.?|.*diagrams in this (book|booklet|paper).*|.*exact (value|answer) must be given.*|"
-                       r"(otherwise )?specified\.?|.*copyright.*|.*©.*|questions?)$")
+                       r"(otherwise )?specified\.?|.*copyright.*|.*©.*|questions?|"
+                       r"unless otherwise (specified|indicated|stated).*|.*decimal answer will not be accepted.*|.*not drawn to scale.*|\d{1,3}|"
+                       r".*acceleration due to gravity.*|m ?/ ?s ?[–-]?2,?|must|"
+                       r".*answers? (must|should) be given.*|.*working must be shown.*|.*continues? (over|on the next) page.*|"
+                       r".*this page is (intentionally )?(left )?blank.*|write your responses in english.*|.*an answer is required to a question.*)$")
+COMPACT_FURNITURE = ("endofsection", "endofquestion", "endofexamination", "continuesoverpage", "continuesonthenextpage",
+                     "answerallquestions", "unlessotherwise", "inquestionswheremorethanonemark", "taketheacceleration",
+                     "thispageisblank", "writeyourresponsesinenglish", "adecimal", "workingspace")
 # Pages that are formula sheets, answer sheets or blank pages are not question content.
 NON_QUESTION_PAGE = re.compile(r"(?i)formula sheet|^\s*[a-z ]*formulas\s*$|multiple[- ]choice answer sheet|answer sheet")
 
@@ -109,6 +116,9 @@ def pdf_lines(path):
     with pdfplumber.open(path) as pdf:
         for number, page in enumerate(pdf.pages, 1):
             words = page.extract_words(keep_blank_chars=False, use_text_flow=False)
+            # Vertical margin labels ("Do not write in this area", "NHT") come out one letter per line: drop the outer
+            # 4% of the page width, and below any line made only of single characters.
+            words = [w for w in words if 0.04 * page.width < (w["x0"] + w["x1"]) / 2 < 0.96 * page.width]
             lines = collections.defaultdict(list)
             for w in words:
                 lines[round(w["top"] / 3)].append(w)
@@ -119,17 +129,27 @@ def pdf_lines(path):
                 rows.append({"text": text, "top": min(w["top"] for w in ws) / page.height,
                              "bottom": max(w["bottom"] for w in ws) / page.height, "words": ws, "h": page.height})
             pages.append((number, rows))
-    # headers / footers: same text (digits removed) on at least 40% of pages
+    # headers / footers: same text on at least 40% of pages, compared with digits removed and spaces collapsed,
+    # so "2021 SPECMATH EXAM 2 4" (even page) and "5 2021 SPECMATH EXAM 2" (odd page) are the same header.
+    # Word set (2+ letters, digits dropped): also matches headers whose section letter or word order changes per page.
+    header_key = lambda text: " ".join(sorted(set(re.findall(r"[a-z]{2,}", text.lower()))))
     sig = collections.Counter()
     for _, rows in pages:
-        for r in {re.sub(r"\d+", "#", r["text"]).strip().lower() for r in rows}:
+        for r in {header_key(r["text"]) for r in rows}:
             sig[r] += 1
-    repeated = {s for s, c in sig.items() if len(pages) >= 4 and c >= 0.4 * len(pages)}
+    repeated = {s for s, c in sig.items() if s and len(pages) >= 4 and c >= 0.4 * len(pages)}
     for _, rows in pages:
         sheet = any(NON_QUESTION_PAGE.search(r["text"]) for r in rows[:4])
         for r in rows:
-            key = re.sub(r"\d+", "#", r["text"]).strip().lower()
-            r["content"] = not sheet and key not in repeated and not is_rule_line(r["text"]) and not FURNITURE.match(r["text"].strip())
+            key = header_key(r["text"])
+            plain = re.sub(r"^[^A-Za-z0-9(]+", "", r["text"]).strip()  # bullets and stray marks before instructions
+            # single letters (vertical labels) or every letter doubled ("ssiihhtt": a rotated watermark)
+            doubled = lambda t: len(t) >= 4 and len(t) % 2 == 0 and t[::2] == t[1::2]
+            single_chars = all(len(t) <= 1 or doubled(t.strip(".")) for t in r["text"].split())
+            # some text layers have no spaces ("CONTINUESOVERPAGE"): also compare a letters-only form
+            compact = re.sub(r"[^a-z]", "", plain.lower())
+            spaceless = compact.startswith(COMPACT_FURNITURE) or re.fullmatch(r"-?\s*\d{1,3}\s*-?", plain) is not None
+            r["content"] = not sheet and not single_chars and not spaceless and key not in repeated and not is_rule_line(r["text"]) and not FURNITURE.match(plain)
     return pages
 
 

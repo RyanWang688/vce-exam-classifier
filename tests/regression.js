@@ -94,6 +94,10 @@
       { s: '2', n: 3 },
       { s: '2', n: 4 },
     ] },
+    { file: '2026 - Methods Exam 1.pdf', corpus: true, note: '文字层里下一问的 “1 mark” 排在该小问文字之前：不能覆盖上一问已有的分值，要留给下一问', total: [8, 40], checks: [
+      { n: 1, labels: ['a', 'b'], marks: [2, 1] },
+      { n: 2, labels: ['a', 'b', 'c'], marks: [1, 2, 2] },
+    ] },
     { file: 'NEAP/2018 NEAP Exam 1.pdf', corpus: true, note: '扫描件文字层题号前有杂点：“. Question 4 (4 marks)”', scan: true, total: [7, 40], checks: [] },
     { file: 'Engage/2006-engage-a-exam-1.pdf', corpus: true, note: '只有公式是文字、正文和题号是画出来的轮廓：要整页 OCR', scan: true, total: [10, 40], checks: [] },
     { file: 'Engage/2017-engage-exam-1.pdf', corpus: true, note: '同上，较新的版式', scan: true, total: [11, 40], checks: [] },

@@ -56,7 +56,7 @@ for p in papers:
     n, marks = int(r.get("n") or 0), int(r.get("marks") or 0)
     if r.get("error") or not n:
         codes["FAIL"] = 1
-    standard = {"1": 40, "2": 80}.get(p["exam"]) if p["era"] in ("2006-2015", "2016+") and p.get("input_type", "vce") == "vce" else None
+    standard = {"1": 40, "2": 80}.get(p["exam"]) if p["era"] in ("2006-2015", "2016+") and p.get("input_type", "vce") == "vce" and p.get("subject_hint", "?") not in ("Further Mathematics", "General Mathematics", "Foundation Mathematics") else None
     if standard and n:
         if marks > standard:
             codes["TOTAL_OVER"] = marks - standard
@@ -100,6 +100,9 @@ for p in papers:
                  "scan": scan_cache.get(p["sha"], "word" if p["format"] == "docx" else "unknown"),
                  "input_type": p.get("input_type", "vce"), "n": n, "marks": marks, "codes": codes, "ms": int(r.get("ms") or 0)})
 
+# Cluster only VCE exam papers; unsupported formats and non-exam inputs (reports) are counted separately.
+excluded = collections.Counter(r["input_type"] for r in rows if r["input_type"] != "vce")
+all_rows, rows = rows, [r for r in rows if r["input_type"] == "vce"]
 clusters = []
 for code, sev in SEVERITY.items():
     hit = [r for r in rows if code in r["codes"]]
@@ -113,13 +116,13 @@ for code, sev in SEVERITY.items():
                      "input_type": dist("input_type"), "examples": [r["rel"] for r in sorted(hit, key=lambda r: -r["codes"][code])[:8]]})
 clusters.sort(key=lambda c: -c["benefit"])
 clean = sum(1 for r in rows if not r["codes"])
-summary = {"commit": args.commit, "set": args.set, "split": os.path.basename(args.split), "papers": len(rows), "clean_papers": clean,
+summary = {"commit": args.commit, "set": args.set, "split": os.path.basename(args.split), "papers": len(rows), "clean_papers": clean, "excluded": dict(excluded),
            "clusters": clusters, "co_occurrence": dict(collections.Counter("+".join(sorted(r["codes"])) for r in rows if len(r["codes"]) > 1).most_common(10))}
 if args.json:
     json.dump({**summary, "papers_detail": rows}, open(args.json, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
 
 md = [f"# 错误分析：{args.set}（`{args.commit}`）", "",
-      f"- 清单 `{summary['split']}`；{len(rows)} 份卷子，没有任何错误信号的 {clean} 份（{round(100 * clean / max(1, len(rows)), 1)}%）。",
+      f"- 清单 `{summary['split']}`；{len(rows)} 份 VCE 试卷，没有任何错误信号的 {clean} 份（{round(100 * clean / max(1, len(rows)), 1)}%）。另有不参与聚类的输入：{dict(excluded) or '无'}。",
       "- 信号都是不需要标注的结构约束或与原卷的对照，见 `tools/corpus/error_analysis.py` 开头。收益 = 影响卷数 × 严重度，用来排下一轮的优先级。", "",
       "| 排名 | 错误类型 | 严重度 | 影响卷数 | 占比% | 实例数 | 收益 | 主要出版方 | 主要年代 | 格式 / 扫描 |", "|---:|---|---:|---:|---:|---:|---:|---|---|---|"]
 for i, c in enumerate(clusters, 1):

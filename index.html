@@ -4627,6 +4627,8 @@ function parseQuestions(rows) {
   let area = null;
   // 公式表插在一道题中间时，被打断的题先记下来；公式表之后接着出现它的下一个小问，就接着算这道题。
   let suspended = null;
+  // 提前出现的下一问分值（见下方 MARKS_ONLY 的说明）。
+  let pendingMarks = null;
 
   // 一个小问写完分值后出现的文字，是后面小问的共同背景，不属于前一问。
   let lead = [];
@@ -4645,12 +4647,18 @@ function parseQuestions(rows) {
     else question.text = question.text ? `${question.text}\n${text}` : text;
   };
   const addPart = (label, text) => {
+    const own = text;
     if (lead.length) {
       context = lead.join('\n');
       text = [context, text].filter(Boolean).join('\n');
       lead = [];
     }
     part = { label, text, marks: null, context };
+    // 父小问（“c.” 后面全是 i、ii）没有内容，分值给后面第一个有内容的小问。
+    if (pendingMarks !== null && own && own.trim()) {
+      part.marks = pendingMarks;
+      pendingMarks = null;
+    }
     question.sub_parts.push(part);
   };
 
@@ -4722,6 +4730,7 @@ function parseQuestions(rows) {
       const { marks, adapted_from: adaptedFrom, inline } = parseQuestionHeading(heading);
       flushLead();
       suspended = null;
+      pendingMarks = null;
       row.owner = true;
       question = {
         question_number: heading[1], section, area, marks, adapted_from: adaptedFrom,
@@ -4796,7 +4805,10 @@ function parseQuestions(rows) {
     }
     const only = MARKS_ONLY.exec(text);
     if (only && Number(only[1]) <= MAX_QUESTION_MARKS) {
-      if (part) part.marks = Number(only[1]);
+      // 当前小问已经有分值时，这一行是下一问的分值：文字层里它常常排在下一问文字之前（分值印得稍高）。
+      // 不覆盖上一问，留给下一个有内容的小问。
+      if (part && part.marks !== null) pendingMarks = Number(only[1]);
+      else if (part) part.marks = Number(only[1]);
       else if (question.marks === null) question.marks = Number(only[1]); // “Part A … 15 marks” 的总分单独一行。
       continue;
     }

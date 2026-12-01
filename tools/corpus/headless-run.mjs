@@ -31,10 +31,12 @@ const recycle = Number(opt('recycle', 20));
 const limit = Number(opt('limit', 0));
 const resume = !flag('no-resume');
 const chrome = opt('chrome', ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p)));
-if (!version || !opt('out') || !splitPath) { console.error('need --version --out --split'); process.exit(2); }
-fs.mkdirSync(out, { recursive: true });
+// --regression [pieces]: run tests/regression.js (and paper-check, bank-check) headless and exit.
+const regression = flag('regression');
+if (!regression && (!version || !opt('out') || !splitPath)) { console.error('need --version --out --split (or --regression)'); process.exit(2); }
+if (!regression) fs.mkdirSync(out, { recursive: true });
 
-const split = JSON.parse(fs.readFileSync(splitPath, 'utf8'));
+const split = regression ? { papers: [] } : JSON.parse(fs.readFileSync(splitPath, 'utf8'));
 let items = split.papers.filter((p) => sets.includes(p.set)).map((p) => ({ rel: p.rel, sha: p.sha, base: p.base || 'corpus', ext: path.extname(p.rel).toLowerCase() }));
 if (limit) items = items.slice(0, limit);
 const done = (item) => {
@@ -121,6 +123,37 @@ async function loadPage(client) {
     try { if (await evaluate(client, `typeof analyzeCurrent === 'function' && typeof memoryDriver === 'function' && document.readyState === 'complete'`)) break; } catch { /* navigating */ }
   }
   await evaluate(client, `new Promise((r, j) => { const s = document.createElement('script'); s.src = '/tools/corpus/corpus-run.js?' + Date.now(); s.onload = r; s.onerror = j; document.head.append(s); })`);
+}
+
+if (regression) {
+  const only = opt('regression') && !opt('regression').startsWith('--') ? opt('regression').split(',') : null;
+  const { proc, client } = await startChrome(0);
+  const t0 = Date.now();
+  let failed = 0;
+  try {
+    await loadPage(client);
+    const load = (file, ready) => evaluate(client, `new Promise((r) => { ${ready} = null; const s = document.createElement('script'); s.src = '/tests/${file}?' + Date.now(); document.head.append(s); const t = setInterval(() => { if (${ready}) { clearInterval(t); r(true); } }, 500); })`);
+    await evaluate(client, `window.regressionOnly = ${JSON.stringify(only)}`);
+    await load('regression.js', 'window.regressionReport');
+    const report = await evaluate(client, 'window.regressionReport');
+    report.forEach((r) => console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.file}${r.ok ? '' : '  ' + r.failures.join(' | ')}`));
+    failed += report.filter((r) => !r.ok).length;
+    console.log(`regression: ${report.filter((r) => r.ok).length} / ${report.length} passed`);
+    if (!only) {
+      await load('paper-check.js', 'window.paperCheckReport');
+      await load('bank-check.js', 'window.bankCheckReport');
+      const paper = await evaluate(client, 'window.paperCheckReport');
+      const bankFailures = await evaluate(client, 'window.bankCheckReport.failures');
+      console.log(`paper-check failures: ${paper.length}; bank-check failures: ${bankFailures.length}`);
+      [...paper, ...bankFailures].forEach((f) => console.log('  ', typeof f === 'string' ? f : JSON.stringify(f)));
+    }
+  } finally {
+    client.close();
+    proc.kill();
+    server.close();
+  }
+  console.log(`${Math.round((Date.now() - t0) / 1000)} s`);
+  process.exit(failed ? 1 : 0);
 }
 
 // ---------- run ----------
