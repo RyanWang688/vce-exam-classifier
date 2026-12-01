@@ -34,6 +34,7 @@ source: 文字层（卷后附答案，不算题）; parts: complete
 -8: 6 [a 1, b 4, c 1]
 
 ## Engage/2016-engage-a-exam-1.pdf
+# v2（第 43 轮）：这份卷子是开发集卷子的重复发行，已移入开发集，不再计入本集合的指标；标注保留。
 subject: Mathematical Methods; exam: 1; total: 40
 source: 文字层，每题末尾有 Total; parts: complete
 -1: 4 [a 2, b 2]

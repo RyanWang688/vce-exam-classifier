@@ -54,6 +54,7 @@ source: 文字层; parts: partial
 -11: 4
 
 ## Engage/2016-engage-a-exam-2.pdf
+# v2（第 43 轮）：这份卷子是开发集卷子的重复发行，已移入开发集，不再计入本集合的指标；标注保留。
 subject: Mathematical Methods; exam: 2; total: 80
 source: 文字层，每题末尾 “Total: N marks”; parts: partial
 A1-20: 1
@@ -63,6 +64,7 @@ B3: 13
 B4: 13
 
 ## FHS/2021/2021 Methods Trial Exam 1.pdf
+# v2（第 43 轮）：这份卷子是开发集卷子的重复发行，已移入开发集，不再计入本集合的指标；标注保留。
 subject: Mathematical Methods; exam: 1; total: 40
 source: 文字层; parts: partial
 -1: 3

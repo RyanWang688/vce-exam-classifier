@@ -89,6 +89,11 @@
     { file: 'Kilbaha/2016 Kilbaha Exam 1.pdf', corpus: true, note: '同上；分值只写在题号行时小问不分分值', total: [10, 40], checks: [
       { n: 2, labels: ['i', 'ii'], marks: [null, null] },
     ] },
+    { file: 'NEAP/2006 NEAP Exam 2.pdf', corpus: true, note: '公式表插在 Q1 中间：公式表之后的 d 小问和 Total 仍属于 Q1；正文 “Sections of the waterslide” 不是 Section 标题', total: [26, 80], checks: [
+      { s: '2', n: 1, labels: ['a', 'a.i', 'a.ii', 'b', 'c', 'd'] },
+      { s: '2', n: 3 },
+      { s: '2', n: 4 },
+    ] },
     { file: 'NEAP/2018 NEAP Exam 1.pdf', corpus: true, note: '扫描件文字层题号前有杂点：“. Question 4 (4 marks)”', scan: true, total: [7, 40], checks: [] },
     { file: 'Engage/2006-engage-a-exam-1.pdf', corpus: true, note: '只有公式是文字、正文和题号是画出来的轮廓：要整页 OCR', scan: true, total: [10, 40], checks: [] },
     { file: 'Engage/2017-engage-exam-1.pdf', corpus: true, note: '同上，较新的版式', scan: true, total: [11, 40], checks: [] },
