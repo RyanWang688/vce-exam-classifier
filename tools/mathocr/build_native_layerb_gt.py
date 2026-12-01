@@ -123,3 +123,13 @@ gt = {
 }
 json.dump(gt, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(len(rows), "items", len(set(gt["groups"].values())), "groups", len(papers), "papers")
+
+# Human adjudication (2026-12-02): items the frozen scorer v2.2 marks wrong that a person confirmed, by looking at
+# the page and the prediction, to be the same mathematics in another spelling. Listed per route; the scorer is not changed.
+ADJ = {
+    "\operatorname*{Pr} is the upright Pr of the page (the * only changes limit placement); the starred form also makes the scorer see a spurious * operator": ["fhs22q9_p1", "fhs22q9_p2", "fhs22q9_p3"],
+    "\left[\begin{array}{c}...\end{array}\right] is the same column vector / matrix as bmatrix (rows, columns and entries identical)": ["hef09q13_mat"],
+}
+gt["adjudication"] = {it: {route: {"correct": True, "reason": reason} for route in ("mfr_oracle", "mfr_layerB", "mfr_layerB_trim")} for reason, its in ADJ.items() for it in its}
+gt["adjudication_not_granted"] = {"fhs22q10_pdf": "prediction drops the & column separators of cases (value and condition in one cell): a 2D-structure difference, kept as wrong"}
+json.dump(gt, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
