@@ -1,0 +1,63 @@
+{
+ "run": "f301a25 frozen baseline, dev+val 635 papers, 4 workers (D:/workshop/vce-bank/base48)",
+ "status": "verified",
+ "evidence": {
+  "run_id": "f301a25-2026-12-01T164108545Z-43216",
+  "integrity": "ok",
+  "served_commit": "f301a25e3c5e4122001f89f5903b12df3a3f74e1",
+  "code_fingerprint_start_equals_end": true,
+  "inputs_verified_against_manifest": true,
+  "browser": "Chrome/158.0.8127.88",
+  "papers": 635,
+  "ran": 635,
+  "runner_failed": 0,
+  "result_versions": {
+   "f301a25": 635
+  },
+  "error_state_papers": 24,
+  "error_state_papers_same_as_d736f6d": true,
+  "wall_seconds": 2487,
+  "paper_wall_ms": {
+   "p50": 7105,
+   "p95": 84322,
+   "p99": 127208,
+   "max": 201037
+  },
+  "resources": {
+   "ours_mb": {
+    "p50": 6246,
+    "p95": 7150,
+    "max": 7810
+   },
+   "cpu_pct": {
+    "p50": 73,
+    "p95": 89
+   },
+   "avail_mb_min": 9311
+  }
+ },
+ "determinism_evidence": "same code family (5e43b89/f301a25) 60-paper stratified subset: 60/60 identical across 3 runs (orders, concurrency 6/2, fresh processes); f301a25 vs 5e43b89 differs only in the intended MAV 2005 integral limit (docs/eval/2026-12-02-round48.md)",
+ "diff_vs_d736f6d": {
+  "papers_differing": 139,
+  "by_cause": {
+   "big_operator": 47,
+   "integral": 88,
+   "split": 2,
+   "other": 2
+  },
+  "question_count_or_marks_changed": [
+   "MAV/1997-mav-exam-1.PDF: 21->33 questions, 37->65 marks (now split as a two-up scan)",
+   "MAV/1996-mav-exam-2.PDF: 56->66 marks (now split as a two-up scan)"
+  ],
+  "other": [
+   "NEAP/2000-neap-exam-1.PDF: OCR noise around \\prod",
+   "Engage/2006-engage-d-exam-2.pdf: page route flips between text layer and OCR (known fragility)"
+  ],
+  "method": "tools/corpus/attribute_diffs.py; big_operator = every changed question contains an integral/sum/product in either version"
+ },
+ "limits": [
+  "determinism shown on a 60-paper subset, not on all 635 papers",
+  "the two split-decision changes are not yet checked against the originals (likely improvements: more questions and marks found)",
+  "a result label alone does not prove executed code; evidence is the frozen checkout, start/end fingerprints and input hashes"
+ ]
+}

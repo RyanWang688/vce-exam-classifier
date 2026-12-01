@@ -6,7 +6,7 @@ Usage: python -I fidelity_sample.py --results <run dir> --split <split json> --s
 Two parts, reported separately (never merged into one rate):
   representative: 40 questions drawn uniformly at random from all warning-free dev VCE questions with >= 1 formula
                   (estimates the overall silent-error rate);
-  targeted:       60 questions, 10 per high-risk structure (fraction, integral, vector, complex/conjugate,
+  targeted:       --per-stratum per high-risk structure (round 48: 9 x 8 strata = 72) (fraction, integral, vector, complex/conjugate,
                   matrix/piecewise, scripts), chosen by LaTeX features of the OUTPUT and of the native text where
                   available; plus source strata (OCR pages, Word) of 10 each when present. A question is drawn once.
 The plan records seed, strata definitions, pool sizes, counts of formulas, publisher / era / format of every pick,
@@ -23,6 +23,9 @@ ap.add_argument("--set", default="dev")
 ap.add_argument("--seed", type=int, default=4601)
 ap.add_argument("--out", required=True)
 ap.add_argument("--render")
+ap.add_argument("--representative", type=int, default=40)
+ap.add_argument("--fill-stratum", help="NAME=REGEX: extra stratum that fills any shortfall")
+ap.add_argument("--per-stratum", type=int, default=10, help="targeted picks per stratum (8 strata: 6 structures + OCR + Word)")
 args = ap.parse_args()
 if args.set != "dev":
     sys.exit("fidelity review samples are drawn from dev only")
@@ -58,7 +61,7 @@ for p in split["papers"]:
         source = "docx" if p["format"] == "docx" else ("ocr" if pages and pages & ocr_pages else "text-layer")
         pool.append({"rel": p["rel"], "section": q.get("section") or "", "number": str(q["question_number"]), "publisher": p["publisher"],
                      "era": p["era"], "format": p["format"], "source": source, "formulas": len(formulas),
-                     "structures": [k for k, rx in STRUCTURES.items() if re.search(rx, text)]})
+                     "structures": [k for k, rx in STRUCTURES.items() if re.search(rx, text)], "text_for_fill": text})
 rng = random.Random(args.seed)
 taken = set()
 key = lambda x: (x["rel"], x["section"], x["number"])
@@ -74,19 +77,31 @@ def draw(cands, n, stratum):
     return out
 
 
-plan = {"seed": args.seed, "set": args.set, "results": os.path.basename(os.path.normpath(args.results)), "split": os.path.basename(args.split),
+plan = {"seed": args.seed, "representative_n": args.representative, "per_stratum": args.per_stratum, "set": args.set, "results": os.path.basename(os.path.normpath(args.results)), "split": os.path.basename(args.split),
         "pool_warning_free_formula_questions": len(pool), "structures": STRUCTURES, "representative": [], "targeted": [], "pool_sizes": {}}
-plan["representative"] = draw(list(pool), 40, "representative")
+plan["representative"] = draw(list(pool), args.representative, "representative")
 for name in STRUCTURES:
     cands = [c for c in pool if name in c["structures"] and c["source"] == "text-layer"]
     plan["pool_sizes"][name] = len(cands)
-    plan["targeted"] += draw(cands, 10, f"structure:{name}")
+    plan["targeted"] += draw(cands, args.per_stratum, f"structure:{name}")
 for src in ("ocr", "docx"):
     cands = [c for c in pool if c["source"] == src]
     plan["pool_sizes"][f"source:{src}"] = len(cands)
-    plan["targeted"] += draw(cands, 10, f"source:{src}")
+    plan["targeted"] += draw(cands, args.per_stratum, f"source:{src}")
+# A stratum can be smaller than --per-stratum (round 48: only 2 warning-free OCR questions exist in dev, because the
+# warning system flags almost all OCR output). The shortfall is filled from one extra stratum declared up front with
+# --fill-stratum NAME=REGEX (text-layer only), so the targeted total stays 8 x per-stratum; the plan records both.
+if args.fill_stratum:
+    name, rx = args.fill_stratum.split("=", 1)
+    shortfall = 8 * args.per_stratum - len(plan["targeted"])
+    cands = [c for c in pool if re.search(rx, c.get("text_for_fill", "")) and c["source"] == "text-layer"]
+    plan["pool_sizes"][f"fill:{name}"] = len(cands)
+    plan["shortfall_filled"] = {"stratum": name, "regex": rx, "n": max(0, shortfall)}
+    if shortfall > 0:
+        plan["targeted"] += draw(cands, shortfall, f"fill:{name}")
 for i, item in enumerate(plan["representative"] + plan["targeted"]):
     item["id"] = f"F{i:03d}"
+    item.pop("text_for_fill", None)  # the plan holds no exam text
 plan["counts"] = {"representative": len(plan["representative"]), "targeted": len(plan["targeted"]),
                   "by_stratum": dict(collections.Counter(x["stratum"] for x in plan["targeted"])),
                   "formulas_in_sample": sum(x["formulas"] for x in plan["representative"] + plan["targeted"]),
