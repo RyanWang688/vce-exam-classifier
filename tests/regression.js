@@ -106,6 +106,11 @@
     { file: 'TSSM/2007 TSSM Exam 2.pdf', corpus: true, note: '同上；下限是负数时负号不能和下限分开', total: [26, 80], checks: [
       { s: '1', n: 22, has: ['\\int_{-3}^{1}', '\\int_{1}^{5}', '\\int_{-3}^{5}'], lacks: ['\\int_{3}^{1}'] },
     ] },
+    { file: '2019/NEAP/2019-neap-exam-2.pdf', corpus: true, note: '积分号右边被积函数的指数（x²、u^{3/2}）不是积分上限，也不能丢掉（第 48 轮，积分修复差异核对发现：3 被丢失）', total: [26, 80], checks: [
+      { s: 'A', n: 7, has: ['\\int x^{2}', '3--'], lacks: ['\\int^{2}', '\\int^{3', '\\int^{-'] },
+      // known：这份 PDF 的分数线是破折号字形（“1--”“3--”），1/6、3/2 都没还原成分数；与积分无关，属于字体 / 分数重建问题（待做）。
+      { s: 'A', n: 7, has: ['\\frac{3}{2}', '\\frac{1}{6}'], known: true },
+    ] },
     { file: 'NEAP/2018 NEAP Exam 1.pdf', corpus: true, note: '扫描件文字层题号前有杂点：“. Question 4 (4 marks)”', scan: true, total: [7, 40], checks: [] },
     { file: 'Engage/2006-engage-a-exam-1.pdf', corpus: true, note: '只有公式是文字、正文和题号是画出来的轮廓：要整页 OCR', scan: true, total: [10, 40], checks: [] },
     { file: 'Engage/2017-engage-exam-1.pdf', corpus: true, note: '同上，较新的版式', scan: true, total: [11, 40], checks: [] },
@@ -117,7 +122,10 @@
   async function runFile(path, corpus) {
     const url = corpus ? `/tmp-fixtures/corpus/${path.split('/').map(encodeURIComponent).join('/')}` : `/tmp-fixtures/vcaa/${path}`;
     const name = path.split('/').pop();
-    const blob = await (await fetch(url)).blob();
+    const response = await fetch(url);
+    // 本机没有这份卷子：记为缺失（MISSING），既不算通过，也不算普通失败。
+    if (!response.ok) throw Object.assign(new Error(`本机没有测试卷 ${path}`), { missing: true });
+    const blob = await response.blob();
     const type = name.endsWith('.pdf') ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     const transfer = new DataTransfer();
     transfer.items.add(new File([blob], name, { type }));
@@ -193,8 +201,9 @@
       const only = window.regressionOnly;
       for (const item of CASES.filter((c) => !only || only.some((piece) => c.file.includes(piece)))) {
         let failures;
-        try { failures = await runCase(item); } catch (e) { failures = [`运行失败：${e.message || e}`]; }
-        report.push({ file: item.file, note: item.note, ok: !failures.length, failures, known: failures.known || [] });
+        let missing = false;
+        try { failures = await runCase(item); } catch (e) { missing = Boolean(e.missing); failures = [missing ? e.message : `运行失败：${e.message || e}`]; }
+        report.push({ file: item.file, note: item.note, ok: !failures.length, missing, failures, known: failures.known || [] });
         console.log(`${failures.length ? '✗' : '✓'} ${item.file}`, failures);
       }
     } finally {

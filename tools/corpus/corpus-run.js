@@ -58,6 +58,9 @@ window.__corpusRun = async ({ from = 0, to = Infinity, only = null, out = 'http:
       entry.sections = [...new Set(qs.map((q) => q.section || ''))];
       entry.numbers = qs.map((q) => `${(q.section || '').slice(-1)}${q.question_number}`).join(',');
       entry.pages = state.pdf ? state.pdf.numPages : null;
+      // 资源分析：OCR 各阶段的调用次数和耗时（index.html 的 ocr_resources），以及页面 JS 堆（不含 OCR worker 线程的内存）。
+      entry.ocr = (state.meta && state.meta.ocr_resources) || null;
+      entry.js_heap_mb = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 2 ** 20) : null;
       if (qs.length && state.paper) {
         const { paper, questions, assets } = currentPaperRecords();
         const files = [];

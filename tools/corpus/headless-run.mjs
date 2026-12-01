@@ -17,6 +17,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
+import { startSampler } from './resource-sampler.mjs';
 
 const sha256File = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
@@ -198,9 +199,11 @@ if (regression) {
     await evaluate(client, `window.regressionOnly = ${JSON.stringify(only)}`);
     await load('regression.js', 'window.regressionReport');
     const report = await evaluate(client, 'window.regressionReport');
-    report.forEach((r) => console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.file}${r.ok ? '' : '  ' + r.failures.join(' | ')}${(r.known || []).length ? '  KNOWN: ' + r.known.join(' | ') : ''}`));
+    report.forEach((r) => console.log(`${r.ok ? 'PASS' : r.missing ? 'MISSING' : 'FAIL'} ${r.file}${r.ok ? '' : '  ' + r.failures.join(' | ')}${(r.known || []).length ? '  KNOWN: ' + r.known.join(' | ') : ''}`));
     failed += report.filter((r) => !r.ok).length;
-    console.log(`regression: ${report.filter((r) => r.ok).length} / ${report.length} passed`);
+    // missing fixtures are never counted as passed: report them apart from the cases that actually ran
+    const ran = report.filter((r) => !r.missing);
+    console.log(`regression: ${ran.filter((r) => r.ok).length} / ${ran.length} run cases passed; ${report.length - ran.length} MISSING fixtures (not run, not passed)`);
     if (!only) {
       await load('paper-check.js', 'window.paperCheckReport');
       await load('bank-check.js', 'window.bankCheckReport');
@@ -230,6 +233,8 @@ const monitor = setInterval(() => {
   const used = os.totalmem() - os.freemem();
   peakRss = Math.max(peakRss, used);
 }, 1000);
+// this run's Chrome processes are recognised by their profile directory (vce-headless-<port>-<n>)
+const sampler = regression ? null : startSampler(`vce-headless-${port}-`, Number(opt('sample-ms') || 10000));
 
 async function worker(n) {
   const { proc, client } = await startChrome(n);
@@ -241,6 +246,7 @@ async function worker(n) {
       inFlight += 1;
       if (sinceLoad >= recycle) { await loadPage(client); sinceLoad = 0; }
       const t = Date.now();
+      const concurrent = inFlight; // papers already running on other instances when this one started
       let ok = true;
       try {
         await evaluate(client, `__corpusRun({ version: ${JSON.stringify(version)}, items: [${JSON.stringify(item)}], out: 'http://127.0.0.1:${port}/out/', resume: false })`);
@@ -253,7 +259,7 @@ async function worker(n) {
       sinceLoad += 1;
       finished += 1;
       if (!ok) failedRuns += 1;
-      results.push({ rel: item.rel, wall_ms: Date.now() - t, worker: n, runner_ok: ok });
+      results.push({ rel: item.rel, wall_ms: Date.now() - t, start_s: Math.round((t - started) / 1000), concurrent, worker: n, runner_ok: ok });
       // completed + failed + in flight + queued always equals the papers to run
       if (finished % 10 === 0 || !queue.length) {
         console.log(`completed ${finished - failedRuns}, failed ${failedRuns}, in flight ${inFlight}, queued ${queue.length} / total ${toRun} (${((Date.now() - started) / 1000).toFixed(0)} s)`);
@@ -267,6 +273,7 @@ async function worker(n) {
 
 await Promise.all(Array.from({ length: Math.min(workers, Math.max(1, queue.length)) }, (_, n) => worker(n)));
 clearInterval(monitor);
+const resources = sampler ? sampler.stop() : null;
 server.close();
 const wall = (Date.now() - started) / 1000;
 const endPrint = fingerprint();
@@ -285,9 +292,11 @@ const summary = {
     return { p50: q(0.5), p95: q(0.95), p99: q(0.99), max: xs[xs.length - 1] ?? null };
   })(),
   machine: { cpus: os.cpus().length, cpu: os.cpus()[0].model, ram_gb: +(os.totalmem() / 2 ** 30).toFixed(1), system_ram_used_peak_gb: +(peakRss / 2 ** 30).toFixed(1), node: process.version, chrome },
+  resources: resources && { ...resources, samples: undefined },
   date: new Date().toISOString(), per_paper: results,
 };
 fs.writeFileSync(path.join(out, '_run.json'), JSON.stringify(summary, null, 1));
+if (resources) fs.writeFileSync(path.join(out, '_resources.json'), JSON.stringify(resources));
 console.log(`done: ${results.length} papers in ${Math.round(wall)} s (${summary.papers_per_minute}/min), system RAM in use at peak ${summary.machine.system_ram_used_peak_gb} GB`);
 if (lockFile && fs.existsSync(lockFile)) fs.unlinkSync(lockFile);
 console.log(`run ${runId}: integrity ${integrity}`);

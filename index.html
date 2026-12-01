@@ -1687,7 +1687,53 @@ const pageTurns = new Map();    // 页码 → 横放扫描件要补转的角度�
 function turnedViewport(page, scale) {
   return page.getViewport({ scale, rotation: (page.rotate + (pageTurns.get(page.pageNumber) || 0)) % 360 });
 }
+// ---------- 试卷级 OCR 资源（唯一的创建、使用、释放入口） ----------
+// Tesseract 的自适应分类器会从识别过的页面学习，worker 带着可变状态，所以作用域是“一份卷子的一个阶段”：
+// runRules 开始时释放上一份卷子的 worker，切分（判断方向）用一个，读题前再换一个，卷子结束时一定释放。
+// 不跨卷子复用：没有证据表明 Tesseract.js 能把自适应状态完全重置。
+// 每个阶段的调用次数和耗时记进 state.meta.ocr_resources，用来分析资源成本（不进核心输出，不影响确定性比较）。
 let ocrWorker = null;
+let ocrStats = null;
+function resetOcrStats() {
+  ocrStats = { worker_inits: 0, init_ms: 0, release_ms: 0, split_ms: 0, read_ms: 0, stages: {} };
+}
+async function ocrWorkerReady() {
+  if (!window.Tesseract) throw new UserError('OCR 组件未加载', 'Tesseract.js 没能从 CDN 加载，请检查网络后刷新页面。');
+  if (!ocrWorker) {
+    const t = performance.now();
+    ocrWorker = await window.Tesseract.createWorker('eng');
+    if (ocrStats) { ocrStats.worker_inits += 1; ocrStats.init_ms += performance.now() - t; }
+  }
+  return ocrWorker;
+}
+async function ocrRecognize(image, stage) {
+  const worker = await ocrWorkerReady();
+  const t = performance.now();
+  const result = await worker.recognize(image);
+  if (ocrStats) {
+    const s = ocrStats.stages[stage] || (ocrStats.stages[stage] = { calls: 0, ms: 0 });
+    s.calls += 1;
+    s.ms += performance.now() - t;
+  }
+  return result;
+}
+async function releaseOcrWorker() {
+  if (!ocrWorker) return;
+  const old = ocrWorker;
+  ocrWorker = null;
+  const t = performance.now();
+  await old.terminate();
+  if (ocrStats) ocrStats.release_ms += performance.now() - t;
+}
+function ocrStatsSnapshot() {
+  if (!ocrStats) return null;
+  const r = (v) => Math.round(v);
+  return {
+    worker_inits: ocrStats.worker_inits, init_ms: r(ocrStats.init_ms), release_ms: r(ocrStats.release_ms),
+    split_ms: r(ocrStats.split_ms), read_ms: r(ocrStats.read_ms),
+    stages: Object.fromEntries(Object.entries(ocrStats.stages).map(([k, v]) => [k, { calls: v.calls, ms: r(v.ms) }])),
+  };
+}
 
 function cleanPdfText(text) {
   return text
@@ -1819,14 +1865,11 @@ function copyCanvas(canvas) {
 }
 
 // 没有文字层的页面用 OCR 识别，得到和文字层相同的结构，后面的规则不用区分来源。
-async function ocrPageCells(number, viewport) {
-  if (!window.Tesseract) {
-    throw new UserError('OCR 组件未加载', 'Tesseract.js 没能从 CDN 加载，请检查网络后刷新页面。');
-  }
-  if (!ocrWorker) ocrWorker = await window.Tesseract.createWorker('eng');
+async function ocrPageCells(number, viewport, stage = 'read') {
+  await ocrWorkerReady();
   const canvas = await getPageCanvas(number);
   const clean = withoutSideBars(canvas);
-  const { data } = await ocrWorker.recognize(clean);
+  const { data } = await ocrRecognize(clean, stage);
   ocrLayouts.set(number, ocrLayoutFrom(data, clean === canvas ? copyCanvas(canvas) : clean, viewport));
   const scale = viewport.width / canvas.width;
   const cells = [];
@@ -1915,7 +1958,7 @@ async function commonWordHits(canvas, turn) {
   ctx.translate(turned.width / 2, turned.height / 2);
   ctx.rotate(turn * Math.PI / 180);
   ctx.drawImage(canvas, -canvas.width * scale / 2, -canvas.height * scale / 2, canvas.width * scale, canvas.height * scale);
-  const { data } = await ocrWorker.recognize(turned);
+  const { data } = await ocrRecognize(turned, 'orient');
   return String(data.text || '').toLowerCase().split(/[^a-z]+/).filter((t) => COMMON_WORDS.has(t)).length;
 }
 async function orientPage(page, number) {
@@ -1923,7 +1966,6 @@ async function orientPage(page, number) {
   const canvas = await getPageCanvas(number);
   const ratio = sidewaysRatio(canvas);
   if (ratio < 1.1 || (ratio < 2.5 && !documentTurn && uprightVotes >= 2)) return false;
-  if (!ocrWorker) ocrWorker = await window.Tesseract.createWorker('eng');
   const upright = ratio >= 2.5 ? 0 : await commonWordHits(canvas, 0);
   let best = { turn: 0, hits: -1 };
   for (const turn of documentTurn ? [documentTurn] : [90, 270]) {
@@ -3204,8 +3246,14 @@ function applyBigOperators(atoms) {
   ops.forEach((op) => {
     const integral = op.ch === '∫';
     const { mid, reach } = geometry(op);
-    const small = list.filter((a) => a !== op && a.size < Math.min(op.size, 12.5) * SCRIPT_RATIO && Math.abs(a.y - mid) < reach && Math.abs(a.y - mid) >= op.size * 0.15 &&
-      (!nearestOp.has(a) || nearestOp.get(a) === op));
+    const scriptSize = Math.min(op.size, 12.5) * SCRIPT_RATIO;
+    // 被积函数从积分号右边第一个正常字号的字开始：从那里或更右边开始的小字是被积函数自己的上下标
+    // （∫x²√… 的 2、6∫u^{3/2}du 的 3/2），不是积分上下限（第 48 轮：曾被当成上限，还丢了一个 3）。
+    const bodyStart = integral
+      ? Math.min(Infinity, ...list.filter((a) => a !== op && a.size >= scriptSize && a.x0 >= op.x1 - op.size * 0.2 && a.top < op.bottom && a.bottom > op.top).map((a) => a.x0))
+      : Infinity;
+    const small = list.filter((a) => a !== op && a.size < scriptSize && Math.abs(a.y - mid) < reach && Math.abs(a.y - mid) >= op.size * 0.15 &&
+      a.x0 < bodyStart && (!nearestOp.has(a) || nearestOp.get(a) === op));
     const pick = (group) => {
       const sorted = group.sort((a, b) => a.x0 - b.x0);
       if (!integral) return sorted.filter((a) => a.x1 > op.x0 - op.size * 0.6 && a.x0 < op.x1 + op.size * 0.6);
@@ -4459,7 +4507,6 @@ async function readPdfRows(onPage = () => {}) {
       // 这时整页再 OCR 一遍，OCR 读出的常见词明显更多才改用 OCR 的结果。
       const words = commonWordCount(rows.map((row) => latexToPlain(row.text)).join(' '));
       if (!images && words < 3 && window.Tesseract) {
-        if (!ocrWorker) ocrWorker = await window.Tesseract.createWorker('eng');
         const scanned = await ocrPageCells(number, viewport);
         if (commonWordCount(scanned.map((cell) => cell.text).join(' ')) >= words + 8) {
           ocrCells.set(number, scanned);
@@ -4544,9 +4591,15 @@ async function recoverMissingQuestions(pages) {
       if (retried.has(number) || !ocrCells.has(number)) continue;
       retried.add(number);
       const viewport = { width: page.width, height: page.height };
-      await ocrWorker.setParameters({ tessedit_pageseg_mode: '11' });
-      const cells = await ocrPageCells(number, viewport);
-      await ocrWorker.setParameters({ tessedit_pageseg_mode: '3' });
+      // 换成稀疏文字模式重读这一页；出错时也要换回来，否则同一份卷子后面的页都按稀疏模式读。
+      const worker = await ocrWorkerReady();
+      await worker.setParameters({ tessedit_pageseg_mode: '11' });
+      let cells;
+      try {
+        cells = await ocrPageCells(number, viewport, 'retry');
+      } finally {
+        await worker.setParameters({ tessedit_pageseg_mode: '3' });
+      }
       const rows = bestOcrRows(number, viewport, cells);
       const found = (list) => list.filter((row) => QUESTION_LINE.test(row.text.trim())).length;
       if (found(rows) > found(page.rows)) {
@@ -8370,10 +8423,12 @@ async function parseByRules(taxonomy) {
     ocrCells.clear();
     ocrLayouts.clear();
     // 读题前再换一次：切分时判断方向用过的 worker 不带进读题，读题结果和不切分时一样只取决于这份卷子本身。
-    await freshOcrWorker();
+    await releaseOcrWorker();
+    const readStarted = performance.now();
     pages = await readPdfRows((number, total) => {
       $('loaderText').textContent = `正在读取第 ${number} / ${total} 页…`;
     });
+    if (ocrStats) ocrStats.read_ms += performance.now() - readStarted;
     paperText = pages.map((page) => page.rows.map((row) => row.text).join('\n')).join('\n');
     pages.forEach((page) => { page.allRows = page.rows; });
     removeRepeatedRows(pages);
@@ -8500,21 +8555,27 @@ async function splitTwoUpScan() {
   return true;
 }
 
-// Tesseract 的自适应分类器会从识别过的页面学习：同一个 worker 连续处理几份卷子时，后面卷子的识别结果
-// 取决于前面处理过什么（同一份扫描件单独跑 28 题、排在别的卷子后面跑 27 题）。每份卷子换一个新的 worker，
-// 而且要在第一次 OCR 之前换：一纸两页的切分会先用 OCR 判断页面方向（单独跑 4 题 60 分，排在 IARTV 1994 后面 1 题 11 分）。
-async function freshOcrWorker() {
-  if (ocrWorker) {
-    const old = ocrWorker;
-    ocrWorker = null;
-    await old.terminate();
+// 一份卷子的 OCR 资源从这里开始、在这里结束（见 ocrWorkerReady 上面的说明）。
+// 必须在第一次 OCR 之前释放上一份卷子的 worker：一纸两页的切分会先用 OCR 判断页面方向
+// （单独跑 4 题 60 分，排在 IARTV 1994 后面 1 题 11 分）。卷子结束时也释放，不让空闲的 worker 占着内存等下一份。
+async function runRules(taxonomy, started) {
+  resetOcrStats();
+  await releaseOcrWorker();
+  try {
+    await runRulesForPaper(taxonomy, started);
+  } finally {
+    await releaseOcrWorker();
+    if (state.meta) state.meta.ocr_resources = ocrStatsSnapshot();
   }
 }
 
-async function runRules(taxonomy, started) {
+async function runRulesForPaper(taxonomy, started) {
   state.figuresSkipped = false;
-  await freshOcrWorker();
-  if (state.sourceKind === 'pdf') await splitTwoUpScan();
+  if (state.sourceKind === 'pdf') {
+    const splitStarted = performance.now();
+    await splitTwoUpScan();
+    ocrStats.split_ms += performance.now() - splitStarted;
+  }
   const { paper, questions, coverNote } = await parseByRules(taxonomy);
   if (state.sourceKind !== 'docx') {
     await attachPdfImages(questions, (index, total) => {

@@ -1,0 +1,1234 @@
+{
+ "name": "native-PDF Layer B reference (fresh dev pages, not used for any earlier scorer or parser development)",
+ "created": "2026-12-02",
+ "split": "v4 dev only",
+ "scorer_frozen_before_annotation": "v2.2 e32067e9",
+ "method": "boxes chosen by hand on 150-dpi grid pages; reference LaTeX written by a person from the page image, not from any text layer or parser output; every formula inside each listed question region is annotated (exhaustive), so detections there that match nothing are false positives",
+ "box_dpi": 150,
+ "roots": {
+  "corpus": "tmp-fixtures/corpus"
+ },
+ "papers": {
+  "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf": {
+   "base": "corpus",
+   "sha256": "00ebfd9ee685992b23b5348f85286600c349208d1d1775a705d22921db94aca5",
+   "set": "dev",
+   "input": "native PDF, clean Times maths"
+  },
+  "2012/MAV/2012 MAV Trial Exam 2.pdf": {
+   "base": "corpus",
+   "sha256": "0cb19a9da6961914d901ffdfe0d748779a37c6b30f0c1a41cb9ddf916346e062",
+   "set": "dev",
+   "input": "native PDF, MathType"
+  },
+  "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf": {
+   "base": "corpus",
+   "sha256": "0518214c1cb1cfac8b8874397182025d9b9aa89fc64f80261fe0c5cb36b0c2e7",
+   "set": "dev",
+   "input": "native PDF, MathType matrices"
+  },
+  "2002/[Specialist] 2002 MAV Exam 1.pdf": {
+   "base": "corpus",
+   "sha256": "06915f858f6af9160cda7a32c4e32b1951ea97aff04c0c3576ac109cf1dbea58",
+   "set": "dev",
+   "input": "native PDF, tilde vectors and conjugates"
+  },
+  "2019/NEAP/2019-neap-exam-2.pdf": {
+   "base": "corpus",
+   "sha256": "35fbc200bc5b69199cbc220b5e0114cec263ae8f80f8f93ae606ca6d9f517685",
+   "set": "dev",
+   "input": "native PDF, broken font encoding (fraction bars as dashes, radical lost)"
+  }
+ },
+ "items": {
+  "fhs22q9_A": "A",
+  "fhs22q9_B": "B",
+  "fhs22q9_p1": "\\Pr(A|B)=\\frac{1}{2}",
+  "fhs22q9_p2": "\\Pr(A'\\cap B')=\\frac{1}{5}",
+  "fhs22q9_p3": "\\Pr(A\\cap B')",
+  "fhs22q9_oA": "\\frac{3}{10}",
+  "fhs22q9_oB": "\\frac{1}{5}",
+  "fhs22q9_oC": "\\frac{2}{5}",
+  "fhs22q9_oD": "\\frac{3}{5}",
+  "fhs22q9_oE": "\\frac{1}{2}",
+  "fhs22q10_f": "f(x)",
+  "fhs22q10_pdf": "f(x)=\\begin{cases}\\frac{x}{2}+k,&0\\le x\\le k\\\\0,&\\text{otherwise}\\end{cases}",
+  "fhs22q10_k": "k\\in R^{+}",
+  "fhs22q10_f2": "f(x)",
+  "fhs22q10_oA": "0.4915",
+  "fhs22q10_oB": "0.5",
+  "fhs22q10_oC": "\\frac{16\\sqrt{5}}{75}",
+  "fhs22q10_oD": "\\frac{\\sqrt{130}-4\\sqrt{5}}{5}",
+  "fhs22q10_oE": "1.34",
+  "mav12q9_z": "z=a+bi",
+  "mav12q9_a": "a",
+  "mav12q9_b": "b",
+  "mav12q9_oA": "\\overline{z}+z",
+  "mav12q9_oB": "z^{-1}\\overline{z}",
+  "mav12q9_oC": "z^{-1}z",
+  "mav12q9_oD": "\\mathrm{Im}(z)",
+  "mav12q9_oE": "\\overline{z}z",
+  "mav12q10_u": "u=\\sqrt{3}-3i",
+  "mav12q10_arg": "\\mathrm{Arg}(u^{5})",
+  "mav12q10_oA": "\\frac{\\pi}{3}",
+  "mav12q10_oB": "-\\frac{\\pi}{3}",
+  "mav12q10_oC": "\\frac{\\pi}{6}",
+  "mav12q10_oD": "-\\frac{5\\pi}{3}",
+  "mav12q10_oE": "\\frac{5\\pi}{6}",
+  "mav12q11_w": "w",
+  "mav12q11_root": "\\sqrt{3}\\mathrm{cis}\\left(\\frac{\\pi}{15}\\right)",
+  "mav12q11_wbar": "\\overline{w}",
+  "mav12q11_oA": "9\\mathrm{cis}\\left(\\frac{2\\pi}{5}\\right)",
+  "mav12q11_oB": "9\\mathrm{cis}\\left(-\\frac{2\\pi}{5}\\right)",
+  "mav12q11_oC": "\\sqrt{3}\\mathrm{cis}\\left(-\\frac{2\\pi}{15}\\right)",
+  "mav12q11_oD": "-27\\mathrm{cis}\\left(\\frac{\\pi}{15}\\right)",
+  "mav12q11_oE": "27\\mathrm{cis}\\left(-\\frac{2\\pi}{5}\\right)",
+  "hef09q13_T": "T:R^{2}\\to R^{2}",
+  "hef09q13_mat": "T\\left(\\begin{bmatrix}x\\\\y\\end{bmatrix}\\right)=\\begin{bmatrix}-1&0\\\\0&4\\end{bmatrix}\\begin{bmatrix}x\\\\y\\end{bmatrix}+\\begin{bmatrix}2\\\\-3\\end{bmatrix}",
+  "hef09q13_curve": "y=x^{2}+1",
+  "hef09q13_oA": "y=\\frac{x^{2}+1}{4}",
+  "hef09q13_oB": "y=\\frac{(x-2)^{2}}{4}-1",
+  "hef09q13_oC": "y=\\frac{1}{16}(2-x)^{2}-2",
+  "hef09q13_oD": "y=4(2-x)^{2}-2",
+  "hef09q13_oE": "y=4(2-x)^{2}+1",
+  "hef09q14_rate": "5\\mathrm{cm}^{3}/\\mathrm{hour}",
+  "hef09q14_oA": "\\frac{15}{4\\pi r^{3}}",
+  "hef09q14_oB": "\\frac{5}{4\\pi r^{2}}",
+  "hef09q14_oC": "\\frac{1}{20\\pi r^{2}}",
+  "hef09q14_oD": "\\frac{500\\pi}{3}",
+  "hef09q14_oE": "20\\pi r^{2}",
+  "mav02q9_z": "z=2\\mathrm{cis}\\left(\\frac{\\pi}{7}\\right)",
+  "mav02q9_zbar": "\\overline{z}=",
+  "mav02q9_oA": "\\frac{1}{2}\\mathrm{cis}\\left(-\\frac{\\pi}{7}\\right)",
+  "mav02q9_oB": "\\frac{1}{2}\\mathrm{cis}\\left(\\frac{\\pi}{7}\\right)",
+  "mav02q9_oC": "-2\\mathrm{cis}\\left(-\\frac{\\pi}{7}\\right)",
+  "mav02q9_oD": "2\\mathrm{cis}\\left(-\\frac{\\pi}{7}\\right)",
+  "mav02q9_oE": "-2\\mathrm{cis}\\left(\\frac{\\pi}{7}\\right)",
+  "mav02q10_r": "\\underset{\\sim}{r}(t)",
+  "mav02q10_t": "t",
+  "mav02q10_rt": "\\underset{\\sim}{r}(t)=3e^{-t}\\underset{\\sim}{i}+\\frac{3}{2}\\cos(2t)\\underset{\\sim}{j}",
+  "mav02q10_t0": "t=0",
+  "mav02q10_oA": "\\frac{3\\sqrt{5}}{2}",
+  "mav02q10_oB": "3\\sqrt{2}",
+  "mav02q10_oC": "9",
+  "mav02q10_oD": "3",
+  "mav02q10_oE": "\\frac{9}{2}",
+  "neap19q6_1z": "1+z",
+  "neap19q6_z": "z=\\mathrm{cis}(\\theta)",
+  "neap19q6_oA": "2\\cos\\left(\\frac{\\theta}{2}\\right)\\left(\\mathrm{cis}\\left(\\frac{\\theta}{2}\\right)\\right)",
+  "neap19q6_oB": "2\\cos(\\theta)(\\mathrm{cis}(\\theta))",
+  "neap19q6_oC": "2\\cos\\left(\\frac{\\theta}{2}\\right)(\\mathrm{cis}(\\theta))",
+  "neap19q6_oD": "2\\sin\\left(\\frac{\\theta}{2}\\right)\\left(\\mathrm{cis}\\left(\\frac{\\theta}{2}\\right)\\right)",
+  "neap19q6_oE": "(1+\\cos(\\theta))(\\mathrm{cis}(\\theta))",
+  "neap19q7_stem": "\\int x^{2}\\sqrt{2x^{3}+1}dx",
+  "neap19q7_oA": "\\frac{1}{6}\\int\\sqrt{u}du",
+  "neap19q7_oB": "6\\int\\sqrt{u}du",
+  "neap19q7_oC": "\\frac{1}{6}\\int u\\,du",
+  "neap19q7_oD": "\\int\\sqrt{u}du",
+  "neap19q7_oE": "6\\int u^{\\frac{3}{2}}du"
+ },
+ "groups": {
+  "fhs22q9_A": "fhs22q9",
+  "fhs22q9_B": "fhs22q9",
+  "fhs22q9_p1": "fhs22q9",
+  "fhs22q9_p2": "fhs22q9",
+  "fhs22q9_p3": "fhs22q9",
+  "fhs22q9_oA": "fhs22q9",
+  "fhs22q9_oB": "fhs22q9",
+  "fhs22q9_oC": "fhs22q9",
+  "fhs22q9_oD": "fhs22q9",
+  "fhs22q9_oE": "fhs22q9",
+  "fhs22q10_f": "fhs22q10",
+  "fhs22q10_pdf": "fhs22q10",
+  "fhs22q10_k": "fhs22q10",
+  "fhs22q10_f2": "fhs22q10",
+  "fhs22q10_oA": "fhs22q10",
+  "fhs22q10_oB": "fhs22q10",
+  "fhs22q10_oC": "fhs22q10",
+  "fhs22q10_oD": "fhs22q10",
+  "fhs22q10_oE": "fhs22q10",
+  "mav12q9_z": "mav12q9",
+  "mav12q9_a": "mav12q9",
+  "mav12q9_b": "mav12q9",
+  "mav12q9_oA": "mav12q9",
+  "mav12q9_oB": "mav12q9",
+  "mav12q9_oC": "mav12q9",
+  "mav12q9_oD": "mav12q9",
+  "mav12q9_oE": "mav12q9",
+  "mav12q10_u": "mav12q10",
+  "mav12q10_arg": "mav12q10",
+  "mav12q10_oA": "mav12q10",
+  "mav12q10_oB": "mav12q10",
+  "mav12q10_oC": "mav12q10",
+  "mav12q10_oD": "mav12q10",
+  "mav12q10_oE": "mav12q10",
+  "mav12q11_w": "mav12q11",
+  "mav12q11_root": "mav12q11",
+  "mav12q11_wbar": "mav12q11",
+  "mav12q11_oA": "mav12q11",
+  "mav12q11_oB": "mav12q11",
+  "mav12q11_oC": "mav12q11",
+  "mav12q11_oD": "mav12q11",
+  "mav12q11_oE": "mav12q11",
+  "hef09q13_T": "hef09q13",
+  "hef09q13_mat": "hef09q13",
+  "hef09q13_curve": "hef09q13",
+  "hef09q13_oA": "hef09q13",
+  "hef09q13_oB": "hef09q13",
+  "hef09q13_oC": "hef09q13",
+  "hef09q13_oD": "hef09q13",
+  "hef09q13_oE": "hef09q13",
+  "hef09q14_rate": "hef09q14",
+  "hef09q14_oA": "hef09q14",
+  "hef09q14_oB": "hef09q14",
+  "hef09q14_oC": "hef09q14",
+  "hef09q14_oD": "hef09q14",
+  "hef09q14_oE": "hef09q14",
+  "mav02q9_z": "mav02q9",
+  "mav02q9_zbar": "mav02q9",
+  "mav02q9_oA": "mav02q9",
+  "mav02q9_oB": "mav02q9",
+  "mav02q9_oC": "mav02q9",
+  "mav02q9_oD": "mav02q9",
+  "mav02q9_oE": "mav02q9",
+  "mav02q10_r": "mav02q10",
+  "mav02q10_t": "mav02q10",
+  "mav02q10_rt": "mav02q10",
+  "mav02q10_t0": "mav02q10",
+  "mav02q10_oA": "mav02q10",
+  "mav02q10_oB": "mav02q10",
+  "mav02q10_oC": "mav02q10",
+  "mav02q10_oD": "mav02q10",
+  "mav02q10_oE": "mav02q10",
+  "neap19q6_1z": "neap19q6",
+  "neap19q6_z": "neap19q6",
+  "neap19q6_oA": "neap19q6",
+  "neap19q6_oB": "neap19q6",
+  "neap19q6_oC": "neap19q6",
+  "neap19q6_oD": "neap19q6",
+  "neap19q6_oE": "neap19q6",
+  "neap19q7_stem": "neap19q7",
+  "neap19q7_oA": "neap19q7",
+  "neap19q7_oB": "neap19q7",
+  "neap19q7_oC": "neap19q7",
+  "neap19q7_oD": "neap19q7",
+  "neap19q7_oE": "neap19q7"
+ },
+ "kinds": {
+  "fhs22q9_A": "inline-var",
+  "fhs22q9_B": "inline-var",
+  "fhs22q9_p1": "fraction,probability",
+  "fhs22q9_p2": "fraction,probability,prime",
+  "fhs22q9_p3": "probability,prime",
+  "fhs22q9_oA": "fraction",
+  "fhs22q9_oB": "fraction",
+  "fhs22q9_oC": "fraction",
+  "fhs22q9_oD": "fraction",
+  "fhs22q9_oE": "fraction",
+  "fhs22q10_f": "inline",
+  "fhs22q10_pdf": "piecewise,fraction",
+  "fhs22q10_k": "relation",
+  "fhs22q10_f2": "inline",
+  "fhs22q10_oA": "number",
+  "fhs22q10_oB": "number",
+  "fhs22q10_oC": "fraction,radical",
+  "fhs22q10_oD": "fraction,radical",
+  "fhs22q10_oE": "number",
+  "mav12q9_z": "complex",
+  "mav12q9_a": "inline-var",
+  "mav12q9_b": "inline-var",
+  "mav12q9_oA": "conjugate",
+  "mav12q9_oB": "conjugate,exponent",
+  "mav12q9_oC": "exponent",
+  "mav12q9_oD": "function",
+  "mav12q9_oE": "conjugate",
+  "mav12q10_u": "radical,complex",
+  "mav12q10_arg": "function,exponent",
+  "mav12q10_oA": "fraction",
+  "mav12q10_oB": "fraction,sign",
+  "mav12q10_oC": "fraction",
+  "mav12q10_oD": "fraction,sign",
+  "mav12q10_oE": "fraction",
+  "mav12q11_w": "inline-var",
+  "mav12q11_root": "radical,fraction,cis",
+  "mav12q11_wbar": "conjugate",
+  "mav12q11_oA": "fraction,cis",
+  "mav12q11_oB": "fraction,cis,sign",
+  "mav12q11_oC": "radical,fraction,cis,sign",
+  "mav12q11_oD": "fraction,cis,sign",
+  "mav12q11_oE": "fraction,cis,sign",
+  "hef09q13_T": "mapping",
+  "hef09q13_mat": "matrix",
+  "hef09q13_curve": "exponent",
+  "hef09q13_oA": "fraction",
+  "hef09q13_oB": "fraction",
+  "hef09q13_oC": "fraction",
+  "hef09q13_oD": "exponent",
+  "hef09q13_oE": "exponent",
+  "hef09q14_rate": "unit",
+  "hef09q14_oA": "fraction",
+  "hef09q14_oB": "fraction",
+  "hef09q14_oC": "fraction",
+  "hef09q14_oD": "fraction",
+  "hef09q14_oE": "exponent",
+  "mav02q9_z": "fraction,cis",
+  "mav02q9_zbar": "conjugate",
+  "mav02q9_oA": "fraction,cis,sign",
+  "mav02q9_oB": "fraction,cis",
+  "mav02q9_oC": "fraction,cis,sign",
+  "mav02q9_oD": "fraction,cis,sign",
+  "mav02q9_oE": "fraction,cis,sign",
+  "mav02q10_r": "vector",
+  "mav02q10_t": "inline-var",
+  "mav02q10_rt": "vector,fraction,exponent",
+  "mav02q10_t0": "inline",
+  "mav02q10_oA": "fraction,radical",
+  "mav02q10_oB": "radical",
+  "mav02q10_oC": "number",
+  "mav02q10_oD": "number",
+  "mav02q10_oE": "fraction",
+  "neap19q6_1z": "inline",
+  "neap19q6_z": "cis",
+  "neap19q6_oA": "fraction,trig,cis",
+  "neap19q6_oB": "trig,cis",
+  "neap19q6_oC": "fraction,trig,cis",
+  "neap19q6_oD": "fraction,trig,cis",
+  "neap19q6_oE": "trig,cis",
+  "neap19q7_stem": "integral,radical,broken-font",
+  "neap19q7_oA": "integral,fraction,radical,broken-font",
+  "neap19q7_oB": "integral,radical,broken-font",
+  "neap19q7_oC": "integral,fraction,broken-font",
+  "neap19q7_oD": "integral,radical,broken-font",
+  "neap19q7_oE": "integral,fraction,exponent,broken-font"
+ },
+ "sources": {
+  "fhs22q9_A": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    104,
+    168,
+    119,
+    194
+   ]
+  },
+  "fhs22q9_B": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    160,
+    168,
+    175,
+    194
+   ]
+  },
+  "fhs22q9_p1": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    466,
+    150,
+    597,
+    210
+   ]
+  },
+  "fhs22q9_p2": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    642,
+    150,
+    795,
+    210
+   ]
+  },
+  "fhs22q9_p3": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    845,
+    163,
+    955,
+    200
+   ]
+  },
+  "fhs22q9_oA": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    150,
+    240,
+    182,
+    298
+   ]
+  },
+  "fhs22q9_oB": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    150,
+    302,
+    172,
+    360
+   ]
+  },
+  "fhs22q9_oC": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    150,
+    365,
+    172,
+    422
+   ]
+  },
+  "fhs22q9_oD": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    150,
+    428,
+    172,
+    488
+   ]
+  },
+  "fhs22q9_oE": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    150,
+    492,
+    172,
+    550
+   ]
+  },
+  "fhs22q10_f": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    145,
+    603,
+    190,
+    630
+   ]
+  },
+  "fhs22q10_pdf": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    420,
+    660,
+    668,
+    752
+   ]
+  },
+  "fhs22q10_k": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    748,
+    690,
+    815,
+    718
+   ]
+  },
+  "fhs22q10_f2": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    242,
+    778,
+    293,
+    805
+   ]
+  },
+  "fhs22q10_oA": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    150,
+    838,
+    213,
+    860
+   ]
+  },
+  "fhs22q10_oB": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    150,
+    864,
+    180,
+    886
+   ]
+  },
+  "fhs22q10_oC": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    150,
+    895,
+    207,
+    952
+   ]
+  },
+  "fhs22q10_oD": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    150,
+    955,
+    265,
+    1020
+   ]
+  },
+  "fhs22q10_oE": {
+   "paper": "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf",
+   "page": 6,
+   "box": [
+    150,
+    1024,
+    190,
+    1046
+   ]
+  },
+  "mav12q9_z": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    155,
+    150,
+    250,
+    176
+   ]
+  },
+  "mav12q9_a": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    332,
+    150,
+    345,
+    176
+   ]
+  },
+  "mav12q9_b": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    392,
+    150,
+    406,
+    176
+   ]
+  },
+  "mav12q9_oA": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    208,
+    218,
+    236
+   ]
+  },
+  "mav12q9_oB": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    238,
+    210,
+    268
+   ]
+  },
+  "mav12q9_oC": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    270,
+    210,
+    298
+   ]
+  },
+  "mav12q9_oD": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    302,
+    232,
+    334
+   ]
+  },
+  "mav12q9_oE": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    340,
+    198,
+    368
+   ]
+  },
+  "mav12q10_u": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    142,
+    465,
+    258,
+    496
+   ]
+  },
+  "mav12q10_arg": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    322,
+    462,
+    410,
+    502
+   ]
+  },
+  "mav12q10_oA": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    512,
+    190,
+    570
+   ]
+  },
+  "mav12q10_oB": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    578,
+    206,
+    636
+   ]
+  },
+  "mav12q10_oC": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    643,
+    190,
+    700
+   ]
+  },
+  "mav12q10_oD": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    705,
+    216,
+    763
+   ]
+  },
+  "mav12q10_oE": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    770,
+    200,
+    830
+   ]
+  },
+  "mav12q11_w": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    582,
+    940,
+    596,
+    963
+   ]
+  },
+  "mav12q11_root": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    632,
+    918,
+    742,
+    986
+   ]
+  },
+  "mav12q11_wbar": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    812,
+    935,
+    836,
+    963
+   ]
+  },
+  "mav12q11_oA": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    995,
+    271,
+    1056
+   ]
+  },
+  "mav12q11_oB": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    1063,
+    288,
+    1128
+   ]
+  },
+  "mav12q11_oC": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    1133,
+    303,
+    1199
+   ]
+  },
+  "mav12q11_oD": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    1203,
+    291,
+    1271
+   ]
+  },
+  "mav12q11_oE": {
+   "paper": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "page": 5,
+   "box": [
+    165,
+    1275,
+    301,
+    1341
+   ]
+  },
+  "hef09q13_T": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    338,
+    203,
+    448,
+    233
+   ]
+  },
+  "hef09q13_mat": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    155,
+    262,
+    436,
+    333
+   ]
+  },
+  "hef09q13_curve": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    505,
+    363,
+    593,
+    393
+   ]
+  },
+  "hef09q13_oA": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    230,
+    420,
+    323,
+    481
+   ]
+  },
+  "hef09q13_oB": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    230,
+    478,
+    371,
+    539
+   ]
+  },
+  "hef09q13_oC": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    230,
+    538,
+    396,
+    596
+   ]
+  },
+  "hef09q13_oD": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    230,
+    596,
+    383,
+    623
+   ]
+  },
+  "hef09q13_oE": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    230,
+    627,
+    379,
+    655
+   ]
+  },
+  "hef09q14_rate": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    703,
+    793,
+    801,
+    819
+   ]
+  },
+  "hef09q14_oA": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    230,
+    874,
+    291,
+    939
+   ]
+  },
+  "hef09q14_oB": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    230,
+    942,
+    291,
+    1004
+   ]
+  },
+  "hef09q14_oC": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    230,
+    1009,
+    301,
+    1071
+   ]
+  },
+  "hef09q14_oD": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    230,
+    1074,
+    291,
+    1136
+   ]
+  },
+  "hef09q14_oE": {
+   "paper": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "page": 6,
+   "box": [
+    230,
+    1139,
+    296,
+    1169
+   ]
+  },
+  "mav02q9_z": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    112,
+    160,
+    241,
+    218
+   ]
+  },
+  "mav02q9_zbar": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    314,
+    168,
+    353,
+    202
+   ]
+  },
+  "mav02q9_oA": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    208,
+    242,
+    323,
+    301
+   ]
+  },
+  "mav02q9_oB": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    208,
+    327,
+    303,
+    386
+   ]
+  },
+  "mav02q9_oC": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    208,
+    409,
+    329,
+    469
+   ]
+  },
+  "mav02q9_oD": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    208,
+    494,
+    314,
+    553
+   ]
+  },
+  "mav02q9_oE": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    208,
+    579,
+    311,
+    638
+   ]
+  },
+  "mav02q10_r": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    311,
+    797,
+    349,
+    840
+   ]
+  },
+  "mav02q10_t": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    694,
+    800,
+    706,
+    826
+   ]
+  },
+  "mav02q10_rt": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    832,
+    783,
+    1090,
+    850
+   ]
+  },
+  "mav02q10_t0": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    487,
+    852,
+    536,
+    879
+   ]
+  },
+  "mav02q10_oA": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    208,
+    911,
+    259,
+    969
+   ]
+  },
+  "mav02q10_oB": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    208,
+    984,
+    254,
+    1013
+   ]
+  },
+  "mav02q10_oC": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    209,
+    1031,
+    229,
+    1056
+   ]
+  },
+  "mav02q10_oD": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    209,
+    1079,
+    229,
+    1103
+   ]
+  },
+  "mav02q10_oE": {
+   "paper": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "page": 4,
+   "box": [
+    208,
+    1132,
+    229,
+    1189
+   ]
+  },
+  "neap19q6_1z": {
+   "paper": "2019/NEAP/2019-neap-exam-2.pdf",
+   "page": 4,
+   "box": [
+    317,
+    180,
+    361,
+    206
+   ]
+  },
+  "neap19q6_z": {
+   "paper": "2019/NEAP/2019-neap-exam-2.pdf",
+   "page": 4,
+   "box": [
+    434,
+    180,
+    529,
+    206
+   ]
+  },
+  "neap19q6_oA": {
+   "paper": "2019/NEAP/2019-neap-exam-2.pdf",
+   "page": 4,
+   "box": [
+    177,
+    219,
+    363,
+    271
+   ]
+  },
+  "neap19q6_oB": {
+   "paper": "2019/NEAP/2019-neap-exam-2.pdf",
+   "page": 4,
+   "box": [
+    177,
+    298,
+    336,
+    326
+   ]
+  },
+  "neap19q6_oC": {
+   "paper": "2019/NEAP/2019-neap-exam-2.pdf",
+   "page": 4,
+   "box": [
+    177,
+    352,
+    349,
+    403
+   ]
+  },
+  "neap19q6_oD": {
+   "paper": "2019/NEAP/2019-neap-exam-2.pdf",
+   "page": 4,
+   "box": [
+    177,
+    419,
+    359,
+    471
+   ]
+  },
+  "neap19q6_oE": {
+   "paper": "2019/NEAP/2019-neap-exam-2.pdf",
+   "page": 4,
+   "box": [
+    177,
+    498,
+    378,
+    526
+   ]
+  },
+  "neap19q7_stem": {
+   "paper": "2019/NEAP/2019-neap-exam-2.pdf",
+   "page": 4,
+   "box": [
+    380,
+    592,
+    533,
+    656
+   ]
+  },
+  "neap19q7_oA": {
+   "paper": "2019/NEAP/2019-neap-exam-2.pdf",
+   "page": 4,
+   "box": [
+    177,
+    654,
+    271,
+    716
+   ]
+  },
+  "neap19q7_oB": {
+   "paper": "2019/NEAP/2019-neap-exam-2.pdf",
+   "page": 4,
+   "box": [
+    177,
+    731,
+    271,
+    793
+   ]
+  },
+  "neap19q7_oC": {
+   "paper": "2019/NEAP/2019-neap-exam-2.pdf",
+   "page": 4,
+   "box": [
+    177,
+    808,
+    256,
+    869
+   ]
+  },
+  "neap19q7_oD": {
+   "paper": "2019/NEAP/2019-neap-exam-2.pdf",
+   "page": 4,
+   "box": [
+    177,
+    884,
+    259,
+    946
+   ]
+  },
+  "neap19q7_oE": {
+   "paper": "2019/NEAP/2019-neap-exam-2.pdf",
+   "page": 4,
+   "box": [
+    177,
+    947,
+    266,
+    1026
+   ]
+  }
+ },
+ "regions": {
+  "FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf#6": [
+   [
+    95,
+    145,
+    1100,
+    560
+   ],
+   [
+    95,
+    598,
+    1100,
+    1050
+   ]
+  ],
+  "2012/MAV/2012 MAV Trial Exam 2.pdf#5": [
+   [
+    110,
+    145,
+    1100,
+    375
+   ],
+   [
+    110,
+    460,
+    1100,
+    835
+   ],
+   [
+    110,
+    915,
+    1100,
+    1345
+   ]
+  ],
+  "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf#6": [
+   [
+    145,
+    200,
+    900,
+    660
+   ],
+   [
+    145,
+    790,
+    900,
+    1175
+   ]
+  ],
+  "2002/[Specialist] 2002 MAV Exam 1.pdf#4": [
+   [
+    85,
+    160,
+    600,
+    645
+   ],
+   [
+    85,
+    783,
+    1160,
+    1195
+   ]
+  ],
+  "2019/NEAP/2019-neap-exam-2.pdf#4": [
+   [
+    110,
+    175,
+    700,
+    530
+   ],
+   [
+    110,
+    590,
+    750,
+    1030
+   ]
+  ]
+ }
+}
