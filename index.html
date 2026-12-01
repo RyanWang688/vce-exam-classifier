@@ -4804,7 +4804,9 @@ function parseQuestions(rows) {
       addPart(letter[1], nested ? '' : letter[2]);
       if (nested) addPart(`${letter[1]}.${nested[1]}`, nested[2]);
     } else if (roman && part) {
-      addPart(`${part.label.split('.')[0]}.${roman[1]}`, roman[2]);
+      // 字母小问从 a 开始。第一个小问就是 “i.”，说明这道题直接用 i、ii、iii 编号，后面的罗马数字和它平级。
+      const romanTop = question.sub_parts[0].label === 'i';
+      addPart(romanTop ? roman[1] : `${part.label.split('.')[0]}.${roman[1]}`, roman[2]);
     } else {
       // OCR 偶尔整行漏掉题号：选项已经到 E，又出现 A，说明这是下一道选择题。
       if (row.ocr && /^A[.\s]/.test(text) && /(?:^|\n)[DE][.\s]/.test(question.text) && !question.sub_parts.length) {
@@ -4885,6 +4887,33 @@ function repeatedRunStart(questions) {
     let matched = 0;
     while (matched < Math.min(first.length, second.length) && key(first[matched]) === key(second[matched])) matched += 1;
     if (matched >= Math.max(3, first.length * 0.6)) return i;
+  }
+  return repeatedSectionStart(questions);
+}
+
+// 有的卷子只把大题的答案附在后面（选择题答案放在表格里，不像题目）：卷末这一段从 1 开始，
+// 题号和每题分值都和前面某个 Section 一一相同，就是那个 Section 的答案。
+// 分值全都一样（比如 4 道 10 分题）时，巧合的可能大，还要在它前面看到 “Solutions” 这样的标题行。
+const SOLUTION_TITLE = /^(?:(?:worked|suggested|sample)\s+)?(?:solutions?|answers)(?:\s+(?:pathway|guide|and\s+marking.*))?[\s:.]*$/i;
+function repeatedSectionStart(questions) {
+  const one = (q) => String(q.question_number) === '1';
+  for (let i = 3; i < questions.length; i++) {
+    if (!one(questions[i])) continue;
+    for (let j = 0; j < i; j++) {
+      if (!one(questions[j])) continue;
+      let end = j + 1;
+      while (end < i && !one(questions[end])) end++;
+      const run = questions.slice(j, end);
+      if (run.length < 3 || i + run.length !== questions.length) continue;
+      const again = questions.slice(i);
+      const same = run.every((q, k) => q.marks !== null && q.marks === again[k].marks &&
+        String(q.question_number) === String(again[k].question_number));
+      if (!same) continue;
+      const before = questions[i - 1];
+      const lines = [before.text, ...before.sub_parts.map((p) => p.text)].join('\n').split('\n');
+      const titled = lines.some((line) => SOLUTION_TITLE.test(latexToPlain(line).trim()));
+      if (new Set(run.map((q) => q.marks)).size >= 2 || titled) return i;
+    }
   }
   return 0;
 }

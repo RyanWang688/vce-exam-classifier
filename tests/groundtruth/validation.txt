@@ -157,23 +157,23 @@ B4: 17
 
 ## TSSM/2023-tssm-units-3-4-exam-2.pdf
 subject: Mathematical Methods; exam: 2; total: 80
-source: 文字层，每题末尾 “Total N marks”; parts: partial
+source: 文字层，每题末尾 “Total N marks”；小问分值第 43 轮补全，与每题 Total 核对一致; parts: complete
 A1-20: 1
-B1: 11
-B2: 9
-B3: 8
-B4: 15
-B5: 17
+B1: 11 [a 2, b 1, c 2, d 3, e 3]
+B2: 9 [a 2, b 1, c 2, d 2, e 2]
+B3: 8 [a 1, b 1, c 2, d 3, e 1]
+B4: 15 [a 3, b 1, c 2, d 1, e 2, f 1, g 2, h 3]
+B5: 17 [a 2, b 2, c 2, d 2, e 1, f 2, g 1, h 3, i 2]
 
 ## MAV/2025 MM Trial Exam 2 Final.pdf
 subject: Mathematical Methods; exam: 2; total: 80
-source: 文字层，封面 A 20 题 20 分、B 5 题 60 分; parts: partial
+source: 文字层，封面 A 20 题 20 分、B 5 题 60 分；小问分值第 43 轮补全，与题号行分值核对一致; parts: complete
 A1-20: 1
-B1: 11
-B2: 14
-B3: 9
-B4: 14
-B5: 12
+B1: 11 [a 1, b 1, c 1, d.i 1, d.ii 1, e.i 1, e.ii 2, f.i 1, f.ii 1, f.iii 1]
+B2: 14 [a 2, b 1, c.i 2, c.ii 1, d.i 1, d.ii 1, e 2, f 2, g 2]
+B3: 9 [a 1, b 1, c 2, d 2, e.i 2, e.ii 1]
+B4: 14 [a 1, b 1, c 2, d 2, e 2, f 2, g 2, h.i 1, h.ii 1]
+B5: 12 [a 1, b 1, c 2, d.i 2, d.ii 1, e 1, f 1, g 3]
 
 ## triumph/2019-triumph-a-exam-1.pdf
 subject: Mathematical Methods; exam: 1; total: 40
@@ -223,3 +223,44 @@ source: 文字层；VCAA 2023 新课程样题，不是完整试卷，题号连�
 -17: 3
 -18: 3
 -19: 4
+
+## Heffernan/2013 Heffernan Exam 1.pdf
+subject: Mathematical Methods; exam: 1; total: 40
+source: 扫描件，按原卷页面图像逐页标注（第 43 轮）; parts: complete
+-1: 3 [a 1, b 2]
+-2: 2
+-3: 4 [a 3, b 1]
+-4: 5 [a 2, b.i 1, b.ii 2]
+-5: 4 [a 1, b 3]
+-6: 3
+-7: 4 [a 3, b 1]
+-8: 4 [a 2, b.i 1, b.ii 1]
+-9: 4
+-10: 7 [a.i 1, a.ii 2, b 3, c 1]
+
+## Engage/2016-engage-e-exam-1.pdf
+subject: Mathematical Methods; exam: 1; total: 40
+source: 正文是描边轮廓（没有可用文字层），按原卷页面图像标注（第 43 轮）; parts: complete
+-1: 3 [a 1, b 2]
+-2: 2
+-3: 4 [a 2, b 2]
+-4: 6 [a 2, b 1, c 3]
+-5: 6 [a 1, b 2, c 3]
+-6: 3
+-7: 3
+-8: 5 [a 2, b 3]
+-9: 4 [a 1, b 3]
+-10: 4
+
+## 2025/2025-NHT-specialistmaths1.pdf
+subject: Specialist Mathematics; exam: 1; total: 40
+source: 扫描件，按原卷页面图像标注（第 43 轮）; parts: complete
+-1: 5 [a 2, b 1, c 2]
+-2: 3 [a 1, b 2]
+-3: 4
+-4: 6 [a 2, b 1, c 1, d 2]
+-5: 5 [a 4, b 1]
+-6: 4 [a 2, b 2]
+-7: 6 [a 1, b.i 1, b.ii 1, b.iii 1, c 2]
+-8: 4
+-9: 3 [a 1, b 2]

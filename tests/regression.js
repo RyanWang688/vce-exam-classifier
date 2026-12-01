@@ -79,6 +79,16 @@
     { file: 'MAV/2003 MAV Exam 1.pdf', corpus: true, note: '选项整行在公式里（“\(A b>0\)”）也要认成选项', total: [32, 50], checks: [] },
     { file: 'MAV/2018 MAV Exam 2.pdf', corpus: true, note: '选项里的 “577 marks” 不是分值', total: [24, 80], checks: [] },
     { file: 'QAT/2016-qats-exam-2.pdf', corpus: true, note: '答案部分的 Section 写法和题目部分不同，题号重来一遍也要认出是答案', total: [25, 80], checks: [] },
+    { file: 'QAT/2026-MME-VIC-U34-NA-EX2-QATS.docx', corpus: true, note: 'Word 卷后附答案只重复了 B 区（选择题答案在表格里）：题号和每题分值与 B 区一一对应，不算新题', total: [25, 80], checks: [] },
+    { file: '2026/2026 QATS/2026-MSP-VIC-U34-NA-EX2-QATS.docx', corpus: true, note: '同上，专业数学', total: [26, 80], checks: [] },
+    { file: 'Kilbaha/2010 Kilbaha Exam 1.pdf', corpus: true, note: '题下直接是 i、ii、iii（没有 a、b）：i 不是字母小问；“2 + 1 = 3 marks” 分给 i、ii', total: [11, 40], checks: [
+      { n: 3, labels: ['i', 'ii'], marks: [2, 1] },
+      { n: 5, labels: ['i', 'ii', 'iii'], marks: [2, 2, 2] },
+      { n: 6, labels: ['i', 'ii'], marks: [1, 3] },
+    ] },
+    { file: 'Kilbaha/2016 Kilbaha Exam 1.pdf', corpus: true, note: '同上；分值只写在题号行时小问不分分值', total: [10, 40], checks: [
+      { n: 2, labels: ['i', 'ii'], marks: [null, null] },
+    ] },
     { file: 'NEAP/2018 NEAP Exam 1.pdf', corpus: true, note: '扫描件文字层题号前有杂点：“. Question 4 (4 marks)”', scan: true, total: [7, 40], checks: [] },
     { file: 'Engage/2006-engage-a-exam-1.pdf', corpus: true, note: '只有公式是文字、正文和题号是画出来的轮廓：要整页 OCR', scan: true, total: [10, 40], checks: [] },
     { file: 'Engage/2017-engage-exam-1.pdf', corpus: true, note: '同上，较新的版式', scan: true, total: [11, 40], checks: [] },
@@ -116,7 +126,7 @@
       if (flags.length) failures.push(`裁图对账有 ${flags.length} 处可疑：${flags.map((f) => `${f.type}@p${f.page}`).join('、')}`);
     }
     // VCAA 试卷的题号行都要记下位置，组卷时才能换成新题号。校内卷的 “Part A | 标题” 不换。
-    if (/^20\d\d/.test(item.file)) {
+    if (/^20\d\d/.test(item.file) && !item.corpus) {
       const missing = list.filter((q) => !q.heading_box).map((q) => `${(q.section || '').slice(-1)}${q.question_number}`);
       if (missing.length) failures.push(`没有记下题号位置：${missing.join('、')}`);
     }
@@ -137,6 +147,9 @@
       const text = allText(q);
       (check.has || []).forEach((piece) => { if (!text.includes(norm(piece))) failures.push(`${label} 缺少 ${piece}`); });
       (check.lacks || []).forEach((piece) => { if (text.includes(norm(piece))) failures.push(`${label} 不该有 ${piece}`); });
+      // labels 小问编号（按顺序），marks 对应的小问分值（null 表示原卷没有单独给分）。
+      if (check.labels && q.sub_parts.map((p) => p.label).join(',') !== check.labels.join(',')) failures.push(`${label} 小问是 ${q.sub_parts.map((p) => p.label).join(',')}`);
+      if (check.marks && JSON.stringify(q.sub_parts.map((p) => p.marks)) !== JSON.stringify(check.marks)) failures.push(`${label} 小问分值是 ${JSON.stringify(q.sub_parts.map((p) => p.marks))}`);
       if (check.topic && q.topic !== check.topic) failures.push(`${label} 知识点是 ${q.topic}`);
       Object.entries(check.parts || {}).forEach(([topic, want]) => {
         const got = q.sub_parts.filter((p) => p.topic === topic).reduce((sum, p) => sum + (p.marks || 0), 0);
@@ -152,7 +165,9 @@
     const realDriver = bank.driver;
     bank.use(memoryDriver());
     try {
-      for (const item of CASES) {
+      // window.regressionOnly = ['QAT/'] 只跑文件名包含这些片段的用例（调试单个问题时用）。
+      const only = window.regressionOnly;
+      for (const item of CASES.filter((c) => !only || only.some((piece) => c.file.includes(piece)))) {
         let failures;
         try { failures = await runCase(item); } catch (e) { failures = [`运行失败：${e.message || e}`]; }
         report.push({ file: item.file, note: item.note, ok: !failures.length, failures });

@@ -130,7 +130,9 @@ def scan_kind(p):
 rows = []
 for p in papers:
     loaded = load_prediction(p["sha"])
-    row = {"rel": p["rel"], "publisher": p["publisher"], "era": p["era"], "format": p["format"], "exam": p["exam"], "scan": scan_kind(p)}
+    row = {"rel": p["rel"], "publisher": p["publisher"], "era": p["era"], "format": p["format"], "exam": p["exam"], "scan": scan_kind(p),
+           # v1 manifests have no input_type; SACE (South Australia) is the one format the rules pipeline does not support.
+           "input_type": p.get("input_type") or ("unsupported:sace" if p["publisher"] == "sace" else "vce")}
     if not loaded:
         row["missing"] = True
         rows.append(row)
@@ -209,8 +211,10 @@ dev_publishers = collections.Counter(p["publisher"] for p in split["papers"] if 
 for r in rows:
     r["publisher_in_dev"] = "开发集里有这个出版方" if dev_publishers.get(r["publisher"]) and r["publisher"] != "?" else "开发集里没有（未知排版）"
 overall = summarise(rows)
+# Unsupported inputs stay in "overall" (all inputs); the VCE scope is reported next to it, never instead of it.
+overall_vce = summarise([r for r in rows if r["input_type"] == "vce"])
 breakdowns = {}
-for field in ("publisher_in_dev", "publisher", "era", "format", "scan", "exam"):
+for field in ("input_type", "publisher_in_dev", "publisher", "era", "format", "scan", "exam"):
     groups = collections.defaultdict(list)
     for r in rows:
         groups[r[field]].append(r)
@@ -220,7 +224,8 @@ versions = collections.Counter(r.get("version") or "unrecorded" for r in rows if
 UNVERIFIED = ["裁图完整性", "题干文字准确率", "CER / WER", "公式语义正确率", "图表提取完整性", "知识点严格分类准确率"]
 entry = {"date": datetime.date.today().isoformat(), "label": args.label, "set": args.set, "commit": args.commit,
          "results": os.path.basename(os.path.normpath(args.results)), "result_versions": dict(versions),
-         "overall": overall, "breakdowns": breakdowns, "unverified": UNVERIFIED}
+         "split": os.path.basename(args.split), "split_version": split.get("version", 1),
+         "overall": overall, "overall_vce": overall_vce, "breakdowns": breakdowns, "unverified": UNVERIFIED}
 
 COLS = [("papers", "卷数"), ("processed", "已跑"), ("with_gt", "有标注"), ("question_f1", "主问题F1"), ("question_precision", "P"), ("question_recall", "R"),
         ("question_marks_accuracy", "题分值"), ("subpart_accuracy", "小问"), ("total_match_gt", "总分(标注)"), ("subject_accuracy", "科目"),
@@ -235,12 +240,13 @@ def table(title, data):
 
 
 md = [f"# 评估：{args.label or args.set}", "",
+      f"- 数据集划分：`{entry['split']}`（版本 {entry['split_version']}）",
       f"- 日期：{entry['date']}；数据集：{args.set}；代码版本：`{args.commit}`；结果目录：`{entry['results']}`",
       f"- 结果里记录的版本：{dict(versions)}（没有记录的是加版本号之前跑的，以上面的提交为准）",
       f"- 标准标注：{len([r for r in rows if r.get('gt')])} 份（{args.gt}）。百分比都是 0–100；“—” 表示没有可算的样本。",
       "- “总分=40/80（代理）”只说明总分对上了，不说明每道题都切对了，不能当准确率。", "",
-      table("总体", {"全部": overall})]
-for field, title in (("publisher_in_dev", "未知出版方（Leave-One-Publisher-Out 视角）"), ("publisher", "按出版方"), ("era", "按年代"), ("format", "按文件格式"), ("scan", "按扫描情况（文字层每页字数 ≥ 300 为文字版）"), ("exam", "按第几卷")):
+      table("总体（全部输入 / VCE 支持范围；SACE 等不支持的格式只从后者排除，不删除）", {"全部输入": overall, "VCE 支持范围": overall_vce})]
+for field, title in (("input_type", "按输入类型"), ("publisher_in_dev", "未知出版方（Leave-One-Publisher-Out 视角）"), ("publisher", "按出版方"), ("era", "按年代"), ("format", "按文件格式"), ("scan", "按扫描情况（文字层每页字数 ≥ 300 为文字版）"), ("exam", "按第几卷")):
     md += ["", table(title, breakdowns[field])]
 md += ["", "### 未验证的指标", "", "以下指标还没有可靠的标准答案，不报告数值：" + "、".join(UNVERIFIED) + "。补测方法见 `docs/eval/README.md`。"]
 if args.gt:
