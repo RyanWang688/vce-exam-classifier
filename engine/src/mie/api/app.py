@@ -1,0 +1,221 @@
+"""FastAPI REST service & Wix compatibility bridge for VCE Mathematical Intelligence Engine."""
+
+import os
+from dataclasses import dataclass
+from typing import Annotated, Any
+
+from fastapi import Depends, FastAPI, Header, HTTPException, status
+from pydantic import BaseModel, Field
+
+from mie.ai_gateway import AIGateway, DeterministicMockProvider
+from mie.data.migration import VceBankAdapter
+from mie.data.schemas import DatasetSplit, QuestionType, Subject
+from mie.data.storage import SQLiteQuestionRepository
+from mie.generation import AutonomousGenerationPipeline, GenerationRequest
+from mie.math_engine import MathVerificationEngine
+from mie.memory import MemoryRule, PersistentMemoryEngine
+from mie.retrieval import HybridMathRetrievalEngine, RetrievalQuery
+
+
+@dataclass(frozen=True)
+class AuthContext:
+    actor_id: str
+    tenant_id: str
+    role: str  # "Admin" | "Teacher" | "Student"
+
+
+class VerifyEquivalencePayload(BaseModel):
+    expr_a: str = Field(..., min_length=1, max_length=4096)
+    expr_b: str = Field(..., min_length=1, max_length=4096)
+    var_name: str = "x"
+    positive_assumptions: bool = False
+
+
+class SearchPayload(BaseModel):
+    query_text: str = ""
+    subject: Subject | None = None
+    topic: str | None = None
+    question_type: QuestionType | None = None
+    difficulty: str | None = None
+    min_marks: int | None = None
+    max_marks: int | None = None
+    top_k: int = Field(default=10, ge=1, le=50)
+
+
+class ReviewPayload(BaseModel):
+    decision: str = Field(..., pattern="^(approve|reject)$")
+    reasons: list[str] = Field(default_factory=list)
+    note: str = ""
+
+
+class RuleApprovePayload(BaseModel):
+    force_override_conflicts: bool = False
+
+
+def create_app(
+    *,
+    db_path: str | None = None,
+    mem_db_path: str | None = None,
+    token_map: dict[str, AuthContext] | None = None,
+) -> FastAPI:
+    app = FastAPI(title="VCE Mathematical Intelligence Engine API", version="0.1.0")
+    base_dir = os.environ.get("MIE_DATA_DIR", os.path.join(os.getcwd(), "tmp-bench"))
+    os.makedirs(base_dir, exist_ok=True)
+    repo = SQLiteQuestionRepository(db_path or os.path.join(base_dir, "mie_core.db"))
+    memory = PersistentMemoryEngine(mem_db_path or os.path.join(base_dir, "mie_memory.db"))
+    verifier = MathVerificationEngine()
+    retrieval = HybridMathRetrievalEngine(repo)
+    retrieval.rebuild_index()
+    gateway = AIGateway([DeterministicMockProvider()], memory=memory)
+    pipeline = AutonomousGenerationPipeline(
+        repo=repo, retrieval=retrieval, memory=memory, verifier=verifier, gateway=gateway
+    )
+
+    tokens = token_map or {
+        "dev-teacher-a": AuthContext(actor_id="teacher_a", tenant_id="school_a", role="Teacher"),
+        "dev-teacher-b": AuthContext(actor_id="teacher_b", tenant_id="school_b", role="Teacher"),
+        "dev-admin": AuthContext(actor_id="admin_1", tenant_id="shared_vcaa", role="Admin"),
+        "dev-student": AuthContext(actor_id="student_1", tenant_id="school_a", role="Student"),
+    }
+
+    def require_teacher(authorization: str | None = Header(default=None)) -> AuthContext:
+        if not authorization or not authorization.startswith("Bearer "):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing Bearer token")
+        tok = authorization.removeprefix("Bearer ").strip()
+        ctx = tokens.get(tok)
+        if not ctx:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+        if ctx.role not in ("Admin", "Teacher"):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Teacher or Admin role required")
+        return ctx
+
+    app.state.repo = repo
+    app.state.memory = memory
+    app.state.verifier = verifier
+    app.state.retrieval = retrieval
+    app.state.pipeline = pipeline
+
+    @app.get("/v1/health")
+    def health() -> dict[str, Any]:
+        return {"status": "ok", "questions": repo.count_questions(include_sealed=False)}
+
+    @app.post("/v1/verify/equivalence")
+    def verify_equivalence(
+        payload: VerifyEquivalencePayload,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        try:
+            res = verifier.verify_equivalence(
+                payload.expr_a,
+                payload.expr_b,
+                var_name=payload.var_name,
+                positive_assumptions=payload.positive_assumptions,
+            )
+            return res.model_dump()
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/v1/questions/search")
+    def search_questions(
+        payload: SearchPayload,
+        ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        hits = retrieval.search(
+            RetrievalQuery(
+                query_text=payload.query_text,
+                tenant_id=ctx.tenant_id,
+                subject=payload.subject,
+                topic=payload.topic,
+                question_type=payload.question_type,
+                difficulty=payload.difficulty,
+                min_marks=payload.min_marks,
+                max_marks=payload.max_marks,
+                top_k=payload.top_k,
+            )
+        )
+        return {
+            "count": len(hits),
+            "items": [
+                {
+                    "source_id": h.question.source_id,
+                    "subject": h.question.subject.value,
+                    "topic": h.question.topic,
+                    "marks": h.question.marks,
+                    "score": h.score,
+                    "stem": h.question.stem,
+                }
+                for h in hits
+            ],
+        }
+
+    @app.get("/v1/questions/{source_id}")
+    def get_question(source_id: str, ctx: Annotated[AuthContext, Depends(require_teacher)]) -> dict[str, Any]:
+        q = repo.get_question(source_id, tenant_id=ctx.tenant_id, allow_sealed=False)
+        if q is None:
+            raise HTTPException(status_code=404, detail="Question not found")
+        return q.model_dump(mode="json")
+
+    @app.post("/v1/generate")
+    def generate_question(
+        payload: GenerationRequest,
+        ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        scoped = payload.model_copy(update={"teacher_id": ctx.actor_id, "tenant_id": ctx.tenant_id})
+        res = pipeline.run(scoped)
+        return res.model_dump(mode="json")
+
+    @app.post("/v1/questions/{source_id}/review")
+    def review_question(
+        source_id: str,
+        payload: ReviewPayload,
+        ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        try:
+            updated = pipeline.review_question(
+                source_id=source_id,
+                decision=payload.decision,
+                reviewer_id=ctx.actor_id,
+                tenant_id=ctx.tenant_id,
+                reasons=payload.reasons,
+                note=payload.note,
+            )
+            return updated.model_dump(mode="json")
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except (PermissionError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/v1/memory/rules/propose")
+    def propose_rule(rule: MemoryRule, _ctx: Annotated[AuthContext, Depends(require_teacher)]) -> dict[str, Any]:
+        return memory.propose_rule(rule).model_dump(mode="json")
+
+    @app.post("/v1/memory/rules/{rule_id}/approve")
+    def approve_rule(
+        rule_id: str,
+        payload: RuleApprovePayload,
+        ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        try:
+            return memory.approve_rule(
+                rule_id, reviewer_id=ctx.actor_id, force_override_conflicts=payload.force_override_conflicts
+            ).model_dump(mode="json")
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/v1/compat/bank-import")
+    def compat_bank_import(
+        payload: dict[str, Any],
+        ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        papers, questions = VceBankAdapter.import_payload(payload, default_split=DatasetSplit.DEV, tenant_id=ctx.tenant_id)
+        repo.upsert_papers(papers)
+        repo.upsert_questions(questions)
+        retrieval.rebuild_index(tenant_id=ctx.tenant_id)
+        return {"imported_papers": len(papers), "imported_questions": len(questions)}
+
+    @app.get("/v1/compat/bank-export")
+    def compat_bank_export(ctx: Annotated[AuthContext, Depends(require_teacher)]) -> dict[str, Any]:
+        qs = repo.query_questions(tenant_id=ctx.tenant_id, limit=5000)
+        return VceBankAdapter.export_payload([], qs, specs=memory.export_v2_specs())
+
+    return app

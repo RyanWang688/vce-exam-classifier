@@ -1,0 +1,840 @@
+{
+  "$defs": {
+    "AnswerSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "value_latex": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Value Latex",
+          "type": "string"
+        },
+        "canonical_expr": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canonical Expr"
+        },
+        "numeric_approx": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Numeric Approx"
+        },
+        "tolerance": {
+          "default": 1e-06,
+          "exclusiveMinimum": 0,
+          "title": "Tolerance",
+          "type": "number"
+        },
+        "units": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Units"
+        },
+        "domain_condition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Domain Condition"
+        }
+      },
+      "required": [
+        "label",
+        "value_latex"
+      ],
+      "title": "AnswerSpec",
+      "type": "object"
+    },
+    "DatasetSplit": {
+      "enum": [
+        "dev",
+        "val",
+        "holdout_sealed",
+        "blind_external_sealed",
+        "synthetic_benchmark",
+        "production"
+      ],
+      "title": "DatasetSplit",
+      "type": "string"
+    },
+    "Difficulty": {
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ],
+      "title": "Difficulty",
+      "type": "string"
+    },
+    "FigureCurve": {
+      "additionalProperties": false,
+      "properties": {
+        "expr": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Expr",
+          "type": "string"
+        },
+        "from": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "To"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "dashed": {
+          "default": false,
+          "title": "Dashed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "expr"
+      ],
+      "title": "FigureCurve",
+      "type": "object"
+    },
+    "FigurePoint": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "open": {
+          "default": false,
+          "title": "Open",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "title": "FigurePoint",
+      "type": "object"
+    },
+    "FigureSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "x_min": {
+          "title": "X Min",
+          "type": "number"
+        },
+        "x_max": {
+          "title": "X Max",
+          "type": "number"
+        },
+        "y_min": {
+          "title": "Y Min",
+          "type": "number"
+        },
+        "y_max": {
+          "title": "Y Max",
+          "type": "number"
+        },
+        "x_label": {
+          "default": "x",
+          "title": "X Label",
+          "type": "string"
+        },
+        "y_label": {
+          "default": "y",
+          "title": "Y Label",
+          "type": "string"
+        },
+        "functions": {
+          "items": {
+            "$ref": "#/$defs/FigureCurve"
+          },
+          "title": "Functions",
+          "type": "array"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/FigurePoint"
+          },
+          "title": "Points",
+          "type": "array"
+        },
+        "vertical": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Vertical",
+          "type": "array"
+        },
+        "horizontal": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Horizontal",
+          "type": "array"
+        }
+      },
+      "required": [
+        "x_min",
+        "x_max",
+        "y_min",
+        "y_max"
+      ],
+      "title": "FigureSpec",
+      "type": "object"
+    },
+    "MarkingStep": {
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "minLength": 1,
+          "title": "Step",
+          "type": "string"
+        },
+        "marks": {
+          "minimum": 0,
+          "title": "Marks",
+          "type": "integer"
+        },
+        "criterion": {
+          "default": "",
+          "title": "Criterion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "marks"
+      ],
+      "title": "MarkingStep",
+      "type": "object"
+    },
+    "MathExpressionRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "raw_latex": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Raw Latex",
+          "type": "string"
+        },
+        "canonical_latex": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canonical Latex"
+        },
+        "sympy_srepr": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sympy Srepr"
+        },
+        "operator_signature": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Operator Signature",
+          "type": "array"
+        },
+        "variables": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Variables",
+          "type": "array"
+        },
+        "parse_ok": {
+          "default": false,
+          "title": "Parse Ok",
+          "type": "boolean"
+        },
+        "parse_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parse Error"
+        }
+      },
+      "required": [
+        "raw_latex"
+      ],
+      "title": "MathExpressionRecord",
+      "type": "object"
+    },
+    "OriginType": {
+      "enum": [
+        "exam_parsed",
+        "ai_generated",
+        "human_authored",
+        "synthetic"
+      ],
+      "title": "OriginType",
+      "type": "string"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "origin_type": {
+          "$ref": "#/$defs/OriginType"
+        },
+        "paper_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Paper Id"
+        },
+        "file_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Sha256"
+        },
+        "source_label": {
+          "default": "",
+          "title": "Source Label",
+          "type": "string"
+        },
+        "publisher": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publisher"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "maximum": 2035,
+              "minimum": 1980,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year"
+        },
+        "paper_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Paper Type"
+        },
+        "adapted_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Adapted From"
+        },
+        "based_on_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Based On Ids",
+          "type": "array"
+        },
+        "generator_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generator Run Id"
+        },
+        "spec_rule_versions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Spec Rule Versions",
+          "type": "array"
+        },
+        "model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Id"
+        },
+        "created_by": {
+          "default": "system",
+          "title": "Created By",
+          "type": "string"
+        },
+        "reviewed_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewed By"
+        },
+        "tenant_id": {
+          "default": "shared_vcaa",
+          "title": "Tenant Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "origin_type"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "QualityTier": {
+      "enum": [
+        "raw_parsed",
+        "auto_verified",
+        "pending_teacher_review",
+        "teacher_approved",
+        "gold_ground_truth",
+        "rejected"
+      ],
+      "title": "QualityTier",
+      "type": "string"
+    },
+    "QuestionType": {
+      "enum": [
+        "multiple choice",
+        "short answer",
+        "extended response"
+      ],
+      "title": "QuestionType",
+      "type": "string"
+    },
+    "SubPart": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "title": "Text",
+          "type": "string"
+        },
+        "marks": {
+          "minimum": 0,
+          "title": "Marks",
+          "type": "integer"
+        },
+        "topic_override": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Topic Override"
+        },
+        "answer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AnswerSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "marking_steps": {
+          "items": {
+            "$ref": "#/$defs/MarkingStep"
+          },
+          "title": "Marking Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "marks"
+      ],
+      "title": "SubPart",
+      "type": "object"
+    },
+    "Subject": {
+      "enum": [
+        "Mathematical Methods",
+        "Specialist Mathematics",
+        "General Mathematics",
+        "Further Mathematics",
+        "Foundation Mathematics",
+        "Chemistry",
+        "Physics",
+        "Biology",
+        "Other"
+      ],
+      "title": "Subject",
+      "type": "string"
+    },
+    "Unit": {
+      "enum": [
+        "Unit 1/2",
+        "Unit 3/4"
+      ],
+      "title": "Unit",
+      "type": "string"
+    },
+    "VerificationEpistemicStatus": {
+      "enum": [
+        "proved_correct",
+        "proved_incorrect",
+        "numerically_plausible_unproved",
+        "unverifiable"
+      ],
+      "title": "VerificationEpistemicStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "3.0",
+      "default": "3.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_id": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Source Id",
+      "type": "string"
+    },
+    "subject": {
+      "$ref": "#/$defs/Subject"
+    },
+    "unit": {
+      "$ref": "#/$defs/Unit",
+      "default": "Unit 3/4"
+    },
+    "topic": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Topic",
+      "type": "string"
+    },
+    "alternative_topics": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Alternative Topics",
+      "type": "array"
+    },
+    "question_type": {
+      "$ref": "#/$defs/QuestionType"
+    },
+    "marks": {
+      "minimum": 0,
+      "title": "Marks",
+      "type": "integer"
+    },
+    "difficulty": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Difficulty"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "difficulty_source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Difficulty Source"
+    },
+    "facility": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Facility"
+    },
+    "stem": {
+      "default": "",
+      "title": "Stem",
+      "type": "string"
+    },
+    "options": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Options",
+      "type": "array"
+    },
+    "parts": {
+      "items": {
+        "$ref": "#/$defs/SubPart"
+      },
+      "title": "Parts",
+      "type": "array"
+    },
+    "answers": {
+      "items": {
+        "$ref": "#/$defs/AnswerSpec"
+      },
+      "title": "Answers",
+      "type": "array"
+    },
+    "solution": {
+      "default": "",
+      "title": "Solution",
+      "type": "string"
+    },
+    "marking": {
+      "default": "",
+      "title": "Marking",
+      "type": "string"
+    },
+    "skill": {
+      "default": "",
+      "title": "Skill",
+      "type": "string"
+    },
+    "figure": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FigureSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "math_expressions": {
+      "items": {
+        "$ref": "#/$defs/MathExpressionRecord"
+      },
+      "title": "Math Expressions",
+      "type": "array"
+    },
+    "split_set": {
+      "$ref": "#/$defs/DatasetSplit",
+      "default": "dev"
+    },
+    "quality_tier": {
+      "$ref": "#/$defs/QualityTier",
+      "default": "raw_parsed"
+    },
+    "verification_status": {
+      "$ref": "#/$defs/VerificationEpistemicStatus",
+      "default": "unverifiable"
+    },
+    "marks_mismatch": {
+      "default": false,
+      "title": "Marks Mismatch",
+      "type": "boolean"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "content_hash": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Content Hash"
+    },
+    "snapshot_asset": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Snapshot Asset"
+    },
+    "legacy_passthrough": {
+      "additionalProperties": true,
+      "title": "Legacy Passthrough",
+      "type": "object"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_id",
+    "subject",
+    "topic",
+    "question_type",
+    "marks",
+    "provenance"
+  ],
+  "title": "CanonicalQuestion",
+  "type": "object"
+}

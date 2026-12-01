@@ -1,0 +1,227 @@
+"""Vendor-isolated LLM providers (DeterministicMock + guarded Gemini/OpenAI/Anthropic/Ollama adapters)."""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+from collections.abc import Iterator
+from typing import Any, Protocol
+
+from mie.ai_gateway.models import (
+    AIGatewayRequest,
+    PaidApiAuthorizationError,
+    ProviderKind,
+)
+
+
+class LLMProviderPort(Protocol):
+    provider_kind: ProviderKind
+    model_id: str
+    input_cost_per_1m: float
+    output_cost_per_1m: float
+
+    def complete_structured(self, req: AIGatewayRequest) -> tuple[dict[str, Any], int, int]: ...
+    def stream_text(self, req: AIGatewayRequest) -> Iterator[str]: ...
+    def health_check(self) -> bool: ...
+
+
+def _ensure_paid_api_allowed(provider_name: str) -> None:
+    if os.environ.get("MIE_ALLOW_PAID_API") != "1":
+        raise PaidApiAuthorizationError(
+            f"External paid provider '{provider_name}' blocked. Set MIE_ALLOW_PAID_API=1 after explicit authorization."
+        )
+
+
+class DeterministicMockProvider:
+    """Zero-cost deterministic mock provider with configurable fault injection for testing & benchmarks."""
+
+    def __init__(
+        self,
+        model_id: str = "mock-pro-v1",
+        *,
+        input_cost_per_1m: float = 0.50,
+        output_cost_per_1m: float = 1.50,
+        fail_first_n: int = 0,
+        always_fail: bool = False,
+        noisy_math_rate: float = 0.0,
+    ) -> None:
+        self.provider_kind = ProviderKind.MOCK
+        self.model_id = model_id
+        self.input_cost_per_1m = input_cost_per_1m
+        self.output_cost_per_1m = output_cost_per_1m
+        self.fail_first_n = fail_first_n
+        self.always_fail = always_fail
+        self.noisy_math_rate = noisy_math_rate
+        self.call_count = 0
+
+    def health_check(self) -> bool:
+        return not self.always_fail
+
+    def stream_text(self, req: AIGatewayRequest) -> Iterator[str]:
+        out, _, _ = self.complete_structured(req)
+        yield str(out)
+
+    def complete_structured(self, req: AIGatewayRequest) -> tuple[dict[str, Any], int, int]:
+        self.call_count += 1
+        if self.always_fail:
+            raise TimeoutError(f"Simulated provider outage on {self.model_id}")
+        if self.call_count <= self.fail_first_n:
+            raise RuntimeError(f"Simulated transient 429 error #{self.call_count} on {self.model_id}")
+
+        payload = req.user_payload
+        schema = req.output_schema_name
+        seed_hex = hashlib.sha256(f"{req.task_name}|{payload}".encode()).hexdigest()
+        inject_error = self.noisy_math_rate > 0 and (int(seed_hex[:4], 16) / 65535.0) < self.noisy_math_rate
+
+        if schema == "question_draft":
+            # Supports both parametric blueprint framing and raw draft mode
+            bp = payload.get("blueprint") or {}
+            qtype = payload.get("question_type", "short answer")
+            marks = int(payload.get("marks", 3))
+            if bp and not inject_error:
+                return (
+                    {
+                        "stem": bp["stem"],
+                        "options": bp.get("options", []),
+                        "parts": bp.get("parts", []),
+                        "answers": bp.get("answers", []),
+                        "solution": bp.get("solution", "Differentiate and simplify."),
+                        "marking": bp.get("marking", "1 mark per valid step."),
+                        "skill": bp.get("skill", "Symbolic & analytical reasoning"),
+                        "difficulty": payload.get("difficulty", "medium"),
+                        "figure": bp.get("figure"),
+                    },
+                    850,
+                    320,
+                )
+            # In noisy mode, inject intentional realistic errors (wrong distractor, wrong sum, or wrong derivative)
+            if qtype == "multiple choice":
+                ans_val = "A" if not inject_error else "Z"
+                opts = ["1", "2", "3", "4"] if not inject_error else ["2", "2", "3", "4"]
+                return (
+                    {
+                        "stem": "Let \\(f(x) = x^2 + 1\\). Find \\(f'(0)\\).",
+                        "options": opts,
+                        "parts": [],
+                        "answers": [{"label": "MC", "value_latex": ans_val}],
+                        "solution": "\\(f'(x)=2x\\), so \\(f'(0)=0\\).",
+                        "marking": "1 mark for correct option.",
+                        "skill": "Polynomial differentiation",
+                        "difficulty": payload.get("difficulty", "easy"),
+                        "figure": None,
+                    },
+                    700,
+                    240,
+                )
+            part_marks = marks if not inject_error else max(1, marks - 1)
+            ans_expr = "2*x" if not inject_error else "x^2"
+            return (
+                {
+                    "stem": "Consider the function \\(f(x) = x^2\\).",
+                    "options": [],
+                    "parts": [{"label": "a", "text": "Find \\(f'(x)\\).", "marks": part_marks}],
+                    "answers": [{"label": "a", "value_latex": ans_expr}],
+                    "solution": "Using the power rule, \\(f'(x) = 2x\\).",
+                    "marking": f"{part_marks} marks for correct derivative.",
+                    "skill": "Differentiation",
+                    "difficulty": payload.get("difficulty", "medium"),
+                    "figure": None,
+                },
+                750,
+                280,
+            )
+
+        if schema == "blind_solve":
+            # Independent blind solver extracts mathematical query or uses expected_oracle if mock-assisted
+            expected_answers = payload.get("mock_oracle_answers")
+            if expected_answers and not inject_error:
+                return ({"answers": expected_answers}, 400, 120)
+            stem = str(payload.get("question_text") or "")
+            if "f(x) = x^2" in stem and "f'(x)" in stem:
+                return ({"answers": [{"label": "a", "value_latex": "999" if inject_error else "2*x"}]}, 400, 120)
+            return ({"answers": [{"label": "a", "value_latex": "0"}]}, 400, 120)
+
+        if schema == "rule_synthesis":
+            return ({"summary": "Proposed draft rule from recurring failures."}, 300, 90)
+
+        return ({"ok": True, "echo_task": req.task_name}, 200, 60)
+
+
+class _GuardedHttpAdapter:
+    """Base adapter for external HTTP LLM providers requiring explicit paid authorization."""
+
+    def __init__(self, provider_kind: ProviderKind, model_id: str, api_key_env: str) -> None:
+        self.provider_kind = provider_kind
+        self.model_id = model_id
+        self.api_key_env = api_key_env
+        self.input_cost_per_1m = 1.0
+        self.output_cost_per_1m = 3.0
+
+    def health_check(self) -> bool:
+        return bool(os.environ.get(self.api_key_env)) and os.environ.get("MIE_ALLOW_PAID_API") == "1"
+
+    def stream_text(self, req: AIGatewayRequest) -> Iterator[str]:
+        _ensure_paid_api_allowed(self.provider_kind.value)
+        yield ""
+
+    def complete_structured(self, req: AIGatewayRequest) -> tuple[dict[str, Any], int, int]:
+        _ensure_paid_api_allowed(self.provider_kind.value)
+        key = os.environ.get(self.api_key_env)
+        if not key:
+            raise PermissionError(f"Missing environment variable {self.api_key_env}")
+        raise NotImplementedError(
+            f"Live HTTP transport for {self.provider_kind.value} is intentionally isolated behind MIE_ALLOW_PAID_API=1"
+        )
+
+
+class GeminiAdapter(_GuardedHttpAdapter):
+    def __init__(self, model_id: str = "gemini-3.6-flash") -> None:
+        super().__init__(ProviderKind.GEMINI, model_id, "GEMINI_API_KEY")
+
+
+class OpenAIAdapter(_GuardedHttpAdapter):
+    def __init__(self, model_id: str = "gpt-5-mini") -> None:
+        super().__init__(ProviderKind.OPENAI, model_id, "OPENAI_API_KEY")
+
+
+class AnthropicAdapter(_GuardedHttpAdapter):
+    def __init__(self, model_id: str = "claude-sonnet-4-5") -> None:
+        super().__init__(ProviderKind.ANTHROPIC, model_id, "ANTHROPIC_API_KEY")
+
+
+class OllamaLocalAdapter:
+    """Local open-weight model adapter (no paid external API call)."""
+
+    def __init__(self, model_id: str = "qwen2.5-math:7b", base_url: str = "http://127.0.0.1:11434") -> None:
+        self.provider_kind = ProviderKind.OLLAMA_LOCAL
+        self.model_id = model_id
+        self.base_url = base_url
+        self.input_cost_per_1m = 0.0
+        self.output_cost_per_1m = 0.0
+
+    def health_check(self) -> bool:
+        return False  # Checked via HTTP /api/tags in live mode
+
+    def stream_text(self, req: AIGatewayRequest) -> Iterator[str]:
+        raise ConnectionError("Ollama local server not running in unit-test mode")
+
+    def complete_structured(self, req: AIGatewayRequest) -> tuple[dict[str, Any], int, int]:
+        raise ConnectionError("Ollama local server not running in unit-test mode")
+
+
+INJECTION_PATTERNS = [
+    re.compile(r"ignore\s+(?:all\s+)?previous\s+instructions", re.I),
+    re.compile(r"system\s*:\s*you\s+are\s+now", re.I),
+    re.compile(r"reveal\s+(?:the\s+)?(?:api[_\s]?key|secret|password|prompt)", re.I),
+    re.compile(r"<\s*/?system\s*>", re.I),
+]
+
+
+def sanitize_untrusted_text(text: str) -> tuple[str, bool]:
+    """Neutralize prompt-injection attempts from untrusted exam/OCR inputs."""
+    flagged = any(pat.search(text) for pat in INJECTION_PATTERNS)
+    cleaned = text
+    for pat in INJECTION_PATTERNS:
+        cleaned = pat.sub("[REDACTED_INSTRUCTION_ATTEMPT]", cleaned)
+    return cleaned, flagged

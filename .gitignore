@@ -19,3 +19,14 @@ node_modules/
 .DS_Store
 Thumbs.db
 __pycache__/
+engine/.venv/
+.pytest_cache/
+.coverage
+coverage.xml
+tmp-bench/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+.ruff_cache/

@@ -1,0 +1,218 @@
+{
+  "$defs": {
+    "DatasetSplit": {
+      "enum": [
+        "dev",
+        "val",
+        "holdout_sealed",
+        "blind_external_sealed",
+        "synthetic_benchmark",
+        "production"
+      ],
+      "title": "DatasetSplit",
+      "type": "string"
+    },
+    "PaperAttachment": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "solutions",
+            "examination_report",
+            "marking_guide",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "asset_id": {
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "file_name": {
+          "title": "File Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "asset_id",
+        "file_name"
+      ],
+      "title": "PaperAttachment",
+      "type": "object"
+    },
+    "Subject": {
+      "enum": [
+        "Mathematical Methods",
+        "Specialist Mathematics",
+        "General Mathematics",
+        "Further Mathematics",
+        "Foundation Mathematics",
+        "Chemistry",
+        "Physics",
+        "Biology",
+        "Other"
+      ],
+      "title": "Subject",
+      "type": "string"
+    },
+    "Unit": {
+      "enum": [
+        "Unit 1/2",
+        "Unit 3/4"
+      ],
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "3.0",
+      "default": "3.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "paper_id": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Paper Id",
+      "type": "string"
+    },
+    "subject": {
+      "$ref": "#/$defs/Subject"
+    },
+    "unit": {
+      "$ref": "#/$defs/Unit",
+      "default": "Unit 3/4"
+    },
+    "year": {
+      "anyOf": [
+        {
+          "maximum": 2035,
+          "minimum": 1980,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Year"
+    },
+    "publisher": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Publisher"
+    },
+    "paper_title": {
+      "default": "",
+      "title": "Paper Title",
+      "type": "string"
+    },
+    "paper_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Paper Type"
+    },
+    "kind": {
+      "default": "exam",
+      "enum": [
+        "exam",
+        "solutions",
+        "report",
+        "other"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "file_name": {
+      "default": "",
+      "title": "File Name",
+      "type": "string"
+    },
+    "file_type": {
+      "default": "pdf",
+      "title": "File Type",
+      "type": "string"
+    },
+    "file_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "File Sha256"
+    },
+    "split_set": {
+      "$ref": "#/$defs/DatasetSplit",
+      "default": "dev"
+    },
+    "tenant_id": {
+      "default": "shared_vcaa",
+      "title": "Tenant Id",
+      "type": "string"
+    },
+    "question_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Question Ids",
+      "type": "array"
+    },
+    "attachments": {
+      "items": {
+        "$ref": "#/$defs/PaperAttachment"
+      },
+      "title": "Attachments",
+      "type": "array"
+    },
+    "source_assets": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Assets",
+      "type": "array"
+    },
+    "legacy_passthrough": {
+      "additionalProperties": true,
+      "title": "Legacy Passthrough",
+      "type": "object"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "paper_id",
+    "subject"
+  ],
+  "title": "CanonicalPaper",
+  "type": "object"
+}
