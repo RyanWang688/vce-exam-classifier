@@ -7,6 +7,38 @@
   "required": ["contract", "record_id", "document", "dataset", "parser", "question", "content", "marks", "assets", "quality"],
   "properties": {
     "contract": {"const": "question-record/v1"},
+    "contract_minor": {"type": "integer", "description": "1 = v1.1: adds formulas[] and admission (additive only; v1.0 readers ignore them)"},
+    "formulas": {
+      "type": "array",
+      "description": "v1.1. One entry per formula in stem and parts, in reading order. The parser does not yet keep the raw glyph run or the original OMML per formula: raw_source says what is available, never a reconstructed value.",
+      "items": {
+        "type": "object",
+        "required": ["formula_id", "in", "latex_extracted", "latex_normalized", "source", "renders"],
+        "properties": {
+          "formula_id": {"type": "string", "description": "<record_id>#f<index>"},
+          "in": {"type": "string", "description": "stem or the part label (a, a.i, ...)"},
+          "index_in_text": {"type": "integer"},
+          "latex_extracted": {"type": "string", "description": "exactly as the parser produced it (never overwritten)"},
+          "latex_normalized": {"type": "string", "description": "whitespace / \\displaystyle / \\left\\right normalised; original kept in latex_extracted"},
+          "source": {"enum": ["text-layer", "ocr", "docx", "mixed"]},
+          "raw_source": {"enum": ["none"], "description": "v1.1: raw glyphs / OMML not retained yet"},
+          "renders": {"type": "boolean", "description": "KaTeX-like brace / delimiter balance check passed (structural sanity, not semantic correctness)"},
+          "flags": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "admission": {
+      "type": "object",
+      "description": "v1.1. Use-aware tiers. The parser can only certify the first three; higher tiers are set downstream (Codex MIE, answers, teachers).",
+      "required": ["tier", "parser_max_tier"],
+      "properties": {
+        "tier": {"enum": ["archive", "extracted", "structure_verified", "semantics_verified", "answer_verified", "teacher_approved"]},
+        "parser_max_tier": {"const": "structure_verified"},
+        "reasons": {"type": "array", "items": {"type": "string"}},
+        "mie_quality_tier": {"enum": ["raw_parsed", "auto_verified", "pending_teacher_review", "teacher_approved", "gold_ground_truth", "rejected"],
+                             "description": "mapping: archive/extracted -> raw_parsed; structure_verified -> raw_parsed until MIE semantic verification; semantics_verified (+answers) -> auto_verified; teacher_approved -> teacher_approved"}
+      }
+    },
     "record_id": {"type": "string", "description": "<document.sha256[:12]>:<section>:<number>"},
     "document": {
       "type": "object",

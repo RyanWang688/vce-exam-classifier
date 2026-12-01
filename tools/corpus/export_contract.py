@@ -88,9 +88,43 @@ with open(args.out, "w", encoding="utf-8", newline="\n") as out:
             if source in ("ocr", "mixed"):
                 confidence = min(confidence, 0.6)
             section = q.get("section")
+            record_id = f"{p['sha'][:12]}:{section or '-'}:{q['question_number']}"
+            # v1.1 per-formula entries (raw glyphs / OMML are not retained by the parser yet)
+            formulas = []
+            for where, t in [("stem", q.get("text") or "")] + [(x["label"], x.get("text") or "") for x in parts]:
+                for m in LATEX.finditer(t):
+                    raw = m.group(0)[2:-2]
+                    norm = re.sub(r"\s+", " ", re.sub(r"\\displaystyle|\\left|\\right(?=[^a-zA-Z])", "", raw)).strip()
+                    depth, ok = 0, True
+                    for ch in raw:
+                        depth += ch == "{"
+                        depth -= ch == "}"
+                        ok = ok and depth >= 0
+                    renders = ok and depth == 0 and "�" not in raw
+                    formulas.append({"formula_id": f"{record_id}#f{len(formulas)}", "in": where, "index_in_text": m.start(),
+                                     "latex_extracted": raw, "latex_normalized": norm, "source": source, "raw_source": "none",
+                                     "renders": renders, "flags": [] if renders else ["structure-damaged"]})
+            whole = "\n".join(texts)
+            balance = 0
+            for ch in whole:
+                balance += (ch == "{") - (ch == "}")
+                if balance < 0:
+                    break
+            whole_damaged = balance != 0 or whole.count("\\(") != whole.count("\\)") or whole.count("\\[") != whole.count("\\]")
+            if (whole_damaged or any(not f["renders"] for f in formulas)) and "formula-unparsed" not in flags:
+                flags.append("formula-structure-damaged")  # caught independently of the parser's own detectors
+            # admission tier the parser can certify
+            if not (q.get("text") or parts):
+                tier = "archive"
+            elif flags or source in ("ocr", "mixed"):
+                tier = "extracted"
+            else:
+                tier = "structure_verified"
             record = {
-                "contract": "question-record/v1",
-                "record_id": f"{p['sha'][:12]}:{section or '-'}:{q['question_number']}",
+                "contract": "question-record/v1", "contract_minor": 1,
+                "formulas": formulas,
+                "admission": {"tier": tier, "parser_max_tier": "structure_verified", "reasons": flags[:8], "mie_quality_tier": "raw_parsed"},
+                "record_id": record_id,
                 "document": {"sha256": p["sha"], "file_name": paper.get("file_name"), "file_type": paper.get("file_type"),
                              "publisher": paper.get("publisher"), "year": paper.get("year"), "subject": paper.get("subject"),
                              "paper_type": paper.get("paper_type"), "input_type": p.get("input_type", "vce")},
@@ -111,6 +145,9 @@ with open(args.out, "w", encoding="utf-8", newline="\n") as out:
             stats["kb_eligible"] += not flags
             stats[f"source:{source}"] += 1
             stats[f"marks:{evidence}"] += 1
+            stats[f"tier:{tier}"] += 1
+            stats["formulas"] += len(formulas)
+            stats["formulas_damaged"] += sum(not f["renders"] for f in formulas)
             flag_counts.update(f.split(":")[0] if f.startswith("review:") else f for f in flags)
 summary = {"contract": "question-record/v1", "commit": args.commit, "split": os.path.basename(args.split), "sets": sets,
            **dict(stats), "flags": dict(flag_counts)}

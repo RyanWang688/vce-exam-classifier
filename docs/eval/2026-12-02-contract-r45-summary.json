@@ -1,0 +1,36 @@
+{
+ "contract": "question-record/v1",
+ "commit": "586b33c",
+ "split": "split-2026-12-01-v4.json",
+ "sets": [
+  "dev",
+  "val"
+ ],
+ "papers": 611,
+ "records": 10893,
+ "kb_eligible": 7743,
+ "source:text-layer": 9186,
+ "marks:none": 476,
+ "tier:extracted": 3119,
+ "formulas": 90936,
+ "formulas_damaged": 2904,
+ "source:ocr": 961,
+ "source:mixed": 70,
+ "marks:sum-of-parts": 1091,
+ "marks:multiple-choice-default": 6566,
+ "tier:structure_verified": 7687,
+ "marks:heading": 2254,
+ "marks:total-line": 506,
+ "tier:archive": 87,
+ "papers_missing": 24,
+ "source:docx": 676,
+ "flags": {
+  "marks-missing": 476,
+  "crop-flagged": 839,
+  "review": 3128,
+  "parts-sum-mismatch": 521,
+  "formula-unparsed": 2289,
+  "ocr-text": 1031,
+  "formula-structure-damaged": 49
+ }
+}
