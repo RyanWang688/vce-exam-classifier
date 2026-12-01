@@ -21,6 +21,7 @@ from mie.ai_gateway.models import (
 from mie.ai_gateway.providers import LLMProviderPort, sanitize_untrusted_text
 from mie.ai_gateway.retry import FailureCategory, classify_failure
 from mie.ai_gateway.scheduler import QuotaAwareScheduler, QuotaPausedError, TaskPriority
+from mie.data.admission import POLICY_VERSION
 from mie.memory.store import PersistentMemoryEngine
 
 SECRET_REDACT_RE = re.compile(r"(AIza[0-9A-Za-z\-_]{20,}|sk-[0-9A-Za-z]{20,}|Bearer\s+[0-9A-Za-z\.\-_]+)")
@@ -172,6 +173,7 @@ class AIGateway:
                 {
                     "task": req.task_name,
                     "schema": req.output_schema_name,
+                    "policy_version": POLICY_VERSION,
                     "system": req.system_prompt,
                     "payload": req.user_payload,
                 },

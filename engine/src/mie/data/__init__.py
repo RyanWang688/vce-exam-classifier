@@ -1,7 +1,24 @@
 """Module A: Canonical Data Foundation for VCE Mathematical Intelligence Engine."""
 
+from mie.data.admission import (
+    POLICY_VERSION,
+    AdmissionDecision,
+    EvidenceDrivenAdmissionPolicy,
+    reevaluate_question_admission,
+)
 from mie.data.claude_contract import ClaudeBankHandoffReport, ingest_claude_bank_export
-from mie.data.dedupe import DedupeMatch, QuestionDeduplicator
+from mie.data.dedupe import (
+    CorpusRelationshipAnalyzer,
+    CorpusRelationshipGraph,
+    DedupeMatch,
+    OriginalityAssessment,
+    QuestionDeduplicator,
+    QuestionRelationshipType,
+    RecordIdentity,
+    RelationshipEdge,
+    assess_generation_originality,
+    compute_record_identity,
+)
 from mie.data.migration import (
     MigrationError,
     MigrationRunner,
@@ -9,6 +26,7 @@ from mie.data.migration import (
     export_v3_to_v2_bank,
     upgrade_v1_or_v2_to_v3,
 )
+from mie.data.reconciliation import LedgerEntry, ReconciliationReport
 from mie.data.schemas import (
     AnswerSpec,
     AuditLogEntry,
@@ -20,6 +38,7 @@ from mie.data.schemas import (
     FigureCurve,
     FigurePoint,
     FigureSpec,
+    FormulaEvidenceRecord,
     MarkingStep,
     MathExpressionRecord,
     OriginType,
@@ -27,10 +46,13 @@ from mie.data.schemas import (
     Provenance,
     QualityTier,
     QuestionType,
+    SourceFidelityEvidence,
     Subject,
     SubPart,
     Unit,
+    UsagePermissionTier,
     VerificationEpistemicStatus,
+    VerificationEvidenceBundle,
 )
 from mie.data.storage import SQLiteQuestionRepository, compute_audit_merkle_root
 from mie.data.taxonomy import (
@@ -43,42 +65,60 @@ from mie.data.taxonomy import (
 )
 
 __all__ = [
+    "AdmissionDecision",
     "AnswerSpec",
     "AuditLogEntry",
     "CanonicalPaper",
     "CanonicalQuestion",
     "ClaudeBankHandoffReport",
+    "CorpusRelationshipAnalyzer",
+    "CorpusRelationshipGraph",
     "DatasetLeakageError",
     "DatasetSplit",
     "DedupeMatch",
     "Difficulty",
+    "EvidenceDrivenAdmissionPolicy",
     "FigureCurve",
     "FigurePoint",
     "FigureSpec",
+    "FormulaEvidenceRecord",
     "LEGACY_TOPIC_ALIASES",
+    "LedgerEntry",
     "MarkingStep",
     "MathExpressionRecord",
     "MigrationError",
     "MigrationRunner",
     "OriginType",
+    "OriginalityAssessment",
+    "POLICY_VERSION",
     "PaperAttachment",
     "Provenance",
     "QualityTier",
     "QuestionDeduplicator",
+    "QuestionRelationshipType",
     "QuestionType",
+    "ReconciliationReport",
+    "RecordIdentity",
+    "RelationshipEdge",
     "SQLiteQuestionRepository",
+    "SourceFidelityEvidence",
     "SubPart",
     "Subject",
     "Unit",
+    "UsagePermissionTier",
     "VCE_TAXONOMY",
     "VceBankAdapter",
     "VerificationEpistemicStatus",
+    "VerificationEvidenceBundle",
+    "assess_generation_originality",
     "compute_audit_merkle_root",
+    "compute_record_identity",
     "export_v3_to_v2_bank",
     "ingest_claude_bank_export",
     "is_valid_topic",
     "normalize_subject",
     "normalize_unit",
+    "reevaluate_question_admission",
     "syllabus_violations",
     "upgrade_v1_or_v2_to_v3",
 ]

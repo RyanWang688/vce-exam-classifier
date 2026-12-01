@@ -6,6 +6,7 @@ import math
 import time
 from collections import defaultdict
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Protocol
 
 import numpy as np
@@ -14,18 +15,28 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.linalg import svds
 
 from mie.data.schemas import (
+    SEALED_SPLITS,
     CanonicalQuestion,
+    DatasetLeakageError,
+    DatasetSplit,
     QualityTier,
     QuestionType,
     StrictModel,
     Subject,
 )
 from mie.data.storage import SQLiteQuestionRepository
+from mie.knowledge_graph import build_default_vcaa_knowledge_graph
 from mie.retrieval.math_features import (
+    QueryIntent,
     build_fts_query,
+    classify_query_intent,
+    extract_core_terms,
     extract_math_structural_tokens,
+    extract_polarity_flags,
     question_search_document,
 )
+
+_DEFAULT_KG = build_default_vcaa_knowledge_graph()
 
 
 class EmbeddingProviderPort(Protocol):
@@ -125,6 +136,15 @@ class LocalSVDEmbeddingProvider:
         return self.encode_batch([query])[0]
 
 
+class RetrievalUsageContext(StrEnum):
+    """Usage-aware retrieval consumer gate preventing cross-split, archive, or unverified RAG leakage."""
+
+    CURATED_SEARCH = "curated_search"
+    GENERATION_RAG = "generation_rag"
+    VAL_EVALUATION = "val_evaluation"
+    DEV_DIAGNOSTIC = "dev_diagnostic"
+
+
 class RetrievalQuery(StrictModel):
     query_text: str = ""
     tenant_id: str = "shared_vcaa"
@@ -135,10 +155,15 @@ class RetrievalQuery(StrictModel):
     min_marks: int | None = None
     max_marks: int | None = None
     quality_tiers: list[QualityTier] | None = None
+    splits: list[DatasetSplit] | None = None
+    usage_context: RetrievalUsageContext = RetrievalUsageContext.CURATED_SEARCH
     top_k: int = Field(default=10, ge=1, le=100)
     enable_bm25: bool = True
     enable_ast: bool = True
     enable_dense: bool = True
+    enable_core_coverage: bool = True
+    enable_kg_expansion: bool = True
+    enable_adaptive_routing: bool = True
     diversity_lambda: float = Field(default=0.80, ge=0.0, le=1.0)
 
 
@@ -166,10 +191,17 @@ class HybridMathRetrievalEngine:
         self._questions: dict[str, CanonicalQuestion] = {}
         self._ast_tags: dict[str, set[str]] = {}
         self._ast_inv: dict[str, list[str]] = defaultdict(list)
+        self._subj_ast_inv: dict[tuple[str, str], list[str]] = defaultdict(list)
+        self._core_terms: dict[str, frozenset[str]] = {}
+        self._polarities: dict[str, frozenset[str]] = {}
+        self._kg_strats: dict[str, frozenset[str]] = {}
+        self._kg_inv: dict[str, list[str]] = defaultdict(list)
         self._dense_mat: np.ndarray | None = None
         self._subj_indices: dict[str, np.ndarray] = {}
-        self._meta: dict[str, tuple[str, str, str, str | None, int, str, str]] = {}
+        # (subject, topic, qtype, diff, marks, tier, tenant, split_set, input_type, retrievable, admitted_for_generation)
+        self._meta: dict[str, tuple[str, str, str, str | None, int, str, str, str, str, bool, bool]] = {}
         self.last_build_ms: float = 0.0
+        self.index_epoch: int = 0
 
     def rebuild_index(self, *, tenant_id: str = "shared_vcaa", batch_size: int = 5000) -> int:
         t0 = time.perf_counter()
@@ -178,6 +210,11 @@ class HybridMathRetrievalEngine:
         self._questions.clear()
         self._ast_tags.clear()
         self._ast_inv.clear()
+        self._subj_ast_inv.clear()
+        self._core_terms.clear()
+        self._polarities.clear()
+        self._kg_strats.clear()
+        self._kg_inv.clear()
         self._subj_indices.clear()
         self._meta.clear()
 
@@ -196,6 +233,13 @@ class HybridMathRetrievalEngine:
                 self._ast_tags[q.source_id] = tags
                 for tg in tags:
                     self._ast_inv[tg].append(q.source_id)
+                    self._subj_ast_inv[(q.subject.value, tg)].append(q.source_id)
+                self._core_terms[q.source_id] = extract_core_terms(doc)
+                self._polarities[q.source_id] = extract_polarity_flags(doc)
+                matched_kg = frozenset(st.node_id for st, _ in _DEFAULT_KG.match_solution_strategies(doc, ir_tags=tags, subject=q.subject, top_k=2))
+                self._kg_strats[q.source_id] = matched_kg
+                for ks in matched_kg:
+                    self._kg_inv[ks].append(q.source_id)
                 self._meta[q.source_id] = (
                     q.subject.value,
                     q.topic,
@@ -204,6 +248,10 @@ class HybridMathRetrievalEngine:
                     q.marks,
                     q.quality_tier.value,
                     q.provenance.tenant_id,
+                    q.split_set.value,
+                    q.input_type,
+                    q.retrievable,
+                    q.admitted_for_generation,
                 )
         self._subj_indices = {k: np.asarray(v, dtype=np.int64) for k, v in subj_buckets.items()}
 
@@ -213,15 +261,59 @@ class HybridMathRetrievalEngine:
         else:
             self._dense_mat = None
         self.last_build_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        self.index_epoch += 1
         return len(self._sids)
+
+    def sync_question(self, q: CanonicalQuestion) -> None:
+        """Synchronize updated question metadata/admission flags immediately without stale index leakage."""
+        if q.split_set in SEALED_SPLITS:
+            self._questions.pop(q.source_id, None)
+            self._meta.pop(q.source_id, None)
+            return
+        self._questions[q.source_id] = q
+        self._meta[q.source_id] = (
+            q.subject.value,
+            q.topic,
+            q.question_type.value,
+            q.difficulty.value if q.difficulty else None,
+            q.marks,
+            q.quality_tier.value,
+            q.provenance.tenant_id,
+            q.split_set.value,
+            q.input_type,
+            q.retrievable,
+            q.admitted_for_generation,
+        )
+        self.index_epoch += 1
 
     def _matches_facets(self, sid: str, req: RetrievalQuery) -> bool:
         m = self._meta.get(sid)
         if m is None:
             return False
-        subj, topic, qtype, diff, marks, tier, q_tenant = m
+        subj, topic, qtype, diff, marks, tier, q_tenant, split_val, in_type, retrievable, admitted_gen = m
+        if split_val in ("holdout_sealed", "blind_external_sealed"):
+            return False
         if q_tenant not in ("shared_vcaa", req.tenant_id):
             return False
+        if req.splits and split_val not in {s.value for s in req.splits}:
+            return False
+        if req.usage_context == RetrievalUsageContext.GENERATION_RAG:
+            if (
+                not admitted_gen
+                or in_type != "vce"
+                or split_val not in ("dev", "production")
+                or tier not in ("gold_ground_truth", "teacher_approved", "auto_verified")
+            ):
+                return False
+        elif req.usage_context == RetrievalUsageContext.CURATED_SEARCH:
+            if not retrievable or in_type != "vce" or tier == "rejected":
+                return False
+        elif req.usage_context == RetrievalUsageContext.VAL_EVALUATION:
+            if split_val != "val" or in_type != "vce":
+                return False
+        elif req.usage_context == RetrievalUsageContext.DEV_DIAGNOSTIC:
+            if split_val != "dev" or tier == "rejected":
+                return False
         if req.subject and subj != req.subject.value:
             return False
         if req.topic and topic != req.topic:
@@ -239,74 +331,130 @@ class HybridMathRetrievalEngine:
         return True
 
     def search(self, req: RetrievalQuery) -> list[RetrievalHit]:
+        if req.splits and any(s in SEALED_SPLITS for s in req.splits):
+            raise DatasetLeakageError("Sealed holdout/blind-test splits cannot be queried via HybridMathRetrievalEngine")
         pool_k = max(60, req.top_k * 6)
+        intent = classify_query_intent(req.query_text) if req.enable_adaptive_routing else QueryIntent.FORMULA_STRUCTURAL
+        q_core = extract_core_terms(req.query_text) if req.enable_core_coverage else frozenset()
+        q_pol = extract_polarity_flags(req.query_text) if req.enable_adaptive_routing else frozenset()
+        q_tags = extract_math_structural_tokens(req.query_text) if req.query_text.strip() else set()
 
-        # 1. BM25 via SQLite FTS5
+        # Adaptive routing: enable Dense-SVD on CONCEPT_METHOD prose queries (strong topic synonym recall),
+        # disable Dense-SVD on FORMULA_STRUCTURAL queries where formula polarity governs accuracy.
+        explicit_dense_only = req.enable_dense and not req.enable_bm25 and not req.enable_ast
+        use_dense = req.enable_dense and (
+            explicit_dense_only
+            or not req.enable_adaptive_routing
+            or intent == QueryIntent.CONCEPT_METHOD
+        )
+        use_ast = req.enable_ast and (
+            not req.enable_adaptive_routing
+            or intent == QueryIntent.FORMULA_STRUCTURAL
+            or bool(q_tags)
+        )
+
+        # 1. BM25 via SQLite FTS5 (lightweight ID-only path when corpus is already cached in memory)
         bm25_ranks: dict[str, int] = {}
         if req.enable_bm25 and req.query_text.strip():
             fts_q = build_fts_query(req.query_text)
             if fts_q:
-                hits = self.repo.fts_search(
-                    fts_q,
-                    tenant_id=req.tenant_id,
-                    subject=req.subject,
-                    topic=req.topic,
-                    limit=pool_k * 2,
-                )
-                rank = 1
-                for sid, _sc, q in hits:
-                    if sid not in self._questions:
-                        self._questions[sid] = q
-                    if self._matches_facets(sid, req) if sid in self._meta else True:
-                        bm25_ranks[sid] = rank
-                        rank += 1
-                        if rank > pool_k:
-                            break
+                if self._sids:
+                    id_hits = self.repo.fts_search_ids(
+                        fts_q,
+                        tenant_id=req.tenant_id,
+                        subject=req.subject,
+                        topic=req.topic,
+                        limit=pool_k * 2,
+                    )
+                    rank = 1
+                    for sid, _sc in id_hits:
+                        if sid in self._questions and self._matches_facets(sid, req):
+                            bm25_ranks[sid] = rank
+                            rank += 1
+                            if rank > pool_k:
+                                break
+                else:
+                    hits = self.repo.fts_search(
+                        fts_q,
+                        tenant_id=req.tenant_id,
+                        subject=req.subject,
+                        topic=req.topic,
+                        limit=pool_k * 2,
+                    )
+                    rank = 1
+                    for sid, _sc, q in hits:
+                        if sid not in self._meta:
+                            self.sync_question(q)
+                        if self._matches_facets(sid, req):
+                            bm25_ranks[sid] = rank
+                            rank += 1
+                            if rank > pool_k:
+                                break
 
-        # 2. MathAST structural channel
+        # 2. MathIR / MathAST structural channel (subject-partitioned & ir:*/ast:* prioritized for sub-10ms 100k latency)
         ast_ranks: dict[str, int] = {}
         q_ast_motifs: set[str] = set()
-        if req.enable_ast and req.query_text.strip() and self._sids:
-            q_tags = extract_math_structural_tokens(req.query_text)
-            q_ast_motifs = {tg for tg in q_tags if tg.startswith("ast:")}
-            if q_tags:
-                # Prioritize high-signal ast:* motifs first, then rarest m3:* tokens
-                sorted_tags = sorted(
-                    (tg for tg in q_tags if tg in self._ast_inv),
-                    key=lambda tg: (0 if tg.startswith("ast:") else 1, len(self._ast_inv[tg])),
-                )[:14]
+        if use_ast and req.query_text.strip() and self._sids:
+            q_ast_motifs = {tg for tg in q_tags if tg.startswith(("ast:", "ir:"))}
+            subj_filter = req.subject.value if req.subject else None
+            def _postings(tg: str) -> list[str]:
+                return self._subj_ast_inv.get((subj_filter, tg), []) if subj_filter is not None else self._ast_inv.get(tg, [])
+
+            hi_tags = sorted((tg for tg in q_ast_motifs if _postings(tg)), key=lambda tg: len(_postings(tg)))
+            sorted_tags = hi_tags[:8] if hi_tags else sorted(
+                (tg for tg in q_tags if 0 < len(_postings(tg)) <= 2500),
+                key=lambda tg: len(_postings(tg)),
+            )[:6]
+            if sorted_tags:
                 overlap_w: dict[str, float] = defaultdict(float)
                 overlap_cnt: dict[str, int] = defaultdict(int)
-                max_posting = max(4000, min(20000, len(self._sids) // 2))
-                subj_filter = req.subject.value if req.subject else None
                 for tg in sorted_tags:
-                    postings = self._ast_inv[tg]
-                    if len(postings) > max_posting and len(sorted_tags) > 1:
-                        continue
-                    wt = 3.0 if tg.startswith("ast:") else 1.0
+                    postings = _postings(tg)
+                    wt = 6.0 if tg.startswith("ir:") else (3.5 if tg.startswith("ast:") else 0.75)
                     for sid in postings:
-                        if subj_filter is not None and self._meta[sid][0] != subj_filter:
-                            continue
                         overlap_w[sid] += wt
                         overlap_cnt[sid] += 1
-                # Pre-sort by weighted overlap before full facet check + Jaccard scoring
-                top_overlap = sorted(overlap_w.items(), key=lambda kv: -kv[1])[: pool_k * 16]
-                q_tag_len = len(q_tags)
+                top_overlap = sorted(overlap_w.items(), key=lambda kv: -kv[1])[: pool_k * 10]
+                q_tag_len = len(sorted_tags)
                 scored_ast: list[tuple[float, str]] = []
                 for sid, w_score in top_overlap:
                     if not self._matches_facets(sid, req):
                         continue
                     inter = overlap_cnt[sid]
                     union_sz = q_tag_len + len(self._ast_tags[sid]) - inter
-                    jac = (inter + 0.35 * w_score) / max(1, union_sz)
+                    jac = (inter + 0.45 * w_score) / max(1, union_sz)
                     scored_ast.append((jac, sid))
                 scored_ast.sort(key=lambda x: (-x[0], x[1]))
                 for r, (_, sid) in enumerate(scored_ast[:pool_k], 1):
                     ast_ranks[sid] = r
 
-        # 3. Dense SVD semantic channel (subject-partitioned when subject facet is given)
+        # 3. Knowledge Graph Strategy channel (bridging expressions & solution methods)
+        kg_ranks: dict[str, int] = {}
+        matched_q_kg: list[str] = []
+        if req.enable_kg_expansion and req.query_text.strip() and self._sids:
+            matched_q_kg = [
+                st.node_id
+                for st, _ in _DEFAULT_KG.match_solution_strategies(
+                    req.query_text,
+                    ir_tags=q_tags,
+                    subject=req.subject,
+                    top_k=2,
+                )
+            ]
+            if matched_q_kg:
+                kg_cands: list[str] = []
+                for ks in matched_q_kg:
+                    for sid in self._kg_inv.get(ks, ()):
+                        if self._matches_facets(sid, req):
+                            kg_cands.append(sid)
+                            if len(kg_cands) >= pool_k * 2:
+                                break
+                for r, sid in enumerate(dict.fromkeys(kg_cands), 1):
+                    kg_ranks[sid] = r
+
+        # 4. Dense SVD semantic channel (adaptive: omitted when exact formula polarity or full BM25 governs)
         dense_ranks: dict[str, int] = {}
-        if req.enable_dense and req.query_text.strip() and self._dense_mat is not None and len(self._sids) > 0:
+        if use_dense and req.query_text.strip() and self._dense_mat is not None and len(self._sids) > 0:
             qvec = self.embedder.encode_query(req.query_text)
             if req.subject:
                 sub_idx = self._subj_indices.get(req.subject.value)
@@ -334,7 +482,7 @@ class HybridMathRetrievalEngine:
                     break
 
         # Fallback facet scan when query_text is empty
-        all_cands = set(bm25_ranks) | set(ast_ranks) | set(dense_ranks)
+        all_cands = set(bm25_ranks) | set(ast_ranks) | set(kg_ranks) | set(dense_ranks)
         if not all_cands and not req.query_text.strip():
             rows = self.repo.query_questions(
                 tenant_id=req.tenant_id,
@@ -349,26 +497,66 @@ class HybridMathRetrievalEngine:
             )
             return [RetrievalHit(question=q, score=1.0, bm25_rank=None, ast_rank=None, dense_rank=None) for q in rows]
 
-        # Reciprocal Rank Fusion + Pedagogical Rerank
+        # Reciprocal Rank Fusion + Core-Term Coverage + Exact Polarity & Task Veto Reranker
         rrf_k = 60.0
+        q_kg_set = set(matched_q_kg)
         fused: list[tuple[float, str]] = []
         for sid in all_cands:
             s = 0.0
             if sid in bm25_ranks:
-                s += 1.65 / (rrf_k + bm25_ranks[sid])
+                s += (1.75 if intent == QueryIntent.CONCEPT_METHOD else 1.45) / (rrf_k + bm25_ranks[sid])
             if sid in ast_ranks:
-                s += 1.10 / (rrf_k + ast_ranks[sid])
+                s += (1.65 if intent == QueryIntent.FORMULA_STRUCTURAL else 0.90) / (rrf_k + ast_ranks[sid])
+            if sid in kg_ranks:
+                s += 0.95 / (rrf_k + kg_ranks[sid])
             if sid in dense_ranks:
-                s += 0.45 / (rrf_k + dense_ranks[sid])
-            if sid in bm25_ranks and sid in ast_ranks:
-                s *= 1.15
-            q = self._questions[sid]
-            if q_ast_motifs:
+                d_wt = 1.0 if explicit_dense_only else (0.70 if intent == QueryIntent.CONCEPT_METHOD else 0.35)
+                s += d_wt / (rrf_k + dense_ranks[sid])
+
+            if req.enable_core_coverage and q_core and sid in self._core_terms:
+                d_core = self._core_terms[sid]
+                cov = len(q_core & d_core) / len(q_core)
+                if cov == 0.0 and sid not in bm25_ranks:
+                    s *= 0.25
+                else:
+                    s *= 1.0 + 1.85 * cov
+
+            if req.enable_kg_expansion and q_kg_set and sid in self._kg_strats:
+                if q_kg_set & self._kg_strats[sid]:
+                    s *= 1.25
+
+            if req.enable_adaptive_routing and q_pol:
+                d_pol = self._polarities.get(sid, frozenset())
+                # Hard-negative polarity & mathematical task vetoes
+                veto = False
+                if "exp_neg" in q_pol and "exp_pos_scaled" in d_pol:
+                    veto = True
+                elif "exp_pos_scaled" in q_pol and "exp_neg" in d_pol:
+                    veto = True
+                elif "cond_prob" in q_pol and "uncond_prob" in d_pol and "cond_prob" not in d_pol:
+                    veto = True
+                elif "ode_analytic" in q_pol and "ode_euler" in d_pol:
+                    veto = True
+                elif "has_integral" in q_pol and "has_integral" not in d_pol and "has_derivative" in d_pol:
+                    veto = True
+                elif "has_derivative" in q_pol and "has_derivative" not in d_pol and "has_integral" in d_pol:
+                    veto = True
+                elif "consumer_gst" in q_pol and "consumer_gst" not in d_pol:
+                    veto = True
+
+                if veto:
+                    s *= 0.08
+                else:
+                    pol_cov = len(q_pol & d_pol) / len(q_pol)
+                    s *= 1.0 + 0.95 * pol_cov
+            elif q_ast_motifs:
                 cand_tags = self._ast_tags.get(sid, set())
                 if q_ast_motifs.issubset(cand_tags):
                     s *= 1.35
                 elif not (q_ast_motifs & cand_tags):
                     s *= 0.70
+
+            q = self._questions[sid]
             if q.quality_tier in (QualityTier.GOLD_GROUND_TRUTH, QualityTier.TEACHER_APPROVED):
                 s *= 1.08
             fused.append((s, sid))

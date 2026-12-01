@@ -67,6 +67,19 @@ class QualityTier(StrEnum):
     REJECTED = "rejected"
 
 
+class UsagePermissionTier(StrEnum):
+    """Granular, policy-enforced usage permission levels decoupled from extraction confidence."""
+
+    ARCHIVE_ONLY = "archive_only"
+    DEV_DIAGNOSTIC = "dev_diagnostic"
+    PENDING_HUMAN_REVIEW = "pending_human_review"
+    PENDING_SEMANTIC_VERIFICATION = "pending_semantic_verification"
+    VERIFIED_MATH_CONTENT = "verified_math_content"
+    VERIFIED_ANSWERS = "verified_answers"
+    HIGH_TRUST_GENERATION_REF = "high_trust_generation_ref"
+    TEACHER_APPROVED_CURATED = "teacher_approved_curated"
+
+
 class VerificationEpistemicStatus(StrEnum):
     PROVED_CORRECT = "proved_correct"
     PROVED_INCORRECT = "proved_incorrect"
@@ -83,6 +96,69 @@ class OriginType(StrEnum):
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class SourceFidelityEvidence(StrictModel):
+    """Upstream source-document fidelity certification evidence."""
+
+    status: Literal["not_verified", "verified", "failed", "undeterminable"] = "not_verified"
+    method: str | None = None
+    scope: str | None = None
+    evidence_ref: str | None = None
+
+
+class VerificationEvidenceBundle(StrictModel):
+    """9-dimensional decoupled verification evidence state for fail-closed admission."""
+
+    extraction_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    warning_free: bool = False
+    latex_syntax_ok: bool = False
+    structure_valid: bool | None = None
+    source_fidelity: SourceFidelityEvidence = Field(default_factory=SourceFidelityEvidence)
+    semantics_status: Literal["not_assessed", "verified", "failed"] = "not_assessed"
+    answers_status: Literal["not_assessed", "verified", "failed"] = "not_assessed"
+    teacher_review_status: Literal["not_assessed", "approved", "rejected"] = "not_assessed"
+    uncertainty_flags: list[str] = Field(default_factory=list)
+    contract_version: str = "legacy-bank/v2"
+    policy_version: str = "admission-v1.0"
+    kb_eligible_legacy_hint: bool | None = None
+
+
+class FormulaEvidenceRecord(StrictModel):
+    """Formula-level provenance, MathIR lowering, and verification chain."""
+
+    formula_id: str = Field(..., min_length=1, max_length=256)
+    record_id: str = Field(..., min_length=1, max_length=256)
+    document_id: str = ""
+    split_set: DatasetSplit = DatasetSplit.DEV
+    in_part: str = "stem"
+    index_in_text: int = 0
+    page_numbers: list[int] = Field(default_factory=list)
+    crop_regions: list[dict[str, Any]] = Field(default_factory=list)
+    source_kind: Literal["text-layer", "ocr", "docx", "mixed", "synthetic"] = "text-layer"
+    raw_source: Literal["none", "omml", "glyph_runs"] = "none"
+    ocr_raw: str | None = None
+    omml_raw: str | None = None
+    latex_extracted: str = ""
+    latex_normalized: str = ""
+    canonical_latex: str = ""
+    math_ast_sexpr: str = ""
+    structural_hash: str = ""
+    math_object_kind: str = ""
+    variables: list[str] = Field(default_factory=list)
+    domain_str: str = ""
+    assumptions: list[str] = Field(default_factory=list)
+    units: str = ""
+    conversion_loss_flags: list[str] = Field(default_factory=list)
+    renders_syntax_ok: bool = False
+    structure_valid: bool | None = None
+    source_fidelity_status: str = "not_verified"
+    semantic_parse_ok: bool = False
+    diagnostic_category: str = ""
+    epistemic_status: VerificationEpistemicStatus = VerificationEpistemicStatus.UNVERIFIABLE
+    uncertainty_flags: list[str] = Field(default_factory=list)
+    contract_version: str = "question-record/v1.1"
+    engine_version: str = "mie-phase4"
 
 
 class MathExpressionRecord(StrictModel):
@@ -197,7 +273,13 @@ class CanonicalQuestion(StrictModel):
     math_expressions: list[MathExpressionRecord] = Field(default_factory=list)
     split_set: DatasetSplit = DatasetSplit.DEV
     quality_tier: QualityTier = QualityTier.RAW_PARSED
+    usage_tier: UsagePermissionTier = UsagePermissionTier.PENDING_HUMAN_REVIEW
+    input_type: str = "vce"
+    retrievable: bool = True
+    admitted_for_generation: bool = False
     verification_status: VerificationEpistemicStatus = VerificationEpistemicStatus.UNVERIFIABLE
+    verification_evidence: VerificationEvidenceBundle = Field(default_factory=VerificationEvidenceBundle)
+    formula_records: list[FormulaEvidenceRecord] = Field(default_factory=list)
     marks_mismatch: bool = False
     provenance: Provenance
     content_hash: str | None = None
@@ -232,6 +314,30 @@ class CanonicalQuestion(StrictModel):
                 raise ValueError("AI-generated questions cannot be teacher_approved without reviewed_by")
             if self.verification_status == VerificationEpistemicStatus.PROVED_INCORRECT:
                 raise ValueError("Questions proved mathematically incorrect cannot be teacher_approved")
+
+        # Hard fail-closed bounds across sealed/archive/non-dev scopes
+        if self.split_set in SEALED_SPLITS or self.input_type != "vce" or self.quality_tier == QualityTier.REJECTED:
+            self.admitted_for_generation = False
+            if self.split_set in SEALED_SPLITS or self.input_type != "vce":
+                self.retrievable = False
+                if self.input_type != "vce":
+                    self.usage_tier = UsagePermissionTier.ARCHIVE_ONLY
+        elif self.split_set != DatasetSplit.DEV and self.split_set != DatasetSplit.PRODUCTION:
+            # Validation & benchmark splits may be evaluated but never enter generation RAG
+            self.admitted_for_generation = False
+        elif (
+            self.provenance.origin_type in (OriginType.HUMAN_AUTHORED, OriginType.SYNTHETIC, OriginType.AI_GENERATED)
+            and self.verification_evidence.contract_version == "legacy-bank/v2"
+            and self.quality_tier in (QualityTier.GOLD_GROUND_TRUTH, QualityTier.TEACHER_APPROVED, QualityTier.AUTO_VERIFIED)
+        ):
+            # Explicitly constructed non-exam fixtures/teacher-authored items
+            self.admitted_for_generation = True
+            if self.usage_tier == UsagePermissionTier.PENDING_HUMAN_REVIEW:
+                self.usage_tier = (
+                    UsagePermissionTier.TEACHER_APPROVED_CURATED
+                    if self.quality_tier in (QualityTier.TEACHER_APPROVED, QualityTier.GOLD_GROUND_TRUTH)
+                    else UsagePermissionTier.HIGH_TRUST_GENERATION_REF
+                )
 
         return self
 

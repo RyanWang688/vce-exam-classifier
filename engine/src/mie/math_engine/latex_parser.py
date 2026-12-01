@@ -57,6 +57,11 @@ _ALLOWED_CALLABLES = frozenset(
         "Float",
         "Rational",
         "Symbol",
+        "Function",
+        "Derivative",
+        "Integral",
+        "Limit",
+        "Sum",
         "sin",
         "cos",
         "tan",
@@ -74,6 +79,11 @@ _ALLOWED_CALLABLES = frozenset(
         "Abs",
         "sign",
         "factorial",
+        "binomial",
+        "det",
+        *{f"_fn_{ch}" for ch in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"},
+        *{f"_fn_{ch}_d" for ch in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"},
+        *{f"_fn_{ch}_dd" for ch in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"},
     }
 )
 _SAFE_GLOBALS: dict[str, Any] = {
@@ -82,6 +92,11 @@ _SAFE_GLOBALS: dict[str, Any] = {
     "Float": sp.Float,
     "Rational": sp.Rational,
     "Symbol": sp.Symbol,
+    "binomial": sp.binomial,
+    "Derivative": sp.Derivative,
+    "Integral": sp.Integral,
+    "Limit": sp.Limit,
+    "Sum": sp.Sum,
 }
 
 _TRANSFORMS = standard_transformations + (
@@ -110,7 +125,9 @@ def validate_latex_safety(text: str) -> None:
         raise UnsafeMathInputError(f"Math input length {len(text)} exceeds {MAX_LATEX_LENGTH}")
     if FORBIDDEN_MACROS.search(text):
         raise UnsafeMathInputError("Forbidden TeX macro detected in math input")
-    if FORBIDDEN_CHARS_RE.search(text) or ATTRIBUTE_ACCESS_RE.search(text):
+    # Permit mathematical prime notation after identifiers/closing brackets (f'(x), V'(40)) while still blocking string literals ('os')
+    quote_safe = re.sub(r"(?<=[A-Za-z0-9\}\)])'{1,3}", "", text)
+    if FORBIDDEN_CHARS_RE.search(quote_safe) or ATTRIBUTE_ACCESS_RE.search(quote_safe):
         raise UnsafeMathInputError("Forbidden code syntax or attribute access detected in math input")
     if FORBIDDEN_CODE_KEYWORDS.search(text):
         raise UnsafeMathInputError("Forbidden code keyword detected in math input")
@@ -212,8 +229,14 @@ def _strip_delimiters(raw: str) -> str:
         s = s[2:-2].strip()
     elif s.startswith("$") and s.endswith("$"):
         s = s[1:-1].strip()
-    s = re.sub(r"\\(?:left|right|displaystyle|mathrm|text|operatorname)\s*", "", s)
+    s = re.sub(
+        r"\\(?:left|right|big|Big|bigg|Bigg|displaystyle|textstyle|scriptstyle|mathrm|mathbf|boldsymbol|mathit|mathsf|rm|bf|it|text|operatorname|widehat|hat|tilde|bar|dot|ddot|underline|overline|vec)\s*",
+        "",
+        s,
+    )
+    s = s.replace(r"\quad", " ").replace(r"\qquad", " ").replace(r"\enspace", " ").replace(r"\thinspace", " ")
     s = s.replace(r"\,", " ").replace(r"\;", " ").replace(r"\!", "")
+    s = re.sub(r"(?<!\\)\\ ", " ", s)
     return s.strip()
 
 
@@ -288,32 +311,206 @@ def _replace_sqrt(s: str) -> str:
     return s
 
 
+_GREEK_REPLACEMENTS: list[tuple[str, str]] = [
+    (r"\alpha", " alpha "),
+    (r"\beta", " beta "),
+    (r"\gamma", " gamma "),
+    (r"\delta", " delta "),
+    (r"\varepsilon", " epsilon "),
+    (r"\epsilon", " epsilon "),
+    (r"\zeta", " zeta "),
+    (r"\eta", " eta "),
+    (r"\vartheta", " theta "),
+    (r"\theta", " theta "),
+    (r"\iota", " iota "),
+    (r"\kappa", " kappa "),
+    (r"\lambda", " lam "),
+    (r"\mu", " mu "),
+    (r"\nu", " nu "),
+    (r"\xi", " xi "),
+    (r"\rho", " rho "),
+    (r"\sigma", " sigma "),
+    (r"\tau", " tau "),
+    (r"\varphi", " phi "),
+    (r"\phi", " phi "),
+    (r"\chi", " chi "),
+    (r"\psi", " psi "),
+    (r"\omega", " omega "),
+    (r"\Delta", " Delta "),
+    (r"\Gamma", " Gamma "),
+    (r"\Lambda", " Lambda "),
+    (r"\Omega", " Omega "),
+    (r"\Phi", " Phi "),
+    (r"\Psi", " Psi "),
+    (r"\Sigma", " Sigma "),
+    (r"\Theta", " Theta "),
+]
+
+_KNOWN_CALLABLES_IN_TEXT = frozenset(
+    {
+        "sin",
+        "cos",
+        "tan",
+        "sec",
+        "csc",
+        "cot",
+        "asin",
+        "acos",
+        "atan",
+        "exp",
+        "log",
+        "ln",
+        "sqrt",
+        "root",
+        "Abs",
+        "sign",
+        "factorial",
+        "binomial",
+        "Derivative",
+        "Integral",
+        "Limit",
+        "Sum",
+        "Integer",
+        "Float",
+        "Rational",
+        "Symbol",
+    }
+)
+
+
+def _rewrite_inline_calculus(s: str) -> str:
+    """Normalize definite/indefinite integrals, Leibniz derivatives, limits & sums before scalar lowering."""
+    # Leibniz derivatives: \frac{d^2y}{dx^2} or \frac{dE}{dt} (handles \mathrm{d} stripped earlier)
+    s = re.sub(
+        r"\\frac\s*\{\s*\{?d\}?\s*\^\s*(\d+)\s*([A-Za-z]+)\s*\}\s*\{\s*\{?d\}?\s*([A-Za-z]+)\s*\^\s*\1\s*\}",
+        lambda m: f"Derivative(_fn_{m.group(2)}({m.group(3)}), {m.group(3)}, {m.group(1)})"
+        if len(m.group(2)) == 1
+        else f"Derivative({m.group(2)}, {m.group(3)}, {m.group(1)})",
+        s,
+    )
+    s = re.sub(
+        r"\\frac\s*\{\s*\{?d\}?\s*([A-Za-z])\s*\}\s*\{\s*\{?d\}?\s*([A-Za-z])\s*\}",
+        r"Derivative(_fn_\1(\2), \2)",
+        s,
+    )
+    s = re.sub(
+        r"\\frac\s*\{\s*\{?d\}?\s*\}\s*\{\s*\{?d\}?\s*([A-Za-z])\s*\}\s*(?:\(([^()]+)\)|([A-Za-z0-9_]+))",
+        lambda m: f"Derivative({m.group(2) or m.group(3)}, {m.group(1)})",
+        s,
+    )
+    # Definite integrals: \int_{lo}^{hi} body dx  (also without braces or missing trailing dx)
+    def _def_int_sub(m: re.Match[str]) -> str:
+        lo = m.group(1) if m.group(1) is not None else m.group(2)
+        hi = m.group(3) if m.group(3) is not None else m.group(4)
+        body = m.group(5).strip()
+        var = m.group(6)
+        return f"Integral(({body}), ({var}, {lo}, {hi}))"
+
+    s = re.sub(
+        r"\\int\s*_(?:\{([^{}]+)\}|([A-Za-z0-9\-]+))\s*\^(?:\{([^{}]+)\}|([A-Za-z0-9\-]+))\s*(.+?)\s*(?:\{?\\,?d\}?|\{d\}|d)\s*([A-Za-z])\b",
+        _def_int_sub,
+        s,
+    )
+    if re.search(r"\\int\s*_", s) and "Integral(" not in s:
+        s = re.sub(
+            r"\\int\s*_(?:\{([^{}]+)\}|([A-Za-z0-9\-]+))\s*\^(?:\{([^{}]+)\}|([A-Za-z0-9\-]+))\s*(.+)$",
+            lambda m: f"Integral(({m.group(5).strip()}), (x, {m.group(1) or m.group(2)}, {m.group(3) or m.group(4)}))",
+            s,
+        )
+    # Indefinite integrals: \int body dx (or trailing variable default x)
+    s = re.sub(
+        r"\\int\s+(.+?)\s*(?:\{?\\,?d\}?|\{d\}|d)\s*([A-Za-z])\b",
+        r"Integral((\1), \2)",
+        s,
+    )
+    if r"\int" in s and "Integral(" not in s:
+        s = re.sub(r"\\int\s+(.+)$", r"Integral((\1), x)", s)
+    # Limits: \lim_{x \to a} body
+    s = re.sub(
+        r"\\lim\s*_\{([A-Za-z])\s*(?:\\to|->)\s*([^{}]+)\}\s*(.+)$",
+        r"Limit((\3), \1, (\2))",
+        s,
+    )
+    # Summations: \sum_{k=a}^{b} body
+    s = re.sub(
+        r"\\sum\s*_\{([A-Za-z])\s*=\s*([^{}]+)\}\s*\^\{([^{}]+)\}\s*(.+)$",
+        r"Sum((\4), (\1, (\2), (\3)))",
+        s,
+    )
+    return s
+
+
 def _latex_to_sympy_str(raw: str) -> str:
-    s = _strip_delimiters(raw)
+    pre = raw.replace(r"\overline{|}", "|").replace(r"\%", "%")
+    s = _strip_delimiters(pre)
     s = s.replace("−", "-").replace("×", "*").replace("÷", "/").replace("·", "*")
+    # Degrees Celsius / degree angles & \pm symbol preservation
+    s = re.sub(r"\^\{\s*\\circ\s*\}\s*C\b", "", s)
+    s = re.sub(r"(\d+(?:\.\d+)?)\s*\^\{\s*\\circ\s*\}", r"((\1)*pi/180)", s)
+    s = re.sub(r"([A-Za-z])\s*\^\{\s*\*\s*\}", r"\1_star", s)
+    s = re.sub(r"\\pm|±", " + pm_sign * ", s)
+    s = _rewrite_inline_calculus(s)
+    s = s.replace(r"\binom", r"\frac_binom_placeholder")
     s = _replace_frac(s)
+    while r"\frac_binom_placeholder" in s:
+        m = re.search(r"\\frac_binom_placeholder\s*\{([^{}]+)\}\s*\{([^{}]+)\}", s)
+        if not m:
+            break
+        s = s[: m.start()] + f"binomial({m.group(1)}, {m.group(2)})" + s[m.end() :]
     s = _replace_sqrt(s)
-    # VCE logarithm conventions: \ln and \log_e -> log (natural log); \log_{10}(x) -> log(x, 10)
+    s = re.sub(r"C_\{?([a-zA-Z0-9]+)\}?\^\{?([a-zA-Z0-9]+)\}?", r"binomial(\2, \1)", s)
+    # VCE logarithm & determinant conventions
     s = re.sub(r"\\log_\{?e\}?", "log", s)
     s = re.sub(r"\\log_\{?10\}?\s*\(([^()]+)\)", r"log(\1, 10)", s)
     s = re.sub(r"\\log_\{?(\d+)\}?\s*\(([^()]+)\)", r"log(\2, \1)", s)
-    s = s.replace(r"\ln", "log").replace(r"\log", "log")
+    s = s.replace(r"\ln", "log").replace(r"\log", "log").replace(r"\det", "det")
     s = s.replace(r"\sin^{-1}", "asin").replace(r"\cos^{-1}", "acos").replace(r"\tan^{-1}", "atan")
     s = s.replace(r"\arcsin", "asin").replace(r"\arccos", "acos").replace(r"\arctan", "atan")
-    # Convert \sin^2(x) or \cos^{2}(x) -> (sin(x))**2
+    # Convert \sin^2(x) or \sin^2 x -> (sin(x))**2
     s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\^\{?(\d+)\}?\s*\(([^()]+)\)", r"(\1(\3))**\2", s)
+    s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\^\{?(\d+)\}?\s+([A-Za-z0-9]+)", r"(\1(\3))**\2", s)
     for fn in ("sin", "cos", "tan", "sec", "csc", "cot", "exp", "abs"):
         s = s.replace(f"\\{fn}", fn)
     s = s.replace(r"\pi", "pi").replace(r"\infty", "oo").replace("∞", "oo")
+    for tex_g, py_g in _GREEK_REPLACEMENTS:
+        s = s.replace(tex_g, py_g)
+    # Normalize Greek & Latin subscript identifiers cleanly (e.g. \mu_{x} -> mu_x, C_{A} -> C_A)
+    s = re.sub(r"\b([A-Za-z]{1,8})_\{([A-Za-z0-9]{1,4})\}", r"\1_\2", s)
+    s = re.sub(r"\b([A-Za-z]{1,8})_([A-Za-z0-9])\b", r"\1_\2", s)
     s = s.replace(r"\cdot", "*").replace(r"\times", "*")
     s = s.replace("{", "(").replace("}", ")")
-    # Replace standalone `e^` with `E**`
+    # Prefix trig/log/det application without parens: `log x`, `sin 2x`, `det A`
+    s = re.sub(
+        r"\b(sin|cos|tan|sec|csc|cot|log|exp|asin|acos|atan|sqrt|det)\s+(?!\()(\d*[A-Za-z][A-Za-z0-9_]*|\d+)",
+        r"\1(\2)",
+        s,
+    )
+    # Prime derivatives: first pure symbol arg f''(x), f'(x) -> Derivative; then numeric/composite V'(40), f'(g(x)) -> _fn_V_d(40)
+    s = re.sub(r"\b([A-Za-z])''\s*\(\s*([A-Za-z])\s*\)", r"Derivative(_fn_\1(\2), \2, 2)", s)
+    s = re.sub(r"\b([A-Za-z])'\s*\(\s*([A-Za-z])\s*\)", r"Derivative(_fn_\1(\2), \2)", s)
+    s = re.sub(r"\b([A-Za-z])''\s*\(", r"_fn_\1_dd(", s)
+    s = re.sub(r"\b([A-Za-z])'\s*\(", r"_fn_\1_d(", s)
+    s = re.sub(r"\b([A-Za-z])''\b", r"\1_dd", s)
+    s = re.sub(r"\b([A-Za-z])'\b", r"\1_d", s)
+
+    # Uninterpreted function symbols: f(x), A(-2, 7), C(t), mu(p)
+    def _fn_sub(m: re.Match[str]) -> str:
+        ident = m.group(1)
+        if ident in _KNOWN_CALLABLES_IN_TEXT or ident == "det":
+            return m.group(0)
+        if len(ident) == 1 and ident.isalpha():
+            return f"_fn_{ident}("
+        return m.group(0)
+
+    s = re.sub(r"\b([A-Za-z])\s*\(", _fn_sub, s)
+    # Replace scalar `e^` and `2.88e^` with `*E**`, fix leading 0x -> 0*x before Python hex lexing
+    s = re.sub(r"\b0([A-Za-z])", r"0*\1", s)
+    s = re.sub(r"(?<=\d)e\s*\^", "*E**", s)
     s = re.sub(r"\be\s*\^", "E**", s)
-    # Replace |expr| with Abs(expr) when single pair
+    # Replace |expr| with Abs(expr)
     s = re.sub(r"\|([^|]+)\|", r"Abs(\1)", s)
-    # Handle trailing percentage like 25% -> (25/100)
+    # Handle trailing percentage like 25% -> (25/100); preserve malformed \cmd backslashes so parse_ok=False
     s = re.sub(r"(\d+(?:\.\d+)?)\s*%", r"((\1)/100)", s)
-    # Handle ± or \pm -> keep first error or split elsewhere; normalize ^ to **
     s = s.replace("^", "**")
     return s.strip()
 
@@ -348,42 +545,59 @@ def _sympy_ast_signature(obj: Any) -> tuple[list[str], list[str]]:
 
 
 def _local_dict(*, real_vars: bool = True) -> dict[str, Any]:
-    x, y, z, t, n, k, a, b, c, p = sp.symbols("x y z t n k a b c p", real=True if real_vars else None)
-    return {
-        "x": x,
-        "y": y,
-        "z": z,
-        "t": t,
-        "n": n,
-        "k": k,
-        "a": a,
-        "b": b,
-        "c": c,
-        "p": p,
-        "e": sp.E,
-        "E": sp.E,
-        "i": sp.I,
-        "I": sp.I,
-        "pi": sp.pi,
-        "oo": sp.oo,
-        "sin": sp.sin,
-        "cos": sp.cos,
-        "tan": sp.tan,
-        "sec": sp.sec,
-        "csc": sp.csc,
-        "cot": sp.cot,
-        "asin": sp.asin,
-        "acos": sp.acos,
-        "atan": sp.atan,
-        "exp": sp.exp,
-        "log": sp.log,
-        "ln": sp.log,
-        "sqrt": sp.sqrt,
-        "root": sp.root,
-        "Abs": sp.Abs,
-        "sign": sp.sign,
-        "factorial": sp.factorial,
-    }
+    r_flag = True if real_vars else None
+    ld: dict[str, Any] = {}
+    for ch in "abcdfghjklmnopqrstuvwxyzABCDFGHIJKLMNOPQRSTUVWXYZ":
+        if ch in ("e", "E", "i", "I"):
+            continue
+        ld[ch] = sp.Symbol(ch, real=r_flag)
+    for g in (
+        "alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta",
+        "iota", "kappa", "lam", "mu", "nu", "xi", "rho", "sigma", "tau",
+        "phi", "chi", "psi", "omega", "Delta", "Gamma", "Lambda", "Omega",
+        "Phi", "Psi", "Sigma", "Theta",
+    ):
+        ld[g] = sp.Symbol(g, real=r_flag)
+    for ch in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ":
+        ld[f"_fn_{ch}"] = sp.Function(ch)
+        ld[f"_fn_{ch}_d"] = sp.Function(f"{ch}_d")
+        ld[f"_fn_{ch}_dd"] = sp.Function(f"{ch}_dd")
+    ld["det"] = sp.Function("det")
+    ld["pm_sign"] = sp.Symbol("pm_sign", real=True)
+    ld.update(
+        {
+            "e": sp.E,
+            "E": sp.E,
+            "i": sp.I,
+            "I": sp.I,
+            "pi": sp.pi,
+            "oo": sp.oo,
+            "sin": sp.sin,
+            "cos": sp.cos,
+            "tan": sp.tan,
+            "sec": sp.sec,
+            "csc": sp.csc,
+            "cot": sp.cot,
+            "asin": sp.asin,
+            "acos": sp.acos,
+            "atan": sp.atan,
+            "exp": sp.exp,
+            "log": sp.log,
+            "ln": sp.log,
+            "sqrt": sp.sqrt,
+            "root": sp.root,
+            "Abs": sp.Abs,
+            "sign": sp.sign,
+            "factorial": sp.factorial,
+            "binomial": sp.binomial,
+            "Derivative": sp.Derivative,
+            "Function": sp.Function,
+            "Integral": sp.Integral,
+            "Limit": sp.Limit,
+            "Sum": sp.Sum,
+        }
+    )
+    return ld
 
 
 def _try_parse_matrix(s: str) -> sp.Matrix | None:
@@ -397,6 +611,8 @@ def _try_parse_matrix(s: str) -> sp.Matrix | None:
         if not row_str:
             continue
         cells = [_parse_scalar(c.strip()) for c in row_str.split("&")]
+        if not all(isinstance(c, sp.Expr) for c in cells):
+            return None
         rows.append(cells)
     return sp.Matrix(rows)
 
@@ -451,6 +667,8 @@ def _try_parse_interval(s: str) -> sp.Set | None:
     m = re.fullmatch(r"(\[|\()\s*([^,]+)\s*,\s*([^,]+)\s*(\]|\))", stripped)
     if not m:
         return None
+    if any(op in m.group(2) + m.group(3) for op in ("=", "<", ">", r"\le", r"\ge", r"\ne")):
+        return None
     left_open = m.group(1) == "("
     right_open = m.group(4) == ")"
     lo = _parse_scalar(m.group(2))
@@ -460,6 +678,9 @@ def _try_parse_interval(s: str) -> sp.Set | None:
 
 def _safe_eval_sympy(norm: str, *, real_vars: bool = True) -> Any:
     ld = _local_dict(real_vars=real_vars)
+    for sub_sym in re.findall(r"\b[A-Za-z]{1,8}_[A-Za-z0-9]{1,4}\b", norm):
+        if "__" not in sub_sym and sub_sym not in ld:
+            ld[sub_sym] = sp.Symbol(sub_sym, real=True if real_vars else None)
     code_str = stringify_expr(norm, ld, dict(_SAFE_GLOBALS), _TRANSFORMS)
     _validate_ast_and_complexity(code_str)
     return parse_expr(
@@ -476,6 +697,24 @@ def _parse_scalar(raw: str, *, real_vars: bool = True) -> Any:
     return _safe_eval_sympy(norm, real_vars=real_vars)
 
 
+def _split_top_level_commas(text: str) -> list[str]:
+    parts: list[str] = []
+    depth = 0
+    start = 0
+    for idx, ch in enumerate(text):
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth = max(0, depth - 1)
+        elif ch == "," and depth == 0:
+            parts.append(text[start:idx].strip())
+            start = idx + 1
+    tail = text[start:].strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
 def parse_math_expression(raw: str, *, real_vars: bool = True) -> ParsedMath:
     """Parse LaTeX or plain math text safely into a SymPy object + AST signature."""
     validate_latex_safety(raw)
@@ -484,6 +723,14 @@ def parse_math_expression(raw: str, *, real_vars: bool = True) -> ParsedMath:
         return ParsedMath(raw=raw, normalized_expr="", sympy_obj=None, variables=[], operator_signature=[], parse_ok=False, error="Empty expression")
 
     try:
+        # Named matrix equation e.g. A = \begin{bmatrix} ... \end{bmatrix}
+        if "=" in stripped and re.search(r"\\begin\{[pb]?matrix\}", stripped):
+            lhs_m, rhs_m = stripped.split("=", 1)
+            mat = _try_parse_matrix(rhs_m.strip())
+            if mat is not None:
+                v, ops = _sympy_ast_signature(mat)
+                return ParsedMath(raw=raw, normalized_expr=f"{lhs_m.strip()} = {mat}", sympy_obj=mat, variables=v, operator_signature=ops, parse_ok=True)
+
         mat = _try_parse_matrix(stripped)
         if mat is not None:
             v, ops = _sympy_ast_signature(mat)
@@ -503,21 +750,58 @@ def parse_math_expression(raw: str, *, real_vars: bool = True) -> ParsedMath:
         # Finite set \{1, 2\}
         if stripped.startswith(r"\{") and stripped.endswith(r"\}"):
             inner = stripped[2:-2]
-            items = [_parse_scalar(x, real_vars=real_vars) for x in inner.split(",") if x.strip()]
+            items = [_parse_scalar(x, real_vars=real_vars) for x in _split_top_level_commas(inner)]
             fs = sp.FiniteSet(*items)
             v, ops = _sympy_ast_signature(fs)
             return ParsedMath(raw=raw, normalized_expr=str(fs), sympy_obj=fs, variables=v, operator_signature=ops, parse_ok=True)
 
-        # Equation / Inequality
-        cleaned_rel = stripped.replace(r"\leq", "<=").replace(r"\geq", ">=").replace(r"\le", "<=").replace(r"\ge", ">=")
-        for op, sym_op in [("<=", sp.Le), (">=", sp.Ge), ("<", sp.Lt), (">", sp.Gt), ("=", sp.Eq)]:
-            if op in cleaned_rel and not re.search(r"log_?=", cleaned_rel):
-                lhs, rhs = cleaned_rel.split(op, 1)
-                obj = sym_op(_parse_scalar(lhs, real_vars=real_vars), _parse_scalar(rhs, real_vars=real_vars))
-                v, ops = _sympy_ast_signature(obj)
-                return ParsedMath(raw=raw, normalized_expr=str(obj), sympy_obj=obj, variables=v, operator_signature=ops, parse_ok=True)
+        # Top-level comma-separated clauses first (handles `f(x) = 1/x, x > 0` and `A(-2, 7), B(1, 3)` cleanly)
+        top_items = _split_top_level_commas(stripped)
+        if len(top_items) > 1:
+            parsed_items = tuple(parse_math_expression(it, real_vars=real_vars).sympy_obj for it in top_items)
+            if any(it is None for it in parsed_items):
+                raise ValueError("One or more comma-separated clauses failed parsing")
+            v, ops = _sympy_ast_signature(parsed_items)
+            return ParsedMath(raw=raw, normalized_expr=str(parsed_items), sympy_obj=parsed_items, variables=v, operator_signature=ops, parse_ok=True)
 
-        # Standard scalar expression (or tuple like (1, 2))
+        # Equation / Inequality / Chained comparison / Membership (`x \in R`)
+        if re.search(r"\\in\b", stripped):
+            lhs_in, rhs_in = re.split(r"\\in\b", stripped, maxsplit=1)
+            lhs_obj = _parse_scalar(lhs_in, real_vars=real_vars)
+            rhs_clean = rhs_in.strip()
+            rhs_set = sp.S.Reals if rhs_clean in ("R", r"\mathbb{R}") else (_try_parse_interval(rhs_clean) or _parse_scalar(rhs_clean, real_vars=real_vars))
+            obj = sp.Contains(lhs_obj, rhs_set)
+            v, ops = _sympy_ast_signature(obj)
+            return ParsedMath(raw=raw, normalized_expr=str(obj), sympy_obj=obj, variables=v, operator_signature=ops, parse_ok=True)
+
+        cleaned_rel = (
+            stripped.replace(r"\leq", "<=")
+            .replace(r"\geq", ">=")
+            .replace(r"\le", "<=")
+            .replace(r"\ge", ">=")
+            .replace(r"\neq", "!=")
+            .replace(r"\ne", "!=")
+        )
+        # Protect \sum_{k=...} equals sign from relational splitting
+        sum_safe = re.sub(r"\\sum\s*_\{[^}]*\}", lambda m: m.group(0).replace("=", "@EQ@"), cleaned_rel)
+        rel_tokens = re.split(r"(<=|>=|!=|<|>|=)", sum_safe)
+        rel_op_map = {"<=": sp.Le, ">=": sp.Ge, "!=": sp.Ne, "<": sp.Lt, ">": sp.Gt, "=": sp.Eq}
+        if len(rel_tokens) == 3 and rel_tokens[1] in rel_op_map and not re.search(r"log_?=", cleaned_rel):
+            lhs_s = rel_tokens[0].replace("@EQ@", "=")
+            rhs_s = rel_tokens[2].replace("@EQ@", "=")
+            sym_op = rel_op_map[rel_tokens[1]]
+            obj = sym_op(_parse_scalar(lhs_s, real_vars=real_vars), _parse_scalar(rhs_s, real_vars=real_vars))
+            v, ops = _sympy_ast_signature(obj)
+            return ParsedMath(raw=raw, normalized_expr=str(obj), sympy_obj=obj, variables=v, operator_signature=ops, parse_ok=True)
+        if len(rel_tokens) == 5 and rel_tokens[1] in rel_op_map and rel_tokens[3] in rel_op_map:
+            p0 = _parse_scalar(rel_tokens[0].replace("@EQ@", "="), real_vars=real_vars)
+            p1 = _parse_scalar(rel_tokens[2].replace("@EQ@", "="), real_vars=real_vars)
+            p2 = _parse_scalar(rel_tokens[4].replace("@EQ@", "="), real_vars=real_vars)
+            obj = sp.And(rel_op_map[rel_tokens[1]](p0, p1), rel_op_map[rel_tokens[3]](p1, p2))
+            v, ops = _sympy_ast_signature(obj)
+            return ParsedMath(raw=raw, normalized_expr=str(obj), sympy_obj=obj, variables=v, operator_signature=ops, parse_ok=True)
+
+        # Standard scalar expression (or single tuple (1, 2))
         norm = _latex_to_sympy_str(raw)
         obj = _safe_eval_sympy(norm, real_vars=real_vars)
         v, ops = _sympy_ast_signature(obj)

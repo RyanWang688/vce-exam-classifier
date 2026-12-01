@@ -153,29 +153,52 @@ class MathVerificationEngine:
                 return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"Set mismatch: diff={sym_eq}"], counterexample=str(sym_eq))
             return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, ["Type mismatch: set/interval vs scalar"])
 
-        if isinstance(a, Relational) or isinstance(b, Relational):
-            if isinstance(a, Relational) and isinstance(b, Relational):
-                x = sp.Symbol(var_name, real=True)
+        if isinstance(a, (Relational, sp.And)) or isinstance(b, (Relational, sp.And)):
+            if isinstance(a, (Relational, sp.And)) and isinstance(b, (Relational, sp.And)):
+                if a == b:
+                    return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, [f"Symbolic relationals identical: {a}"])
+                if isinstance(a, sp.Eq) and isinstance(b, sp.Eq):
+                    try:
+                        if sp.simplify((a.lhs - a.rhs) - (b.lhs - b.rhs)) == 0 or sp.simplify((a.lhs - a.rhs) + (b.lhs - b.rhs)) == 0:
+                            return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Equations proved algebraically equivalent"])
+                    except Exception:
+                        pass
+                rel_syms = sorted(a.free_symbols | b.free_symbols, key=lambda s: s.name)
+                target_var = rel_syms[0] if len(rel_syms) == 1 else sp.Symbol(var_name, real=True)
                 dom = domain or sp.S.Reals
                 try:
-                    sa = sp.solveset(a, x, domain=dom)
-                    sb = sp.solveset(b, x, domain=dom)
-                    if sa == sb:
-                        return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, [f"Relational solution sets equal: {sa}"])
-                    return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"Relational sets differ: {sa} vs {sb}"])
-                except Exception as exc:
-                    return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.2, [f"Relational check failed: {exc}"])
+                    sa = a.as_set() if isinstance(a, sp.And) and len(rel_syms) == 1 else sp.solveset(a, target_var, domain=dom)
+                    sb = b.as_set() if isinstance(b, sp.And) and len(rel_syms) == 1 else sp.solveset(b, target_var, domain=dom)
+                    if isinstance(sa, sp.Set) and isinstance(sb, sp.Set) and not isinstance(sa, sp.ConditionSet) and not isinstance(sb, sp.ConditionSet):
+                        if sa.symmetric_difference(sb) is sp.EmptySet:
+                            return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, [f"Relational solution sets equal: {sa}"])
+                        return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"Relational sets differ: {sa} vs {sb}"])
+                except Exception:
+                    pass
+                return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.2, ["Relational equivalence could not be proved symbolically"])
             return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, ["Relational vs non-relational mismatch"])
 
         if isinstance(a, tuple) or isinstance(b, tuple):
             if not (isinstance(a, tuple) and isinstance(b, tuple)) or len(a) != len(b):
                 return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, ["Tuple structure mismatch"])
             for i, (ca, cb) in enumerate(zip(a, b, strict=True)):
+                if ca == cb:
+                    continue
+                if isinstance(ca, (Relational, sp.And)) or isinstance(cb, (Relational, sp.And)):
+                    return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.2, [f"Relational tuple coordinate {i} differs"])
                 if sp.simplify(ca - cb) != 0:
                     return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"Tuple coordinate {i} differs: {ca} vs {cb}"])
             return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["All tuple coordinates symbolically equal"])
 
-        x = sp.Symbol(var_name, real=True, positive=positive_assumptions if positive_assumptions else None)
+        if isinstance(a, (bool, sp.logic.boolalg.BooleanAtom)) or isinstance(b, (bool, sp.logic.boolalg.BooleanAtom)):
+            if isinstance(a, (bool, sp.logic.boolalg.BooleanAtom)) and isinstance(b, (bool, sp.logic.boolalg.BooleanAtom)):
+                return self._result(
+                    VerificationEpistemicStatus.PROVED_CORRECT if bool(a) == bool(b) else VerificationEpistemicStatus.PROVED_INCORRECT,
+                    1.0,
+                    [f"Boolean propositions compared: {a} vs {b}"],
+                )
+            return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, ["Boolean vs non-boolean mismatch"])
+
         check_domain = domain or (sp.Interval.open(0, sp.oo) if positive_assumptions else sp.S.Reals)
 
         # 1. Explicit domain comparison on univariate real expressions (fast & handles ImageSet safely)

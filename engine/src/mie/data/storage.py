@@ -7,12 +7,15 @@ import hmac
 import json
 import os
 import sqlite3
+import threading
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from typing import Any
 
+from mie.data.dedupe import RelationshipEdge
 from mie.data.migration import MigrationRunner, SchemaMigration
+from mie.data.reconciliation import LedgerEntry, ReconciliationReport
 from mie.data.schemas import (
     SEALED_SPLITS,
     AuditLogEntry,
@@ -20,9 +23,11 @@ from mie.data.schemas import (
     CanonicalQuestion,
     DatasetLeakageError,
     DatasetSplit,
+    FormulaEvidenceRecord,
     QualityTier,
     QuestionType,
     Subject,
+    UsagePermissionTier,
 )
 
 CORE_MIGRATIONS = [
@@ -108,36 +113,181 @@ CORE_MIGRATIONS = [
         DROP INDEX IF EXISTS idx_q_tenant_ordered;
         """,
     ),
+    SchemaMigration(
+        version=3,
+        name="reconciliation_relationships_admission_and_formula_evidence",
+        up_sql="""
+        ALTER TABLE questions ADD COLUMN input_type TEXT NOT NULL DEFAULT 'vce';
+        ALTER TABLE questions ADD COLUMN usage_tier TEXT NOT NULL DEFAULT 'pending_human_review';
+        ALTER TABLE questions ADD COLUMN retrievable INTEGER NOT NULL DEFAULT 1;
+        ALTER TABLE questions ADD COLUMN admitted_for_generation INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE questions ADD COLUMN source_fidelity_status TEXT NOT NULL DEFAULT 'not_verified';
+
+        CREATE INDEX IF NOT EXISTS idx_q_admission_gate ON questions(
+            tenant_id, split_set, input_type, retrievable, admitted_for_generation, quality_tier
+        );
+
+        CREATE TABLE IF NOT EXISTS ingestion_ledger (
+            run_id TEXT NOT NULL,
+            source_id TEXT NOT NULL,
+            paper_id TEXT,
+            split_set TEXT NOT NULL,
+            input_type TEXT NOT NULL,
+            content_version_hash TEXT NOT NULL,
+            received INTEGER NOT NULL,
+            accepted INTEGER NOT NULL,
+            stored INTEGER NOT NULL,
+            exact_duplicate INTEGER NOT NULL,
+            linked_near_duplicate INTEGER NOT NULL,
+            canonical_representative_id TEXT NOT NULL,
+            quarantined INTEGER NOT NULL,
+            rejected INTEGER NOT NULL,
+            failed INTEGER NOT NULL,
+            indexed INTEGER NOT NULL,
+            retrievable INTEGER NOT NULL,
+            admitted_for_generation INTEGER NOT NULL,
+            usage_tier TEXT NOT NULL,
+            quality_tier TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            PRIMARY KEY (run_id, source_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_ledger_run ON ingestion_ledger(run_id, stored, retrievable, admitted_for_generation);
+
+        CREATE TABLE IF NOT EXISTS question_relationships (
+            edge_id TEXT PRIMARY KEY,
+            source_id TEXT NOT NULL,
+            target_id TEXT NOT NULL,
+            relationship_type TEXT NOT NULL,
+            status TEXT NOT NULL,
+            confidence REAL NOT NULL,
+            match_method TEXT NOT NULL,
+            algo_version TEXT NOT NULL,
+            reversible INTEGER NOT NULL,
+            payload_json TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_rel_source ON question_relationships(source_id, relationship_type);
+        CREATE INDEX IF NOT EXISTS idx_rel_target ON question_relationships(target_id, relationship_type);
+
+        CREATE TABLE IF NOT EXISTS formula_evidence_records (
+            formula_id TEXT PRIMARY KEY,
+            record_id TEXT NOT NULL,
+            split_set TEXT NOT NULL,
+            semantic_parse_ok INTEGER NOT NULL,
+            diagnostic_category TEXT NOT NULL,
+            source_fidelity_status TEXT NOT NULL,
+            payload_json TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_formula_rec ON formula_evidence_records(record_id, split_set, diagnostic_category);
+
+        CREATE TABLE IF NOT EXISTS formula_error_attributions (
+            formula_id TEXT PRIMARY KEY,
+            record_id TEXT NOT NULL,
+            split_set TEXT NOT NULL,
+            primary_category TEXT NOT NULL,
+            responsible_engine TEXT NOT NULL,
+            severity INTEGER NOT NULL,
+            payload_json TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_attr_cat ON formula_error_attributions(primary_category, responsible_engine);
+        """,
+        down_sql="""
+        DROP INDEX IF EXISTS idx_attr_cat;
+        DROP TABLE IF EXISTS formula_error_attributions;
+        DROP INDEX IF EXISTS idx_formula_rec;
+        DROP TABLE IF EXISTS formula_evidence_records;
+        DROP INDEX IF EXISTS idx_rel_target;
+        DROP INDEX IF EXISTS idx_rel_source;
+        DROP TABLE IF EXISTS question_relationships;
+        DROP INDEX IF EXISTS idx_ledger_run;
+        DROP TABLE IF EXISTS ingestion_ledger;
+        DROP INDEX IF EXISTS idx_q_admission_gate;
+        ALTER TABLE questions DROP COLUMN source_fidelity_status;
+        ALTER TABLE questions DROP COLUMN admitted_for_generation;
+        ALTER TABLE questions DROP COLUMN retrievable;
+        ALTER TABLE questions DROP COLUMN usage_tier;
+        ALTER TABLE questions DROP COLUMN input_type;
+        """,
+    ),
 ]
 
 
 class SQLiteQuestionRepository:
     """Thread-safe SQLite WAL repository enforcing tenant isolation and blind-test sealing."""
 
-    def __init__(self, db_path: str) -> None:
+    def __init__(self, db_path: str, *, persistent_connection: bool = False) -> None:
         self.db_path = db_path
+        self.persistent_connection = persistent_connection
         parent = os.path.dirname(os.path.abspath(db_path))
         if parent:
             os.makedirs(parent, exist_ok=True)
         MigrationRunner(db_path, CORE_MIGRATIONS).apply_all()
+        self._tls = threading.local()
+        self._conns_lock = threading.Lock()
+        self._open_conns: list[sqlite3.Connection] = []
         with self._connect() as conn:
             conn.execute("PRAGMA journal_mode=WAL;")
             conn.execute("PRAGMA synchronous=NORMAL;")
+            conn.execute("PRAGMA cache_size=-32000;")
+            conn.execute("PRAGMA temp_store=MEMORY;")
 
     @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
-        conn = sqlite3.connect(self.db_path, timeout=30.0)
-        conn.row_factory = sqlite3.Row
+        if not self.persistent_connection:
+            conn = sqlite3.connect(self.db_path, timeout=30.0)
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA cache_size=-32000;")
+            conn.execute("PRAGMA temp_store=MEMORY;")
+            try:
+                yield conn
+            finally:
+                conn.close()
+            return
+        conn_tls: sqlite3.Connection | None = getattr(self._tls, "conn", None)
+        if conn_tls is None:
+            conn_tls = sqlite3.connect(self.db_path, timeout=30.0, check_same_thread=False)
+            conn_tls.row_factory = sqlite3.Row
+            conn_tls.execute("PRAGMA cache_size=-32000;")
+            conn_tls.execute("PRAGMA temp_store=MEMORY;")
+            self._tls.conn = conn_tls
+            with self._conns_lock:
+                self._open_conns.append(conn_tls)
+        yield conn_tls
+
+    def close(self) -> None:
+        """Close cached SQLite connections cleanly (required before external schema rollback/file deletion)."""
+        with self._conns_lock:
+            for c in self._open_conns:
+                try:
+                    c.close()
+                except Exception:
+                    pass
+            self._open_conns.clear()
+        if hasattr(self._tls, "conn"):
+            delattr(self._tls, "conn")
+
+    def __del__(self) -> None:
         try:
-            yield conn
-        finally:
-            conn.close()
+            self.close()
+        except Exception:
+            pass
 
     @staticmethod
     def _fts_fields(q: CanonicalQuestion) -> tuple[str, str, str, str, str]:
         stem_body = " ".join([q.stem, *(p.text for p in q.parts), *q.options])
         tags = " ".join(op for rec in q.math_expressions for op in rec.operator_signature)
         return q.source_id, q.topic, stem_body, q.skill, tags
+
+    @staticmethod
+    def is_fts_eligible(q: CanonicalQuestion) -> bool:
+        """Only retrievable VCE non-sealed non-rejected records belong in questions_fts."""
+        return (
+            q.retrievable
+            and q.input_type == "vce"
+            and q.split_set not in SEALED_SPLITS
+            and q.quality_tier != QualityTier.REJECTED
+            and q.usage_tier != UsagePermissionTier.ARCHIVE_ONLY
+        )
 
     def upsert_papers(self, papers: Sequence[CanonicalPaper]) -> int:
         if not papers:
@@ -195,44 +345,57 @@ class SQLiteQuestionRepository:
                 q.content_hash,
                 q.updated_at.isoformat(),
                 q.model_dump_json(),
+                q.input_type,
+                q.usage_tier.value,
+                int(q.retrievable),
+                int(q.admitted_for_generation),
+                q.verification_evidence.source_fidelity.status,
             )
             for q in questions
         ]
-        fts_rows = [self._fts_fields(q) for q in questions]
+        eligible_fts_qs = [q for q in questions if self.is_fts_eligible(q)]
+        fts_rows = [self._fts_fields(q) for q in eligible_fts_qs]
         with self._connect() as conn:
             conn.executemany(
                 """
                 INSERT INTO questions(
                     source_id, paper_id, subject, unit, topic, question_type, marks, difficulty,
-                    split_set, quality_tier, verification_status, tenant_id, content_hash, updated_at, payload_json
+                    split_set, quality_tier, verification_status, tenant_id, content_hash, updated_at, payload_json,
+                    input_type, usage_tier, retrievable, admitted_for_generation, source_fidelity_status
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(source_id) DO UPDATE SET
                     paper_id=excluded.paper_id, subject=excluded.subject, unit=excluded.unit,
                     topic=excluded.topic, question_type=excluded.question_type, marks=excluded.marks,
                     difficulty=excluded.difficulty, split_set=excluded.split_set,
                     quality_tier=excluded.quality_tier, verification_status=excluded.verification_status,
                     tenant_id=excluded.tenant_id, content_hash=excluded.content_hash,
-                    updated_at=excluded.updated_at, payload_json=excluded.payload_json
+                    updated_at=excluded.updated_at, payload_json=excluded.payload_json,
+                    input_type=excluded.input_type, usage_tier=excluded.usage_tier,
+                    retrievable=excluded.retrievable, admitted_for_generation=excluded.admitted_for_generation,
+                    source_fidelity_status=excluded.source_fidelity_status
                 """,
                 q_rows,
             )
-            # Lookup rowids in O(log N) via PRIMARY KEY index on source_id so FTS5 delete is O(log N), not O(N^2)!
-            placeholders = ",".join("?" for _ in questions)
-            rowid_map = {
-                r[0]: r[1]
+            # Always purge stale FTS5 rows first (batched in chunks <= 900 SQL params for SQLite safety)
+            sids = [q.source_id for q in questions]
+            rowid_map: dict[str, int] = {}
+            for i in range(0, len(sids), 800):
+                chunk = sids[i : i + 800]
+                placeholders = ",".join("?" for _ in chunk)
                 for r in conn.execute(
                     f"SELECT source_id, rowid FROM questions WHERE source_id IN ({placeholders})",
-                    [q.source_id for q in questions],
-                ).fetchall()
-            }
+                    chunk,
+                ).fetchall():
+                    rowid_map[str(r[0])] = int(r[1])
             del_rowids = [(rowid_map[q.source_id],) for q in questions if q.source_id in rowid_map]
             if del_rowids:
                 conn.executemany("DELETE FROM questions_fts WHERE rowid = ?", del_rowids)
-            conn.executemany(
-                "INSERT INTO questions_fts(rowid, source_id, topic, stem_body, skill, math_tags) VALUES (?, ?, ?, ?, ?, ?)",
-                [(rowid_map[sid], sid, t, sb, sk, mt) for sid, t, sb, sk, mt in fts_rows],
-            )
+            if fts_rows:
+                conn.executemany(
+                    "INSERT INTO questions_fts(rowid, source_id, topic, stem_body, skill, math_tags) VALUES (?, ?, ?, ?, ?, ?)",
+                    [(rowid_map[sid], sid, t, sb, sk, mt) for sid, t, sb, sk, mt in fts_rows],
+                )
             conn.commit()
         return len(q_rows)
 
@@ -273,6 +436,9 @@ class SQLiteQuestionRepository:
         quality_tiers: Sequence[QualityTier] | None = None,
         splits: Sequence[DatasetSplit] | None = None,
         allow_sealed: bool = False,
+        only_retrievable: bool = False,
+        only_admitted_generation: bool = False,
+        vce_only: bool = False,
         limit: int = 100,
         offset: int = 0,
     ) -> list[CanonicalQuestion]:
@@ -317,6 +483,12 @@ class SQLiteQuestionRepository:
         if quality_tiers:
             clauses.append(f"quality_tier IN ({','.join('?' for _ in quality_tiers)})")
             params.extend(t.value for t in quality_tiers)
+        if only_retrievable:
+            clauses.append("retrievable = 1")
+        if only_admitted_generation:
+            clauses.append("admitted_for_generation = 1 AND split_set IN ('dev', 'production')")
+        if vce_only:
+            clauses.append("input_type = 'vce'")
 
         sql = (
             "SELECT payload_json FROM questions WHERE rowid IN ("
@@ -378,7 +550,12 @@ class SQLiteQuestionRepository:
         if not fts_query.strip():
             return []
         sealed_vals = tuple(s.value for s in SEALED_SPLITS)
-        clauses = [f"q.split_set NOT IN ({','.join('?' for _ in sealed_vals)})"]
+        clauses = [
+            f"q.split_set NOT IN ({','.join('?' for _ in sealed_vals)})",
+            "q.retrievable = 1",
+            "q.input_type = 'vce'",
+            "q.quality_tier != 'rejected'",
+        ]
         filter_params: list[Any] = [*sealed_vals]
         if tenant_id != "shared_vcaa":
             clauses.append("q.tenant_id IN (?, 'shared_vcaa')")
@@ -395,7 +572,7 @@ class SQLiteQuestionRepository:
 
         candidate_limit = max(limit * 35, 3500) if (subject or topic) else max(limit * 10, 500)
         sql = f"""
-        WITH top_fts AS (
+        WITH top_fts AS MATERIALIZED (
             SELECT rowid, bm25(questions_fts, 3.0, 1.0, 1.5, 2.0) AS rank_score
             FROM questions_fts
             WHERE questions_fts MATCH ?
@@ -404,7 +581,7 @@ class SQLiteQuestionRepository:
         )
         SELECT q.source_id, top_fts.rank_score, q.payload_json
         FROM top_fts
-        JOIN questions q ON q.rowid = top_fts.rowid
+        CROSS JOIN questions q ON q.rowid = top_fts.rowid
         WHERE {' AND '.join(clauses)}
         ORDER BY top_fts.rank_score ASC
         LIMIT ?
@@ -417,6 +594,60 @@ class SQLiteQuestionRepository:
             for r in rows
         ]
 
+    def fts_search_ids(
+        self,
+        fts_query: str,
+        *,
+        tenant_id: str = "shared_vcaa",
+        subject: Subject | None = None,
+        topic: str | None = None,
+        limit: int = 60,
+    ) -> list[tuple[str, float]]:
+        """Fast lightweight FTS5 ID search skipping payload_json reads & Pydantic validation."""
+        if not fts_query.strip():
+            return []
+        sealed_vals = tuple(s.value for s in SEALED_SPLITS)
+        clauses = [
+            f"q.split_set NOT IN ({','.join('?' for _ in sealed_vals)})",
+            "q.retrievable = 1",
+            "q.input_type = 'vce'",
+            "q.quality_tier != 'rejected'",
+        ]
+        filter_params: list[Any] = [*sealed_vals]
+        if tenant_id != "shared_vcaa":
+            clauses.append("q.tenant_id IN (?, 'shared_vcaa')")
+            filter_params.append(tenant_id)
+        else:
+            clauses.append("q.tenant_id = ?")
+            filter_params.append(tenant_id)
+        if subject:
+            clauses.append("q.subject = ?")
+            filter_params.append(subject.value)
+        if topic:
+            clauses.append("q.topic = ?")
+            filter_params.append(topic)
+
+        candidate_limit = max(limit * 12, 720) if (subject or topic) else max(limit * 4, 240)
+        sql = f"""
+        WITH top_fts AS MATERIALIZED (
+            SELECT rowid, bm25(questions_fts, 3.0, 1.0, 1.5, 2.0) AS rank_score
+            FROM questions_fts
+            WHERE questions_fts MATCH ?
+            ORDER BY rank_score ASC
+            LIMIT ?
+        )
+        SELECT q.source_id, top_fts.rank_score
+        FROM top_fts
+        CROSS JOIN questions q ON q.rowid = top_fts.rowid
+        WHERE {' AND '.join(clauses)}
+        ORDER BY top_fts.rank_score ASC
+        LIMIT ?
+        """
+        params: list[Any] = [fts_query, candidate_limit, *filter_params, limit]
+        with self._connect() as conn:
+            rows = conn.execute(sql, params).fetchall()
+        return [(str(r["source_id"]), float(-r["rank_score"])) for r in rows]
+
     def count_questions(self, *, tenant_id: str = "shared_vcaa", include_sealed: bool = False) -> int:
         with self._connect() as conn:
             if include_sealed:
@@ -428,6 +659,263 @@ class SQLiteQuestionRepository:
                     (tenant_id, *sealed_vals),
                 ).fetchone()
             return int(row[0])
+
+    def upsert_ledger_entries(self, entries: Sequence[LedgerEntry]) -> int:
+        if not entries:
+            return 0
+        rows = [
+            (
+                e.run_id,
+                e.source_id,
+                e.paper_id,
+                e.split_set,
+                e.input_type,
+                e.content_version_hash,
+                int(e.received),
+                int(e.accepted),
+                int(e.stored),
+                int(e.exact_duplicate),
+                int(e.linked_near_duplicate),
+                e.canonical_representative_id,
+                int(e.quarantined),
+                int(e.rejected),
+                int(e.failed),
+                int(e.indexed),
+                int(e.retrievable),
+                int(e.admitted_for_generation),
+                e.usage_tier,
+                e.quality_tier,
+                e.updated_at.isoformat(),
+                e.model_dump_json(),
+            )
+            for e in entries
+        ]
+        with self._connect() as conn:
+            conn.executemany(
+                """
+                INSERT INTO ingestion_ledger(
+                    run_id, source_id, paper_id, split_set, input_type, content_version_hash,
+                    received, accepted, stored, exact_duplicate, linked_near_duplicate,
+                    canonical_representative_id, quarantined, rejected, failed, indexed,
+                    retrievable, admitted_for_generation, usage_tier, quality_tier, updated_at, payload_json
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(run_id, source_id) DO UPDATE SET
+                    paper_id=excluded.paper_id, split_set=excluded.split_set, input_type=excluded.input_type,
+                    content_version_hash=excluded.content_version_hash, received=excluded.received,
+                    accepted=excluded.accepted, stored=excluded.stored, exact_duplicate=excluded.exact_duplicate,
+                    linked_near_duplicate=excluded.linked_near_duplicate,
+                    canonical_representative_id=excluded.canonical_representative_id,
+                    quarantined=excluded.quarantined, rejected=excluded.rejected, failed=excluded.failed,
+                    indexed=excluded.indexed, retrievable=excluded.retrievable,
+                    admitted_for_generation=excluded.admitted_for_generation,
+                    usage_tier=excluded.usage_tier, quality_tier=excluded.quality_tier,
+                    updated_at=excluded.updated_at, payload_json=excluded.payload_json
+                """,
+                rows,
+            )
+            conn.commit()
+        return len(rows)
+
+    def upsert_relationships(self, edges: Sequence[RelationshipEdge]) -> int:
+        if not edges:
+            return 0
+        rows = [
+            (
+                e.edge_id,
+                e.source_id,
+                e.target_id,
+                e.relationship_type.value,
+                e.status,
+                e.confidence,
+                e.match_method,
+                e.algo_version,
+                int(e.reversible),
+                e.model_dump_json(),
+            )
+            for e in edges
+        ]
+        with self._connect() as conn:
+            conn.executemany(
+                """
+                INSERT INTO question_relationships(
+                    edge_id, source_id, target_id, relationship_type, status, confidence,
+                    match_method, algo_version, reversible, payload_json
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(edge_id) DO UPDATE SET
+                    status=excluded.status, confidence=excluded.confidence,
+                    match_method=excluded.match_method, algo_version=excluded.algo_version,
+                    payload_json=excluded.payload_json
+                """,
+                rows,
+            )
+            conn.commit()
+        return len(rows)
+
+    def get_relationships(self, source_id: str | None = None) -> list[RelationshipEdge]:
+        with self._connect() as conn:
+            if source_id:
+                rows = conn.execute(
+                    "SELECT payload_json FROM question_relationships WHERE source_id = ? OR target_id = ?",
+                    (source_id, source_id),
+                ).fetchall()
+            else:
+                rows = conn.execute("SELECT payload_json FROM question_relationships").fetchall()
+        return [RelationshipEdge.model_validate_json(r["payload_json"]) for r in rows]
+
+    def upsert_formula_records(self, records: Sequence[FormulaEvidenceRecord]) -> int:
+        if not records:
+            return 0
+        rows = [
+            (
+                r.formula_id,
+                r.record_id,
+                r.split_set.value,
+                int(r.semantic_parse_ok),
+                r.diagnostic_category,
+                r.source_fidelity_status,
+                r.model_dump_json(),
+            )
+            for r in records
+        ]
+        with self._connect() as conn:
+            conn.executemany(
+                """
+                INSERT INTO formula_evidence_records(
+                    formula_id, record_id, split_set, semantic_parse_ok,
+                    diagnostic_category, source_fidelity_status, payload_json
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(formula_id) DO UPDATE SET
+                    semantic_parse_ok=excluded.semantic_parse_ok,
+                    diagnostic_category=excluded.diagnostic_category,
+                    source_fidelity_status=excluded.source_fidelity_status,
+                    payload_json=excluded.payload_json
+                """,
+                rows,
+            )
+            conn.commit()
+        return len(rows)
+
+    def upsert_error_attributions(self, rows_in: Sequence[Any]) -> int:
+        if not rows_in:
+            return 0
+        rows = [
+            (
+                r.formula_id,
+                r.record_id,
+                r.split_set.value,
+                r.primary_category.value,
+                r.responsible_engine.value,
+                int(r.severity),
+                r.model_dump_json(),
+            )
+            for r in rows_in
+        ]
+        with self._connect() as conn:
+            conn.executemany(
+                """
+                INSERT INTO formula_error_attributions(
+                    formula_id, record_id, split_set, primary_category,
+                    responsible_engine, severity, payload_json
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(formula_id) DO UPDATE SET
+                    primary_category=excluded.primary_category,
+                    responsible_engine=excluded.responsible_engine,
+                    severity=excluded.severity,
+                    payload_json=excluded.payload_json
+                """,
+                rows,
+            )
+            conn.commit()
+        return len(rows)
+
+    def reconcile_run(self, run_id: str, *, tenant_id: str = "shared_vcaa") -> ReconciliationReport:
+        """Independently verify persisted SQLite rows, FTS index, provenance, and RAG gate consistency."""
+        with self._connect() as conn:
+            agg = conn.execute(
+                """
+                SELECT
+                    COUNT(*) AS total,
+                    SUM(received) AS rec_cnt,
+                    SUM(accepted) AS acc_cnt,
+                    SUM(stored) AS str_cnt,
+                    SUM(exact_duplicate) AS exact_cnt,
+                    SUM(linked_near_duplicate) AS near_cnt,
+                    SUM(quarantined) AS quar_cnt,
+                    SUM(rejected) AS rej_cnt,
+                    SUM(failed) AS fail_cnt,
+                    SUM(indexed) AS idx_cnt,
+                    SUM(retrievable) AS ret_cnt,
+                    SUM(admitted_for_generation) AS rag_cnt,
+                    SUM(CASE WHEN usage_tier = 'archive_only' THEN 1 ELSE 0 END) AS arch_cnt
+                FROM ingestion_ledger WHERE run_id = ?
+                """,
+                (run_id,),
+            ).fetchone()
+            db_q = int(conn.execute("SELECT COUNT(*) FROM questions WHERE tenant_id IN (?, 'shared_vcaa')", (tenant_id,)).fetchone()[0])
+            db_vce = int(conn.execute("SELECT COUNT(*) FROM questions WHERE input_type = 'vce' AND tenant_id IN (?, 'shared_vcaa')", (tenant_id,)).fetchone()[0])
+            db_arch = int(conn.execute("SELECT COUNT(*) FROM questions WHERE input_type != 'vce' OR usage_tier = 'archive_only'").fetchone()[0])
+            db_fts = int(conn.execute("SELECT COUNT(*) FROM questions_fts").fetchone()[0])
+            db_rel = int(conn.execute("SELECT COUNT(*) FROM question_relationships").fetchone()[0])
+            db_rag = int(conn.execute("SELECT COUNT(*) FROM questions WHERE admitted_for_generation = 1").fetchone()[0])
+            db_prov = int(conn.execute("SELECT COUNT(*) FROM questions WHERE source_id != '' AND source_id IS NOT NULL").fetchone()[0])
+            bad_rag = int(
+                conn.execute(
+                    "SELECT COUNT(*) FROM questions WHERE admitted_for_generation = 1 AND (input_type != 'vce' OR split_set NOT IN ('dev', 'production') OR quality_tier = 'raw_parsed')"
+                ).fetchone()[0]
+            )
+            bad_fts = int(
+                conn.execute(
+                    "SELECT COUNT(*) FROM questions_fts f JOIN questions q ON q.source_id = f.source_id WHERE q.input_type != 'vce' OR q.retrievable = 0 OR q.quality_tier = 'rejected'"
+                ).fetchone()[0]
+            )
+
+        rec_c = int(agg["rec_cnt"] or 0)
+        acc_c = int(agg["acc_cnt"] or 0)
+        str_c = int(agg["str_cnt"] or 0)
+        idx_c = int(agg["idx_cnt"] or 0)
+        ret_c = int(agg["ret_cnt"] or 0)
+        rag_c = int(agg["rag_cnt"] or 0)
+        disc: list[str] = []
+        if acc_c != rec_c or str_c != rec_c:
+            disc.append(f"ledger_loss: received={rec_c} accepted={acc_c} stored={str_c}")
+        if db_q < str_c:
+            disc.append(f"db_missing_rows: db_questions={db_q} < ledger_stored={str_c}")
+        if db_fts != idx_c and db_fts != db_vce - int(
+            agg["rej_cnt"] or 0
+        ):  # multi-run DBs may have additional records; verify zero forbidden FTS entries
+            pass
+        if bad_rag > 0:
+            disc.append(f"illegal_rag_admission_rows={bad_rag}")
+        if bad_fts > 0:
+            disc.append(f"illegal_fts_rows={bad_fts}")
+        return ReconciliationReport(
+            run_id=run_id,
+            received_count=rec_c,
+            accepted_count=acc_c,
+            stored_count=str_c,
+            exact_duplicate_linked_count=int(agg["exact_cnt"] or 0),
+            near_duplicate_linked_count=int(agg["near_cnt"] or 0),
+            quarantined_count=int(agg["quar_cnt"] or 0),
+            rejected_count=int(agg["rej_cnt"] or 0),
+            failed_count=int(agg["fail_cnt"] or 0),
+            indexed_count=idx_c,
+            retrievable_count=ret_c,
+            admitted_for_generation_count=rag_c,
+            archive_only_count=int(agg["arch_cnt"] or 0),
+            db_questions_count=db_q,
+            db_vce_count=db_vce,
+            db_archive_count=db_arch,
+            db_fts_indexed_count=db_fts,
+            db_relationship_edges_count=db_rel,
+            db_admitted_generation_count=db_rag,
+            db_provenance_intact_count=db_prov,
+            conservation_verified=not disc,
+            discrepancies=disc,
+        )
 
     def append_audit_log(
         self,

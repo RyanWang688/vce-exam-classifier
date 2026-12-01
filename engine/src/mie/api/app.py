@@ -16,7 +16,7 @@ from mie.data.storage import SQLiteQuestionRepository
 from mie.generation import AutonomousGenerationPipeline, GenerationRequest
 from mie.math_engine import MathVerificationEngine, SandboxedMathVerifier
 from mie.memory import MemoryRule, PersistentMemoryEngine
-from mie.retrieval import HybridMathRetrievalEngine, RetrievalQuery
+from mie.retrieval import HybridMathRetrievalEngine, RetrievalQuery, RetrievalUsageContext
 
 
 @dataclass(frozen=True)
@@ -145,6 +145,7 @@ def create_app(
                 difficulty=payload.difficulty,
                 min_marks=payload.min_marks,
                 max_marks=payload.max_marks,
+                usage_context=RetrievalUsageContext.CURATED_SEARCH,
                 top_k=payload.top_k,
             )
         )

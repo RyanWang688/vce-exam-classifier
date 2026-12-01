@@ -39,7 +39,7 @@ from mie.data.taxonomy import is_valid_topic, syllabus_violations
 from mie.generation.parametric_templates import ParametricBlueprint, ParametricMathSynthesizer
 from mie.math_engine import MathVerificationEngine
 from mie.memory import FailureCaseRecord, PersistentMemoryEngine
-from mie.retrieval import HybridMathRetrievalEngine, RetrievalQuery
+from mie.retrieval import HybridMathRetrievalEngine, RetrievalQuery, RetrievalUsageContext
 
 
 class GenerationRequest(StrictModel):
@@ -146,7 +146,7 @@ class AutonomousGenerationPipeline:
         )
         stages.append(StageTrace(stage_num=2, stage_name="memory_rule_retrieval", passed=True, detail=f"Compiled {len(ctx.rule_versions)} rules"))
 
-        # Stage 3: Hybrid reference retrieval (excluding sealed & low-confidence/quarantined RAW_PARSED items)
+        # Stage 3: Hybrid reference retrieval (strictly DEV + admitted_for_generation + evidence-verified)
         refs = self.retrieval.search(
             RetrievalQuery(
                 query_text=f"{req.subject.value} {req.topic}",
@@ -154,6 +154,8 @@ class AutonomousGenerationPipeline:
                 subject=req.subject,
                 topic=req.topic,
                 question_type=req.question_type,
+                usage_context=RetrievalUsageContext.GENERATION_RAG,
+                splits=[DatasetSplit.DEV],
                 quality_tiers=[
                     QualityTier.GOLD_GROUND_TRUTH,
                     QualityTier.TEACHER_APPROVED,

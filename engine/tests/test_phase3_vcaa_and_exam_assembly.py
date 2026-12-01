@@ -195,6 +195,15 @@ def test_continual_memory_regression_gate_and_claude_rag_quarantine(tmp_path):
                 "text": "Find \\(f'(x)\\) for \\(f(x) = x^2\\).",
                 "parts": [{"label": "a", "text": "Part a", "marks": 2}],
                 "answers": [{"label": "a", "value": "2*x"}],
+                "verification": {
+                    "warning_free": True,
+                    "latex_syntax_ok": True,
+                    "structure_valid": True,
+                    "source_fidelity": {"status": "verified", "method": "manual_full_page_review", "scope": "whole_question"},
+                    "semantics": "verified",
+                    "answers": "verified",
+                    "teacher_review": "not_assessed",
+                },
             },
             {
                 "source_id": "low-conf-rag",
@@ -202,7 +211,7 @@ def test_continual_memory_regression_gate_and_claude_rag_quarantine(tmp_path):
                 "topic": "Calculus: differentiation",
                 "question_type": "short answer",
                 "marks": 2,
-                "extraction_confidence": 0.62,
+                "extraction_confidence": 0.96,
                 "text": "Broken \\(x^2 formula",
                 "parts": [{"label": "a", "text": "Part a", "marks": 2}],
                 "answers": [{"label": "a", "value": "2*x"}],
@@ -213,7 +222,9 @@ def test_continual_memory_regression_gate_and_claude_rag_quarantine(tmp_path):
     assert report.rag_eligible_count == 1 and report.quarantined_count == 1
     by_id = {q.source_id: q for q in accepted}
     assert by_id["good-rag"].quality_tier == QualityTier.AUTO_VERIFIED
+    assert by_id["good-rag"].admitted_for_generation is True
     assert by_id["low-conf-rag"].quality_tier == QualityTier.RAW_PARSED
+    assert by_id["low-conf-rag"].admitted_for_generation is False
 
 
 def test_exam_assembler_and_guarded_gemini_transport(tmp_path, monkeypatch):

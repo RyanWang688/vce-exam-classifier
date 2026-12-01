@@ -247,18 +247,22 @@ def test_claude_parser_handoff_and_migration_roundtrip(tmp_path):
     report, papers, qs = ingest_claude_bank_export(payload, repo=repo, tenant_id="school_a")
     assert report.papers_imported == 1
     assert report.questions_parsed == 3
-    assert report.questions_accepted == 2
-    assert report.duplicates_skipped == 1
+    assert report.questions_accepted == 3
+    assert report.stored_in_db_count == 3
+    assert report.duplicates_skipped == 0
+    assert report.exact_duplicates_linked == 1
     assert report.missing_answers_count == 1
-    assert repo.count_questions(tenant_id="school_a") == 2
+    assert repo.count_questions(tenant_id="school_a") == 3
+    assert report.reconciliation is not None and report.reconciliation.conservation_verified is True
 
-    # Migration v2 <-> v1 roundtrip
+    # Migration v3 <-> v2 <-> v1 reversible roundtrip
+    repo.close()
     runner = MigrationRunner(db_path, CORE_MIGRATIONS)
-    assert runner.current_version() == 2
-    assert runner.rollback_to(1) == [2]
+    assert runner.current_version() == 3
+    assert runner.rollback_to(1) == [3, 2]
     assert runner.current_version() == 1
-    assert runner.apply_all() == [2]
-    assert runner.current_version() == 2
+    assert runner.apply_all() == [2, 3]
+    assert runner.current_version() == 3
 
 
 def test_quota_scheduler_concurrency_and_local_first(tmp_path):

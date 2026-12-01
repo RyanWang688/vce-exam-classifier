@@ -1,0 +1,77 @@
+"""Root-cause pre-parse & post-parse diagnostic classifier for real VCE mathematical strings."""
+
+from __future__ import annotations
+
+import re
+
+from mie.math_semantic.ir import ParseDiagnosticCategory
+
+# C0/C1 control characters, replacement char, and Latin-1 symbol-font mojibake (¥¦´¶...) common in PDF OCR
+_OCR_CORRUPTION_RE = re.compile(
+    r"[\ufffd\x00-\x08\x0b-\x1f\x7f-\x9f\u00a1-\u00af\u00b1-\u00b4\u00b6-\u00bf\u2190-\u21ff\u0399\u039f]|\[OCR_ERROR\]"
+)
+_DIGIT_DOT_GREEK_RE = re.compile(r"\d\.\s*\\(?:alpha|beta|gamma|delta|epsilon|varepsilon|theta|sigma|mu)")
+_NON_MATH_ARTIFACT_RE = re.compile(
+    r"(?:\\textit\{continued\}|\(e\.g\b|\bp\.m\b|\ba\.m\b|\bcontinued\b|19\d\d\\?s\b|\\mathrm\{[A-Z]\}\.\\mathrm\{[A-Z]\})",
+    re.I,
+)
+
+
+def classify_input_corruption_or_artifact(raw: str) -> tuple[ParseDiagnosticCategory, str] | None:
+    """Detect genuine OCR font corruption, extraction non-math noise, or clear LaTeX truncation BEFORE lowering."""
+    if not raw or not raw.strip():
+        return (ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT, "empty_block")
+
+    # 1. Genuine OCR / PDF Symbol-font corruption (never conflated with grammar issues)
+    if _OCR_CORRUPTION_RE.search(raw) or _DIGIT_DOT_GREEK_RE.search(raw):
+        return (ParseDiagnosticCategory.OCR_OR_FONT_ENCODING_CORRUPTION, "ocr_replacement_or_c1_font_glyph")
+
+    # 2. Non-mathematical text / table / section-label extraction artifacts
+    s = raw.strip()
+    for delim_l, delim_r in [(r"\(", r"\)"), (r"\[", r"\]"), ("$$", "$$"), ("$", "$")]:
+        if s.startswith(delim_l) and s.endswith(delim_r):
+            s = s[len(delim_l) : len(s) - len(delim_r)].strip()
+            break
+
+    if _NON_MATH_ARTIFACT_RE.search(s) or r"\begin{array}" in s:
+        return (ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT, "prose_time_table_or_section_artifact")
+    stripped_rm = re.sub(r"\\(?:mathrm|text|textbf|textit)\{([^}]*)\}", r"\1", s)
+    if re.fullmatch(r"\(?[a-dvi]+\)?(?:\s*,\s*\(?[a-dvi]+\)?)*", stripped_rm, re.I) and stripped_rm.lower() not in ("x", "y", "a", "b", "c", "i"):
+        # e.g. "(a),(b)", "(d)", "(v)", "4(c)(ii)"
+        if "(" in stripped_rm:
+            return (ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT, "part_label_fragment")
+    if re.fullmatch(r"\d+\([a-z]+\)(?:\([ivx]+\))?.*", s, re.I):
+        return (ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT, "question_part_label")
+    if re.fullmatch(r"\\mathrm\{(?:[a-zA-Z]{1,4})\}\)?", s):
+        return (ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT, "dangling_unit_or_label")
+    if re.fullmatch(r"(?:[A-Z]\.){2,}[A-Z]?", re.sub(r"\\mathrm\{([^}]*)\}", r"\1", s)):
+        return (ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT, "acronym_label")
+
+    # 3. Clear structural LaTeX syntax truncation or unbalanced delimiters
+    # Exclude leading function mapping domain headers (which validly contain half-open intervals like [0, \infty))
+    s_syntax = re.sub(
+        r"^[A-Za-z]\s*:\s*.+?\s*(?:\\to|\\rightarrow|->)\s*(?:\\mathbb\{R\}(?:\^\{?[+\-]?\}?)?|R)\s*[,;]\s*",
+        "",
+        s,
+    )
+    is_half_open_iv = bool(re.fullmatch(r"(\[|\()\s*[^,]+,\s*[^,]+\s*(\]|\))", s_syntax))
+    if not is_half_open_iv:
+        if s_syntax.count("(") != s_syntax.count(")"):
+            return (ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX, "unbalanced_parentheses")
+    if s.count("{") != s.count("}"):
+        return (ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX, "unbalanced_curly_braces")
+    if re.search(r"[+\-*/]\s*$", s):
+        return (ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX, "dangling_trailing_operator")
+    if re.search(r"^\s*(?:\\cdot|\\times|\*|/)\s", s):
+        return (ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX, "dangling_leading_binary_operator")
+    if s.startswith("{}") or re.search(r"\\(?:frac|sqrt)\s*\{\s*\}", s):
+        return (ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX, "empty_latex_base_or_arg")
+    if "..." in s or r"\dots" in s or r"\cdots" in s or r"\ldots" in s:
+        # Ellipsis sequences cannot be evaluated symbolically without closed-form summation pattern
+        if not s.startswith(r"\sum"):
+            return (ParseDiagnosticCategory.UNSUPPORTED_MATH_SYNTAX, "ellipsis_sequence")
+    # Extracted layout spacing (\quad) between disconnected numbers/terms caused by dropped PDF operators (`1 \quad -2 \quad 0`, `-32.55p^2 \quad 59.45p`)
+    if re.search(r"\d\s*\\quad\s*[-+]?\d", s) and not re.search(r"\\begin\{(?:cases|[pb]?matrix)\}", s):
+        return (ParseDiagnosticCategory.OCR_OR_FONT_ENCODING_CORRUPTION, "dropped_operator_quad_spacing")
+
+    return None
