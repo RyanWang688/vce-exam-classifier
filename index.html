@@ -3247,13 +3247,15 @@ function applyBigOperators(atoms) {
     const integral = op.ch === '∫';
     const { mid, reach } = geometry(op);
     const scriptSize = Math.min(op.size, 12.5) * SCRIPT_RATIO;
-    // 被积函数从积分号右边第一个正常字号的字开始：从那里或更右边开始的小字是被积函数自己的上下标
-    // （∫x²√… 的 2、6∫u^{3/2}du 的 3/2），不是积分上下限（第 48 轮：曾被当成上限，还丢了一个 3）。
+    // 被积函数从积分号右边第一个正常字号的字开始：从那里或更右边开始、又和积分号处在同一高度范围的小字，
+    // 是被积函数自己的上下标（∫x²√… 的 2、6∫u^{3/2}du 的 3/2），不是积分上下限（第 48 轮：曾被当成上限，还丢了一个 3）。
+    // 整个在积分号上方或下方的小字仍可能是上下限，即使横向和被积函数对齐（小积分号正上方的 ¼，MAV 2005）。
     const bodyStart = integral
       ? Math.min(Infinity, ...list.filter((a) => a !== op && a.size >= scriptSize && a.x0 >= op.x1 - op.size * 0.2 && a.top < op.bottom && a.bottom > op.top).map((a) => a.x0))
       : Infinity;
+    const integrandScript = (a) => a.x0 >= bodyStart && a.bottom > op.top && a.top < op.bottom;
     const small = list.filter((a) => a !== op && a.size < scriptSize && Math.abs(a.y - mid) < reach && Math.abs(a.y - mid) >= op.size * 0.15 &&
-      a.x0 < bodyStart && (!nearestOp.has(a) || nearestOp.get(a) === op));
+      !integrandScript(a) && (!nearestOp.has(a) || nearestOp.get(a) === op));
     const pick = (group) => {
       const sorted = group.sort((a, b) => a.x0 - b.x0);
       if (!integral) return sorted.filter((a) => a.x1 > op.x0 - op.size * 0.6 && a.x0 < op.x1 + op.size * 0.6);

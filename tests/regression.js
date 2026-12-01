@@ -111,6 +111,9 @@
       // known：这份 PDF 的分数线是破折号字形（“1--”“3--”），1/6、3/2 都没还原成分数；与积分无关，属于字体 / 分数重建问题（待做）。
       { s: 'A', n: 7, has: ['\\frac{3}{2}', '\\frac{1}{6}'], known: true },
     ] },
+    { file: '2005/[Specialist] 2005 MAV Exam 2.pdf', corpus: true, note: '小积分号正上方的分数上限 ¼ 和被积函数的 3 横向几乎对齐：完全在积分号上方的小字仍是上限（第 48 轮，积分修复后的回退）', checks: [
+      { n: 2, has: ['\\int_{0}^{1'] },
+    ] },
     { file: 'NEAP/2018 NEAP Exam 1.pdf', corpus: true, note: '扫描件文字层题号前有杂点：“. Question 4 (4 marks)”', scan: true, total: [7, 40], checks: [] },
     { file: 'Engage/2006-engage-a-exam-1.pdf', corpus: true, note: '只有公式是文字、正文和题号是画出来的轮廓：要整页 OCR', scan: true, total: [10, 40], checks: [] },
     { file: 'Engage/2017-engage-exam-1.pdf', corpus: true, note: '同上，较新的版式', scan: true, total: [11, 40], checks: [] },
