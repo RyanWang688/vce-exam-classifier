@@ -3162,9 +3162,21 @@ function applyRules(atoms, rules, bars, radicals) {
   // 从窄到宽处理，里层的分数和根号先收起来。
   [...rules, ...radicals].sort((a, b) => (a.x1 - a.x0) - (b.x1 - b.x0)).forEach((rule) => {
     // 破折号字形串成的横线只能当分数线；组成分数时这些破折号字形一起用掉，否则原样保留。
-    const hit = rule.radical ? tryDrawnRadical(rule, list)
+    let hit = rule.radical ? tryDrawnRadical(rule, list)
       : rule.dashes ? tryFraction(rule, list.filter((a) => !rule.dashes.includes(a)), bars, rules)
         : tryRadical(rule, list) || tryFraction(rule, list, bars, rules) || tryOverline(rule, list);
+    // 破折号串证据弱：分子分母里出现括号、积分号这类结构符号，说明抓到了相邻结构（NEAP 2013 Q4：
+    // 积分下限 π/2 的破折号把上一行的 “(”、上限 k 和 ∫ 当成分子，丢了 “(4 marks)”），不采用。
+    if (hit && rule.dashes) {
+      const ruleY = (rule.y0 + rule.y1) / 2;
+      const unbalanced = (group) => {
+        const s = group.sort((a, b) => a.x0 - b.x0).map((a) => (a.box ? '' : a.ch)).join('');
+        return (s.match(/[([{]/g) || []).length !== (s.match(/[)\]}]/g) || []).length;
+      };
+      const above = hit.used.filter((a) => a.bottom <= ruleY + 1.5);
+      const below = hit.used.filter((a) => a.top >= ruleY - 1.5);
+      if (hit.used.some((a) => a.stacked || hasChar('∫∑∏', a.ch)) || unbalanced(above) || unbalanced(below)) hit = null;
+    }
     if (!hit) return;
     used.add(rule);
     rule.used = true;
@@ -4045,9 +4057,11 @@ function layoutRows(layout, viewport, number) {
   });
   atoms.push(...outlineAtoms(layout.outlines, atoms, layout.figures.filter((f) => (f.x1 - f.x0) * (f.y1 - f.y0) < viewport.width * viewport.height * 0.45)));
   // ADR-002：结构识别按区域进行（选项各自一个区域），区域之间不互相拿字形和横线。
-  const bands = mathRegions(atoms, layout, viewport) || [];
+  // window.__adr2Off = { regions: true, dashes: true } 只用于实验对照（定位是哪一部分改变了结果），正式运行不设置。
+  const off = window.__adr2Off || {};
+  const bands = (off.regions ? null : mathRegions(atoms, layout, viewport)) || [];
   const atomMid = (a) => (a.top + a.bottom) / 2;
-  const glyphRules = dashRules(atoms);
+  const glyphRules = off.dashes ? [] : dashRules(atoms);
   const regionAtoms = splitByRegions(bands, atoms, atomMid);
   const regionRules = splitByRegions(bands, [...layout.rules, ...glyphRules], (r) => (r.y0 + r.y1) / 2);
   const regionRadicals = splitByRegions(bands, layout.radicals, (r) => (r.y0 + r.bottom) / 2);

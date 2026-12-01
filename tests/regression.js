@@ -140,6 +140,11 @@
     { file: 'MAV/2024-mav-units-3-4-exam-2.pdf', corpus: true, note: 'F045：1/√(18π) 的根号不能丢', checks: [
       { s: 'A', n: 19, has: ['\\sqrt{18\\pi'] },
     ] },
+    { file: '2013/NEAP/MAS34 Exam 1.pdf', corpus: true, note: 'ADR-002 回退核对：积分下限的破折号分数线不能把上一行的 “(4 marks)” 的括号、上限和积分号收进分子', total: [10, 40], checks: [
+      { n: 4, has: ['\\frac{\\sin (x)}{1-\\cos (x)}dx=\\frac{1}{2}'] },
+      // known：下限 π/2 的破折号分数线压在积分号下方，还没还原（会触发“可能有没认出来的分数”）。
+      { n: 4, has: ['\\int_{\\frac{\\pi }{2}}^{k}'], known: true },
+    ] },
     { file: 'NEAP/2018 NEAP Exam 1.pdf', corpus: true, note: '扫描件文字层题号前有杂点：“. Question 4 (4 marks)”', scan: true, total: [7, 40], checks: [] },
     { file: 'Engage/2006-engage-a-exam-1.pdf', corpus: true, note: '只有公式是文字、正文和题号是画出来的轮廓：要整页 OCR', scan: true, total: [10, 40], checks: [] },
     { file: 'Engage/2017-engage-exam-1.pdf', corpus: true, note: '同上，较新的版式', scan: true, total: [11, 40], checks: [] },
