@@ -17,6 +17,7 @@ ap.add_argument("--set", default="dev,val")
 ap.add_argument("--commit", required=True)
 ap.add_argument("--out", required=True)
 ap.add_argument("--summary")
+ap.add_argument("--fidelity-gt", help="json {record_id: {status, method, scope, ref}} from an independent full-page review")
 args = ap.parse_args()
 sets = args.set.split(",")
 if any(s.startswith("blind") or s == "holdout" for s in sets):
@@ -25,6 +26,7 @@ if os.path.abspath(args.out).startswith(os.path.abspath(os.path.join(os.path.dir
     sys.exit("write records outside the repository: they contain exam text")
 
 split = json.load(open(args.split, encoding="utf-8"))
+fidelity_gt = json.load(open(args.fidelity_gt, encoding="utf-8")) if args.fidelity_gt else {}
 LATEX = re.compile(r"\\\(.*?\\\)|\\\[.*?\\\]", re.S)
 stats = collections.Counter()
 flag_counts = collections.Counter()
@@ -123,13 +125,27 @@ with open(args.out, "w", encoding="utf-8", newline="\n") as out:
             if p.get("input_type", "vce") != "vce":
                 flags.append(f"input:{p.get('input_type')}")
             # admission tier the parser can certify
+            # Round 46: no warnings is not evidence. structure_verified needs a positive source-fidelity verdict from an
+            # independent full-page review (--fidelity-gt); without one the best the parser can claim is "extracted".
+            fidelity = fidelity_gt.get(record_id) or fidelity_gt.get(base_id)
+            latex_ok = all(f["renders"] for f in formulas) and "formula-structure-damaged" not in flags
             if not (q.get("text") or parts) or p.get("input_type", "vce") != "vce":
                 tier = "archive"
-            elif flags or source in ("ocr", "mixed"):
-                tier = "extracted"
-            else:
+            elif fidelity and fidelity.get("status") == "verified" and not flags:
                 tier = "structure_verified"
+            else:
+                tier = "extracted"
+            verification = {
+                "warning_free": not flags, "latex_syntax_ok": latex_ok, "structure_valid": None,
+                "source_fidelity": {"status": (fidelity or {}).get("status", "not_verified"), "method": (fidelity or {}).get("method"),
+                                    "scope": (fidelity or {}).get("scope"), "evidence_ref": (fidelity or {}).get("ref")},
+                "semantics": "not_assessed", "answers": "not_assessed", "teacher_review": "not_assessed",
+                "uncertainty": sorted({f.split(":")[0] for f in flags}) + ([] if fidelity else ["source fidelity not verified"]),
+            }
+            stats[f"fidelity:{verification['source_fidelity']['status']}"] += 1
+            stats["warning_free_candidates"] += not flags
             record = {
+                "verification": verification,
                 "contract": "question-record/v1", "contract_minor": 1,
                 "formulas": formulas,
                 "admission": {"tier": tier, "parser_max_tier": "structure_verified", "reasons": flags[:8], "mie_quality_tier": "raw_parsed"},

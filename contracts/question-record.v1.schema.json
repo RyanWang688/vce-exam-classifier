@@ -27,13 +27,37 @@
         }
       }
     },
+    "verification": {
+      "type": "object",
+      "description": "v1.1 (round 46). What has actually been verified, by what method and over what scope. Absence of warnings is NOT positive evidence.",
+      "required": ["warning_free", "latex_syntax_ok", "source_fidelity", "semantics", "answers", "teacher_review"],
+      "properties": {
+        "warning_free": {"type": "boolean", "description": "no parser / export warning; a candidate, not a verification"},
+        "latex_syntax_ok": {"type": "boolean", "description": "every formula has balanced braces / delimiters and no replacement glyphs (syntax only)"},
+        "structure_valid": {"type": ["boolean", "null"], "description": "mathematical structure checked by a structure validator; null = not assessed"},
+        "source_fidelity": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": {"enum": ["not_verified", "verified", "failed", "undeterminable"]},
+            "method": {"type": ["string", "null"], "description": "e.g. manual_full_page_review, independent_extractor_agreement"},
+            "scope": {"type": ["string", "null"], "description": "what was compared: whole question incl. full page / formulas only / crop only"},
+            "evidence_ref": {"type": ["string", "null"], "description": "pointer to the ground-truth or review record"}
+          }
+        },
+        "semantics": {"enum": ["not_assessed", "verified", "failed"], "description": "set by Codex MIE only"},
+        "answers": {"enum": ["not_assessed", "verified", "failed"]},
+        "teacher_review": {"enum": ["not_assessed", "approved", "rejected"]},
+        "uncertainty": {"type": "array", "items": {"type": "string"}}
+      }
+    },
     "admission": {
       "type": "object",
       "description": "v1.1. Use-aware tiers. The parser can only certify the first three; higher tiers are set downstream (Codex MIE, answers, teachers).",
       "required": ["tier", "parser_max_tier"],
       "properties": {
         "tier": {"enum": ["archive", "extracted", "structure_verified", "semantics_verified", "answer_verified", "teacher_approved"]},
-        "parser_max_tier": {"const": "structure_verified"},
+        "parser_max_tier": {"const": "structure_verified", "description": "structure_verified requires verification.source_fidelity.status = verified; warning-free alone stays extracted (round 46)"},
         "reasons": {"type": "array", "items": {"type": "string"}},
         "mie_quality_tier": {"enum": ["raw_parsed", "auto_verified", "pending_teacher_review", "teacher_approved", "gold_ground_truth", "rejected"],
                              "description": "mapping: archive/extracted -> raw_parsed; structure_verified -> raw_parsed until MIE semantic verification; semantics_verified (+answers) -> auto_verified; teacher_approved -> teacher_approved"}
@@ -111,7 +135,7 @@
       "properties": {
         "flags": {"type": "array", "items": {"type": "string"}, "description": "machine-readable extraction uncertainty: marks-missing, parts-sum-mismatch, formula-unparsed, ocr-text, crop-flagged, review:<reason>"},
         "classification_notes": {"type": "array", "items": {"type": "string"}, "description": "topic classification notes; do not affect kb_eligible"},
-        "kb_eligible": {"type": "boolean", "description": "true only when no flag is set; everything else needs review first"}
+        "kb_eligible": {"type": "boolean", "description": "kept for v1.0 readers. Means WARNING-FREE CANDIDATE only (no extraction flag). It is not a verification: see verification.source_fidelity"}
       }
     }
   },

@@ -165,6 +165,9 @@ if (regression) {
 // ---------- run ----------
 const started = Date.now();
 let finished = 0;
+let inFlight = 0;
+let failedRuns = 0;
+const toRun = queue.length;
 let peakRss = 0;
 const results = [];
 const monitor = setInterval(() => {
@@ -179,18 +182,26 @@ async function worker(n) {
     let sinceLoad = 0;
     while (queue.length) {
       const item = queue.shift();
+      inFlight += 1;
       if (sinceLoad >= recycle) { await loadPage(client); sinceLoad = 0; }
       const t = Date.now();
+      let ok = true;
       try {
         await evaluate(client, `__corpusRun({ version: ${JSON.stringify(version)}, items: [${JSON.stringify(item)}], out: 'http://127.0.0.1:${port}/out/', resume: false })`);
       } catch (e) {
+        ok = false;
         console.log(`worker ${n} failed on ${item.rel}: ${e.message}; reloading`);
         await loadPage(client); sinceLoad = 0;
       }
+      inFlight -= 1;
       sinceLoad += 1;
       finished += 1;
-      results.push({ rel: item.rel, wall_ms: Date.now() - t, worker: n });
-      if (finished % 10 === 0 || !queue.length) console.log(`${finished}/${finished + queue.length} done, ${((Date.now() - started) / 1000).toFixed(0)} s`);
+      if (!ok) failedRuns += 1;
+      results.push({ rel: item.rel, wall_ms: Date.now() - t, worker: n, runner_ok: ok });
+      // completed + failed + in flight + queued always equals the papers to run
+      if (finished % 10 === 0 || !queue.length) {
+        console.log(`completed ${finished - failedRuns}, failed ${failedRuns}, in flight ${inFlight}, queued ${queue.length} / total ${toRun} (${((Date.now() - started) / 1000).toFixed(0)} s)`);
+      }
     }
   } finally {
     client.close();
@@ -205,6 +216,12 @@ const wall = (Date.now() - started) / 1000;
 const summary = {
   version, split: path.basename(splitPath), sets, workers, recycle, resume, papers: items.length, ran: results.length,
   wall_seconds: Math.round(wall), papers_per_minute: results.length ? +(results.length / wall * 60).toFixed(2) : 0,
+  runner_failed: failedRuns,
+  paper_wall_ms: (() => {
+    const xs = results.map((r) => r.wall_ms).sort((a, b) => a - b);
+    const q = (p) => (xs.length ? xs[Math.min(xs.length - 1, Math.floor(p * xs.length))] : null);
+    return { p50: q(0.5), p95: q(0.95), p99: q(0.99), max: xs[xs.length - 1] ?? null };
+  })(),
   machine: { cpus: os.cpus().length, cpu: os.cpus()[0].model, ram_gb: +(os.totalmem() / 2 ** 30).toFixed(1), system_ram_used_peak_gb: +(peakRss / 2 ** 30).toFixed(1), node: process.version, chrome },
   date: new Date().toISOString(), per_paper: results,
 };

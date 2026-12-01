@@ -7,6 +7,8 @@
   "val"
  ],
  "papers": 611,
+ "fidelity:not_verified": 10893,
+ "warning_free_candidates": 7674,
  "records": 10893,
  "kb_eligible": 7674,
  "source:text-layer": 9186,
@@ -19,8 +21,7 @@
  "marks:sum-of-parts": 1091,
  "marks:multiple-choice-default": 6566,
  "marks:heading": 2254,
- "tier:structure_verified": 7618,
- "tier:extracted": 2781,
+ "tier:extracted": 10399,
  "marks:total-line": 506,
  "papers_missing": 24,
  "source:docx": 676,
