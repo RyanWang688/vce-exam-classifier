@@ -93,7 +93,7 @@ FURNITURE = re.compile(r"(?i)^(section\s+[a-d1-4]\b.*|.*\bcontinued\b.*|end of (
                        r"answer all questions.*|.*decimal approximation.*|.*more than one mark is available.*|.*instruction to use calculus.*|"
                        r"(or )?(anti-?)?derivative or anti-?derivative\.?|or anti-?derivative\.?|.*diagrams in this (book|booklet|paper).*|.*exact (value|answer) must be given.*|"
                        r"(otherwise )?specified\.?|.*copyright.*|.*©.*|questions?|"
-                       r"unless otherwise (specified|indicated|stated).*|.*decimal answer will not be accepted.*|.*not drawn to scale.*|\d{1,3}|"
+                       r"unless otherwise (specified|indicated|stated).*|.*decimal answer will not be accepted.*|.*not drawn to scale.*|"
                        r".*acceleration due to gravity.*|m ?/ ?s ?[–-]?2,?|must|"
                        r".*answers? (must|should) be given.*|.*working must be shown.*|.*continues? (over|on the next) page.*|"
                        r".*this page is (intentionally )?(left )?blank.*|write your responses in english.*|.*an answer is required to a question.*)$")
@@ -138,18 +138,27 @@ def pdf_lines(path):
         for r in {header_key(r["text"]) for r in rows}:
             sig[r] += 1
     repeated = {s for s, c in sig.items() if s and len(pages) >= 4 and c >= 0.4 * len(pages)}
+    # Method m3 (round 45 audit): headers and page numbers are only removed in the top / bottom 10% of the page.
+    # Without the band, "Question 3", "1 mark", axis labels ("19", "–5") and single symbols ("π") were dropped
+    # as headers / page numbers / margin letters, which hid real crop errors.
     for _, rows in pages:
-        sheet = any(NON_QUESTION_PAGE.search(r["text"]) for r in rows[:4])
+        # a sheet title is a short line ("Formula sheet"), not an instruction that mentions the formula sheet
+        sheet = any(NON_QUESTION_PAGE.search(r["text"]) and len(r["text"].split()) <= 6 for r in rows[:4])
         for r in rows:
+            band = r["top"] < 0.10 or r["bottom"] > 0.90
+            structural = re.match(r"(?i)^\s*(question\s*\d+|\(?\d+\s*marks?\)?|total\s*\d+\s*marks?|\d+(?:\s*\+\s*\d+)+\s*=\s*\d+\s*marks?)", r["text"]) is not None
             key = header_key(r["text"])
             plain = re.sub(r"^[^A-Za-z0-9(]+", "", r["text"]).strip()  # bullets and stray marks before instructions
-            # single letters (vertical labels) or every letter doubled ("ssiihhtt": a rotated watermark)
+            # every letter doubled ("ssiihhtt"): a rotated watermark
             doubled = lambda t: len(t) >= 4 and len(t) % 2 == 0 and t[::2] == t[1::2]
-            single_chars = all(len(t) <= 1 or doubled(t.strip(".")) for t in r["text"].split())
+            # a rotated watermark gives one or two doubled tokens per line; overprinted bold text doubles a whole sentence
+            watermark = len(r["text"].split()) <= 2 and all(doubled(t.strip(".")) for t in r["text"].split())
+            page_number = band and re.fullmatch(r"-?\s*\d{1,3}\s*-?", plain) is not None
             # some text layers have no spaces ("CONTINUESOVERPAGE"): also compare a letters-only form
             compact = re.sub(r"[^a-z]", "", plain.lower())
-            spaceless = compact.startswith(COMPACT_FURNITURE) or re.fullmatch(r"-?\s*\d{1,3}\s*-?", plain) is not None
-            r["content"] = not sheet and not single_chars and not spaceless and key not in repeated and not is_rule_line(r["text"]) and not FURNITURE.match(plain)
+            spaceless = len(compact) >= 8 and compact.startswith(COMPACT_FURNITURE)
+            header = band and key in repeated and not structural
+            r["content"] = not (sheet or watermark or page_number or spaceless or header or is_rule_line(r["text"]) or FURNITURE.match(plain))
     return pages
 
 
@@ -479,7 +488,8 @@ for field in ("input_type", "publisher", "era", "format", "scan"):
     for r in rows:
         groups[r[field]].append(r)
     breakdowns[field] = {k: summarise(v) for k, v in sorted(groups.items(), key=lambda kv: -len(kv[1]))}
-entry = {"date": datetime.date.today().isoformat(), "label": args.label, "kind": "content", "set": args.set,
+METHOD = "m3"  # m1 round 43; m2 headers by word set + furniture (round 45); m3 band-limited headers / page numbers after the manual audit
+entry = {"date": datetime.date.today().isoformat(), "label": args.label, "kind": "content", "method": METHOD, "set": args.set,
          "commit": args.commit, "results": os.path.basename(os.path.normpath(args.results)),
          "split": os.path.basename(args.split), "overall": overall, "overall_vce": overall_vce, "breakdowns": breakdowns,
          "errors": [r["rel"] for r in rows if r.get("error")],

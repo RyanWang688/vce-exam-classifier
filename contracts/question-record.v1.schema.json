@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vce-exam-classifier/question-record/v1",
+  "title": "Question record v1 (parser -> mathematical semantic engine)",
+  "description": "One record per question, produced by tools/corpus/export_contract.py from a parser run. Versioned: fields are only added in a new minor version and never change meaning; a breaking change is v2. Records with kb_eligible = false must not enter a curated knowledge base without human review.",
+  "type": "object",
+  "required": ["contract", "record_id", "document", "dataset", "parser", "question", "content", "marks", "assets", "quality"],
+  "properties": {
+    "contract": {"const": "question-record/v1"},
+    "record_id": {"type": "string", "description": "<document.sha256[:12]>:<section>:<number>"},
+    "document": {
+      "type": "object",
+      "required": ["sha256", "file_name", "file_type"],
+      "properties": {
+        "sha256": {"type": "string"},
+        "file_name": {"type": "string"},
+        "file_type": {"enum": ["pdf", "docx", "images"]},
+        "publisher": {"type": ["string", "null"]},
+        "year": {"type": ["integer", "null"]},
+        "subject": {"type": ["string", "null"]},
+        "paper_type": {"type": ["string", "null"]},
+        "input_type": {"type": "string", "description": "vce | unsupported:* | non_exam:*"}
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "required": ["split", "set"],
+      "properties": {"split": {"type": "string"}, "set": {"type": "string", "description": "dev | val | holdout | blind_* (blind sets are not exported before acceptance)"}}
+    },
+    "parser": {
+      "type": "object",
+      "required": ["commit", "mode"],
+      "properties": {"commit": {"type": "string"}, "mode": {"const": "rules"}, "schema_version": {"type": ["integer", "string", "null"]}}
+    },
+    "question": {
+      "type": "object",
+      "required": ["section", "number", "type", "pages", "regions", "parts"],
+      "properties": {
+        "section": {"type": ["string", "null"]},
+        "number": {"type": "string"},
+        "type": {"enum": ["multiple choice", "short answer", "extended response"]},
+        "pages": {"type": "array", "items": {"type": "integer"}},
+        "regions": {"type": "array", "description": "crop regions in page ratios (0..1 of the page height), full width", "items": {
+          "type": "object", "required": ["page", "top", "bottom"],
+          "properties": {"page": {"type": "integer"}, "top": {"type": "number"}, "bottom": {"type": "number"}, "shared_stem": {"type": "boolean"}}}},
+        "heading_box": {"type": ["object", "null"]},
+        "parts": {"type": "array", "items": {"$ref": "#/$defs/part"}}
+      }
+    },
+    "content": {
+      "type": "object",
+      "required": ["text", "latex_segments", "source"],
+      "properties": {
+        "text": {"type": "string", "description": "question stem as extracted; formulas as \\( \\) / \\[ \\] LaTeX"},
+        "latex_segments": {"type": "array", "items": {"type": "string"}, "description": "normalised LaTeX of every formula in stem and parts, in order"},
+        "source": {"enum": ["text-layer", "ocr", "docx", "mixed"], "description": "where the text and formulas came from"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1, "description": "parser confidence; OCR-derived text is capped at 0.6 until a formula verifier exists"}
+      }
+    },
+    "marks": {
+      "type": "object",
+      "required": ["value", "evidence"],
+      "properties": {
+        "value": {"type": ["integer", "null"]},
+        "evidence": {"enum": ["heading", "sum-of-parts", "total-line", "multiple-choice-default", "none"]},
+        "parts_consistent": {"type": "boolean", "description": "sub-part marks add up to the question marks"}
+      }
+    },
+    "assets": {
+      "type": "object",
+      "properties": {
+        "snapshot": {"type": ["string", "null"], "description": "asset id of the question crop image"},
+        "figures": {"type": "array", "items": {"type": "object", "properties": {"asset": {"type": ["string", "null"]}, "page": {"type": ["integer", "null"]}, "sub_part": {"type": ["string", "null"]}}}}
+      }
+    },
+    "quality": {
+      "type": "object",
+      "required": ["flags", "kb_eligible"],
+      "properties": {
+        "flags": {"type": "array", "items": {"type": "string"}, "description": "machine-readable extraction uncertainty: marks-missing, parts-sum-mismatch, formula-unparsed, ocr-text, crop-flagged, review:<reason>"},
+        "classification_notes": {"type": "array", "items": {"type": "string"}, "description": "topic classification notes; do not affect kb_eligible"},
+        "kb_eligible": {"type": "boolean", "description": "true only when no flag is set; everything else needs review first"}
+      }
+    }
+  },
+  "$defs": {
+    "part": {
+      "type": "object",
+      "required": ["label", "marks", "text"],
+      "properties": {
+        "label": {"type": "string", "description": "a, a.i, b ... (tree: a.i is a child of a)"},
+        "parent": {"type": ["string", "null"]},
+        "marks": {"type": ["integer", "null"]},
+        "text": {"type": "string"}
+      }
+    }
+  }
+}

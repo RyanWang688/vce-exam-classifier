@@ -1,0 +1,119 @@
+"""Export parser results as question-record/v1 (contracts/question-record.v1.schema.json).
+
+Usage: python -I export_contract.py --results <run dir> --split <split json> --set dev,val --commit <commit>
+           --out <records.jsonl> [--summary <summary.json>]
+
+One JSON line per question. Blind sets are refused (they stay sealed until acceptance). The output contains
+exam text: write it outside the repository (it is copyrighted); only the schema, this exporter and summary
+counts are versioned. kb_eligible is true only for records without any uncertainty flag.
+"""
+import argparse, collections, json, os, re, sys
+
+sys.stdout.reconfigure(encoding="utf-8")
+ap = argparse.ArgumentParser()
+ap.add_argument("--results", required=True)
+ap.add_argument("--split", required=True)
+ap.add_argument("--set", default="dev,val")
+ap.add_argument("--commit", required=True)
+ap.add_argument("--out", required=True)
+ap.add_argument("--summary")
+args = ap.parse_args()
+sets = args.set.split(",")
+if any(s.startswith("blind") or s == "holdout" for s in sets):
+    sys.exit("refusing to export sealed sets (holdout / blind_*) before acceptance")
+if os.path.abspath(args.out).startswith(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))):
+    sys.exit("write records outside the repository: they contain exam text")
+
+split = json.load(open(args.split, encoding="utf-8"))
+LATEX = re.compile(r"\\\(.*?\\\)|\\\[.*?\\\]", re.S)
+stats = collections.Counter()
+flag_counts = collections.Counter()
+with open(args.out, "w", encoding="utf-8", newline="\n") as out:
+    for p in split["papers"]:
+        if p["set"] not in sets:
+            continue
+        bf = os.path.join(args.results, p["sha"][:12] + ".bank.json")
+        if not os.path.exists(bf):
+            stats["papers_missing"] += 1
+            continue
+        bank = json.load(open(bf, encoding="utf-8"))
+        paper = bank["paper"]
+        ocr_pages = {n for n, pg in (paper.get("crop") or {}).get("pages", []) if pg.get("ocrPage")}
+        snapshots = {a["owner"]: a["id"] for a in bank.get("assets", []) if a.get("kind") == "snapshot"}
+        stats["papers"] += 1
+        for q in bank["questions"]:
+            regions = [{"page": r["page"], "top": round(r.get("topRatio") or 0, 4), "bottom": round(r.get("cutBottom") or 1, 4),
+                        "shared_stem": bool(r.get("shared"))} for r in (q.get("crop") or {}).get("regions") or []]
+            pages = sorted({r["page"] for r in regions} or ({q["page"]} if q.get("page") else set()))
+            parts = q.get("sub_parts") or []
+            texts = [q.get("text") or ""] + [x.get("text") or "" for x in parts]
+            latex = [m.group(0)[2:-2].strip() for t in texts for m in LATEX.finditer(t)]
+            if paper.get("file_type") == "docx":
+                source = "docx"
+            elif pages and all(n in ocr_pages for n in pages):
+                source = "ocr"
+            elif pages and any(n in ocr_pages for n in pages):
+                source = "mixed"
+            else:
+                source = "text-layer"
+            part_sum = sum(x.get("marks") or 0 for x in parts)
+            marks = q.get("marks")
+            hb = q.get("heading_box") or {}
+            if marks is None:
+                evidence = "none"
+            elif hb.get("withMarks"):
+                evidence = "heading"
+            elif parts and part_sum == marks:
+                evidence = "sum-of-parts"
+            elif q.get("question_type") == "multiple choice" and marks == 1:
+                evidence = "multiple-choice-default"
+            else:
+                evidence = "total-line"
+            flags = []
+            if marks is None:
+                flags.append("marks-missing")
+            if q.get("marks_mismatch"):
+                flags.append("parts-sum-mismatch")
+            if q.get("math_problems"):
+                flags.append("formula-unparsed")
+            if source in ("ocr", "mixed"):
+                flags.append("ocr-text")
+            if q.get("crop_flags"):
+                flags.append("crop-flagged")
+            # review reasons about topics are classification notes, not extraction quality: kept apart, they do not
+            # block kb_eligible; the part-sum reason duplicates parts-sum-mismatch.
+            topic_notes = [r for r in q.get("review_reasons") or [] if "知识点" in r]
+            flags += [f"review:{r}" for r in q.get("review_reasons") or [] if "知识点" not in r and "小问分值之和" not in r]
+            confidence = float(q.get("confidence") or 0)
+            if source in ("ocr", "mixed"):
+                confidence = min(confidence, 0.6)
+            section = q.get("section")
+            record = {
+                "contract": "question-record/v1",
+                "record_id": f"{p['sha'][:12]}:{section or '-'}:{q['question_number']}",
+                "document": {"sha256": p["sha"], "file_name": paper.get("file_name"), "file_type": paper.get("file_type"),
+                             "publisher": paper.get("publisher"), "year": paper.get("year"), "subject": paper.get("subject"),
+                             "paper_type": paper.get("paper_type"), "input_type": p.get("input_type", "vce")},
+                "dataset": {"split": os.path.basename(args.split), "set": p["set"]},
+                "parser": {"commit": args.commit, "mode": "rules", "schema_version": q.get("schema_version")},
+                "question": {"section": section, "number": str(q["question_number"]), "type": q.get("question_type"), "pages": pages,
+                             "regions": regions, "heading_box": q.get("heading_box"),
+                             "parts": [{"label": x["label"], "parent": x["label"].rsplit(".", 1)[0] if "." in x["label"] else None,
+                                        "marks": x.get("marks"), "text": x.get("text") or ""} for x in parts]},
+                "content": {"text": q.get("text") or "", "latex_segments": latex, "source": source, "confidence": round(confidence, 3)},
+                "marks": {"value": marks, "evidence": evidence, "parts_consistent": not q.get("marks_mismatch")},
+                "assets": {"snapshot": snapshots.get(q.get("source_id")),
+                           "figures": [{"asset": f.get("image_asset"), "page": f.get("page"), "sub_part": f.get("sub_part")} for f in q.get("figures") or []]},
+                "quality": {"flags": flags, "kb_eligible": not flags, "classification_notes": topic_notes},
+            }
+            out.write(json.dumps(record, ensure_ascii=False) + "\n")
+            stats["records"] += 1
+            stats["kb_eligible"] += not flags
+            stats[f"source:{source}"] += 1
+            stats[f"marks:{evidence}"] += 1
+            flag_counts.update(f.split(":")[0] if f.startswith("review:") else f for f in flags)
+summary = {"contract": "question-record/v1", "commit": args.commit, "split": os.path.basename(args.split), "sets": sets,
+           **dict(stats), "flags": dict(flag_counts)}
+print(json.dumps(summary, ensure_ascii=False, indent=1))
+if args.summary:
+    json.dump(summary, open(args.summary, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)

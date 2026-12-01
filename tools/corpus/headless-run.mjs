@@ -39,6 +39,12 @@ if (!regression) fs.mkdirSync(out, { recursive: true });
 const split = regression ? { papers: [] } : JSON.parse(fs.readFileSync(splitPath, 'utf8'));
 let items = split.papers.filter((p) => sets.includes(p.set)).map((p) => ({ rel: p.rel, sha: p.sha, base: p.base || 'corpus', ext: path.extname(p.rel).toLowerCase() }));
 if (limit) items = items.slice(0, limit);
+// --shuffle <seed>: process in a seeded random order (determinism tests: results must not depend on order).
+if (opt('shuffle')) {
+  let seed = Number(opt('shuffle')) || 1;
+  const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
+}
 const done = (item) => {
   const f = path.join(out, `${item.sha.slice(0, 12)}.result.json`);
   if (!resume || !fs.existsSync(f)) return false;
