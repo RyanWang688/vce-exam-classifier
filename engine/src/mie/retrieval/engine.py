@@ -59,7 +59,8 @@ class LocalSVDEmbeddingProvider:
             self.vocab = {}
             self.proj = None
             return
-        fit_docs = docs[: min(len(docs), 5000)]
+        step = max(1, len(docs) // 5000)
+        fit_docs = docs[::step][:5000]
         df: dict[str, int] = defaultdict(int)
         tokenized = [self._tokens(d) for d in fit_docs]
         for toks in tokenized:
@@ -166,6 +167,7 @@ class HybridMathRetrievalEngine:
         self._ast_tags: dict[str, set[str]] = {}
         self._ast_inv: dict[str, list[str]] = defaultdict(list)
         self._dense_mat: np.ndarray | None = None
+        self._subj_indices: dict[str, np.ndarray] = {}
         self._meta: dict[str, tuple[str, str, str, str | None, int, str, str]] = {}
         self.last_build_ms: float = 0.0
 
@@ -176,15 +178,18 @@ class HybridMathRetrievalEngine:
         self._questions.clear()
         self._ast_tags.clear()
         self._ast_inv.clear()
+        self._subj_indices.clear()
         self._meta.clear()
 
         docs: list[str] = []
+        subj_buckets: dict[str, list[int]] = defaultdict(list)
         for batch in self.repo.iter_indexable_questions(tenant_id=tenant_id, batch_size=batch_size):
             for q in batch:
                 idx = len(self._sids)
                 self._sids.append(q.source_id)
                 self._sid_to_idx[q.source_id] = idx
                 self._questions[q.source_id] = q
+                subj_buckets[q.subject.value].append(idx)
                 doc = question_search_document(q)
                 docs.append(doc)
                 tags = extract_math_structural_tokens(doc)
@@ -200,6 +205,7 @@ class HybridMathRetrievalEngine:
                     q.quality_tier.value,
                     q.provenance.tenant_id,
                 )
+        self._subj_indices = {k: np.asarray(v, dtype=np.int64) for k, v in subj_buckets.items()}
 
         if docs:
             self.embedder.fit_corpus(docs)
@@ -259,45 +265,64 @@ class HybridMathRetrievalEngine:
 
         # 2. MathAST structural channel
         ast_ranks: dict[str, int] = {}
+        q_ast_motifs: set[str] = set()
         if req.enable_ast and req.query_text.strip() and self._sids:
             q_tags = extract_math_structural_tokens(req.query_text)
+            q_ast_motifs = {tg for tg in q_tags if tg.startswith("ast:")}
             if q_tags:
-                # Process rarest structural tags first and cap postings to keep 100k+ latency sub-100ms
+                # Prioritize high-signal ast:* motifs first, then rarest m3:* tokens
                 sorted_tags = sorted(
                     (tg for tg in q_tags if tg in self._ast_inv),
-                    key=lambda tg: len(self._ast_inv[tg]),
-                )[:12]
-                overlap: dict[str, int] = defaultdict(int)
-                max_posting = max(2500, min(15000, len(self._sids) // 3))
+                    key=lambda tg: (0 if tg.startswith("ast:") else 1, len(self._ast_inv[tg])),
+                )[:14]
+                overlap_w: dict[str, float] = defaultdict(float)
+                overlap_cnt: dict[str, int] = defaultdict(int)
+                max_posting = max(4000, min(20000, len(self._sids) // 2))
+                subj_filter = req.subject.value if req.subject else None
                 for tg in sorted_tags:
                     postings = self._ast_inv[tg]
                     if len(postings) > max_posting and len(sorted_tags) > 1:
                         continue
+                    wt = 3.0 if tg.startswith("ast:") else 1.0
                     for sid in postings:
-                        overlap[sid] += 1
-                # Pre-sort by raw intersection count before facet check + Jaccard scoring
-                top_overlap = sorted(overlap.items(), key=lambda kv: -kv[1])[: pool_k * 12]
+                        if subj_filter is not None and self._meta[sid][0] != subj_filter:
+                            continue
+                        overlap_w[sid] += wt
+                        overlap_cnt[sid] += 1
+                # Pre-sort by weighted overlap before full facet check + Jaccard scoring
+                top_overlap = sorted(overlap_w.items(), key=lambda kv: -kv[1])[: pool_k * 16]
                 q_tag_len = len(q_tags)
                 scored_ast: list[tuple[float, str]] = []
-                for sid, inter in top_overlap:
+                for sid, w_score in top_overlap:
                     if not self._matches_facets(sid, req):
                         continue
+                    inter = overlap_cnt[sid]
                     union_sz = q_tag_len + len(self._ast_tags[sid]) - inter
-                    jac = inter / max(1, union_sz)
+                    jac = (inter + 0.35 * w_score) / max(1, union_sz)
                     scored_ast.append((jac, sid))
                 scored_ast.sort(key=lambda x: (-x[0], x[1]))
                 for r, (_, sid) in enumerate(scored_ast[:pool_k], 1):
                     ast_ranks[sid] = r
 
-        # 3. Dense SVD semantic channel
+        # 3. Dense SVD semantic channel (subject-partitioned when subject facet is given)
         dense_ranks: dict[str, int] = {}
         if req.enable_dense and req.query_text.strip() and self._dense_mat is not None and len(self._sids) > 0:
             qvec = self.embedder.encode_query(req.query_text)
-            sims = self._dense_mat @ qvec
-            # Take top candidates then filter facets
-            cand_n = min(len(self._sids), pool_k * 5)
-            top_indices = np.argpartition(-sims, cand_n - 1)[:cand_n]
-            top_indices = top_indices[np.argsort(-sims[top_indices])]
+            if req.subject:
+                sub_idx = self._subj_indices.get(req.subject.value)
+                if sub_idx is not None and len(sub_idx) > 0:
+                    sims = self._dense_mat[sub_idx] @ qvec
+                    cand_n = min(len(sub_idx), pool_k * 5)
+                    top_local = np.argpartition(-sims, cand_n - 1)[:cand_n]
+                    top_local = top_local[np.argsort(-sims[top_local])]
+                    top_indices = sub_idx[top_local]
+                else:
+                    top_indices = np.empty(0, dtype=np.int64)
+            else:
+                sims = self._dense_mat @ qvec
+                cand_n = min(len(self._sids), pool_k * 5)
+                top_indices = np.argpartition(-sims, cand_n - 1)[:cand_n]
+                top_indices = top_indices[np.argsort(-sims[top_indices])]
             rank = 1
             for idx in top_indices:
                 sid = self._sids[int(idx)]
@@ -336,6 +361,12 @@ class HybridMathRetrievalEngine:
             if sid in dense_ranks:
                 s += 0.90 / (rrf_k + dense_ranks[sid])
             q = self._questions[sid]
+            if q_ast_motifs:
+                cand_tags = self._ast_tags.get(sid, set())
+                if q_ast_motifs.issubset(cand_tags):
+                    s *= 1.35
+                elif not (q_ast_motifs & cand_tags):
+                    s *= 0.70
             if q.quality_tier in (QualityTier.GOLD_GROUND_TRUTH, QualityTier.TEACHER_APPROVED):
                 s *= 1.08
             fused.append((s, sid))

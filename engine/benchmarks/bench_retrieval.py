@@ -95,40 +95,92 @@ def _make_synthetic_pool(start_idx: int, count: int, *, rng: random.Random) -> l
 
 
 def _eval_queries(engine: HybridMathRetrievalEngine) -> tuple[dict[str, dict], dict[str, dict]]:
-    # Curated formula-sensitive + pedagogical queries with planted ground-truth relevance specs
+    # Curated formula-sensitive + pedagogical queries with explicit hard-negative traps
     query_specs = [
-        ("Evaluate \\(\\int_0^3 x e^{2x}\\,dx\\)", lambda q: "e^{2" in q.stem or "exp(2" in q.stem or "scaled_pos_exp" in q.stem or "2x}" in q.stem, Subject.MATHEMATICAL_METHODS),
-        ("Evaluate \\(\\int_0^3 x e^{-x}\\,dx\\)", lambda q: "e^{-x}" in q.stem or "e^-" in q.stem, Subject.MATHEMATICAL_METHODS),
-        ("Conditional binomial probability \\(\\Pr(X \\ge 2 \\mid X \\ge 1)\\)", lambda q: "\\mid" in q.stem and "Bi" in q.stem, Subject.MATHEMATICAL_METHODS),
-        ("Piecewise continuity \\(\\begin{cases} ax+1 & x<2 \\\\ x^2+b & x \\ge 2 \\end{cases}\\)", lambda q: "\\begin{cases}" in q.stem, Subject.MATHEMATICAL_METHODS),
-        ("Markov transition matrix steady state \\(\\begin{bmatrix} 0.8 & 0.3 \\\\ 0.2 & 0.7 \\end{bmatrix}\\)", lambda q: "Transition matrices" == q.topic, Subject.GENERAL_MATHEMATICS),
-        ("Reducing balance loan recurrence relation", lambda q: "Reducing balance loans" == q.topic, Subject.GENERAL_MATHEMATICS),
-        ("Argand diagram complex number modulus argument", lambda q: "Complex numbers" == q.topic, Subject.SPECIALIST_MATHEMATICS),
-        ("Solve differential equation dy/dx = kxy", lambda q: "Differential equations" == q.topic, Subject.SPECIALIST_MATHEMATICS),
-        ("GST consumer discount price", lambda q: "Financial and consumer mathematics" == q.topic, Subject.FOUNDATION_MATHEMATICS),
-        ("Cubic polynomial derivative stationary point", lambda q: "Calculus: differentiation" == q.topic, Subject.MATHEMATICAL_METHODS),
+        (
+            "Evaluate \\(\\int_0^3 x e^{2x}\\,dx\\)",
+            lambda q: "e^{2" in q.stem or "exp(2" in q.stem or "2x}" in q.stem,
+            lambda q: "e^{-x}" in q.stem or "e^-" in q.stem,
+            Subject.MATHEMATICAL_METHODS,
+        ),
+        (
+            "Evaluate \\(\\int_0^3 x e^{-x}\\,dx\\)",
+            lambda q: "e^{-x}" in q.stem or "e^-" in q.stem,
+            lambda q: "e^{2" in q.stem or "exp(2" in q.stem,
+            Subject.MATHEMATICAL_METHODS,
+        ),
+        (
+            "Conditional binomial probability \\(\\Pr(X \\ge 2 \\mid X \\ge 1)\\)",
+            lambda q: "\\mid" in q.stem and "Bi" in q.stem,
+            lambda q: "Bi" in q.stem and "\\mid" not in q.stem,
+            Subject.MATHEMATICAL_METHODS,
+        ),
+        (
+            "Piecewise continuity \\(\\begin{cases} ax+1 & x<2 \\\\ x^2+b & x \\ge 2 \\end{cases}\\)",
+            lambda q: "\\begin{cases}" in q.stem,
+            lambda q: "transition matrix" in q.stem.lower(),
+            Subject.MATHEMATICAL_METHODS,
+        ),
+        (
+            "Markov transition matrix steady state \\(\\begin{bmatrix} 0.8 & 0.3 \\\\ 0.2 & 0.7 \\end{bmatrix}\\)",
+            lambda q: "Transition matrices" == q.topic,
+            lambda q: "Reducing balance loans" == q.topic,
+            Subject.GENERAL_MATHEMATICS,
+        ),
+        (
+            "Reducing balance loan recurrence relation",
+            lambda q: "Reducing balance loans" == q.topic,
+            lambda q: "Transition matrices" == q.topic,
+            Subject.GENERAL_MATHEMATICS,
+        ),
+        (
+            "Argand diagram complex number modulus argument",
+            lambda q: "Complex numbers" == q.topic,
+            lambda q: "Differential equations" == q.topic,
+            Subject.SPECIALIST_MATHEMATICS,
+        ),
+        (
+            "Solve differential equation dy/dx = kxy",
+            lambda q: "Differential equations" == q.topic,
+            lambda q: "Complex numbers" == q.topic,
+            Subject.SPECIALIST_MATHEMATICS,
+        ),
+        (
+            "GST consumer discount price",
+            lambda q: "Financial and consumer mathematics" == q.topic,
+            lambda q: "Complex numbers" == q.topic,
+            Subject.FOUNDATION_MATHEMATICS,
+        ),
+        (
+            "Cubic polynomial derivative stationary point",
+            lambda q: "Calculus: differentiation" == q.topic,
+            lambda q: "Calculus: anti-differentiation and integration" == q.topic,
+            Subject.MATHEMATICAL_METHODS,
+        ),
     ]
 
-    # Build golden set per query from indexed items
     all_q = list(engine._questions.values())
-    relevance: list[set[str]] = []
-    for _, pred, subj in query_specs:
-        rel = {q.source_id for q in all_q if q.subject == subj and pred(q)}
-        relevance.append(rel)
+    relevance: list[tuple[set[str], set[str]]] = []
+    for _, pos_pred, neg_pred, subj in query_specs:
+        rel = {q.source_id for q in all_q if q.subject == subj and pos_pred(q)}
+        hard_neg = {q.source_id for q in all_q if neg_pred(q) and q.source_id not in rel}
+        relevance.append((rel, hard_neg))
 
     modes = {
         "BM25-Only": (True, False, False),
         "AST-Only": (False, True, False),
         "Dense-SVD-Only": (False, False, True),
+        "BM25+AST": (True, True, False),
+        "BM25+Dense": (True, False, True),
         "Hybrid-RRF-MMR": (True, True, True),
     }
 
     metrics_out: dict[str, dict] = {}
     latency_out: dict[str, dict] = {}
     for name, (b, a, d) in modes.items():
-        recalls, precs, mrrs, ndcgs, lats = [], [], [], [], []
+        recalls, precs, mrrs, ndcgs, hn_rejects, lats = [], [], [], [], [], []
         for rep in range(3):
-            for (qtext, _, subj), rel_ids in zip(query_specs, relevance, strict=True):
+            for (qtext, _, _, subj), (rel_ids, hn_ids) in zip(query_specs, relevance, strict=True):
                 if not rel_ids:
                     continue
                 t0 = time.perf_counter()
@@ -148,6 +200,8 @@ def _eval_queries(engine: HybridMathRetrievalEngine) -> tuple[dict[str, dict], d
                     continue
                 hit_ids = [h.question.source_id for h in hits]
                 rel_in_top = [1 if hid in rel_ids else 0 for hid in hit_ids]
+                hn_in_top = sum(1 for hid in hit_ids if hid in hn_ids)
+                hn_rejects.append(1.0 - (hn_in_top / max(1, len(hit_ids))))
                 recalls.append(sum(rel_in_top) / min(10, len(rel_ids)))
                 precs.append(sum(rel_in_top) / max(1, len(hit_ids)))
                 rr = next((1.0 / (idx + 1) for idx, r in enumerate(rel_in_top) if r), 0.0)
@@ -162,6 +216,7 @@ def _eval_queries(engine: HybridMathRetrievalEngine) -> tuple[dict[str, dict], d
             "precision_at_10": round(statistics.mean(precs), 4),
             "mrr": round(statistics.mean(mrrs), 4),
             "ndcg_at_10": round(statistics.mean(ndcgs), 4),
+            "hard_neg_rejection_rate": round(statistics.mean(hn_rejects), 4),
         }
         latency_out[name] = {
             "p50_ms": round(statistics.median(lats_s), 2),

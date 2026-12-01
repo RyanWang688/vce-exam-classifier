@@ -9,6 +9,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
+from mie.ai_gateway.cache import CachePolicy, PersistentRequestCache, RequestFingerprint
 from mie.ai_gateway.models import (
     AIGatewayRequest,
     AIGatewayResponse,
@@ -18,6 +19,8 @@ from mie.ai_gateway.models import (
     TaskComplexity,
 )
 from mie.ai_gateway.providers import LLMProviderPort, sanitize_untrusted_text
+from mie.ai_gateway.retry import FailureCategory, classify_failure
+from mie.ai_gateway.scheduler import QuotaAwareScheduler, QuotaPausedError, TaskPriority
 from mie.memory.store import PersistentMemoryEngine
 
 SECRET_REDACT_RE = re.compile(r"(AIza[0-9A-Za-z\-_]{20,}|sk-[0-9A-Za-z]{20,}|Bearer\s+[0-9A-Za-z\.\-_]+)")
@@ -117,6 +120,8 @@ class AIGateway:
         providers: list[LLMProviderPort],
         *,
         memory: PersistentMemoryEngine | None = None,
+        scheduler: QuotaAwareScheduler | None = None,
+        persistent_cache: PersistentRequestCache | None = None,
         max_budget_usd: float = 10.0,
         rate_capacity: float = 1000.0,
         max_retries_per_provider: int = 1,
@@ -125,6 +130,8 @@ class AIGateway:
             raise ValueError("AIGateway requires at least one provider")
         self.router = SmartModelRouter(providers, memory=memory)
         self.memory = memory
+        self.scheduler = scheduler
+        self.persistent_cache = persistent_cache
         self.budget = BudgetLedger(max_budget_usd_per_tenant=max_budget_usd)
         self.limiter = TokenBucketLimiter(capacity=rate_capacity, refill_per_sec=rate_capacity)
         self.max_retries_per_provider = max_retries_per_provider
@@ -157,24 +164,66 @@ class AIGateway:
         )
         return "hash:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
+    def _build_fingerprint(self, req: AIGatewayRequest, model_id: str) -> RequestFingerprint:
+        if req.fingerprint:
+            return RequestFingerprint.model_validate({**req.fingerprint, "model_id": model_id})
+        spec_hash = hashlib.sha256(
+            json.dumps(
+                {
+                    "task": req.task_name,
+                    "schema": req.output_schema_name,
+                    "system": req.system_prompt,
+                    "payload": req.user_payload,
+                },
+                sort_keys=True,
+                default=str,
+            ).encode("utf-8")
+        ).hexdigest()
+        return RequestFingerprint(
+            model_id=model_id,
+            prompt_spec_hash=spec_hash,
+            output_schema_version=req.output_schema_name,
+        )
+
     def invoke(self, req: AIGatewayRequest) -> AIGatewayResponse:
         if self.budget.spent(req.tenant_id) >= self.budget.max_budget_usd:
             raise BudgetExceededError(f"Tenant {req.tenant_id} budget exhausted")
         if not self.limiter.allow():
             raise RateLimitExceededError("AI Gateway rate limit exceeded")
 
+        cache_pol = CachePolicy(req.cache_policy) if req.cache_policy in (CachePolicy.REUSABLE.value, CachePolicy.FRESH_ORIGINAL_BYPASS.value) else CachePolicy.REUSABLE
         ckey = self._cache_key(req)
-        if ckey in self._cache:
+        if cache_pol == CachePolicy.REUSABLE and ckey in self._cache:
             cached = self._cache[ckey]
             return cached.model_copy(update={"cache_hit": True, "request_id": req.request_id, "cost_usd": 0.0})
 
         clean_req = req.model_copy(update={"user_payload": self._sanitize_payload(req.user_payload)})
         candidates = self.router.rank_providers(clean_req)
+        req_priority = TaskPriority(req.priority)
+
+        # Persistent multi-factor cache check BEFORE consuming any scheduler quota
+        if self.persistent_cache is not None:
+            for cand in candidates:
+                fp = self._build_fingerprint(clean_req, cand.model_id)
+                hit = self.persistent_cache.get(fp, policy=cache_pol)
+                if hit is not None:
+                    return AIGatewayResponse(
+                        request_id=req.request_id,
+                        provider=cand.provider_kind,
+                        model_id=cand.model_id,
+                        parsed_output=hit,
+                        cost_usd=0.0,
+                        latency_ms=0.0,
+                        cache_hit=True,
+                    )
+
         last_err: Exception | None = None
         total_attempts = 0
         failover_used = False
 
         for idx, prov in enumerate(candidates):
+            if self.scheduler is not None:
+                self.scheduler.enforce_local_first(req_priority, prov.provider_kind)
             circuit = self._circuits.setdefault(prov.model_id, CircuitState())
             if circuit.is_open():
                 continue
@@ -183,12 +232,31 @@ class AIGateway:
             for _attempt in range(self.max_retries_per_provider + 1):
                 total_attempts += 1
                 t0 = time.perf_counter()
+                reservation = None
+                if self.scheduler is not None:
+                    try:
+                        reservation = self.scheduler.reserve_quota(
+                            project_id=req.project_id,
+                            model_id=prov.model_id,
+                            priority=req_priority,
+                            estimated_tokens=req.max_tokens,
+                            dedupe_key=req.idempotency_key,
+                        )
+                    except KeyError:
+                        reservation = None
+                    except QuotaPausedError as exc:
+                        last_err = exc
+                        break
                 try:
                     parsed, p_tok, c_tok = prov.complete_structured(clean_req)
                     lat_ms = (time.perf_counter() - t0) * 1000.0
                     cost = (p_tok * prov.input_cost_per_1m + c_tok * prov.output_cost_per_1m) / 1_000_000.0
                     self.budget.check_and_add(req.tenant_id, cost)
                     circuit.record_success()
+                    if reservation is not None and self.scheduler is not None:
+                        self.scheduler.commit_usage(
+                            reservation.reservation_id, actual_tokens=p_tok + c_tok, cost_usd=cost
+                        )
                     if self.memory:
                         self.memory.record_model_telemetry(
                             model_id=prov.model_id,
@@ -210,7 +278,11 @@ class AIGateway:
                         failover_used=failover_used,
                         attempts=total_attempts,
                     )
-                    self._cache[ckey] = resp
+                    if cache_pol == CachePolicy.REUSABLE:
+                        self._cache[ckey] = resp
+                    if self.persistent_cache is not None:
+                        fp = self._build_fingerprint(clean_req, prov.model_id)
+                        self.persistent_cache.put(fp, parsed, policy=cache_pol)
                     self.traces.append(
                         {
                             "request_id": req.request_id,
@@ -223,10 +295,27 @@ class AIGateway:
                     )
                     return resp
                 except BudgetExceededError:
+                    if reservation is not None and self.scheduler is not None:
+                        self.scheduler.release_reservation(reservation.reservation_id)
                     raise
                 except Exception as exc:
+                    if reservation is not None and self.scheduler is not None:
+                        self.scheduler.release_reservation(reservation.reservation_id)
                     last_err = exc
                     circuit.record_failure()
+                    cat = classify_failure(exc)
+                    if cat == FailureCategory.QUOTA_EXHAUSTED_429:
+                        if self.scheduler is not None:
+                            self.scheduler.record_rate_limit_pause(prov.model_id, retry_after_sec=30.0)
+                        if self.memory:
+                            self.memory.record_model_telemetry(
+                                model_id=prov.model_id,
+                                stage=req.task_name,
+                                passed=False,
+                                latency_ms=(time.perf_counter() - t0) * 1000.0,
+                                cost_usd=0.0,
+                            )
+                        break  # Do not blindly loop-retry on 429 quota exhaustion
                     if self.memory:
                         self.memory.record_model_telemetry(
                             model_id=prov.model_id,

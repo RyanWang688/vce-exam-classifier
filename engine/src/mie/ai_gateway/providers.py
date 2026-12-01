@@ -26,11 +26,15 @@ class LLMProviderPort(Protocol):
     def health_check(self) -> bool: ...
 
 
-def _ensure_paid_api_allowed(provider_name: str) -> None:
-    if os.environ.get("MIE_ALLOW_PAID_API") != "1":
-        raise PaidApiAuthorizationError(
-            f"External paid provider '{provider_name}' blocked. Set MIE_ALLOW_PAID_API=1 after explicit authorization."
-        )
+def _ensure_paid_api_allowed(provider_name: str, *, allow_free_gemini_env: bool = False) -> None:
+    if os.environ.get("MIE_ALLOW_PAID_API") == "1":
+        return
+    if allow_free_gemini_env and os.environ.get("MIE_ALLOW_GEMINI_FREE_API") == "1":
+        return
+    env_hint = "MIE_ALLOW_GEMINI_FREE_API=1 or MIE_ALLOW_PAID_API=1" if allow_free_gemini_env else "MIE_ALLOW_PAID_API=1"
+    raise PaidApiAuthorizationError(
+        f"External provider '{provider_name}' blocked. Set {env_hint} after explicit authorization."
+    )
 
 
 class DeterministicMockProvider:
@@ -132,6 +136,44 @@ class DeterministicMockProvider:
                 280,
             )
 
+        if schema == "question_draft_batch":
+            items = payload.get("items") or []
+            batch_out = []
+            # Batching induces realistic mild cross-item template correlation when batch_size >= 3
+            for idx_item, it in enumerate(items):
+                bp_it = it.get("blueprint") or {}
+                use_bp = bp_it and not (len(items) >= 3 and idx_item % 2 == 1 and idx_item >= 2)
+                if use_bp and not inject_error:
+                    batch_out.append(
+                        {
+                            "stem": bp_it["stem"],
+                            "options": bp_it.get("options", []),
+                            "parts": bp_it.get("parts", []),
+                            "answers": bp_it.get("answers", []),
+                            "solution": bp_it.get("solution", "Differentiate and simplify."),
+                            "marking": bp_it.get("marking", "1 mark per valid step."),
+                            "skill": bp_it.get("skill", "Symbolic reasoning"),
+                            "difficulty": it.get("difficulty", "medium"),
+                            "figure": bp_it.get("figure"),
+                        }
+                    )
+                else:
+                    # Repeated or slightly correlated stem to realistically test batch originality guard
+                    batch_out.append(
+                        {
+                            "stem": "Consider the function \\(f(x) = x^2 + 1\\). Find \\(f'(x)\\).",
+                            "options": [],
+                            "parts": [{"label": "a", "text": "Find \\(f'(x)\\).", "marks": int(it.get("marks", 2))}],
+                            "answers": [{"label": "a", "value_latex": "2*x" if not inject_error else "x^2"}],
+                            "solution": "Power rule: \\(f'(x) = 2x\\).",
+                            "marking": "Full marks for 2x.",
+                            "skill": "Differentiation",
+                            "difficulty": it.get("difficulty", "medium"),
+                            "figure": None,
+                        }
+                    )
+            return ({"items": batch_out}, 900 + 220 * len(items), 250 * max(1, len(items)))
+
         if schema == "blind_solve":
             # Independent blind solver extracts mathematical query or uses expected_oracle if mock-assisted
             expected_answers = payload.get("mock_oracle_answers")
@@ -149,45 +191,95 @@ class DeterministicMockProvider:
 
 
 class _GuardedHttpAdapter:
-    """Base adapter for external HTTP LLM providers requiring explicit paid authorization."""
+    """Base adapter for external HTTP LLM providers requiring explicit authorization."""
 
-    def __init__(self, provider_kind: ProviderKind, model_id: str, api_key_env: str) -> None:
+    def __init__(
+        self,
+        provider_kind: ProviderKind,
+        model_id: str,
+        api_key_env: str,
+        *,
+        allow_free_gemini_env: bool = False,
+        input_cost_per_1m: float = 1.0,
+        output_cost_per_1m: float = 3.0,
+    ) -> None:
         self.provider_kind = provider_kind
         self.model_id = model_id
         self.api_key_env = api_key_env
-        self.input_cost_per_1m = 1.0
-        self.output_cost_per_1m = 3.0
+        self.allow_free_gemini_env = allow_free_gemini_env
+        self.input_cost_per_1m = input_cost_per_1m
+        self.output_cost_per_1m = output_cost_per_1m
 
     def health_check(self) -> bool:
-        return bool(os.environ.get(self.api_key_env)) and os.environ.get("MIE_ALLOW_PAID_API") == "1"
+        auth_ok = os.environ.get("MIE_ALLOW_PAID_API") == "1" or (
+            self.allow_free_gemini_env and os.environ.get("MIE_ALLOW_GEMINI_FREE_API") == "1"
+        )
+        return bool(os.environ.get(self.api_key_env)) and auth_ok
 
     def stream_text(self, req: AIGatewayRequest) -> Iterator[str]:
-        _ensure_paid_api_allowed(self.provider_kind.value)
+        _ensure_paid_api_allowed(self.provider_kind.value, allow_free_gemini_env=self.allow_free_gemini_env)
         yield ""
 
     def complete_structured(self, req: AIGatewayRequest) -> tuple[dict[str, Any], int, int]:
-        _ensure_paid_api_allowed(self.provider_kind.value)
+        _ensure_paid_api_allowed(self.provider_kind.value, allow_free_gemini_env=self.allow_free_gemini_env)
         key = os.environ.get(self.api_key_env)
         if not key:
             raise PermissionError(f"Missing environment variable {self.api_key_env}")
         raise NotImplementedError(
-            f"Live HTTP transport for {self.provider_kind.value} is intentionally isolated behind MIE_ALLOW_PAID_API=1"
+            f"Live HTTP transport for {self.provider_kind.value} is intentionally isolated behind explicit API authorization"
         )
 
 
 class GeminiAdapter(_GuardedHttpAdapter):
-    def __init__(self, model_id: str = "gemini-3.6-flash") -> None:
-        super().__init__(ProviderKind.GEMINI, model_id, "GEMINI_API_KEY")
+    def __init__(self, model_id: str = "gemini-2.5-flash", *, free_tier: bool = True) -> None:
+        super().__init__(
+            ProviderKind.GEMINI,
+            model_id,
+            "GEMINI_API_KEY",
+            allow_free_gemini_env=free_tier,
+            input_cost_per_1m=0.0 if free_tier else 0.30,
+            output_cost_per_1m=0.0 if free_tier else 2.50,
+        )
 
 
 class OpenAIAdapter(_GuardedHttpAdapter):
     def __init__(self, model_id: str = "gpt-5-mini") -> None:
-        super().__init__(ProviderKind.OPENAI, model_id, "OPENAI_API_KEY")
+        super().__init__(ProviderKind.OPENAI, model_id, "OPENAI_API_KEY", input_cost_per_1m=0.25, output_cost_per_1m=2.0)
 
 
 class AnthropicAdapter(_GuardedHttpAdapter):
     def __init__(self, model_id: str = "claude-sonnet-4-5") -> None:
-        super().__init__(ProviderKind.ANTHROPIC, model_id, "ANTHROPIC_API_KEY")
+        super().__init__(ProviderKind.ANTHROPIC, model_id, "ANTHROPIC_API_KEY", input_cost_per_1m=3.0, output_cost_per_1m=15.0)
+
+
+def build_provider_benchmark_profiles() -> list[dict[str, Any]]:
+    """Return comparison-ready manifests for GPT, Claude, and Gemini (zero live API calls)."""
+    return [
+        {
+            "provider": "gemini",
+            "adapter": GeminiAdapter(),
+            "tier": "free_quota_guarded",
+            "auth_env": "MIE_ALLOW_GEMINI_FREE_API=1",
+            "api_key_env": "GEMINI_API_KEY",
+            "ready_for_live_call": GeminiAdapter().health_check(),
+        },
+        {
+            "provider": "openai",
+            "adapter": OpenAIAdapter(),
+            "tier": "paid_guarded",
+            "auth_env": "MIE_ALLOW_PAID_API=1",
+            "api_key_env": "OPENAI_API_KEY",
+            "ready_for_live_call": OpenAIAdapter().health_check(),
+        },
+        {
+            "provider": "anthropic",
+            "adapter": AnthropicAdapter(),
+            "tier": "paid_guarded",
+            "auth_env": "MIE_ALLOW_PAID_API=1",
+            "api_key_env": "ANTHROPIC_API_KEY",
+            "ready_for_live_call": AnthropicAdapter().health_check(),
+        },
+    ]
 
 
 class OllamaLocalAdapter:

@@ -42,6 +42,12 @@ class ModelBenchmarkMetrics(StrictModel):
     provenance_completeness: float
     rule_version_traceability: float
     first_pass_yield: float
+    final_yield_rate: float = 0.0
+    rejection_rate: float = 0.0
+    teacher_approval_rate: float | None = None
+    verified_questions_per_api_call: float = 0.0
+    avg_api_calls_per_qualified: float = 0.0
+    local_repair_saves: int = 0
     total_cost_usd: float
     cost_per_qualified_usd: float
     latency_p50_ms: float
@@ -125,6 +131,8 @@ def run_qa_benchmark(tasks: list[GenerationRequest] | None = None) -> list[Model
             prov_ok = 0
             rule_ok = 0
             total_cost = 0.0
+            total_api_calls = 0
+            local_repair_saves = 0
             fail_clusters: Counter[str] = Counter()
 
             for t in tasks:
@@ -140,6 +148,7 @@ def run_qa_benchmark(tasks: list[GenerationRequest] | None = None) -> list[Model
                         )
                     )
                     total_cost += resp.cost_usd
+                    total_api_calls += 0 if resp.cache_hit else 1
                     raw = resp.parsed_output
                     # Validate independently using MathVerificationEngine
                     try:
@@ -179,6 +188,8 @@ def run_qa_benchmark(tasks: list[GenerationRequest] | None = None) -> list[Model
                     req = t.model_copy(update={"use_parametric_synthesis": use_param, "max_repairs": max_repairs})
                     res = pipe.run(req)
                     total_cost += res.total_cost_usd
+                    total_api_calls += res.api_calls_used
+                    local_repair_saves += res.local_repairs_used
                     if res.succeeded and res.question is not None:
                         succeeded += 1
                         schema_ok += 1
@@ -221,6 +232,12 @@ def run_qa_benchmark(tasks: list[GenerationRequest] | None = None) -> list[Model
                     provenance_completeness=round(prov_ok / max(1, succeeded), 4),
                     rule_version_traceability=round(rule_ok / max(1, succeeded), 4),
                     first_pass_yield=round(first_pass / n, 4),
+                    final_yield_rate=round(succeeded / n, 4),
+                    rejection_rate=round(rejected / n, 4),
+                    teacher_approval_rate=None,  # Explicit Unverified: requires live human teacher review
+                    verified_questions_per_api_call=round(succeeded / max(1, total_api_calls), 4),
+                    avg_api_calls_per_qualified=round(total_api_calls / max(1, succeeded), 4),
+                    local_repair_saves=local_repair_saves,
                     total_cost_usd=round(total_cost, 6),
                     cost_per_qualified_usd=round(total_cost / max(1, succeeded), 6),
                     latency_p50_ms=round(statistics.median(lats_s), 2),

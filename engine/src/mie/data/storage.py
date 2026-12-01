@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
 import sqlite3
@@ -392,7 +393,7 @@ class SQLiteQuestionRepository:
             clauses.append("q.topic = ?")
             filter_params.append(topic)
 
-        candidate_limit = max(limit * 10, 500)
+        candidate_limit = max(limit * 35, 3500) if (subject or topic) else max(limit * 10, 500)
         sql = f"""
         WITH top_fts AS (
             SELECT rowid, bm25(questions_fts, 3.0, 1.0, 1.5, 2.0) AS rank_score
@@ -478,3 +479,87 @@ class SQLiteQuestionRepository:
                 return False, int(r["seq"])
             expected_prev = actual_hash
         return True, len(rows)
+
+    def export_audit_checkpoint(self, anchor_path: str, *, hmac_key: str) -> dict[str, Any]:
+        """Export HMAC-signed Merkle checkpoint outside SQLite to detect full-DB rewrites."""
+        ok, _ = self.verify_audit_chain()
+        if not ok:
+            raise ValueError("Cannot export checkpoint from corrupted internal audit chain")
+        with self._connect() as conn:
+            rows = conn.execute("SELECT seq, entry_hash FROM audit_log ORDER BY seq ASC").fetchall()
+        hashes = [str(r["entry_hash"]) for r in rows]
+        max_seq = int(rows[-1]["seq"]) if rows else 0
+        tip_hash = hashes[-1] if hashes else "GENESIS"
+        merkle_root = compute_audit_merkle_root(hashes)
+        created_at = datetime.now(UTC).isoformat()
+        body = {
+            "max_seq": max_seq,
+            "count": len(hashes),
+            "tip_hash": tip_hash,
+            "merkle_root": merkle_root,
+            "created_at": created_at,
+        }
+        canonical = json.dumps(body, sort_keys=True, separators=(",", ":"))
+        sig = hmac.new(hmac_key.encode("utf-8"), canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+        record = {**body, "hmac_sha256": sig}
+        parent = os.path.dirname(os.path.abspath(anchor_path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(anchor_path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record, sort_keys=True) + "\n")
+        return record
+
+    def verify_audit_against_checkpoint(self, anchor_path: str, *, hmac_key: str) -> tuple[bool, str]:
+        """Verify SQLite audit_log integrity against external HMAC-signed Merkle checkpoints."""
+        ok_chain, bad_or_cnt = self.verify_audit_chain()
+        if not ok_chain:
+            return False, f"internal_chain_corrupted_at_seq_{bad_or_cnt}"
+        if not os.path.exists(anchor_path):
+            return False, "missing_external_checkpoint_file"
+        with open(anchor_path, encoding="utf-8") as fh:
+            lines = [ln.strip() for ln in fh if ln.strip()]
+        if not lines:
+            return False, "empty_external_checkpoint_file"
+
+        checkpoints: list[dict[str, Any]] = []
+        for idx, ln in enumerate(lines, 1):
+            rec = json.loads(ln)
+            sig = str(rec.get("hmac_sha256", ""))
+            body = {k: rec[k] for k in ("max_seq", "count", "tip_hash", "merkle_root", "created_at")}
+            canonical = json.dumps(body, sort_keys=True, separators=(",", ":"))
+            expected_sig = hmac.new(hmac_key.encode("utf-8"), canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+            if not hmac.compare_digest(sig, expected_sig):
+                return False, f"checkpoint_{idx}_hmac_invalid"
+            checkpoints.append(body)
+
+        latest = checkpoints[-1]
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT seq, entry_hash FROM audit_log WHERE seq <= ? ORDER BY seq ASC",
+                (int(latest["max_seq"]),),
+            ).fetchall()
+        hashes = [str(r["entry_hash"]) for r in rows]
+        if len(hashes) != int(latest["count"]):
+            return False, f"audit_truncation_or_gap: expected {latest['count']}, found {len(hashes)}"
+        actual_tip = hashes[-1] if hashes else "GENESIS"
+        if actual_tip != latest["tip_hash"]:
+            return False, "audit_tip_hash_mismatch_against_checkpoint"
+        if compute_audit_merkle_root(hashes) != latest["merkle_root"]:
+            return False, "audit_merkle_root_mismatch_against_checkpoint"
+        return True, f"verified_{len(checkpoints)}_checkpoints_up_to_seq_{latest['max_seq']}"
+
+
+def compute_audit_merkle_root(hashes: list[str]) -> str:
+    """Compute SHA-256 binary Merkle root over audit log entry hashes."""
+    if not hashes:
+        return hashlib.sha256(b"EMPTY_AUDIT_LOG").hexdigest()
+    level = list(hashes)
+    while len(level) > 1:
+        if len(level) % 2 == 1:
+            level.append(level[-1])
+        next_level: list[str] = []
+        for i in range(0, len(level), 2):
+            combined = f"{level[i]}:{level[i + 1]}".encode()
+            next_level.append(hashlib.sha256(combined).hexdigest())
+        level = next_level
+    return level[0]

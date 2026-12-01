@@ -45,8 +45,12 @@ class AIGatewayRequest(StrictModel):
     request_id: str
     idempotency_key: str | None = None
     tenant_id: str = "shared_vcaa"
+    project_id: str = "vce-mie"
     task_name: str
     complexity: TaskComplexity = TaskComplexity.MEDIUM
+    priority: int = Field(default=1, ge=0, le=3)
+    cache_policy: str = "reusable"
+    fingerprint: dict[str, Any] | None = None
     system_prompt: str = ""
     user_payload: dict[str, Any] = Field(default_factory=dict)
     output_schema_name: str = "generic_json"

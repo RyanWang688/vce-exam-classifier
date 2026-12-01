@@ -13,10 +13,12 @@ This document governs all development inside `engine/` and `docs/` for the VCE M
 - **Never** judge expression equivalence without checking real/specified domain alignment (e.g., $\ln(x^2)$ vs $2\ln(x)$, $\frac{x^2-1}{x-1}$ vs $x+1$, $\sqrt{x^2}$ vs $x$).
 - Unverified AI outputs MUST stay in `pending_teacher_review` and MUST NOT enter `production` without human `reviewer_id`.
 
-## 3. Data Isolation, Copyright & Paid API Guards
+## 3. Data Isolation, Local-First & Quota Governance
 - `holdout_sealed` and `blind_external_sealed` splits are blocked at `SQLiteQuestionRepository` for all non-evaluation callers; `SealedEvaluationEngine` emits aggregate metrics only.
 - **Never** commit raw exam PDFs/DOCX, screenshots, official answers, copyrighted stems, SQLite DBs, or API keys.
-- External paid LLM adapters MUST remain blocked unless `MIE_ALLOW_PAID_API=1` is explicitly authorized by the operator. All CI/automated tests run via `DeterministicMockProvider`.
+- **Local-First Principle**: Conventional tests, parsing, symbolic/numeric math checks, JSON schema & mark-sum validation, SQL queries, dedupe, and parametric question synthesis MUST NEVER call external LLMs (`P3_LOCAL_ONLY` tasks are hard-blocked by `QuotaAwareScheduler`).
+- **Quota & Authorization Gate**: Paid APIs require `MIE_ALLOW_PAID_API=1`; free Gemini tier requires explicit `MIE_ALLOW_GEMINI_FREE_API=1`. Never hardcode provider free-tier caps — configure via `QuotaPolicy`, reserve `P0_CRITICAL` headroom, check `PersistentRequestCache` (`FRESH_ORIGINAL_BYPASS` for novel generation) before reserving quota, repair deterministic schema/math errors locally (`attempt_local_repair`), and pause cleanly on 429 `QuotaPausedError`.
+- Audit logs must support external HMAC-signed Merkle verification (`export_audit_checkpoint` / `verify_audit_against_checkpoint`).
 
 ## 4. Anti-Patch & Quality Gate Discipline
 Before committing any change inside `engine/`:

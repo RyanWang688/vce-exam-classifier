@@ -1,5 +1,6 @@
 """Module A: Canonical Data Foundation for VCE Mathematical Intelligence Engine."""
 
+from mie.data.claude_contract import ClaudeBankHandoffReport, ingest_claude_bank_export
 from mie.data.dedupe import DedupeMatch, QuestionDeduplicator
 from mie.data.migration import (
     MigrationError,
@@ -31,7 +32,7 @@ from mie.data.schemas import (
     Unit,
     VerificationEpistemicStatus,
 )
-from mie.data.storage import SQLiteQuestionRepository
+from mie.data.storage import SQLiteQuestionRepository, compute_audit_merkle_root
 from mie.data.taxonomy import (
     LEGACY_TOPIC_ALIASES,
     VCE_TAXONOMY,
@@ -46,6 +47,7 @@ __all__ = [
     "AuditLogEntry",
     "CanonicalPaper",
     "CanonicalQuestion",
+    "ClaudeBankHandoffReport",
     "DatasetLeakageError",
     "DatasetSplit",
     "DedupeMatch",
@@ -71,7 +73,9 @@ __all__ = [
     "VCE_TAXONOMY",
     "VceBankAdapter",
     "VerificationEpistemicStatus",
+    "compute_audit_merkle_root",
     "export_v3_to_v2_bank",
+    "ingest_claude_bank_export",
     "is_valid_topic",
     "normalize_subject",
     "normalize_unit",

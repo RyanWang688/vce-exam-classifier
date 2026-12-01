@@ -7,7 +7,16 @@ from datetime import UTC, datetime
 
 from pydantic import Field
 
-from mie.ai_gateway import AIGateway, AIGatewayRequest, TaskComplexity
+from mie.ai_gateway import (
+    AIGateway,
+    AIGatewayRequest,
+    CachePolicy,
+    TaskComplexity,
+    TaskPriority,
+    attempt_local_repair,
+    build_targeted_repair_prompt,
+    classify_failure,
+)
 from mie.data.dedupe import QuestionDeduplicator, compute_content_hash
 from mie.data.schemas import (
     AnswerSpec,
@@ -65,6 +74,26 @@ class GenerationPipelineResult(StrictModel):
     stages: list[StageTrace] = Field(default_factory=list)
     total_cost_usd: float = 0.0
     repairs_used: int = 0
+    first_pass_ok: bool = False
+    api_calls_used: int = 0
+    local_repairs_used: int = 0
+    cache_hits: int = 0
+
+
+class BatchGenerationResult(StrictModel):
+    batch_size: int
+    total_requests: int
+    qualified_count: int
+    rejected_count: int
+    first_pass_yield: float
+    final_yield_rate: float
+    verified_math_correctness: float
+    originality_pass_rate: float
+    total_api_calls: int
+    local_repairs_used: int
+    verified_questions_per_api_call: float
+    total_cost_usd: float
+    results: list[GenerationPipelineResult] = Field(default_factory=list)
 
 
 def render_figure_svg(fig: FigureSpec | None) -> str | None:
@@ -131,6 +160,9 @@ class AutonomousGenerationPipeline:
         stages.append(StageTrace(stage_num=3, stage_name="hybrid_reference_retrieval", passed=True, detail=f"Retrieved {len(refs)} reference exemplars"))
 
         repairs_used = 0
+        local_repairs_used = 0
+        api_calls_used = 0
+        cache_hits = 0
         last_failures: list[str] = []
         candidate_q: CanonicalQuestion | None = None
         bp: ParametricBlueprint | None = None
@@ -139,7 +171,7 @@ class AutonomousGenerationPipeline:
             if attempt > 0:
                 repairs_used += 1
 
-            # Stage 4 & 5: Blueprint construction & parametric math synthesis
+            # Stage 4 & 5: Blueprint construction & parametric math synthesis (Local-First)
             bp = None
             if req.use_parametric_synthesis:
                 bp = self.synthesizer.synthesize(
@@ -153,6 +185,26 @@ class AutonomousGenerationPipeline:
                 )
             stages.append(StageTrace(stage_num=4, stage_name="blueprint_and_math_synthesis", passed=True, detail=f"parametric={bp is not None}, attempt={attempt}"))
 
+            bp_dict = (
+                {
+                    "stem": bp.stem,
+                    "options": bp.options,
+                    "parts": bp.parts,
+                    "answers": bp.answers,
+                    "solution": bp.solution,
+                    "marking": bp.marking,
+                    "skill": bp.skill,
+                    "figure": bp.figure,
+                }
+                if bp
+                else None
+            )
+            repair_prompt = (
+                build_targeted_repair_prompt(classify_failure(last_failures), last_failures)
+                if last_failures
+                else None
+            )
+
             # Stage 6 & 7: Draft stem, sub-parts, answers, solution & marking guide via AI Gateway
             gw_resp = self.gateway.invoke(
                 AIGatewayRequest(
@@ -160,6 +212,8 @@ class AutonomousGenerationPipeline:
                     tenant_id=req.tenant_id,
                     task_name="question_draft",
                     complexity=TaskComplexity.HIGH if req.question_type == QuestionType.EXTENDED_RESPONSE else TaskComplexity.MEDIUM,
+                    priority=int(TaskPriority.P2_REMEDIATION if attempt > 0 else TaskPriority.P0_CRITICAL),
+                    cache_policy=CachePolicy.FRESH_ORIGINAL_BYPASS.value,
                     preferred_model=req.preferred_model,
                     output_schema_name="question_draft",
                     user_payload={
@@ -170,34 +224,27 @@ class AutonomousGenerationPipeline:
                         "difficulty": req.difficulty.value,
                         "rules": ctx.rules_text,
                         "warnings": ctx.failure_warnings_text,
-                        "repair_feedback": last_failures,
-                        "blueprint": {
-                            "stem": bp.stem,
-                            "options": bp.options,
-                            "parts": bp.parts,
-                            "answers": bp.answers,
-                            "solution": bp.solution,
-                            "marking": bp.marking,
-                            "skill": bp.skill,
-                            "figure": bp.figure,
-                        }
-                        if bp
-                        else None,
+                        "repair_target": repair_prompt,
+                        "blueprint": bp_dict,
                     },
                 )
             )
             total_cost += gw_resp.cost_usd
+            if gw_resp.cache_hit:
+                cache_hits += 1
+            else:
+                api_calls_used += 1
             raw = gw_resp.parsed_output
             stages.append(StageTrace(stage_num=6, stage_name="draft_stem_and_solution", passed=True, detail=f"model={gw_resp.model_id}"))
 
-            # Construct CanonicalQuestion candidate
-            parts = [SubPart.model_validate(p) for p in (raw.get("parts") or [])]
-            answers = [AnswerSpec.model_validate(a) for a in (raw.get("answers") or [])]
-            fig = FigureSpec.model_validate(raw["figure"]) if raw.get("figure") else None
-
-            try:
-                candidate_q = CanonicalQuestion(
-                    source_id=f"ai-{run_id}-a{attempt}",
+            def _build_candidate(
+                payload_dict: dict, *, attempt_num: int = attempt, model_used: str = gw_resp.model_id
+            ) -> CanonicalQuestion:
+                parts = [SubPart.model_validate(p) for p in (payload_dict.get("parts") or [])]
+                answers = [AnswerSpec.model_validate(a) for a in (payload_dict.get("answers") or [])]
+                fig = FigureSpec.model_validate(payload_dict["figure"]) if payload_dict.get("figure") else None
+                cq = CanonicalQuestion(
+                    source_id=f"ai-{run_id}-a{attempt_num}",
                     subject=req.subject,
                     unit=req.unit,
                     topic=req.topic,
@@ -205,13 +252,13 @@ class AutonomousGenerationPipeline:
                     marks=req.marks,
                     difficulty=req.difficulty,
                     difficulty_source="target",
-                    stem=str(raw.get("stem") or ""),
-                    options=[str(o) for o in (raw.get("options") or [])],
+                    stem=str(payload_dict.get("stem") or ""),
+                    options=[str(o) for o in (payload_dict.get("options") or [])],
                     parts=parts,
                     answers=answers,
-                    solution=str(raw.get("solution") or ""),
-                    marking=str(raw.get("marking") or ""),
-                    skill=str(raw.get("skill") or ""),
+                    solution=str(payload_dict.get("solution") or ""),
+                    marking=str(payload_dict.get("marking") or ""),
+                    skill=str(payload_dict.get("skill") or ""),
                     figure=fig,
                     split_set=DatasetSplit.DEV,
                     quality_tier=QualityTier.PENDING_TEACHER_REVIEW,
@@ -221,18 +268,35 @@ class AutonomousGenerationPipeline:
                         based_on_ids=[h.question.source_id for h in refs],
                         generator_run_id=run_id,
                         spec_rule_versions=ctx.rule_versions,
-                        model_id=gw_resp.model_id,
+                        model_id=model_used,
                         created_by=req.teacher_id,
                         tenant_id=req.tenant_id,
                     ),
                 )
-                candidate_q.content_hash = compute_content_hash(candidate_q)
-            except Exception as exc:
-                last_failures = [f"schema_invariant_error: {exc}"]
-                stages.append(StageTrace(stage_num=8, stage_name="independent_math_verification", passed=False, detail=last_failures[0]))
-                continue
+                cq.content_hash = compute_content_hash(cq)
+                return cq
 
-            # Stage 8: Independent symbolic/numerical math verification
+            try:
+                candidate_q = _build_candidate(raw)
+            except Exception as exc:
+                cat = classify_failure(str(exc))
+                repaired, ok_rep, _ = attempt_local_repair(
+                    raw, cat, marks=req.marks, question_type=req.question_type.value, blueprint=bp_dict
+                )
+                if ok_rep and repaired is not None:
+                    try:
+                        candidate_q = _build_candidate(repaired)
+                        local_repairs_used += 1
+                    except Exception as exc2:
+                        last_failures = [f"schema_invariant_error: {exc2}"]
+                        stages.append(StageTrace(stage_num=8, stage_name="independent_math_verification", passed=False, detail=last_failures[0]))
+                        continue
+                else:
+                    last_failures = [f"schema_invariant_error: {exc}"]
+                    stages.append(StageTrace(stage_num=8, stage_name="independent_math_verification", passed=False, detail=last_failures[0]))
+                    continue
+
+            # Stage 8: Independent symbolic/numerical math verification (Local-First)
             pkg_ver = self.verifier.verify_question_package(candidate_q)
             spec_ver_ok = True
             if bp and bp.verification_spec:
@@ -263,6 +327,8 @@ class AutonomousGenerationPipeline:
                     tenant_id=req.tenant_id,
                     task_name="blind_solve",
                     complexity=TaskComplexity.MEDIUM,
+                    priority=int(TaskPriority.P0_CRITICAL),
+                    cache_policy=CachePolicy.FRESH_ORIGINAL_BYPASS.value,
                     output_schema_name="blind_solve",
                     user_payload={
                         "question_text": candidate_q.stem,
@@ -271,6 +337,10 @@ class AutonomousGenerationPipeline:
                 )
             )
             total_cost += solve_resp.cost_usd
+            if solve_resp.cache_hit:
+                cache_hits += 1
+            else:
+                api_calls_used += 1
             solved_map = {a["label"]: a["value_latex"] for a in (solve_resp.parsed_output.get("answers") or [])}
             mismatch = False
             for ans in candidate_q.answers:
@@ -330,6 +400,10 @@ class AutonomousGenerationPipeline:
                 stages=stages,
                 total_cost_usd=round(total_cost, 6),
                 repairs_used=repairs_used,
+                first_pass_ok=(attempt == 0),
+                api_calls_used=api_calls_used,
+                local_repairs_used=local_repairs_used,
+                cache_hits=cache_hits,
             )
 
         # Stage 13 & 17: Failure root-cause recording into memory
@@ -353,6 +427,184 @@ class AutonomousGenerationPipeline:
             stages=stages,
             total_cost_usd=round(total_cost, 6),
             repairs_used=repairs_used,
+            first_pass_ok=False,
+            api_calls_used=api_calls_used,
+            local_repairs_used=local_repairs_used,
+            cache_hits=cache_hits,
+        )
+
+    def run_batch(
+        self,
+        requests: list[GenerationRequest],
+        *,
+        batch_size: int = 1,
+    ) -> BatchGenerationResult:
+        """Evaluate batched vs single-item generation quality and verified yield per API call."""
+        if not requests:
+            return BatchGenerationResult(
+                batch_size=batch_size,
+                total_requests=0,
+                qualified_count=0,
+                rejected_count=0,
+                first_pass_yield=0.0,
+                final_yield_rate=0.0,
+                verified_math_correctness=0.0,
+                originality_pass_rate=0.0,
+                total_api_calls=0,
+                local_repairs_used=0,
+                verified_questions_per_api_call=0.0,
+                total_cost_usd=0.0,
+            )
+
+        results: list[GenerationPipelineResult] = []
+        originality_ok = 0
+        math_ok = 0
+        total_api_calls = 0
+        total_local_repairs = 0
+        total_cost = 0.0
+
+        if batch_size <= 1:
+            for req in requests:
+                res = self.run(req)
+                results.append(res)
+                total_api_calls += res.api_calls_used
+                total_local_repairs += res.local_repairs_used
+                total_cost += res.total_cost_usd
+                if res.succeeded and res.question is not None:
+                    originality_ok += 1
+                    if res.question.verification_status == VerificationEpistemicStatus.PROVED_CORRECT:
+                        math_ok += 1
+        else:
+            for start in range(0, len(requests), batch_size):
+                chunk = requests[start : start + batch_size]
+                batch_run_id = f"batch-{uuid.uuid4().hex[:10]}"
+                items_payload = []
+                bps: list[ParametricBlueprint | None] = []
+                for idx_i, req in enumerate(chunk):
+                    bp = (
+                        self.synthesizer.synthesize(
+                            subject=req.subject,
+                            topic=req.topic,
+                            question_type=req.question_type,
+                            marks=req.marks,
+                            difficulty=req.difficulty,
+                            seed_key=f"{req.seed_key or batch_run_id}:b{idx_i}",
+                            want_figure=req.want_figure,
+                        )
+                        if req.use_parametric_synthesis
+                        else None
+                    )
+                    bps.append(bp)
+                    items_payload.append(
+                        {
+                            "subject": req.subject.value,
+                            "topic": req.topic,
+                            "question_type": req.question_type.value,
+                            "marks": req.marks,
+                            "difficulty": req.difficulty.value,
+                            "blueprint": (
+                                {
+                                    "stem": bp.stem,
+                                    "options": bp.options,
+                                    "parts": bp.parts,
+                                    "answers": bp.answers,
+                                    "solution": bp.solution,
+                                    "marking": bp.marking,
+                                    "skill": bp.skill,
+                                    "figure": bp.figure,
+                                }
+                                if bp
+                                else None
+                            ),
+                        }
+                    )
+                resp = self.gateway.invoke(
+                    AIGatewayRequest(
+                        request_id=batch_run_id,
+                        tenant_id=chunk[0].tenant_id,
+                        task_name="question_draft_batch",
+                        complexity=TaskComplexity.HIGH,
+                        priority=int(TaskPriority.P1_BENCHMARK),
+                        cache_policy=CachePolicy.FRESH_ORIGINAL_BYPASS.value,
+                        preferred_model=chunk[0].preferred_model,
+                        output_schema_name="question_draft_batch",
+                        user_payload={"items": items_payload},
+                    )
+                )
+                total_api_calls += 0 if resp.cache_hit else 1
+                total_cost += resp.cost_usd
+                raw_items = resp.parsed_output.get("items") or []
+                for idx_i, req in enumerate(chunk):
+                    item_run_id = f"{batch_run_id}-{idx_i}"
+                    raw = raw_items[idx_i] if idx_i < len(raw_items) else {}
+                    ctx = self.memory.compile_generation_context(
+                        subject=req.subject, topic=req.topic, question_type=req.question_type, teacher_id=req.teacher_id
+                    )
+                    try:
+                        cq = CanonicalQuestion(
+                            source_id=f"ai-{item_run_id}",
+                            subject=req.subject,
+                            unit=req.unit,
+                            topic=req.topic,
+                            question_type=req.question_type,
+                            marks=req.marks,
+                            difficulty=req.difficulty,
+                            difficulty_source="target",
+                            stem=str(raw.get("stem") or ""),
+                            options=[str(o) for o in (raw.get("options") or [])],
+                            parts=[SubPart.model_validate(p) for p in (raw.get("parts") or [])],
+                            answers=[AnswerSpec.model_validate(a) for a in (raw.get("answers") or [])],
+                            solution=str(raw.get("solution") or ""),
+                            marking=str(raw.get("marking") or ""),
+                            skill=str(raw.get("skill") or ""),
+                            figure=FigureSpec.model_validate(raw["figure"]) if raw.get("figure") else None,
+                            split_set=DatasetSplit.DEV,
+                            quality_tier=QualityTier.PENDING_TEACHER_REVIEW,
+                            verification_status=VerificationEpistemicStatus.UNVERIFIABLE,
+                            provenance=Provenance(
+                                origin_type=OriginType.AI_GENERATED,
+                                generator_run_id=item_run_id,
+                                spec_rule_versions=ctx.rule_versions,
+                                model_id=resp.model_id,
+                                created_by=req.teacher_id,
+                                tenant_id=req.tenant_id,
+                            ),
+                        )
+                        cq.content_hash = compute_content_hash(cq)
+                        pkg = self.verifier.verify_question_package(cq)
+                        if pkg.status == VerificationEpistemicStatus.PROVED_INCORRECT:
+                            results.append(GenerationPipelineResult(run_id=item_run_id, succeeded=False, failure_reasons=pkg.proof_trace))
+                            continue
+                        cq.verification_status = pkg.status
+                        if self.deduper.check(cq) is not None:
+                            results.append(GenerationPipelineResult(run_id=item_run_id, succeeded=False, failure_reasons=["near_duplicate_detected"]))
+                            continue
+                        self.repo.upsert_questions([cq])
+                        self.deduper.index([cq])
+                        originality_ok += 1
+                        if cq.verification_status == VerificationEpistemicStatus.PROVED_CORRECT:
+                            math_ok += 1
+                        results.append(GenerationPipelineResult(run_id=item_run_id, succeeded=True, question=cq, first_pass_ok=True))
+                    except Exception as exc:
+                        results.append(GenerationPipelineResult(run_id=item_run_id, succeeded=False, failure_reasons=[f"schema_invariant_error: {exc}"]))
+
+        n = len(requests)
+        qual = sum(1 for r in results if r.succeeded)
+        fp = sum(1 for r in results if r.succeeded and r.first_pass_ok)
+        return BatchGenerationResult(
+            batch_size=batch_size,
+            total_requests=n,
+            qualified_count=qual,
+            rejected_count=n - qual,
+            first_pass_yield=round(fp / n, 4),
+            final_yield_rate=round(qual / n, 4),
+            verified_math_correctness=round(math_ok / max(1, qual), 4),
+            originality_pass_rate=round(originality_ok / n, 4),
+            total_api_calls=total_api_calls,
+            local_repairs_used=total_local_repairs,
+            verified_questions_per_api_call=round(qual / max(1, total_api_calls), 4),
+            total_cost_usd=round(total_cost, 6),
+            results=results,
         )
 
     def review_question(

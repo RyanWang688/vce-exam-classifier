@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -12,13 +13,75 @@ from sympy.parsing.sympy_parser import (
     implicit_multiplication_application,
     parse_expr,
     standard_transformations,
+    stringify_expr,
 )
 
 MAX_LATEX_LENGTH = 4096
 MAX_BRACE_DEPTH = 25
+MAX_AST_NODES = 250
+MAX_CALL_DEPTH = 8
+MAX_SYMBOLIC_EXPONENT = 64
+MAX_NUMERIC_EXPONENT = 200
+
 FORBIDDEN_MACROS = re.compile(
     r"\\(?:def|gdef|edef|xdef|csname|endcsname|repeat|loop|input|include|write|openin|openout|catcode)\b"
 )
+FORBIDDEN_CODE_KEYWORDS = re.compile(
+    r"\b(?:import|exec|eval|open|lambda|getattr|setattr|delattr|builtins|globals|locals|compile|breakpoint|class|subclasses|mro|os|sys|subprocess)\b",
+    re.I,
+)
+ATTRIBUTE_ACCESS_RE = re.compile(r"[A-Za-z_\)\]\}]\s*\.\s*[A-Za-z_]")
+FORBIDDEN_CHARS_RE = re.compile(r"""["';`#]|:=|__""")
+
+_ALLOWED_AST_NODES = (
+    ast.Expression,
+    ast.BinOp,
+    ast.UnaryOp,
+    ast.Call,
+    ast.Name,
+    ast.Constant,
+    ast.Tuple,
+    ast.List,
+    ast.Add,
+    ast.Sub,
+    ast.Mult,
+    ast.Div,
+    ast.Pow,
+    ast.UAdd,
+    ast.USub,
+    ast.Load,
+)
+_ALLOWED_CALLABLES = frozenset(
+    {
+        "Integer",
+        "Float",
+        "Rational",
+        "Symbol",
+        "sin",
+        "cos",
+        "tan",
+        "sec",
+        "csc",
+        "cot",
+        "asin",
+        "acos",
+        "atan",
+        "exp",
+        "log",
+        "ln",
+        "sqrt",
+        "root",
+        "Abs",
+        "factorial",
+    }
+)
+_SAFE_GLOBALS: dict[str, Any] = {
+    "__builtins__": {},
+    "Integer": sp.Integer,
+    "Float": sp.Float,
+    "Rational": sp.Rational,
+    "Symbol": sp.Symbol,
+}
 
 _TRANSFORMS = standard_transformations + (
     implicit_multiplication_application,
@@ -27,7 +90,7 @@ _TRANSFORMS = standard_transformations + (
 
 
 class UnsafeMathInputError(ValueError):
-    """Raised when LaTeX input violates length, nesting, or macro safety bounds."""
+    """Raised when LaTeX input violates length, nesting, AST, complexity, or macro safety bounds."""
 
 
 @dataclass(frozen=True)
@@ -46,6 +109,10 @@ def validate_latex_safety(text: str) -> None:
         raise UnsafeMathInputError(f"Math input length {len(text)} exceeds {MAX_LATEX_LENGTH}")
     if FORBIDDEN_MACROS.search(text):
         raise UnsafeMathInputError("Forbidden TeX macro detected in math input")
+    if FORBIDDEN_CHARS_RE.search(text) or ATTRIBUTE_ACCESS_RE.search(text):
+        raise UnsafeMathInputError("Forbidden code syntax or attribute access detected in math input")
+    if FORBIDDEN_CODE_KEYWORDS.search(text):
+        raise UnsafeMathInputError("Forbidden code keyword detected in math input")
     depth = 0
     for ch in text:
         if ch in "{([":
@@ -54,6 +121,82 @@ def validate_latex_safety(text: str) -> None:
                 raise UnsafeMathInputError(f"Nesting depth exceeds {MAX_BRACE_DEPTH}")
         elif ch in "})]":
             depth = max(0, depth - 1)
+
+
+def _extract_const_num(node: ast.AST) -> float | None:
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        return float(node.value)
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in ("Integer", "Float")
+        and len(node.args) == 1
+        and isinstance(node.args[0], ast.Constant)
+    ):
+        try:
+            return float(node.args[0].value)
+        except (TypeError, ValueError):
+            return None
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        inner = _extract_const_num(node.operand)
+        if inner is not None:
+            return -inner if isinstance(node.op, ast.USub) else inner
+    return None
+
+
+def _validate_ast_and_complexity(code_str: str) -> None:
+    try:
+        tree = ast.parse(code_str, mode="eval")
+    except SyntaxError as exc:
+        raise ValueError(f"Invalid math syntax: {exc}") from exc
+
+    node_count = 0
+
+    def walk(node: ast.AST, call_depth: int) -> None:
+        nonlocal node_count
+        node_count += 1
+        if node_count > MAX_AST_NODES:
+            raise UnsafeMathInputError(f"Math AST complexity {node_count} exceeds {MAX_AST_NODES} nodes")
+        if not isinstance(node, _ALLOWED_AST_NODES):
+            raise UnsafeMathInputError(f"Disallowed Python AST node: {type(node).__name__}")
+
+        if isinstance(node, ast.Constant) and not isinstance(node.value, (int, float, str)):
+            raise UnsafeMathInputError(f"Disallowed constant type: {type(node.value).__name__}")
+
+        next_call_depth = call_depth
+        if isinstance(node, ast.Call):
+            if node.keywords:
+                raise UnsafeMathInputError("Keyword arguments are not permitted in math expressions")
+            if not (isinstance(node.func, ast.Name) and node.func.id in _ALLOWED_CALLABLES):
+                fname = getattr(node.func, "id", type(node.func).__name__)
+                raise UnsafeMathInputError(f"Disallowed function call in math expression: {fname}")
+            if node.func.id not in ("Integer", "Float", "Rational", "Symbol"):
+                next_call_depth += 1
+                if next_call_depth > MAX_CALL_DEPTH:
+                    raise UnsafeMathInputError(f"Function call nesting exceeds {MAX_CALL_DEPTH}")
+            if node.func.id == "factorial" and node.args:
+                arg_val = _extract_const_num(node.args[0])
+                if arg_val is not None and abs(arg_val) > 200:
+                    raise UnsafeMathInputError(f"Factorial argument {arg_val} exceeds complexity cap 200")
+
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow):
+            # Reject chained power towers like 9^9^9
+            if isinstance(node.right, ast.BinOp) and isinstance(node.right.op, ast.Pow):
+                top_exp = _extract_const_num(node.right.right)
+                base_right = _extract_const_num(node.right.left)
+                if top_exp is None or base_right is None or abs(base_right**top_exp) > 16:
+                    raise UnsafeMathInputError("Nested power tower exceeds exponent complexity cap")
+            exp_val = _extract_const_num(node.right)
+            if exp_val is not None:
+                base_val = _extract_const_num(node.left)
+                limit = MAX_NUMERIC_EXPONENT if base_val is not None else MAX_SYMBOLIC_EXPONENT
+                if abs(exp_val) > limit:
+                    raise UnsafeMathInputError(f"Exponent {exp_val} exceeds complexity cap {limit}")
+
+        for child in ast.iter_child_nodes(node):
+            walk(child, next_call_depth)
+
+    walk(tree, 0)
 
 
 def _strip_delimiters(raw: str) -> str:
@@ -221,6 +364,9 @@ def _local_dict(*, real_vars: bool = True) -> dict[str, Any]:
         "sin": sp.sin,
         "cos": sp.cos,
         "tan": sp.tan,
+        "sec": sp.sec,
+        "csc": sp.csc,
+        "cot": sp.cot,
         "asin": sp.asin,
         "acos": sp.acos,
         "atan": sp.atan,
@@ -230,6 +376,7 @@ def _local_dict(*, real_vars: bool = True) -> dict[str, Any]:
         "sqrt": sp.sqrt,
         "root": sp.root,
         "Abs": sp.Abs,
+        "factorial": sp.factorial,
     }
 
 
@@ -305,9 +452,22 @@ def _try_parse_interval(s: str) -> sp.Set | None:
     return sp.Interval(lo, hi, left_open=left_open, right_open=right_open)
 
 
+def _safe_eval_sympy(norm: str, *, real_vars: bool = True) -> Any:
+    ld = _local_dict(real_vars=real_vars)
+    code_str = stringify_expr(norm, ld, dict(_SAFE_GLOBALS), _TRANSFORMS)
+    _validate_ast_and_complexity(code_str)
+    return parse_expr(
+        norm,
+        local_dict=ld,
+        global_dict=dict(_SAFE_GLOBALS),
+        transformations=_TRANSFORMS,
+        evaluate=True,
+    )
+
+
 def _parse_scalar(raw: str, *, real_vars: bool = True) -> Any:
     norm = _latex_to_sympy_str(raw)
-    return parse_expr(norm, local_dict=_local_dict(real_vars=real_vars), transformations=_TRANSFORMS, evaluate=True)
+    return _safe_eval_sympy(norm, real_vars=real_vars)
 
 
 def parse_math_expression(raw: str, *, real_vars: bool = True) -> ParsedMath:
@@ -353,9 +513,11 @@ def parse_math_expression(raw: str, *, real_vars: bool = True) -> ParsedMath:
 
         # Standard scalar expression (or tuple like (1, 2))
         norm = _latex_to_sympy_str(raw)
-        obj = parse_expr(norm, local_dict=_local_dict(real_vars=real_vars), transformations=_TRANSFORMS, evaluate=True)
+        obj = _safe_eval_sympy(norm, real_vars=real_vars)
         v, ops = _sympy_ast_signature(obj)
         return ParsedMath(raw=raw, normalized_expr=norm, sympy_obj=obj, variables=v, operator_signature=ops, parse_ok=True)
+    except UnsafeMathInputError:
+        raise
     except Exception as exc:
         return ParsedMath(
             raw=raw,

@@ -51,12 +51,20 @@ def _timed(fn):
 
 def _real_domain(expr: sp.Expr, var: sp.Symbol, domain: sp.Set) -> sp.Set | None:
     try:
-        return continuous_domain(expr, var, domain)
+        normalized = expr
+        if expr.has(sp.tan, sp.cot, sp.sec, sp.csc):
+            normalized = expr.replace(sp.tan, lambda u: sp.sin(u) / sp.cos(u))
+            normalized = normalized.replace(sp.cot, lambda u: sp.cos(u) / sp.sin(u))
+            normalized = normalized.replace(sp.sec, lambda u: 1 / sp.cos(u))
+            normalized = normalized.replace(sp.csc, lambda u: 1 / sp.sin(u))
+        return continuous_domain(normalized, var, domain)
     except Exception:
         return None
 
 
 def _pick_sample_points(domain: sp.Set, count: int = 16) -> list[float]:
+    if domain.has(sp.ImageSet):
+        return list(_SAMPLE_OFFSETS[:count])
     pts: list[float] = []
     candidates = list(_SAMPLE_OFFSETS)
     for k in range(1, 20):
@@ -172,44 +180,42 @@ class MathVerificationEngine:
 
         # 1. Explicit domain comparison on univariate real expressions (fast & handles ImageSet safely)
         free_syms = sorted((a.free_symbols | b.free_symbols), key=lambda s: s.name)
+        da: sp.Set | None = None
         if len(free_syms) == 1:
             sym = free_syms[0]
             da = _real_domain(a, sym, check_domain)
             db = _real_domain(b, sym, check_domain)
             if da is not None and db is not None and da != db:
-                # Probe candidate boundary/interior points first to avoid expensive ImageSet symmetric_difference
-                probe_pts: list[Any] = [
-                    sp.Integer(-3), sp.Integer(-2), sp.Integer(-1), sp.Integer(0),
-                    sp.Integer(1), sp.Integer(2), sp.Integer(3),
-                    sp.pi / 2, -sp.pi / 2, 3 * sp.pi / 2,
-                ]
-                for expr_i in (a, b):
-                    try:
-                        _, den = sp.fraction(sp.together(expr_i))
-                        if den != 1:
-                            roots = sp.solve(den, sym)
-                            if isinstance(roots, list):
-                                probe_pts.extend(roots[:6])
-                    except Exception:
-                        pass
-                for pt in probe_pts:
-                    try:
-                        if pt.is_real is False:
-                            continue
-                        ca = da.contains(pt)
-                        cb = db.contains(pt)
-                        if (ca is sp.true and cb is sp.false) or (ca is sp.false and cb is sp.true):
-                            return self._result(
-                                VerificationEpistemicStatus.PROVED_INCORRECT,
-                                1.0,
-                                [f"Natural domain mismatch at {sym}={pt}: D(A)={da}, D(B)={db}"],
-                                domain=str(check_domain),
-                                counterexample=f"{sym}={pt}",
-                            )
-                    except Exception:
-                        continue
-                # Only use exact symmetric_difference when neither domain contains infinite ImageSet
                 if not da.has(sp.ImageSet) and not db.has(sp.ImageSet):
+                    probe_pts: list[Any] = [
+                        sp.Integer(-3), sp.Integer(-2), sp.Integer(-1), sp.Integer(0),
+                        sp.Integer(1), sp.Integer(2), sp.Integer(3),
+                    ]
+                    for expr_i in (a, b):
+                        try:
+                            _, den = sp.fraction(sp.together(expr_i))
+                            if den != 1:
+                                roots = sp.solve(den, sym)
+                                if isinstance(roots, list):
+                                    probe_pts.extend(roots[:6])
+                        except Exception:
+                            pass
+                    for pt in probe_pts:
+                        try:
+                            if pt.is_real is False:
+                                continue
+                            ca = da.contains(pt)
+                            cb = db.contains(pt)
+                            if (ca is sp.true and cb is sp.false) or (ca is sp.false and cb is sp.true):
+                                return self._result(
+                                    VerificationEpistemicStatus.PROVED_INCORRECT,
+                                    1.0,
+                                    [f"Natural domain mismatch at {sym}={pt}: D(A)={da}, D(B)={db}"],
+                                    domain=str(check_domain),
+                                    counterexample=f"{sym}={pt}",
+                                )
+                        except Exception:
+                            continue
                     try:
                         diff_dom = da.symmetric_difference(db)
                         if diff_dom is not sp.EmptySet and not isinstance(diff_dom, sp.Complement):
@@ -222,6 +228,21 @@ class MathVerificationEngine:
                             )
                     except Exception:
                         pass
+                else:
+                    # Fast numeric & singularity check when ImageSet trig domains exist (avoids 5s Diophantine calls)
+                    for pt in (-3.141592653589793 / 2.0, -1.0, 0.0, 1.0, 3.141592653589793 / 2.0):
+                        fa = _eval_mp(a, {sym: pt})
+                        fb = _eval_mp(b, {sym: pt})
+                        a_real = fa is not None and abs(fa.imag) < 1e-9
+                        b_real = fb is not None and abs(fb.imag) < 1e-9
+                        if a_real != b_real:
+                            return self._result(
+                                VerificationEpistemicStatus.PROVED_INCORRECT,
+                                1.0,
+                                [f"Natural domain realness mismatch near {sym}={pt}"],
+                                domain=str(check_domain),
+                                counterexample=f"{sym}={pt}",
+                            )
 
         # 2. Constant / numeric fast path
         if not free_syms:
@@ -243,7 +264,7 @@ class MathVerificationEngine:
 
         # 3. High-precision numerical falsification before expensive symbolic proof
         if free_syms:
-            dom_for_pts = _real_domain(a, free_syms[0], check_domain) if len(free_syms) == 1 else check_domain
+            dom_for_pts = da if (len(free_syms) == 1 and da is not None) else check_domain
             pts = _pick_sample_points(dom_for_pts or check_domain, count=16)
             valid_checks = 0
             for pt in pts:
@@ -262,20 +283,20 @@ class MathVerificationEngine:
                         counterexample=f"{subs} -> A={va}, B={vb}",
                     )
 
-        # 4. Symbolic zero-equivalence proof
+        # 4. Symbolic zero-equivalence proof (fast expand / trigsimp before general simplify)
         try:
             diff = a - b
             if positive_assumptions:
                 pos_map = {s: sp.Symbol(s.name, positive=True) for s in free_syms}
                 diff = diff.subs(pos_map)
+            if sp.expand(diff) == 0:
+                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Symbolic expand(A - B) == 0"], domain=str(check_domain))
+            if diff.has(sp.sin, sp.cos, sp.tan, sp.sec, sp.csc, sp.cot):
+                if sp.trigsimp(diff) == 0:
+                    return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Symbolic trigsimp(A - B) == 0"], domain=str(check_domain))
             simp = sp.simplify(diff)
             if simp == 0:
                 return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Symbolic simplify(A - B) == 0"], domain=str(check_domain))
-            if diff.has(sp.sin, sp.cos, sp.tan):
-                if sp.trigsimp(diff) == 0:
-                    return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Symbolic trigsimp(A - B) == 0"], domain=str(check_domain))
-            if sp.expand(diff) == 0:
-                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Symbolic expand(A - B) == 0"], domain=str(check_domain))
         except Exception:
             pass
 
