@@ -1,0 +1,18 @@
+{
+ "run": "Variant C rerun (D:/workshop/vce-bank/abC), version d736f6d, dev+val 635 papers, 4 workers, served with --root D:/workshop/vce-frozen-d736f6d",
+ "status": "verified_with_limits",
+ "evidence": {
+  "frozen_checkout_head": "d736f6d9fbb5d18a67545bca1e0437bedea484ff",
+  "frozen_checkout_clean_after_run": true,
+  "served_files_equal_commit_blobs_after_run": {"index.html": "bc9a88ee83ef9710eb061b2c231d2e3e68357e05", "tools/corpus/corpus-run.js": "8a784fb91aa775c20f952c92c7f257a9e9a4d9a6"},
+  "run_summary_served_commit": "d736f6d9fbb5d18a67545bca1e0437bedea484ff",
+  "results": 635, "result_versions": {"d736f6d": 635}, "results_written_before_run_start": 0, "runner_failures": 0,
+  "inputs_checked_against_manifest_after_run": {"papers": 635, "sha_mismatch": 0}
+ },
+ "limits": [
+  "the run started before start/end code fingerprints, the output lock and run-time input hashing existed (6391e97); code identity is shown only by the clean frozen checkout after the run, not by fingerprints taken during it",
+  "browser version was not recorded for this run (later runs record Chrome/158.0.8127.88 on the same machine)",
+  "a result file's commit label alone does not prove which code the browser executed; the evidence above is about the files the server could serve"
+ ],
+ "earlier_discarded_run": "the first Variant C run served the live working tree; index.html edits during it leaked into roughly the last 140 papers via page reloads; discarded together with the queued determinism runs (see 47ec74b commit message)"
+}
