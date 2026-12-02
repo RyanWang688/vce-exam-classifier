@@ -25,6 +25,8 @@ ap.add_argument("--out", required=True)
 ap.add_argument("--render")
 ap.add_argument("--representative", type=int, default=40)
 ap.add_argument("--fill-stratum", help="NAME=REGEX: extra stratum that fills any shortfall")
+ap.add_argument("--exclude", action="append", default=[], help="earlier plan json; its questions are never drawn again")
+ap.add_argument("--id-prefix", default="F", help="id prefix, so a new sample's ids never collide with an earlier one's")
 ap.add_argument("--per-stratum", type=int, default=10, help="targeted picks per stratum (8 strata: 6 structures + OCR + Word)")
 args = ap.parse_args()
 if args.set != "dev":
@@ -65,6 +67,12 @@ for p in split["papers"]:
 rng = random.Random(args.seed)
 taken = set()
 key = lambda x: (x["rel"], x["section"], x["number"])
+excluded = set()
+for f in args.exclude:  # acceptance samples must not reuse questions already reviewed (or tuned on)
+    old = json.load(open(f, encoding="utf-8"))
+    excluded |= {key(x) for x in old["representative"] + old["targeted"]}
+before = len(pool)
+pool = [c for c in pool if key(c) not in excluded]
 
 
 def draw(cands, n, stratum):
@@ -78,7 +86,7 @@ def draw(cands, n, stratum):
 
 
 plan = {"seed": args.seed, "representative_n": args.representative, "per_stratum": args.per_stratum, "set": args.set, "results": os.path.basename(os.path.normpath(args.results)), "split": os.path.basename(args.split),
-        "pool_warning_free_formula_questions": len(pool), "structures": STRUCTURES, "representative": [], "targeted": [], "pool_sizes": {}}
+        "pool_warning_free_formula_questions": before, "excluded_from": [os.path.basename(f) for f in args.exclude], "excluded_in_pool": before - len(pool), "structures": STRUCTURES, "representative": [], "targeted": [], "pool_sizes": {}}
 plan["representative"] = draw(list(pool), args.representative, "representative")
 for name in STRUCTURES:
     cands = [c for c in pool if name in c["structures"] and c["source"] == "text-layer"]
@@ -100,7 +108,7 @@ if args.fill_stratum:
     if shortfall > 0:
         plan["targeted"] += draw(cands, shortfall, f"fill:{name}")
 for i, item in enumerate(plan["representative"] + plan["targeted"]):
-    item["id"] = f"F{i:03d}"
+    item["id"] = f"{args.id_prefix}{i:03d}"
     item.pop("text_for_fill", None)  # the plan holds no exam text
 plan["counts"] = {"representative": len(plan["representative"]), "targeted": len(plan["targeted"]),
                   "by_stratum": dict(collections.Counter(x["stratum"] for x in plan["targeted"])),
