@@ -1,0 +1,256 @@
+{
+ "plan_seed": 5401,
+ "representative": {
+  "questions": 80,
+  "papers": 74,
+  "evidence": {
+   "sufficient": 80
+  },
+  "verdicts": {
+   "formula_error": 19,
+   "faithful": 44,
+   "severe": 7,
+   "text_only": 10
+  },
+  "question_error_rate": 0.325,
+  "question_error_wilson95": [
+   0.232,
+   0.434
+  ],
+  "question_error_cluster95": [
+   0.221,
+   0.432
+  ],
+  "question_severe_rate": 0.087,
+  "question_severe_wilson95": [
+   0.043,
+   0.17
+  ],
+  "question_severe_cluster95": [
+   0.027,
+   0.154
+  ],
+  "miss_rate": 0.325,
+  "marks_errors": 0,
+  "text_error_questions": 17,
+  "source_formulas": 487,
+  "formula_errors": 32,
+  "formula_severe": 9,
+  "formula_error_rate": 0.066,
+  "formula_severe_rate": 0.018,
+  "formula_missing_rate": 0.0,
+  "error_kinds": {
+   "foreign": 6,
+   "option letter in formula": 4,
+   "other": 3,
+   "fraction": 2,
+   "truncated at boundary": 2,
+   "prose in formula": 2,
+   "script": 1,
+   "wrong_symbol": 1,
+   "decoration misplaced": 1,
+   "subscript lost": 1,
+   "operator misdecoded": 1,
+   "symbol lost": 1,
+   "piecewise wrecked": 1,
+   "footer in formula": 1,
+   "annotation merged into cases": 1,
+   "decoration lost": 1,
+   "denominator factor lost": 1,
+   "matrix not assembled": 1,
+   "formula split mid-bracket": 1
+  },
+  "severe_kinds": {
+   "fraction": 2,
+   "script": 1,
+   "wrong_symbol": 1,
+   "subscript lost": 1,
+   "operator misdecoded": 1,
+   "symbol lost": 1,
+   "piecewise wrecked": 1,
+   "denominator factor lost": 1
+  },
+  "causes": {
+   "R7": 10,
+   "R6 切分": 6,
+   "R2": 5,
+   "R2 二维": 3,
+   "R7 其他": 3,
+   "R4": 2,
+   "R3": 2,
+   "R3 字体": 1
+  },
+  "severe_causes": {
+   "R2 二维": 3,
+   "R2": 3,
+   "R3": 2,
+   "R3 字体": 1
+  },
+  "questions_with_severe_by_cause": {
+   "R2": 3,
+   "R2 二维": 2,
+   "R3": 2,
+   "R3 字体": 1
+  }
+ },
+ "targeted": {
+  "questions": 72,
+  "papers": 59,
+  "evidence": {
+   "sufficient": 72
+  },
+  "verdicts": {
+   "text_only": 11,
+   "faithful": 37,
+   "formula_error": 18,
+   "severe": 6
+  },
+  "question_error_rate": 0.333,
+  "question_error_wilson95": [
+   0.235,
+   0.448
+  ],
+  "question_error_cluster95": [
+   0.206,
+   0.457
+  ],
+  "question_severe_rate": 0.083,
+  "question_severe_wilson95": [
+   0.039,
+   0.17
+  ],
+  "question_severe_cluster95": [
+   0.027,
+   0.156
+  ],
+  "miss_rate": 0.333,
+  "marks_errors": 2,
+  "text_error_questions": 21,
+  "source_formulas": 446,
+  "formula_errors": 29,
+  "formula_severe": 6,
+  "formula_error_rate": 0.065,
+  "formula_severe_rate": 0.013,
+  "formula_missing_rate": 0.0,
+  "error_kinds": {
+   "layout table residue": 5,
+   "option letter in formula": 4,
+   "vector arrow misdecoded": 2,
+   "part label in formula": 2,
+   "formula content lost": 2,
+   "axis debris as formula": 2,
+   "decoration substituted": 2,
+   "integral sign detached": 1,
+   "table merged with axis": 1,
+   "answer template misplaced": 1,
+   "option garbled": 1,
+   "truncated at boundary": 1,
+   "exponent detached": 1,
+   "footer table as formula": 1,
+   "diagram as table": 1,
+   "operator misdecoded": 1,
+   "prose in formula": 1
+  },
+  "severe_kinds": {
+   "formula content lost": 2,
+   "integral sign detached": 1,
+   "option garbled": 1,
+   "exponent detached": 1,
+   "operator misdecoded": 1
+  },
+  "causes": {
+   "R7": 16,
+   "R3": 5,
+   "R2": 3,
+   "R6": 3,
+   "R4": 2
+  },
+  "severe_causes": {
+   "R2": 3,
+   "R3": 3
+  },
+  "questions_with_severe_by_cause": {
+   "R2": 3,
+   "R3": 3
+  }
+ },
+ "targeted_by_stratum": {
+  "fill:radical": {
+   "n": 9,
+   "error": 1,
+   "severe": 0
+  },
+  "source:docx": {
+   "n": 9,
+   "error": 6,
+   "severe": 0
+  },
+  "structure:complex_conjugate": {
+   "n": 9,
+   "error": 5,
+   "severe": 3
+  },
+  "structure:fraction": {
+   "n": 9,
+   "error": 1,
+   "severe": 0
+  },
+  "structure:integral": {
+   "n": 9,
+   "error": 1,
+   "severe": 1
+  },
+  "structure:matrix_piecewise": {
+   "n": 9,
+   "error": 3,
+   "severe": 1
+  },
+  "structure:scripts": {
+   "n": 9,
+   "error": 1,
+   "severe": 1
+  },
+  "structure:vector": {
+   "n": 9,
+   "error": 6,
+   "severe": 0
+  }
+ },
+ "code": "bcb847c",
+ "results": "base58",
+ "paired_129370e_to_bcb847c": {
+  "representative_changed": 0,
+  "targeted_changed": [
+   "K109",
+   "K117",
+   "K121",
+   "K127"
+  ],
+  "all_improvements": true,
+  "severe_before": {
+   "representative": 7,
+   "targeted": 10
+  },
+  "severe_after": {
+   "representative": 7,
+   "targeted": 6
+  },
+  "section_relabel_only": [
+   "K031"
+  ]
+ },
+ "pooled_same_code_level": {
+  "rounds": [
+   "acc51",
+   "acc54"
+  ],
+  "severe": 14,
+  "n": 120,
+  "rate": 0.117,
+  "wilson95": [
+   0.071,
+   0.186
+  ]
+ },
+ "acceptance_declared": false
+}

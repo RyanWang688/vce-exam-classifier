@@ -1,0 +1,2357 @@
+{
+ "seed": 5401,
+ "representative_n": 80,
+ "per_stratum": 9,
+ "set": "dev",
+ "results": "base58",
+ "split": "split-2026-12-01-v4.json",
+ "pool_warning_free_formula_questions": 6003,
+ "excluded_from": [
+  "fidelity-sample-r48.json",
+  "fidelity-sample-acc49.json",
+  "fidelity-sample-acc51.json"
+ ],
+ "excluded_in_pool": 331,
+ "structures": {
+  "fraction": "\\\\frac\\{",
+  "integral": "\\\\int",
+  "vector": "\\\\(vec|overrightarrow|underset\\{\\\\sim\\}|hat)\\b|\\\\mathbf\\{[ijk]\\}",
+  "complex_conjugate": "\\\\overline|\\\\bar\\{|\\\\operatorname\\{(Im|Re|Arg)\\}|\\bcis\\b|\\\\mathrm\\{(cis|Im|Re)\\}",
+  "matrix_piecewise": "\\\\begin\\{(bmatrix|pmatrix|matrix|array|cases|aligned)\\}|\\\\left\\\\\\{",
+  "scripts": "\\^\\{[^}]{2,}\\}|_\\{[^}]{2,}\\}"
+ },
+ "representative": [
+  {
+   "rel": "vcaa/2022MM1-w.pdf",
+   "section": "",
+   "number": "8",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 16,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K000"
+  },
+  {
+   "rel": "2024/2024 MAV/2024 MAV Specialist Maths Trial Exam 1 FINAL.pdf",
+   "section": "",
+   "number": "6",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 1,
+   "structures": [
+    "integral"
+   ],
+   "stratum": "representative",
+   "id": "K001"
+  },
+  {
+   "rel": "2019/Heffernan/2019-heffernan-exam-2.pdf",
+   "section": "Section A",
+   "number": "13",
+   "publisher": "heffernan",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K002"
+  },
+  {
+   "rel": "MAV/2011 MAV Exam 1.pdf",
+   "section": "",
+   "number": "5",
+   "publisher": "mav",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 4,
+   "structures": [
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K003"
+  },
+  {
+   "rel": "vcaa/genmath2-sample-w.pdf",
+   "section": "",
+   "number": "5",
+   "publisher": "vcaa",
+   "era": "unknown",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 11,
+   "structures": [
+    "matrix_piecewise"
+   ],
+   "stratum": "representative",
+   "id": "K004"
+  },
+  {
+   "rel": "vcaa/2022mm1-nht-w.pdf",
+   "section": "",
+   "number": "7",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 11,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K005"
+  },
+  {
+   "rel": "2026 - Methods - Exam 2.pdf",
+   "section": "",
+   "number": "11",
+   "publisher": "?",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 9,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K006"
+  },
+  {
+   "rel": "Kilbaha/2015 KILBAHA Exam 2.pdf",
+   "section": "Section 1",
+   "number": "18",
+   "publisher": "kilbaha",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 11,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K007"
+  },
+  {
+   "rel": "MAV/2020-mav-exam-2.pdf",
+   "section": "Section A",
+   "number": "4",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K008"
+  },
+  {
+   "rel": "2024/2024 MAV/2024 MAV Specialist Maths Trial Exam 2 FINAL.pdf",
+   "section": "Section B",
+   "number": "2",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 20,
+   "structures": [
+    "fraction",
+    "integral",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K009"
+  },
+  {
+   "rel": "2022/2022specmath2-NHT-w.pdf",
+   "section": "",
+   "number": "13",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K010"
+  },
+  {
+   "rel": "Insight/2007 Insight Exam 1.pdf",
+   "section": "",
+   "number": "9",
+   "publisher": "insight",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K011"
+  },
+  {
+   "rel": "QAT/2024-qats-units-3-4-exam-1.pdf",
+   "section": "",
+   "number": "4",
+   "publisher": "qat",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction",
+    "matrix_piecewise",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K012"
+  },
+  {
+   "rel": "MAV/2004 MAV Exam 1.pdf",
+   "section": "Section B",
+   "number": "3",
+   "publisher": "mav",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 4,
+   "structures": [
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K013"
+  },
+  {
+   "rel": "2002/[Specialist] 2002 Kilbaha Exam 1.pdf",
+   "section": "Section A",
+   "number": "26",
+   "publisher": "kilbaha",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "vector"
+   ],
+   "stratum": "representative",
+   "id": "K014"
+  },
+  {
+   "rel": "2019/Triumph/2019-triumph-a-exam-2.pdf",
+   "section": "Section A",
+   "number": "15",
+   "publisher": "triumph",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 3,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K015"
+  },
+  {
+   "rel": "MAV/2021-mav-exam-2.pdf",
+   "section": "Section A",
+   "number": "14",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 5,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K016"
+  },
+  {
+   "rel": "2023/2023SM2-nht-w.pdf",
+   "section": "",
+   "number": "13",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K017"
+  },
+  {
+   "rel": "vcaa/2010furmath1-w.pdf",
+   "section": "Section E",
+   "number": "9",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 1,
+   "structures": [
+    "matrix_piecewise"
+   ],
+   "stratum": "representative",
+   "id": "K018"
+  },
+  {
+   "rel": "Insight/2023-insight-units-3-4-exam-1.pdf",
+   "section": "",
+   "number": "8",
+   "publisher": "insight",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 12,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K019"
+  },
+  {
+   "rel": "2000/[Specialist] 2000 MAV Exam 1.pdf",
+   "section": "Section A",
+   "number": "9",
+   "publisher": "mav",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K020"
+  },
+  {
+   "rel": "NEAP/2019-neap-exam-2.pdf",
+   "section": "Section A",
+   "number": "6",
+   "publisher": "neap",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K021"
+  },
+  {
+   "rel": "vcaa/genmath2-sample-w.pdf",
+   "section": "",
+   "number": "1",
+   "publisher": "vcaa",
+   "era": "unknown",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [
+    "matrix_piecewise"
+   ],
+   "stratum": "representative",
+   "id": "K022"
+  },
+  {
+   "rel": "Engage/2013 Engage Exam 2.pdf",
+   "section": "Section A",
+   "number": "7",
+   "publisher": "engage",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 2,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K023"
+  },
+  {
+   "rel": "vcaa/2022MM2-w.pdf",
+   "section": "",
+   "number": "9",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 15,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K024"
+  },
+  {
+   "rel": "2023/2023SM1-nht-w.pdf",
+   "section": "",
+   "number": "5",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 9,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K025"
+  },
+  {
+   "rel": "Kilbaha/2017 Kilhaba Exam 2.pdf",
+   "section": "Section A",
+   "number": "18",
+   "publisher": "kilbaha",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K026"
+  },
+  {
+   "rel": "TSSM/2012-tssm-2-exam-2.pdf",
+   "section": "Section 1",
+   "number": "10",
+   "publisher": "tssm",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K027"
+  },
+  {
+   "rel": "vcaa/2015mmcas1-w.pdf",
+   "section": "",
+   "number": "2",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 4,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K028"
+  },
+  {
+   "rel": "2021/MAV/2021-mav-exam-1.pdf",
+   "section": "",
+   "number": "8",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 11,
+   "structures": [
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K029"
+  },
+  {
+   "rel": "TSFX/2005-tsfx-exam-1.pdf",
+   "section": "Section A",
+   "number": "18",
+   "publisher": "tsfx",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K030"
+  },
+  {
+   "rel": "vcaa/2008furmath1-w.pdf",
+   "section": "Section G",
+   "number": "8",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K031"
+  },
+  {
+   "rel": "TSFX/2009 TSFX Exam 2.pdf",
+   "section": "Section 1",
+   "number": "16",
+   "publisher": "tsfx",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 2,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K032"
+  },
+  {
+   "rel": "2018/MAV/MAV 2018 Specialist Mathematics Trial Exam 1.pdf",
+   "section": "",
+   "number": "9",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 3,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K033"
+  },
+  {
+   "rel": "2023/MAV/2023-mav-exam-2.pdf",
+   "section": "Section A",
+   "number": "5",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 11,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K034"
+  },
+  {
+   "rel": "vcaa/2015mmcas1-w.pdf",
+   "section": "",
+   "number": "4",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K035"
+  },
+  {
+   "rel": "2003/[Specialist] 2003 Heffernan Exam 2.pdf",
+   "section": "",
+   "number": "5",
+   "publisher": "heffernan",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 33,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K036"
+  },
+  {
+   "rel": "vcaa/2019MM2-nht-w.pdf",
+   "section": "",
+   "number": "3",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 4,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K037"
+  },
+  {
+   "rel": "TSSM/2007 TSSM Exam 2.pdf",
+   "section": "Section 1",
+   "number": "3",
+   "publisher": "tssm",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K038"
+  },
+  {
+   "rel": "vcaa/2024MM2-nht-w.pdf",
+   "section": "Section A",
+   "number": "15",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 3,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K039"
+  },
+  {
+   "rel": "Insight/2017 Insight Exam 2.pdf",
+   "section": "Section A",
+   "number": "18",
+   "publisher": "insight",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K040"
+  },
+  {
+   "rel": "vcaa/2006mmcas1-w.pdf",
+   "section": "",
+   "number": "9",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 16,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K041"
+  },
+  {
+   "rel": "TSSM/2017 TSSM Exam 2.pdf",
+   "section": "Section 2",
+   "number": "4",
+   "publisher": "tssm",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K042"
+  },
+  {
+   "rel": "2022/2022specmath1-NH-w.pdf",
+   "section": "",
+   "number": "1",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 3,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K043"
+  },
+  {
+   "rel": "Kilbaha/2002-kilbaha-exam-2.pdf",
+   "section": "",
+   "number": "2",
+   "publisher": "kilbaha",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K044"
+  },
+  {
+   "rel": "NEAP/2007 NEAP Exam 2.pdf",
+   "section": "Section 1",
+   "number": "17",
+   "publisher": "neap",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 11,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K045"
+  },
+  {
+   "rel": "MAV/2024-mav-units-3-4-exam-2.pdf",
+   "section": "Section A",
+   "number": "2",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K046"
+  },
+  {
+   "rel": "Kilbaha/2009 Kilbaha Exam 1.pdf",
+   "section": "",
+   "number": "8",
+   "publisher": "kilbaha",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "matrix_piecewise"
+   ],
+   "stratum": "representative",
+   "id": "K047"
+  },
+  {
+   "rel": "2008/MAV/2008 MAV Trial Exam 1.pdf",
+   "section": "",
+   "number": "10",
+   "publisher": "mav",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 4,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K048"
+  },
+  {
+   "rel": "TSSM/2026 Maths Methods Unit 3 and 4 Trial Examination 1 - Question Book.pdf",
+   "section": "",
+   "number": "3",
+   "publisher": "tssm",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K049"
+  },
+  {
+   "rel": "Heffernan/2000 Heffernan Exam 1.pdf",
+   "section": "Section B",
+   "number": "2",
+   "publisher": "heffernan",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 3,
+   "structures": [
+    "fraction",
+    "matrix_piecewise"
+   ],
+   "stratum": "representative",
+   "id": "K050"
+  },
+  {
+   "rel": "vcaa/2017FM2-nht-w.pdf",
+   "section": "",
+   "number": "1",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 4,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K051"
+  },
+  {
+   "rel": "Kilbaha/2010 Kilbaha Exam 2.pdf",
+   "section": "Section 2",
+   "number": "3",
+   "publisher": "kilbaha",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction",
+    "matrix_piecewise"
+   ],
+   "stratum": "representative",
+   "id": "K052"
+  },
+  {
+   "rel": "vcaa/2020furmath2-w.pdf",
+   "section": "",
+   "number": "5",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 5,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K053"
+  },
+  {
+   "rel": "MAV/2003 MAV Exam 1.pdf",
+   "section": "Section A",
+   "number": "12",
+   "publisher": "mav",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 18,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K054"
+  },
+  {
+   "rel": "MAV/2017 MAV Exam 2.pdf",
+   "section": "Section A",
+   "number": "7",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 9,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K055"
+  },
+  {
+   "rel": "vcaa/2016furmath1-w.pdf",
+   "section": "Section D",
+   "number": "7",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 5,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K056"
+  },
+  {
+   "rel": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "section": "Section 1",
+   "number": "7",
+   "publisher": "heffernan",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 2,
+   "structures": [
+    "integral"
+   ],
+   "stratum": "representative",
+   "id": "K057"
+  },
+  {
+   "rel": "2021/2021SM1-nht-w.pdf",
+   "section": "",
+   "number": "3",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 11,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K058"
+  },
+  {
+   "rel": "Kilbaha/2009 Kilbaha Exam 2.pdf",
+   "section": "Section 1",
+   "number": "16",
+   "publisher": "kilbaha",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K059"
+  },
+  {
+   "rel": "NEAP/2006 NEAP Exam 2.pdf",
+   "section": "Section 1",
+   "number": "15",
+   "publisher": "neap",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K060"
+  },
+  {
+   "rel": "2023/2023 Heffernan/2023 Specialist Maths Units 3 & 4 Exam 2.pdf",
+   "section": "Section A",
+   "number": "11",
+   "publisher": "heffernan",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K061"
+  },
+  {
+   "rel": "NEAP/2016 NEAP Exam 1.pdf",
+   "section": "",
+   "number": "3",
+   "publisher": "neap",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K062"
+  },
+  {
+   "rel": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "section": "Section 1",
+   "number": "19",
+   "publisher": "heffernan",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 12,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K063"
+  },
+  {
+   "rel": "TSFX/2005-tsfx-exam-1.pdf",
+   "section": "Section B",
+   "number": "1",
+   "publisher": "tsfx",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 9,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K064"
+  },
+  {
+   "rel": "2018/MAV/MAV 2018 Specialist Mathematics Trial Exam 2.pdf",
+   "section": "Section A",
+   "number": "12",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K065"
+  },
+  {
+   "rel": "2003/[Specialist] 2003 MAV Exam 1.pdf",
+   "section": "Section A",
+   "number": "17",
+   "publisher": "mav",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K066"
+  },
+  {
+   "rel": "2014/MAV/SM-Trial-Exam-2-2014.pdf",
+   "section": "Section 1",
+   "number": "8",
+   "publisher": "mav",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 5,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K067"
+  },
+  {
+   "rel": "2009/MAV/2009 MAV Trial Exam 1.pdf",
+   "section": "",
+   "number": "3",
+   "publisher": "mav",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 4,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K068"
+  },
+  {
+   "rel": "vcaa/2010furmath1-w.pdf",
+   "section": "Section F",
+   "number": "3",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K069"
+  },
+  {
+   "rel": "2024/2024SM2-nht-w.pdf",
+   "section": "Section A",
+   "number": "5",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 15,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K070"
+  },
+  {
+   "rel": "2004/[Specialist] 2004 Heffernan Exam 1.pdf",
+   "section": "Section A",
+   "number": "30",
+   "publisher": "heffernan",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K071"
+  },
+  {
+   "rel": "Kilbaha/2016 Kilbaha Exam 2.pdf",
+   "section": "Section A",
+   "number": "16",
+   "publisher": "kilbaha",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 10,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K072"
+  },
+  {
+   "rel": "2019/TWM/2019-twm-exam-1.pdf",
+   "section": "",
+   "number": "10",
+   "publisher": "twm",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 3,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K073"
+  },
+  {
+   "rel": "vcaa/2025-GeneralMaths1_0.pdf",
+   "section": "",
+   "number": "11",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 10,
+   "structures": [
+    "matrix_piecewise",
+    "scripts"
+   ],
+   "stratum": "representative",
+   "id": "K074"
+  },
+  {
+   "rel": "vcaa/2023MM2-nht-w.pdf",
+   "section": "",
+   "number": "5",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 3,
+   "structures": [
+    "matrix_piecewise"
+   ],
+   "stratum": "representative",
+   "id": "K075"
+  },
+  {
+   "rel": "Engage/2014-engage-exam-1.pdf",
+   "section": "",
+   "number": "10",
+   "publisher": "engage",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 2,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K076"
+  },
+  {
+   "rel": "vcaa/2019FM2-nht-w.pdf",
+   "section": "",
+   "number": "4",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 1,
+   "structures": [],
+   "stratum": "representative",
+   "id": "K077"
+  },
+  {
+   "rel": "2019/2019SM2-nht-w.pdf",
+   "section": "",
+   "number": "11",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "representative",
+   "id": "K078"
+  },
+  {
+   "rel": "NEAP/2007 NEAP Exam 2.pdf",
+   "section": "Section 1",
+   "number": "19",
+   "publisher": "neap",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction",
+    "matrix_piecewise"
+   ],
+   "stratum": "representative",
+   "id": "K079"
+  }
+ ],
+ "targeted": [
+  {
+   "rel": "Kilbaha/2016 Kilbaha Exam 2.pdf",
+   "section": "Section A",
+   "number": "17",
+   "publisher": "kilbaha",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "structure:fraction",
+   "id": "K080"
+  },
+  {
+   "rel": "2026/2026 TSSM/2026 Specialist Maths Units 3 & 4 Trial Examination 1 - Question Book.pdf",
+   "section": "Section A",
+   "number": "4",
+   "publisher": "tssm",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 5,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "structure:fraction",
+   "id": "K081"
+  },
+  {
+   "rel": "2014/NEAP/SM Neap Exam 2 Question Booklet 2014.pdf",
+   "section": "Section 1",
+   "number": "2",
+   "publisher": "neap",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "structure:fraction",
+   "id": "K082"
+  },
+  {
+   "rel": "TSFX/2006 TSFX Exam 2.pdf",
+   "section": "Section 1",
+   "number": "9",
+   "publisher": "tsfx",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "structure:fraction",
+   "id": "K083"
+  },
+  {
+   "rel": "2021/NEAP/2021-neap-exam-2.pdf",
+   "section": "Section A",
+   "number": "18",
+   "publisher": "neap",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 10,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "structure:fraction",
+   "id": "K084"
+  },
+  {
+   "rel": "vcaa/2022mm1-nht-w.pdf",
+   "section": "",
+   "number": "1",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 4,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "structure:fraction",
+   "id": "K085"
+  },
+  {
+   "rel": "2019/Heffernan/2019-heffernan-exam-2.pdf",
+   "section": "Section A",
+   "number": "17",
+   "publisher": "heffernan",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 11,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "structure:fraction",
+   "id": "K086"
+  },
+  {
+   "rel": "2018/MAV/MAV 2018 Specialist Mathematics Trial Exam 2.pdf",
+   "section": "Section A",
+   "number": "10",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 5,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "structure:fraction",
+   "id": "K087"
+  },
+  {
+   "rel": "NEAP/2013 NEAP Exam 2.pdf",
+   "section": "Section 1",
+   "number": "18",
+   "publisher": "neap",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "structure:fraction",
+   "id": "K088"
+  },
+  {
+   "rel": "2002/[Specialist] 2002 Kilbaha Exam 1.pdf",
+   "section": "Section A",
+   "number": "8",
+   "publisher": "kilbaha",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [
+    "fraction",
+    "integral",
+    "scripts"
+   ],
+   "stratum": "structure:integral",
+   "id": "K089"
+  },
+  {
+   "rel": "2001/[Specialist] 2001 MAV Exam 2.pdf",
+   "section": "",
+   "number": "5",
+   "publisher": "mav",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 9,
+   "structures": [
+    "fraction",
+    "integral"
+   ],
+   "stratum": "structure:integral",
+   "id": "K090"
+  },
+  {
+   "rel": "2019/2019SM2-nht-w.pdf",
+   "section": "Section B",
+   "number": "3",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 14,
+   "structures": [
+    "fraction",
+    "integral",
+    "scripts"
+   ],
+   "stratum": "structure:integral",
+   "id": "K091"
+  },
+  {
+   "rel": "Kilbaha/2025_MM34_2Q.pdf",
+   "section": "",
+   "number": "12",
+   "publisher": "kilbaha",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [
+    "integral"
+   ],
+   "stratum": "structure:integral",
+   "id": "K092"
+  },
+  {
+   "rel": "2008/MAV/2008 MAV Trial Exam 2.pdf",
+   "section": "Section 1",
+   "number": "11",
+   "publisher": "mav",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "integral",
+    "scripts"
+   ],
+   "stratum": "structure:integral",
+   "id": "K093"
+  },
+  {
+   "rel": "Legac/2020 MM 3&4 Exam2 paper New.pdf",
+   "section": "Section A",
+   "number": "8",
+   "publisher": "legac",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 3,
+   "structures": [
+    "fraction",
+    "integral",
+    "scripts"
+   ],
+   "stratum": "structure:integral",
+   "id": "K094"
+  },
+  {
+   "rel": "2016/NEAP/2016 MAS NEAP Trial Exam 1.pdf",
+   "section": "",
+   "number": "1",
+   "publisher": "neap",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 1,
+   "structures": [
+    "fraction",
+    "integral",
+    "scripts"
+   ],
+   "stratum": "structure:integral",
+   "id": "K095"
+  },
+  {
+   "rel": "TSFX/2009 TSFX Exam 2.pdf",
+   "section": "Section 1",
+   "number": "13",
+   "publisher": "tsfx",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 4,
+   "structures": [
+    "integral"
+   ],
+   "stratum": "structure:integral",
+   "id": "K096"
+  },
+  {
+   "rel": "2021/MAV/2021-mav-exam-1.pdf",
+   "section": "",
+   "number": "6",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 1,
+   "structures": [
+    "fraction",
+    "integral",
+    "scripts"
+   ],
+   "stratum": "structure:integral",
+   "id": "K097"
+  },
+  {
+   "rel": "2002/[Specialist] 2002 Kilbaha Exam 1.pdf",
+   "section": "Section A",
+   "number": "19",
+   "publisher": "kilbaha",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 11,
+   "structures": [
+    "vector"
+   ],
+   "stratum": "structure:vector",
+   "id": "K098"
+  },
+  {
+   "rel": "2004/[Specialist] 2004 MAV Exam 2.pdf",
+   "section": "",
+   "number": "6",
+   "publisher": "mav",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "vector"
+   ],
+   "stratum": "structure:vector",
+   "id": "K099"
+  },
+  {
+   "rel": "vcaa/2023MM1-w.pdf",
+   "section": "",
+   "number": "6",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 5,
+   "structures": [
+    "vector"
+   ],
+   "stratum": "structure:vector",
+   "id": "K100"
+  },
+  {
+   "rel": "MAV/2004 MAV Exam 2.pdf",
+   "section": "",
+   "number": "3",
+   "publisher": "mav",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 23,
+   "structures": [
+    "vector"
+   ],
+   "stratum": "structure:vector",
+   "id": "K101"
+  },
+  {
+   "rel": "Heffernan/2021-heffernan-exam-2.pdf",
+   "section": "Section A",
+   "number": "15",
+   "publisher": "heffernan",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 2,
+   "structures": [
+    "vector"
+   ],
+   "stratum": "structure:vector",
+   "id": "K102"
+  },
+  {
+   "rel": "2007/NEAP/2007 NEAP Trial Exam 2.pdf",
+   "section": "Section 2",
+   "number": "5",
+   "publisher": "neap",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 14,
+   "structures": [
+    "fraction",
+    "vector",
+    "complex_conjugate",
+    "matrix_piecewise"
+   ],
+   "stratum": "structure:vector",
+   "id": "K103"
+  },
+  {
+   "rel": "2002/[Specialist] 2002 Kilbaha Exam 1.pdf",
+   "section": "Section A",
+   "number": "25",
+   "publisher": "kilbaha",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 3,
+   "structures": [
+    "fraction",
+    "vector"
+   ],
+   "stratum": "structure:vector",
+   "id": "K104"
+  },
+  {
+   "rel": "vcaa/2014furmath2-w.pdf",
+   "section": "",
+   "number": "3",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [
+    "vector",
+    "matrix_piecewise",
+    "scripts"
+   ],
+   "stratum": "structure:vector",
+   "id": "K105"
+  },
+  {
+   "rel": "2002/[Specialist] 2002 MAV Exam 1.pdf",
+   "section": "Section A",
+   "number": "1",
+   "publisher": "mav",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "vector"
+   ],
+   "stratum": "structure:vector",
+   "id": "K106"
+  },
+  {
+   "rel": "2006/NEAP/2006 NEAP Trial Exam 2.pdf",
+   "section": "Section 1",
+   "number": "6",
+   "publisher": "neap",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "complex_conjugate"
+   ],
+   "stratum": "structure:complex_conjugate",
+   "id": "K107"
+  },
+  {
+   "rel": "2009/MAV/2009 MAV Trial Exam 2.pdf",
+   "section": "Section 2",
+   "number": "2",
+   "publisher": "mav",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 9,
+   "structures": [
+    "complex_conjugate"
+   ],
+   "stratum": "structure:complex_conjugate",
+   "id": "K108"
+  },
+  {
+   "rel": "2007/NEAP/2007 NEAP Trial Exam 2.pdf",
+   "section": "Section 1",
+   "number": "4",
+   "publisher": "neap",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 10,
+   "structures": [
+    "fraction",
+    "complex_conjugate",
+    "scripts"
+   ],
+   "stratum": "structure:complex_conjugate",
+   "id": "K109"
+  },
+  {
+   "rel": "2011/Puffy/Puffy Publications 2011 - Specialist Maths Exam 1.pdf",
+   "section": "",
+   "number": "8",
+   "publisher": "puffy",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "fraction",
+    "complex_conjugate"
+   ],
+   "stratum": "structure:complex_conjugate",
+   "id": "K110"
+  },
+  {
+   "rel": "2004/[Specialist] 2004 MAV Exam 1.pdf",
+   "section": "Section A",
+   "number": "8",
+   "publisher": "mav",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction",
+    "complex_conjugate",
+    "matrix_piecewise"
+   ],
+   "stratum": "structure:complex_conjugate",
+   "id": "K111"
+  },
+  {
+   "rel": "2012/MAV/2012 MAV Trial Exam 2.pdf",
+   "section": "Section 1",
+   "number": "9",
+   "publisher": "mav",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "complex_conjugate",
+    "scripts"
+   ],
+   "stratum": "structure:complex_conjugate",
+   "id": "K112"
+  },
+  {
+   "rel": "2021/NEAP/2021-neap-exam-2.pdf",
+   "section": "Section B",
+   "number": "5",
+   "publisher": "neap",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 10,
+   "structures": [
+    "fraction",
+    "complex_conjugate"
+   ],
+   "stratum": "structure:complex_conjugate",
+   "id": "K113"
+  },
+  {
+   "rel": "2010/MAV/2010 MAV Trial Exam 2.pdf",
+   "section": "Section 1",
+   "number": "16",
+   "publisher": "mav",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "complex_conjugate"
+   ],
+   "stratum": "structure:complex_conjugate",
+   "id": "K114"
+  },
+  {
+   "rel": "2019/NEAP/2019-neap-exam-2.pdf",
+   "section": "Section A",
+   "number": "6",
+   "publisher": "neap",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "fraction",
+    "complex_conjugate"
+   ],
+   "stratum": "structure:complex_conjugate",
+   "id": "K115"
+  },
+  {
+   "rel": "FHS/2023/12MM U3&4 Tech free Exam 2023.pdf",
+   "section": "",
+   "number": "7",
+   "publisher": "fhs",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 5,
+   "structures": [
+    "fraction",
+    "matrix_piecewise",
+    "scripts"
+   ],
+   "stratum": "structure:matrix_piecewise",
+   "id": "K116"
+  },
+  {
+   "rel": "vcaa/2019MM2-nht-w.pdf",
+   "section": "Section B",
+   "number": "2",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 26,
+   "structures": [
+    "fraction",
+    "matrix_piecewise"
+   ],
+   "stratum": "structure:matrix_piecewise",
+   "id": "K117"
+  },
+  {
+   "rel": "vcaa/2019furmath1-w.pdf",
+   "section": "Section B",
+   "number": "2",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [
+    "matrix_piecewise"
+   ],
+   "stratum": "structure:matrix_piecewise",
+   "id": "K118"
+  },
+  {
+   "rel": "Kilbaha/2002-kilbaha-exam-1.pdf",
+   "section": "Section B",
+   "number": "7",
+   "publisher": "kilbaha",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction",
+    "matrix_piecewise",
+    "scripts"
+   ],
+   "stratum": "structure:matrix_piecewise",
+   "id": "K119"
+  },
+  {
+   "rel": "vcaa/2021MM1-w.pdf",
+   "section": "",
+   "number": "7",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [
+    "fraction",
+    "matrix_piecewise"
+   ],
+   "stratum": "structure:matrix_piecewise",
+   "id": "K120"
+  },
+  {
+   "rel": "Legac/2016 Legac Exam 2.pdf",
+   "section": "Section 1",
+   "number": "4",
+   "publisher": "legac",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction",
+    "matrix_piecewise"
+   ],
+   "stratum": "structure:matrix_piecewise",
+   "id": "K121"
+  },
+  {
+   "rel": "vcaa/2025-Foundation-Mathematics-Exam.pdf",
+   "section": "Section B",
+   "number": "6",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 2,
+   "structures": [
+    "matrix_piecewise"
+   ],
+   "stratum": "structure:matrix_piecewise",
+   "id": "K122"
+  },
+  {
+   "rel": "vcaa/2021MM2-w.pdf",
+   "section": "Section B",
+   "number": "3",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 28,
+   "structures": [
+    "matrix_piecewise",
+    "scripts"
+   ],
+   "stratum": "structure:matrix_piecewise",
+   "id": "K123"
+  },
+  {
+   "rel": "vcaa/2026-NHT-GeneralMaths1.pdf",
+   "section": "",
+   "number": "29",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "matrix_piecewise"
+   ],
+   "stratum": "structure:matrix_piecewise",
+   "id": "K124"
+  },
+  {
+   "rel": "2011/MAV/2011 MAV Trial Exam 2.pdf",
+   "section": "",
+   "number": "10",
+   "publisher": "mav",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 9,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "structure:scripts",
+   "id": "K125"
+  },
+  {
+   "rel": "2001/[Specialist] 2001 MAV Exam 1.pdf",
+   "section": "Section A",
+   "number": "13",
+   "publisher": "mav",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 1,
+   "structures": [
+    "integral",
+    "scripts"
+   ],
+   "stratum": "structure:scripts",
+   "id": "K126"
+  },
+  {
+   "rel": "2018/NEAP/MAS 2018 NEAP EXAM 2.pdf",
+   "section": "Section A",
+   "number": "2",
+   "publisher": "neap",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 5,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "structure:scripts",
+   "id": "K127"
+  },
+  {
+   "rel": "MAV/2007 MAV Exam 1.pdf",
+   "section": "",
+   "number": "4",
+   "publisher": "mav",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 5,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "structure:scripts",
+   "id": "K128"
+  },
+  {
+   "rel": "2019/NEAP/2019-neap-exam-2.pdf",
+   "section": "Section B",
+   "number": "5",
+   "publisher": "neap",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 13,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "structure:scripts",
+   "id": "K129"
+  },
+  {
+   "rel": "Insight/2011 Insight Exam 1.pdf",
+   "section": "",
+   "number": "9",
+   "publisher": "insight",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 4,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "structure:scripts",
+   "id": "K130"
+  },
+  {
+   "rel": "Heffernan/2021-heffernan-exam-1.pdf",
+   "section": "",
+   "number": "7",
+   "publisher": "heffernan",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 5,
+   "structures": [
+    "scripts"
+   ],
+   "stratum": "structure:scripts",
+   "id": "K131"
+  },
+  {
+   "rel": "Heffernan/2004 Heffernan Exam 1.pdf",
+   "section": "Section B",
+   "number": "1",
+   "publisher": "heffernan",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 4,
+   "structures": [
+    "scripts"
+   ],
+   "stratum": "structure:scripts",
+   "id": "K132"
+  },
+  {
+   "rel": "2005/[Specialist] 2005 Kilbaha Exam 1.pdf",
+   "section": "Section A",
+   "number": "25",
+   "publisher": "kilbaha",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 3,
+   "structures": [
+    "scripts"
+   ],
+   "stratum": "structure:scripts",
+   "id": "K133"
+  },
+  {
+   "rel": "QAT/2025-MME-VIC-U34-NA-EX1-QATS.docx",
+   "section": "",
+   "number": "7",
+   "publisher": "qat",
+   "era": "2016+",
+   "format": "docx",
+   "source": "docx",
+   "formulas": 1,
+   "structures": [
+    "vector"
+   ],
+   "stratum": "source:docx",
+   "id": "K134"
+  },
+  {
+   "rel": "QAT/2026-MME-VIC-U34-NA-EX2-QATS.docx",
+   "section": "Section A",
+   "number": "1",
+   "publisher": "qat",
+   "era": "2016+",
+   "format": "docx",
+   "source": "docx",
+   "formulas": 6,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "source:docx",
+   "id": "K135"
+  },
+  {
+   "rel": "2026/2026 QATS/2026-MSP-VIC-U34-NA-EX2-QATS.docx",
+   "section": "Section A",
+   "number": "13",
+   "publisher": "qat",
+   "era": "2016+",
+   "format": "docx",
+   "source": "docx",
+   "formulas": 7,
+   "structures": [
+    "fraction",
+    "vector"
+   ],
+   "stratum": "source:docx",
+   "id": "K136"
+  },
+  {
+   "rel": "2026/2026 QATS/2026-MSP-VIC-U34-NA-EX2-QATS.docx",
+   "section": "Section A",
+   "number": "12",
+   "publisher": "qat",
+   "era": "2016+",
+   "format": "docx",
+   "source": "docx",
+   "formulas": 9,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "source:docx",
+   "id": "K137"
+  },
+  {
+   "rel": "2026/2026 QATS/2026-MSP-VIC-U34-NA-EX2-QATS.docx",
+   "section": "Section B",
+   "number": "4",
+   "publisher": "qat",
+   "era": "2016+",
+   "format": "docx",
+   "source": "docx",
+   "formulas": 12,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "source:docx",
+   "id": "K138"
+  },
+  {
+   "rel": "QAT/2026-MME-VIC-U34-NA-EX2-QATS.docx",
+   "section": "Section A",
+   "number": "19",
+   "publisher": "qat",
+   "era": "2016+",
+   "format": "docx",
+   "source": "docx",
+   "formulas": 13,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "source:docx",
+   "id": "K139"
+  },
+  {
+   "rel": "2026/2026 QATS/2026-MSP-VIC-U34-NA-EX2-QATS.docx",
+   "section": "Section A",
+   "number": "5",
+   "publisher": "qat",
+   "era": "2016+",
+   "format": "docx",
+   "source": "docx",
+   "formulas": 6,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "source:docx",
+   "id": "K140"
+  },
+  {
+   "rel": "2026/2026 QATS/2026-MSP-VIC-U34-NA-EX2-QATS.docx",
+   "section": "Section A",
+   "number": "14",
+   "publisher": "qat",
+   "era": "2016+",
+   "format": "docx",
+   "source": "docx",
+   "formulas": 3,
+   "structures": [
+    "vector"
+   ],
+   "stratum": "source:docx",
+   "id": "K141"
+  },
+  {
+   "rel": "2026/2026 QATS/2026-MSP-VIC-U34-NA-EX2-QATS.docx",
+   "section": "Section A",
+   "number": "1",
+   "publisher": "qat",
+   "era": "2016+",
+   "format": "docx",
+   "source": "docx",
+   "formulas": 26,
+   "structures": [],
+   "stratum": "source:docx",
+   "id": "K142"
+  },
+  {
+   "rel": "TSSM/2014 TSSM Exam 2.pdf",
+   "section": "Section 1",
+   "number": "3",
+   "publisher": "tssm",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 6,
+   "structures": [],
+   "stratum": "fill:radical",
+   "id": "K143"
+  },
+  {
+   "rel": "MAV/2017 MAV Exam 2.pdf",
+   "section": "Section B",
+   "number": "2",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 30,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "fill:radical",
+   "id": "K144"
+  },
+  {
+   "rel": "Kilbaha/2005 Kilbaha Exam 1.pdf",
+   "section": "Section A",
+   "number": "21",
+   "publisher": "kilbaha",
+   "era": "pre2006",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "fill:radical",
+   "id": "K145"
+  },
+  {
+   "rel": "TSSM/2017 TSSM Exam 1.pdf",
+   "section": "",
+   "number": "5",
+   "publisher": "tssm",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 13,
+   "structures": [
+    "scripts"
+   ],
+   "stratum": "fill:radical",
+   "id": "K146"
+  },
+  {
+   "rel": "TSFX/2020-tsfx-exam-2.pdf",
+   "section": "Section A",
+   "number": "3",
+   "publisher": "tsfx",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 7,
+   "structures": [],
+   "stratum": "fill:radical",
+   "id": "K147"
+  },
+  {
+   "rel": "2011/MAV/2011 MAV Trial Exam 2.pdf",
+   "section": "",
+   "number": "7",
+   "publisher": "mav",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 5,
+   "structures": [],
+   "stratum": "fill:radical",
+   "id": "K148"
+  },
+  {
+   "rel": "NEAP/2013 NEAP Exam 1.pdf",
+   "section": "",
+   "number": "2",
+   "publisher": "neap",
+   "era": "2006-2015",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 2,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "fill:radical",
+   "id": "K149"
+  },
+  {
+   "rel": "Kilbaha/2025_MM34_2Q.pdf",
+   "section": "",
+   "number": "10",
+   "publisher": "kilbaha",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction",
+    "scripts"
+   ],
+   "stratum": "fill:radical",
+   "id": "K150"
+  },
+  {
+   "rel": "MAV/2021-mav-exam-2.pdf",
+   "section": "Section A",
+   "number": "6",
+   "publisher": "mav",
+   "era": "2016+",
+   "format": "pdf",
+   "source": "text-layer",
+   "formulas": 8,
+   "structures": [
+    "fraction"
+   ],
+   "stratum": "fill:radical",
+   "id": "K151"
+  }
+ ],
+ "pool_sizes": {
+  "fraction": 2695,
+  "integral": 328,
+  "vector": 86,
+  "complex_conjugate": 167,
+  "matrix_piecewise": 741,
+  "scripts": 1264,
+  "source:ocr": 0,
+  "source:docx": 39,
+  "fill:radical": 841
+ },
+ "shortfall_filled": {
+  "stratum": "radical",
+  "regex": "sqrt[[{]",
+  "n": 9
+ },
+ "counts": {
+  "representative": 80,
+  "targeted": 72,
+  "by_stratum": {
+   "structure:fraction": 9,
+   "structure:integral": 9,
+   "structure:vector": 9,
+   "structure:complex_conjugate": 9,
+   "structure:matrix_piecewise": 9,
+   "structure:scripts": 9,
+   "source:docx": 9,
+   "fill:radical": 9
+  },
+  "formulas_in_sample": 1184,
+  "by_source": {
+   "text-layer": 143,
+   "docx": 9
+  }
+ }
+}
