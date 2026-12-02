@@ -176,6 +176,17 @@
     { file: 'Elite/2019 Maths Methods 3 _ 4 (version 1)/2019 Methods 3 & 4 v1 Exam 2.pdf', corpus: true, note: 'G043：高括号 (x−75/6) 右上角的平方不能丢', checks: [
       { s: 'B', n: 3, has: ['\\right)^{2}+\\frac{3}{2}'], lacks: ['\\right)+\\frac{3}{2}'] },
     ] },
+    // 矩阵拆列（第 49 / 51 轮验收 G005、G088、H079）：右边相邻矩阵的行标签搜索不能把左边矩阵的最后一列拿走；
+    // 上一行的正文单词（“defined as” 的 as）不能当列标签。
+    { file: 'FHS/2021/2021 Methods Trial Exam 2.pdf', corpus: true, note: 'H079：2×2 矩阵 [[−2,0],[0,3]] 不能拆成一列加一列行标签', checks: [
+      { s: 'A', n: 6, has: ['\\begin{bmatrix} -2 & 0 \\\\ 0 & 3 \\end{bmatrix}\\begin{bmatrix} x \\\\ y \\end{bmatrix}'], lacks: ['\\text{as}'] },
+    ] },
+    { file: 'Heffernan/2021-heffernan-exam-2.pdf', corpus: true, note: 'G088：b 小问的 [[a,0],[0,b]] 不能拆列', checks: [
+      { s: 'B', n: 3, has: ['\\begin{bmatrix} a & 0 \\\\ 0 & b \\end{bmatrix}'] },
+    ] },
+    { file: '../newcorpus/vcaa/2019furmath1-w.pdf', corpus: true, note: 'G005：4×4 系数矩阵的最后一列不能拆出去', checks: [
+      { s: 'B', n: 5, has: ['2 & 2 & 0 & -2 \\\\'] },
+    ] },
     // 分数前的负号（第 51 轮验收 H018、H072）：负号是单独的 “–”，后面的分数线是一串 “-”，负号不能被并进分数线。
     { file: 'NEAP/2007 NEAP Exam 2.pdf', corpus: true, note: 'H018：选项 D 是 −769/4，负号不能丢（否则 D、E 相同）', checks: [
       { s: '1', n: 9, has: ['-\\frac{769}{4}'] },

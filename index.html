@@ -3468,8 +3468,12 @@ function matrixColumns(atoms) {
 function matrixLabels(list, left, right, rows, columns, inner) {
   const size = left.size;
   const free = list.filter((a) => a !== left && a !== right && !inner.includes(a) && !a.delim);
+  // 行标签和矩阵之间不能隔着另一个括号：那是相邻矩阵（还没组装）的内容，不是标签（第 49 / 51 轮验收 G005、G088、H079：
+  // 右边的列向量先组装，把左边矩阵的最后一列当成了自己的行标签）。
+  const tall = list.filter((a) => a.delim && a !== left && a !== right && a.top <= left.bottom && a.bottom >= left.top);
+  const walled = (a) => tall.some((d) => (d.x0 >= a.x1 - 0.5 && d.x1 <= left.x0 + 0.5) || (d.x0 >= right.x1 - 0.5 && d.x1 <= a.x0 + 0.5));
   const sideLabels = (isSide) => {
-    const near = free.filter((a) => !a.box && a.top >= left.top - size && a.bottom <= left.bottom + size && isSide(a));
+    const near = free.filter((a) => !a.box && !walled(a) && a.top >= left.top - size && a.bottom <= left.bottom + size && isSide(a));
     const perRow = rows.map((row) => near.filter((a) => Math.abs(a.y - row.y) <= size * 0.5));
     const fits = perRow.every((group) => group.length >= 1 && group.length <= 3) && near.length === perRow.flat().length;
     return fits ? perRow : null;
@@ -3477,7 +3481,26 @@ function matrixLabels(list, left, right, rows, columns, inner) {
   const stack = (groups) => `\\begin{matrix} ${groups.map((group) => atomsToTex(group)).join(' \\\\ ')} \\end{matrix}`;
   const rightLabels = sideLabels((a) => a.x0 >= right.x1 - 1 && a.x0 - right.x1 <= size * 1.8);
   const leftLabels = sideLabels((a) => a.x1 <= left.x0 + 1 && left.x0 - a.x1 <= size * 1.8);
-  const above = free.filter((a) => !a.box && !a.floating && a.bottom <= left.top + 2 && left.top - a.bottom <= size * 1.5 && a.x0 >= left.x0 - size && a.x1 <= right.x1 + size);
+  const aboveRaw = free.filter((a) => !a.box && !a.floating && a.bottom <= left.top + 2 && left.top - a.bottom <= size * 1.5 && a.x0 >= left.x0 - size && a.x1 <= right.x1 + size);
+  // 列标签是各列上方单独的词（L M H、Sa Su、Mon Tue Wed）。按同一行的间距把字连成词：词伸出了候选范围，
+  // 说明这是上一行正文（“…defined as”，H079），不当列标签。
+  const wordOf = (a) => {
+    const word = new Set([a]);
+    let grown = true;
+    while (grown) {
+      grown = false;
+      free.forEach((b) => {
+        if (word.has(b) || b.box || Math.abs(b.y - a.y) >= 1) return;
+        if ([...word].some((w) => Math.max(b.x0 - w.x1, w.x0 - b.x1) <= w.size * 0.35)) { word.add(b); grown = true; }
+      });
+    }
+    return [...word];
+  };
+  const prose = aboveRaw.some((a) => {
+    const word = wordOf(a);
+    return word.some((b) => !aboveRaw.includes(b));
+  });
+  const above = prose ? [] : aboveRaw;
   const perColumn = columns.map((column) => above.filter((a) => {
     const middle = (column.x0 + column.x1) / 2;
     return Math.abs(centerX(a) - middle) <= Math.max((column.x1 - column.x0) / 2 + 1, size * 1.2);
