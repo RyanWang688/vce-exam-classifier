@@ -2789,7 +2789,10 @@ const MATH_IMPLAUSIBLE = /[^\u0000-ɏͰ-Ͽ -⯿\u{1D400}-\u{1D7FF}-�]/
 const SYMBOL_FONT = /(^|\+)Symbol(MT)?([,-]|$)/i;
 const SYMBOL_LETTERS = Object.fromEntries([...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz']
   .map((c, i) => [c, [...'ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖαβχδεφγηιϕκλμνοπθρστυϖωξψζ'][i]]));
-const symbolMisread = (glyph, ch) => SYMBOL_FONT.test(glyph.fontName || '') && /^[A-Za-z\u0080-ɏˆ-˝–-™]$/u.test(ch);
+// 只算 Symbol 字体自己排不出来的字符：拉丁字母、带重音的字母、印刷引号等；° ± × ÷ ¬ © ® · • ′ ″ … ƒ 是它本来就有的。
+const SYMBOL_OWN = new Set([...'°±×÷¬©®µ·ƒ']);
+const symbolMisread = (glyph, ch) => SYMBOL_FONT.test(glyph.fontName || '') && !SYMBOL_OWN.has(ch)
+  && /^[A-Za-z¡-ɏˆ˜–—‘-„†‡‰‹›]$/u.test(ch);
 
 // 缺字方框：12×12 位图的外圈几乎全黑、里面大部分是白的。
 function isBoxGlyph(signature) {
