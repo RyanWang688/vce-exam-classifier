@@ -2842,9 +2842,6 @@ const symbolCode = (glyph, ch) => {
   const code = ch.codePointAt(0);
   return code >= 0xf020 && code <= 0xf0fe ? SYMBOL_CODES[code - 0xf000] || null : null;
 };
-// 正文衬线字体（内嵌的 Times 子集常把字形放在私有区、没有 Unicode）：和同一字体家族的参考形状比，
-// 而不是和 Symbol 字体比（第 50-B 轮：开发集里约 64% 的认不出的字形属于这一类）。
-const SERIF_TEXT_FONT = /Times|Roman|Garamond|Palatino|Georgia|Century|Book ?Antiqua/i;
 // Cambria Math 里试卷会用到、原表没有的运算符和括号片段（从 Cambria Math 本身渲染）。
 const CAMBRIA_MATH_EXTRA = parseGlyphTable(`∖ c006003001800800e006003001800c006002 70 21 4 48
 ≈ 3807c14e387e83c0081007c17e3c7683e01c 48 -10 7 58
@@ -2887,13 +2884,10 @@ const CAMBRIA_MATH_EXTRA = parseGlyphTable(`∖ c006003001800800e006003001800c00
 const CAMBRIA_REFS_ALL = [...CAMBRIA_REFS, ...CAMBRIA_MATH_EXTRA];
 const VISIBLE_LABEL = /^[\u0021-\u007e\u0080-\ud7ff\u{1D400}-\u{1D7FF}]/u;
 const PRIVATE_OR_REPLACEMENT = /^[\ue000-\uf8ff\ufffd]/u;
-// 同一页上有可信编码的字形，作为认不出字形的参考（同一份文件里的同一种字，比任何外部参考表都更可靠）。
-const PAGE_REF_LIMIT = 160;
 
 async function resolveGlyphs(glyphs, context = {}) {
   const isCambria = (glyph) => /Cambria/i.test(glyph.fontName);
   const unknown = new Map();
-  const fromLabel = new Map(); // 字体 + 字符 → 一个由可信编码直接得到的字形（同页交叉参考用）。
   const labels = new Map(); // 字体 + Unicode → 用到的字形，检查标注是否重复。
   const sample = new Map(); // 每个字体一个可见字形，用来确认字体真的加载了。
   const settle = (glyph, ch) => {
@@ -2927,23 +2921,9 @@ async function resolveGlyphs(glyphs, context = {}) {
     else if (isCambria(glyph) || symbolMisread(glyph, ch)) unknown.set(`${glyph.font}\n${glyph.fontChar}`, glyph);
     else if (FIXED_GLYPHS[ch] && !blank) settle(glyph, FIXED_GLYPHS[ch]);
     else if (blank || /^[\u0000-\u001f\ue000-\uf8ff\ufffd]/u.test(ch)) unknown.set(`${glyph.font}\n${glyph.fontChar}`, glyph);
-    else {
-      settle(glyph, ch);
-      if (/^[!-~\u0370-\u03ff\u2000-\u2bff]$/u.test(glyph.ch) && !fromLabel.has(`${glyph.font}\n${glyph.ch}`)) fromLabel.set(`${glyph.font}\n${glyph.ch}`, glyph);
-    }
+    else settle(glyph, ch);
   });
   const found = new Map();
-  let pageRefs = null; // 同页可信字形的参考形状，第一次需要时才画。
-  const pageReferences = () => {
-    if (pageRefs) return pageRefs;
-    pageRefs = [];
-    for (const glyph of fromLabel.values()) {
-      if (pageRefs.length >= PAGE_REF_LIMIT) break;
-      const signature = glyphSignature(glyph.font, glyph.fontChar);
-      if (signature) pageRefs.push({ ch: glyph.ch, font: glyph.font, ...signature });
-    }
-    return pageRefs;
-  };
   const off = window.__glyphEngineOff || {}; // 调试：关掉第 50-B 轮的某一部分，比较前后结果。
   for (const [key, glyph] of unknown) {
     try { await document.fonts.load(`96px "${glyph.font}"`, glyph.fontChar); } catch (e) { /* 下面按无法识别处理 */ }
@@ -2951,10 +2931,8 @@ async function resolveGlyphs(glyphs, context = {}) {
     // 没有墨迹：字体正常时是空格；字体没加载时不能当空格丢掉。
     const probe = sample.get(glyph.font);
     const loaded = !probe || glyphSignature(probe.font, probe.fontChar);
-    // 只对没有编码（私有区、控制字符）的字形用 Times 参考表；空格编码上的字形照旧（VCAA 2023 General 的空格字形带墨迹）。
-    const serif = !off.serif && Boolean(glyph.clean.trim()) && SERIF_TEXT_FONT.test(glyph.fontName || '') && !/Symbol|Math|Wingding|Cambria/i.test(glyph.fontName || '');
     const cambriaRefs = off.cambriaExtra ? CAMBRIA_REFS : CAMBRIA_REFS_ALL;
-    const refs = isCambria(glyph) ? cambriaRefs : /Wingdings/i.test(glyph.fontName) ? WINGDINGS_REFS : serif ? TIMES_REFS : GLYPH_REFS;
+    const refs = isCambria(glyph) ? cambriaRefs : /Wingdings/i.test(glyph.fontName) ? WINGDINGS_REFS : GLYPH_REFS;
     // Word 的标注只有在同一字体里不重复时才可信。
     const visible = VISIBLE_LABEL.test(glyph.clean) && !PRIVATE_OR_REPLACEMENT.test(glyph.clean);
     const misread = symbolMisread(glyph, glyph.clean);
@@ -2962,8 +2940,6 @@ async function resolveGlyphs(glyphs, context = {}) {
     const info = {};
     let ch = signature ? matchGlyph(signature, refs, false, trusted ? glyph.clean : '', info) : (loaded ? ' ' : UNKNOWN_GLYPH);
     let source = signature ? 'shape' : 'no-ink';
-    // 正文衬线字体：Times 参考表认不出的，再和符号表比（公式里的希腊字母、运算符）。
-    if (ch === UNKNOWN_GLYPH && serif && signature) ch = matchGlyph(signature, GLYPH_REFS, false, '', info);
     if (ch === UNKNOWN_GLYPH && trusted && labels.get(`${glyph.font}\n${glyph.clean}`).size === 1) { ch = glyph.clean; source = 'label'; }
     if (ch === UNKNOWN_GLYPH && signature) { ch = matchGlyph(signature, refs, true, trusted ? glyph.clean : '', info); source = 'shape-relaxed'; }
     // 一个字形就画完的高括号（尺寸变体）：位图和同一种括号的上、下段都一样像，它就是这种括号本身。
@@ -2978,14 +2954,6 @@ async function resolveGlyphs(glyphs, context = {}) {
     if (ch === UNKNOWN_GLYPH && signature && /Times|Arial|Helvetica|Roman|Calibri|Garamond/i.test(glyph.fontName || '') && !/Symbol|Math|Wingding/i.test(glyph.fontName || '')) {
       const digit = matchGlyph(signature, digitRefs());
       if (/^\d$/.test(digit)) { ch = digit; source = 'digit'; }
-    }
-    // 同一页上有可信编码的字形作参考：先比同一个字体，再比整页。只接受唯一、清楚的匹配。
-    if (ch === UNKNOWN_GLYPH && signature && !off.pageRefs && glyph.clean.trim() && !isBoxGlyph(signature)) { // 空格编码上的字形不参与（同上）。
-      const refsHere = pageReferences();
-      const pick = (list) => (new Set(list.map((ref) => ref.ch)).size >= 2 ? matchGlyph(signature, list) : UNKNOWN_GLYPH);
-      let cross = pick(refsHere.filter((ref) => ref.font === glyph.font));
-      if (cross === UNKNOWN_GLYPH) cross = pick(refsHere);
-      if (cross !== UNKNOWN_GLYPH) { ch = cross; source = 'page-reference'; }
     }
     // 空格的字形有时会画成缺字方框。但 Cambria 公式字体里有墨迹、又不是方框的字形不能当空格丢掉（第 49 轮 G030：log 的小号 l、e 被吞掉）；
     // 正文字体的空格有时也带墨迹（VCAA 2023 General），不在此列。
@@ -11678,8 +11646,10 @@ async function analyze() {
       clearTimeout(bankTimer);
       await saveBankNow();
       const marks = state.questions.reduce((sum, q) => sum + (q.marks || 0), 0);
+      // 原卷没印分值（null）和 0 分不是一回事：合计只加有分值的题，另外写明几题没有分值。
+      const unmarked = state.questions.filter((q) => q.marks === null || q.marks === undefined).length;
       r.status = 'done';
-      r.note = `${state.questions.length} 题 ${marks} 分${state.meta.cover_check ? `（${state.meta.cover_check}）` : ''}`;
+      r.note = `${state.questions.length} 题 ${marks} 分${unmarked ? `（${unmarked} 题原卷没有分值）` : ''}${state.meta.cover_check ? `（${state.meta.cover_check}）` : ''}`;
     }
     render();
   }
