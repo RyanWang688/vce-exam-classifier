@@ -2782,8 +2782,8 @@ function matchGlyph(signature, refs, relaxed = false, hint = '') {
 // 没有可靠 Unicode 的字形按图形识别。字体常按页重新编号，所以按字体对象区分。
 // Word 导出的 Cambria 公式字体常带错误的 Unicode 表（把字形编号映射到埃塞俄比亚文、N'Ko、泰米尔文等），
 // 这类标注不能当结果用。只有数学里会出现的字符范围才算可信的标注（第 49 轮验收审查 G011、G105）。
-const MATH_PLAUSIBLE = /^[!-ɏͰ-Ͽ -⯿\u{1D400}-\u{1D7FF}]/u;
-const MATH_IMPLAUSIBLE = /[^\u0000-ɏͰ-Ͽ -⯿\u{1D400}-\u{1D7FF}-�]/u;
+const MATH_PLAUSIBLE = /^[!-ɏ̀-Ͽ -⯿\u{1D400}-\u{1D7FF}]/u; // 含组合附加符号（\hat、\bar、\ddot 的来源）。
+const MATH_IMPLAUSIBLE = /[^\u0000-ɏ̀-Ͽ -⯿\u{1D400}-\u{1D7FF}-�]/u;
 // 符号字体（Symbol）按自己的编码排字：字母位置上是希腊字母，高位是 ≤ ≥ ∫ 等。有的 PDF 用 Mac 或 Windows
 // 编码把这些字节解成了拉丁字母（p、q、Ú、£），要按字形重新认；认不出时字母按 Symbol 编码表换成希腊字母。
 const SYMBOL_FONT = /(^|\+)Symbol(MT)?([,-]|$)/i;
