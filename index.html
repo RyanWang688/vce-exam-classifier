@@ -3649,6 +3649,18 @@ function splitLines(atoms) {
       } else if (atom.y - line.y >= -s * 0.68 && atom.y - line.y <= s * 0.45) {
         fits = gapTo(atom, line) <= s * 0.8;
       }
+      // 小字号的分数作指数（(r₁)^{1/n}、u^{3/2}）：整个分数抬在本行上方，底边在基线以上，紧跟在本行一个字形后面。
+      // 它的中心离基线远，按距离归不进这一行，会自成一行插在两个选项之间（第 50-B 轮 P1，G016、NEAP 2019 A7）。
+      if (!fits && atom.box && atom.size < s * SCRIPT_RATIO) {
+        const raised = atom.bottom <= line.y - s * 0.1 && atom.bottom >= line.y - s * 0.95 && atom.top >= line.y - s * 2.4;
+        fits = raised && line.atoms.some((b) => !b.box && b.size >= s * SCRIPT_RATIO && b.x1 <= atom.x0 + s * 0.15 &&
+          atom.x0 - b.x1 <= s * 0.35 && b.top < atom.bottom);
+      }
+      // 高括号、高分数后面的指数：小字紧跟在这个高字形右边，基线在它的上部（Elite 2019 的 (x−75/6)²，G043）。
+      if (!fits && !atom.box && atom.size < s * SCRIPT_RATIO) {
+        fits = line.atoms.some((b) => (b.delim || b.stacked || b.box) && b.bottom - b.top > s * 1.3 && b.x1 <= atom.x0 + s * 0.15 &&
+          atom.x0 - b.x1 <= s * 0.35 && atom.y >= b.top - s * 0.2 && atom.y <= b.top + (b.bottom - b.top) * 0.45);
+      }
       // 二级上标：贴着已归行的小字。
       if (!fits && atom.size < s * SCRIPT_RATIO) {
         fits = line.atoms.some((b) => b.size < s * SCRIPT_RATIO + 0.01 && Math.abs(atom.y - b.y) <= b.size * 0.75 &&

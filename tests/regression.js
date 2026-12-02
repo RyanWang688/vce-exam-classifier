@@ -109,8 +109,8 @@
     { file: '2019/NEAP/2019-neap-exam-2.pdf', corpus: true, note: '积分号右边被积函数的指数（x²、u^{3/2}）不是积分上限，也不能丢掉（第 48 轮，积分修复差异核对发现：3 被丢失）', total: [26, 80], checks: [
       // ADR-002 之后：破折号分数线和斜线根号都还原了（1/6、√u、√(2x³+1)），3 也没有丢。
       { s: 'A', n: 7, has: ['\\int x^{2}\\sqrt{2x^{3}+1}', '\\frac{1}{6}\\int \\sqrt{u}du', '\\frac{3}{2}'], lacks: ['\\int^{2}', '\\int^{3', '\\int^{-', '3--'] },
-      // known：选项 E 的指数 3/2 还单独成一行，没有挂到 u 上（u^{3/2}），待做。
-      { s: 'A', n: 7, has: ['u^{\\frac{3}{2}}'], known: true },
+      // 第 50-B 轮 P1：选项 E 上方的指数 3/2 挂到 u 上（原来单独成一行）。
+      { s: 'A', n: 7, has: ['6\\int u^{\\frac{3}{2}}'] },
     ] },
     { file: '2005/[Specialist] 2005 MAV Exam 2.pdf', corpus: true, note: '小积分号正上方的分数上限 ¼ 和被积函数的 3 横向几乎对齐：完全在积分号上方的小字仍是上限（第 48 轮，积分修复后的回退）', checks: [
       { n: 2, has: ['\\int_{0}^{1'] },
@@ -166,6 +166,13 @@
     ] },
     { file: 'MAV/2003 MAV Exam 1.pdf', corpus: true, note: 'G024：Symbol 字体（Mac 编码）里的 θ、π、∫ 不能读成 q、p、Ú', checks: [
       { s: 'A', n: 3, has: ['\\int_{0}^{\\frac{\\pi }{3}}(a\\sin (\\theta )+b\\cos (\\theta ))d\\theta'], lacks: ['Ú', 'd\\mathrm{q}'] },
+    ] },
+    // 指数归属（第 50-B 轮 P1；G016）：选项行上方的指数属于本选项，区域切分不能把它分给上一个选项。
+    { file: '2018/NEAP/MAS 2018 NEAP EXAM 2.pdf', corpus: true, note: 'G016：选项 B、C 的 (r1)^{1/n} 的指数印在本行上方，不能落到上一个选项', checks: [
+      { s: 'A', n: 6, has: ['(r_{1})^{\\frac{1}{n}}\\operatorname{cis}'], lacks: ['(r_{1})\\operatorname{cis}'] },
+    ] },
+    { file: 'Elite/2019 Maths Methods 3 _ 4 (version 1)/2019 Methods 3 & 4 v1 Exam 2.pdf', corpus: true, note: 'G043：高括号 (x−75/6) 右上角的平方不能丢', checks: [
+      { s: 'B', n: 3, has: ['\\right)^{2}+\\frac{3}{2}'], lacks: ['\\right)+\\frac{3}{2}'] },
     ] },
     // 字形恢复（第 50-B 轮，机制级）：编码证据优先，形状只在同一字体家族里比，认不出的保持拒识。
     { file: 'girton/2016-girton-exam-2.pdf', corpus: true, note: 'Symbol 字体私有区 U+F0xx 按 Symbol 编码解码（U+F020 是空格），不能变成 �', checks: [
