@@ -2945,7 +2945,10 @@ async function resolveGlyphs(glyphs, context = {}) {
       if (dashSuspect(glyph, glyph.clean)) { if (isDashShape(signature)) { ch = '–'; source = 'shape'; } }
       else if (signature) {
         const seen = matchGlyph(signature, GLYPH_REFS, false, '', info);
-        if (seen !== UNKNOWN_GLYPH) { ch = seen; source = 'shape'; }
+        // 高括号的分段（上段、下段、竖直延长段）单看一个字形会被认成 | [ ] ( )，而这几种分段只能靠括号首尾区分；
+        // 候选里有括号分段时不改（MAV 2014 Exam 2：(πx/b) 的高括号被认成 |…|，比原来的乱码更糟，因为不再报警）。
+        const piece = (info.top || []).some((c) => '⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎪⎫⎬⎭'.includes(c));
+        if (seen !== UNKNOWN_GLYPH && !(piece && '|[]()'.includes(seen))) { ch = seen; source = 'shape'; }
       }
       // 结果和标注相同就不记证据（和直接用编码一样）；标注被字形改掉时记为 shape。
       found.set(key, { ch, source: ch === glyph.clean ? 'label-kept' : source, alternatives: null });

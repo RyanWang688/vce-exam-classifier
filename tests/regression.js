@@ -208,6 +208,10 @@
       { n: 9, has: ["g'(a)"], known: true },
       { n: 5, has: ['g:[-1,1]\\to R'], lacks: ['!'] },
     ] },
+    // knownParse：Section 1 的高括号分段（⎛⎜⎝ 等）没有组装成括号，本轮之前就是乱码（另一问题）。
+    { file: 'MAV/2014 MAV Exam 2.pdf', corpus: true, knownParse: ['1', '2', '4', '9', '22'], note: 'K125 同类：负号要认出；高括号的分段不能认成 |（会把括号变成绝对值）', checks: [
+      { s: '2', n: 2, has: ['g(x)=-10\\sin', 'f(x)=-2'], lacks: ['\\sin |\\frac'] },
+    ] },
     // 分数前的负号（第 51 轮验收 H018、H072）：负号是单独的 “–”，后面的分数线是一串 “-”，负号不能被并进分数线。
     { file: 'NEAP/2007 NEAP Exam 2.pdf', corpus: true, note: 'H018：选项 D 是 −769/4，负号不能丢（否则 D、E 相同）', checks: [
       { s: '1', n: 9, has: ['-\\frac{769}{4}'] },
