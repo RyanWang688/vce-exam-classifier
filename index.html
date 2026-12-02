@@ -3404,7 +3404,9 @@ function applyBigOperators(atoms) {
       let bestDistance = Infinity;
       ops.forEach((op) => {
         if (a === op || a.x1 < op.x0 - op.size * 0.6 || a.x0 > op.x1 + op.size * 3) return;
-        const d = Math.abs(a.y - geometry(op).mid);
+        // 同一行的几个积分号竖直距离一样：再按离积分号右边的水平距离区分，否则右边积分的上下限会归给左边的积分，
+        // 两边都用不上（第 51 轮验收 H056、H051）。
+        const d = Math.abs(a.y - geometry(op).mid) + Math.max(0, a.x0 - op.x1) * 0.5;
         if (d < bestDistance) { best = op; bestDistance = d; }
       });
       if (best) nearestOp.set(a, best);
@@ -4068,7 +4070,10 @@ function dashRules(atoms) {
   const dashes = atoms.filter((a) => hasChar(DASH_CHARS, a.ch)).sort((a, b) => a.y - b.y || a.x0 - b.x0);
   const runs = [];
   dashes.forEach((d) => {
-    const run = runs.find((r) => Math.abs(r.y - d.y) <= 0.5 && d.x0 - r.x1 <= d.size * 0.3 && d.x0 >= r.x0);
+    // 同一种破折号字形才连成一串；不同的字形（“–” 后面接一串 “-”）只有真的挨着才算一条线。分数前的负号常是
+    // 单独的 “–”，和后面的分数线隔着一点空隙，不能被并进分数线（第 51 轮验收 H018、H072）。
+    const run = runs.find((r) => Math.abs(r.y - d.y) <= 0.5 && d.x0 >= r.x0 &&
+      d.x0 - r.x1 <= d.size * (r.dashes[r.dashes.length - 1].ch === d.ch ? 0.3 : 0.05));
     if (run) { run.x1 = Math.max(run.x1, d.x1); run.dashes.push(d); } else runs.push({ x0: d.x0, x1: d.x1, y: d.y, size: d.size, dashes: [d] });
   });
   return runs.filter((r) => r.dashes.length >= 2 || r.x1 - r.x0 >= r.size * 0.9).map((r) => {

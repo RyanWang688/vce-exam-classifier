@@ -50,6 +50,8 @@
         { s: 'A', n: 4, has: ['k=\\frac{3}{2}'] },
         { s: 'A', n: 14, has: ['\\begin{cases}', '\\frac{1}{\\sqrt{2}}'] },
         { s: 'A', n: 19, has: ['\\sqrt{2}-2'] },
+        // 第 51 轮验收 H051：同一行两个积分，右边的 ∫_1^3 不能丢上下限。
+        { s: 'A', n: 17, has: ['>\\int_{1}^{3}f(x)dx'] },
       ],
     },
     {
@@ -173,6 +175,17 @@
     ] },
     { file: 'Elite/2019 Maths Methods 3 _ 4 (version 1)/2019 Methods 3 & 4 v1 Exam 2.pdf', corpus: true, note: 'G043：高括号 (x−75/6) 右上角的平方不能丢', checks: [
       { s: 'B', n: 3, has: ['\\right)^{2}+\\frac{3}{2}'], lacks: ['\\right)+\\frac{3}{2}'] },
+    ] },
+    // 分数前的负号（第 51 轮验收 H018、H072）：负号是单独的 “–”，后面的分数线是一串 “-”，负号不能被并进分数线。
+    { file: 'NEAP/2007 NEAP Exam 2.pdf', corpus: true, note: 'H018：选项 D 是 −769/4，负号不能丢（否则 D、E 相同）', checks: [
+      { s: '1', n: 9, has: ['-\\frac{769}{4}'] },
+    ] },
+    { file: '2007/NEAP/2007 NEAP Trial Exam 2.pdf', corpus: true, note: 'H072：−3π/4 ≤ Arg(z) 的负号不能丢', checks: [
+      { s: '1', n: 5, has: ['-\\frac{3\\pi }{4}\\le'] },
+    ] },
+    // 积分上下限归属（第 51 轮验收 H056、H051）：同一行两个积分号时，右边那个积分的上下限不能被左边的积分“认领”后丢掉。
+    { file: '2017/NEAP/Specialist Maths NEAP Exam 1 Questions Booklet 2017.pdf', corpus: true, note: 'H056：右边积分的上下限 1/p 到 1', checks: [
+      { n: 6, has: ['\\int_{\\frac{1}{p}}^{1}\\frac{1}{1+u^{2}}du'] },
     ] },
     // 字形恢复（第 50-B 轮，机制级）：编码证据优先，形状只在同一字体家族里比，认不出的保持拒识。
     { file: 'girton/2016-girton-exam-2.pdf', corpus: true, note: 'Symbol 字体私有区 U+F0xx 按 Symbol 编码解码（U+F020 是空格），不能变成 �', checks: [
