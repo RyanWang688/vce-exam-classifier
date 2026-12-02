@@ -145,6 +145,28 @@
       // known：下限 π/2 的破折号分数线压在积分号下方，还没还原（会触发“可能有没认出来的分数”）。
       { n: 4, has: ['\\int_{\\frac{\\pi }{2}}^{k}'], known: true },
     ] },
+    // 字体解码（ADR-002 验收审查 G 编号，第 49 轮）：Word 导出的 Cambria 公式字体常带错误的 Unicode 表，
+    // 不能把错误的字符（埃塞俄比亚文、N'Ko、泰米尔文）当成结果；符号字体里的字母要按字形认。
+    { file: 'Engage/2016-engage-a-exam-2.pdf', corpus: true, note: 'G011：log 的 o 和大括号不能变成埃塞俄比亚文字母', checks: [
+      { s: 'A', n: 1, has: ['f(x)=2\\log _{e}(\\frac{x}{2}-1)', '(\\frac{1}{2},\\infty )'], lacks: ['ቀ', 'ቁ', '݋', 'l݋g'] },
+    ] },
+    // knownParse：Q2 的积分被积函数被吸进下限（另一个问题，二维归属，待做）。
+    { file: 'QAT/2015 QAT Exam 1.pdf', corpus: true, knownParse: ['2'], note: 'G030：Cambria Math 里斜体 log 的 o 不能丢（o 和 omicron 形状相同）；认不出的小号字形不能当空格吞掉', checks: [
+      { n: 4, has: ['\\log _{5}(x-2)=\\log _{25}(x)'], lacks: ['l\\ g', '\\frac{og}{og'] },
+      // known：log_e b / log_e a 里的小号 l、e、b 形状有歧义，现在是 � 并报警，还没认出来。
+      { n: 4, has: ['\\frac{\\log _{e}b}{\\log _{e}a}'], known: true },
+    ] },
+    { file: 'TSSM/2024-tssm-units-3-4-exam-1.pdf', corpus: true, note: 'G055：同上，x log_e(x) 的 o 不能丢', checks: [
+      { n: 5, has: ['2x\\log _{e}(x)+x', '\\int_{1}^{e}x\\log _{e}(x)dx'], lacks: ['l\\ g'] },
+    ] },
+    { file: 'TSSM/2011 TSSM Exam 2.pdf', corpus: true, note: 'G105：k ∈ Z 的 ∈ 和分子里的小号 k 不能变成 N\'Ko / 泰米尔文字符', checks: [
+      { s: '1', n: 14, lacks: ['߳', '௞'] },
+      // known：∈ 和分子里的小号 k 现在是 � 并报警（不再静默出错），还没认出来。
+      { s: '1', n: 14, has: ['k\\in Z'], known: true },
+    ] },
+    { file: 'MAV/2003 MAV Exam 1.pdf', corpus: true, note: 'G024：Symbol 字体（Mac 编码）里的 θ、π、∫ 不能读成 q、p、Ú', checks: [
+      { s: 'A', n: 3, has: ['\\int_{0}^{\\frac{\\pi }{3}}(a\\sin (\\theta )+b\\cos (\\theta ))d\\theta'], lacks: ['Ú', 'd\\mathrm{q}'] },
+    ] },
     { file: 'NEAP/2018 NEAP Exam 1.pdf', corpus: true, note: '扫描件文字层题号前有杂点：“. Question 4 (4 marks)”', scan: true, total: [7, 40], checks: [] },
     { file: 'Engage/2006-engage-a-exam-1.pdf', corpus: true, note: '只有公式是文字、正文和题号是画出来的轮廓：要整页 OCR', scan: true, total: [10, 40], checks: [] },
     { file: 'Engage/2017-engage-exam-1.pdf', corpus: true, note: '同上，较新的版式', scan: true, total: [11, 40], checks: [] },
@@ -200,10 +222,12 @@
     }
     if (item.figures !== undefined && list.reduce((sum, q) => sum + (q.figures || []).length, 0) !== item.figures) failures.push('配图数量变了');
     // 扫描件的题目看裁图，OCR 还原的公式不显示，不要求能渲染。
-    if (!item.scan) list.forEach((q) => [q.text, ...q.sub_parts.map((p) => p.text)].forEach((text) => (text.match(/\\\[.*?\\\]|\\\(.*?\\\)/gs) || []).forEach((piece) => {
-      try { window.katex.renderToString(piece.slice(2, -2), { throwOnError: true }); } catch (e) { failures.push(`Q${q.question_number} 公式解析失败：${piece.slice(0, 50)}`); }
-    })));
+    // knownParse：已知解析失败、另有待办的题号（记入 known，不算本用例失败）。
     const known = [];
+    if (!item.scan) list.forEach((q) => [q.text, ...q.sub_parts.map((p) => p.text)].forEach((text) => (text.match(/\\\[.*?\\\]|\\\(.*?\\\)/gs) || []).forEach((piece) => {
+      const sink = (item.knownParse || []).includes(String(q.question_number)) ? known : failures;
+      try { window.katex.renderToString(piece.slice(2, -2), { throwOnError: true }); } catch (e) { sink.push(`Q${q.question_number} 公式解析失败：${piece.slice(0, 50)}`); }
+    })));
     item.checks.forEach((check) => {
       const sink = check.known ? known : failures;
       const q = question(list, check.s, check.n);

@@ -2275,7 +2275,6 @@ z fffe0ec1c0380380700e01c0381383707fff 47 0 4 38
 𝜇 18618610630c30c31c60c7cd404c00c00c00 47 20 1 52
 𝜈 303d8318318618618418c1881901a00e00c0 48 1 1 48
 𝜉 0e1030180180078700c00e007c00700300c0 70 21 4 43
-𝜊 07c1c6307703603e07e07c06c0ee0c6383e0 48 1 5 43
 𝜋 3ff7ff908118118310310330230630634e18 47 1 2 56
 𝜌 03c0c3183303303306306718660400c00c00 48 21 1 50
 𝜍 07f386700e00e00e007001e00380380300c0 48 21 4 39
@@ -2781,6 +2780,27 @@ function matchGlyph(signature, refs, relaxed = false, hint = '') {
 }
 
 // 没有可靠 Unicode 的字形按图形识别。字体常按页重新编号，所以按字体对象区分。
+// Word 导出的 Cambria 公式字体常带错误的 Unicode 表（把字形编号映射到埃塞俄比亚文、N'Ko、泰米尔文等），
+// 这类标注不能当结果用。只有数学里会出现的字符范围才算可信的标注（第 49 轮验收审查 G011、G105）。
+const MATH_PLAUSIBLE = /^[!-ɏͰ-Ͽ -⯿\u{1D400}-\u{1D7FF}]/u;
+const MATH_IMPLAUSIBLE = /[^\u0000-ɏͰ-Ͽ -⯿\u{1D400}-\u{1D7FF}-�]/u;
+// 符号字体（Symbol）按自己的编码排字：字母位置上是希腊字母，高位是 ≤ ≥ ∫ 等。有的 PDF 用 Mac 或 Windows
+// 编码把这些字节解成了拉丁字母（p、q、Ú、£），要按字形重新认；认不出时字母按 Symbol 编码表换成希腊字母。
+const SYMBOL_FONT = /(^|\+)Symbol(MT)?([,-]|$)/i;
+const SYMBOL_LETTERS = Object.fromEntries([...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz']
+  .map((c, i) => [c, [...'ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖαβχδεφγηιϕκλμνοπθρστυϖωξψζ'][i]]));
+const symbolMisread = (glyph, ch) => SYMBOL_FONT.test(glyph.fontName || '') && /^[A-Za-z\u0080-ɏˆ-˝–-™]$/u.test(ch);
+
+// 缺字方框：12×12 位图的外圈几乎全黑、里面大部分是白的。
+function isBoxGlyph(signature) {
+  let edge = 0, edgeDark = 0, inner = 0, innerDark = 0;
+  for (let v = 0; v < 12; v++) for (let u = 0; u < 12; u++) {
+    const dark = signature.bits[v * 12 + u];
+    if (v === 0 || v === 11 || u === 0 || u === 11) { edge++; edgeDark += dark; } else if (v > 1 && v < 10 && u > 1 && u < 10) { inner++; innerDark += dark; }
+  }
+  return edgeDark >= edge * 0.85 && innerDark <= inner * 0.4; // 方框里有时画着问号。
+}
+
 async function resolveGlyphs(glyphs) {
   const isCambria = (glyph) => /Cambria/i.test(glyph.fontName);
   const unknown = new Map();
@@ -2801,7 +2821,7 @@ async function resolveGlyphs(glyphs) {
     if (/^[0-9A-Za-z\u{1D400}-\u{1D7FF}]/u.test(ch) && !sample.has(glyph.font)) sample.set(glyph.font, glyph);
     // 子集字体可能把 = 放在空格的编码上，所以空白字符也要看有没有墨迹。
     const blank = !ch.trim() && glyph.x1 - glyph.x0 > 0.5 && !/^[\s]$/.test(glyph.fontChar || ' ');
-    if (isCambria(glyph)) unknown.set(`${glyph.font}\n${glyph.fontChar}`, glyph);
+    if (isCambria(glyph) || symbolMisread(glyph, ch)) unknown.set(`${glyph.font}\n${glyph.fontChar}`, glyph);
     else if (FIXED_GLYPHS[ch] && !blank) settle(glyph, FIXED_GLYPHS[ch]);
     else if (blank || /^[\u0000-\u001f\ue000-\uf8ff\ufffd]/u.test(ch)) unknown.set(`${glyph.font}\n${glyph.fontChar}`, glyph);
     else settle(glyph, ch);
@@ -2817,15 +2837,20 @@ async function resolveGlyphs(glyphs) {
     let ch = signature ? matchGlyph(signature, refs) : (loaded ? ' ' : UNKNOWN_GLYPH);
     // Word 的标注只有在同一字体里不重复时才可信。
     const visible = /^[\u0021-\u007e\u0080-\ud7ff\u{1D400}-\u{1D7FF}]/u.test(glyph.clean) && !/^[\ue000-\uf8ff\ufffd]/u.test(glyph.clean);
-    if (ch === UNKNOWN_GLYPH && visible && labels.get(`${glyph.font}\n${glyph.clean}`).size === 1) ch = glyph.clean;
-    if (ch === UNKNOWN_GLYPH && signature) ch = matchGlyph(signature, refs, true, glyph.clean);
+    const misread = symbolMisread(glyph, glyph.clean);
+    const trusted = visible && MATH_PLAUSIBLE.test(glyph.clean) && !misread;
+    if (ch === UNKNOWN_GLYPH && trusted && labels.get(`${glyph.font}\n${glyph.clean}`).size === 1) ch = glyph.clean;
+    if (ch === UNKNOWN_GLYPH && signature) ch = matchGlyph(signature, refs, true, trusted ? glyph.clean : '');
+    if (ch === UNKNOWN_GLYPH && misread && SYMBOL_LETTERS[glyph.clean]) ch = SYMBOL_LETTERS[glyph.clean];
     if (ch === UNKNOWN_GLYPH && signature && isArrowPiece(signature)) ch = ARROW_PIECE;
     // 有的老 PDF 正文字体缺编码表，数字变成控制字符（“� marks”）。正文字体里认不出的字形和标准数字比对。
     if (ch === UNKNOWN_GLYPH && signature && /Times|Arial|Helvetica|Roman|Calibri|Garamond/i.test(glyph.fontName || '') && !/Symbol|Math|Wingding/i.test(glyph.fontName || '')) {
       const digit = matchGlyph(signature, digitRefs());
       if (/^\d$/.test(digit)) ch = digit;
     }
-    if (ch === UNKNOWN_GLYPH && (glyph.isSpace || !glyph.clean.trim())) ch = ' '; // 空格的字形有时会画成缺字方框。
+    // 空格的字形有时会画成缺字方框。但 Cambria 公式字体里有墨迹、又不是方框的字形不能当空格丢掉（第 49 轮 G030：log 的小号 l、e 被吞掉）；
+    // 正文字体的空格有时也带墨迹（VCAA 2023 General），不在此列。
+    if (ch === UNKNOWN_GLYPH && (glyph.isSpace || (!glyph.clean.trim() && (!signature || !isCambria(glyph) || isBoxGlyph(signature))))) ch = ' ';
     found.set(key, ch);
   }
   glyphs.forEach((glyph) => {
@@ -3863,6 +3888,8 @@ function mathProblems(text) {
   if (text.includes('EQUATION OR OBJECT: unreadable')) problems.push('有没转换的公式对象');
   if (/[-�]/.test(text)) problems.push('有无法识别的符号');
   if (/-{2,}|–{2,}/.test(text)) problems.push('可能有没认出来的分数');
+  // 公式里出现数学不会用到的文字：字体的 Unicode 表错了（第 49 轮验收审查 G011、G105）。
+  if ((text.match(/\\\(.*?\\\)|\\\[.*?\\\]/gs) || []).some((piece) => MATH_IMPLAUSIBLE.test(piece))) problems.push('有无法识别的符号');
   if (/\\sqrt\{\\overline|\\sqrt\{\\sqrt|\\sqrt\[\\frac/.test(text)) problems.push('根号范围不确定');
   if (/\\\(\s*\\\)/.test(text)) problems.push('有空的公式');
   if (typeof window.katex === 'object') {
