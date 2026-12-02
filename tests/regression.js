@@ -156,7 +156,7 @@
       // known：log_e b / log_e a 里的小号 l、e、b 形状有歧义，现在是 � 并报警，还没认出来。
       { n: 4, has: ['\\frac{\\log _{e}b}{\\log _{e}a}'], known: true },
     ] },
-    { file: 'TSSM/2024-tssm-units-3-4-exam-1.pdf', corpus: true, note: 'G055：同上，x log_e(x) 的 o 不能丢', checks: [
+    { file: 'TSSM/2024-tssm-units-3-4-exam-1.pdf', corpus: true, glyphAlternatives: true, note: 'G055：同上，x log_e(x) 的 o 不能丢；o 和 omicron 形状相同，证据里要留下 omicron 这个候选', checks: [
       { n: 5, has: ['2x\\log _{e}(x)+x', '\\int_{1}^{e}x\\log _{e}(x)dx'], lacks: ['l\\ g'] },
     ] },
     { file: 'TSSM/2011 TSSM Exam 2.pdf', corpus: true, note: 'G105：k ∈ Z 的 ∈ 和分子里的小号 k 不能变成 N\'Ko / 泰米尔文字符', checks: [
@@ -166,6 +166,27 @@
     ] },
     { file: 'MAV/2003 MAV Exam 1.pdf', corpus: true, note: 'G024：Symbol 字体（Mac 编码）里的 θ、π、∫ 不能读成 q、p、Ú', checks: [
       { s: 'A', n: 3, has: ['\\int_{0}^{\\frac{\\pi }{3}}(a\\sin (\\theta )+b\\cos (\\theta ))d\\theta'], lacks: ['Ú', 'd\\mathrm{q}'] },
+    ] },
+    // 字形恢复（第 50-B 轮，机制级）：编码证据优先，形状只在同一字体家族里比，认不出的保持拒识。
+    { file: 'girton/2016-girton-exam-2.pdf', corpus: true, note: 'Symbol 字体私有区 U+F0xx 按 Symbol 编码解码（U+F020 是空格），不能变成 �', checks: [
+      { s: 'B', n: 2, lacks: ['�'] },
+    ] },
+    { file: 'Heffernan/2023-heffernan-units-3-4-exam-2.pdf', corpus: true, note: '同上：选项字母两边的 Symbol 空格不能变成 �', checks: [
+      { s: 'A', n: 1, lacks: ['�'] },
+    ] },
+    { file: 'QAT/2015 QAT Exam 2.pdf', corpus: true, note: '一个字形画完的高方括号（尺寸变体）和 × 要认出来：同一个字在两张参考表里各有一份时不算歧义', checks: [
+      { s: '1', n: 1, lacks: ['([(y)�)'] },
+    ] },
+    // 保护：前几轮修好的导数撇号、版权页脚、组合修饰符不能被字形恢复破坏（第 49 轮中间版本出过这些问题）。
+    // knownParse：Q15 的公式乱码在 b96304e 就已存在（另一问题）。
+    { file: 'SACE/2015.pdf', corpus: true, knownParse: ['15'], note: '保护：Symbol 字体的撇号 ′ 是导数，不能变成向量箭头', checks: [
+      { n: 12, has: ["f'(x)"], lacks: ['f⃗'] },
+    ] },
+    { file: 'Kilbaha/2010 Kilbaha Exam 1.pdf', corpus: true, note: '保护：页脚的 © 要认出来，页脚不能混进题干', checks: [
+      { n: 1, lacks: ['KILBAHA PTY'] }, { n: 5, lacks: ['KILBAHA PTY'] },
+    ] },
+    { file: 'Engage/2016-engage-a-exam-1.pdf', corpus: true, note: '保护：组合附加符号 ^ 是 \\hat，不能变成向量箭头', checks: [
+      { n: 9, has: ['\\hat{p}'], lacks: ['p⃗'] },
     ] },
     { file: 'NEAP/2018 NEAP Exam 1.pdf', corpus: true, note: '扫描件文字层题号前有杂点：“. Question 4 (4 marks)”', scan: true, total: [7, 40], checks: [] },
     { file: 'Engage/2006-engage-a-exam-1.pdf', corpus: true, note: '只有公式是文字、正文和题号是画出来的轮廓：要整页 OCR', scan: true, total: [10, 40], checks: [] },
@@ -215,6 +236,8 @@
       const missing = list.filter((q) => !q.heading_box).map((q) => `${(q.section || '').slice(-1)}${q.question_number}`);
       if (missing.length) failures.push(`没有记下题号位置：${missing.join('、')}`);
     }
+    // glyphAlternatives：形状相同、编码不可靠的字形（o / omicron）要在字形证据里留下候选，而不是悄悄定成一个。
+    if (item.glyphAlternatives && !((state.meta.glyph_evidence || {}).entries || []).some((e) => (e.alternatives || []).length)) failures.push('字形证据里没有记下候选');
     if (item.flagged !== undefined && list.filter((q) => q.math_problems.length).length !== item.flagged) failures.push('待核对题数变了');
     if (item.scoredB !== undefined) {
       const count = list.filter((q) => (q.section || '').endsWith('B')).flatMap((q) => q.sub_parts.filter((p) => p.marks)).length;

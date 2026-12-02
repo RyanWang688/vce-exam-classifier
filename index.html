@@ -2275,6 +2275,7 @@ z fffe0ec1c0380380700e01c0381383707fff 47 0 4 38
 𝜇 18618610630c30c31c60c7cd404c00c00c00 47 20 1 52
 𝜈 303d8318318618618418c1881901a00e00c0 48 1 1 48
 𝜉 0e1030180180078700c00e007c00700300c0 70 21 4 43
+𝜊 07c1c6307703603e07e07c06c0ee0c6383e0 48 1 5 43
 𝜋 3ff7ff908118118310310330230630634e18 47 1 2 56
 𝜌 03c0c3183303303306306718660400c00c00 48 21 1 50
 𝜍 07f386700e00e00e007001e00380380300c0 48 21 4 39
@@ -2751,7 +2752,12 @@ function glyphSignature(font, ch) {
   return { bits, top: (140 - top) / px, bottom: (bottom + 1 - 140) / px, left: (left - 60) / px, width: w / px };
 }
 
-function matchGlyph(signature, refs, relaxed = false, hint = '') {
+// 形状完全相同、只能靠编码区分的字形对（拉丁 o 和希腊 omicron 等）。没有可靠编码时取拉丁字母，
+// 并把另一个作为候选记进证据（info.alternatives），不当成确定的结果（第 50-B 轮）。
+const SHAPE_TWINS = new Map([['𝑜', '𝜊'], ['o', 'ο'], ['O', 'Ο'], ['𝑂', '𝛰']]);
+const twinOf = (a, b) => SHAPE_TWINS.get(a) === b ? a : SHAPE_TWINS.get(b) === a ? b : null;
+
+function matchGlyph(signature, refs, relaxed = false, hint = '', info = null) {
   const scored = refs.map((ref) => {
     let differ = 0;
     for (let i = 0; i < 144; i++) if (ref.bits[i] !== signature.bits[i]) differ += 1;
@@ -2759,7 +2765,11 @@ function matchGlyph(signature, refs, relaxed = false, hint = '') {
     const shape = Math.abs(ref.top - signature.top) + Math.abs(ref.bottom - signature.bottom) + Math.abs(ref.width - signature.width) + leftGap;
     return { ch: ref.ch, score: differ / 144 + shape * 0.7 };
   }).sort((a, b) => a.score - b.score);
-  const [best, next] = scored;
+  // 同一个字在几张参考表里各有一份：和“下一个不同的字”比差距，不能和自己的另一份比（第 50-B 轮：× 因此认不出）。
+  const distinct = (list) => list.filter((item, i) => list.findIndex((other) => other.ch === item.ch) === i);
+  const ranked = distinct(scored);
+  const [best, next = { ch: '', score: Infinity }] = ranked;
+  if (info) info.top = ranked.slice(0, 3).map((item) => item.ch);
   if (relaxed) {
     // 上下标和大号运算符是字体里的变体，大小不同但形状相近：只比位图。
     const shapes = refs.map((ref) => {
@@ -2767,14 +2777,25 @@ function matchGlyph(signature, refs, relaxed = false, hint = '') {
       for (let i = 0; i < 144; i++) if (ref.bits[i] !== signature.bits[i]) differ += 1;
       return { ch: ref.ch, score: differ / 144 };
     }).sort((a, b) => a.score - b.score);
-    if (shapes[0].ch === hint && shapes[0].score <= 0.25) return hint;
+    const unique = distinct(shapes);
+    if (unique[0].ch === hint && unique[0].score <= 0.25) return hint;
     const limit = relaxed === true ? 0.17 : relaxed;
-    return shapes[0].score <= limit && shapes[1].score - shapes[0].score >= 0.05 ? shapes[0].ch : UNKNOWN_GLYPH;
+    if (info) info.relaxedTop = unique.slice(0, 3).map((item) => [item.ch, item.score]);
+    const second = unique[1] ? unique[1].score : Infinity;
+    return unique[0].score <= limit && second - unique[0].score >= 0.05 ? unique[0].ch : UNKNOWN_GLYPH;
   }
   // ⎜⎢⎟⎥⎪ 形状几乎相同，由所在括号的首尾决定，这里不算歧义。
   const extender = (ch) => '⎜⎢⎟⎥⎪⎮'.includes(ch);
   const margin = next.score - best.score;
+  const third = ranked[2];
   if (best.score > 0.25 || (best.score > 0.16 && margin < 0.12) || (best.score > 0.13 && margin < 0.06)) return UNKNOWN_GLYPH;
+  const latin = margin < 0.01 ? twinOf(best.ch, next.ch) : null;
+  if (latin) {
+    if (third && third.score - best.score < 0.03) return UNKNOWN_GLYPH;
+    if (hint === best.ch || hint === next.ch) return hint; // 可信的编码能区分双胞胎字形。
+    if (info) info.alternatives = [latin === best.ch ? next.ch : best.ch];
+    return latin;
+  }
   if (next.score - best.score < 0.03 && !(extender(best.ch) && extender(next.ch))) return UNKNOWN_GLYPH;
   return best.ch;
 }
@@ -2804,14 +2825,91 @@ function isBoxGlyph(signature) {
   return edgeDark >= edge * 0.85 && innerDark <= inner * 0.4; // 方框里有时画着问号。
 }
 
-async function resolveGlyphs(glyphs) {
+// Symbol 字体的编码表（Adobe Symbol Encoding，0x20–0xFE）。Windows 把 Symbol 字体的字节 xx 放在私有区 U+F0xx，
+// 这是字体自己的编码证据，可以直接解码（第 50-B 轮：girton、Heffernan 2023 的 U+F020 是空格，U+F0D3 是 ©）。
+const SYMBOL_CODES = (() => {
+  const map = {};
+  const put = (start, chars) => [...chars].forEach((ch, i) => { if (ch !== '\u0000') map[start + i] = ch; });
+  put(0x20, ' !∀#∃%&∋()∗+,−./0123456789:;<=>?≅ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ[∴]⊥_‾αβχδεφγηιϕκλμνοπθρστυϖωξψζ{|}∼');
+  put(0xa0, ' ϒ′≤⁄∞ƒ♣♦♥♠↔←↑→↓°±″≥×∝∂•÷≠≡≈…⏐⎯↵ℵℑℜ℘⊗⊕∅∩∪⊃⊇⊄⊂⊆∈∉∠∇®©™∏√⋅¬∧∨⇔⇐⇑⇒⇓◊〈®©™∑⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪\u0000〉∫⌠⎮⌡⎞⎟⎠⎤⎥⎦⎫⎬⎭');
+  return map;
+})();
+// Adobe 给 Symbol 字体衬线版 © ® ™ 用的私有区码位。
+const ADOBE_SYMBOL_PUA = { '': '©', '': '®', '': '™' };
+const symbolCode = (glyph, ch) => {
+  if (!SYMBOL_FONT.test(glyph.fontName || '') || [...ch].length !== 1) return null;
+  if (ADOBE_SYMBOL_PUA[ch]) return ADOBE_SYMBOL_PUA[ch];
+  const code = ch.codePointAt(0);
+  return code >= 0xf020 && code <= 0xf0fe ? SYMBOL_CODES[code - 0xf000] || null : null;
+};
+// 正文衬线字体（内嵌的 Times 子集常把字形放在私有区、没有 Unicode）：和同一字体家族的参考形状比，
+// 而不是和 Symbol 字体比（第 50-B 轮：开发集里约 64% 的认不出的字形属于这一类）。
+const SERIF_TEXT_FONT = /Times|Roman|Garamond|Palatino|Georgia|Century|Book ?Antiqua/i;
+// Cambria Math 里试卷会用到、原表没有的运算符和括号片段（从 Cambria Math 本身渲染）。
+const CAMBRIA_MATH_EXTRA = parseGlyphTable(`∖ c006003001800800e006003001800c006002 70 21 4 48
+≈ 3807c14e387e83c0081007c17e3c7683e01c 48 -10 7 58
+∼ 1003817c17c17e34e3c7287e83e83c83c008 38 -20 6 58
+⇒ 008008004ffe002003003002ffc004008000 53 -3 6 75
+⇔ 1082042047fe4028018014027fe204204108 54 -3 5 93
+· 1f83fe7fe7ffffffffffffff7ff7fe3fe1f8 35 -23 8 11
+× c03e0770e3981f00f00f019831860ec07803 55 -1 9 53
+% 7049088888908b092a74904109108110920e 68 6 5 78
+⊂ 1ff7ff400c00c00c00c00c00c004007ff1ff 52 -6 7 60
+⊆ 3ff600c00c00c00c00c006003ff000000fff 60 0 7 60
+∂ 07c1060030031ff307606e06c0ec0ce183e0 70 1 4 45
+∠ 0080180180300600c0180180300600c00fff 56 -2 4 58
+≡ ffffff000000000ffffff000000000ffffff 52 -5 7 60
+∓ fff000060060060060fff060060060060060 72 3 7 60
+∘ 0f83fc70ee07e07c03c03e07e0770e3fc1f8 44 -14 6 31
+⎛ 01e03c0780f01e03c07c0780f80f80f80f80 146 0 11 27
+⎜ ffffffffffffffffffffffffffffffffffff 123 0 11 10
+⎝ c006006003003001800c0060030018004003 146 0 17 57
+⎞ f803c01e00f007803c03e03e01f01f01f01f 146 0 38 27
+⎟ ffffffffffffffffffffffffffffffffffff 123 0 54 10
+⎠ 00300600600c00c0180300600c0180200c00 146 -1 2 57
+⎡ f00f00f00f00f00f00f00f00f00f00f00f00 121 0 4 29
+⎢ ffffffffffffffffffffffffffffffffffff 123 0 4 9
+⎣ f00f00f00f00f00f00f00f00f00f00f00f00 122 0 4 29
+⎤ 00f00f00f00f00f00f00f00f00f00f00f00f 121 0 2 29
+⎥ ffffffffffffffffffffffffffffffffffff 123 0 21 10
+⎦ 00f00f00f00f00f00f00f00f00f00f00f00f 122 0 2 29
+⎧ 00e0e0180380700f00e00e00e00e00e00e00 124 0 29 38
+⎨ 01c030f0007001c00e00f00f00f00f00f00f 146 0 8 31
+⎩ e00e00e00e00e00e00f007003801c00e000e 125 0 29 38
+⎪ ffffffffffffffffffffffffffffffffffff 123 0 29 10
+⎫ 70007003801c00e00f007007007007007007 124 0 2 38
+⎬ 7800c000f0e0380700f00f00f00f00f00f00 146 0 29 31
+⎭ 00700700700700700700e00e01c038070700 125 0 2 38
+∴ 0600f00f0060000000000000606f0ff0f606 49 -8 7 43
+! fff7fe7fe7fe7fc3fc3f03f0000000ffeffe 67 0 9 10
+? 3fce0f00700f00e0180600c00000001e01e0 68 0 4 34
+″ 3c73c738e38e70c70c61c61c618e18c10c30 77 -46 5 33`);
+const CAMBRIA_REFS_ALL = [...CAMBRIA_REFS, ...CAMBRIA_MATH_EXTRA];
+const VISIBLE_LABEL = /^[\u0021-\u007e\u0080-\ud7ff\u{1D400}-\u{1D7FF}]/u;
+const PRIVATE_OR_REPLACEMENT = /^[\ue000-\uf8ff\ufffd]/u;
+// 同一页上有可信编码的字形，作为认不出字形的参考（同一份文件里的同一种字，比任何外部参考表都更可靠）。
+const PAGE_REF_LIMIT = 160;
+
+async function resolveGlyphs(glyphs, context = {}) {
   const isCambria = (glyph) => /Cambria/i.test(glyph.fontName);
   const unknown = new Map();
+  const fromLabel = new Map(); // 字体 + 字符 → 一个由可信编码直接得到的字形（同页交叉参考用）。
   const labels = new Map(); // 字体 + Unicode → 用到的字形，检查标注是否重复。
   const sample = new Map(); // 每个字体一个可见字形，用来确认字体真的加载了。
   const settle = (glyph, ch) => {
     glyph.mathItalic = /[\u{1D400}-\u{1D7CD}ℎ]/u.test(ch);
     glyph.ch = /[\u{1D400}-\u{1D7FF}ﬀ-ﬆℎ]/u.test(ch) ? ch.normalize('NFKC') : ch;
+  };
+  // 证据：没有直接用 PDF 编码的字形，记下它的字是怎么来的（编码表 / 形状 / 同页参考 / 拒识）和候选。
+  const evidence = context.evidence || null;
+  const round = (v) => Math.round(v * 10) / 10;
+  const note = (glyph, ch, source, alternatives = null) => {
+    if (!evidence) return;
+    const key = `${context.page}\n${glyph.font}\n${glyph.fontChar}`;
+    const hit = evidence.get(key);
+    if (hit) { hit.count += 1; return; }
+    evidence.set(key, { page: context.page || null, font: (glyph.fontName || '').replace(/^.*\+/, ''), raw: glyph.clean ?? glyph.unicode ?? '',
+      ch, source, alternatives, x0: round(glyph.x0), y: round(glyph.y), size: round(glyph.size || 0), count: 1 });
   };
   glyphs.forEach((glyph) => {
     let ch = glyph.unicode || '';
@@ -2824,40 +2922,83 @@ async function resolveGlyphs(glyphs) {
     if (/^[0-9A-Za-z\u{1D400}-\u{1D7FF}]/u.test(ch) && !sample.has(glyph.font)) sample.set(glyph.font, glyph);
     // 子集字体可能把 = 放在空格的编码上，所以空白字符也要看有没有墨迹。
     const blank = !ch.trim() && glyph.x1 - glyph.x0 > 0.5 && !/^[\s]$/.test(glyph.fontChar || ' ');
-    if (isCambria(glyph) || symbolMisread(glyph, ch)) unknown.set(`${glyph.font}\n${glyph.fontChar}`, glyph);
+    const coded = symbolCode(glyph, ch);
+    if (coded) { settle(glyph, coded); note(glyph, coded, 'font-code'); }
+    else if (isCambria(glyph) || symbolMisread(glyph, ch)) unknown.set(`${glyph.font}\n${glyph.fontChar}`, glyph);
     else if (FIXED_GLYPHS[ch] && !blank) settle(glyph, FIXED_GLYPHS[ch]);
     else if (blank || /^[\u0000-\u001f\ue000-\uf8ff\ufffd]/u.test(ch)) unknown.set(`${glyph.font}\n${glyph.fontChar}`, glyph);
-    else settle(glyph, ch);
+    else {
+      settle(glyph, ch);
+      if (/^[!-~\u0370-\u03ff\u2000-\u2bff]$/u.test(glyph.ch) && !fromLabel.has(`${glyph.font}\n${glyph.ch}`)) fromLabel.set(`${glyph.font}\n${glyph.ch}`, glyph);
+    }
   });
   const found = new Map();
+  let pageRefs = null; // 同页可信字形的参考形状，第一次需要时才画。
+  const pageReferences = () => {
+    if (pageRefs) return pageRefs;
+    pageRefs = [];
+    for (const glyph of fromLabel.values()) {
+      if (pageRefs.length >= PAGE_REF_LIMIT) break;
+      const signature = glyphSignature(glyph.font, glyph.fontChar);
+      if (signature) pageRefs.push({ ch: glyph.ch, font: glyph.font, ...signature });
+    }
+    return pageRefs;
+  };
+  const off = window.__glyphEngineOff || {}; // 调试：关掉第 50-B 轮的某一部分，比较前后结果。
   for (const [key, glyph] of unknown) {
     try { await document.fonts.load(`96px "${glyph.font}"`, glyph.fontChar); } catch (e) { /* 下面按无法识别处理 */ }
     const signature = glyphSignature(glyph.font, glyph.fontChar);
     // 没有墨迹：字体正常时是空格；字体没加载时不能当空格丢掉。
     const probe = sample.get(glyph.font);
     const loaded = !probe || glyphSignature(probe.font, probe.fontChar);
-    const refs = isCambria(glyph) ? CAMBRIA_REFS : /Wingdings/i.test(glyph.fontName) ? WINGDINGS_REFS : GLYPH_REFS;
-    let ch = signature ? matchGlyph(signature, refs) : (loaded ? ' ' : UNKNOWN_GLYPH);
+    // 只对没有编码（私有区、控制字符）的字形用 Times 参考表；空格编码上的字形照旧（VCAA 2023 General 的空格字形带墨迹）。
+    const serif = !off.serif && Boolean(glyph.clean.trim()) && SERIF_TEXT_FONT.test(glyph.fontName || '') && !/Symbol|Math|Wingding|Cambria/i.test(glyph.fontName || '');
+    const cambriaRefs = off.cambriaExtra ? CAMBRIA_REFS : CAMBRIA_REFS_ALL;
+    const refs = isCambria(glyph) ? cambriaRefs : /Wingdings/i.test(glyph.fontName) ? WINGDINGS_REFS : serif ? TIMES_REFS : GLYPH_REFS;
     // Word 的标注只有在同一字体里不重复时才可信。
-    const visible = /^[\u0021-\u007e\u0080-\ud7ff\u{1D400}-\u{1D7FF}]/u.test(glyph.clean) && !/^[\ue000-\uf8ff\ufffd]/u.test(glyph.clean);
+    const visible = VISIBLE_LABEL.test(glyph.clean) && !PRIVATE_OR_REPLACEMENT.test(glyph.clean);
     const misread = symbolMisread(glyph, glyph.clean);
     const trusted = visible && MATH_PLAUSIBLE.test(glyph.clean) && !misread;
-    if (ch === UNKNOWN_GLYPH && trusted && labels.get(`${glyph.font}\n${glyph.clean}`).size === 1) ch = glyph.clean;
-    if (ch === UNKNOWN_GLYPH && signature) ch = matchGlyph(signature, refs, true, trusted ? glyph.clean : '');
-    if (ch === UNKNOWN_GLYPH && misread && SYMBOL_LETTERS[glyph.clean]) ch = SYMBOL_LETTERS[glyph.clean];
-    if (ch === UNKNOWN_GLYPH && signature && isArrowPiece(signature)) ch = ARROW_PIECE;
+    const info = {};
+    let ch = signature ? matchGlyph(signature, refs, false, trusted ? glyph.clean : '', info) : (loaded ? ' ' : UNKNOWN_GLYPH);
+    let source = signature ? 'shape' : 'no-ink';
+    // 正文衬线字体：Times 参考表认不出的，再和符号表比（公式里的希腊字母、运算符）。
+    if (ch === UNKNOWN_GLYPH && serif && signature) ch = matchGlyph(signature, GLYPH_REFS, false, '', info);
+    if (ch === UNKNOWN_GLYPH && trusted && labels.get(`${glyph.font}\n${glyph.clean}`).size === 1) { ch = glyph.clean; source = 'label'; }
+    if (ch === UNKNOWN_GLYPH && signature) { ch = matchGlyph(signature, refs, true, trusted ? glyph.clean : '', info); source = 'shape-relaxed'; }
+    // 一个字形就画完的高括号（尺寸变体）：位图和同一种括号的上、下段都一样像，它就是这种括号本身。
+    if (ch === UNKNOWN_GLYPH && signature && signature.top - -signature.bottom > 1.05 && info.relaxedTop) {
+      const [first, second] = info.relaxedTop;
+      const whole = (c) => STACK_PIECES[c] || (hasChar('()[]{}', c) ? c : null);
+      if (first && second && first[1] <= 0.12 && whole(first[0]) && whole(first[0]) === whole(second[0]) && hasChar('()[]{}', whole(first[0]))) { ch = whole(first[0]); source = 'shape-variant'; }
+    }
+    if (ch === UNKNOWN_GLYPH && misread && SYMBOL_LETTERS[glyph.clean]) { ch = SYMBOL_LETTERS[glyph.clean]; source = 'symbol-letter'; }
+    if (ch === UNKNOWN_GLYPH && signature && isArrowPiece(signature)) { ch = ARROW_PIECE; source = 'arrow-piece'; }
     // 有的老 PDF 正文字体缺编码表，数字变成控制字符（“� marks”）。正文字体里认不出的字形和标准数字比对。
     if (ch === UNKNOWN_GLYPH && signature && /Times|Arial|Helvetica|Roman|Calibri|Garamond/i.test(glyph.fontName || '') && !/Symbol|Math|Wingding/i.test(glyph.fontName || '')) {
       const digit = matchGlyph(signature, digitRefs());
-      if (/^\d$/.test(digit)) ch = digit;
+      if (/^\d$/.test(digit)) { ch = digit; source = 'digit'; }
+    }
+    // 同一页上有可信编码的字形作参考：先比同一个字体，再比整页。只接受唯一、清楚的匹配。
+    if (ch === UNKNOWN_GLYPH && signature && !off.pageRefs && glyph.clean.trim() && !isBoxGlyph(signature)) { // 空格编码上的字形不参与（同上）。
+      const refsHere = pageReferences();
+      const pick = (list) => (new Set(list.map((ref) => ref.ch)).size >= 2 ? matchGlyph(signature, list) : UNKNOWN_GLYPH);
+      let cross = pick(refsHere.filter((ref) => ref.font === glyph.font));
+      if (cross === UNKNOWN_GLYPH) cross = pick(refsHere);
+      if (cross !== UNKNOWN_GLYPH) { ch = cross; source = 'page-reference'; }
     }
     // 空格的字形有时会画成缺字方框。但 Cambria 公式字体里有墨迹、又不是方框的字形不能当空格丢掉（第 49 轮 G030：log 的小号 l、e 被吞掉）；
     // 正文字体的空格有时也带墨迹（VCAA 2023 General），不在此列。
-    if (ch === UNKNOWN_GLYPH && (glyph.isSpace || (!glyph.clean.trim() && (!signature || !isCambria(glyph) || isBoxGlyph(signature))))) ch = ' ';
-    found.set(key, ch);
+    if (ch === UNKNOWN_GLYPH && (glyph.isSpace || (!glyph.clean.trim() && (!signature || !isCambria(glyph) || isBoxGlyph(signature))))) { ch = ' '; source = 'space'; }
+    if (ch === UNKNOWN_GLYPH) source = 'rejected';
+    found.set(key, { ch, source, alternatives: info.alternatives || null });
   }
   glyphs.forEach((glyph) => {
-    if (glyph.ch === undefined) settle(glyph, found.get(`${glyph.font}\n${glyph.fontChar}`) || UNKNOWN_GLYPH);
+    if (glyph.ch !== undefined) return;
+    const hit = found.get(`${glyph.font}\n${glyph.fontChar}`) || { ch: UNKNOWN_GLYPH, source: 'rejected', alternatives: null };
+    settle(glyph, hit.ch);
+    if (hit.alternatives) glyph.alternatives = hit.alternatives;
+    if (hit.source !== 'space' && hit.source !== 'no-ink') note(glyph, glyph.ch, hit.source, hit.alternatives);
   });
 }
 
@@ -4682,6 +4823,17 @@ function rowsFromCells(unsorted, viewport, number) {
   return rows.filter((row) => row.text);
 }
 
+// 字形证据摘要（存进题库的 meta，供契约 v1.2 使用）：按来源计数；编码表以外的来源、有候选的、拒识的逐条列出（最多 400 条）。
+// Cambria 公式字体逐字按形状识别是常态，只计数不列出。
+function glyphEvidenceSummary(evidence) {
+  const entries = [...evidence.values()];
+  const bySource = {};
+  entries.forEach((e) => { bySource[e.source] = (bySource[e.source] || 0) + e.count; });
+  const listed = entries.filter((e) => e.alternatives || e.source === 'rejected' || !(e.source === 'shape' && /Cambria/i.test(e.font)))
+    .sort((a, b) => a.page - b.page || a.y - b.y || a.x0 - b.x0).slice(0, 400);
+  return { version: 1, by_source: bySource, distinct: entries.length, entries: listed };
+}
+
 async function readPdfRows(onPage = () => {}) {
   const images = state.sourceKind === 'images';
   const pdf = images ? null : await ensurePdf();
@@ -4689,6 +4841,7 @@ async function readPdfRows(onPage = () => {}) {
   const pages = [];
   documentTurn = null;
   uprightVotes = 0;
+  const glyphEvidence = new Map(); // 第 50-B 轮：每个不是直接用 PDF 编码得到的字形，字从哪里来、有没有候选。
   for (let number = 1; number <= total; number++) {
     onPage(number, total);
     const page = images ? null : await pdf.getPage(number);
@@ -4697,7 +4850,7 @@ async function readPdfRows(onPage = () => {}) {
     if (!images) {
       try {
         layout = await readPageLayout(page, viewport);
-        await resolveGlyphs(layout.glyphs);
+        await resolveGlyphs(layout.glyphs, { page: number, evidence: glyphEvidence });
       } catch (e) {
         console.warn(`第 ${number} 页的公式结构读取失败，改用普通文字`, e);
       }
@@ -4740,6 +4893,7 @@ async function readPdfRows(onPage = () => {}) {
   }
   await recoverMissingQuestions(pages);
   if (pageTurns.size && state.meta) state.meta.page_turns = Object.fromEntries(pageTurns); // 从题库重新打开时按同样方向渲染。
+  if (state.meta) state.meta.glyph_evidence = glyphEvidenceSummary(glyphEvidence);
   return pages;
 }
 

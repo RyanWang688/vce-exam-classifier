@@ -34,3 +34,37 @@ window.__primDump = async (number, y0, y1) => {
     diagonals: (layout.diagonals || []).filter((x) => inBand(x.y0, x.y1)).map((x) => [r(x.x0), r(x.x1), r(x.y0), r(x.y1), x.risesRight]),
   };
 };
+
+// Inventory of glyphs that end as U+FFFD (round 49, glyph recovery; dev papers only). For every distinct
+// (font, glyph) that resolveGlyphs leaves unrecognised: font, raw label, size, its signature, the characters
+// before / after it on the same line, and the nearest shapes among candidates rendered from an installed font.
+// await __unknownGlyphs({ font: 'Cambria Math', candidates: '...' }) -> [{ font, raw, size, pages, ctx, sig, top3 }]
+window.__unknownGlyphs = async ({ font = 'Cambria Math', candidates = '' } = {}) => {
+  const pdf = await ensurePdf();
+  const refs = [];
+  for (const ch of [...candidates]) { const s = glyphSignature(font, ch); if (s) refs.push({ ch, ...s }); }
+  const hex = (bits) => bits.join('').match(/.{4}/g).map((b) => parseInt(b, 2).toString(16)).join('');
+  const seen = new Map();
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const page = await pdf.getPage(n);
+    const layout = await readPageLayout(page, turnedViewport(page, 1));
+    const raw = layout.glyphs.map((g) => g.unicode);
+    await resolveGlyphs(layout.glyphs);
+    const glyphs = layout.glyphs;
+    glyphs.forEach((g, i) => {
+      if (g.ch !== UNKNOWN_GLYPH) return;
+      const key = `${g.fontName}|${raw[i]}|${g.fontChar}|${Math.round(g.size)}`;
+      const line = glyphs.filter((o) => Math.abs(o.y - g.y) < g.size * 0.6).sort((a, b) => a.x0 - b.x0);
+      const at = line.indexOf(g);
+      const ctx = line.slice(Math.max(0, at - 6), at).map((o) => o.ch).join('') + '[?]' + line.slice(at + 1, at + 7).map((o) => o.ch).join('');
+      if (seen.has(key)) { const e = seen.get(key); e.count++; if (!e.pages.includes(n)) e.pages.push(n); return; }
+      const s = glyphSignature(g.font, g.fontChar);
+      const score = (ref) => { let d = 0; for (let k = 0; k < 144; k++) if (ref.bits[k] !== s.bits[k]) d++; return d / 144; };
+      const top3 = s ? refs.map((ref) => [ref.ch, +score(ref).toFixed(3), +(Math.abs(ref.top - s.top) + Math.abs(ref.bottom - s.bottom) + Math.abs(ref.width - s.width)).toFixed(2)])
+        .sort((a, b) => a[1] - b[1]).slice(0, 3) : [];
+      seen.set(key, { font: (g.fontName || '').replace(/^.*\+/, ''), raw: raw[i], size: Math.round(g.size * 10) / 10, count: 1, pages: [n], ctx,
+        sig: s ? [hex(s.bits), +s.top.toFixed(2), +s.bottom.toFixed(2), +s.left.toFixed(2), +s.width.toFixed(2)] : null, top3 });
+    });
+  }
+  return [...seen.values()];
+};
