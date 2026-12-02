@@ -1,0 +1,57 @@
+{
+ "questions_changed": 471,
+ "papers_changed": 82,
+ "questions_with_warnings": [
+  2674,
+  2815
+ ],
+ "newly_warned": 170,
+ "warning_cleared": 29,
+ "question_or_marks_changes": [
+  [
+   "SACE/2016.pdf",
+   17,
+   17,
+   5,
+   0
+  ]
+ ],
+ "signatures": {
+  "log_o_lost": [
+   48,
+   0
+  ],
+  "non_math_script": [
+   371,
+   2
+  ],
+  "symbol_dq": [
+   1,
+   0
+  ],
+  "latin1_in_math": [
+   313,
+   119
+  ],
+  "arrow_piece": [
+   559,
+   559
+  ],
+  "unrecognised_fffd": [
+   3946,
+   4516
+  ],
+  "pi": [
+   5287,
+   5511
+  ],
+  "theta": [
+   1312,
+   1336
+  ],
+  "log": [
+   2082,
+   2142
+  ]
+ }
+}
