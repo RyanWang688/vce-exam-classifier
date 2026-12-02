@@ -187,6 +187,27 @@
     { file: '../newcorpus/vcaa/2019furmath1-w.pdf', corpus: true, note: 'G005：4×4 系数矩阵的最后一列不能拆出去', checks: [
       { s: 'B', n: 5, has: ['2 & 2 & 0 & -2 \\\\'] },
     ] },
+    // 负号的编码错位（第 54 轮验收 K041、K125）：
+    // VCAA 2006 的 Times 子集字体把 Windows 编码的 – (0x96) 标成 Mac 编码的 ñ；
+    // MAV 2011 的 Symbol 子集字体从 ! 开始重新编号，! " # $ 实际是 − → { ( 等，要按字形认。
+    { file: '../newcorpus/vcaa/2006mmcas1-w.pdf', corpus: true, note: 'K041：y = 9 − 3x² 的负号不能读成 ñ', checks: [
+      { n: 9, has: ['y=9-3x^{2}'], lacks: ['ñ'] },
+      { n: 7, has: ['f:[-5,1]\\to R'], lacks: ['ñ'] },
+    ] },
+    { file: '../newcorpus/vcaa/2006specmath1-w.pdf', corpus: true, note: 'K041 同类：e^{−x}、2xy − 9y² 的负号', checks: [
+      { n: 6, has: ['y=e^{-x}'], lacks: ['ñ'] },
+      { n: 1, has: ['2xy-9y^{2}+9=0'], lacks: ['ñ'] },
+    ] },
+    { file: '2011/MAV/2011 MAV Trial Exam 2.pdf', corpus: true, note: 'K125：Symbol 子集字体重新编号，! 是负号，不能照标注输出', checks: [
+      { n: 10, has: ['Ae^{-ax}+Be^{bx}'], lacks: ['!'] },
+      { n: 3, has: ['4x^{2}+9y^{2}-8x+36y+4=0'], lacks: ['!'] },
+      { n: 16, has: ['c=2i-3j-k', 'b=3\\ j-5k'], lacks: ['j!5k', 'i!3j'] },
+      // known：MT-Extra 子集字体里的向量波浪线也被编成 !，形状对不上任何参考字形，现在单独成行。
+      { n: 16, lacks: ['! !'], known: true },
+      // known：g′(a)、g″(a) 的撇号字体不同，仍是 g!(a)、g!!(a)。
+      { n: 9, has: ["g'(a)"], known: true },
+      { n: 5, has: ['g:[-1,1]\\to R'], lacks: ['!'] },
+    ] },
     // 分数前的负号（第 51 轮验收 H018、H072）：负号是单独的 “–”，后面的分数线是一串 “-”，负号不能被并进分数线。
     { file: 'NEAP/2007 NEAP Exam 2.pdf', corpus: true, note: 'H018：选项 D 是 −769/4，负号不能丢（否则 D、E 相同）', checks: [
       { s: '1', n: 9, has: ['-\\frac{769}{4}'] },
