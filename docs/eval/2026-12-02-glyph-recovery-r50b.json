@@ -1,0 +1,71 @@
+{
+ "questions_changed": 196,
+ "papers_changed": 55,
+ "questions_with_warnings": [
+  2815,
+  2676
+ ],
+ "newly_warned": 0,
+ "warning_cleared": 139,
+ "question_or_marks_changes": [
+  [
+   "Insight/2015 Insight Exam 2.pdf",
+   26,
+   27,
+   79,
+   80
+  ],
+  [
+   "Heffernan/2023-heffernan-units-3-4-exam-2.pdf",
+   24,
+   25,
+   79,
+   80
+  ],
+  [
+   "girton/2016-girton-exam-2.pdf",
+   23,
+   25,
+   78,
+   80
+  ]
+ ],
+ "signatures": {
+  "log_o_lost": [
+   0,
+   0
+  ],
+  "non_math_script": [
+   2,
+   2
+  ],
+  "symbol_dq": [
+   0,
+   0
+  ],
+  "latin1_in_math": [
+   119,
+   119
+  ],
+  "arrow_piece": [
+   559,
+   559
+  ],
+  "unrecognised_fffd": [
+   4516,
+   3764
+  ],
+  "pi": [
+   5511,
+   5503
+  ],
+  "theta": [
+   1336,
+   1335
+  ],
+  "log": [
+   2142,
+   2142
+  ]
+ }
+}
