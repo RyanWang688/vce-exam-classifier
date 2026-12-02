@@ -1,0 +1,194 @@
+{
+ "plan_seed": 5003,
+ "representative": {
+  "questions": 40,
+  "papers": 38,
+  "evidence": {
+   "sufficient": 40
+  },
+  "verdicts": {
+   "severe": 7,
+   "formula_error": 10,
+   "text_only": 4,
+   "faithful": 19
+  },
+  "question_error_rate": 0.425,
+  "question_error_wilson95": [
+   0.285,
+   0.578
+  ],
+  "question_error_cluster95": [
+   0.282,
+   0.575
+  ],
+  "question_severe_rate": 0.175,
+  "question_severe_wilson95": [
+   0.087,
+   0.32
+  ],
+  "question_severe_cluster95": [
+   0.073,
+   0.3
+  ],
+  "miss_rate": 0.425,
+  "marks_errors": 0,
+  "text_error_questions": 7,
+  "source_formulas": 308,
+  "formula_errors": 27,
+  "formula_severe": 16,
+  "formula_error_rate": 0.088,
+  "formula_severe_rate": 0.052,
+  "formula_missing_rate": 0.006,
+  "error_kinds": {
+   "foreign": 8,
+   "matrix_cases": 8,
+   "wrong_symbol": 6,
+   "missing": 2,
+   "script": 2,
+   "other": 1
+  },
+  "severe_kinds": {
+   "matrix_cases": 6,
+   "wrong_symbol": 6,
+   "missing": 2,
+   "script": 2
+  },
+  "causes": {
+   "R3 字体": 10,
+   "R6 切分": 8,
+   "R2 二维": 6,
+   "R7 其他": 3
+  },
+  "severe_causes": {
+   "R3 字体": 10,
+   "R2 二维": 4,
+   "R6 切分": 2
+  },
+  "questions_with_severe_by_cause": {
+   "R2 二维": 3,
+   "R6 切分": 2,
+   "R3 字体": 2
+  }
+ },
+ "targeted": {
+  "questions": 72,
+  "papers": 62,
+  "evidence": {
+   "sufficient": 72
+  },
+  "verdicts": {
+   "faithful": 34,
+   "formula_error": 21,
+   "severe": 12,
+   "text_only": 5
+  },
+  "question_error_rate": 0.458,
+  "question_error_wilson95": [
+   0.348,
+   0.573
+  ],
+  "question_error_cluster95": [
+   0.342,
+   0.576
+  ],
+  "question_severe_rate": 0.167,
+  "question_severe_wilson95": [
+   0.098,
+   0.269
+  ],
+  "question_severe_cluster95": [
+   0.086,
+   0.262
+  ],
+  "miss_rate": 0.458,
+  "marks_errors": 1,
+  "text_error_questions": 13,
+  "source_formulas": 522,
+  "formula_errors": 41,
+  "formula_severe": 13,
+  "formula_error_rate": 0.079,
+  "formula_severe_rate": 0.025,
+  "formula_missing_rate": 0.002,
+  "error_kinds": {
+   "foreign": 14,
+   "matrix_cases": 7,
+   "limits": 5,
+   "other": 5,
+   "scope": 4,
+   "wrong_symbol": 3,
+   "conjugate_vector": 1,
+   "missing": 1,
+   "script": 1
+  },
+  "severe_kinds": {
+   "limits": 5,
+   "matrix_cases": 3,
+   "conjugate_vector": 1,
+   "missing": 1,
+   "wrong_symbol": 1,
+   "script": 1,
+   "other": 1
+  },
+  "causes": {
+   "R6 切分": 15,
+   "R2 二维": 14,
+   "R7 其他": 9,
+   "R3 字体": 2,
+   "R4 装饰": 1
+  },
+  "severe_causes": {
+   "R2 二维": 10,
+   "R4 装饰": 1,
+   "R3 字体": 1,
+   "R6 切分": 1
+  },
+  "questions_with_severe_by_cause": {
+   "R2 二维": 9,
+   "R4 装饰": 1,
+   "R3 字体": 1,
+   "R6 切分": 1
+  }
+ },
+ "targeted_by_stratum": {
+  "fill:radical": {
+   "n": 9,
+   "error": 3,
+   "severe": 1
+  },
+  "source:docx": {
+   "n": 9,
+   "error": 5,
+   "severe": 1
+  },
+  "structure:complex_conjugate": {
+   "n": 9,
+   "error": 7,
+   "severe": 4
+  },
+  "structure:fraction": {
+   "n": 9,
+   "error": 0,
+   "severe": 0
+  },
+  "structure:integral": {
+   "n": 9,
+   "error": 6,
+   "severe": 3
+  },
+  "structure:matrix_piecewise": {
+   "n": 9,
+   "error": 6,
+   "severe": 2
+  },
+  "structure:scripts": {
+   "n": 9,
+   "error": 2,
+   "severe": 1
+  },
+  "structure:vector": {
+   "n": 9,
+   "error": 4,
+   "severe": 0
+  }
+ }
+}
