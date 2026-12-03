@@ -225,6 +225,11 @@
     { file: 'QAT/2024-qats-units-3-4-exam-1.pdf', corpus: true, note: 'K012：f(x) = (ax − bx²)/√x、x = a/b 是行内分数，不是上下标', checks: [
       { n: 4, has: ['f(x)=\\frac{ax-bx^{2}}{\\sqrt{x}}', 'x=\\frac{a}{b}'], lacks: ['=^{\\frac', 'x=_{b}^{a}'] },
     ] },
+    // 上面两条字号规则只用于文字层：扫描页的字号是按墨迹估的。第一次全量比较时，这两条规则让扫描页的公式还原路线
+    // 读到的选项行变多，整页从普通文字行换成了公式还原，Q19 原本可读的选项全变成乱码。
+    { file: 'FHS/2021/2021 Unit 3 Methods Exam 2.pdf', corpus: true, note: '扫描页：行内分数的字号规则不能改变整页的还原路线', checks: [
+      { s: 'A', n: 19, has: ['A.x=-3,y=2', 'C.x=3,y=2'] },
+    ] },
     // 分数前的负号（第 51 轮验收 H018、H072）：负号是单独的 “–”，后面的分数线是一串 “-”，负号不能被并进分数线。
     { file: 'NEAP/2007 NEAP Exam 2.pdf', corpus: true, note: 'H018：选项 D 是 −769/4，负号不能丢（否则 D、E 相同）', checks: [
       { s: '1', n: 9, has: ['-\\frac{769}{4}'] },

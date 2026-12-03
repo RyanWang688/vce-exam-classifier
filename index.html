@@ -3311,10 +3311,12 @@ function tryFraction(rule, atoms, bars, rules) {
   const bottom = grow(below, false);
   // 分子分母要占满分数线的大半。Word 的小字号行内分数 a/b 两侧各留约半个字宽（第 57 轮 K012：线宽 10，字宽 4.3），
   // 这时只要分子分母都在线的正中、两侧留白合计不到一个字宽，也算分数。
+  // 只用于文字层的字形：扫描页的字号是按墨迹估的，这两条字号规则不适用（会改变扫描页走哪条还原路线）。
+  const scanned = top.concat(bottom).some((a) => a.fromImage || a.ocrText);
   const content = Math.max(widthOf(top), widthOf(bottom));
   const scriptSize = Math.max(...top.concat(bottom).map((a) => a.size));
   const centred = (group) => Math.abs((Math.min(...group.map((a) => a.x0)) + Math.max(...group.map((a) => a.x1))) / 2 - (rule.x0 + rule.x1) / 2) <= scriptSize * 0.3;
-  if (content < width * 0.55 && !(width - content <= scriptSize * 0.9 && centred(top) && centred(bottom))) return null;
+  if (content < width * 0.55 && !(!scanned && width - content <= scriptSize * 0.9 && centred(top) && centred(bottom))) return null;
   // 分子分母里混进完整英文单词，说明抓到了相邻行。
   const hasWords = (group) => /[a-z]{3,}/.test([...group].filter((a) => !a.italic && !a.box).sort((a, b) => a.x0 - b.x0).map((a) => a.ch).join('').replace(/arcsin|arccos|arctan|sin|cos|tan|log|sec|cot/g, ''));
   if (hasWords(top) || hasWords(bottom)) return null;
@@ -3325,7 +3327,7 @@ function tryFraction(rule, atoms, bars, rules) {
   const size = Math.max(...top.concat(bottom).map((a) => a.size));
   const box = makeBox({
     tex: `\\frac{${atomsToTex(top)}}{${atomsToTex(bottom)}}`,
-    x0: rule.x0, x1: rule.x1, y: ruleY + size * 0.3, size, ruleY,
+    x0: rule.x0, x1: rule.x1, y: ruleY + size * 0.3, size, ruleY, scanned,
     top: Math.min(...top.map((a) => a.top)), bottom: Math.max(...bottom.map((a) => a.bottom)),
   });
   return { box, used: [...top, ...bottom] };
@@ -3770,7 +3772,7 @@ function buildItems(atoms) {
     (isLiftedChar(a) && Math.abs(a.y - baseline) > base * 0.16 && Math.abs(a.y - baseline) < base * 0.7));
   // 小字号的行内分数（Word 的行内分数，第 57 轮 K012）：分数线在数学轴上、分母低于基线，是正文里的分数，不是上下标。
   // 当指数的分数整个抬在基线以上。
-  const inlineFraction = (a) => a.ruleY !== undefined && a.ruleY < baseline - base * 0.05 && a.ruleY > baseline - base * 0.55 && a.bottom > baseline + base * 0.1;
+  const inlineFraction = (a) => a.ruleY !== undefined && !a.scanned && a.ruleY < baseline - base * 0.05 && a.ruleY > baseline - base * 0.55 && a.bottom > baseline + base * 0.1;
   const isSmallBox = (a) => a.box && !a.display && a.size < base * SCRIPT_RATIO && Math.abs(a.y - baseline) > base * 0.1 && !inlineFraction(a);
   const items = [];
   let index = 0;
