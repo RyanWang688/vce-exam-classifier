@@ -473,6 +473,11 @@ def ingest_claude_bank_export(
                 loc_d = f_entry.get("localisation") if isinstance(f_entry.get("localisation"), dict) else None
                 ext_meta = f_entry.get("extraction") if isinstance(f_entry.get("extraction"), dict) else {}
                 bound_fp = f_entry.get("bound_content_fingerprint")
+                rev_blk = f_entry.get("revocation") if isinstance(f_entry.get("revocation"), dict) else {}
+                is_revoked = bool(f_entry.get("revoked") or rev_blk.get("revoked"))
+                rev_reason = f_entry.get("revocation_reason") or rev_blk.get("reason")
+                sup_of = f_entry.get("supersedes_occurrence_id") or rev_blk.get("supersedes")
+                sup_by = f_entry.get("superseded_by_occurrence_id") or rev_blk.get("superseded_by")
                 frec = frec.model_copy(
                     update={
                         "occurrence_id": str(occ_id) if occ_id else None,
@@ -482,9 +487,23 @@ def ingest_claude_bank_export(
                         "localisation": loc_d,
                         "extraction_meta": dict(ext_meta),
                         "bound_content_fingerprint": str(bound_fp or c_fp) if (bound_fp or c_fp) else None,
-                        "evidence_stale": bool(bound_fp and c_fp and str(bound_fp) != str(c_fp)),
+                        "evidence_stale": bool(bound_fp and (not c_fp or str(bound_fp) != str(c_fp))),
+                        "revoked": is_revoked or bool(sup_by),
+                        "revocation_reason": str(rev_reason) if rev_reason else ("superseded" if sup_by else None),
+                        "supersedes_occurrence_id": str(sup_of) if sup_of else None,
+                        "superseded_by_occurrence_id": str(sup_by) if sup_by else None,
                     }
                 )
+                if frec.revoked:
+                    unc_rev = list(frec.uncertainty_reasons)
+                    if "upstream_evidence_revoked" not in unc_rev:
+                        unc_rev.append("upstream_evidence_revoked")
+                    frec = frec.model_copy(
+                        update={
+                            "uncertainty_reasons": unc_rev,
+                            "epistemic_status": VerificationEpistemicStatus.UNVERIFIABLE,
+                        }
+                    )
                 if isinstance(f_entry.get("candidates"), list):
                     frec = ingest_formula_candidates(frec, f_entry["candidates"])
                 # Respect upstream conflict / unselected v1.2 marker even if candidate parsing happens to agree
@@ -536,9 +555,7 @@ def ingest_claude_bank_export(
 
         q.formula_records = q_formula_recs
         all_formula_recs.extend(q_formula_recs)
-        if parse_formula_ir and q_formula_recs and q.verification_evidence.semantics_status == "not_assessed":
-            if all(fr.semantic_parse_ok and fr.renders_syntax_ok for fr in q_formula_recs):
-                q.verification_evidence.semantics_status = "verified"
+        # A successful parse supplies structural evidence only. Preserve the producer semantic verdict.
 
     # Evaluate fail-closed admission for every record (no destructive drops!)
     missing_ans = 0

@@ -435,12 +435,13 @@ def test_p0_coverage_all_8_tiers_formula_ir_and_relationship_edges(tmp_path):
         answers_status="verified",
         answers=[{"label": "a", "value": "2"}],
     )
-    # 1) parse_formula_ir=True auto-verifies clean formulas -> PENDING_SEMANTIC_VERIFICATION vs AUTO_VERIFIED
+    # A successful parse cannot supply a missing semantic review.
     rep_ir, _, qs_ir = ingest_claude_bank_export(
         [base_rec], repo=repo, parse_formula_ir=True, run_id="ir-v11"
     )
     assert rep_ir.formulas_extracted_count == 1
-    assert qs_ir[0].quality_tier == QualityTier.AUTO_VERIFIED
+    assert qs_ir[0].usage_tier == UsagePermissionTier.PENDING_SEMANTIC_VERIFICATION
+    assert not qs_ir[0].admitted_for_generation
 
     # 2) parse_formula_ir=True on bank-v2 stem formula + error attribution persistence
     bank_v2 = {
@@ -573,3 +574,27 @@ def test_p0_coverage_all_8_tiers_formula_ir_and_relationship_edges(tmp_path):
     assert warm_repo.get_question("warm:bad:1") is not None
     warm_repo.close()
 
+
+
+@pytest.mark.parametrize(("metadata", "reason"), [
+    ({"revocation": {"revoked": True, "reason": "producer correction"}}, "formula_evidence_revoked"),
+    ({"superseded_by_occurrence_id": "replacement"}, "formula_evidence_revoked"),
+    ({"bound_content_fingerprint": "previous"}, "formula_evidence_stale"),
+    ({"uncertainty": "conflict"}, "formula_candidate_conflict"),
+])
+def test_formula_evidence_can_veto_verified_question(metadata, reason):
+    from mie.math_semantic import build_formula_evaluation_ledger_row, parse_to_canonical_ir
+
+    record = _contract_v1_1_rec("audit:1", text="Evaluate the expression.",
+                                contract_minor=2, sf_status="verified", sf_method="expert",
+                                sf_scope="whole_question", semantics="verified",
+                                answers_status="verified", answers=[{"label": "a", "value": "5"}])
+    record["formulas"][0].update(metadata)
+    report, _, questions = ingest_claude_bank_export([record], parse_formula_ir=True)
+    assert report.admitted_for_generation_count == 0
+    question = questions[0]
+    assert not question.retrievable
+    formula = question.formula_records[0]
+    assert reason in formula.unusable_evidence_reasons
+    row = build_formula_evaluation_ledger_row(formula, parse_to_canonical_ir(formula.latex_normalized))
+    assert row.abstention_required

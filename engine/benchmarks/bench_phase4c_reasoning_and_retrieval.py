@@ -14,6 +14,7 @@ import json
 import math
 import random
 import re
+import sqlite3
 import statistics
 import subprocess
 import tempfile
@@ -108,6 +109,21 @@ def _save_ckpt(name: str, data: dict[str, Any]) -> None:
 
 def _load_records() -> list[dict[str, Any]]:
     return [json.loads(line) for line in open(CONTRACT_R45_PATH, encoding="utf-8") if line.strip()]
+
+
+def _load_frozen_dev_records() -> list[dict[str, Any]]:
+    """Read only dev payloads from the fingerprinted R45 dev/validation export."""
+    records = []
+    with CONTRACT_R45_PATH.open("rb") as stream, sqlite3.connect(":memory:") as db:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != "44052073a2c8ac66a078c069f92b0b79db71c7fb2d31bfa7adaa35859e3793bb":
+            raise ValueError("R45 input fingerprint mismatch")
+        stream.seek(0)
+        for line in stream:
+            if db.execute("SELECT json_extract(?, '$.dataset.set')", (line.decode("utf-8"),)).fetchone()[0] == "dev":
+                records.append(json.loads(line))
+    if len(records) != 9350:
+        raise ValueError("Unexpected R45 dev count")
+    return records
 
 
 def _structural_bucket(ltx: str) -> str:
@@ -356,7 +372,7 @@ def _eval_formula_batch(batch: list[tuple[dict[str, Any], dict[str, Any], str]])
     }
 
 
-def run_stage_p1b(recs: list[dict[str, Any]]) -> dict[str, Any]:
+def run_stage_p1b(recs: list[dict[str, Any]], *, phase4d: bool = False) -> dict[str, Any]:
     batch_5600, seen_5600, papers_5600 = _frozen_5600_dev_formulas(recs)
     eval_5600 = _eval_formula_batch(batch_5600)
 
@@ -377,7 +393,7 @@ def run_stage_p1b(recs: list[dict[str, Any]]) -> dict[str, Any]:
                     "G_evaluation_error": 17,
                 },
             },
-            "phase4c": eval_5600,
+            ("phase4d" if phase4d else "phase4c"): eval_5600,
             "delta_valid_parsed": eval_5600["valid_parsed"] - 3537,
             "delta_parse_rate": round(eval_5600["parse_success_rate_raw"] - 0.6316, 4),
         },
@@ -572,7 +588,7 @@ def _strict_proof_cases() -> list[dict[str, Any]]:
     return out
 
 
-def run_stage_p1c(recs: list[dict[str, Any]]) -> dict[str, Any]:
+def run_stage_p1c(recs: list[dict[str, Any]], *, phase4d: bool = False) -> dict[str, Any]:
     batch_5600, _, _ = _frozen_5600_dev_formulas(recs)
     eng = MathVerificationEngine()
 
@@ -581,8 +597,10 @@ def run_stage_p1c(recs: list[dict[str, Any]]) -> dict[str, Any]:
     self_false_pos_bad = 0
     self_reasons = collections.Counter()
     for r, _f, ltx in batch_5600:
+        if self_checked == 1200:
+            break
         ir = parse_to_canonical_ir(ltx, provenance=r["record_id"])
-        if ir.parse_ok and self_checked < 1200 and ir.structural_hash and ir.kind.value not in (
+        if ir.parse_ok and ir.structural_hash and ir.kind.value not in (
             "probability_stat_obj",
             "proof_obligation",
             "multipart_dependency",
@@ -615,7 +633,7 @@ def run_stage_p1c(recs: list[dict[str, Any]]) -> dict[str, Any]:
     suite = _strict_proof_cases()
     tp = fp = tn = fn = abstained = 0
     dom_decided_ok = dom_decided_tot = dom_fp = 0
-    cond_expected = cond_retained = 0
+    cond_expected = cond_retained = ledger_present = 0
     by_cat: dict[str, dict[str, int]] = collections.defaultdict(
         lambda: {"total": 0, "tp": 0, "tn": 0, "fp": 0, "fn": 0, "abstained": 0}
     )
@@ -628,6 +646,8 @@ def run_stage_p1c(recs: list[dict[str, Any]]) -> dict[str, Any]:
         if c["has_explicit_condition"]:
             cond_expected += 1
             ir_a = parse_to_canonical_ir(c["expr_a"], provenance=c["case_id"])
+            if ir_a.constraints or ir_a.domain_str or ir_a.domain_constraints or ir_a.bound_variables:
+                ledger_present += 1
             if ir_a.domain_str or ir_a.domain_constraints or ir_a.bound_variables:
                 cond_retained += 1
 
@@ -691,10 +711,18 @@ def run_stage_p1c(recs: list[dict[str, Any]]) -> dict[str, Any]:
         "wrong_proof_samples": failure_samples,
     }
 
+    if phase4d:
+        metrics.update(
+            legacy_severe_rate_with_domain_fp_double_counted=metrics["severe_math_error_rate"],
+            severe_math_error_rate=round((fp + fn) / total, 4),
+            historical_condition_proxy={"present": cond_retained, "tagged": cond_expected},
+            extended_condition_presence={"present": ledger_present, "tagged": cond_expected},
+        )
+
     res = {
         "self_equivalence_1200_comparison": {
             "phase4b_baseline": ivb_failure_breakdown,
-            "phase4c": {
+            ("phase4d" if phase4d else "phase4c"): {
                 "checked": self_checked,
                 "proved_correct": self_proved,
                 "false_positive_bad_proofs": self_false_pos_bad,
@@ -810,7 +838,7 @@ def run_stage_p1d() -> dict[str, Any]:
     return res
 
 
-def run_stage_p2() -> dict[str, Any]:
+def run_stage_p2(*, phase4d: bool = False) -> dict[str, Any]:
     """Frozen 64-query / 171-paper (3,037-question) internal DEV retrieval ablation & funnel audit."""
     repo_src = SQLiteQuestionRepository(str(DB_V4_PATH))
     qs_dev = repo_src.query_questions(splits=[DatasetSplit.DEV], limit=20000)
@@ -867,12 +895,22 @@ def run_stage_p2() -> dict[str, Any]:
             "Phase4C-Typed-Hybrid+MMR": dict(enable_bm25=True, enable_ast=True, enable_dense=True, enable_core_coverage=True, enable_kg_expansion=True, enable_adaptive_routing=True, diversity_lambda=0.80),
         }
 
+        if phase4d:
+            for mmr in (False, True):
+                modes[f"Phase4D-Reranker-MMR-{mmr}"] = dict(
+                    modes["Phase4C-Typed-Hybrid+MMR" if mmr else "Phase4C-Typed-Hybrid-NoMMR"],
+                    enable_math_reranker=True, enable_mmr=mmr,
+                )
+
         mode_results: dict[str, Any] = {}
         per_family_recall_phase4c: dict[str, float] = {}
         for mname, kw in modes.items():
             recalls, pool_recalls, ndcgs, mrrs, paper_divs, hash_divs, lats = [], [], [], [], [], [], []
             fam_rec: dict[str, list[float]] = collections.defaultdict(list)
+            standard_top10, standard_top60, ceilings = [], [], []
+            pool_recalls_for_top10, pool_ceilings = [], []
             for fname, qtxt, subj, rel_ids in eval_queries:
+                stage1_pool = []
                 t0 = time.perf_counter()
                 hits = engine.search(
                     RetrievalQuery(
@@ -883,7 +921,8 @@ def run_stage_p2() -> dict[str, Any]:
                         include_dev_diagnostic=True,
                         top_k=10,
                         **kw,
-                    )
+                    ),
+                    stage1_pool_ids=stage1_pool if phase4d else None,
                 )
                 lats.append((time.perf_counter() - t0) * 1000.0)
                 hits60 = engine.search(
@@ -902,6 +941,14 @@ def run_stage_p2() -> dict[str, Any]:
                 rel_hits = [1 if hid in rel_ids else 0 for hid in hids]
                 denom = max(1, min(10, len(rel_ids)))
                 r10 = sum(rel_hits) / denom
+                standard_top10.append(len(set(hids) & rel_ids) / max(1, len(rel_ids)))
+                standard_top60.append(len(set(hids60) & rel_ids) / max(1, len(rel_ids)))
+                ceilings.append(min(10, len(rel_ids)) / max(1, len(rel_ids)))
+                if phase4d:
+                    pool_hits = set(stage1_pool) & rel_ids
+                    distinct = {engine._questions[sid].content_hash or sid for sid in pool_hits}
+                    pool_recalls_for_top10.append(len(pool_hits) / max(1, len(rel_ids)))
+                    pool_ceilings.append(min(10, len(distinct)) / max(1, len(rel_ids)))
                 recalls.append(r10)
                 fam_rec[fname].append(r10)
                 pool_recalls.append(min(1.0, sum(1 for hid in hids60 if hid in rel_ids) / denom))
@@ -914,6 +961,9 @@ def run_stage_p2() -> dict[str, Any]:
                 paper_divs.append(len(unique_papers) / max(1, len(hits)))
                 hash_divs.append(len(unique_hashes) / max(1, len(hits)))
             mode_results[mname] = {
+                "standard_recall_at_10": round(statistics.mean(standard_top10), 4),
+                "standard_recall_at_60": round(statistics.mean(standard_top60), 4),
+                "standard_recall_at_10_ceiling": round(statistics.mean(ceilings), 4),
                 "recall_at_10": round(statistics.mean(recalls), 4),
                 "pool_recall_at_60": round(statistics.mean(pool_recalls), 4),
                 "ndcg_at_10": round(statistics.mean(ndcgs), 4),
@@ -924,6 +974,13 @@ def run_stage_p2() -> dict[str, Any]:
                 "p95_ms": _pct(lats, 0.95),
                 "p99_ms": _pct(lats, 0.99),
             }
+            if phase4d:
+                mode_results[mname].update(
+                    stage1_pool_recall_for_top10=round(statistics.mean(pool_recalls_for_top10), 4),
+                    top10_ceiling_within_pool=round(statistics.mean(pool_ceilings), 4),
+                    loss_from_pool=round(statistics.mean(ceilings) - statistics.mean(pool_ceilings), 4),
+                    loss_from_ranking=round(statistics.mean(pool_ceilings) - statistics.mean(standard_top10), 4),
+                )
             if mname == "Phase4C-Typed-Hybrid+MMR":
                 per_family_recall_phase4c = {fn: round(statistics.mean(vals), 4) for fn, vals in fam_rec.items()}
         repo.close()
@@ -951,13 +1008,15 @@ def run_stage_p2() -> dict[str, Any]:
         "phase4c_per_family_recall_at_10": per_family_recall_phase4c,
         "modes": mode_results,
     }
-    _save_ckpt("p2", res)
+    if not phase4d:
+        _save_ckpt("p2", res)
     return res
 
 
 def main() -> None:
+    global CHECKPOINT_DIR
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["p0", "p1b", "p1c", "p1d", "p2", "all"], default="all")
+    ap.add_argument("--stage", choices=["p0", "p1b", "p1c", "p1d", "p2", "p2-ivd", "parsing-ivd", "proofs-ivd", "all"], default="all")
     args = ap.parse_args()
 
     out: dict[str, Any] = {}
@@ -977,6 +1036,30 @@ def main() -> None:
         out["p1d"] = run_stage_p1d()
     if args.stage in ("p2", "all"):
         out["p2"] = run_stage_p2()
+
+    if args.stage.endswith("-ivd"):
+        root = Path(__file__).resolve().parents[1]
+        files = sorted((root / "src" / "mie").rglob("*.py")) + [Path(__file__).resolve()]
+        fingerprint = hashlib.sha256()
+        for source in files:
+            fingerprint.update(source.relative_to(root).as_posix().encode() + b"\0" + source.read_bytes())
+        version = fingerprint.hexdigest()
+        CHECKPOINT_DIR = CHECKPOINT_DIR.with_name("phase4d_checkpoints") / version
+        target = CHECKPOINT_DIR / f"{args.stage}.json"
+        if target.exists():
+            out = json.loads(target.read_text(encoding="utf-8"))
+        else:
+            if args.stage == "p2-ivd":
+                result = run_stage_p2(phase4d=True)
+            elif args.stage == "parsing-ivd":
+                result = run_stage_p1b(_load_frozen_dev_records(), phase4d=True)
+            else:
+                result = run_stage_p1c(_load_frozen_dev_records(), phase4d=True)
+            out = {"source_sha256": version, args.stage: result}
+            CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=CHECKPOINT_DIR, delete=False) as tmp:
+                json.dump(out, tmp, indent=2)
+            Path(tmp.name).replace(target)
 
     print(json.dumps(out, indent=2, ensure_ascii=False))
 

@@ -15,16 +15,21 @@ from mie.retrieval.math_features import (
     classify_query_intent,
     extract_core_terms,
     extract_math_structural_tokens,
+    extract_math_task_facets,
     extract_polarity_flags,
     extract_typed_math_ir_tokens,
     question_search_document,
 )
+from mie.retrieval.reranker import MathRelevanceReranker, RerankBreakdown, RerankWeights
 
 __all__ = [
     "EmbeddingProviderPort",
     "HybridMathRetrievalEngine",
     "LocalSVDEmbeddingProvider",
+    "MathRelevanceReranker",
     "QueryIntent",
+    "RerankBreakdown",
+    "RerankWeights",
     "RetrievalHit",
     "RetrievalQuery",
     "RetrievalUsageContext",
@@ -33,6 +38,7 @@ __all__ = [
     "classify_query_intent",
     "extract_core_terms",
     "extract_math_structural_tokens",
+    "extract_math_task_facets",
     "extract_polarity_flags",
     "extract_typed_math_ir_tokens",
     "question_search_document",

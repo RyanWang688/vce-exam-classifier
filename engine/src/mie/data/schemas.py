@@ -134,6 +134,7 @@ class FormulaCandidateEvidence(StrictModel):
     raw_payload: str | None = None
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     font_decoding_evidence: dict[str, Any] = Field(default_factory=dict)
+    producer: dict[str, Any] = Field(default_factory=dict)
     glyph_verification: dict[str, Any] = Field(default_factory=dict)
     spatial_bbox: dict[str, Any] | None = None
     renders_syntax_ok: bool = False
@@ -192,6 +193,22 @@ class FormulaEvidenceRecord(StrictModel):
     verification_version: str = "verifier-v2.2"
     bound_content_fingerprint: str | None = None
     evidence_stale: bool = False
+    # Contract v1.2 (proposal) revocation / supersession — optional, fail-closed when revoked
+    revoked: bool = False
+    revocation_reason: str | None = None
+    supersedes_occurrence_id: str | None = None
+    superseded_by_occurrence_id: str | None = None
+
+    @property
+    def unusable_evidence_reasons(self) -> list[str]:
+        reasons = []
+        if self.revoked:
+            reasons.append("formula_evidence_revoked")
+        if self.evidence_stale:
+            reasons.append("formula_evidence_stale")
+        if self.candidate_conflict:
+            reasons.append("formula_candidate_conflict")
+        return reasons
 
 
 class MathExpressionRecord(StrictModel):

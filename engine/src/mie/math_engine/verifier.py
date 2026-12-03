@@ -6,6 +6,7 @@ import math
 import re
 import time
 from enum import StrEnum
+from itertools import product
 from typing import TYPE_CHECKING, Any
 
 import mpmath
@@ -30,9 +31,18 @@ from mie.math_engine.latex_parser import (
 )
 
 if TYPE_CHECKING:
-    from mie.math_semantic.ir import CanonicalMathIR
+    from mie.math_semantic.ir import CanonicalMathIR, MathConstraint
 
 mpmath.mp.dps = 50
+
+
+class ProofEquivalenceMode(StrEnum):
+    """Explicit equivalence relation proved or refuted by MathVerificationEngine."""
+
+    EXPRESSION_EQUIVALENCE = "expression_equivalence"
+    FUNCTION_EQUIVALENCE = "function_equivalence"
+    SOLUTION_SET_EQUIVALENCE = "solution_set_equivalence"
+    CONDITIONAL_EQUIVALENCE = "conditional_equivalence"
 
 
 class VerificationFailureReason(StrEnum):
@@ -57,8 +67,10 @@ _SAMPLE_OFFSETS = [
 class VerificationResult(StrictModel):
     status: VerificationEpistemicStatus
     confidence: float = Field(..., ge=0.0, le=1.0)
+    equivalence_mode: ProofEquivalenceMode = ProofEquivalenceMode.EXPRESSION_EQUIVALENCE
     proof_trace: list[str] = Field(default_factory=list)
     domain_checked: str = "unspecified"
+    constraints_checked: list[str] = Field(default_factory=list)
     failure_reason: VerificationFailureReason = VerificationFailureReason.NONE
     counterexample: str | None = None
     computed_value: str | None = None
@@ -117,6 +129,14 @@ def _eval_mp(expr: sp.Expr, subs_map: dict[sp.Symbol, float]) -> complex | None:
     return None
 
 
+def _unify_symbol_by_name(obj: Any, target_var: sp.Symbol) -> Any:
+    """Replace any free Symbol sharing `target_var.name` with `target_var` so SymPy set/domain ops align."""
+    if not isinstance(obj, sp.Basic):
+        return obj
+    repl = {s: target_var for s in obj.free_symbols if s.name == target_var.name and s != target_var}
+    return obj.xreplace(repl) if repl else obj
+
+
 class MathVerificationEngine:
     """Domain-aware symbolic + high-precision numerical mathematical verifier."""
 
@@ -126,7 +146,9 @@ class MathVerificationEngine:
         confidence: float,
         trace: list[str],
         *,
+        equivalence_mode: ProofEquivalenceMode = ProofEquivalenceMode.EXPRESSION_EQUIVALENCE,
         domain: str = "R",
+        constraints_checked: list[str] | None = None,
         failure_reason: VerificationFailureReason | None = None,
         counterexample: str | None = None,
         computed: str | None = None,
@@ -140,74 +162,361 @@ class MathVerificationEngine:
         return VerificationResult(
             status=status,
             confidence=confidence,
+            equivalence_mode=equivalence_mode,
             proof_trace=trace,
             domain_checked=domain,
+            constraints_checked=list(constraints_checked or []),
             failure_reason=failure_reason,
             counterexample=counterexample,
             computed_value=computed,
         )
 
     @staticmethod
-    def _parse_domain_spec(domain_str: str) -> sp.Set | None:
+    def _resolve_symbol(a: Any, b: Any, name: str, complex_mode: bool) -> sp.Symbol:
+        """Reuse the actual free Symbol object (never `real=False`, which SymPy reads as 'non-real')."""
+        for obj in (a, b):
+            items = obj if isinstance(obj, tuple) else (obj,)
+            for it in items:
+                if isinstance(it, sp.Basic):
+                    for s in it.free_symbols:
+                        if s.name == name and isinstance(s, sp.Symbol):
+                            return s
+        return sp.Symbol(name) if complex_mode else sp.Symbol(name, real=True)
+
+    @staticmethod
+    def _infer_equivalence_mode(
+        ir_a: CanonicalMathIR,
+        ir_b: CanonicalMathIR,
+        *,
+        domain: sp.Set | None = None,
+        positive_assumptions: bool = False,
+    ) -> ProofEquivalenceMode:
+        fn_kinds = {"function_signature_and_rule", "piecewise_function"}
+        fn_vtypes = {"function_signature", "function_rule", "mapping_transform"}
+        if (
+            ir_a.kind.value in fn_kinds
+            or ir_b.kind.value in fn_kinds
+            or ir_a.value_type.value in fn_vtypes
+            or ir_b.value_type.value in fn_vtypes
+            or bool(ir_a.metadata.get("codomain_str"))
+            or bool(ir_b.metadata.get("codomain_str"))
+        ):
+            return ProofEquivalenceMode.FUNCTION_EQUIVALENCE
+
+        sol_kinds = {"equation_or_system", "inequality", "chained_comparison", "differential_equation"}
+        sol_vtypes = {"equation", "inequality", "set", "interval", "logical_proposition"}
+        if (
+            ir_a.kind.value in sol_kinds
+            or ir_b.kind.value in sol_kinds
+            or ir_a.value_type.value in sol_vtypes
+            or ir_b.value_type.value in sol_vtypes
+        ):
+            return ProofEquivalenceMode.SOLUTION_SET_EQUIVALENCE
+
+        explicit_cond_kinds = {"explicit_domain", "side_condition", "number_set_membership"}
+        if (
+            domain is not None
+            or positive_assumptions
+            or any(c.kind.value in explicit_cond_kinds for c in (*ir_a.constraints, *ir_b.constraints))
+        ):
+            return ProofEquivalenceMode.CONDITIONAL_EQUIVALENCE
+
+        return ProofEquivalenceMode.EXPRESSION_EQUIVALENCE
+
+    @classmethod
+    def _parse_domain_spec(cls, domain_str: str) -> sp.Set | None:
         if not domain_str or not domain_str.strip():
             return None
         ds = domain_str.strip()
         if re.search(r"\\mathbb\s*\{\s*C\s*\}|\\in\s*C\b", ds):
             return sp.S.Complexes
+        # Handle semicolon-joined compound domain specs (e.g. `[0, \infty); x \ne 2`)
+        if ";" in ds:
+            sub_sets = [cls._parse_domain_spec(part) for part in ds.split(";") if part.strip()]
+            if sub_sets and all(isinstance(s_i, sp.Set) for s_i in sub_sets):
+                acc: sp.Set = sub_sets[0]  # type: ignore[assignment]
+                for s_i in sub_sets[1:]:
+                    acc = sp.Intersection(acc, s_i)  # type: ignore[arg-type]
+                return acc
         d_s = _parse_number_set(ds)
         if d_s is not None:
             return d_s
+        pm_iv = parse_math_expression(ds, real_vars=True)
+        if pm_iv.parse_ok and isinstance(pm_iv.sympy_obj, sp.Set) and not isinstance(pm_iv.sympy_obj, sp.ConditionSet):
+            return pm_iv.sympy_obj
         try:
             cond = _parse_condition(ds)
             if isinstance(cond, sp.Contains) and isinstance(cond.args[1], sp.Set):
                 return cond.args[1]
             if cond is True or cond is sp.S.true:
                 return sp.S.Reals
-            if hasattr(cond, "as_set"):
-                as_s = cond.as_set()
-                return sp.S.Reals if as_s is sp.S.UniversalSet else as_s
+            if isinstance(cond, sp.Basic):
+                syms = sorted(cond.free_symbols, key=lambda s: s.name)
+                t_sym = sp.Symbol(syms[0].name, real=True) if syms else sp.Symbol("x", real=True)
+                sol_s = cls._to_solution_set(cond, t_sym, sp.S.Reals)
+                if isinstance(sol_s, sp.Set) and not isinstance(sol_s, sp.ConditionSet):
+                    return sol_s
         except Exception:
             pass
         return None
 
-    @staticmethod
-    def _to_solution_set(obj: Any, target_var: sp.Symbol, dom: sp.Set) -> sp.Set | None:
+    @classmethod
+    def _to_solution_set(cls, obj: Any, target_var: sp.Symbol, dom: sp.Set) -> sp.Set | None:
         eff_dom = sp.S.Reals if dom is sp.S.UniversalSet else dom
         if obj is True or obj is sp.S.true:
             return eff_dom
         if obj is False or obj is sp.S.false:
             return sp.EmptySet
+        if isinstance(obj, tuple) and obj and all(
+            isinstance(it, (Relational, sp.And, sp.Or, sp.Contains, sp.Set, sp.ConditionSet)) for it in obj
+        ):
+            parts_sol: list[sp.Set] = []
+            for it in obj:
+                ps = cls._to_solution_set(it, target_var, eff_dom)
+                if not isinstance(ps, sp.Set) or isinstance(ps, sp.ConditionSet):
+                    return None
+                parts_sol.append(ps)
+            return sp.Intersection(*parts_sol) if parts_sol else eff_dom
+
+        obj = _unify_symbol_by_name(obj, target_var)
         if isinstance(obj, sp.ConditionSet):
             try:
                 base = sp.Intersection(obj.base_set, eff_dom)
-                if isinstance(obj.condition, sp.Ne):
-                    eq_s = sp.solveset(sp.Eq(obj.condition.lhs.subs(obj.sym, target_var), obj.condition.rhs.subs(obj.sym, target_var)), target_var, domain=base)
+                cond_u = _unify_symbol_by_name(obj.condition.subs(obj.sym, target_var), target_var)
+                if isinstance(cond_u, sp.Ne):
+                    eq_s = sp.solveset(sp.Eq(cond_u.lhs, cond_u.rhs), target_var, domain=base)
                     return sp.Complement(base, eq_s)
-                if isinstance(obj.condition, (Relational, sp.And, sp.Or)):
-                    cond_sub = obj.condition.subs(obj.sym, target_var)
-                    if isinstance(cond_sub, (sp.And, sp.Or)):
-                        return sp.Intersection(base, cond_sub.as_set())
-                    return sp.solveset(cond_sub, target_var, domain=base)
+                if isinstance(cond_u, (Relational, sp.And, sp.Or)):
+                    if isinstance(cond_u, (sp.And, sp.Or)):
+                        return sp.Intersection(base, cond_u.as_set())
+                    return sp.solveset(cond_u, target_var, domain=base)
                 return obj.as_set()
             except Exception:
                 return obj
         if isinstance(obj, sp.Set):
-            return sp.S.Reals if obj is sp.S.UniversalSet else obj
+            return sp.S.Reals if obj is sp.S.UniversalSet else sp.Intersection(eff_dom, obj) if eff_dom != sp.S.Reals and eff_dom != sp.S.Complexes else obj
         if isinstance(obj, sp.Contains) and isinstance(obj.args[1], sp.Set):
-            return obj.args[1]
+            return obj.args[1] if eff_dom in (sp.S.Reals, sp.S.Complexes) else sp.Intersection(eff_dom, obj.args[1])
         if isinstance(obj, (Relational, sp.And, sp.Or)):
             try:
                 syms = sorted(obj.free_symbols, key=lambda s: s.name)
+                if len(syms) > 1:
+                    return None
                 v = syms[0] if len(syms) == 1 else target_var
                 if isinstance(obj, sp.Ne):
                     eq_sol = sp.solveset(sp.Eq(obj.lhs, obj.rhs), v, domain=eff_dom)
+                    if eq_sol.has(sp.ConditionSet):
+                        return None
                     return sp.Complement(eff_dom, eq_sol)
-                if isinstance(obj, (sp.And, sp.Or)) and len(syms) <= 1:
-                    return sp.Intersection(eff_dom, obj.subs(v, target_var).as_set())
-                return sp.solveset(obj, v, domain=eff_dom)
+                if isinstance(obj, (sp.And, sp.Or)):
+                    sub_sets = [cls._to_solution_set(arg, v, eff_dom) for arg in obj.args]
+                    if all(isinstance(ss, sp.Set) and not isinstance(ss, sp.ConditionSet) for ss in sub_sets):
+                        return sp.Intersection(*sub_sets) if isinstance(obj, sp.And) else sp.Union(*sub_sets)  # type: ignore[arg-type]
+                    return sp.Intersection(eff_dom, obj.as_set())
+                sol = sp.solveset(obj, v, domain=eff_dom)
+                # A finite output of solve() does not establish completeness.
+                if sol.has(sp.ConditionSet):
+                    return None
+                if isinstance(obj, sp.Eq) and isinstance(sol, sp.FiniteSet):
+                    verified_roots = []
+                    for root in sol:
+                        member = eff_dom.contains(root)
+                        residual = sp.simplify((obj.lhs - obj.rhs).subs(v, root))
+                        if member is sp.false or residual.is_zero is False:
+                            continue
+                        if member is not sp.true or residual.is_zero is not True:
+                            return None
+                        verified_roots.append(root)
+                    return sp.FiniteSet(*verified_roots)
+                return sol
             except Exception:
                 return None
         return None
+
+    @classmethod
+    def _effective_domain_from_constraints(
+        cls,
+        constraints: list[MathConstraint],
+        sym: sp.Symbol,
+        base_dom: sp.Set,
+        *,
+        include_explicit: bool = True,
+    ) -> sp.Set | None:
+        """Compute exact univariate effective domain from `CanonicalMathIR.constraints` provenance."""
+        cur: sp.Set = sp.S.Reals if base_dom is sp.S.UniversalSet else base_dom
+        if not constraints:
+            return cur
+        op_kinds = {
+            "denominator_nonzero",
+            "removable_singularity",
+            "log_positive",
+            "log_base_valid",
+            "even_root_nonnegative",
+            "inverse_trig_bounds",
+            "trig_pole_exclusion",
+        }
+        exp_kinds = {"explicit_domain", "side_condition", "number_set_membership"}
+        for c in constraints:
+            kv = c.kind.value
+            if kv not in op_kinds and not (include_explicit and kv in exp_kinds):
+                continue
+            if c.variables and not (set(c.variables) <= {sym.name}):
+                return None
+            cs: sp.Set | None = None
+            if base_dom == sp.S.Complexes and kv in {"denominator_nonzero", "removable_singularity"}:
+                operand = parse_math_expression(c.condition_latex.removesuffix(r"\ne 0").strip(), real_vars=False)
+                if operand.parse_ok and isinstance(operand.sympy_obj, sp.Expr):
+                    poles = sp.solveset(_unify_symbol_by_name(operand.sympy_obj, sym), sym, domain=base_dom)
+                    cs = base_dom - poles
+            elif kv == "number_set_membership" and r"\in" in c.condition_latex:
+                cs = _parse_number_set(c.condition_latex.split(r"\in", 1)[1].strip())
+            elif kv == "explicit_domain":
+                cs = cls._parse_domain_spec(c.condition_latex)
+            elif kv == "log_base_valid":
+                cs = cls._parse_domain_spec(c.condition_latex)
+            else:
+                pm_c = parse_math_expression(c.condition_latex, real_vars=True)
+                if pm_c.parse_ok and pm_c.sympy_obj is not None:
+                    cs = cls._to_solution_set(pm_c.sympy_obj, sym, sp.S.Reals)
+                else:
+                    cs = cls._parse_domain_spec(c.condition_latex)
+            if not isinstance(cs, sp.Set) or cs.has(sp.ConditionSet):
+                return None
+            cur = sp.Intersection(cur, cs)
+        return cur
+
+    def _compare_sets(self, left: sp.Set, right: sp.Set, mode: ProofEquivalenceMode) -> VerificationResult:
+        if left == right or left.as_dummy() == right.as_dummy():
+            return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0,
+                                ["Sets are identical up to renaming of bound variables"], equivalence_mode=mode)
+        difference = left.symmetric_difference(right)
+        if difference.is_empty is True:
+            return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0,
+                                ["Set equality established by empty symmetric difference"], equivalence_mode=mode)
+        if difference.is_empty is False:
+            return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0,
+                                [f"Sets differ: {left} versus {right}"], equivalence_mode=mode,
+                                counterexample=str(difference))
+        witnesses = {sp.S.Zero, sp.S.One, -sp.S.One, sp.I, sp.pi / 2, -sp.pi / 2}
+        for finite in difference.atoms(sp.FiniteSet):
+            witnesses.update(point for point in finite if not point.free_symbols)
+        for pt in sorted(witnesses, key=sp.default_sort_key):
+            if difference.contains(pt) is sp.true:
+                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0,
+                                    [f"Exact witness in the symmetric difference: {pt}"],
+                                    equivalence_mode=mode, counterexample=str(pt))
+        return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0,
+                            ["Could not decide emptiness of the symmetric difference"], equivalence_mode=mode)
+
+    def _check_multivariate_cancelled_constraints(self, constraints_a, constraints_b, free_syms, a, b, *, real_domain=True):
+        """Compare polynomial denominator exclusions before an algebraic cancellation."""
+        if len(free_syms) < 2:
+            return None
+        den_kinds = {"removable_singularity", "denominator_nonzero"}
+        unresolved = self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0,
+                                  ["Could not establish equality of the multivariate domains"])
+        side_conditions = [{c.canonical_sexpr for c in guards if c.kind.value not in den_kinds}
+                           for guards in (constraints_a, constraints_b)]
+        if side_conditions[0] != side_conditions[1]:
+            # At an exact real point, a finite real value on one side and a
+            # nonreal/undefined value on the other refutes real-domain equality.
+            operator_kinds = {"log_positive", "even_root_nonnegative", "inverse_trig_bounds"}
+            if real_domain and len(free_syms) <= 4 and all(c.kind.value in operator_kinds for c in (*constraints_a, *constraints_b)):
+                for coords in product((-1, 1, 0), repeat=len(free_syms)):
+                    point = dict(zip(free_syms, coords, strict=True))
+                    values = [expr.subs(point) for expr in (a, b)]
+                    real = [v.is_real is True and v.is_finite is True for v in values]
+                    invalid = [v.is_real is False or v.is_finite is False or v is sp.nan for v in values]
+                    if (real[0] and invalid[1]) or (real[1] and invalid[0]):
+                        return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0,
+                                            [f"Real definedness differs at {point}: {values}"], counterexample=str(point))
+            return unresolved
+        variables = {s.name: s for s in free_syms}
+        factors = []
+        for expr, guards in ((a, constraints_a), (b, constraints_b)):
+            denominators = [sp.denom(sp.together(expr))]
+            for guard in guards:
+                if guard.kind.value in den_kinds:
+                    raw = guard.condition_latex.removesuffix(r"\ne 0").strip()
+                    parsed = parse_math_expression(raw)
+                    if not parsed.parse_ok or not isinstance(parsed.sympy_obj, sp.Expr):
+                        return unresolved
+                    denominators.append(parsed.sympy_obj)
+            side = set()
+            for denominator in denominators:
+                denominator = denominator.xreplace({s: variables.get(s.name, s) for s in denominator.free_symbols})
+                if not denominator.is_polynomial(*free_syms):
+                    return unresolved
+                for factor, _ in sp.factor_list(denominator)[1]:
+                    side.add(sp.Poly(factor, *free_syms).monic().as_expr())
+            factors.append(side)
+        if factors[0] == factors[1]:
+            return None
+        if any(side_conditions) or not all(expr.is_rational_function(*free_syms) for expr in (a, b)):
+            return unresolved
+        for side, other in (factors, factors[::-1]):
+            for factor in sorted(side - other, key=sp.default_sort_key):
+                variable = min(factor.free_symbols, key=sp.default_sort_key)
+                witness = {s: sp.Rational(13 + 4*i, 10) for i, s in enumerate(free_syms) if s != variable}
+                for root in sp.solve(factor.subs(witness), variable):
+                    point = {**witness, variable: root}
+                    if root.is_real is True and all(f.subs(point).is_zero is False for f in other):
+                        return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0,
+                                            ["An exact point belongs to only one rational domain"],
+                                            counterexample=str(point))
+        return unresolved
+
+    def _verify_piecewise_univariate(
+        self,
+        a: sp.Expr,
+        b: sp.Expr,
+        sym: sp.Symbol,
+        check_domain: sp.Set,
+        eq_mode: ProofEquivalenceMode,
+    ) -> VerificationResult | None:
+        """Compare branch supports and zero sets using exact real set operations."""
+        def branch_domains(expr: sp.Expr) -> list[tuple[sp.Expr, sp.Set]]:
+            folded = sp.piecewise_fold(expr)
+            pairs = folded.as_expr_set_pairs(domain=check_domain) if isinstance(folded, sp.Piecewise) else [(folded, check_domain)]
+            branches = []
+            for rule, guard in pairs:
+                if rule is sp.nan:
+                    continue
+                natural = _real_domain(rule, sym, sp.S.Reals)
+                if natural is None:
+                    raise NotImplementedError
+                branches.append((rule, guard.intersect(natural)))
+            return branches
+
+        try:
+            left, right = branch_domains(a), branch_domains(b)
+            support_a = sp.Union(*(region for _, region in left))
+            support_b = sp.Union(*(region for _, region in right))
+            difference = support_a.symmetric_difference(support_b)
+            if difference.is_empty is False:
+                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0,
+                                    ["Piecewise functions have different domains"], counterexample=str(difference))
+            if difference.is_empty is not True:
+                return None
+            for rule_a, region_a in left:
+                for rule_b, region_b in right:
+                    region = region_a.intersect(region_b)
+                    if region.is_empty is True or rule_a == rule_b:
+                        continue
+                    equal_on = sp.solveset(rule_a - rule_b, sym, domain=region)
+                    if equal_on.has(sp.ConditionSet):
+                        return None
+                    unequal_on = region - equal_on
+                    if unequal_on.is_empty is False:
+                        return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0,
+                                            ["Piecewise rules differ on their common support"], counterexample=str(unequal_on))
+                    if unequal_on.is_empty is not True:
+                        return None
+        except (TypeError, ValueError, NotImplementedError):
+            return None
+        return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0,
+                            ["Each pair of overlapping branches agrees on its exact support"],
+                            equivalence_mode=eq_mode, domain=str(check_domain))
 
     @_timed
     def verify_ir_equivalence(
@@ -220,7 +529,29 @@ class MathVerificationEngine:
         positive_assumptions: bool = False,
         tolerance: float = 1e-10,
     ) -> VerificationResult:
-        """Typed IR proof router separating syntax/IR readiness from domain, type, and CAS checks."""
+        """Typed IR proof router enforcing 4 equivalence modes and end-to-end constraint conservation."""
+        from mie.math_semantic.parser import parse_to_canonical_ir
+
+        def restore_ledger(ir):
+            if ir.parse_ok and ir.source_format == "latex" and "constraints" not in ir.model_fields_set:
+                restored = parse_to_canonical_ir(ir.raw_input, provenance=ir.provenance)
+                if not restored.parse_ok:
+                    return restored
+                return ir.model_copy(update={"constraints": restored.constraints,
+                                             "metadata": {**ir.metadata, **restored.metadata}})
+            return ir
+
+        ir_a, ir_b = restore_ledger(ir_a), restore_ledger(ir_b)
+        eq_mode = self._infer_equivalence_mode(
+            ir_a,
+            ir_b,
+            domain=domain,
+            positive_assumptions=positive_assumptions,
+        )
+        checked_ledger = list(
+            dict.fromkeys(f"{c.kind.value}:{c.condition_latex}" for c in (*ir_a.constraints, *ir_b.constraints))
+        )
+
         if not ir_a.parse_ok or not ir_b.parse_ok:
             bad = ir_a if not ir_a.parse_ok else ir_b
             if bad.diagnostic.value == "sandbox_safety_block":
@@ -233,16 +564,27 @@ class MathVerificationEngine:
                 VerificationEpistemicStatus.UNVERIFIABLE,
                 0.0,
                 [f"IR failure ({bad.diagnostic.value}): {bad.diagnostic_detail}"],
+                equivalence_mode=eq_mode,
+                constraints_checked=checked_ledger,
                 failure_reason=fr,
             )
 
         if ir_a.kind.value in ("probability_stat_obj", "proof_obligation", "multipart_dependency") or ir_b.kind.value in ("probability_stat_obj", "proof_obligation", "multipart_dependency"):
-            if ir_a.structural_hash == ir_b.structural_hash and ir_a.canonical_sexpr == ir_b.canonical_sexpr:
-                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, [f"Identical typed {ir_a.kind.value} IR AST"])
+            if (ir_a.raw_input == ir_b.raw_input and ir_a.kind == ir_b.kind
+                    and ir_a.constraints == ir_b.constraints and ir_a.canonical_sexpr == ir_b.canonical_sexpr):
+                return self._result(
+                    VerificationEpistemicStatus.PROVED_CORRECT,
+                    1.0,
+                    [f"Identical typed {ir_a.kind.value} IR AST"],
+                    equivalence_mode=eq_mode,
+                    constraints_checked=checked_ledger,
+                )
             return self._result(
                 VerificationEpistemicStatus.UNVERIFIABLE,
                 0.0,
                 [f"Object kind {ir_a.kind.value} / {ir_b.kind.value} requires specialized probability/proof deduction"],
+                equivalence_mode=eq_mode,
+                constraints_checked=checked_ledger,
                 failure_reason=VerificationFailureReason.NON_EVALUATABLE_OBJECT,
             )
 
@@ -251,35 +593,87 @@ class MathVerificationEngine:
                 VerificationEpistemicStatus.UNVERIFIABLE,
                 0.0,
                 ["Incomplete continuation fragment (= rhs) lacks LHS context"],
+                equivalence_mode=eq_mode,
+                constraints_checked=checked_ledger,
                 failure_reason=VerificationFailureReason.INCOMPLETE_MATH_IR,
             )
 
+        if ir_a.units != ir_b.units:
+            return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0,
+                                ["A unit conversion or missing unit must be resolved before comparison"],
+                                equivalence_mode=eq_mode, constraints_checked=checked_ledger)
+
+        if ir_a == ir_b and ir_a.ast_root is not None:
+            return self._result(
+                VerificationEpistemicStatus.PROVED_CORRECT, 1.0,
+                ["Reflexivity of the same typed mathematical object with the same constraints"],
+                equivalence_mode=eq_mode, constraints_checked=checked_ledger,
+            )
+
+        if {ir_a.value_type.value, ir_b.value_type.value} == {"function_signature", "scalar"}:
+            return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0,
+                                ["A function signature and a scalar have different types"],
+                                equivalence_mode=eq_mode, constraints_checked=checked_ledger)
+
+        # Function codomain check under FUNCTION_EQUIVALENCE
+        if eq_mode == ProofEquivalenceMode.FUNCTION_EQUIVALENCE:
+            cod_a_s = str(ir_a.metadata.get("codomain_str") or "")
+            cod_b_s = str(ir_b.metadata.get("codomain_str") or "")
+            if cod_a_s != cod_b_s:
+                cod_a = self._parse_domain_spec(cod_a_s)
+                cod_b = self._parse_domain_spec(cod_b_s)
+                if cod_a is None or cod_b is None:
+                    return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0,
+                                        ["Missing or unresolved function codomain"], equivalence_mode=eq_mode)
+                comparison = self._compare_sets(cod_a, cod_b, eq_mode)
+                if comparison.status != VerificationEpistemicStatus.PROVED_CORRECT:
+                    comparison.constraints_checked = checked_ledger
+                    return comparison
+
         dom_a = self._parse_domain_spec(ir_a.domain_str)
         dom_b = self._parse_domain_spec(ir_b.domain_str)
-        if dom_a is not None and dom_b is not None and dom_a != dom_b:
-            try:
-                if dom_a.symmetric_difference(dom_b) is not sp.EmptySet:
+        all_free_vars = set(ir_a.variables) | set(ir_b.variables)
+        # For expressions, functions, and multivariate curves, explicit domain asymmetry refutes equivalence;
+        # for univariate SOLUTION_SET_EQUIVALENCE (e.g. `x^2=4, x>0` vs `x=2`), side conditions filter S(A) and S(B).
+        enforce_explicit_domain_match = (
+            eq_mode != ProofEquivalenceMode.SOLUTION_SET_EQUIVALENCE or len(all_free_vars) > 1
+        )
+        compare_natural_domains = (
+            len(all_free_vars) <= 1
+            and all(ir.value_type.value == "scalar" for ir in (ir_a, ir_b))
+            and all(d is None or d.is_subset(sp.S.Reals) is True for d in (dom_a, dom_b))
+        )
+        if enforce_explicit_domain_match and domain is None and not compare_natural_domains:
+            if dom_a is not None and dom_b is not None and dom_a != dom_b:
+                try:
+                    if dom_a.symmetric_difference(dom_b) is not sp.EmptySet:
+                        return self._result(
+                            VerificationEpistemicStatus.PROVED_INCORRECT,
+                            1.0,
+                            [f"Explicit domain mismatch: D(A)={dom_a} vs D(B)={dom_b}"],
+                            equivalence_mode=eq_mode,
+                            domain=f"{dom_a} vs {dom_b}",
+                            constraints_checked=checked_ledger,
+                            counterexample=f"D(A)={dom_a}, D(B)={dom_b}",
+                        )
+                except Exception:
+                    pass
+            elif (dom_a is not None) != (dom_b is not None):
+                present = dom_a if dom_a is not None else dom_b
+                if present is not None and present != sp.S.Reals:
                     return self._result(
                         VerificationEpistemicStatus.PROVED_INCORRECT,
                         1.0,
-                        [f"Explicit domain mismatch: D(A)={dom_a} vs D(B)={dom_b}"],
-                        domain=f"{dom_a} vs {dom_b}",
-                        counterexample=f"D(A)={dom_a}, D(B)={dom_b}",
+                        [f"Domain restriction asymmetry: explicit {present} vs unrestricted"],
+                        equivalence_mode=eq_mode,
+                        domain=str(present),
+                        constraints_checked=checked_ledger,
+                        counterexample=f"Domain difference vs {present}",
                     )
-            except Exception:
-                pass
-        elif (dom_a is not None) != (dom_b is not None):
-            present = dom_a if dom_a is not None else dom_b
-            if present is not None and present != sp.S.Reals:
-                return self._result(
-                    VerificationEpistemicStatus.PROVED_INCORRECT,
-                    1.0,
-                    [f"Domain restriction asymmetry: explicit {present} vs unrestricted"],
-                    domain=str(present),
-                    counterexample=f"Domain difference vs {present}",
-                )
 
-        eff_domain = domain or dom_a or dom_b
+        eff_domain = domain if domain is not None else (dom_a if (dom_a is not None and dom_a == dom_b) else (dom_a or dom_b if enforce_explicit_domain_match else None))
+        if compare_natural_domains:
+            eff_domain = domain
         is_complex = (
             ir_a.value_type.value == "complex_scalar"
             or ir_b.value_type.value == "complex_scalar"
@@ -287,23 +681,75 @@ class MathVerificationEngine:
             or "complex" in ir_b.assumptions
             or eff_domain == sp.S.Complexes
         )
-        # Re-use direct SymPy AST evaluation on pure cleaned_latex (never polluted by sympy strings)
+
+        # Standalone FunctionSignature comparison (`f: D1 -> C1` vs `f: D2 -> C2`)
+        if ir_a.value_type.value == "function_signature" or ir_b.value_type.value == "function_signature":
+            if ir_a.value_type.value == "function_signature" and ir_b.value_type.value == "function_signature":
+                if ir_a.defined_symbols != ir_b.defined_symbols:
+                    return self._result(
+                        VerificationEpistemicStatus.UNVERIFIABLE,
+                        0.0,
+                        [f"Distinct function symbols {ir_a.defined_symbols} vs {ir_b.defined_symbols}"],
+                        equivalence_mode=eq_mode,
+                        constraints_checked=checked_ledger,
+                        failure_reason=VerificationFailureReason.UNINTERPRETED_SYMBOL_ABSTENTION,
+                    )
+                if dom_a is not None and dom_b is not None and dom_a.symmetric_difference(dom_b) is sp.EmptySet:
+                    return self._result(
+                        VerificationEpistemicStatus.PROVED_CORRECT,
+                        1.0,
+                        [f"Function signatures proved equivalent on domain {dom_a}"],
+                        equivalence_mode=eq_mode,
+                        domain=str(dom_a),
+                        constraints_checked=checked_ledger,
+                    )
+                if ir_a.canonical_sexpr == ir_b.canonical_sexpr:
+                    return self._result(
+                        VerificationEpistemicStatus.PROVED_CORRECT,
+                        1.0,
+                        ["Identical FunctionSignature IR"],
+                        equivalence_mode=eq_mode,
+                        domain=ir_a.domain_str or "R",
+                        constraints_checked=checked_ledger,
+                    )
+            return self._result(
+                VerificationEpistemicStatus.PROVED_INCORRECT,
+                1.0,
+                ["Function signature mismatch"],
+                equivalence_mode=eq_mode,
+                constraints_checked=checked_ledger,
+            )
+
         res = self._verify_sympy_strs(
-            ir_a.cleaned_latex or ir_a.raw_input,
-            ir_b.cleaned_latex or ir_b.raw_input,
+            (ir_a.metadata.get("constrained_body_latex") if compare_natural_domains else None) or ir_a.cleaned_latex or ir_a.raw_input,
+            (ir_b.metadata.get("constrained_body_latex") if compare_natural_domains else None) or ir_b.cleaned_latex or ir_b.raw_input,
             var_name=var_name,
             domain=eff_domain,
             positive_assumptions=positive_assumptions,
             complex_mode=is_complex,
             tolerance=tolerance,
+            equivalence_mode=eq_mode,
+            constraints_a=ir_a.constraints,
+            constraints_b=ir_b.constraints,
         )
-        # Fast fallback when non-scalar typed ASTs (FunctionSignature, MappingTransform) match identically
-        if res.status == VerificationEpistemicStatus.UNVERIFIABLE and ir_a.canonical_sexpr == ir_b.canonical_sexpr and ir_a.domain_str == ir_b.domain_str:
+        res.equivalence_mode = eq_mode
+        if not res.constraints_checked and checked_ledger:
+            res.constraints_checked = checked_ledger
+        if (
+            res.status == VerificationEpistemicStatus.UNVERIFIABLE
+            and ir_a.raw_input == ir_b.raw_input
+            and ir_a.value_type == ir_b.value_type
+            and ir_a.constraints == ir_b.constraints
+            and ir_a.canonical_sexpr == ir_b.canonical_sexpr
+            and ir_a.domain_str == ir_b.domain_str
+        ):
             return self._result(
                 VerificationEpistemicStatus.PROVED_CORRECT,
                 1.0,
                 [f"Identical typed CanonicalMathIR structure ({ir_a.value_type.value})"],
+                equivalence_mode=eq_mode,
                 domain=str(eff_domain or ir_a.domain_str or "R"),
+                constraints_checked=checked_ledger,
             )
         return res
 
@@ -344,6 +790,9 @@ class MathVerificationEngine:
         positive_assumptions: bool = False,
         complex_mode: bool = False,
         tolerance: float = 1e-10,
+        equivalence_mode: ProofEquivalenceMode = ProofEquivalenceMode.EXPRESSION_EQUIVALENCE,
+        constraints_a: list[MathConstraint] | None = None,
+        constraints_b: list[MathConstraint] | None = None,
     ) -> VerificationResult:
         try:
             pa = parse_math_expression(expr_a_raw, real_vars=not complex_mode)
@@ -353,6 +802,7 @@ class MathVerificationEngine:
                 VerificationEpistemicStatus.UNVERIFIABLE,
                 0.0,
                 [f"Sandbox blocked: {exc}"],
+                equivalence_mode=equivalence_mode,
                 failure_reason=VerificationFailureReason.SANDBOX_BLOCKED,
             )
         if not pa.parse_ok or not pb.parse_ok:
@@ -360,6 +810,7 @@ class MathVerificationEngine:
                 VerificationEpistemicStatus.UNVERIFIABLE,
                 0.0,
                 [f"Parse failure: A={pa.error}, B={pb.error}"],
+                equivalence_mode=equivalence_mode,
                 failure_reason=VerificationFailureReason.UNPARSED_INPUT,
             )
         return self._verify_sympy_objs(
@@ -372,48 +823,10 @@ class MathVerificationEngine:
             positive_assumptions=positive_assumptions,
             complex_mode=complex_mode,
             tolerance=tolerance,
+            equivalence_mode=equivalence_mode,
+            constraints_a=constraints_a,
+            constraints_b=constraints_b,
         )
-
-    @staticmethod
-    def _recover_cancelled_log_domain(raw_str: str, sym: sp.Symbol, base_dom: sp.Set, cur_dom: sp.Set | None) -> sp.Set | None:
-        if not raw_str or cur_dom is None:
-            return cur_dom
-        out = cur_dom
-        for inner in re.findall(r"e\s*\^\s*\{?\s*(?:\\ln|\\log(?:_\{?e\}?)?)\s*\(([^()]+)\)", raw_str):
-            pm_i = parse_math_expression(inner, real_vars=True)
-            if pm_i.parse_ok and isinstance(pm_i.sympy_obj, sp.Basic) and pm_i.sympy_obj.free_symbols <= {sym}:
-                try:
-                    pos_set = sp.solveset(pm_i.sympy_obj > 0, sym, domain=base_dom)
-                    if isinstance(pos_set, sp.Set):
-                        out = sp.Intersection(out, pos_set)
-                except Exception:
-                    pass
-        # Recover poles from denominators that SymPy auto-cancelled during parse_expr (e.g. x(x-3)/(x-3))
-        from mie.math_engine.latex_parser import _extract_balanced_group
-
-        frac_s = raw_str.replace(r"\dfrac", r"\frac").replace(r"\tfrac", r"\frac")
-        pos = 0
-        while True:
-            idx = frac_s.find(r"\frac", pos)
-            if idx == -1:
-                break
-            g1 = _extract_balanced_group(frac_s, idx + 5)
-            if g1 is None:
-                break
-            _, p1 = g1
-            g2 = _extract_balanced_group(frac_s, p1)
-            if g2 is None:
-                break
-            den_raw, pos = g2
-            pm_d = parse_math_expression(den_raw, real_vars=True)
-            if pm_d.parse_ok and isinstance(pm_d.sympy_obj, sp.Basic) and sym in pm_d.sympy_obj.free_symbols and pm_d.sympy_obj.free_symbols <= {sym}:
-                try:
-                    zeros = sp.solveset(sp.Eq(pm_d.sympy_obj, 0), sym, domain=base_dom)
-                    if isinstance(zeros, sp.Set) and zeros is not sp.EmptySet and not isinstance(zeros, sp.ConditionSet):
-                        out = sp.Complement(out, zeros)
-                except Exception:
-                    pass
-        return out
 
     def _verify_sympy_objs(
         self,
@@ -427,75 +840,173 @@ class MathVerificationEngine:
         positive_assumptions: bool = False,
         complex_mode: bool = False,
         tolerance: float = 1e-10,
+        equivalence_mode: ProofEquivalenceMode = ProofEquivalenceMode.EXPRESSION_EQUIVALENCE,
+        constraints_a: list[MathConstraint] | None = None,
+        constraints_b: list[MathConstraint] | None = None,
     ) -> VerificationResult:
+        conds_a = list(constraints_a or [])
+        conds_b = list(constraints_b or [])
+
+        # A limit binds its variable locally. Isolated denominator zeros in a
+        # rational body do not remove points from the domain of the limit value.
+        def rational_limit(obj, guards):
+            if not isinstance(obj, sp.Limit):
+                return obj, guards
+            body, variable, point, _ = obj.args
+            if body.free_symbols - {variable} or not body.is_rational_function(variable):
+                return obj, guards
+            if any(c.kind.value not in {"denominator_nonzero", "removable_singularity"}
+                   or set(c.variables) != {variable.name} for c in guards):
+                return obj, guards
+            try:
+                value = sp.limit(body, variable, point, dir="+-")
+            except (NotImplementedError, ValueError):
+                return obj, guards
+            if value.is_finite is True:
+                return value, []
+            return obj, guards
+
+        a, conds_a = rational_limit(a, conds_a)
+        b, conds_b = rational_limit(b, conds_b)
+
+        # Same-head explicit function rule definitions (`f(x) = rhs_a` vs `f(x) = rhs_b`) reduce to RHS function equivalence
+        if (
+            isinstance(a, sp.Eq)
+            and isinstance(b, sp.Eq)
+            and isinstance(a.lhs, AppliedUndef)
+            and a.lhs == b.lhs
+            and len(a.lhs.args) == 1
+            and isinstance(a.lhs.args[0], sp.Symbol)
+            and a.lhs.func not in {u.func for u in a.rhs.atoms(AppliedUndef)}
+            and b.lhs.func not in {u.func for u in b.rhs.atoms(AppliedUndef)}
+            and not a.rhs.has(sp.Derivative)
+            and not b.rhs.has(sp.Derivative)
+        ):
+            return self._verify_sympy_objs(
+                a.rhs,
+                b.rhs,
+                raw_a=raw_a.split("=", 1)[1].strip() if "=" in raw_a else raw_a,
+                raw_b=raw_b.split("=", 1)[1].strip() if "=" in raw_b else raw_b,
+                var_name=a.lhs.args[0].name,
+                domain=domain,
+                positive_assumptions=positive_assumptions,
+                complex_mode=complex_mode,
+                tolerance=tolerance,
+                equivalence_mode=ProofEquivalenceMode.FUNCTION_EQUIVALENCE,
+                constraints_a=conds_a,
+                constraints_b=conds_b,
+            )
+
         # Matrices
         if isinstance(a, sp.MatrixBase) or isinstance(b, sp.MatrixBase):
             if not (isinstance(a, sp.MatrixBase) and isinstance(b, sp.MatrixBase)):
-                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, ["Type mismatch: matrix vs scalar"])
+                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, ["Type mismatch: matrix vs scalar"], equivalence_mode=equivalence_mode)
             if a.shape != b.shape:
-                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"Shape mismatch: {a.shape} vs {b.shape}"])
+                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"Shape mismatch: {a.shape} vs {b.shape}"], equivalence_mode=equivalence_mode)
             diff = sp.simplify(a - b)
             if diff.is_zero_matrix:
-                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Matrix difference simplified to zero matrix"])
-            return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"Matrix diff non-zero: {diff}"])
+                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Matrix difference simplified to zero matrix"], equivalence_mode=equivalence_mode)
+            return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"Matrix diff non-zero: {diff}"], equivalence_mode=equivalence_mode)
 
-        # Unify Set / Interval / Contains / ConditionSet / Inequality comparisons
+        # Unify Set / Interval / Contains / ConditionSet / Conjunction-Tuple / Inequality comparisons
         dom_rel = domain or (sp.S.Complexes if complex_mode else sp.S.Reals)
-        target_sym = sp.Symbol(var_name, real=not complex_mode)
+        target_sym = self._resolve_symbol(a, b, var_name, complex_mode)
+        is_conj_tuple_a = isinstance(a, tuple) and bool(a) and all(isinstance(it, (Relational, sp.And, sp.Or, sp.Contains, sp.Set, sp.ConditionSet)) for it in a)
+        is_conj_tuple_b = isinstance(b, tuple) and bool(b) and all(isinstance(it, (Relational, sp.And, sp.Or, sp.Contains, sp.Set, sp.ConditionSet)) for it in b)
         is_set_like_a = isinstance(a, (sp.Set, sp.Contains, sp.ConditionSet))
         is_set_like_b = isinstance(b, (sp.Set, sp.Contains, sp.ConditionSet))
-        if is_set_like_a or is_set_like_b:
-            sa = self._to_solution_set(a, target_sym, dom_rel)
-            sb = self._to_solution_set(b, target_sym, dom_rel)
-            if isinstance(sa, sp.Set) and isinstance(sb, sp.Set) and not isinstance(sa, sp.ConditionSet) and not isinstance(sb, sp.ConditionSet):
-                sym_eq = sa.symmetric_difference(sb)
-                if sym_eq is sp.EmptySet:
-                    return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, [f"Sets/domains proved identical: {sa}"], domain=str(dom_rel))
-                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"Set/domain mismatch: {sa} vs {sb}"], domain=str(dom_rel), counterexample=str(sym_eq))
-            if (is_set_like_a and not isinstance(b, (sp.Set, sp.Contains, sp.ConditionSet, Relational, sp.And, sp.Or))) or (
-                is_set_like_b and not isinstance(a, (sp.Set, sp.Contains, sp.ConditionSet, Relational, sp.And, sp.Or))
+        if is_set_like_a or is_set_like_b or (is_conj_tuple_a != is_conj_tuple_b):
+            all_s_syms = set()
+            for obj_x in (a, b):
+                if isinstance(obj_x, sp.Basic):
+                    all_s_syms |= {s.name for s in obj_x.free_symbols}
+                elif isinstance(obj_x, tuple):
+                    for it_x in obj_x:
+                        if isinstance(it_x, sp.Basic):
+                            all_s_syms |= {s.name for s in it_x.free_symbols}
+            if len(all_s_syms) >= 2 and isinstance(a, sp.Set) and isinstance(b, sp.Set) and not isinstance(a, sp.ConditionSet) and not isinstance(b, sp.ConditionSet):
+                if a == b:
+                    return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, [f"Symbolic sets structurally identical: {a}"], equivalence_mode=equivalence_mode)
+                mv_syms = sorted((a.free_symbols | b.free_symbols), key=lambda s: s.name)
+                for w_off in (0, 1, 2):
+                    witness = {s: sp.Rational(3 + 7 * i + 5 * w_off, 10) * (1 if i % 2 == 0 else 3) for i, s in enumerate(mv_syms)}
+                    try:
+                        wa, wb = a.subs(witness), b.subs(witness)
+                        if not wa.free_symbols and not wb.free_symbols and wa.symmetric_difference(wb) is not sp.EmptySet:
+                            return self._result(
+                                VerificationEpistemicStatus.PROVED_INCORRECT,
+                                1.0,
+                                [f"Parametric sets differ at witness {witness}: {wa} vs {wb}"],
+                                equivalence_mode=equivalence_mode,
+                                counterexample=str(witness),
+                            )
+                    except Exception:
+                        continue
+            if len(all_s_syms) <= 1:
+                v_name = next(iter(all_s_syms)) if all_s_syms else var_name
+                t_sym = self._resolve_symbol(a, b, v_name, complex_mode)
+                dom_eff_a = self._effective_domain_from_constraints(conds_a, t_sym, dom_rel, include_explicit=True)
+                dom_eff_b = self._effective_domain_from_constraints(conds_b, t_sym, dom_rel, include_explicit=True)
+                if dom_eff_a is None or dom_eff_b is None:
+                    return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0, ["Unresolved solution domain"])
+                sa = self._to_solution_set(a, t_sym, dom_eff_a)
+                sb = self._to_solution_set(b, t_sym, dom_eff_b)
+                if isinstance(sa, sp.Set) and isinstance(sb, sp.Set) and not isinstance(sa, sp.ConditionSet) and not isinstance(sb, sp.ConditionSet):
+                    return self._compare_sets(sa, sb, equivalence_mode)
+            if (is_set_like_a and not isinstance(b, (sp.Set, sp.Contains, sp.ConditionSet, Relational, sp.And, sp.Or, tuple))) or (
+                is_set_like_b and not isinstance(a, (sp.Set, sp.Contains, sp.ConditionSet, Relational, sp.And, sp.Or, tuple))
             ):
-                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, ["Type mismatch: set/interval vs scalar expression"])
+                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, ["Type mismatch: set/interval vs scalar expression"], equivalence_mode=equivalence_mode)
 
         rel_types = (Relational, sp.And, sp.Or, sp.logic.boolalg.BooleanAtom)
         if isinstance(a, rel_types) or isinstance(b, rel_types):
             if isinstance(a, rel_types) and isinstance(b, rel_types):
-                if a == b:
-                    return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, [f"Symbolic relationals identical: {a}"])
                 syms_a = a.free_symbols if isinstance(a, sp.Basic) else set()
                 syms_b = b.free_symbols if isinstance(b, sp.Basic) else set()
-                rel_syms = sorted(syms_a | syms_b, key=lambda s: s.name)
-                if len(rel_syms) <= 1:
-                    t_v = rel_syms[0] if rel_syms else target_sym
-                    sa = self._to_solution_set(a, t_v, dom_rel)
-                    sb = self._to_solution_set(b, t_v, dom_rel)
+                sym_names = sorted({s.name for s in (syms_a | syms_b)})
+                has_lost_conds = any(not c.preserved_in_lowering for c in (*conds_a, *conds_b))
+                if a == b and not has_lost_conds and len(conds_a) == len(conds_b):
+                    if all(ca.canonical_sexpr == cb.canonical_sexpr for ca, cb in zip(conds_a, conds_b, strict=False)):
+                        return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, [f"Symbolic relationals & constraints identical: {a}"], equivalence_mode=equivalence_mode)
+                if len(sym_names) <= 1:
+                    t_v = self._resolve_symbol(a, b, sym_names[0], complex_mode) if sym_names else target_sym
+                    dom_eff_a = self._effective_domain_from_constraints(conds_a, t_v, dom_rel, include_explicit=True)
+                    dom_eff_b = self._effective_domain_from_constraints(conds_b, t_v, dom_rel, include_explicit=True)
+                    if dom_eff_a is None or dom_eff_b is None:
+                        return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0, ["Unresolved solution domain"])
+                    sa = self._to_solution_set(a, t_v, dom_eff_a)
+                    sb = self._to_solution_set(b, t_v, dom_eff_b)
                     if isinstance(sa, sp.Set) and isinstance(sb, sp.Set) and not isinstance(sa, sp.ConditionSet) and not isinstance(sb, sp.ConditionSet):
-                        if sa.symmetric_difference(sb) is sp.EmptySet:
-                            return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, [f"Relational solution sets equal: {sa}"], domain=str(dom_rel))
-                        return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"Relational solution sets differ: {sa} vs {sb}"], domain=str(dom_rel), counterexample=f"{sa} != {sb}")
-                if isinstance(a, sp.Eq) and isinstance(b, sp.Eq):
-                    try:
-                        da_eq = sp.simplify(a.lhs - a.rhs)
-                        db_eq = sp.simplify(b.lhs - b.rhs)
-                        _, den_a = sp.fraction(sp.together(a.lhs - a.rhs))
-                        _, den_b = sp.fraction(sp.together(b.lhs - b.rhs))
-                        if db_eq != 0 and sp.simplify(den_a - den_b) == 0:
-                            ratio = sp.simplify(da_eq / db_eq)
-                            if ratio.is_constant() and ratio != 0:
-                                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, [f"Equations proved scalar-equivalent (ratio={ratio})"])
-                    except Exception:
-                        pass
+                        return self._compare_sets(sa, sb, equivalence_mode)
+                if isinstance(a, sp.Eq) and isinstance(b, sp.Eq) and not has_lost_conds:
+                    has_nonlin_guard = any(
+                        c.kind.value in ("log_positive", "even_root_nonnegative", "inverse_trig_bounds")
+                        for c in (*conds_a, *conds_b)
+                    )
+                    if not has_nonlin_guard:
+                        try:
+                            da_eq = sp.simplify(a.lhs - a.rhs)
+                            db_eq = sp.simplify(b.lhs - b.rhs)
+                            _, den_a = sp.fraction(sp.together(a.lhs - a.rhs))
+                            _, den_b = sp.fraction(sp.together(b.lhs - b.rhs))
+                            if db_eq != 0 and sp.simplify(den_a - den_b) == 0:
+                                ratio = sp.simplify(da_eq / db_eq)
+                                if ratio.is_constant() and ratio != 0:
+                                    return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, [f"Equations proved scalar-equivalent (ratio={ratio})"], equivalence_mode=equivalence_mode)
+                        except Exception:
+                            pass
                 return self._result(
                     VerificationEpistemicStatus.UNVERIFIABLE,
                     0.2,
                     ["Relational equivalence could not be proved symbolically"],
+                    equivalence_mode=equivalence_mode,
                     failure_reason=VerificationFailureReason.SYMBOLIC_DECIDABILITY_LIMIT,
                 )
-            return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, ["Relational vs non-relational mismatch"])
+            return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, ["Relational vs non-relational mismatch"], equivalence_mode=equivalence_mode)
 
         if isinstance(a, tuple) or isinstance(b, tuple):
             if not (isinstance(a, tuple) and isinstance(b, tuple)) or len(a) != len(b):
-                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, ["Tuple structure mismatch"])
+                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, ["Tuple structure mismatch"], equivalence_mode=equivalence_mode)
             tuple_dom = dom_rel
             for ca, cb in zip(a, b, strict=True):
                 if ca == cb:
@@ -509,9 +1020,9 @@ class MathVerificationEngine:
                         if len(c_syms) == 1:
                             cs = self._to_solution_set(ca, c_syms[0], dom_rel)
                             if isinstance(cs, sp.Set) and not isinstance(cs, sp.ConditionSet):
-                                tuple_dom = cs
+                                tuple_dom = cs if tuple_dom == sp.S.Reals else sp.Intersection(tuple_dom, cs)
             for i, (ca, cb) in enumerate(zip(a, b, strict=True)):
-                if ca == cb:
+                if ca == cb and (i > 0 or not any(not c.preserved_in_lowering for c in (*conds_a, *conds_b))):
                     continue
                 if isinstance(ca, (sp.Set, sp.Contains, sp.ConditionSet)) or isinstance(cb, (sp.Set, sp.Contains, sp.ConditionSet)):
                     if isinstance(ca, sp.Contains) and isinstance(cb, sp.Contains):
@@ -522,56 +1033,63 @@ class MathVerificationEngine:
                                 VerificationEpistemicStatus.PROVED_INCORRECT,
                                 1.0,
                                 [f"Tuple domain constraint differs: {ca} vs {cb}"],
+                                equivalence_mode=equivalence_mode,
                                 counterexample=f"{ca.args[1]} != {cb.args[1]}",
                             )
                     return self._result(
                         VerificationEpistemicStatus.PROVED_INCORRECT,
                         1.0,
                         [f"Tuple domain/set coordinate {i} differs: {ca} vs {cb}"],
+                        equivalence_mode=equivalence_mode,
                     )
                 sub_res = self._verify_sympy_objs(
                     ca,
                     cb,
+                    raw_a=raw_a.split(",", 1)[0].strip() if i == 0 else "",
+                    raw_b=raw_b.split(",", 1)[0].strip() if i == 0 else "",
                     var_name=var_name,
                     domain=tuple_dom,
                     positive_assumptions=positive_assumptions,
                     complex_mode=(tuple_dom == sp.S.Complexes),
                     tolerance=tolerance,
+                    equivalence_mode=equivalence_mode,
+                    constraints_a=conds_a if i == 0 else None,
+                    constraints_b=conds_b if i == 0 else None,
                 )
                 if sub_res.status != VerificationEpistemicStatus.PROVED_CORRECT:
                     return sub_res
-            return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["All tuple coordinates proved equivalent"])
+            return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["All tuple coordinates proved equivalent"], equivalence_mode=equivalence_mode, domain=str(tuple_dom))
 
         # Bound-variable alpha-normalized Integral / Sum comparison
         if (isinstance(a, sp.Basic) and a.has(sp.Integral)) or (isinstance(b, sp.Basic) and b.has(sp.Integral)):
-            dummy = sp.Dummy("tau")
-            def _alpha_int(expr: Any) -> Any:
-                if not isinstance(expr, sp.Basic):
-                    return expr
-                for it in list(expr.atoms(sp.Integral)):
-                    sub_m = {lim[0]: dummy for lim in it.limits if lim and isinstance(lim[0], sp.Symbol)}
-                    if sub_m:
-                        new_it = sp.Integral(it.function.subs(sub_m), *[(dummy, *lim[1:]) for lim in it.limits])
-                        expr = expr.xreplace({it: new_it})
-                return expr
-            na, nb = _alpha_int(a), _alpha_int(b)
-            if sp.simplify(na - nb) == 0:
-                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Integrals proved identical after alpha-normalizing bound variables"])
-            # Evaluate if definite numeric bounds allow falsification
-            try:
-                ea, eb = na.doit(), nb.doit()
-                if not ea.has(sp.Integral) and not eb.has(sp.Integral):
-                    a, b = ea, eb
-                else:
-                    if isinstance(na, sp.Integral) and isinstance(nb, sp.Integral) and na.limits != nb.limits:
-                        # Check swapped limits or differing limits
-                        return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"Integral bounds/structure differ: {na.limits} vs {nb.limits}"], counterexample=f"{na.limits} != {nb.limits}")
-            except Exception:
-                pass
+            # SymPy alpha-renames bound symbols without capturing free variables.
+            na, nb = a.as_dummy(), b.as_dummy()
+            if na == nb and conds_a == conds_b:
+                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0,
+                                    ["Alpha-equivalent integrals with identical constraints"],
+                                    equivalence_mode=equivalence_mode)
+            ea, eb = na.doit(), nb.doit()
+            if ea.has(sp.Integral) or eb.has(sp.Integral):
+                # A single admissible function suffices to refute a universal identity.
+                functions = na.atoms(AppliedUndef) | nb.atoms(AppliedUndef)
+                if functions and not (conds_a or conds_b):
+                    model = dict.fromkeys(functions, sp.S.One)
+                    witness = sp.simplify(na.xreplace(model).doit() - nb.xreplace(model).doit())
+                    if witness.is_finite is True and witness.is_zero is False:
+                        return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0,
+                                            ["Constant-one integrands give distinct integrals"],
+                                            counterexample=f"f = 1, residual = {witness}", equivalence_mode=equivalence_mode)
+                return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0,
+                                    ["An integral remained unevaluated"], equivalence_mode=equivalence_mode)
+            a, b = ea, eb
 
         # Explicit complex arithmetic & conjugate verification
         if complex_mode or (isinstance(a, sp.Basic) and a.has(sp.I, sp.conjugate, sp.arg, sp.re, sp.im)) or (isinstance(b, sp.Basic) and b.has(sp.I, sp.conjugate, sp.arg, sp.re, sp.im)):
             syms_c = sorted((a.free_symbols | b.free_symbols), key=lambda s: s.name)
+            mv_c = self._check_multivariate_cancelled_constraints(conds_a, conds_b, syms_c, a, b, real_domain=False)
+            if mv_c is not None:
+                mv_c.equivalence_mode = equivalence_mode
+                return mv_c
             rep_map = {
                 s: sp.Symbol(f"_re_{s.name}", real=True) + sp.I * sp.Symbol(f"_im_{s.name}", real=True)
                 for s in syms_c
@@ -579,8 +1097,37 @@ class MathVerificationEngine:
             }
             diff_c = sp.expand_complex((a - b).subs(rep_map))
             if sp.simplify(diff_c) == 0:
-                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Complex algebraic/conjugate identity proved via Re+iIm decomposition"], domain="C")
-            # Sample complex grid
+                denominator_guards = [
+                    [c for c in guards if c.kind.value in {"removable_singularity", "denominator_nonzero"}]
+                    for guards in (conds_a, conds_b)
+                ]
+                if any(denominator_guards):
+                    variables = {name for guards in denominator_guards for c in guards for name in c.variables}
+                    if len(variables) == 1:
+                        symbol = sp.Symbol(next(iter(variables)))
+                        pole_sets = []
+                        for expression, guards in zip((a, b), denominator_guards, strict=True):
+                            denominators = [sp.denom(sp.together(expression))]
+                            for guard in guards:
+                                raw_den = guard.condition_latex.removesuffix(r"\ne 0").strip()
+                                parsed_den = parse_math_expression(raw_den, real_vars=False)
+                                if not parsed_den.parse_ok or not isinstance(parsed_den.sympy_obj, sp.Expr):
+                                    return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0,
+                                                        ["Complex denominator is unresolved"], equivalence_mode=equivalence_mode)
+                                denominators.append(parsed_den.sympy_obj)
+                            poles = sp.solveset(_unify_symbol_by_name(sp.prod(denominators), symbol),
+                                                symbol, domain=sp.S.Complexes)
+                            if poles.has(sp.ConditionSet):
+                                return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0,
+                                                    ["Complex singularity set is unresolved"], equivalence_mode=equivalence_mode)
+                            pole_sets.append(poles)
+                        comparison = self._compare_sets(*pole_sets, equivalence_mode)
+                        if comparison.status != VerificationEpistemicStatus.PROVED_CORRECT:
+                            return comparison
+                    elif {c.canonical_sexpr for c in denominator_guards[0]} != {c.canonical_sexpr for c in denominator_guards[1]}:
+                        return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0,
+                                            ["Multivariate complex pole sets remain unresolved"], equivalence_mode=equivalence_mode)
+                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Complex algebraic/conjugate identity proved via Re+iIm decomposition"], equivalence_mode=equivalence_mode, domain="C")
             for idx_pt in range(6):
                 subs_c = {s: complex(1.13 + 0.31 * k + 0.17 * idx_pt, 0.71 - 0.29 * k + 0.41 * idx_pt) for k, s in enumerate(syms_c)}
                 va = _eval_mp(a, subs_c)
@@ -590,6 +1137,7 @@ class MathVerificationEngine:
                         VerificationEpistemicStatus.PROVED_INCORRECT,
                         1.0,
                         [f"Complex counterexample at {subs_c}: A={va}, B={vb}"],
+                        equivalence_mode=equivalence_mode,
                         domain="C",
                         counterexample=f"{subs_c} -> {va} != {vb}",
                     )
@@ -597,11 +1145,12 @@ class MathVerificationEngine:
                 VerificationEpistemicStatus.UNVERIFIABLE,
                 0.3,
                 ["Complex proof inconclusive"],
+                equivalence_mode=equivalence_mode,
                 domain="C",
                 failure_reason=VerificationFailureReason.SYMBOLIC_DECIDABILITY_LIMIT,
             )
 
-        # Uninterpreted function expressions (e.g. f(x), f'(x), h(3))
+        # Uninterpreted function expressions (e.g. f(x), f'(x), h(3), f^{-1}(x))
         if (isinstance(a, sp.Basic) and a.has(AppliedUndef)) or (isinstance(b, sp.Basic) and b.has(AppliedUndef)):
             def _norm_prime_derivs(expr: Any) -> Any:
                 if not isinstance(expr, sp.Basic):
@@ -616,13 +1165,12 @@ class MathVerificationEngine:
             b_n = _norm_prime_derivs(b)
             diff_u = sp.expand((a_n - b_n).doit()) if isinstance(a_n - b_n, sp.Basic) else sp.expand(a_n - b_n)
             if diff_u == 0 or sp.together(diff_u) == 0:
-                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Symbolic identity over uninterpreted function terms proved"])
+                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Symbolic identity over uninterpreted function terms proved"], equivalence_mode=equivalence_mode)
             if not diff_u.has(AppliedUndef):
-                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"Non-zero scalar difference {diff_u}"], counterexample=str(diff_u))
+                return self._result(VerificationEpistemicStatus.PROVED_INCORRECT, 1.0, [f"Non-zero scalar difference {diff_u}"], equivalence_mode=equivalence_mode, counterexample=str(diff_u))
             fa = {u.func.__name__ for u in (a_n.atoms(AppliedUndef) if isinstance(a_n, sp.Basic) else set())}
             fb = {u.func.__name__ for u in (b_n.atoms(AppliedUndef) if isinstance(b_n, sp.Basic) else set())}
             if fa == fb and fa:
-                # Test same-symbol identity under concrete non-linear model f(u) = u^2 + 3u + 1
                 sub_f = {u: (u.args[0] ** 2 + 3 * u.args[0] + 1) if u.args else 1 for u in (a_n.atoms(AppliedUndef) | b_n.atoms(AppliedUndef))}
                 witness_diff = sp.simplify((a_n - b_n).subs(sub_f).doit())
                 if witness_diff != 0:
@@ -630,89 +1178,74 @@ class MathVerificationEngine:
                         VerificationEpistemicStatus.PROVED_INCORRECT,
                         1.0,
                         [f"Not identically equal for general function {sorted(fa)}; falsified under model u^2+3u+1"],
+                        equivalence_mode=equivalence_mode,
                         counterexample=f"Model u^2+3u+1 -> diff={witness_diff}",
                     )
             return self._result(
                 VerificationEpistemicStatus.UNVERIFIABLE,
                 0.0,
                 ["Distinct or non-identically-equal uninterpreted function symbols cannot be universally equated or refuted"],
+                equivalence_mode=equivalence_mode,
                 failure_reason=VerificationFailureReason.UNINTERPRETED_SYMBOL_ABSTENTION,
             )
 
         check_domain = domain or (sp.Interval.open(0, sp.oo) if positive_assumptions else sp.S.Reals)
-
-        # 1. Explicit domain comparison on univariate real expressions (fast & handles cancelled exp(ln(x)) + ImageSet)
         free_syms = sorted((a.free_symbols | b.free_symbols), key=lambda s: s.name)
+
+        # Cancellation can remove the last variable from the CAS expression.
+        symbols_by_name = {s.name: s for s in free_syms}
+        for constraint in (*conds_a, *conds_b):
+            for name in constraint.variables:
+                symbols_by_name.setdefault(name, sp.Symbol(name, real=True))
+        free_syms = sorted(symbols_by_name.values(), key=lambda s: s.name)
+
+        # Multivariate constraint conservation gate
+        if len(free_syms) >= 2:
+            mv_res = self._check_multivariate_cancelled_constraints(conds_a, conds_b, free_syms, a, b)
+            if mv_res is not None:
+                mv_res.equivalence_mode = equivalence_mode
+                return mv_res
+
+        # 1. Explicit + Pre-lowering Constraint Effective-Domain Gate on univariate real expressions
         da: sp.Set | None = None
         if len(free_syms) == 1:
             sym = free_syms[0]
-            da = self._recover_cancelled_log_domain(raw_a, sym, check_domain, _real_domain(a, sym, check_domain))
-            db = self._recover_cancelled_log_domain(raw_b, sym, check_domain, _real_domain(b, sym, check_domain))
+            base_da = _real_domain(a, sym, check_domain)
+            base_db = _real_domain(b, sym, check_domain)
+            if conds_a or conds_b:
+                c_dom_a = self._effective_domain_from_constraints(conds_a, sym, check_domain, include_explicit=True)
+                c_dom_b = self._effective_domain_from_constraints(conds_b, sym, check_domain, include_explicit=True)
+                if c_dom_a is None or c_dom_b is None:
+                    return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0, ["Unresolved operator domain"])
+                da = sp.Intersection(base_da, c_dom_a) if base_da is not None else c_dom_a
+                db = sp.Intersection(base_db, c_dom_b) if base_db is not None else c_dom_b
+            else:
+                da, db = base_da, base_db
             if da is not None and db is not None and da != db:
-                if not da.has(sp.ImageSet) and not db.has(sp.ImageSet):
-                    probe_pts: list[Any] = [
-                        sp.Integer(-3), sp.Integer(-2), sp.Integer(-1), sp.Integer(0),
-                        sp.Integer(1), sp.Integer(2), sp.Integer(3),
-                    ]
-                    for expr_i in (a, b):
-                        try:
-                            _, den = sp.fraction(sp.together(expr_i))
-                            if den != 1:
-                                roots = sp.solve(den, sym)
-                                if isinstance(roots, list):
-                                    probe_pts.extend(roots[:6])
-                        except Exception:
-                            pass
-                    for pt in probe_pts:
-                        try:
-                            if pt.is_real is False:
-                                continue
-                            ca = da.contains(pt)
-                            cb = db.contains(pt)
-                            if (ca is sp.true and cb is sp.false) or (ca is sp.false and cb is sp.true):
-                                return self._result(
-                                    VerificationEpistemicStatus.PROVED_INCORRECT,
-                                    1.0,
-                                    [f"Natural domain mismatch at {sym}={pt}: D(A)={da}, D(B)={db}"],
-                                    domain=str(check_domain),
-                                    counterexample=f"{sym}={pt}",
-                                )
-                        except Exception:
-                            continue
-                    try:
-                        diff_dom = da.symmetric_difference(db)
-                        if diff_dom is not sp.EmptySet and not isinstance(diff_dom, sp.Complement):
-                            return self._result(
-                                VerificationEpistemicStatus.PROVED_INCORRECT,
-                                1.0,
-                                [f"Natural domain mismatch: D(A)={da}, D(B)={db}"],
-                                domain=str(check_domain),
-                                counterexample=f"Domain difference: {diff_dom}",
-                            )
-                    except Exception:
-                        pass
-                else:
-                    # Fast numeric & singularity check when ImageSet trig domains exist (avoids 5s Diophantine calls)
-                    for pt in (-3.141592653589793 / 2.0, -1.0, 0.0, 1.0, 3.141592653589793 / 2.0):
-                        fa = _eval_mp(a, {sym: pt})
-                        fb = _eval_mp(b, {sym: pt})
-                        a_real = fa is not None and abs(fa.imag) < 1e-9
-                        b_real = fb is not None and abs(fb.imag) < 1e-9
-                        if a_real != b_real:
-                            return self._result(
-                                VerificationEpistemicStatus.PROVED_INCORRECT,
-                                1.0,
-                                [f"Natural domain realness mismatch near {sym}={pt}"],
-                                domain=str(check_domain),
-                                counterexample=f"{sym}={pt}",
-                            )
+                comparison = self._compare_sets(da, db, equivalence_mode)
+                if comparison.status != VerificationEpistemicStatus.PROVED_CORRECT:
+                    comparison.domain_checked = str(check_domain)
+                    return comparison
+
+            if da is sp.EmptySet and db is sp.EmptySet:
+                return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0,
+                                    ["Neither operand has a real evaluation point"], equivalence_mode=equivalence_mode)
+
+            # Exact univariate Piecewise boundary & interval partition proof
+            if (isinstance(a, sp.Basic) and a.has(sp.Piecewise)) or (isinstance(b, sp.Basic) and b.has(sp.Piecewise)):
+                pw_res = self._verify_piecewise_univariate(a, b, sym, da or check_domain, equivalence_mode)
+                if pw_res is not None:
+                    return pw_res
+                return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0,
+                                    ["Could not resolve every piecewise branch support"],
+                                    failure_reason=VerificationFailureReason.SYMBOLIC_DECIDABILITY_LIMIT)
 
         # 2. Constant / numeric fast path
         if not free_syms:
             try:
                 diff_expr = sp.simplify(a - b)
                 if diff_expr == 0:
-                    return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Constant difference simplified to 0"])
+                    return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Constant difference simplified to 0"], equivalence_mode=equivalence_mode)
                 va = complex(a.evalf(50))
                 vb = complex(b.evalf(50))
                 if abs(va - vb) > tolerance:
@@ -720,16 +1253,17 @@ class MathVerificationEngine:
                         VerificationEpistemicStatus.PROVED_INCORRECT,
                         1.0,
                         [f"Constant values differ: {va} vs {vb}"],
+                        equivalence_mode=equivalence_mode,
                         counterexample=f"{va} != {vb}",
                     )
             except Exception as exc:
-                return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.2, [f"Constant eval failed: {exc}"])
+                return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.2, [f"Constant eval failed: {exc}"], equivalence_mode=equivalence_mode)
 
         # 3. High-precision numerical falsification before expensive symbolic proof
+        valid_checks = 0
+        eff_sym_dom = da if (len(free_syms) == 1 and da is not None) else check_domain
         if free_syms:
-            dom_for_pts = da if (len(free_syms) == 1 and da is not None) else check_domain
-            pts = _pick_sample_points(dom_for_pts or check_domain, count=16)
-            valid_checks = 0
+            pts = _pick_sample_points(eff_sym_dom or check_domain, count=16)
             for pt in pts:
                 subs = {s: pt + 0.07 * idx for idx, s in enumerate(free_syms)}
                 va = _eval_mp(a, subs)
@@ -738,53 +1272,67 @@ class MathVerificationEngine:
                     continue
                 valid_checks += 1
                 if abs(va - vb) > max(tolerance, 1e-12 * max(1.0, abs(va), abs(vb))):
+                    exact = {s: sp.Rational(str(value)) for s, value in subs.items()}
+                    if not all(eff_sym_dom.contains(value) is sp.true for value in exact.values()):
+                        continue
+                    residual = sp.simplify((a - b).subs(exact))
+                    if residual.is_finite is not True or residual.is_zero is not False:
+                        continue
                     return self._result(
                         VerificationEpistemicStatus.PROVED_INCORRECT,
                         1.0,
-                        [f"Numerical counterexample at {subs}: A={va}, B={vb}"],
-                        domain=str(check_domain),
-                        counterexample=f"{subs} -> A={va}, B={vb}",
+                        [f"Exact residual at {exact}: {residual}"],
+                        equivalence_mode=equivalence_mode,
+                        domain=str(eff_sym_dom),
+                        counterexample=f"{exact} -> residual={residual}",
                     )
 
         # 4. Symbolic zero-equivalence proof (domain-refined symbols + fast expand/trigsimp/logcombine)
         try:
             diff = a - b
-            if positive_assumptions or check_domain == sp.Interval.open(0, sp.oo):
+            ref_dom = eff_sym_dom or check_domain
+            is_pos = positive_assumptions or ref_dom == sp.Interval.open(0, sp.oo) or (isinstance(ref_dom, sp.Interval) and ref_dom.start > 0) or (isinstance(ref_dom, sp.Interval) and ref_dom.start == 0 and ref_dom.left_open)
+            is_nonneg = isinstance(ref_dom, sp.Interval) and ref_dom.start >= 0 and not is_pos
+            is_neg = isinstance(ref_dom, sp.Interval) and (ref_dom.end < 0 or (ref_dom.end == 0 and ref_dom.right_open))
+            is_nonpos = isinstance(ref_dom, sp.Interval) and ref_dom.end <= 0 and not is_neg
+            if is_pos:
                 diff = diff.subs({s: sp.Symbol(s.name, positive=True) for s in free_syms})
                 if diff.has(sp.log):
-                    diff = sp.logcombine(diff, force=True)
-            elif check_domain == sp.Interval(0, sp.oo):
+                    diff = sp.logcombine(diff)
+            elif is_nonneg:
                 diff = diff.subs({s: sp.Symbol(s.name, nonnegative=True) for s in free_syms})
-            elif check_domain == sp.Interval.open(-sp.oo, 0):
+            elif is_neg:
                 diff = diff.subs({s: sp.Symbol(s.name, negative=True) for s in free_syms})
-            elif check_domain == sp.Interval(-sp.oo, 0):
+            elif is_nonpos:
                 diff = diff.subs({s: sp.Symbol(s.name, nonpositive=True) for s in free_syms})
-            elif check_domain.contains(sp.Integer(0)) is sp.false:
+            elif ref_dom.contains(sp.Integer(0)) is sp.false:
                 diff = diff.subs({s: sp.Symbol(s.name, real=True, nonzero=True) for s in free_syms})
             if sp.expand(diff) == 0:
-                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Symbolic expand(A - B) == 0"], domain=str(check_domain))
+                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Symbolic expand(A - B) == 0"], equivalence_mode=equivalence_mode, domain=str(ref_dom))
             if diff.has(sp.sin, sp.cos, sp.tan, sp.sec, sp.csc, sp.cot):
                 if sp.trigsimp(diff) == 0:
-                    return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Symbolic trigsimp(A - B) == 0"], domain=str(check_domain))
+                    return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Symbolic trigsimp(A - B) == 0"], equivalence_mode=equivalence_mode, domain=str(ref_dom))
             simp = sp.simplify(diff)
             if simp == 0:
-                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Symbolic simplify(A - B) == 0"], domain=str(check_domain))
+                return self._result(VerificationEpistemicStatus.PROVED_CORRECT, 1.0, ["Symbolic simplify(A - B) == 0"], equivalence_mode=equivalence_mode, domain=str(ref_dom))
         except Exception:
             pass
 
-        # Symbolic check inconclusive: only emit NUMERICALLY_PLAUSIBLE_UNPROVED if numerical sampling actually succeeded
+        # Symbolic check inconclusive: NEVER upgrade numerical agreement to PROVED_CORRECT
         if free_syms and valid_checks >= 8:
             return self._result(
                 VerificationEpistemicStatus.NUMERICALLY_PLAUSIBLE_UNPROVED,
                 0.75,
                 [f"Matched at {valid_checks} 50-digit interior sample points; symbolic proof did not close"],
-                domain=str(check_domain),
+                equivalence_mode=equivalence_mode,
+                domain=str(eff_sym_dom),
             )
         return self._result(
             VerificationEpistemicStatus.UNVERIFIABLE,
             0.2,
             ["Insufficient valid sample points and symbolic simplification inconclusive"],
-            domain=str(check_domain),
+            equivalence_mode=equivalence_mode,
+            domain=str(eff_sym_dom),
         )
 
     @_timed
@@ -797,26 +1345,46 @@ class MathVerificationEngine:
         domain_raw: str | None = None,
         complex_domain: bool = False,
     ) -> VerificationResult:
+        from mie.math_semantic.parser import parse_to_canonical_ir
+
+        ir_eq = parse_to_canonical_ir(equation_or_ineq_raw, provenance="verify_solution_set:eq", real_vars=not complex_domain)
         pe = parse_math_expression(equation_or_ineq_raw, real_vars=not complex_domain)
         pc = parse_math_expression(candidate_set_raw, real_vars=not complex_domain)
         if not pe.parse_ok or not pc.parse_ok:
-            return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0, [f"Parse error: {pe.error or pc.error}"])
+            return self._result(
+                VerificationEpistemicStatus.UNVERIFIABLE,
+                0.0,
+                [f"Parse error: {pe.error or pc.error}"],
+                equivalence_mode=ProofEquivalenceMode.SOLUTION_SET_EQUIVALENCE,
+            )
         x = sp.Symbol(var_name) if complex_domain else sp.Symbol(var_name, real=True)
-        eq_obj = pe.sympy_obj
-        if complex_domain and isinstance(eq_obj, sp.Basic):
-            for s in list(eq_obj.free_symbols):
-                if s.name == var_name:
-                    eq_obj = eq_obj.subs(s, x)
-        dom = sp.S.Complexes if complex_domain else sp.S.Reals
+        eq_obj = _unify_symbol_by_name(pe.sympy_obj, x)
+        dom: sp.Set = sp.S.Complexes if complex_domain else sp.S.Reals
         if domain_raw:
-            pd = parse_math_expression(domain_raw)
-            if pd.parse_ok and isinstance(pd.sympy_obj, sp.Set):
+            d_parsed = self._parse_domain_spec(domain_raw)
+            if d_parsed is not None:
+                dom = d_parsed
+            else:
+                pd = parse_math_expression(domain_raw)
+                if not pd.parse_ok or not isinstance(pd.sympy_obj, sp.Set):
+                    return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0, ["Unresolved requested domain"])
                 dom = pd.sympy_obj
+        if ir_eq.parse_ok and ir_eq.constraints:
+            dom = self._effective_domain_from_constraints(ir_eq.constraints, x, dom, include_explicit=True)
 
-        try:
-            expected = sp.solveset(eq_obj, x, domain=dom)
-        except Exception as exc:
-            return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.1, [f"solveset failed: {exc}"])
+        if dom is None:
+            return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0, ["Incomplete solution constraints"])
+        expected = self._to_solution_set(eq_obj, x, dom)
+        if expected is None:
+            try:
+                expected = sp.solveset(eq_obj, x, domain=dom)
+            except Exception as exc:
+                return self._result(
+                    VerificationEpistemicStatus.UNVERIFIABLE,
+                    0.1,
+                    [f"solveset failed: {exc}"],
+                    equivalence_mode=ProofEquivalenceMode.SOLUTION_SET_EQUIVALENCE,
+                )
 
         cand = pc.sympy_obj
         if not isinstance(cand, sp.Set):
@@ -827,27 +1395,16 @@ class MathVerificationEngine:
                 VerificationEpistemicStatus.UNVERIFIABLE,
                 0.3,
                 [f"Equation yielded symbolic ConditionSet: {expected}"],
+                equivalence_mode=ProofEquivalenceMode.SOLUTION_SET_EQUIVALENCE,
                 domain=str(dom),
                 computed=str(expected),
             )
 
-        sym_diff = expected.symmetric_difference(cand)
-        if sym_diff is sp.EmptySet:
-            return self._result(
-                VerificationEpistemicStatus.PROVED_CORRECT,
-                1.0,
-                [f"Solution set exact match: {expected}"],
-                domain=str(dom),
-                computed=str(expected),
-            )
-        return self._result(
-            VerificationEpistemicStatus.PROVED_INCORRECT,
-            1.0,
-            [f"Solution set mismatch: expected {expected}, got {cand}"],
-            domain=str(dom),
-            counterexample=f"Expected={expected}, Got={cand}",
-            computed=str(expected),
-        )
+        result = self._compare_sets(expected, cand, ProofEquivalenceMode.SOLUTION_SET_EQUIVALENCE)
+        result.domain_checked = str(dom)
+        result.computed_value = str(expected)
+        result.constraints_checked = [f"{c.kind.value}:{c.condition_latex}" for c in ir_eq.constraints]
+        return result
 
     @_timed
     def verify_linear_system(

@@ -143,11 +143,11 @@ def extract_polarity_flags(text: str) -> frozenset[str]:
         flags.add("has_integral")
     if re.search(r"\\frac\{d\}|f'\(|differentiat|derivative|tangent|stationary", low):
         flags.add("has_derivative")
-    if re.search(r"given\s+that|conditional\s+prob", low) or (
-        re.search(r"\\pr\b|\bpr\s*\(|probability", low) and re.search(r"\\mid|\|", low)
+    if re.search(r"given\s+that|conditional\s+prob|\\mid\b", low) or re.search(
+        r"(?:\\pr|\bpr|\bp)\s*\([^()]*?\|[^()]*?\)", low
     ):
         flags.add("cond_prob")
-    elif re.search(r"\\mathrm\{bi\}|binomial|\\binom|\bprobability\b", low):
+    elif re.search(r"\\mathrm\{bi\}|binomial|\\binom|\bprobability\b|\\pr\b|\bpr\s*\(", low):
         flags.add("uncond_prob")
     if re.search(r"\\begin\{cases\}|piecewise", low):
         flags.add("piecewise")
@@ -166,6 +166,40 @@ def extract_polarity_flags(text: str) -> frozenset[str]:
     if re.search(r"gst|tax|discount|unit\s+price", low):
         flags.add("consumer_gst")
     return frozenset(flags)
+
+
+_TASK_FACET_PATTERNS: tuple[tuple[str, str], ...] = (
+    ("task:integrate", r"\\int\b|antideriv|antidifferent|integrat|area\s+(?:between|under|enclosed|bounded)"),
+    ("task:differentiate", r"\\frac\{d[a-z]?\}\{d[a-z]\}|f'\(|differentiat|derivative|rate\s+of\s+change|gradient\s+of"),
+    ("task:stationary_turning", r"stationary|turning\s+point|local\s+(?:max|min)|point\s+of\s+inflection|maximum\s+value|minimum\s+value"),
+    ("task:tangent_normal", r"\btangent\b|\bnormal\s+to\b|equation\s+of\s+the\s+(?:tangent|normal)"),
+    ("task:cond_prob", r"given\s+that|conditional\s+prob|\\mid\b|(?:\\pr|\bpr|\bp)\s*\([^()]*?\|[^()]*?\)"),
+    ("task:domain_range", r"\bdomain\b|\brange\b|maximal\s+domain|implied\s+domain"),
+    ("task:inverse_func", r"inverse\s+function|f\^\{\s*-1\s*\}|\^\{-1\}\s*\(|f\^-1"),
+    ("task:piecewise_hybrid", r"\\begin\{cases\}|piecewise|hybrid\s+function"),
+    ("task:ode_solve", r"differential\s+equation|separable|dy/dx\s*=|\\frac\{dy\}\{dx\}\s*=|euler'?s\s+method|slope\s+field"),
+    ("task:complex_argand_polar", r"argand|\bcis\b|\\operatorname\{cis\}|modulus|\\arg\b|\barg\(|polar\s+form|conjugate|\\overline\{z|roots\s+of\s+unity|\\mathbb\{c\}"),
+    ("task:markov_transition", r"transition\s+matrix|markov|steady\s+state|long[-\s]term"),
+    ("task:vectors", r"\\vec|\\underset\{\\sim\}|vector|scalar\s+resolute|vector\s+resolute|dot\s+product|unit\s+vector"),
+    ("task:kinematics", r"velocity|acceleration|displacement|particle\s+moves|kinematic"),
+    ("task:binomial_normal", r"binomial|\\mathrm\{bi\}|normal(?:ly)?\s+distribut|standard\s+deviation|\bn\(\s*[\d\\]|confidence\s+interval|sample\s+proportion"),
+    ("task:logarithm_exp", r"\\ln\b|\\log|logarithm|e\^\{|exponential"),
+    ("task:trig", r"\\sin|\\cos|\\tan|trigonometric|period|amplitude"),
+    ("task:recurrence_finance", r"recurrence|annuity|perpetuity|reducing\s+balance|compound\s+interest|v_\{?n\+1"),
+)
+_TASK_FACET_RES = tuple((name, re.compile(pat)) for name, pat in _TASK_FACET_PATTERNS)
+
+
+def extract_math_task_facets(text: str) -> frozenset[str]:
+    """Deterministic mathematical solve-target / task facets used by the Stage-2 relevance reranker."""
+    low = (text or "").lower()
+    if not low:
+        return frozenset()
+    facets = {name for name, rx in _TASK_FACET_RES if rx.search(low)}
+    # `|x|` absolute value must never masquerade as conditional probability
+    if "task:cond_prob" in facets and not re.search(r"\\pr|\bpr\b|\bp\s*\(|probab|given\s+that|conditional", low):
+        facets.discard("task:cond_prob")
+    return frozenset(facets)
 
 
 def extract_typed_math_ir_tokens(text: str, *, max_blocks: int = 3) -> set[str]:

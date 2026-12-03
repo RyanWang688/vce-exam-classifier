@@ -8,11 +8,17 @@ from mie.math_engine.latex_parser import (
 )
 from mie.math_engine.omml_parser import omml_to_latex, parse_omml
 from mie.math_engine.sandbox import SandboxedMathVerifier
-from mie.math_engine.verifier import MathVerificationEngine, VerificationFailureReason, VerificationResult
+from mie.math_engine.verifier import (
+    MathVerificationEngine,
+    ProofEquivalenceMode,
+    VerificationFailureReason,
+    VerificationResult,
+)
 
 __all__ = [
     "MathVerificationEngine",
     "ParsedMath",
+    "ProofEquivalenceMode",
     "SandboxedMathVerifier",
     "UnsafeMathInputError",
     "VerificationFailureReason",

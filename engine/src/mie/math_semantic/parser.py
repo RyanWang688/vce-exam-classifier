@@ -12,7 +12,9 @@ from sympy.core.relational import Relational
 from mie.data.schemas import CanonicalQuestion
 from mie.math_engine.latex_parser import (
     UnsafeMathInputError,
+    _extract_balanced_group,
     _unwrap_tex_wrappers,
+    expand_grouped_condition_clauses,
     extract_latex_blocks,
     parse_math_expression,
 )
@@ -20,7 +22,9 @@ from mie.math_semantic.diagnostics import classify_input_corruption_or_artifact
 from mie.math_semantic.ir import (
     AssumptionOrigin,
     CanonicalMathIR,
+    ConstraintKind,
     MathASTNode,
+    MathConstraint,
     MathObjectKind,
     MathValueType,
     ParseDiagnosticCategory,
@@ -216,34 +220,53 @@ def _infer_value_type(kind: MathObjectKind, obj: Any, is_continuation: bool = Fa
     return MathValueType.SCALAR
 
 
-def _extract_domain_and_units(raw: str) -> tuple[str, str, str]:
-    """Extract VCE function mapping signature (`f: D -> C, rule`), trailing domain/quad constraints, and units."""
-    s = raw.strip()
+def _extract_signature_domain_codomain_units(raw: str) -> tuple[str, str, str, str, str, str]:
+    """Extract mapping signature (`f` or `f^{-1}: D -> C, rule`), inline domain tail, codomain, and physical units."""
+    s = raw.strip().replace("\u2012", "-").replace("\u2013", "-")
     for dl, dr in [(r"\(", r"\)"), (r"\[", r"\]"), ("$$", "$$"), ("$", "$")]:
         if s.startswith(dl) and s.endswith(dr):
             s = s[len(dl) : len(s) - len(dr)].strip()
             break
+
+    units = ""
+    # Detect explicit trailing \text{unit} / \mathrm{unit} physical units BEFORE unwrapping TeX wrappers
+    m_phys_unit = re.search(
+        r"(?:\\\s|\\,|\\;|\s)*\\(?:text|mathrm)\s*\{\s*(ms|cm|mm|km|kg|mL|m/s|km/h|rad|radians?)\s*\}"
+        r"(\s*\^\s*\{?\s*[-+]?\d+\s*\}?)?\s*$",
+        s,
+    )
+    if m_phys_unit:
+        u_base = m_phys_unit.group(1).strip()
+        u_exp = re.sub(r"[\s{}]", "", m_phys_unit.group(2) or "")
+        units = f"{u_base}{u_exp}"
+        s = s[: m_phys_unit.start()].strip()
+
     s = _unwrap_tex_wrappers(s)
     s = re.sub(r"^(?:\\displaystyle|\\textstyle|\\scriptstyle)\s*", "", s).strip()
 
-    units = ""
-    if re.search(r"\^\{\s*\\circ\s*\}\s*(?:\\mathrm\{)?C\}?", s):
-        units = "degC"
-    elif re.search(r"\^\{\s*\\circ\s*\}", s):
-        units = "deg"
+    if not units:
+        if re.search(r"\^\{\s*\\circ\s*\}\s*(?:\\mathrm\{)?C\}?", s):
+            units = "degC"
+        elif re.search(r"\^\{\s*\\circ\s*\}", s):
+            units = "deg"
 
-    domain_str = ""
-    # Match function mapping e.g. `f: [0, \infty) \to R, f(x) = ...` or `g: (0, \infty) \to R^+ ; g(x)=...`
+    sig_domain_str = ""
+    codomain_str = ""
+    # Match function mapping e.g. `f: [0, \infty) \to R, f(x) = ...` or `f^{-1}: (-\infty, 0] \to R, f^{-1}(x) = ...`
     sig_m = re.match(
-        r"^([A-Za-z](?:_[A-Za-z0-9]+)?)\s*:\s*(.+?)\s*(?:\\to|\\rightarrow|->)\s*(?:\\mathbb\{[RCZNQ]\}|[RCZNQ])(?:\s*\^\{?[+\-]?\}?)?\s*[,;]\s*(.+)$",
+        r"^([A-Za-z](?:_[A-Za-z0-9]+)?(?:\^\{\s*-1\s*\}|\^-1)?)\s*:\s*(.+?)\s*(?:\\to|\\rightarrow|->)\s*"
+        r"((?:\\mathbb\{[RCZNQ]\}|[RCZNQ])(?:\s*\^\{?[+\-]?\}?)?(?:\s*\\setminus\s*\\\{[^}]+\\\})?)\s*[,;]\s*(.+)$",
         s,
     )
     if sig_m:
-        domain_str = sig_m.group(2).strip()
-        s = sig_m.group(3).strip()
+        sig_domain_str = sig_m.group(2).strip()
+        codomain_str = sig_m.group(3).strip()
+        s = sig_m.group(4).strip()
+
+    inline_domain_str = ""
     # Extract inline `\quad domain` or trailing glued inequality `... 0\le x\le 2\pi` after an equation (leave comma clauses intact)
     q_dom = re.match(
-        r"^(.+?=[^\\]+?[^,\s])\s*(?:\\quad|\\qquad|\s+(?=(?:[-+\d\\]|\\?[A-Za-z]\s*(?:<=|>=|\\le|\\ge|\\in\b|<|>))))\s*([-+0-9A-Za-z\\{}\(\)\[\]\s]*(?:<=|>=|\\le|\\ge|\\in\b|<|>).*)$",
+        r"^(.+?=[^\\]*?[^,\s])\s*(?:\\quad|\\qquad|\s+(?=(?:[-+\d\\]|\\?[A-Za-z]\s*(?:<=|>=|\\le|\\ge|\\in\b|<|>))))\s*([-+0-9A-Za-z\\{}\(\)\[\]\s]*(?:<=|>=|\\le|\\ge|\\in\b|<|>).*)$",
         s,
     )
     if q_dom and "=" in q_dom.group(1) and not re.search(r"\\begin\{|\\to\b", s):
@@ -251,12 +274,20 @@ def _extract_domain_and_units(raw: str) -> tuple[str, str, str]:
         d_tail = q_dom.group(2).strip()
         if "," not in g1 and "," not in d_tail and re.search(r"<=|>=|\\le|\\ge|\\in\b|<|>", d_tail):
             s = g1
-            domain_str = f"{domain_str}; {d_tail}".strip("; ") if domain_str else d_tail
+            inline_domain_str = d_tail
+
+    domain_str = f"{sig_domain_str}; {inline_domain_str}".strip("; ") if (sig_domain_str and inline_domain_str) else (sig_domain_str or inline_domain_str)
+    return s, domain_str, sig_domain_str, inline_domain_str, codomain_str, units  # type: ignore[return-value]
+
+
+def _extract_domain_and_units(raw: str) -> tuple[str, str, str]:
+    """Backwards-compatible 3-tuple wrapper returning `(cleaned_body, domain_str, units)`."""
+    s, domain_str, _sig_d, _inl_d, _codom, units = _extract_signature_domain_codomain_units(raw)
     return s, domain_str, units
 
 
 def _try_structured_sig_or_mapping(cleaned: str, raw: str, provenance: str, domain_str: str, units: str) -> CanonicalMathIR | None:
-    """Parse standalone function signatures (`f: D -> C`) and coordinate/rule mappings (`(x,y) -> (x',y')`, `a \\mapsto b`)."""
+    """Parse standalone function signatures (`f: D -> C`, `f^{-1}: D -> C`) and coordinate/rule mappings."""
     if r"\mapsto" in cleaned:
         lhs_m, rhs_m = cleaned.split(r"\mapsto", 1)
         p_l = parse_math_expression(lhs_m.strip(), real_vars=False)
@@ -287,7 +318,7 @@ def _try_structured_sig_or_mapping(cleaned: str, raw: str, provenance: str, doma
                 sympy_obj_repr=ast_node.to_sexpr(),
             )
     sig_only = re.match(
-        r"^([A-Za-z](?:_[A-Za-z0-9]+)?)\s*:\s*(.+?)\s*(?:\\to|\\rightarrow|->)\s*(.+)$",
+        r"^([A-Za-z](?:_[A-Za-z0-9]+)?(?:\^\{\s*-1\s*\}|\^-1)?)\s*:\s*(.+?)\s*(?:\\to|\\rightarrow|->)\s*(.+)$",
         cleaned,
     )
     if sig_only and "=" not in cleaned and "," not in sig_only.group(3):
@@ -296,6 +327,14 @@ def _try_structured_sig_or_mapping(cleaned: str, raw: str, provenance: str, doma
             op="FunctionSignature",
             value=fn_name.strip(),
             args=[MathASTNode(op="Atom", value=dom_s.strip()), MathASTNode(op="Atom", value=codom_s.strip())],
+        )
+        sig_constraint = MathConstraint(
+            kind=ConstraintKind.EXPLICIT_DOMAIN,
+            origin=AssumptionOrigin.EXPLICIT,
+            condition_latex=dom_s.strip(),
+            canonical_sexpr=f"(SignatureDomain {dom_s.strip()} -> {codom_s.strip()})",
+            variables=[],
+            preserved_in_lowering=True,
         )
         return CanonicalMathIR(
             raw_input=raw,
@@ -310,12 +349,14 @@ def _try_structured_sig_or_mapping(cleaned: str, raw: str, provenance: str, doma
             assumptions=["real"] if "R" in codom_s else ["complex" if "C" in codom_s else "unconstrained"],
             assumption_origin=AssumptionOrigin.EXPLICIT,
             domain_str=dom_s.strip(),
+            constraints=[sig_constraint],
             units=units,
             provenance=provenance,
             parse_confidence=0.96,
             diagnostic=ParseDiagnosticCategory.VALID_PARSED,
             parse_ok=True,
             sympy_obj_repr=f"{fn_name}: {dom_s} -> {codom_s}",
+            metadata={"codomain_str": codom_s.strip()},
         )
     if r"\to" in cleaned or r"\rightarrow" in cleaned:
         parts_to = re.split(r"\\to|\\rightarrow", cleaned, maxsplit=1)
@@ -535,10 +576,423 @@ def _try_structured_hyp_or_table(cleaned: str, raw: str, provenance: str, domain
     return None
 
 
+def _extract_operator_arg(s: str, pos_after_op: int) -> tuple[str, int] | None:
+    """Extract balanced `{...}`, `(...)`, `[...]`, or single bare token argument after a unary math operator."""
+    i = pos_after_op
+    while i < len(s) and s[i].isspace():
+        i += 1
+    if i >= len(s):
+        return None
+    for op_c, cl_c in (("{", "}"), ("(", ")"), ("[", "]")):
+        if s[i] == op_c:
+            return _extract_balanced_group(s, i, op_c, cl_c)
+    m_tok = re.match(r"([A-Za-z0-9_]+(?:\^\s*(?:\{[^{}]+\}|[A-Za-z0-9]+))?)", s[i:])
+    if m_tok:
+        return m_tok.group(1), i + m_tok.end()
+    return None
+
+
+def _extract_prelowering_operator_constraints(
+    parse_target: str,
+    sympy_obj: Any,
+    *,
+    eff_real: bool,
+    has_complex_cue: bool,
+) -> list[MathConstraint]:
+    """Scan raw pre-simplification expression for implicit operator preconditions before SymPy cancels them."""
+    parse_target = parse_target.replace(r"\dfrac", r"\frac").replace(r"\tfrac", r"\frac")
+    if not any(
+        tok in parse_target
+        for tok in ("\\frac", "/", "ln", "log", "\\sqrt", "arcsin", "arccos", "\\sin^", "\\cos^", "\\tan", "\\sec", "\\cot", "\\csc")
+    ):
+        return []
+
+    out: list[MathConstraint] = []
+    seen_keys: set[tuple[str, str]] = set()
+
+    def _add(c: MathConstraint) -> None:
+        k = (c.kind.value, c.canonical_sexpr or c.condition_latex)
+        if k not in seen_keys:
+            seen_keys.add(k)
+            out.append(c)
+
+    # Compute lowered denominator for algebraic cancellation / removable singularity detection
+    low_den: Any = sp.Integer(1)
+    if isinstance(sympy_obj, Relational):
+        try:
+            _, low_den = sp.fraction(sp.together(sympy_obj.lhs - sympy_obj.rhs))
+        except Exception:
+            low_den = sp.Integer(1)
+    elif isinstance(sympy_obj, sp.Expr):
+        try:
+            _, low_den = sp.fraction(sp.together(sympy_obj))
+        except Exception:
+            low_den = sp.Integer(1)
+
+    # 1. \frac{num}{den} and inline / denominators
+    den_candidates: list[str] = []
+    pos = 0
+    while True:
+        idx_f = parse_target.find(r"\frac", pos)
+        if idx_f == -1:
+            break
+        g_num = _extract_balanced_group(parse_target, idx_f + 5)
+        if g_num is None:
+            pos = idx_f + 5
+            continue
+        num_s, p_after_num = g_num
+        g_den = _extract_balanced_group(parse_target, p_after_num)
+        if g_den is None:
+            pos = p_after_num
+            continue
+        den_s, _ = g_den
+        # Continue inside both operands so an inner cancelled fraction keeps its guard.
+        pos = idx_f + 5
+        # Skip Leibniz derivative notation \frac{d...}{dx...}
+        if re.fullmatch(r"\s*\{?d\}?(?:\^\d+)?\s*[A-Za-z]*\s*", num_s) and re.match(r"^\s*\{?d\}?\s*[A-Za-z]", den_s):
+            continue
+        den_candidates.append(den_s.strip())
+
+    if "/" in parse_target:
+        for m_sl in re.finditer(r"/", parse_target):
+            j = m_sl.end()
+            while j < len(parse_target) and parse_target[j].isspace():
+                j += 1
+            if j < len(parse_target) and parse_target[j] == "(":
+                g_sl = _extract_balanced_group(parse_target, j, "(", ")")
+                if g_sl is not None:
+                    den_candidates.append(g_sl[0].strip())
+            else:
+                m_sym = re.match(r"([A-Za-z][A-Za-z0-9_]*(?:\^\s*(?:\{[^{}]+\}|[0-9]+))?)", parse_target[j:])
+                if m_sym:
+                    den_candidates.append(m_sym.group(1).strip())
+
+    for den_s in den_candidates:
+        pm_d = parse_math_expression(den_s, real_vars=eff_real)
+        if pm_d.parse_ok and isinstance(pm_d.sympy_obj, sp.Expr) and pm_d.sympy_obj.free_symbols:
+            den_obj = pm_d.sympy_obj
+            preserved = True
+            try:
+                cancelled_den = sp.fraction(sp.cancel(low_den / den_obj))[1]
+                if cancelled_den.free_symbols:
+                    preserved = False
+            except Exception:
+                preserved = bool(den_obj.free_symbols <= getattr(low_den, "free_symbols", set()))
+            c_kind = ConstraintKind.DENOMINATOR_NONZERO if preserved else ConstraintKind.REMOVABLE_SINGULARITY
+            ne_ast = sympy_to_math_ast(sp.Ne(den_obj, 0, evaluate=False))
+            _add(
+                MathConstraint(
+                    kind=c_kind,
+                    origin=AssumptionOrigin.INFERRED_FROM_OPERATOR,
+                    condition_latex=f"{den_s} \\ne 0",
+                    canonical_sexpr=ne_ast.to_sexpr(),
+                    variables=sorted(s.name for s in den_obj.free_symbols),
+                    preserved_in_lowering=preserved,
+                )
+            )
+
+    # 2. Logarithms: \ln(u), \log_{b}(u), \log(u) -> u > 0 (and symbolic base b > 0, b != 1)
+    low_logs = list(sympy_obj.atoms(sp.log)) if isinstance(sympy_obj, sp.Basic) else []
+    for m_lg in re.finditer(r"(?<![A-Za-z])(?:\\)?(ln|log)(?=[^A-Za-z]|$)", parse_target):
+        p_cur = m_lg.end()
+        while p_cur < len(parse_target) and parse_target[p_cur].isspace():
+            p_cur += 1
+        # Optional base _{b}
+        if m_lg.group(1) == "log" and p_cur < len(parse_target) and parse_target[p_cur] == "_":
+            p_cur += 1
+            g_base = _extract_balanced_group(parse_target, p_cur)
+            if g_base is not None:
+                base_s, p_cur = g_base
+            else:
+                m_bt = re.match(r"\s*([A-Za-z0-9]+)", parse_target[p_cur:])
+                base_s = m_bt.group(1) if m_bt else ""
+                p_cur += m_bt.end() if m_bt else 0
+            if base_s:
+                pm_b = parse_math_expression(base_s, real_vars=eff_real)
+                if pm_b.parse_ok and isinstance(pm_b.sympy_obj, sp.Expr) and pm_b.sympy_obj.free_symbols:
+                    b_ast = sympy_to_math_ast(pm_b.sympy_obj)
+                    _add(
+                        MathConstraint(
+                            kind=ConstraintKind.LOG_BASE_VALID,
+                            origin=AssumptionOrigin.INFERRED_FROM_OPERATOR,
+                            condition_latex=f"{base_s.strip()} > 0, {base_s.strip()} \\ne 1",
+                            canonical_sexpr=f"(LogBaseValid {b_ast.to_sexpr()})",
+                            variables=sorted(s.name for s in pm_b.sympy_obj.free_symbols),
+                            preserved_in_lowering=bool(low_logs),
+                        )
+                    )
+        # Skip exponent like \ln^2(x)
+        while p_cur < len(parse_target) and parse_target[p_cur].isspace():
+            p_cur += 1
+        if p_cur < len(parse_target) and parse_target[p_cur] == "^":
+            g_exp = _extract_operator_arg(parse_target, p_cur + 1)
+            if g_exp is not None:
+                p_cur = g_exp[1]
+        g_arg = _extract_operator_arg(parse_target, p_cur)
+        if g_arg is not None:
+            arg_s, _ = g_arg
+            pm_a = parse_math_expression(arg_s, real_vars=eff_real)
+            if pm_a.parse_ok and isinstance(pm_a.sympy_obj, sp.Expr) and pm_a.sympy_obj.free_symbols and not has_complex_cue:
+                arg_obj = pm_a.sympy_obj
+                kept_lg = False
+                for lg_node in low_logs:
+                    if lg_node.args:
+                        try:
+                            if sp.simplify(lg_node.args[0] - arg_obj) == 0:
+                                kept_lg = True
+                                break
+                        except Exception:
+                            pass
+                gt_ast = sympy_to_math_ast(sp.Gt(arg_obj, 0, evaluate=False))
+                _add(
+                    MathConstraint(
+                        kind=ConstraintKind.LOG_POSITIVE,
+                        origin=AssumptionOrigin.INFERRED_FROM_OPERATOR,
+                        condition_latex=f"{arg_s.strip()} > 0",
+                        canonical_sexpr=gt_ast.to_sexpr(),
+                        variables=sorted(s.name for s in arg_obj.free_symbols),
+                        preserved_in_lowering=kept_lg,
+                    )
+                )
+
+    # 3. Even roots: \sqrt{u} or \sqrt[2k]{u} -> u >= 0 (unless explicitly complex)
+    if not has_complex_cue and r"\sqrt" in parse_target:
+        has_even_pow_in_low = bool(
+            isinstance(sympy_obj, sp.Basic)
+            and any(isinstance(pw.exp, sp.Rational) and pw.exp.q % 2 == 0 for pw in sympy_obj.atoms(sp.Pow))
+        )
+        for m_sq in re.finditer(r"\\sqrt\b", parse_target):
+            p_sq = m_sq.end()
+            while p_sq < len(parse_target) and parse_target[p_sq].isspace():
+                p_sq += 1
+            is_even_root = True
+            if p_sq < len(parse_target) and parse_target[p_sq] == "[":
+                g_deg = _extract_balanced_group(parse_target, p_sq, "[", "]")
+                if g_deg is not None:
+                    deg_s, p_sq = g_deg
+                    if deg_s.strip().isdigit():
+                        is_even_root = int(deg_s.strip()) % 2 == 0
+                    else:
+                        is_even_root = False
+            if not is_even_root:
+                continue
+            g_rad = _extract_operator_arg(parse_target, p_sq)
+            if g_rad is not None:
+                rad_s, _ = g_rad
+                pm_r = parse_math_expression(rad_s, real_vars=eff_real)
+                if pm_r.parse_ok and isinstance(pm_r.sympy_obj, sp.Expr) and pm_r.sympy_obj.free_symbols:
+                    ge_ast = sympy_to_math_ast(sp.Ge(pm_r.sympy_obj, 0, evaluate=False))
+                    _add(
+                        MathConstraint(
+                            kind=ConstraintKind.EVEN_ROOT_NONNEGATIVE,
+                            origin=AssumptionOrigin.INFERRED_FROM_OPERATOR,
+                            condition_latex=f"{rad_s.strip()} \\ge 0",
+                            canonical_sexpr=ge_ast.to_sexpr(),
+                            variables=sorted(s.name for s in pm_r.sympy_obj.free_symbols),
+                            preserved_in_lowering=has_even_pow_in_low,
+                        )
+                    )
+
+    # 4. Inverse trig bounds: \arcsin(u), \arccos(u), \sin^{-1}(u), \cos^{-1}(u) -> -1 <= u <= 1
+    if not has_complex_cue:
+        has_inv_trig_low = bool(isinstance(sympy_obj, sp.Basic) and sympy_obj.has(sp.asin, sp.acos))
+        for m_it in re.finditer(r"(?:\\)?(?:arcsin|arccos)\b|\\(?:sin|cos)\s*\^\s*\{\s*-1\s*\}", parse_target):
+            g_it = _extract_operator_arg(parse_target, m_it.end())
+            if g_it is not None:
+                it_s, _ = g_it
+                pm_it = parse_math_expression(it_s, real_vars=eff_real)
+                if pm_it.parse_ok and isinstance(pm_it.sympy_obj, sp.Expr) and pm_it.sympy_obj.free_symbols:
+                    u_obj = pm_it.sympy_obj
+                    bnd_ast = MathASTNode(
+                        op="ChainedAnd",
+                        args=[
+                            sympy_to_math_ast(sp.Ge(u_obj, -1, evaluate=False)),
+                            sympy_to_math_ast(sp.Le(u_obj, 1, evaluate=False)),
+                        ],
+                    )
+                    _add(
+                        MathConstraint(
+                            kind=ConstraintKind.INVERSE_TRIG_BOUNDS,
+                            origin=AssumptionOrigin.INFERRED_FROM_OPERATOR,
+                            condition_latex=f"-1 \\le {it_s.strip()} \\le 1",
+                            canonical_sexpr=bnd_ast.to_sexpr(),
+                            variables=sorted(s.name for s in u_obj.free_symbols),
+                            preserved_in_lowering=has_inv_trig_low,
+                        )
+                    )
+
+    # 5. Trig poles: \tan(u), \sec(u) -> \cos(u) != 0 ; \cot(u), \csc(u) -> \sin(u) != 0
+    has_pole_trig_low = bool(isinstance(sympy_obj, sp.Basic) and sympy_obj.has(sp.tan, sp.sec, sp.cot, sp.csc))
+    for m_tp in re.finditer(r"\\(tan|sec|cot|csc|cosec)\b", parse_target):
+        fn_tp = m_tp.group(1)
+        p_tp = m_tp.end()
+        while p_tp < len(parse_target) and parse_target[p_tp].isspace():
+            p_tp += 1
+        # Skip inverse trig \tan^{-1} (domain is all reals!)
+        if p_tp < len(parse_target) and parse_target[p_tp] == "^":
+            g_pw = _extract_operator_arg(parse_target, p_tp + 1)
+            if g_pw is not None and g_pw[0].strip() == "-1":
+                continue
+            if g_pw is not None:
+                p_tp = g_pw[1]
+        g_tp = _extract_operator_arg(parse_target, p_tp)
+        if g_tp is not None:
+            tp_s, _ = g_tp
+            pm_tp = parse_math_expression(tp_s, real_vars=eff_real)
+            if pm_tp.parse_ok and isinstance(pm_tp.sympy_obj, sp.Expr) and pm_tp.sympy_obj.free_symbols:
+                guard_fn = sp.cos if fn_tp in ("tan", "sec") else sp.sin
+                guard_ltx = rf"\cos({tp_s.strip()}) \ne 0" if fn_tp in ("tan", "sec") else rf"\sin({tp_s.strip()}) \ne 0"
+                pole_ast = sympy_to_math_ast(sp.Ne(guard_fn(pm_tp.sympy_obj), 0, evaluate=False))
+                _add(
+                    MathConstraint(
+                        kind=ConstraintKind.TRIG_POLE_EXCLUSION,
+                        origin=AssumptionOrigin.INFERRED_FROM_OPERATOR,
+                        condition_latex=guard_ltx,
+                        canonical_sexpr=pole_ast.to_sexpr(),
+                        variables=sorted(s.name for s in pm_tp.sympy_obj.free_symbols),
+                        preserved_in_lowering=has_pole_trig_low,
+                    )
+                )
+
+    return out
+
+
+def _extract_all_math_constraints(
+    *,
+    parse_target: str,
+    sig_domain_str: str,
+    inline_domain_str: str,
+    side_cond_pairs: list[tuple[str, Any, MathASTNode]],
+    sympy_obj: Any,
+    ast_root: MathASTNode,
+    pm_vars: list[str],
+    eff_real: bool,
+    has_complex_cue: bool,
+) -> list[MathConstraint]:
+    """Assemble unified explicit + pre-lowering operator MathConstraint ledger on CanonicalMathIR."""
+    constraints: list[MathConstraint] = []
+
+    if sig_domain_str:
+        constraints.append(
+            MathConstraint(
+                kind=ConstraintKind.EXPLICIT_DOMAIN,
+                origin=AssumptionOrigin.EXPLICIT,
+                condition_latex=sig_domain_str,
+                canonical_sexpr=f"(ExplicitDomain {sig_domain_str})",
+                variables=list(pm_vars[:1]) if pm_vars else [],
+                preserved_in_lowering=True,
+            )
+        )
+    if inline_domain_str:
+        p_inl = parse_math_expression(inline_domain_str, real_vars=eff_real)
+        inl_sexpr = sympy_to_math_ast(p_inl.sympy_obj).to_sexpr() if (p_inl.parse_ok and p_inl.sympy_obj is not None) else f"(InlineDomain {inline_domain_str})"
+        inl_vars = p_inl.variables if p_inl.parse_ok else list(pm_vars[:1])
+        constraints.append(
+            MathConstraint(
+                kind=ConstraintKind.SIDE_CONDITION,
+                origin=AssumptionOrigin.EXPLICIT,
+                condition_latex=inline_domain_str,
+                canonical_sexpr=inl_sexpr,
+                variables=inl_vars,
+                preserved_in_lowering=True,
+            )
+        )
+    for c_ltx, c_sym, c_ast in side_cond_pairs:
+        c_kind = ConstraintKind.NUMBER_SET_MEMBERSHIP if isinstance(c_sym, sp.Contains) else ConstraintKind.SIDE_CONDITION
+        c_vars = sorted(s.name for s in c_sym.free_symbols) if isinstance(c_sym, sp.Basic) else []
+        constraints.append(
+            MathConstraint(
+                kind=c_kind,
+                origin=AssumptionOrigin.EXPLICIT,
+                condition_latex=c_ltx,
+                canonical_sexpr=c_ast.to_sexpr(),
+                variables=c_vars,
+                preserved_in_lowering=True,
+            )
+        )
+
+    if isinstance(sympy_obj, sp.Piecewise):
+        for _br_expr, br_cond in sympy_obj.args:
+            if br_cond is not True and isinstance(br_cond, sp.Basic):
+                b_ast = sympy_to_math_ast(br_cond)
+                constraints.append(
+                    MathConstraint(
+                        kind=ConstraintKind.PIECEWISE_BRANCH_GUARD,
+                        origin=AssumptionOrigin.EXPLICIT,
+                        condition_latex=str(br_cond),
+                        canonical_sexpr=b_ast.to_sexpr(),
+                        variables=sorted(s.name for s in br_cond.free_symbols),
+                        preserved_in_lowering=True,
+                    )
+                )
+    elif isinstance(sympy_obj, sp.Interval) or (
+        isinstance(sympy_obj, (sp.Union, sp.Complement, sp.Intersection)) and isinstance(sympy_obj, sp.Set)
+    ):
+        constraints.append(
+            MathConstraint(
+                kind=ConstraintKind.INTERVAL_BOUNDS,
+                origin=AssumptionOrigin.EXPLICIT,
+                condition_latex=parse_target.strip(),
+                canonical_sexpr=ast_root.to_sexpr(),
+                variables=list(pm_vars),
+                preserved_in_lowering=True,
+            )
+        )
+    elif isinstance(sympy_obj, sp.ConditionSet):
+        cs_ast = sympy_to_math_ast(sympy_obj.condition)
+        constraints.append(
+            MathConstraint(
+                kind=ConstraintKind.RELATIONAL_PROPOSITION,
+                origin=AssumptionOrigin.EXPLICIT,
+                condition_latex=str(sympy_obj.condition),
+                canonical_sexpr=cs_ast.to_sexpr(),
+                variables=sorted(s.name for s in sympy_obj.condition.free_symbols),
+                preserved_in_lowering=True,
+            )
+        )
+    elif isinstance(sympy_obj, (sp.Lt, sp.Le, sp.Gt, sp.Ge, sp.Ne, sp.And, sp.Or, sp.Contains)):
+        rk = ConstraintKind.NUMBER_SET_MEMBERSHIP if isinstance(sympy_obj, sp.Contains) else ConstraintKind.RELATIONAL_PROPOSITION
+        constraints.append(
+            MathConstraint(
+                kind=rk,
+                origin=AssumptionOrigin.EXPLICIT,
+                condition_latex=parse_target.strip(),
+                canonical_sexpr=ast_root.to_sexpr(),
+                variables=list(pm_vars),
+                preserved_in_lowering=True,
+            )
+        )
+    elif isinstance(sympy_obj, tuple):
+        for tup_el in sympy_obj:
+            if isinstance(tup_el, (sp.Lt, sp.Le, sp.Gt, sp.Ge, sp.Ne, sp.And, sp.Or, sp.Contains)):
+                t_ast = sympy_to_math_ast(tup_el)
+                rk = ConstraintKind.NUMBER_SET_MEMBERSHIP if isinstance(tup_el, sp.Contains) else ConstraintKind.SIDE_CONDITION
+                constraints.append(
+                    MathConstraint(
+                        kind=rk,
+                        origin=AssumptionOrigin.EXPLICIT,
+                        condition_latex=str(tup_el),
+                        canonical_sexpr=t_ast.to_sexpr(),
+                        variables=sorted(s.name for s in tup_el.free_symbols),
+                        preserved_in_lowering=True,
+                    )
+                )
+
+    op_constraints = _extract_prelowering_operator_constraints(
+        parse_target,
+        sympy_obj,
+        eff_real=eff_real,
+        has_complex_cue=has_complex_cue,
+    )
+    constraints.extend(op_constraints)
+    return constraints
+
+
 def _collect_bindings_and_assumptions(
     raw: str,
     domain_str: str,
     constraint_nodes: list[MathASTNode],
+    constraints: list[MathConstraint],
     sympy_obj: Any,
     ast_root: MathASTNode,
     pm_vars: list[str],
@@ -577,7 +1031,26 @@ def _collect_bindings_and_assumptions(
         or "Interval" in sexpr
         or bool(re.search(r"\\to\s*(?:\\mathbb\{)?R", raw))
     )
-    has_order_rel = any(op in sexpr for op in ("(Lt ", "(Le ", "(Gt ", "(Ge ", "(Piecewise ", "(ConditionSet "))
+    has_order_rel = any(
+        op in sexpr
+        for op in (
+            "(Lt ",
+            "(Le ",
+            "(Gt ",
+            "(Ge ",
+            "(LessThan ",
+            "(StrictLessThan ",
+            "(GreaterThan ",
+            "(StrictGreaterThan ",
+            "(ChainedAnd ",
+            "(Piecewise ",
+            "(ConditionSet ",
+            "(SetBuilder ",
+        )
+    ) or any(
+        c.kind in (ConstraintKind.LOG_POSITIVE, ConstraintKind.EVEN_ROOT_NONNEGATIVE, ConstraintKind.INVERSE_TRIG_BOUNDS)
+        for c in constraints
+    )
     if has_complex:
         assumptions = ["complex"]
         origin = AssumptionOrigin.EXPLICIT if (r"\mathbb{c}" in raw.lower() or r"\overline" in raw) else AssumptionOrigin.INFERRED_FROM_OPERATOR
@@ -602,16 +1075,32 @@ def _collect_bindings_and_assumptions(
         if "complex" in assumptions
         else (MathValueType.INTEGER_SCALAR if "integer" in assumptions else (MathValueType.REAL_SCALAR if "real" in assumptions else MathValueType.SCALAR))
     )
-    bindings = [
-        VariableBinding(
-            name=v,
-            role=bound_roles.get(v, "free"),
-            value_type=default_vtype,
-            domain_constraint=domain_str,
-            assumption_origin=origin,
+    bindings: list[VariableBinding] = []
+    for v in pm_vars:
+        v_conds = [c for c in constraints if v in c.variables or (not c.variables and c.kind == ConstraintKind.EXPLICIT_DOMAIN)]
+        v_dom = "; ".join(dict.fromkeys(c.condition_latex for c in v_conds if c.condition_latex)) or domain_str
+        v_type = default_vtype
+        v_origin = origin
+        for vc in v_conds:
+            cl_low = vc.condition_latex.lower()
+            if r"\mathbb{c}" in cl_low or "(Const:Complexes)" in vc.canonical_sexpr:
+                v_type = MathValueType.COMPLEX_SCALAR
+                v_origin = AssumptionOrigin.EXPLICIT
+            elif r"\mathbb{z}" in cl_low or r"\mathbb{n}" in cl_low or "(Const:Integers)" in vc.canonical_sexpr or "(Const:Naturals)" in vc.canonical_sexpr:
+                v_type = MathValueType.INTEGER_SCALAR
+                v_origin = AssumptionOrigin.EXPLICIT
+            elif r"\mathbb{r}" in cl_low or "(Const:Reals)" in vc.canonical_sexpr:
+                v_type = MathValueType.REAL_SCALAR
+                v_origin = AssumptionOrigin.EXPLICIT
+        bindings.append(
+            VariableBinding(
+                name=v,
+                role=bound_roles.get(v, "free"),
+                value_type=v_type,
+                domain_constraint=v_dom,
+                assumption_origin=v_origin,
+            )
         )
-        for v in pm_vars
-    ]
     return assumptions, origin, sorted(bound_roles), bindings
 
 
@@ -624,7 +1113,9 @@ def parse_to_canonical_ir(
 ) -> CanonicalMathIR:
     """Convert raw mathematical input into typed CanonicalMathIR with root-cause diagnostics on failure."""
     pre_diag = classify_input_corruption_or_artifact(raw)
-    cleaned_body, domain_str, units = _extract_domain_and_units(raw)
+    cleaned_body, domain_str, sig_domain_str, inline_domain_str, codomain_str, units = (
+        _extract_signature_domain_codomain_units(raw)
+    )
 
     if pre_diag is not None:
         cat, detail = pre_diag
@@ -659,19 +1150,23 @@ def parse_to_canonical_ir(
         )
         eff_real = False if (real_vars is False or has_complex_cue or not has_order_or_real) else True
 
-        # Extract trailing side-constraints (`expr, z \in \mathbb{C}` / `expr, x > 0` / `expr, k \in J`)
+        # Extract trailing side-constraints (`expr, z_1, z_2 \in \mathbb{C}` / `expr, x > 0` / `expr, k \in J`)
         constraint_nodes: list[MathASTNode] = []
+        side_cond_pairs: list[tuple[str, Any, MathASTNode]] = []
         parse_target = cleaned_body
-        clauses = _split_top_level_comma_clauses(cleaned_body)
+        clauses = expand_grouped_condition_clauses(_split_top_level_comma_clauses(cleaned_body))
         is_cond_re = re.compile(r"\\in\b|<=|>=|!=|\\le|\\ge|\\ne|\\neq|<|>")
         if len(clauses) >= 2 and all(is_cond_re.search(c) for c in clauses[1:]):
             cand_constraints: list[MathASTNode] = []
+            cand_pairs: list[tuple[str, Any, MathASTNode]] = []
             all_c_ok = True
             c_strs: list[str] = []
             for cond_clause in clauses[1:]:
                 p_cond = parse_math_expression(cond_clause, real_vars=eff_real)
                 if p_cond.parse_ok and p_cond.sympy_obj is not None:
-                    cand_constraints.append(sympy_to_math_ast(p_cond.sympy_obj))
+                    c_ast = sympy_to_math_ast(p_cond.sympy_obj)
+                    cand_constraints.append(c_ast)
+                    cand_pairs.append((cond_clause, p_cond.sympy_obj, c_ast))
                     c_strs.append(cond_clause)
                 else:
                     all_c_ok = False
@@ -679,6 +1174,7 @@ def parse_to_canonical_ir(
             if all_c_ok and cand_constraints:
                 parse_target = clauses[0]
                 constraint_nodes = cand_constraints
+                side_cond_pairs = cand_pairs
                 joined_c = ", ".join(c_strs)
                 domain_str = f"{domain_str}; {joined_c}".strip("; ") if domain_str else joined_c
 
@@ -699,6 +1195,18 @@ def parse_to_canonical_ir(
         if sig_ir is not None:
             if constraint_nodes:
                 sig_ir.domain_constraints = constraint_nodes
+            if side_cond_pairs:
+                sig_ir.constraints.extend(
+                    MathConstraint(
+                        kind=ConstraintKind.NUMBER_SET_MEMBERSHIP if isinstance(cs, sp.Contains) else ConstraintKind.SIDE_CONDITION,
+                        origin=AssumptionOrigin.EXPLICIT,
+                        condition_latex=cl,
+                        canonical_sexpr=ca.to_sexpr(),
+                        variables=sorted(s.name for s in cs.free_symbols) if isinstance(cs, sp.Basic) else [],
+                        preserved_in_lowering=True,
+                    )
+                    for cl, cs, ca in side_cond_pairs
+                )
             return sig_ir
 
         prob_ir = _try_structured_prob_or_proof(parse_target_norm, raw, provenance, domain_str, units)
@@ -752,16 +1260,36 @@ def parse_to_canonical_ir(
     defined_syms: list[str] = []
     if isinstance(pm.sympy_obj, sp.Eq) and isinstance(pm.sympy_obj.lhs, (sp.Symbol, AppliedUndef)):
         defined_syms.append(str(pm.sympy_obj.lhs))
+
+    all_vars = sorted(set(pm.variables) | {s.name for _, cs, _ in side_cond_pairs if isinstance(cs, sp.Basic) for s in cs.free_symbols})
+    constraints = _extract_all_math_constraints(
+        parse_target=parse_target_norm,
+        sig_domain_str=sig_domain_str,
+        inline_domain_str=inline_domain_str,
+        side_cond_pairs=side_cond_pairs,
+        sympy_obj=pm.sympy_obj,
+        ast_root=ast_root,
+        pm_vars=all_vars,
+        eff_real=eff_real,
+        has_complex_cue=has_complex_cue,
+    )
+    all_vars = sorted(set(all_vars) | {name for c in constraints for name in c.variables})
     assumptions, a_origin, bound_vars, v_bindings = _collect_bindings_and_assumptions(
-        raw, domain_str, constraint_nodes, pm.sympy_obj, ast_root, pm.variables, real_vars
+        raw, domain_str, constraint_nodes, constraints, pm.sympy_obj, ast_root, all_vars, real_vars
     )
     num_prec = "approximate_relation" if is_approx else (
         "mixed_decimal" if re.search(r"\d+\.\d+", parse_target) else "exact_symbolic"
     )
     meta: dict[str, Any] = {"sympy_input_expr": pm.normalized_expr}
+    if codomain_str:
+        meta["codomain_str"] = codomain_str
     if is_continuation:
         meta["continuation_fragment"] = True
+    if any(not c.preserved_in_lowering for c in constraints):
+        meta["has_cancelled_prelowering_constraints"] = True
 
+    if side_cond_pairs:
+        meta["constrained_body_latex"] = parse_target_norm
     return CanonicalMathIR(
         raw_input=raw,
         source_format=source_format,
@@ -772,7 +1300,7 @@ def parse_to_canonical_ir(
         canonical_sexpr=ast_root.to_sexpr(),
         structural_hash=compute_structural_hash(ast_root),
         operator_signature=pm.operator_signature,
-        variables=pm.variables,
+        variables=all_vars,
         defined_symbols=defined_syms,
         assumptions=assumptions,
         assumption_origin=a_origin,
@@ -781,6 +1309,7 @@ def parse_to_canonical_ir(
         numeric_precision=num_prec,
         domain_str=domain_str,
         domain_constraints=constraint_nodes,
+        constraints=constraints,
         units=units,
         provenance=provenance,
         parse_confidence=0.98 if kind != MathObjectKind.PARAMETRIC_GEOMETRIC_OBJ else 0.92,

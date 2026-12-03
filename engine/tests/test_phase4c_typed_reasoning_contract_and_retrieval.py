@@ -296,6 +296,15 @@ def test_typed_mathir_retrieval_mixed_intent_and_core_terms(tmp_path) -> None:
         )
     )
     assert hits and hits[0].question.source_id == "mm-turn"
+    for use_mmr in (False, True):
+        observed = ["previous request"]
+        reranked = eng.search(RetrievalQuery(
+            query_text="turning point tangent gradient", enable_math_reranker=True,
+            enable_mmr=use_mmr, subject=Subject.MATHEMATICAL_METHODS, top_k=2,
+        ), stage1_pool_ids=observed)
+        assert set(observed) == {"mm-turn", "mm-int"}
+        assert [hit.question.source_id for hit in reranked] == ["mm-turn", "mm-int"]
+
 
     # Cover all semantic verbalization / FTS / AST-3gram & codec roundtrip branches
     toks_complex = extract_math_structural_tokens(

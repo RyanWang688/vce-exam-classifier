@@ -33,9 +33,11 @@ from mie.retrieval.math_features import (
     classify_query_intent,
     extract_core_terms,
     extract_math_structural_tokens,
+    extract_math_task_facets,
     extract_polarity_flags,
     question_search_document,
 )
+from mie.retrieval.reranker import MathRelevanceReranker, RerankWeights
 
 _DEFAULT_KG = build_default_vcaa_knowledge_graph()
 
@@ -167,6 +169,13 @@ class RetrievalQuery(StrictModel):
     enable_kg_expansion: bool = True
     enable_adaptive_routing: bool = True
     diversity_lambda: float = Field(default=0.80, ge=0.0, le=1.0)
+    enable_math_reranker: bool = False
+    enable_mmr: bool = True
+    rerank_pool: int = Field(default=60, ge=10, le=200)
+    rerank_dense_weight: float = Field(default=0.35, ge=0.0, le=5.0)
+    rerank_task_weight: float = Field(default=0.90, ge=0.0, le=5.0)
+    rerank_conjunction_weight: float = Field(default=0.70, ge=0.0, le=5.0)
+    rerank_ir_weight: float = Field(default=0.35, ge=0.0, le=5.0)
 
 
 @dataclass(frozen=True)
@@ -196,6 +205,7 @@ class HybridMathRetrievalEngine:
         self._subj_ast_inv: dict[tuple[str, str], list[str]] = defaultdict(list)
         self._core_terms: dict[str, frozenset[str]] = {}
         self._polarities: dict[str, frozenset[str]] = {}
+        self._task_facets: dict[str, frozenset[str]] = {}
         self._kg_strats: dict[str, frozenset[str]] = {}
         self._kg_inv: dict[str, list[str]] = defaultdict(list)
         self._dense_mat: np.ndarray | None = None
@@ -226,6 +236,7 @@ class HybridMathRetrievalEngine:
         self._subj_ast_inv.clear()
         self._core_terms.clear()
         self._polarities.clear()
+        self._task_facets.clear()
         self._kg_strats.clear()
         self._kg_inv.clear()
         self._subj_indices.clear()
@@ -258,6 +269,7 @@ class HybridMathRetrievalEngine:
                     self._subj_ast_inv[(q.subject.value, tg)].append(q.source_id)
                 self._core_terms[q.source_id] = extract_core_terms(doc)
                 self._polarities[q.source_id] = extract_polarity_flags(doc)
+                self._task_facets[q.source_id] = extract_math_task_facets(doc)
                 matched_kg = frozenset(st.node_id for st, _ in _DEFAULT_KG.match_solution_strategies(doc, ir_tags=tags, subject=q.subject, top_k=2))
                 self._kg_strats[q.source_id] = matched_kg
                 for ks in matched_kg:
@@ -401,7 +413,10 @@ class HybridMathRetrievalEngine:
         )
         return [RetrievalHit(question=q, score=1.0, bm25_rank=None, ast_rank=None, dense_rank=None) for q in qs]
 
-    def search(self, req: RetrievalQuery) -> list[RetrievalHit]:
+    def search(self, req: RetrievalQuery, *, stage1_pool_ids: list[str] | None = None) -> list[RetrievalHit]:
+        """Optionally record the bounded fusion pool of this exact request before stage two."""
+        if stage1_pool_ids is not None:
+            stage1_pool_ids.clear()
         if req.splits and any(s in SEALED_SPLITS for s in req.splits):
             raise DatasetLeakageError("Sealed holdout/blind-test splits cannot be queried via HybridMathRetrievalEngine")
         if req.usage_context == RetrievalUsageContext.VAL_EVALUATION:
@@ -652,6 +667,63 @@ class HybridMathRetrievalEngine:
                 s *= 1.08
             fused.append((s, sid))
         fused.sort(key=lambda x: (-x[0], x[1]))
+
+        if stage1_pool_ids is not None:
+            stage1_pool_ids.extend(sid for _, sid in fused[:req.rerank_pool])
+
+        # Stage-2 interpretable mathematical relevance reranking over the bounded candidate pool
+        if req.enable_math_reranker and req.query_text.strip() and fused:
+            pool = fused[: req.rerank_pool]
+            q_vec = self.embedder.encode_query(req.query_text) if (req.enable_dense and self._dense_mat is not None and req.rerank_dense_weight > 0) else None
+            dense_lookup = (
+                {sid: self._dense_mat[self._sid_to_idx[sid]] for _, sid in pool if sid in self._sid_to_idx}
+                if q_vec is not None and self._dense_mat is not None
+                else None
+            )
+            reranker = MathRelevanceReranker(
+                RerankWeights(
+                    dense=req.rerank_dense_weight,
+                    task=req.rerank_task_weight,
+                    conjunction=req.rerank_conjunction_weight,
+                    ir_constraint=req.rerank_ir_weight,
+                )
+            )
+            breakdown = reranker.rerank(
+                candidates=pool,
+                q_tasks=extract_math_task_facets(req.query_text),
+                q_core=q_core if q_core else extract_core_terms(req.query_text),
+                q_tags=q_tags,
+                q_pol=q_pol if q_pol else extract_polarity_flags(req.query_text),
+                q_vec=q_vec,
+                d_tasks=self._task_facets,
+                d_core=self._core_terms,
+                d_tags=self._ast_tags,
+                d_pol=self._polarities,
+                dense_lookup=dense_lookup,
+            )
+            fused = [(b.final_score, b.sid) for b in breakdown] + fused[req.rerank_pool :]
+
+        if not req.enable_mmr:
+            out_hits: list[RetrievalHit] = []
+            seen_h: set[str] = set()
+            for rel_score, sid in fused:
+                q = self._questions[sid]
+                if q.content_hash and q.content_hash in seen_h:
+                    continue
+                if q.content_hash:
+                    seen_h.add(q.content_hash)
+                out_hits.append(
+                    RetrievalHit(
+                        question=q,
+                        score=round(rel_score, 6),
+                        bm25_rank=bm25_ranks.get(sid),
+                        ast_rank=ast_ranks.get(sid),
+                        dense_rank=dense_ranks.get(sid),
+                    )
+                )
+                if len(out_hits) >= req.top_k:
+                    break
+            return out_hits
 
         # MMR Diversity & near-duplicate suppression
         selected: list[RetrievalHit] = []

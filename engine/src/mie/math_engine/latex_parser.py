@@ -92,6 +92,7 @@ _ALLOWED_CALLABLES = frozenset(
         *{f"_fn_{ch}" for ch in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"},
         *{f"_fn_{ch}_d" for ch in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"},
         *{f"_fn_{ch}_dd" for ch in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"},
+        *{f"_fn_{ch}_inv" for ch in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"},
     }
 )
 _SAFE_GLOBALS: dict[str, Any] = {
@@ -140,7 +141,7 @@ def validate_latex_safety(text: str) -> None:
     quote_safe = re.sub(r"\{\s*'{1,3}\s*\}|(?<=[A-Za-z0-9\}\)\]])'{1,3}", "", text)
     if FORBIDDEN_CHARS_RE.search(quote_safe) or ATTRIBUTE_ACCESS_RE.search(quote_safe):
         raise UnsafeMathInputError("Forbidden code syntax or attribute access detected in math input")
-    if FORBIDDEN_CODE_KEYWORDS.search(text):
+    if FORBIDDEN_CODE_KEYWORDS.search(text) or re.search(r"\b(?:str|bytes|repr|type)\s*\(", text):
         raise UnsafeMathInputError("Forbidden code keyword detected in math input")
     depth = 0
     for ch in text:
@@ -620,7 +621,7 @@ def _rewrite_inline_calculus(s: str) -> str:
 def _latex_to_sympy_str(raw: str) -> str:
     pre = raw.replace(r"\overline{|}", "|").replace(r"\%", "%")
     s = _strip_delimiters(pre)
-    s = s.replace("−", "-").replace("×", "*").replace("÷", "/").replace("·", "*")
+    s = s.replace("−", "-").replace("\u2012", "-").replace("\u2013", "-").replace("×", "*").replace("÷", "/").replace("·", "*")
     # Normalize prefix combinations {}^{n}C_{r} / ^{n}C_{r} and factorial C_r^n before power lowering
     s = re.sub(
         r"(?:\{\s*\}\s*)?\^\s*\{?\s*([A-Za-z0-9]+)\s*\}?\s*C\s*_\s*\{?\s*([A-Za-z0-9]+)\s*\}?",
@@ -657,13 +658,23 @@ def _latex_to_sympy_str(raw: str) -> str:
     s = s.replace(r"\ln", " log ").replace(r"\log", " log ").replace(r"\det", " det ")
     s = s.replace(r"\sin^{-1}", "asin").replace(r"\cos^{-1}", "acos").replace(r"\tan^{-1}", "atan")
     s = s.replace(r"\arcsin", "asin").replace(r"\arccos", "acos").replace(r"\arctan", "atan")
+    # Inverse function call notation: f^{-1}(x), g^{-1}(2x) -> _fn_f_inv(x)
+    s = re.sub(r"\b([A-Za-z])\s*\^\s*\{\s*-1\s*\}\s*\(", r"_fn_\1_inv(", s)
     # Convert \sin^{2}(x), \cos ^{3}(x) or \sin^2 x -> (sin(x))**2
     s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\s*\^\s*\{?(\d+)\}?\s*\(([^()]+)\)", r"(\1(\3))**\2", s)
     s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\s*\^\s*\{?(\d+)\}?\s+([A-Za-z0-9]+)", r"(\1(\3))**\2", s)
-    # Scaled unparenthesized trig argument: \cos 2(x+a) -> cos(2*(x+a))
-    s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\s+(\d+)\s*\(([^()]+)\)", r"\1(\2*(\3))", s)
     for fn in ("sin", "cos", "tan", "sec", "csc", "cot", "exp", "abs"):
         s = s.replace(f"\\{fn}", fn)
+    # Scaled unparenthesized trig argument with nested parens/fractions: cos 2((3/2)*x + pi/4) -> cos(2*(...))
+    for _ in range(6):
+        m_st = re.search(r"\b(sin|cos|tan|sec|csc|cot)\s+(\d+)\s*(?=\()", s)
+        if not m_st:
+            break
+        grp_t = _extract_balanced_group(s, m_st.end(), "(", ")")
+        if grp_t is None:
+            break
+        inner_t, end_t = grp_t
+        s = s[: m_st.start()] + f"{m_st.group(1)}({m_st.group(2)}*({inner_t}))" + s[end_t:]
     s = s.replace(r"\pi", "pi").replace(r"\infty", "oo").replace("∞", "oo")
     for tex_g, py_g in _GREEK_REPLACEMENTS:
         s = s.replace(tex_g, py_g)
@@ -678,14 +689,15 @@ def _latex_to_sympy_str(raw: str) -> str:
         r"\1(\2)",
         s,
     )
-    # Implicit log application when followed by nested parens like log((6)/(5)) -> already matched by `(?!\()`
+    # Insert implicit product before adjacent prime derivatives: `hf'(x)` -> `h*f'(x)`, `g'(x)f'(x)` -> `g'(x)*f'(x)`
+    s = re.sub(r"([A-Za-z0-9\)\]])([A-Za-z])('{1,2})\s*\(", r"\1*\2\3(", s)
     # Prime derivatives: first pure symbol arg f''(x), f'(x) -> Derivative; then numeric/composite V'(40), f'(g(x)) -> _fn_V_d(40)
     s = re.sub(r"\b([A-Za-z])''\s*\(\s*([A-Za-z])\s*\)", r"Derivative(_fn_\1(\2), \2, 2)", s)
     s = re.sub(r"\b([A-Za-z])'\s*\(\s*([A-Za-z])\s*\)", r"Derivative(_fn_\1(\2), \2)", s)
     s = re.sub(r"\b([A-Za-z])''\s*\(", r"_fn_\1_dd(", s)
     s = re.sub(r"\b([A-Za-z])'\s*\(", r"_fn_\1_d(", s)
-    s = re.sub(r"\b([A-Za-z])''\b", r"\1_dd", s)
-    s = re.sub(r"\b([A-Za-z])'\b", r"\1_d", s)
+    s = re.sub(r"(?<![A-Za-z_])([A-Za-z])''(?![A-Za-z0-9_'])", r"\1_dd", s)
+    s = re.sub(r"(?<![A-Za-z_])([A-Za-z])'(?![A-Za-z0-9_'])", r"\1_d", s)
 
     # Uninterpreted function symbols: f(x), A(-2, 7), C(t); treat self-referencing x(x-3) as implicit product
     def _fn_sub(m: re.Match[str]) -> str:
@@ -760,6 +772,7 @@ def _local_dict(*, real_vars: bool = True) -> dict[str, Any]:
         ld[f"_fn_{ch}"] = sp.Function(ch)
         ld[f"_fn_{ch}_d"] = sp.Function(f"{ch}_d")
         ld[f"_fn_{ch}_dd"] = sp.Function(f"{ch}_dd")
+        ld[f"_fn_{ch}_inv"] = sp.Function(f"{ch}_inv")
     ld["det"] = sp.Function("det")
     ld["pm_sign"] = sp.Symbol("pm_sign", real=True)
     ld.update(
@@ -831,14 +844,24 @@ def _try_parse_piecewise(s: str) -> Any:
         if not row_str:
             continue
         parts = row_str.split("&")
+        if len(parts) == 1:
+            # Handle OCR/LaTeX cases rows missing `&`: e.g. `2x - 1\ x < 0` or `x^2 + 4x + a for x >= 0`
+            m_inline_pw = re.match(
+                r"^(.+?)(?:,\s*|\s+)(?:(?:if|for|when)\s+)?([A-Za-z]\s*(?:<=|>=|!=|\\le|\\ge|\\leq|\\geq|\\ne|<|>)\s*[^&]+|otherwise|elsewhere)\s*$",
+                row_str,
+                re.I,
+            )
+            if m_inline_pw:
+                parts = [m_inline_pw.group(1), m_inline_pw.group(2)]
         expr_s = re.sub(r",\s*$", "", parts[0].strip())
         expr = _parse_scalar(expr_s)
         if len(parts) > 1:
             cond_str = parts[1].strip()
             cond_str = re.sub(r"\\(?:text|mathrm)\{([^}]*)\}", r" \1 ", cond_str)
             cond_str = re.sub(r"\{\s*(or|otherwise|elsewhere|if|for|and)\s*\}", r" \1 ", cond_str, flags=re.I)
-            cond_str = cond_str.replace(r"\ ", " ").replace(",", "").strip()
-            if "otherwise" in cond_str.lower() or "elsewhere" in cond_str.lower() or not cond_str:
+            cond_str = cond_str.replace(r"\ ", " ").strip(" ,")
+            cond_str = re.sub(r"^(?:if|for|when)\s+", "", cond_str, flags=re.I)
+            if cond_str.lower() in {"otherwise", "elsewhere"} or not cond_str:
                 clauses.append((expr, True))
             else:
                 clauses.append((expr, _parse_condition(cond_str)))
@@ -867,8 +890,12 @@ def _parse_condition(cond_str: str) -> Any:
     )
     if re.search(r"\bor\b", c, re.I):
         subs = [_parse_condition(p.strip()) for p in re.split(r"\bor\b", c, flags=re.I) if p.strip()]
-        if all(x is not True for x in subs):
-            return sp.Or(*subs)
+        return sp.Or(*subs)
+    if "," in c or re.search(r"\band\b", c, re.I):
+        clauses = [part.strip() for group in _split_top_level_commas(c)
+                   for part in re.split(r"\band\b", group, flags=re.I) if part.strip()]
+        if len(clauses) > 1:
+            return sp.And(*(_parse_condition(part) for part in clauses))
     if re.search(r"\\in\b", c):
         lhs_in, rhs_in = re.split(r"\\in\b", c, maxsplit=1)
         rhs_s = _parse_number_set(rhs_in.strip())
@@ -881,7 +908,9 @@ def _parse_condition(cond_str: str) -> Any:
     if len(toks) == 5 and toks[1] in rel_map and toks[3] in rel_map:
         p0, p1, p2 = _parse_scalar(toks[0]), _parse_scalar(toks[2]), _parse_scalar(toks[4])
         return sp.And(rel_map[toks[1]](p0, p1), rel_map[toks[3]](p1, p2))
-    return True
+    if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", c.strip()):
+        return sp.Symbol(c.strip(), boolean=True)
+    raise ValueError("Unrecognized mathematical condition")
 
 
 def _parse_number_set(token: str) -> sp.Set | None:
@@ -904,6 +933,50 @@ def _parse_number_set(token: str) -> sp.Set | None:
     return _try_parse_interval(t)
 
 
+def _try_parse_shorthand_set(piece: str, *, real_vars: bool = True) -> sp.Set | None:
+    p = piece.strip()
+    if not (p.startswith(r"\{") and p.endswith(r"\}")):
+        return None
+    inner = p[2:-2].strip()
+    sb_m = re.match(r"^\s*([A-Za-z](?:_[A-Za-z0-9]+)?)\s*(?::|\\mid|\|)\s*(.+)$", inner)
+    if sb_m:
+        var_sym = _parse_scalar(sb_m.group(1), real_vars=real_vars)
+        raw_pred = sb_m.group(2)
+        base_set: sp.Set = sp.S.Reals
+        # Extract explicit base set e.g. `x \in \mathbb{R}, x \ne 2`
+        sub_clauses = [sc.strip() for sc in _split_top_level_commas(raw_pred) if sc.strip()]
+        rem_clauses: list[str] = []
+        for sc in sub_clauses:
+            if re.search(r"\\in\b", sc):
+                _, r_in = re.split(r"\\in\b", sc, maxsplit=1)
+                ns = _parse_number_set(r_in.strip())
+                if ns is not None:
+                    base_set = ns
+                    continue
+            rem_clauses.append(sc)
+        if not rem_clauses:
+            return base_set
+        cond_obj = _parse_condition(", ".join(rem_clauses))
+        if cond_obj is not True and isinstance(var_sym, sp.Symbol):
+            return sp.ConditionSet(var_sym, cond_obj, base_set)
+        return None
+    # Shorthand predicate set without `x :`, e.g. `\{-0.4 < x < 3.8\}` or `\{x < -2\}`
+    if re.search(r"<=|>=|!=|\\le|\\ge|\\leq|\\geq|\\ne|<|>", inner):
+        cond_obj = _parse_condition(inner)
+        if isinstance(cond_obj, sp.Basic):
+            syms = sorted(cond_obj.free_symbols, key=lambda sy: sy.name)
+            if len(syms) == 1:
+                try:
+                    if isinstance(cond_obj, sp.Ne):
+                        return sp.Complement(sp.S.Reals, sp.solveset(sp.Eq(cond_obj.lhs, cond_obj.rhs), syms[0], domain=sp.S.Reals))
+                    if isinstance(cond_obj, (sp.And, sp.Or)):
+                        return cond_obj.as_set()
+                    return sp.solveset(cond_obj, syms[0], domain=sp.S.Reals)
+                except Exception:
+                    return sp.ConditionSet(syms[0], cond_obj, sp.S.Reals)
+    return None
+
+
 def _try_parse_interval(s: str) -> sp.Set | None:
     stripped = _strip_delimiters(s)
     # e.g. R \setminus \{0\} or (-oo, 3]
@@ -917,11 +990,11 @@ def _try_parse_interval(s: str) -> sp.Set | None:
             vals = [_parse_scalar(v) for v in exc.split(",") if v.strip()]
             return sp.Complement(base_set, sp.FiniteSet(*vals))
     if r"\cup" in stripped:
-        subs = [_try_parse_interval(p) or _parse_number_set(p) for p in stripped.split(r"\cup")]
+        subs = [_try_parse_interval(p) or _parse_number_set(p) or _try_parse_shorthand_set(p) for p in stripped.split(r"\cup")]
         if all(x is not None for x in subs):
             return sp.Union(*subs)  # type: ignore[arg-type]
     if r"\cap" in stripped:
-        subs = [_try_parse_interval(p) or _parse_number_set(p) for p in stripped.split(r"\cap")]
+        subs = [_try_parse_interval(p) or _parse_number_set(p) or _try_parse_shorthand_set(p) for p in stripped.split(r"\cap")]
         if all(x is not None for x in subs):
             return sp.Intersection(*subs)  # type: ignore[arg-type]
     m = re.fullmatch(r"(\[|\()\s*([^,]+)\s*,\s*([^,]+)\s*(\]|\))", stripped)
@@ -975,6 +1048,34 @@ def _split_top_level_commas(text: str) -> list[str]:
     return parts
 
 
+def expand_grouped_condition_clauses(items: list[str]) -> list[str]:
+    """Expand multi-symbol trailing constraints: `[expr, 'z_1', 'z_2 \\in \\mathbb{C}']` -> `[expr, 'z_1 \\in ...', 'z_2 \\in ...']`."""
+    if len(items) < 2:
+        return items
+    out: list[str] = [items[0]]
+    pending_vars: list[str] = []
+    tail_op_re = re.compile(r"^([A-Za-z](?:_[A-Za-z0-9]+)?)\s*((?:\\in\b|<=|>=|!=|\\le|\\ge|\\leq|\\geq|\\ne|\\neq|<|>).+)$")
+    bare_var_re = re.compile(r"^[A-Za-z](?:_[A-Za-z0-9]+)?$")
+    for tok in items[1:]:
+        t = tok.strip()
+        if bare_var_re.fullmatch(t):
+            pending_vars.append(t)
+            continue
+        m_op = tail_op_re.match(t)
+        if m_op and pending_vars:
+            op_rhs = m_op.group(2)
+            for pv in pending_vars:
+                out.append(f"{pv} {op_rhs}")
+            pending_vars.clear()
+            out.append(t)
+        else:
+            out.extend(pending_vars)
+            pending_vars.clear()
+            out.append(t)
+    out.extend(pending_vars)
+    return out
+
+
 def parse_math_expression(raw: str, *, real_vars: bool = True) -> ParsedMath:
     """Parse LaTeX or plain math text safely into a SymPy object + AST signature."""
     validate_latex_safety(raw)
@@ -983,6 +1084,12 @@ def parse_math_expression(raw: str, *, real_vars: bool = True) -> ParsedMath:
         return ParsedMath(raw=raw, normalized_expr="", sympy_obj=None, variables=[], operator_signature=[], parse_ok=False, error="Empty expression")
 
     try:
+        if re.fullmatch(r"\\mathbb\{[RCZNQJ]\}(?:\^\{?\+\}?)?", stripped):
+            number_set = _parse_number_set(stripped)
+            if number_set is not None:
+                return ParsedMath(raw=raw, normalized_expr=str(number_set), sympy_obj=number_set,
+                                  variables=[], operator_signature=[type(number_set).__name__], parse_ok=True)
+
         # Named matrix equation e.g. A = \begin{bmatrix} ... \end{bmatrix}
         if "=" in stripped and re.search(r"\\begin\{[pb]?matrix\}", stripped):
             lhs_m, rhs_m = stripped.split("=", 1)
@@ -1007,24 +1114,20 @@ def parse_math_expression(raw: str, *, real_vars: bool = True) -> ParsedMath:
                 v, ops = _sympy_ast_signature(iv)
                 return ParsedMath(raw=raw, normalized_expr=str(iv), sympy_obj=iv, variables=v, operator_signature=ops, parse_ok=True)
 
-        # Set-builder notation \{x : P(x)\} / \{x \mid P(x)\} or finite set \{1, 2\}
+        # Set-builder notation \{x : P(x)\} / \{x \mid P(x)\}, shorthand \{-0.4 < x < 3.8\}, or finite set \{1, 2\}
         if stripped.startswith(r"\{") and stripped.endswith(r"\}"):
+            sh_set = _try_parse_shorthand_set(stripped, real_vars=real_vars)
+            if sh_set is not None:
+                v, ops = _sympy_ast_signature(sh_set)
+                return ParsedMath(raw=raw, normalized_expr=str(sh_set), sympy_obj=sh_set, variables=v, operator_signature=ops, parse_ok=True)
             inner = stripped[2:-2]
-            sb_m = re.match(r"^\s*([A-Za-z](?:_[A-Za-z0-9]+)?)\s*(?::|\\mid|\|)\s*(.+)$", inner)
-            if sb_m:
-                var_sym = _parse_scalar(sb_m.group(1), real_vars=real_vars)
-                cond_obj = _parse_condition(sb_m.group(2))
-                if cond_obj is not True and isinstance(var_sym, sp.Symbol):
-                    cs = sp.ConditionSet(var_sym, cond_obj, sp.S.Reals)
-                    v, ops = _sympy_ast_signature(cs)
-                    return ParsedMath(raw=raw, normalized_expr=str(cs), sympy_obj=cs, variables=v, operator_signature=ops, parse_ok=True)
             items = [_parse_scalar(x, real_vars=real_vars) for x in _split_top_level_commas(inner)]
             fs = sp.FiniteSet(*items)
             v, ops = _sympy_ast_signature(fs)
             return ParsedMath(raw=raw, normalized_expr=str(fs), sympy_obj=fs, variables=v, operator_signature=ops, parse_ok=True)
 
-        # Top-level comma-separated clauses first (handles `f(x) = 1/x, x > 0` and `A(-2, 7), B(1, 3)` cleanly)
-        top_items = _split_top_level_commas(stripped)
+        # Top-level comma-separated clauses first (handles `f(x) = 1/x, x > 0`, `z_1, z_2 \in C`, and `A(-2, 7), B(1, 3)`)
+        top_items = expand_grouped_condition_clauses(_split_top_level_commas(stripped))
         if len(top_items) > 1:
             parsed_items = tuple(parse_math_expression(it, real_vars=real_vars).sympy_obj for it in top_items)
             if any(it is None for it in parsed_items):

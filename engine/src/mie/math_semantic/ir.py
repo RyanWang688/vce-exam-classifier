@@ -78,6 +78,35 @@ class AssumptionOrigin(StrEnum):
     UNKNOWN = "unknown"
 
 
+class ConstraintKind(StrEnum):
+    """Domain-agnostic taxonomy of explicit and operator-inferred mathematical constraints."""
+
+    EXPLICIT_DOMAIN = "explicit_domain"
+    SIDE_CONDITION = "side_condition"
+    NUMBER_SET_MEMBERSHIP = "number_set_membership"
+    DENOMINATOR_NONZERO = "denominator_nonzero"
+    REMOVABLE_SINGULARITY = "removable_singularity"
+    LOG_POSITIVE = "log_positive"
+    LOG_BASE_VALID = "log_base_valid"
+    EVEN_ROOT_NONNEGATIVE = "even_root_nonnegative"
+    INVERSE_TRIG_BOUNDS = "inverse_trig_bounds"
+    TRIG_POLE_EXCLUSION = "trig_pole_exclusion"
+    PIECEWISE_BRANCH_GUARD = "piecewise_branch_guard"
+    INTERVAL_BOUNDS = "interval_bounds"
+    RELATIONAL_PROPOSITION = "relational_proposition"
+
+
+class MathConstraint(StrictModel):
+    """Provenance-tracked mathematical precondition or domain restriction on CanonicalMathIR."""
+
+    kind: ConstraintKind
+    origin: AssumptionOrigin
+    condition_latex: str
+    canonical_sexpr: str = ""
+    variables: list[str] = Field(default_factory=list)
+    preserved_in_lowering: bool = True
+
+
 class VariableBinding(StrictModel):
     """Distinguishes free unknowns, parameters, and bound dummy variables (dx, sum index, set var)."""
 
@@ -125,6 +154,7 @@ class CanonicalMathIR(StrictModel):
     conversion_warnings: list[str] = Field(default_factory=list)
     domain_str: str = ""
     domain_constraints: list[MathASTNode] = Field(default_factory=list)
+    constraints: list[MathConstraint] = Field(default_factory=list)
     units: str = ""
     provenance: str = "unknown"
     parse_confidence: float = Field(default=0.0, ge=0.0, le=1.0)

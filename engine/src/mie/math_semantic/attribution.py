@@ -122,6 +122,7 @@ def ingest_formula_candidates(
                 latex=ltx,
                 raw_payload=str(rc["raw"]) if rc.get("raw") is not None else None,
                 confidence=conf_f,
+                producer=dict(rc["producer"]) if isinstance(rc.get("producer"), dict) else {},
                 font_decoding_evidence=dict(rc.get("font_decoding_evidence") or {}),
                 glyph_verification=dict(rc.get("verification") or {}) if isinstance(rc.get("verification"), dict) else {},
                 spatial_bbox=rc.get("spatial_bbox") if isinstance(rc.get("spatial_bbox"), dict) else None,
@@ -190,18 +191,34 @@ def build_formula_evaluation_ledger_row(
     domain_kept = (not domain_need) or bool(
         ir
         and (
-            ir.domain_str
+            ir.constraints
+            or ir.domain_str
             or ir.domain_constraints
             or any(
                 t in ir.canonical_sexpr
-                for t in ("Conjugate", "SetIn", "Complement", "FunctionSignature", "ConditionSet", "MappingTransform")
+                for t in (
+                    "Conjugate",
+                    "SetIn",
+                    "Complement",
+                    "FunctionSignature",
+                    "ConditionSet",
+                    "SetBuilder",
+                    "MappingTransform",
+                    "LessThan",
+                    "StrictLessThan",
+                    "GreaterThan",
+                    "StrictGreaterThan",
+                    "ChainedAnd",
+                    "Piecewise",
+                    "Interval",
+                )
             )
         )
     )
-    sem_state = "valid" if (ir_ok and not formula_rec.candidate_conflict) else (
+    sem_state = "valid" if (ir_ok and not formula_rec.unusable_evidence_reasons) else (
         "diagnostic_excluded" if not struct_ok else "failed"
     )
-    abstain = (not ir_ok) or (formula_rec.source_fidelity_status != "verified") or formula_rec.candidate_conflict
+    abstain = (not ir_ok) or (formula_rec.source_fidelity_status != "verified") or bool(formula_rec.unusable_evidence_reasons)
     return FormulaEvaluationLedgerRow(
         formula_id=formula_rec.formula_id,
         record_id=formula_rec.record_id,

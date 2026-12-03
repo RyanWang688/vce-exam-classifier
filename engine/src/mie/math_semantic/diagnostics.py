@@ -6,12 +6,12 @@ import re
 
 from mie.math_semantic.ir import ParseDiagnosticCategory
 
-# C0/C1 control characters, replacement char, and Latin-1 symbol-font mojibake (¥¦´¶...) common in PDF OCR
+# C0/C1 control characters, replacement char, and Latin-1/MacRoman symbol-font mojibake (¥¦´¶ŒÆ...) common in PDF OCR
 _OCR_CORRUPTION_RE = re.compile(
-    r"[\ufffd\x00-\x08\x0b-\x1f\x7f-\x9f\u00a1-\u00af\u00b1-\u00b4\u00b6-\u00bf\u2190-\u21ff\u0399\u039f]|\[OCR_ERROR\]"
+    r"[\ufffd\x00-\x08\x0b-\x1f\x7f-\x9f\u00a1-\u00af\u00b1-\u00b4\u00b6-\u00bf\u00c6\u00e6\u0152\u0153\u2190-\u21ff\u0399\u039f]|\[OCR_ERROR\]"
 )
 _SYMBOL_FONT_MOJIBAKE_RE = re.compile(
-    r'(?:[A-Za-z]\s*:\s*[^"]*\"|[0-9A-Za-z]\s*\\?#\s*[A-Za-z0-9\\]|![0-9]+-[A-Za-z])'
+    r'(?:[A-Za-z]\s*:\s*[^"]*\"|[0-9A-Za-z]\s*\\?#\s*[A-Za-z0-9\\]|\\#\s*(?:\\quad|[-,0-9\\])|![0-9]+-[A-Za-z]|(?:^|[=+\-*/(\[{])!\s*(?:\\frac|\\log|\\ln|\\sqrt|[A-Za-z]))'
 )
 _TALL_BRACKET_GLYPH_RE = re.compile(r"[\u239b-\u23ad]")
 _DIGIT_DOT_GREEK_RE = re.compile(r"\d\.\s*\\(?:alpha|beta|gamma|delta|epsilon|varepsilon|theta|sigma|mu)")
@@ -62,7 +62,7 @@ def classify_input_corruption_or_artifact(raw: str) -> tuple[ParseDiagnosticCate
     # 3. Clear structural LaTeX syntax truncation or unbalanced delimiters
     # Strip valid leading function mapping domain headers and embedded half-open intervals [a, b) / (a, b]
     s_syntax = re.sub(
-        r"^[A-Za-z]\s*:\s*.+?\s*(?:\\to|\\rightarrow|->)\s*(?:\\mathbb\{R\}(?:\^\{?[+\-]?\}?)?|R)\s*[,;]\s*",
+        r"^[A-Za-z](?:_[A-Za-z0-9]+)?(?:\^\{\s*-1\s*\}|\^-1)?\s*:\s*.+?\s*(?:\\to|\\rightarrow|->)\s*(?:\\mathbb\{[RCZNQ]\}(?:\^\{?[+\-]?\}?)?|[RCZNQ](?:\^\{?[+\-]?\}?)?)\s*[,;]\s*",
         "",
         s,
     )

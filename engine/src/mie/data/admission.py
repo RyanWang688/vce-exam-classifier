@@ -213,7 +213,9 @@ class EvidenceDrivenAdmissionPolicy:
                 decision_rationale="Explicit teacher rejection blocks retrieval and generation.",
             )
 
-        if ev.source_fidelity.status == "failed" or ev.semantics_status == "failed":
+        invalid_evidence = {reason for fr in question.formula_records for reason in fr.unusable_evidence_reasons}
+        if invalid_evidence or ev.source_fidelity.status == "failed" or ev.semantics_status == "failed":
+            reasons.extend(sorted(invalid_evidence.difference(reasons)))
             if ev.source_fidelity.status == "failed" and "source_fidelity_failed" not in reasons:
                 reasons.append("source_fidelity_failed")
             if ev.semantics_status == "failed" and "semantic_verification_failed" not in reasons:
