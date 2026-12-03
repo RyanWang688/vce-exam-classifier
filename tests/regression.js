@@ -220,6 +220,11 @@
     { file: '2003/[Specialist] 2003 Heffernan Exam 2.pdf', corpus: true, note: 'K036：r_A(t)、r_B(t) 的下标不能单独成行', checks: [
       { n: 5, has: ['\\underset{\\sim}{r}_{A}(t)=5\\sin', '\\underset{\\sim}{r}_{B}(t)=2\\cos'], lacks: ['\\)\n\\(A\\)\nand', '\\)\n\\(B\\)\nwhere'] },
     ] },
+    // 小字号的行内分数（第 54 轮验收 K012）：Word 把行内分数的分子分母排成小字号（7.8 / 11），
+    // 分数线在数学轴上，分母低于基线。不能因为字号小就当成上下标（f(x)=^{…}、x=_{b}^{a}）。
+    { file: 'QAT/2024-qats-units-3-4-exam-1.pdf', corpus: true, note: 'K012：f(x) = (ax − bx²)/√x、x = a/b 是行内分数，不是上下标', checks: [
+      { n: 4, has: ['f(x)=\\frac{ax-bx^{2}}{\\sqrt{x}}', 'x=\\frac{a}{b}'], lacks: ['=^{\\frac', 'x=_{b}^{a}'] },
+    ] },
     // 分数前的负号（第 51 轮验收 H018、H072）：负号是单独的 “–”，后面的分数线是一串 “-”，负号不能被并进分数线。
     { file: 'NEAP/2007 NEAP Exam 2.pdf', corpus: true, note: 'H018：选项 D 是 −769/4，负号不能丢（否则 D、E 相同）', checks: [
       { s: '1', n: 9, has: ['-\\frac{769}{4}'] },
