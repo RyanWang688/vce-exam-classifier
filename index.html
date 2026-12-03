@@ -3173,8 +3173,29 @@ function applyAccents(atoms) {
     base.accent = true;
     base.marks = [...(base.marks || []), dotted ? '\\dot' : over ? '\\hat' : '\\utilde'].sort((a, b) => (a === '\\utilde' ? -1 : b === '\\utilde' ? 1 : 0));
     removed.add(accent);
+    if (!dotted && !over) lowerVectorSubscript(atoms, base, accent);
   });
   return atoms.filter((a) => !removed.has(a));
+}
+
+// 波浪线下面的向量的下标（第 56 轮，K002、K036）：r_A 的 A 写在波浪线右边，基线比 r 低约 0.7 em。
+// 波浪线并进字母以后，这个下标离本行太远，会单独成行，r_A、r_B 就分不开了。把它挪到普通下标的高度。
+function lowerVectorSubscript(atoms, base, accent) {
+  const s = base.size;
+  const run = [];
+  let edge = Math.max(base.x1, accent.x1);
+  for (;;) {
+    const next = atoms.filter((a) => !run.includes(a) && a !== accent && !a.box && !a.delim && /^[A-Za-z0-9]$/.test(a.ch || '') &&
+      a.size < s * SCRIPT_RATIO && a.size >= s * 0.45 && a.y - base.y >= s * 0.45 && a.y - base.y <= s * 1.0 &&
+      a.x0 >= edge - s * 0.15 && a.x0 - edge <= s * (run.length ? 0.3 : 0.5) && (!run.length || Math.abs(a.y - run[0].y) <= 0.5))
+      .sort((a, b) => a.x0 - b.x0)[0];
+    if (!next) break;
+    run.push(next);
+    edge = next.x1;
+  }
+  if (!run.length) return;
+  const shift = run[0].y - (base.y + s * 0.3);
+  run.forEach((a) => { a.y -= shift; a.top -= shift; a.bottom -= shift; });
 }
 
 // Word 的向量箭头：几段箭头字形和字母同基线，盖在字母上方。

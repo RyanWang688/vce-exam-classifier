@@ -212,6 +212,14 @@
     { file: 'MAV/2014 MAV Exam 2.pdf', corpus: true, knownParse: ['1', '2', '4', '9', '22'], note: 'K125 同类：负号要认出；高括号的分段不能认成 |（会把括号变成绝对值）', checks: [
       { s: '2', n: 2, has: ['g(x)=-10\\sin', 'f(x)=-2'], lacks: ['\\sin |\\frac'] },
     ] },
+    // 波浪线下面的向量下标（第 54 轮验收 K002、K036）：r 下面有 ~，下标 A、B 写在波浪线右下方，
+    // 基线比 r 低约 0.7 em。波浪线先并进字母后，下标离本行太远，会单独成行，两条位置向量无法区分。
+    { file: '2019/Heffernan/2019-heffernan-exam-2.pdf', corpus: true, note: 'K002：r_A(t)、r_B(t) 的下标不能单独成行', checks: [
+      { s: 'A', n: 13, has: ['\\underset{\\sim}{\\mathrm{r}}_{A}(t)=t', '\\underset{\\sim}{\\mathrm{r}}_{B}(t)=(t+2)'], lacks: ['\\(A\\)\\(B\\)'] },
+    ] },
+    { file: '2003/[Specialist] 2003 Heffernan Exam 2.pdf', corpus: true, note: 'K036：r_A(t)、r_B(t) 的下标不能单独成行', checks: [
+      { n: 5, has: ['\\underset{\\sim}{r}_{A}(t)=5\\sin', '\\underset{\\sim}{r}_{B}(t)=2\\cos'], lacks: ['\\)\n\\(A\\)\nand', '\\)\n\\(B\\)\nwhere'] },
+    ] },
     // 分数前的负号（第 51 轮验收 H018、H072）：负号是单独的 “–”，后面的分数线是一串 “-”，负号不能被并进分数线。
     { file: 'NEAP/2007 NEAP Exam 2.pdf', corpus: true, note: 'H018：选项 D 是 −769/4，负号不能丢（否则 D、E 相同）', checks: [
       { s: '1', n: 9, has: ['-\\frac{769}{4}'] },
