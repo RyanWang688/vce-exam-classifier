@@ -3313,10 +3313,12 @@ function tryFraction(rule, atoms, bars, rules) {
   // 这时只要分子分母都在线的正中、两侧留白合计不到一个字宽，也算分数。
   // 只用于文字层的字形：扫描页的字号是按墨迹估的，这两条字号规则不适用（会改变扫描页走哪条还原路线）。
   const scanned = top.concat(bottom).some((a) => a.fromImage || a.ocrText);
+  // 分子分母里有已拼好的分数、根号等（box）时不放宽：那是 3/2^{4/3} 这类，分母的底数可能没收进来，放宽会得到 3/(4/3)。
+  const plainParts = !top.concat(bottom).some((a) => a.box);
   const content = Math.max(widthOf(top), widthOf(bottom));
   const scriptSize = Math.max(...top.concat(bottom).map((a) => a.size));
   const centred = (group) => Math.abs((Math.min(...group.map((a) => a.x0)) + Math.max(...group.map((a) => a.x1))) / 2 - (rule.x0 + rule.x1) / 2) <= scriptSize * 0.3;
-  if (content < width * 0.55 && !(!scanned && width - content <= scriptSize * 0.9 && centred(top) && centred(bottom))) return null;
+  if (content < width * 0.55 && !(!scanned && plainParts && width - content <= scriptSize * 0.9 && centred(top) && centred(bottom))) return null;
   // 分子分母里混进完整英文单词，说明抓到了相邻行。
   const hasWords = (group) => /[a-z]{3,}/.test([...group].filter((a) => !a.italic && !a.box).sort((a, b) => a.x0 - b.x0).map((a) => a.ch).join('').replace(/arcsin|arccos|arctan|sin|cos|tan|log|sec|cot/g, ''));
   if (hasWords(top) || hasWords(bottom)) return null;
