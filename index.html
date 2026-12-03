@@ -3774,7 +3774,11 @@ function buildItems(atoms) {
     (isLiftedChar(a) && Math.abs(a.y - baseline) > base * 0.16 && Math.abs(a.y - baseline) < base * 0.7));
   // 小字号的行内分数（Word 的行内分数，第 57 轮 K012）：分数线在数学轴上、分母低于基线，是正文里的分数，不是上下标。
   // 当指数的分数整个抬在基线以上。
-  const inlineFraction = (a) => a.ruleY !== undefined && !a.scanned && a.ruleY < baseline - base * 0.05 && a.ruleY > baseline - base * 0.55 && a.bottom > baseline + base * 0.1;
+  // 紧跟在一个抬高的小字（指数里的负号 e^{-x/10}）后面的小分数，属于那个指数。
+  const afterRaised = (a) => sorted.some((b) => b !== a && !b.box && b.size < base * SCRIPT_RATIO && b.y < baseline - base * 0.05 &&
+    b.x1 <= a.x0 + base * 0.1 && a.x0 - b.x1 <= base * 0.4);
+  const inlineFraction = (a) => a.ruleY !== undefined && !a.scanned && a.ruleY < baseline - base * 0.05 && a.ruleY > baseline - base * 0.55 &&
+    a.bottom > baseline + base * 0.1 && !afterRaised(a);
   const isSmallBox = (a) => a.box && !a.display && a.size < base * SCRIPT_RATIO && Math.abs(a.y - baseline) > base * 0.1 && !inlineFraction(a);
   const items = [];
   let index = 0;

@@ -236,6 +236,10 @@
     { file: 'MAV/2021-mav-exam-1.pdf', corpus: true, note: '1/2^{1/5} 的底数 2 不能丢', checks: [
       { n: 4, lacks: ['\\frac{1}{\\frac{1}{5}}'] },
     ] },
+    // 指数里的小分数紧跟在抬高的负号后面（e^{-x/10}），属于指数，不能按行内分数拉到基线上。
+    { file: 'Insight/2021-insight-exam-2.pdf', corpus: true, note: 'e^{−x/10} 的指数分数不能拉出指数', checks: [
+      { s: 'A', n: 10, lacks: ['^{-}\\frac{x}{10}'] },
+    ] },
     // 分数前的负号（第 51 轮验收 H018、H072）：负号是单独的 “–”，后面的分数线是一串 “-”，负号不能被并进分数线。
     { file: 'NEAP/2007 NEAP Exam 2.pdf', corpus: true, note: 'H018：选项 D 是 −769/4，负号不能丢（否则 D、E 相同）', checks: [
       { s: '1', n: 9, has: ['-\\frac{769}{4}'] },
