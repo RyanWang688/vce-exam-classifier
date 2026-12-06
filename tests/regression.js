@@ -232,6 +232,13 @@
     { file: '2010/MAV/2010 MAV Trial Exam 2.pdf', corpus: true, note: 'TITAN P1：轮廓字形 y=1/f(x)、x=a、x=b', checks: [
       { s: '1', n: 1, has: ['y=f(x)', 'y=\\frac{1}{f(x)}', 'asymptotes at \\(x=a\\) and \\(x=b\\)'], lacks: ['\\overline{=}', 'Ι'] },
     ] },
+    // 同一系列（F023）：负号是很薄的填充矩形；0 和 θ 的区别在中间一横，那一横是单独画的细矩形，要归到 θ 这个字形里。
+    { file: '2010/MAV/2010 MAV Trial Exam 1.pdf', corpus: true, note: 'TITAN P1：轮廓负号 x³−1、0 和 θ', checks: [
+      { n: 5, has: ['y=\\frac{x^{3}-1}{x}'], lacks: ['\\overline{=}'] },
+      { n: 4, has: ['(1-\\sqrt{3}i)=0\\}'] },
+      { n: 9, has: ['t\\ge 0'] },
+      { n: 3, has: ['(\\theta )'] },
+    ] },
     // 小字号的行内分数（第 54 轮验收 K012）：Word 把行内分数的分子分母排成小字号（7.8 / 11），
     // 分数线在数学轴上，分母低于基线。不能因为字号小就当成上下标（f(x)=^{…}、x=_{b}^{a}）。
     { file: 'QAT/2024-qats-units-3-4-exam-1.pdf', corpus: true, note: 'K012：f(x) = (ax − bx²)/√x、x = a/b 是行内分数，不是上下标', checks: [

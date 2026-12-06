@@ -3108,13 +3108,48 @@ function outlineSignature(outline, baseline, size) {
 // 原来轮廓只和 Symbol 参考表比，拉丁字母和数字根本没有候选：x、f、a 认不出就丢掉，1 被认成 Ι。
 // 现在把轮廓当成和扫描墨迹同一种证据：按行分组、定基线和字号（优先用同一行的文字字形），再和扫描路线同一套
 // 参考表（Times 斜体字母、数字、Cambria、Symbol）严格比对。认不出、或高过一行的（高括号）仍走下面原来的路线。
-function outlineTextAtoms(outlines, atoms, inFigure) {
+function outlineTextAtoms(outlines, atoms, inFigure, rules = []) {
   if ((window.__adr2Off || {}).outlineText) return { added: [], used: new Set() };
   // 和拉丁字母、数字长得一样的希腊大写字母（Ι 和 1、Ο 和 O）在试卷公式里不会出现，不作候选。
   const refs = [...IMAGE_REFS, ...GLYPH_REFS.filter((ref) => !IMAGE_REFS.some((other) => other.ch === ref.ch))].filter((ref) => !'ΑΒΕΖΗΙΚΜΝΟΡΤΥΧο'.includes(ref.ch));
-  const parts = outlines.slice(0, 600).filter((o) => !inFigure(o) && o.steps && o.y1 - o.y0 >= 1.5 && o.y1 - o.y0 <= 30 && o.x1 - o.x0 <= 30);
+  const bodies = outlines.slice(0, 600).filter((o) => !inFigure(o) && o.steps && o.y1 - o.y0 >= 1.5 && o.y1 - o.y0 <= 30 && o.x1 - o.x0 <= 30);
   const added = [];
   const used = new Set();
+  // 字形归属：有的字体把一个字拆成几块画（θ 的中间一横、π 的顶横是单独的薄矩形）。被某个字形框住、
+  // 或贴在它顶上 / 底下、横向大半重叠的薄块，并进这个字形再认；否则 θ 只剩椭圆，像 0。
+  const pieces = outlines.slice(0, 600).filter((o) => !inFigure(o) && o.steps && o.y1 - o.y0 < 1.5 && o.x1 - o.x0 <= 30);
+  // 只有四条边的细矩形不算轮廓（路径步数太少），只留下上下两条零高度的横线：配对还原成矩形，只用于字形归属。
+  const edges = rules.filter((r) => r.y1 - r.y0 < 0.05 && r.x1 - r.x0 <= 30 && !inFigure(r));
+  edges.forEach((top, i) => edges.slice(i + 1).forEach((bottom) => {
+    if (Math.abs(top.x0 - bottom.x0) > 0.2 || Math.abs(top.x1 - bottom.x1) > 0.2 || Math.abs(top.y0 - bottom.y0) > 1.5 || Math.abs(top.y0 - bottom.y0) < 0.1) return;
+    const [y0, y1] = [Math.min(top.y0, bottom.y0), Math.max(top.y0, bottom.y0)];
+    const x0 = Math.min(top.x0, bottom.x0);
+    const x1 = Math.max(top.x1, bottom.x1);
+    if (pieces.some((o) => Math.abs(o.x0 - x0) < 0.3 && Math.abs(o.y0 - y0) < 0.3)) return;
+    pieces.push({ x0, x1, y0, y1, fromEdges: true, steps: [{ points: [[x0, y0]] }, { line: true, points: [[x1, y0]] }, { line: true, points: [[x1, y1]] }, { line: true, points: [[x0, y1]] }, { close: true, points: [] }] });
+  }));
+  const owners = new Map();
+  const ownedPieces = new Map();
+  if (!(window.__adr2Off || {}).glyphOwnership) {
+    pieces.forEach((piece) => {
+      const width = piece.x1 - piece.x0;
+      const owner = bodies.filter((b) => Math.min(piece.x1, b.x1) - Math.max(piece.x0, b.x0) >= width * 0.6 &&
+        piece.y0 >= b.y0 - 1 && piece.y1 <= b.y1 + 1 && width <= (b.x1 - b.x0) * 1.6)
+        .sort((x, y) => (x.x1 - x.x0) * (x.y1 - x.y0) - (y.x1 - y.x0) * (y.y1 - y.y0))[0];
+      if (!owner) return;
+      if (!ownedPieces.has(owner)) ownedPieces.set(owner, []);
+      ownedPieces.get(owner).push(piece);
+    });
+  }
+  const parts = bodies.map((b) => {
+    const extra = ownedPieces.get(b);
+    if (!extra) return b;
+    const whole = { ...b, steps: [...b.steps, ...extra.flatMap((piece) => piece.steps)],
+      x0: Math.min(b.x0, ...extra.map((piece) => piece.x0)), x1: Math.max(b.x1, ...extra.map((piece) => piece.x1)),
+      y0: Math.min(b.y0, ...extra.map((piece) => piece.y0)), y1: Math.max(b.y1, ...extra.map((piece) => piece.y1)) };
+    owners.set(whole, [b, ...extra]);
+    return whole;
+  });
   const letters = atoms.filter((a) => !a.box && /^[A-Za-z0-9]$/.test(a.ch || ''));
   const scoreAt = (outline, baseline, size) => {
     const signature = outlineSignature(outline, baseline, size);
@@ -3125,6 +3160,13 @@ function outlineTextAtoms(outlines, atoms, inFigure) {
   };
   // 轮廓是同一款字体画出来的，形状稳定：最像的和第二像的拉开一点就够，不需要文字层那么大的差距。
   // 两个候选很接近（e 和 c、b 和 h）时，只看这两个参考字形不一样的那些格子，哪个吻合得多就是哪个。
+  // θ 中间有一横；没有这一横的椭圆是 0（MathType 的 0 常被认成 θ：= 0 变成 = θ）。那一横很细，12×12 的采样
+  // 可能正好漏掉：位图里中间一块有墨，或者归属到这个字形的薄块在中间一段，都算有横。
+  const hasCrossbar = (outline, bits) => [4, 5, 6, 7].some((v) => [4, 5, 6, 7].some((u) => bits[v * 12 + u])) ||
+    (owners.get(outline) || []).slice(1).some((piece) => {
+      const middle = ((piece.y0 + piece.y1) / 2 - outline.y0) / Math.max(outline.y1 - outline.y0, 1e-6);
+      return middle > 0.3 && middle < 0.7;
+    });
   const decideOutline = (signature, out = {}) => {
     const info = {};
     const strict = matchGlyph({ ...signature, left: GLYPH_LEFT_ANY }, refs, false, '', info);
@@ -3196,6 +3238,7 @@ function outlineTextAtoms(outlines, atoms, inFigure) {
         }
       }
       if (best === UNKNOWN_GLYPH) return;
+      if (/^[θ𝜃ϑ]$/u.test(best) && !hasCrossbar(outline, signature.bits)) best = '0';
       const ref = refs.find((r) => r.ch === best);
       const italic = /[\u{1D400}-\u{1D7FF}ℎ]/u.test(best);
       const ch = best.normalize('NFKC');
@@ -3205,19 +3248,32 @@ function outlineTextAtoms(outlines, atoms, inFigure) {
       const ownBaseline = refHeight > 0.05 ? outline.y1 - (ref.bottom * h) / refHeight : baseline;
       const script = scale < 0.8 && Math.abs(ownBaseline - baseline) > size * 0.15;
       used.add(outline);
+      (owners.get(outline) || []).forEach((piece) => used.add(piece));
       added.push({
         ch, x0: outline.x0, x1: outline.x1, y: script ? ownBaseline : baseline, size: script ? size * scale : size, top: outline.y0, bottom: outline.y1,
         italic, bold: false, symbol: !/[A-Za-z0-9]/.test(ch), fromOutline: true,
       });
     });
   });
+  // 负号画成很薄的填充矩形（高不到 1.5），不进上面的分组。旁边有认出来的轮廓字形、宽 0.3–1.2 个字、
+  // 正好在那一行的数学轴上（基线以上约 0.25 个字）的，就是负号（MAV 2010 Trial 1 Q5 的 x³ − 1）。
+  outlines.slice(0, 600).forEach((o) => {
+    if (inFigure(o) || used.has(o) || !o.steps || o.y1 - o.y0 >= 1.5) return;
+    const width = o.x1 - o.x0;
+    const middle = (o.y0 + o.y1) / 2;
+    const row = added.filter((a) => Math.max(0, a.x0 - o.x1, o.x0 - a.x1) <= a.size * 0.9 && Math.abs(a.y - a.size * 0.25 - middle) <= a.size * 0.15)
+      .sort((a, b) => Math.max(0, a.x0 - o.x1, o.x0 - a.x1) - Math.max(0, b.x0 - o.x1, o.x0 - b.x1))[0];
+    if (!row || width < row.size * 0.3 || width > row.size * 1.2 || o.y1 - o.y0 > row.size * 0.12) return;
+    used.add(o);
+    added.push({ ch: '-', x0: o.x0, x1: o.x1, y: row.y, size: row.size, top: o.y0, bottom: o.y1, italic: false, bold: false, symbol: true, fromOutline: true });
+  });
   return { added, used };
 }
 
-function outlineAtoms(outlines, atoms, figures) {
+function outlineAtoms(outlines, atoms, figures, rules = []) {
   const added = [];
   const inFigure = (o) => figures.some((f) => o.x0 >= f.x0 && o.x1 <= f.x1 && o.y0 >= f.y0 && o.y1 <= f.y1);
-  const text = outlineTextAtoms(outlines, atoms, inFigure);
+  const text = outlineTextAtoms(outlines, atoms, inFigure, rules);
   added.push(...text.added);
   outlines.slice(0, 200).forEach((outline) => {
     if (text.used.has(outline)) return;
@@ -4427,6 +4483,8 @@ function splitByRegions(bands, items, mid) {
 }
 
 function layoutRows(layout, viewport, number) {
+  // 合并重复横线之前的原始边：细矩形的上下两条边相距不到 1，合并后只剩一条，字形归属要用原始的两条。
+  const rawRules = layout.rules;
   layout = assemblePrimitives(layout);
   pageBlanks = layout.glyphs.filter((g) => g.ch !== undefined && !g.ch.trim());
   const seen = new Set();
@@ -4484,7 +4542,7 @@ function layoutRows(layout, viewport, number) {
       italic: false, bold: false, symbol: true, stacked: true, delim: !isIntegral, tallGlyph: true,
     });
   });
-  const outlined = outlineAtoms(layout.outlines, atoms, layout.figures.filter((f) => (f.x1 - f.x0) * (f.y1 - f.y0) < viewport.width * viewport.height * 0.45));
+  const outlined = outlineAtoms(layout.outlines, atoms, layout.figures.filter((f) => (f.x1 - f.x0) * (f.y1 - f.y0) < viewport.width * viewport.height * 0.45), rawRules);
   atoms.push(...outlined);
   // 画成填充轮廓的字（= 的两横、1 的竖笔和底座）同时被读成了横线、竖线。字已经认出来了，这些线属于字本身，不再当分数线、上划线用。
   const ownedBy = outlined.filter((a) => a.fromOutline);
