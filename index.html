@@ -3330,7 +3330,7 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
       const h = outline.y1 - outline.y0;
       // 先按位置和形状严格比；小一号的（上下标）位置不在正文基线上，只比形状。
       const plain = {};
-      let best = outline.wide ? UNKNOWN_GLYPH : decideOutline(signature, plain);
+      let best = outline.wide ? UNKNOWN_GLYPH : barGlyph(outline) || decideOutline(signature, plain);
       // TITAN P1：坐在基线上的字（底边离基线不到 0.2 个字号）先和本卷同一套字体的字母、数字按正常字号严格比；
       // 比得出就不再按上下标字号重认（MAV 2009 Trial 2 Q8：一行里有高括号时，正常大小的 y 按小字号重认成了 f）。
       let docFirst = false;
@@ -3518,6 +3518,29 @@ function splitOutlineComponents(outline) {
   return groups;
 }
 
+// TITAN P1：整块轮廓只由 1–3 条等宽、水平、互相分开的细直条组成（没有曲线）时，按它自己的形状就是 − / = / ≡，
+// 不靠上下文猜。字形匹配认不出这种几何形（Insight 2023 Q1 图里 y = x² 的 =：保留成 � 后又拥有了自己的两条边，= 就没了）。
+function barGlyph(outline) {
+  if ((window.__adr2Off || {}).barGlyph) return null;
+  const subpaths = [];
+  let current = null;
+  (outline.steps || []).forEach((step) => {
+    if (!step.close && !step.curve && !step.line) { current = { points: [...step.points], curve: false }; subpaths.push(current); return; }
+    if (current) { current.points.push(...step.points); if (step.curve) current.curve = true; }
+  });
+  const bars = subpaths.filter((p) => p.points.length >= 3).map((p) => ({
+    curve: p.curve, x0: Math.min(...p.points.map((q) => q[0])), x1: Math.max(...p.points.map((q) => q[0])),
+    y0: Math.min(...p.points.map((q) => q[1])), y1: Math.max(...p.points.map((q) => q[1])),
+  })).sort((a, b) => a.y0 - b.y0);
+  if (!bars.length || bars.length > 3 || bars.some((b) => b.curve)) return null;
+  const widest = Math.max(...bars.map((b) => b.x1 - b.x0));
+  if (widest < 1.5) return null;
+  if (bars.some((b) => b.x1 - b.x0 < widest * 0.8 || b.y1 - b.y0 > Math.max(0.9, (b.x1 - b.x0) * 0.3))) return null;
+  if (bars.some((b) => Math.min(b.x1, bars[0].x1) - Math.max(b.x0, bars[0].x0) < widest * 0.75)) return null;
+  if (bars.some((b, i) => i && b.y0 - bars[i - 1].y1 < (bars[i - 1].y1 - bars[i - 1].y0) * 0.8)) return null;
+  return ['-', '=', '≡'][bars.length - 1];
+}
+
 function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRefs = () => []) {
   const added = [];
   const inFigure = (o) => figures.some((f) => o.x0 >= f.x0 && o.x1 <= f.x1 && o.y0 >= f.y0 && o.y1 <= f.y1);
@@ -3563,14 +3586,14 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
     if (!signature) return;
     const tall = outline.y1 - outline.y0 > near.size * 1.05;
     // 高括号比例被拉长，只能比形状；轮廓来自另一种字体，形状也要放宽。
-    let ch = tall ? matchGlyph(signature, GLYPH_REFS, 0.25) : (() => {
+    let ch = barGlyph(outline) || (tall ? matchGlyph(signature, GLYPH_REFS, 0.25) : (() => {
       const strict = matchGlyph({ ...signature, left: GLYPH_LEFT_ANY }, GLYPH_REFS);
       if (strict !== UNKNOWN_GLYPH) return strict;
       const loose = matchGlyph(signature, GLYPH_REFS, 0.25);
       if (loose !== UNKNOWN_GLYPH) return loose;
       // π 和 τ 的轮廓形状接近，但试卷的公式里只会是 π。
       return matchGlyph(signature, GLYPH_REFS.filter((ref) => ref.ch !== 'τ'), 0.3);
-    })();
+    })());
     // TITAN P1：认成和拉丁字母同形的希腊字母（MAV 2009–2010 的 1 被认成 Ι、ι）：公式里不会用。只接受去掉这些字母后
     // 严格匹配出的拉丁字母或数字；否则保留为 �，而且一定保留（不能因为“不在公式中间”被丢掉）。
     let lookalike = false;
@@ -4190,7 +4213,10 @@ function applyDelimiters(atoms) {
       tex, x0: left.x0, x1: Math.max(...used.map((a) => a.x1)), y: left.y, size: left.size,
       top: Math.min(left.top, ...inner.map((a) => a.top)), bottom: Math.max(left.bottom, ...inner.map((a) => a.bottom)),
     });
-    box.parenBox = true;
+    // 括号盒子代表的字号是括号里普通字的字号，不是括号本身的高度（矩阵、分段的高括号比正文高得多：SACE 2015 Q14）。
+    const innerChars = inner.filter((a) => !a.box && !a.delim && /[0-9A-Za-z\u0370-\u03ff]/.test(a.ch || ''));
+    box.parenSize = innerChars.length ? Math.max(...innerChars.map((a) => a.size)) : 0;
+    box.parenBox = box.parenSize > 0;
     list = list.filter((a) => !used.includes(a));
     list.push(box);
   });
@@ -4271,7 +4297,7 @@ function splitLines(atoms) {
   const common = [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0];
   const plainSizes = atoms.filter((a) => !a.box && !a.delim && !isDelimiterChar(a.ch) && !hasChar('∫∑∏√', a.ch)).map((a) => a.size);
   // TITAN P1：同 buildItems，括号盒子的字号也是主字号（分母 (x-9)^2 组装后只剩上标 2，不能让它自成一行排到括号前面）。
-  const parenSizes = (window.__adr2Off || {}).parenBase ? [] : atoms.filter((a) => a.parenBox).map((a) => a.size);
+  const parenSizes = (window.__adr2Off || {}).parenBase ? [] : atoms.filter((a) => a.parenBox).map((a) => a.parenSize);
   const mainSize = plainSizes.length || parenSizes.length ? Math.max(...plainSizes, ...parenSizes) : (common ? common[0] : 0);
   const isTall = (a) => a.box || a.delim || a.size > mainSize * 1.1; // 放大的括号和积分号不能决定一行的基线。
   const rank = (a) => (a.size < mainSize * SCRIPT_RATIO ? 2 : isTall(a) ? 1 : 0);
@@ -4325,7 +4351,7 @@ function buildItems(atoms) {
   const sorted = [...atoms].sort((a, b) => a.x0 - b.x0);
   const plain = sorted.filter((a) => !a.box && !a.delim && !isDelimiterChar(a.ch) && !hasChar('∫∑∏√', a.ch));
   // TITAN P1：括号整体组装成盒子后，行里剩下的普通字可能只有括号后的指数（(x-9)^2 只剩 2），主字号要算上括号盒子。
-  const parenSizes = (window.__adr2Off || {}).parenBase ? [] : sorted.filter((a) => a.parenBox).map((a) => a.size);
+  const parenSizes = (window.__adr2Off || {}).parenBase ? [] : sorted.filter((a) => a.parenBox).map((a) => a.parenSize);
   const base = Math.max(...(plain.length ? plain : sorted).map((a) => a.size), ...parenSizes);
   // 同字号的上下标：只认紧贴在字母后面的字母或数字（有的软件导出时不缩小字号）。
   const isLiftedChar = (a) => {

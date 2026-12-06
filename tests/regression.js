@@ -361,6 +361,13 @@
     // knownParse：Q15 的公式乱码在 b96304e 就已存在（另一问题）。
     { file: 'SACE/2015.pdf', corpus: true, knownParse: ['15'], note: '保护：Symbol 字体的撇号 ′ 是导数，不能变成向量箭头', checks: [
       { n: 12, has: ["f'(x)"], lacks: ['f⃗'] },
+      // TITAN P1 全量复核（base70）：矩阵外的高括号不能当成这一行的主字号，否则正常字全成了上下标、小问 a 的标题丢了。
+      { n: 14, has: ["f'(x)=A\\begin{bmatrix}", 'V_{\\mathrm{T}}(t)=A\\begin{bmatrix}'], lacks: ['{}_{\\mathrm{T}}^{V}', '(^{x})'] },
+    ] },
+    // TITAN P1 全量复核（base70）：图里标注 y = x² 的 = 画成两条细直条的一块轮廓，按形状就是 =；认不出的 ² 留成 �，不能连 = 一起丢。
+    // knownParse：Q6 的积分上下限乱码在 base65 就已存在（另一问题）。
+    { file: '2023/Insight/2023-insight-exam-2.pdf', corpus: true, knownParse: ['6'], note: 'TITAN P1：两条细直条的轮廓就是 =', checks: [
+      { s: 'A', n: 1, has: ['y=x'], lacks: ['y�x'] },
     ] },
     { file: 'Kilbaha/2010 Kilbaha Exam 1.pdf', corpus: true, note: '保护：页脚的 © 要认出来，页脚不能混进题干', checks: [
       { n: 1, lacks: ['KILBAHA PTY'] }, { n: 5, lacks: ['KILBAHA PTY'] },
