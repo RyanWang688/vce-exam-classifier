@@ -2596,8 +2596,21 @@ async function readPageLayout(page, viewport) {
       x0: Math.min(...all.map((q) => q[0])), x1: Math.max(...all.map((q) => q[0])),
       y0: Math.min(...all.map((q) => q[1])), y1: Math.max(...all.map((q) => q[1])),
     };
-    if (box.x1 - box.x0 > 18 || box.y1 - box.y0 > 34 || box.x1 - box.x0 < 0.5 || box.y1 - box.y0 < 0.5) return null;
-    return { ...box, steps };
+    // TITAN P1：一整块轮廓画的一串字（arccos 宽约 24）超过单字宽度上限会被当成图丢掉（静默丢字）。
+    // 只放行像一行字的：不高（≤14），至少 3 个子路径，每个子路径都只有一个字宽（≤12），总宽 ≤60。
+    const wordLike = () => {
+      if ((window.__adr2Off || {}).wideOutline || box.x1 - box.x0 > 60 || box.y1 - box.y0 > 14) return false;
+      const spans = [];
+      steps.forEach((step) => {
+        if (!step.close && !step.curve && !step.line) spans.push([Infinity, -Infinity]);
+        const span = spans[spans.length - 1];
+        if (span) step.points.forEach((q) => { span[0] = Math.min(span[0], q[0]); span[1] = Math.max(span[1], q[0]); });
+      });
+      return spans.length >= 3 && spans.every(([a, b]) => b - a <= 12);
+    };
+    if ((box.x1 - box.x0 > 18 && !wordLike()) || box.y1 - box.y0 > 34 || box.x1 - box.x0 < 0.5 || box.y1 - box.y0 < 0.5) return null;
+    // wide：只给文字路线拆分、按函数名认；认不出时其他环节（旧路线、竖线归属、斜线归属）照旧看不见它。
+    return { ...box, steps, wide: box.x1 - box.x0 > 18 };
   };
   // 浏览器打印的公式：∫ 和高括号是一条贝塞尔曲线。
   const strokedSymbol = (ops, coords) => {
@@ -3191,7 +3204,10 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
   if ((window.__adr2Off || {}).outlineText) return { added: [], used: new Set() };
   // 和拉丁字母、数字长得一样的希腊大写字母（Ι 和 1、Ο 和 O）在试卷公式里不会出现，不作候选。
   const refs = [...IMAGE_REFS, ...GLYPH_REFS.filter((ref) => !IMAGE_REFS.some((other) => other.ch === ref.ch))].filter((ref) => !LOOKALIKE_GREEK.includes(ref.ch));
-  const candidates = outlines.slice(0, 600).filter((o) => !inFigure(o) && o.steps && o.y1 - o.y0 >= 1.5 && o.y1 - o.y0 <= 30 && o.x1 - o.x0 <= 30);
+  // 宽轮廓（一串字，见 outlinePath 的 wide）不参加常规分组：认不出时不能改变同一行其他字的基线、字号和薄块归属。
+  // 它们在常规分组之后各自单独成组，只走拆分和函数名词典。
+  const candidates = outlines.slice(0, 600).filter((o) => !inFigure(o) && o.steps && !o.wide && o.y1 - o.y0 >= 1.5 && o.y1 - o.y0 <= 30 && o.x1 - o.x0 <= 30);
+  const wides = outlines.slice(0, 600).filter((o) => !inFigure(o) && o.steps && o.wide);
   // 字体里的字形彼此不叠：一块轮廓和至少两块差不多大的轮廓大半重叠，是手绘小图标（Tip 灯泡、铅笔）的笔触，不是字。
   const area = (o) => Math.max((o.x1 - o.x0) * (o.y1 - o.y0), 1e-6);
   const stacked = (a, b) => {
@@ -3223,7 +3239,8 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
   if (!(window.__adr2Off || {}).glyphOwnership) {
     pieces.forEach((piece) => {
       const width = piece.x1 - piece.x0;
-      const owner = bodies.filter((b) => Math.min(piece.x1, b.x1) - Math.max(piece.x0, b.x0) >= width * 0.6 &&
+      // 宽轮廓（一串字）不认领薄块：它的外框跨好几个字，字和字之间真正的 − 会被吞掉（MAV 2009 Exam 2 的 (−)）。
+      const owner = bodies.filter((b) => !b.wide && Math.min(piece.x1, b.x1) - Math.max(piece.x0, b.x0) >= width * 0.6 &&
         piece.y0 >= b.y0 - 1 && piece.y1 <= b.y1 + 1 && width <= (b.x1 - b.x0) * 1.6)
         .sort((x, y) => (x.x1 - x.x0) * (x.y1 - x.y0) - (y.x1 - y.x0) * (y.y1 - y.y0))[0];
       if (!owner) return;
@@ -3282,7 +3299,7 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
     if (agreeB >= (agreeA + agreeB) * 0.65) return second.ch;
     return UNKNOWN_GLYPH;
   };
-  clusterParts(parts).forEach((group) => {
+  const readGroup = (group) => {
     const heights = group.map((p) => p.y1 - p.y0);
     const tall = median(heights.filter((h) => h >= Math.max(...heights) * 0.6));
     const rows = group.filter((p) => p.y1 - p.y0 >= tall * 0.6 && p.y1 - p.y0 <= tall * 1.25);
@@ -3313,9 +3330,17 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
       const h = outline.y1 - outline.y0;
       // 先按位置和形状严格比；小一号的（上下标）位置不在正文基线上，只比形状。
       const plain = {};
-      let best = decideOutline(signature, plain);
+      let best = outline.wide ? UNKNOWN_GLYPH : decideOutline(signature, plain);
+      // TITAN P1：坐在基线上的字（底边离基线不到 0.2 个字号）先和本卷同一套字体的字母、数字按正常字号严格比；
+      // 比得出就不再按上下标字号重认（MAV 2009 Trial 2 Q8：一行里有高括号时，正常大小的 y 按小字号重认成了 f）。
+      let docFirst = false;
+      if (best === UNKNOWN_GLYPH && !outline.wide && Math.abs(outline.y1 - baseline) <= size * 0.2 && !(window.__adr2Off || {}).docFirst) {
+        const local = docRefs();
+        const ch = local.length ? decideOutline(signature, {}, local) : UNKNOWN_GLYPH;
+        if (ch !== UNKNOWN_GLYPH) { best = ch; docFirst = true; }
+      }
       // 小一号的（上下标）：按几种上下标字号、以自己的底边为基线重新比。按正文的基线和字号比，抬高的小 t 很像 ′。
-      if (h < tall * 0.8 && (best === UNKNOWN_GLYPH || plain.score > 0.15)) {
+      if (h < tall * 0.8 && !outline.wide && (best === UNKNOWN_GLYPH || plain.score > 0.15)) {
         let pick = null;
         [0.55, 0.62, 0.7, 0.78].forEach((k) => [outline.y1, outline.y1 - size * k * 0.22].forEach((y) => {
           const small = outlineSignature(outline, y, size * k);
@@ -3324,7 +3349,10 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
           const ch = decideOutline(small, info);
           if (ch !== UNKNOWN_GLYPH && (!pick || info.score < pick.score)) pick = { ch, score: info.score };
         }));
-        if (pick && (best === UNKNOWN_GLYPH || pick.score < plain.score - 0.03)) best = pick.ch;
+        // TITAN P1：位置不像上下标（底边就在行基线附近）时，按小字号重认的结果也要比按正常字号读明显好（同一个 0.03 的差距），
+        // 否则不采用（MAV 2009 Trial 2 Q8：正常大小的 y 按小字号重认成 f，0.250 对 0.260）。
+        const onBaseline = Math.abs(outline.y1 - baseline) <= size * 0.2 && !(window.__adr2Off || {}).scriptPos;
+        if (pick && ((best === UNKNOWN_GLYPH && !onBaseline) || pick.score < plain.score - 0.03)) best = pick.ch;
         else if (best === UNKNOWN_GLYPH) {
           const loose = matchGlyph(signature, refs, 0.17);
           if (/[A-Za-z0-9]/.test(loose.normalize('NFKC'))) best = loose;
@@ -3332,7 +3360,7 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
       }
       // TITAN P1：局部基线。分子、分母这类正常字号但不在这一行上的字，按行基线比，位置就对不上。
       // 认不出、而且底边离行基线较远时，以它自己的底边为基线再严格比一次（只接受没有下伸部的字）。
-      if (best === UNKNOWN_GLYPH && Math.abs(outline.y1 - baseline) > size * 0.3 && h >= tall * 0.6 && !(window.__adr2Off || {}).localBaseline) {
+      if (best === UNKNOWN_GLYPH && !outline.wide && Math.abs(outline.y1 - baseline) > size * 0.3 && h >= tall * 0.6 && !(window.__adr2Off || {}).localBaseline) {
         const own = outlineSignature(outline, outline.y1, size);
         const ch = own ? decideOutline(own) : UNKNOWN_GLYPH;
         const ref = ch !== UNKNOWN_GLYPH ? refs.find((r) => r.ch === ch) : null;
@@ -3340,8 +3368,8 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
       }
       // TITAN P1：标准参考字形认不出时，再和这份卷自己文字层里的字形（同一套字体画的字母、数字）严格比一次。
       // 只是多了参考证据，阈值不变；认出来的标 docRef。
-      let docRef = false;
-      if (best === UNKNOWN_GLYPH && h <= tall * 1.25) {
+      let docRef = docFirst;
+      if (best === UNKNOWN_GLYPH && !outline.wide && h <= tall * 1.25) {
         const local = docRefs();
         const ch = local.length ? decideOutline(signature, {}, local) : UNKNOWN_GLYPH;
         if (ch !== UNKNOWN_GLYPH) { best = ch; docRef = true; }
@@ -3437,7 +3465,9 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
         italic, bold: false, symbol: !/[A-Za-z0-9]/.test(ch), fromOutline: true, docRef,
       });
     });
-  });
+  };
+  clusterParts(parts).forEach(readGroup);
+  wides.forEach((outline) => readGroup([outline]));
   // 负号画成很薄的填充矩形（高不到 1.5），不进上面的分组。旁边有认出来的轮廓字形、宽 0.3–1.2 个字、
   // 正好在那一行的数学轴上（基线以上约 0.25 个字）的，就是负号（MAV 2010 Trial 1 Q5 的 x³ − 1）。
   outlines.slice(0, 600).forEach((o) => {
@@ -3498,7 +3528,7 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
   // TITAN P1：MathType 的高圆括号画成三段轮廓：上钩、中间一条细竖条、下钩，同一列上下相接。上下两钩都带曲线，
   // 钩往右弯是 (，往左弯是 )。认成一个高括号；这几段的竖边不再当绝对值竖线（见 layoutRows 的 curvedOwner）。
   if (!(window.__adr2Off || {}).stackedParen) {
-    const free = outlines.slice(0, 200).filter((o) => !text.used.has(o) && !inFigure(o) && o.steps);
+    const free = outlines.slice(0, 200).filter((o) => !text.used.has(o) && !inFigure(o) && o.steps && !o.wide);
     const curved = (o) => o.steps.some((step) => step.curve);
     free.filter((ext) => ext.x1 - ext.x0 < 1.2 && ext.y1 - ext.y0 >= 4 && !curved(ext)).forEach((ext) => {
       const column = (o) => o !== ext && curved(o) && ext.x0 >= o.x0 - 0.3 && ext.x1 <= o.x1 + 0.3 && o.x1 - o.x0 < 8;
@@ -3518,7 +3548,7 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
     });
   }
   outlines.slice(0, 200).forEach((outline) => {
-    if (text.used.has(outline)) return;
+    if (text.used.has(outline) || outline.wide) return;
     if (inFigure(outline) || inRadicalHook(outline)) return;
     const middle = (outline.y0 + outline.y1) / 2;
     const gapTo = (a) => Math.max(0, a.x0 - outline.x1, outline.x0 - a.x1);
@@ -4665,7 +4695,7 @@ function assemblePrimitives(layout) {
     if (!radicals.some((o) => same(o, r, ['x0', 'x1', 'y0', 'bottom']))) radicals.push(r);
   });
   const diagonals = layout.diagonals || [];
-  const insideOutline = (d) => (layout.outlines || []).some((o) => d.x0 >= o.x0 - 0.3 && d.x1 <= o.x1 + 0.3 && d.y0 >= o.y0 - 0.3 && d.y1 <= o.y1 + 0.3);
+  const insideOutline = (d) => (layout.outlines || []).some((o) => !o.wide && d.x0 >= o.x0 - 0.3 && d.x1 <= o.x1 + 0.3 && d.y0 >= o.y0 - 0.3 && d.y1 <= o.y1 + 0.3);
   const rules = [];
   layout.rules.forEach((rule) => {
     if (rules.some((o) => same(o, rule, ['x0', 'x1', 'y0', 'y1']))) return;
@@ -4835,7 +4865,11 @@ function layoutRows(layout, viewport, number) {
   const outlined = outlineAtoms(layout.outlines, atoms, layout.figures.filter((f) => (f.x1 - f.x0) * (f.y1 - f.y0) < viewport.width * viewport.height * 0.45), rawRules, layout.radicals, docRefs);
   atoms.push(...outlined);
   // 画成填充轮廓的字（= 的两横、1 的竖笔和底座）同时被读成了横线、竖线。字已经认出来了，这些线属于字本身，不再当分数线、上划线用。
-  const ownedBy = outlined.filter((a) => a.fromOutline);
+  // TITAN P1：一整块宽轮廓（一串字）自己的边也不当横线、竖线，认没认出都一样（MAV 2009 Exam 1 Q9：≤≤ 的边成了两个 −）。
+  // 按子字形算（宽轮廓跨好几个字，字和字之间真正的 − 不属于它）。
+  const wideOwners = (layout.outlines || []).filter((o) => o.wide && !(window.__adr2Off || {}).wideEdges).flatMap((o) => splitOutlineComponents(o))
+    .filter((o) => o.y1 - o.y0 >= 1.5).map((o) => ({ x0: o.x0, x1: o.x1, top: o.y0, bottom: o.y1 })); // 薄的子段本身就是 − 或横线，不认领。
+  const ownedBy = [...outlined.filter((a) => a.fromOutline), ...wideOwners];
   if (ownedBy.length) {
     const inside = (r) => ownedBy.some((a) => r.x0 >= a.x0 - 0.5 && r.x1 <= a.x1 + 0.5 && r.y0 >= a.top - 0.5 && r.y1 <= a.bottom + 0.5);
     layout.rules = layout.rules.filter((r) => !inside(r));
@@ -4856,7 +4890,7 @@ function layoutRows(layout, viewport, number) {
   });
   // 画成填充轮廓的高括号，近乎竖直的一段也会被读成竖线：落在带曲线、比竖线宽得多的轮廓里的竖线属于那个轮廓
   // （MAV 2010 Trial 2 Q1 C 的 (c, 1/d) 被读成 |c, 1/d|）。
-  const curvedOwner = (b) => !(window.__adr2Off || {}).barOwner && (layout.outlines || []).some((o) => o.steps && o.x1 - o.x0 > 1.2 &&
+  const curvedOwner = (b) => !(window.__adr2Off || {}).barOwner && (layout.outlines || []).some((o) => o.steps && !o.wide && o.x1 - o.x0 > 1.2 &&
     o.steps.some((step) => step.curve) && b.x0 >= o.x0 - 0.3 && b.x1 <= o.x1 + 0.3 && b.y0 <= o.y1 + 1 && b.y1 >= o.y0 - 1);
   const lineBars = uniqueBars.filter((b) => b.y1 - b.y0 >= 7 && b.y1 - b.y0 <= 34 && !inBracket(b) && !curvedOwner(b) &&
     !layout.rules.some((r) => r.x1 - r.x0 >= 12 && r.y0 <= b.y1 + 1.5 && r.y1 >= b.y0 - 1.5 && r.x0 <= b.x1 + 1.5 && r.x1 >= b.x0 - 1.5));

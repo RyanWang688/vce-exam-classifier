@@ -251,13 +251,16 @@
       { s: '1', n: 8, has: ['\\frac{3'], lacks: ['\\overline{�}'] },
       { s: '1', n: 7, has: ['=\\cot (ax)'] },
       { s: '1', n: 12, has: ['\\sin '], lacks: ['Ι'] },
+      // 宽轮廓（一整块画的 arcsin/arccos）：拆开按函数名词典认；y 不能按小字号重认成 f。
+      { s: '1', n: 8, has: ['y=\\arcsin \\left( x+2 \\right)', 'y=2\\ \\arccos \\left( -x-1 \\right)'], lacks: ['f=2'] },
     ] },
     // 同一系列（F023）：负号是很薄的填充矩形；0 和 θ 的区别在中间一横，那一横是单独画的细矩形，要归到 θ 这个字形里。
     { file: '2010/MAV/2010 MAV Trial Exam 1.pdf', corpus: true, note: 'TITAN P1：轮廓负号 x³−1、0 和 θ', checks: [
       { n: 5, has: ['y=\\frac{x^{3}-1}{x}'], lacks: ['\\overline{=}'] },
       { n: 4, has: ['(1-\\sqrt{3}i)=0\\}'] },
       { n: 9, has: ['t\\ge 0'] },
-      { n: 3, has: ['(\\theta )'] },
+      { n: 3, has: ['(\\theta )', '\\operatorname{cis} (\\theta )'] },
+      { n: 2, has: ['y=\\arcsin \\left( 2x \\right)'] },
     ] },
     // 同一系列（TITAN P1 全量复核）：轮廓画的 h，竖笔的边和顶上的衬线也被读成斜线 + 横线，不能再拼出一个根号（√√h）。
     { file: '2009/MAV/2009 MAV Trial Exam 1.pdf', corpus: true, note: 'TITAN P1：轮廓字自身的边不拼根号', checks: [
@@ -267,6 +270,11 @@
     // 不能被薄负号规则当成 −（2cos(3x)+1=0 变成 +1-0，意思变了）。
     { file: 'MAV/2009 MAV Exam 1.pdf', corpus: true, note: 'TITAN：轮廓画的 = 不是 −', checks: [
       { n: 2, has: ['(x)=0'], lacks: ['(x)-0'] },
+      // 宽轮廓（一串字画成一块）自己的边不当横线、竖线；认不出时不改变同一行其他字。
+      { n: 1, has: ['e^{2x}-3'] },
+      { n: 6, has: ['y=|f\\left( x \\right)|'] },
+      { n: 7, has: ['\\left( p,f\\left( p \\right) \\right)'] },
+      { n: 8, has: ['3600\\pi'] },
     ] },
     // knownParse：Q11 的公式乱码在 base65 就已存在（同一字体的函数名、竖线未认出，另一问题）。
     // TITAN P1：MAV 2006 的 Mathematical Pi 字体（MMVariableA/B、MMRelation、MMArrow、MMaGreek）把括号、→、≤、∈、θ 排在 ASCII 码位上，
@@ -283,6 +291,9 @@
     ] },
     { file: 'MAV/2009 MAV Exam 2.pdf', corpus: true, knownParse: ['11'], note: 'TITAN：轮廓画的 = 不是 −', checks: [
       { s: '1', n: 7, has: ['+1=0'], lacks: ['+1-0'] },
+      { s: '1', n: 10, has: ["g'\\left( x \\right)"] },
+      { s: '1', n: 12, has: ['x\\in R'] },
+      { s: '2', n: 2, has: ['Q\\left( a,f\\left( a \\right) \\right)'] },
     ] },
     // 保护（TITAN 全量复核，cd8f73e 的副作用）：分母里补回同一行的字母时，夹在中间的 − 和括号也要一起补，
     // 否则 π/2 − arccos(2 − x) 的 − 和括号被留在分数外面，quotient rule 的 − 掉到下一行。
