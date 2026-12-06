@@ -1796,6 +1796,7 @@ function ocrStatsSnapshot() {
   return {
     worker_inits: ocrStats.worker_inits, init_ms: r(ocrStats.init_ms), release_ms: r(ocrStats.release_ms),
     split_ms: r(ocrStats.split_ms), read_ms: r(ocrStats.read_ms),
+    ...(ocrStats.routes ? { routes: ocrStats.routes } : {}),
     ...(ocrStats.cache_hits !== undefined ? { cache_hits: ocrStats.cache_hits } : {}),
     ...(ocrStats.cache_replays !== undefined ? { cache_replays: ocrStats.cache_replays } : {}),
     stages: Object.fromEntries(Object.entries(ocrStats.stages).map(([k, v]) => [k, { calls: v.calls, ms: r(v.ms) }])),
@@ -5194,7 +5195,11 @@ function bestOcrRows(number, viewport, cells) {
     const heading = QUESTION_LINE.test(text) || OCR_QUESTION_LINE.test(text);
     return sum + (heading ? 10 : 0) + (/\bmarks?\b/i.test(text) ? 1 : 0) + (/^[A-E]\.\s/.test(text) ? 1 : 0);
   }, 0);
-  return landmarks(rich) >= landmarks(plain) ? rich : plain;
+  const scoreRich = landmarks(rich);
+  const scorePlain = landmarks(plain);
+  // TITAN P2：记下每页选了哪条路线和两边的得分（只进运行统计，不进核心输出），用来比较版本之间的路线切换。
+  if (ocrStats) (ocrStats.routes || (ocrStats.routes = {}))[number] = [scoreRich >= scorePlain ? 'rich' : 'plain', scoreRich, scorePlain];
+  return scoreRich >= scorePlain ? rich : plain;
 }
 
 // OCR 偶尔整行漏掉题号。题号跳号时，把中间的页面换一种版面分析方式再读一次。
