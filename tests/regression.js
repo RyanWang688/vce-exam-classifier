@@ -236,6 +236,11 @@
       { s: '1', n: 5, has: ['\\le \\frac{3', '-\\sqrt{3}'], lacks: ['\\overline{�}', '\\frac{-}{-}'] },
       { s: '1', n: 16, has: ['=0'], lacks: ['=\\theta'] },
       { s: '2', n: 1, has: ['x\\in \\left[ -1,1 \\right]'], lacks: ['\\overline{[}', '-\\overline{'] },
+      // 函数名整块画成轮廓：词典只排序候选，每个字母仍要有形状证据（sec、cos⁻¹、sin(y₂)）；和 1 同形的希腊字母 Ι 不能出现。
+      { s: '2', n: 1, has: ['g(x)=\\sec (2x)', 'f(x)=\\cos ^{-1}(x)'] },
+      { s: '1', n: 10, has: ['=x-\\sin \\left( y \\right)', 'X_{3}-\\sin \\left( y_{2} \\right)'] },
+      { s: '1', n: 2, has: ['\\sin ^{-1}\\left( ax+b \\right)'] },
+      { s: '1', n: 4, lacks: ['Ι'] },
     ] },
     // 同一系列（TITAN P1 矢量证据恢复）：|z| 的竖线在 z、+、i 都是轮廓时也要配对（H069、K108）；一条细竖条的两条边只算一条竖线；
     // (x-9)^2 的括号组装成盒子后，上标 2 仍是上标，不能自成一行排到括号前面。
@@ -244,6 +249,8 @@
       { s: '2', n: 2, has: ['|z+1+\\sqrt{3}i|\\le |z|'], lacks: ['||'] },
       { s: '1', n: 9, has: ['\\frac{2x+1}{\\left( x-9 \\right)^{2}}', '\\frac{B}{\\left( x-3 \\right)^{2}}'], lacks: ['2\\ \\left('] },
       { s: '1', n: 8, has: ['\\frac{3'], lacks: ['\\overline{�}'] },
+      { s: '1', n: 7, has: ['=\\cot (ax)'] },
+      { s: '1', n: 12, has: ['\\sin '], lacks: ['Ι'] },
     ] },
     // 同一系列（F023）：负号是很薄的填充矩形；0 和 θ 的区别在中间一横，那一横是单独画的细矩形，要归到 θ 这个字形里。
     { file: '2010/MAV/2010 MAV Trial Exam 1.pdf', corpus: true, note: 'TITAN P1：轮廓负号 x³−1、0 和 θ', checks: [

@@ -3190,7 +3190,7 @@ function outlineSignature(outline, baseline, size) {
 function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () => []) {
   if ((window.__adr2Off || {}).outlineText) return { added: [], used: new Set() };
   // 和拉丁字母、数字长得一样的希腊大写字母（Ι 和 1、Ο 和 O）在试卷公式里不会出现，不作候选。
-  const refs = [...IMAGE_REFS, ...GLYPH_REFS.filter((ref) => !IMAGE_REFS.some((other) => other.ch === ref.ch))].filter((ref) => !'ΑΒΕΖΗΙΚΜΝΟΡΤΥΧο'.includes(ref.ch));
+  const refs = [...IMAGE_REFS, ...GLYPH_REFS.filter((ref) => !IMAGE_REFS.some((other) => other.ch === ref.ch))].filter((ref) => !LOOKALIKE_GREEK.includes(ref.ch));
   const candidates = outlines.slice(0, 600).filter((o) => !inFigure(o) && o.steps && o.y1 - o.y0 >= 1.5 && o.y1 - o.y0 <= 30 && o.x1 - o.x0 <= 30);
   // 字体里的字形彼此不叠：一块轮廓和至少两块差不多大的轮廓大半重叠，是手绘小图标（Tip 灯泡、铅笔）的笔触，不是字。
   const area = (o) => Math.max((o.x1 - o.x0) * (o.y1 - o.y0), 1e-6);
@@ -3351,7 +3351,58 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
         // 按子路径拆成互不重叠的连通块（字里的洞、i 的点、= 的两横和主体横向重叠，算同一块），每块用同一基线、字号分别认；
         // 每一块都认得出才采用，否则整块仍算没认出（不留半截结果）。
         const parts = splitOutlineComponents(outline);
-        if (parts.length < 2 || parts.length > 4 || (window.__adr2Off || {}).outlineSplit) return;
+        if (parts.length < 2 || parts.length > 6 || (window.__adr2Off || {}).outlineSplit) return;
+        // TITAN P1：函数名（sec、cos、arcsin…）整个画成一块轮廓，每个字母单独和参考字形比都差一点（正体 Times 的 e 中间那一横
+        // 很细，采样常漏掉，像 c）。词典只用来给候选排序，不造证据：每一段的前两名候选里必须有词典要的那个字母，
+        // e 必须有原始分辨率的中间一横、c/o 必须没有，而且整块只对得上一个函数名，才采用（标 lexicon）。
+        const lexicon = (() => {
+          if ((window.__adr2Off || {}).fnLexicon || parts.length < 3) return null;
+          const names = OUTLINE_FUNCTION_NAMES.filter((name) => name.length === parts.length);
+          if (!names.length) return null;
+          // 同一行有下标（y₂）时行基线会偏低：函数名多数字母没有下伸部，再以轮廓自己的底边为基线试一次；两条基线都只认唯一命中。
+          const readAt = (line) => {
+            const ranked = parts.map((part) => {
+              const sig = outlineSignature(part, line, size);
+              if (!sig) return null;
+              const merged = new Map();
+              [refs, docRefs()].forEach((pool) => {
+                if (!pool.length) return;
+                const info = {};
+                matchGlyph({ ...sig, left: GLYPH_LEFT_ANY }, pool, false, '', info);
+                (info.ranked || []).forEach((r) => {
+                  const ch = (r.ch || '').normalize('NFKC');
+                  if (!/^[a-z]$/.test(ch)) return;
+                  if (!merged.has(ch) || merged.get(ch) > r.score) merged.set(ch, r.score);
+                });
+              });
+              const order = [...merged.entries()].sort((a, b) => a[1] - b[1]);
+              return { sig, top: order.slice(0, 2).filter(([, score]) => score <= 0.36).map(([ch]) => ch) };
+            });
+            if (ranked.some((r) => !r)) return null;
+            const fits = (name) => [...name].every((letter, i) => {
+              const { sig, top } = ranked[i];
+              if (!top.includes(letter)) return false;
+              if (letter === 'e') return sig.midBar === true;
+              if (letter === 'c' || letter === 'o') return sig.midBar === false;
+              return true;
+            });
+            const hits = names.filter(fits);
+            return hits.length === 1 ? { name: hits[0], line } : null;
+          };
+          const lines = Math.abs(outline.y1 - baseline) > 0.3 ? [baseline, outline.y1] : [baseline];
+          const found = lines.map(readAt).filter(Boolean);
+          return found.length && found.every((f) => f.name === found[0].name) ? found[0] : null;
+        })();
+        if (lexicon) {
+          used.add(outline);
+          (owners.get(outline) || []).forEach((piece) => used.add(piece));
+          parts.forEach((part, i) => added.push({
+            ch: lexicon.name[i], x0: part.x0, x1: part.x1, y: lexicon.line, size, top: part.y0, bottom: part.y1,
+            italic: false, bold: false, symbol: false, fromOutline: true, splitFrom: parts.length, lexicon: lexicon.name,
+          }));
+          return;
+        }
+        if (parts.length > 4) return;
         const read = parts.map((part) => {
           const sig = outlineSignature(part, baseline, size);
           let ch = sig ? decideOutline(sig) : UNKNOWN_GLYPH;
@@ -3409,6 +3460,11 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
 }
 
 // 把一块轮廓按子路径拆成连通块：横向大半重叠的子路径（字里的洞、i 的点、= 的两横）并成一块，按从左到右排。
+// 和拉丁字母、数字长得一样的希腊字母（Ι 和 1/I、Ο 和 O/0）：公式里不会用，轮廓认字时不作候选。
+const LOOKALIKE_GREEK = 'ΑΒΕΖΗΙΚΜΝΟΡΤΥΧο';
+// 画成一整块轮廓的函数名（见 outlineTextAtoms 的拆分）。
+const OUTLINE_FUNCTION_NAMES = ['arcsin', 'arccos', 'arctan', 'cosec', 'sin', 'cos', 'tan', 'sec', 'cot', 'csc', 'log', 'cis', 'exp'];
+
 function splitOutlineComponents(outline) {
   const subpaths = [];
   let current = null;
@@ -3477,7 +3533,7 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
     if (!signature) return;
     const tall = outline.y1 - outline.y0 > near.size * 1.05;
     // 高括号比例被拉长，只能比形状；轮廓来自另一种字体，形状也要放宽。
-    const ch = tall ? matchGlyph(signature, GLYPH_REFS, 0.25) : (() => {
+    let ch = tall ? matchGlyph(signature, GLYPH_REFS, 0.25) : (() => {
       const strict = matchGlyph({ ...signature, left: GLYPH_LEFT_ANY }, GLYPH_REFS);
       if (strict !== UNKNOWN_GLYPH) return strict;
       const loose = matchGlyph(signature, GLYPH_REFS, 0.25);
@@ -3485,6 +3541,16 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
       // π 和 τ 的轮廓形状接近，但试卷的公式里只会是 π。
       return matchGlyph(signature, GLYPH_REFS.filter((ref) => ref.ch !== 'τ'), 0.3);
     })();
+    // TITAN P1：认成和拉丁字母同形的希腊字母（MAV 2009–2010 的 1 被认成 Ι、ι）：公式里不会用。只接受去掉这些字母后
+    // 严格匹配出的拉丁字母或数字；否则保留为 �，而且一定保留（不能因为“不在公式中间”被丢掉）。
+    let lookalike = false;
+    if (ch !== UNKNOWN_GLYPH && (LOOKALIKE_GREEK + 'ι').includes(ch) && !(window.__adr2Off || {}).lookalikeGreek) {
+      const latin = matchGlyph({ ...signature, left: GLYPH_LEFT_ANY }, GLYPH_REFS.filter((ref) => !(LOOKALIKE_GREEK + 'ι').includes(ref.ch)));
+      // 还认不出时，和这份卷文字层里同一套字体的字母、数字严格比一次（同 outlineTextAtoms 的 docRefs）。
+      const local = latin === UNKNOWN_GLYPH ? docRefs() : [];
+      ch = local.length ? matchGlyph({ ...signature, left: GLYPH_LEFT_ANY }, local) : latin;
+      lookalike = true;
+    }
     // TITAN P1：θ 必须有中间一横——字形自己的（原始分辨率的 midBar），或者单独画的一块薄轮廓、一对横线落在环的中段。
     // 没有横的椭圆是 0（MAV 2009–2010 的轮廓公式：= 0 被认成 = θ，0 ≤ θ 被认成 θ ≤ θ）。
     let shape = ch;
@@ -3505,7 +3571,9 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
       // 分子 3π 的 π 认不出时，丢掉它会让分子偏到一边、分数组不起来，3 和分母 2 也跟着丢（MAV 2009 Trial 2 Q8）。
       const outlineNeighbour = !(window.__adr2Off || {}).keepUnknown && text.added.some((a) => Math.abs(a.y - near.y) < 1 &&
         Math.max(0, a.x0 - outline.x1, outline.x0 - a.x1) <= near.size * 0.5 && Math.abs((a.bottom - a.top) - (outline.y1 - outline.y0)) <= near.size * 0.4);
-      if (!glyphSized || !((leftSide && rightSide) || outlineNeighbour)) return;
+      // 同形字母已经是“像一个字”的证据：上标位置（sin⁻¹ 的 1）也保留，只要求大小像字。
+      const charSized = outline.y1 - outline.y0 >= 2 && outline.y1 - outline.y0 <= near.size * 1.1;
+      if (!(lookalike && charSized) && (!glyphSized || !((leftSide && rightSide) || outlineNeighbour))) return;
     }
     const delimiter = tall && hasChar('()[]{}', ch);
     if (tall && !delimiter) return;
