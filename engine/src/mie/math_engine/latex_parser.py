@@ -197,7 +197,11 @@ def _validate_ast_and_complexity(code_str: str) -> None:
         if isinstance(node, ast.Call):
             if node.keywords:
                 raise UnsafeMathInputError("Keyword arguments are not permitted in math expressions")
-            if not (isinstance(node.func, ast.Name) and node.func.id in _ALLOWED_CALLABLES):
+            is_allowed_fn = isinstance(node.func, ast.Name) and (
+                node.func.id in _ALLOWED_CALLABLES
+                or bool(re.fullmatch(r"_ufn_[A-Za-z0-9_]{1,24}", node.func.id))
+            )
+            if not is_allowed_fn:
                 fname = getattr(node.func, "id", type(node.func).__name__)
                 raise UnsafeMathInputError(f"Disallowed function call in math expression: {fname}")
             if node.func.id not in ("Integer", "Float", "Rational", "Symbol"):
@@ -234,12 +238,33 @@ def _validate_ast_and_complexity(code_str: str) -> None:
 
 
 def _rewrite_overline_conjugates_and_vectors(s: str) -> str:
-    """Preserve complex conjugates (\\overline{z}) and VCE vector accents BEFORE stripping layout macros."""
+    """Preserve complex conjugates (\\overline{z}), Newton fluxion overdots, and VCE vector accents BEFORE stripping layout macros."""
     out = s
-    # Rewrite VCE tilde-under / vec accents first so unit vector i does not collide with imaginary I
-    out = re.sub(r"\\underset\s*\{\s*\\sim\s*\}\s*\{\s*(?:\\mathrm|mathbf)?\{?\s*([A-Za-z]+)\s*\}?\s*\}", r"vec_\1", out)
-    out = re.sub(r"\\tilde\s*\{\s*(?:\\mathrm|mathbf)?\{?\s*([A-Za-z]+)\s*\}?\s*\}", r"vec_\1", out)
-    out = re.sub(r"\\vec\s*\{\s*([A-Za-z]+)\s*\}", r"vec_\1", out)
+    # Rewrite nested double-dot and single-dot vector fluxions first (\dot{\dot{\underset{\sim}{r}}}, \ddot{r}, \dot{r})
+    out = re.sub(
+        r"\\dot\s*\{\s*\\dot\s*\{\s*\\underset\s*\{\s*\\sim\s*\}\s*\{\s*(?:\\(?:mathrm|mathbf))?\{?\s*([A-Za-z]+)\s*\}?\s*\}\s*\}\s*\}",
+        r" vec_\1_ddot",
+        out,
+    )
+    out = re.sub(
+        r"\\ddot\s*\{\s*\\underset\s*\{\s*\\sim\s*\}\s*\{\s*(?:\\(?:mathrm|mathbf))?\{?\s*([A-Za-z]+)\s*\}?\s*\}\s*\}",
+        r" vec_\1_ddot",
+        out,
+    )
+    out = re.sub(
+        r"\\dot\s*\{\s*\\underset\s*\{\s*\\sim\s*\}\s*\{\s*(?:\\(?:mathrm|mathbf))?\{?\s*([A-Za-z]+)\s*\}?\s*\}\s*\}",
+        r" vec_\1_dot",
+        out,
+    )
+    # Rewrite VCE tilde-under / vec / overrightarrow / bold unit-vector accents so unit vector i never collides with imaginary I
+    out = re.sub(r"\\underset\s*\{\s*\\sim\s*\}\s*\{\s*(?:\\mathrm|mathbf)?\{?\s*([A-Za-z]+)\s*\}?\s*\}", r" vec_\1", out)
+    out = re.sub(r"\\tilde\s*\{\s*(?:\\mathrm|mathbf)?\{?\s*([A-Za-z]+)\s*\}?\s*\}", r" vec_\1", out)
+    out = re.sub(r"\\(?:vec|overrightarrow)\s*\{\s*(?:\\(?:mathrm|mathbf))?\{?\s*([A-Za-z0-9]+)\s*\}?\s*\}", r" vec_\1", out)
+    out = re.sub(r"\\mathbf\s*\{\s*([ijk])\s*\}", r" vec_\1 ", out)
+    out = re.sub(r"\\ddot\s*\{\s*([A-Za-z][A-Za-z0-9_]*)\s*\}", r" \1_ddot", out)
+    out = re.sub(r"\\dot\s*\{\s*([A-Za-z][A-Za-z0-9_]*)\s*\}", r" \1_dot", out)
+    # Ensure trailing tokens after vec_* without subscript/paren are separated by space (e.g. `vec_i+` ok, `vec_ix` separated)
+    out = re.sub(r"(vec_[A-Za-z0-9]+(?:_(?:dot|ddot))?)(?=[A-Za-z])", r"\1 ", out)
     # Balanced \overline{expr} -> conjugate(expr) unless placeholder '|' or pure decimal overline digits
     while r"\overline" in out:
         idx = out.find(r"\overline")
@@ -349,7 +374,8 @@ def _replace_frac(s: str) -> str:
         if g2 is None:
             break
         den, p2 = g2
-        s = s[:idx] + f"(({num})/({den}))" + s[p2:]
+        mult_sep = "*" if (p2 < len(s) and (s[p2].isalnum() or s[p2] in ("\\", "("))) else ""
+        s = s[:idx] + f"(({num})/({den})){mult_sep}" + s[p2:]
     return s
 
 
@@ -618,10 +644,54 @@ def _rewrite_inline_calculus(s: str) -> str:
     return s
 
 
+def _replace_percentages(s: str) -> str:
+    """Convert numeric, symbolic, and nested parenthesized percentages `(expr)%` into `((expr)/100)`."""
+    out = s
+    for _ in range(8):
+        idx = out.find("%")
+        if idx == -1:
+            break
+        j = idx - 1
+        while j >= 0 and out[j].isspace():
+            j -= 1
+        if j < 0:
+            break
+        if out[j] == ")":
+            depth = 0
+            k = j
+            while k >= 0:
+                if out[k] == ")":
+                    depth += 1
+                elif out[k] == "(":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                k -= 1
+            if k >= 0 and depth == 0:
+                inner_p = out[k + 1 : j]
+                out = out[:k] + f"(({inner_p})/100)" + out[idx + 1 :]
+                continue
+        m_num = re.search(r"(\d+(?:\.\d+)?|[A-Za-z][A-Za-z0-9_]*)\s*$", out[: idx])
+        if m_num:
+            out = out[: m_num.start()] + f"(({m_num.group(1)})/100)" + out[idx + 1 :]
+        else:
+            break
+    return out
+
+
 def _latex_to_sympy_str(raw: str) -> str:
-    pre = raw.replace(r"\overline{|}", "|").replace(r"\%", "%")
+    pre = raw.replace(r"\overline{|}", "|").replace(r"\%", "%").replace(r"\surd", r"\sqrt")
     s = _strip_delimiters(pre)
-    s = s.replace("−", "-").replace("\u2012", "-").replace("\u2013", "-").replace("×", "*").replace("÷", "/").replace("·", "*")
+    s = (
+        s.replace("−", "-")
+        .replace("\u2012", "-")
+        .replace("\u2013", "-")
+        .replace("×", "*")
+        .replace("÷", "/")
+        .replace("·", "*")
+        .replace("\u00b2", "^2")
+        .replace("\u00b3", "^3")
+    )
     # Normalize prefix combinations {}^{n}C_{r} / ^{n}C_{r} and factorial C_r^n before power lowering
     s = re.sub(
         r"(?:\{\s*\}\s*)?\^\s*\{?\s*([A-Za-z0-9]+)\s*\}?\s*C\s*_\s*\{?\s*([A-Za-z0-9]+)\s*\}?",
@@ -643,10 +713,16 @@ def _latex_to_sympy_str(raw: str) -> str:
     s = s.replace(r"\binom", r"\frac_binom_placeholder")
     s = _replace_frac(s)
     while r"\frac_binom_placeholder" in s:
-        m = re.search(r"\\frac_binom_placeholder\s*\{([^{}]+)\}\s*\{([^{}]+)\}", s)
-        if not m:
+        idx_b = s.find(r"\frac_binom_placeholder")
+        g_b1 = _extract_balanced_group(s, idx_b + len(r"\frac_binom_placeholder"))
+        if g_b1 is None:
             break
-        s = s[: m.start()] + f"binomial({m.group(1)}, {m.group(2)})" + s[m.end() :]
+        b_top, p_b1 = g_b1
+        g_b2 = _extract_balanced_group(s, p_b1)
+        if g_b2 is None:
+            break
+        b_bot, p_b2 = g_b2
+        s = s[:idx_b] + f"binomial(({b_top}), ({b_bot}))" + s[p_b2:]
     s = _replace_sqrt(s)
     # Remaining square brackets after \sqrt[n] and matrices act strictly as algebraic parentheses
     s = s.replace("[", "(").replace("]", ")")
@@ -658,8 +734,9 @@ def _latex_to_sympy_str(raw: str) -> str:
     s = s.replace(r"\ln", " log ").replace(r"\log", " log ").replace(r"\det", " det ")
     s = s.replace(r"\sin^{-1}", "asin").replace(r"\cos^{-1}", "acos").replace(r"\tan^{-1}", "atan")
     s = s.replace(r"\arcsin", "asin").replace(r"\arccos", "acos").replace(r"\arctan", "atan")
-    # Inverse function call notation: f^{-1}(x), g^{-1}(2x) -> _fn_f_inv(x)
-    s = re.sub(r"\b([A-Za-z])\s*\^\s*\{\s*-1\s*\}\s*\(", r"_fn_\1_inv(", s)
+    # Inverse function call notation: f^{-1}(x), 2f^{-1}(x), g^{-1}(2x)
+    s = re.sub(r"(?<=\d)(?=[A-Za-z]\s*\^\s*\{\s*-1\s*\}\s*\()", "*", s)
+    s = re.sub(r"(?<![A-Za-z_])([A-Za-z])\s*\^\s*\{\s*-1\s*\}\s*\(", r"_fn_\1_inv(", s)
     # Convert \sin^{2}(x), \cos ^{3}(x) or \sin^2 x -> (sin(x))**2
     s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\s*\^\s*\{?(\d+)\}?\s*\(([^()]+)\)", r"(\1(\3))**\2", s)
     s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\s*\^\s*\{?(\d+)\}?\s+([A-Za-z0-9]+)", r"(\1(\3))**\2", s)
@@ -678,49 +755,74 @@ def _latex_to_sympy_str(raw: str) -> str:
     s = s.replace(r"\pi", "pi").replace(r"\infty", "oo").replace("∞", "oo")
     for tex_g, py_g in _GREEK_REPLACEMENTS:
         s = s.replace(tex_g, py_g)
-    # Normalize Greek & Latin subscript identifiers cleanly (including `I_{n}` / `\mu _{x}` spaced subscripts)
-    s = re.sub(r"\b([A-Za-z]{1,8})\s*_\s*\{([A-Za-z0-9]{1,4})\}", r"\1_\2", s)
-    s = re.sub(r"\b([A-Za-z]{1,8})\s*_\s*([A-Za-z0-9])\b", r"\1_\2", s)
+    # Normalize Greek, Latin & vector subscript identifiers cleanly (including `vec_r_{C}` / `P_{N}` / `\mu _{x}`)
+    s = re.sub(r"\b([A-Za-z][A-Za-z0-9_]{0,12})\s*_\s*\{([A-Za-z0-9]{1,6})\}", r"\1_\2", s)
+    s = re.sub(r"\b([A-Za-z][A-Za-z0-9_]{0,12})\s*_\s*([A-Za-z0-9])\b", r"\1_\2", s)
     s = s.replace(r"\cdot", "*").replace(r"\times", "*")
+    # Subscripted inverse/prime function calls after subscript flattening: `f_1^{-1}(x)` -> `_ufn_f_1_inv(x)`
+    s = re.sub(r"\b([A-Za-z]{1,6}_[A-Za-z0-9_]{1,10})\s*\^\s*\{\s*-1\s*\}\s*\(", r"_ufn_\1_inv(", s)
     s = s.replace("{", "(").replace("}", ")")
-    # Prefix trig/log/det application without parens: `log x`, `log5`, `sin 2x`, `det A`
+    # Prefix trig/log/det application without parens: `log x`, `2cos 2x`, `sin 2x`, `det A` (never steal callable `binomial(...)`)
+    for _ in range(4):
+        m_tc = re.search(r"(?<![A-Za-z_])(sin|cos|tan|sec|csc|cot|log|exp|asin|acos|atan)\s+(?=(?:binomial|sqrt|root|Abs)\s*\()", s)
+        if not m_tc:
+            break
+        fn_tc = m_tc.group(1)
+        rest_tc = s[m_tc.end() :]
+        m_inner_hd = re.match(r"(binomial|sqrt|root|Abs)\s*", rest_tc)
+        if not m_inner_hd:
+            break
+        grp_tc = _extract_balanced_group(rest_tc, m_inner_hd.end(), "(", ")")
+        if grp_tc is None:
+            break
+        inner_call = rest_tc[: grp_tc[1]]
+        lead_mul = "*" if (m_tc.start() > 0 and s[m_tc.start() - 1].isdigit()) else ""
+        s = s[: m_tc.start()] + f"{lead_mul}{fn_tc}({inner_call})" + rest_tc[grp_tc[1] :]
     s = re.sub(
-        r"\b(sin|cos|tan|sec|csc|cot|log|exp|asin|acos|atan|sqrt|det|arg|re|im)\s*(?!\()(\d*[A-Za-z][A-Za-z0-9_]*|\d+)",
-        r"\1(\2)",
+        r"(?<![A-Za-z_])(sin|cos|tan|sec|csc|cot|log|exp|asin|acos|atan|sqrt|det|arg|re|im)\s*(?!\()(\d*[A-Za-z][A-Za-z0-9_]*|\d+)(?!\s*\()",
+        lambda m: ("*" if m.start() > 0 and m.string[m.start() - 1].isdigit() else "") + f"{m.group(1)}({m.group(2)})",
         s,
     )
     # Insert implicit product before adjacent prime derivatives: `hf'(x)` -> `h*f'(x)`, `g'(x)f'(x)` -> `g'(x)*f'(x)`
     s = re.sub(r"([A-Za-z0-9\)\]])([A-Za-z])('{1,2})\s*\(", r"\1*\2\3(", s)
-    # Prime derivatives: first pure symbol arg f''(x), f'(x) -> Derivative; then numeric/composite V'(40), f'(g(x)) -> _fn_V_d(40)
+    # Prime derivatives: pure symbol arg f''(x), f'(x) -> Derivative; composite/subscripted -> _fn / _ufn
     s = re.sub(r"\b([A-Za-z])''\s*\(\s*([A-Za-z])\s*\)", r"Derivative(_fn_\1(\2), \2, 2)", s)
     s = re.sub(r"\b([A-Za-z])'\s*\(\s*([A-Za-z])\s*\)", r"Derivative(_fn_\1(\2), \2)", s)
+    s = re.sub(r"\b([A-Za-z]{1,6}_[A-Za-z0-9_]{1,10})''\s*\(", r"_ufn_\1_dd(", s)
+    s = re.sub(r"\b([A-Za-z]{1,6}_[A-Za-z0-9_]{1,10})'\s*\(", r"_ufn_\1_d(", s)
     s = re.sub(r"\b([A-Za-z])''\s*\(", r"_fn_\1_dd(", s)
     s = re.sub(r"\b([A-Za-z])'\s*\(", r"_fn_\1_d(", s)
-    s = re.sub(r"(?<![A-Za-z_])([A-Za-z])''(?![A-Za-z0-9_'])", r"\1_dd", s)
-    s = re.sub(r"(?<![A-Za-z_])([A-Za-z])'(?![A-Za-z0-9_'])", r"\1_d", s)
+    s = re.sub(r"(?<![A-Za-z_])([A-Za-z]{1,6}(?:_[A-Za-z0-9_]{1,10})?)''(?![A-Za-z0-9_'])", r"\1_dd", s)
+    s = re.sub(r"(?<![A-Za-z_])([A-Za-z]{1,6}(?:_[A-Za-z0-9_]{1,10})?)'(?![A-Za-z0-9_'])", r"\1_d", s)
 
-    # Uninterpreted function symbols: f(x), A(-2, 7), C(t); treat self-referencing x(x-3) as implicit product
+    # Uninterpreted function symbols: f(x), 2f(x), f_1(x), P_N(t), vec_r(t); treat self-referencing x(x-3) as implicit product
     def _fn_sub(m: re.Match[str]) -> str:
         ident = m.group(1)
-        if ident in _KNOWN_CALLABLES_IN_TEXT or ident == "det":
+        if ident in _KNOWN_CALLABLES_IN_TEXT or ident == "det" or ident.startswith(("_fn_", "_ufn_")):
             return m.group(0)
+        lead_mul = "*" if (m.start() > 0 and m.string[m.start() - 1].isdigit()) else ""
+        grp = _extract_balanced_group(m.string, m.end() - 1, "(", ")")
         if len(ident) == 1 and ident.isalpha():
             if ident in ("x", "y", "z", "t", "n", "k", "u", "v", "a", "b", "c", "p", "q", "r"):
-                grp = _extract_balanced_group(m.string, m.end() - 1, "(", ")")
                 if grp is not None and re.search(rf"\b{ident}\b", grp[0]):
-                    return f"{ident}*("
-            return f"_fn_{ident}("
+                    return f"{lead_mul}{ident}*("
+            return f"{lead_mul}_fn_{ident}("
+        if "_" in ident and len(ident) <= 18:
+            if grp is not None and re.search(rf"\b{re.escape(ident)}\b", grp[0]):
+                return f"{lead_mul}{ident}*("
+            return f"{lead_mul}_ufn_{ident}("
         return m.group(0)
 
-    s = re.sub(r"\b([A-Za-z])\s*\(", _fn_sub, s)
+    s = re.sub(r"(?<![A-Za-z_])([A-Za-z][A-Za-z0-9_]{0,17})\s*\(", _fn_sub, s)
     # Replace scalar `e^` and `2.88e^` with `*E**`, fix leading 0x -> 0*x before Python hex lexing
     s = re.sub(r"\b0([A-Za-z])", r"0*\1", s)
     s = re.sub(r"(?<=\d)e\s*\^", "*E**", s)
     s = re.sub(r"\be\s*\^", "E**", s)
-    # Replace |expr| with Abs(expr)
+    # Replace ||expr|| or |expr| with Abs(expr)
+    s = re.sub(r"\|\|([^|]+)\|\|", r"Abs(\1)", s)
     s = re.sub(r"\|([^|]+)\|", r"Abs(\1)", s)
-    # Handle numeric and symbolic percentages: `25%`, `p%`, `(p - 4)%`
-    s = re.sub(r"(\([^()]+\)|[A-Za-z]|\d+(?:\.\d+)?)\s*%", r"((\1)/100)", s)
+    # Handle numeric, symbolic, and nested parenthesized percentages: `25%`, `p%`, `((3/2)*p - 10)%`
+    s = _replace_percentages(s)
     s = s.replace("^", "**")
     return s.strip()
 
@@ -816,7 +918,14 @@ def _local_dict(*, real_vars: bool = True) -> dict[str, Any]:
 
 
 def _try_parse_matrix(s: str) -> sp.Matrix | None:
-    m = re.search(r"\\begin\{[pb]?matrix\}(.*?)\\end\{[pb]?matrix\}", s, re.S)
+    # Merge VCE PDF 2-column split matrices: `\begin{bmatrix} a \\ c \end{bmatrix}\begin{matrix} b \\ d \end{matrix}`
+    s_merged = re.sub(
+        r"\\begin\{([pb]?matrix)\}\s*([^&\\]+?)\s*\\\\\s*([^&\\]+?)\s*\\end\{\1\}\s*"
+        r"\\begin\{matrix\}\s*([^&\\]+?)\s*\\\\\s*([^&\\]+?)\s*\\end\{matrix\}",
+        r"\\begin{\1} \2 & \4 \\\\ \3 & \5 \\end{\1}",
+        s,
+    )
+    m = re.search(r"\\begin\{[pb]?matrix\}(.*?)\\end\{[pb]?matrix\}", s_merged, re.S)
     if not m:
         return None
     body = m.group(1).strip()
@@ -832,42 +941,86 @@ def _try_parse_matrix(s: str) -> sp.Matrix | None:
     return sp.Matrix(rows)
 
 
-def _try_parse_piecewise(s: str) -> Any:
+def _piecewise_source_with_params(s: str) -> tuple[str, list[tuple[str, str]], list[str]] | None:
     m = re.search(r"\\begin\{cases\}(.*?)\\end\{cases\}", s, re.S)
     if not m:
         return None
     prefix = s[: m.start()].strip()
+    trailing = s[m.end() :].strip(" ,.")
     body = m.group(1).strip()
-    clauses = []
+    rows: list[tuple[str, str]] = []
+    param_clauses: list[str] = []
+    if trailing and re.match(r"^(?:where\b|,?\s*where\b)", trailing, re.I):
+        param_clauses.append(re.sub(r"^,?\s*where\s+", "", trailing, flags=re.I).strip())
+
     for row_str in body.split(r"\\"):
         row_str = row_str.strip()
-        if not row_str:
+        if not row_str or row_str in (".", ",", ";"):
+            continue
+        # Handle VCE parameter side-rows inside cases: `where a, b \in R` or `& where k > 0`
+        clean_row = re.sub(r"^&\s*", "", row_str).strip()
+        if re.match(r"^where\b", clean_row, re.I):
+            param_clauses.append(re.sub(r"^where\s+", "", clean_row, flags=re.I).strip(" ,."))
             continue
         parts = row_str.split("&")
         if len(parts) == 1:
             # Handle OCR/LaTeX cases rows missing `&`: e.g. `2x - 1\ x < 0` or `x^2 + 4x + a for x >= 0`
             m_inline_pw = re.match(
-                r"^(.+?)(?:,\s*|\s+)(?:(?:if|for|when)\s+)?([A-Za-z]\s*(?:<=|>=|!=|\\le|\\ge|\\leq|\\geq|\\ne|<|>)\s*[^&]+|otherwise|elsewhere)\s*$",
+                r"^(.+?)(?:,\s*|\s+)(?:(?:if|for|when)\s+)?([A-Za-z]\s*(?:<=|>=|!=|\\le|\\ge|\\leq|\\geq|\\ne|\\in\b|<|>)\s*[^&]+|otherwise|elsewhere)\s*$",
                 row_str,
                 re.I,
             )
-            if m_inline_pw:
-                parts = [m_inline_pw.group(1), m_inline_pw.group(2)]
-        expr_s = re.sub(r",\s*$", "", parts[0].strip())
-        expr = _parse_scalar(expr_s)
+            if m_inline_pw and not re.search(r"=.*=", row_str):
+                # Only split as expr + guard if left side isn't itself a relational equation without if/for
+                has_kw = bool(re.search(r"\b(?:if|for|when|otherwise|elsewhere)\b", row_str, re.I))
+                if has_kw or not re.search(r"<=|>=|!=|\\le|\\ge|\\ne|=|<|>", m_inline_pw.group(1)):
+                    parts = [m_inline_pw.group(1), m_inline_pw.group(2)]
+        expr_s = re.sub(r"[,.]\s*$", "", parts[0].strip())
+        if not expr_s:
+            continue
+        cond_str = ""
         if len(parts) > 1:
-            cond_str = parts[1].strip()
+            cond_str = " ".join(p.strip() for p in parts[1:] if p.strip())
             cond_str = re.sub(r"\\(?:text|mathrm)\{([^}]*)\}", r" \1 ", cond_str)
-            cond_str = re.sub(r"\{\s*(or|otherwise|elsewhere|if|for|and)\s*\}", r" \1 ", cond_str, flags=re.I)
-            cond_str = cond_str.replace(r"\ ", " ").strip(" ,")
+            cond_str = re.sub(r"\{\s*(or|otherwise|elsewhere|if|for|and|where)\s*\}", r" \1 ", cond_str, flags=re.I)
+            cond_str = cond_str.replace(r"\ ", " ").strip(" ,.")
+            # Strip trailing inline `where a \in R` attached to the final branch condition
+            m_wh = re.search(r"\bwhere\s+(.+)$", cond_str, re.I)
+            if m_wh:
+                param_clauses.append(m_wh.group(1).strip())
+                cond_str = cond_str[: m_wh.start()].strip(" ,;")
             cond_str = re.sub(r"^(?:if|for|when)\s+", "", cond_str, flags=re.I)
-            if cond_str.lower() in {"otherwise", "elsewhere"} or not cond_str:
-                clauses.append((expr, True))
-            else:
-                clauses.append((expr, _parse_condition(cond_str)))
-        else:
-            clauses.append((expr, True))
-    pw = sp.Piecewise(*clauses)
+            if cond_str.lower() in {"otherwise", "elsewhere"}:
+                cond_str = ""
+        rows.append((expr_s, cond_str))
+    if not rows:
+        return None
+    return prefix, rows, param_clauses
+
+
+def _piecewise_source(s: str) -> tuple[str, list[tuple[str, str]]] | None:
+    res = _piecewise_source_with_params(s)
+    if res is None:
+        return None
+    prefix, rows, _params = res
+    return prefix, rows
+
+
+def _try_parse_piecewise(s: str) -> Any:
+    res = _piecewise_source_with_params(s)
+    if res is None:
+        return None
+    prefix, rows, _params = res
+    # Simultaneous equation / inequality system inside `\begin{cases} x + y = 5 \\ x - y = 1 \end{cases}`
+    rel_check_re = re.compile(r"<=|>=|!=|\\le|\\ge|\\leq|\\geq|\\ne|\\neq|=|<|>")
+    if not prefix and all(not guard and rel_check_re.search(rule) for rule, guard in rows):
+        parsed_sys = [parse_math_expression(rule) for rule, _ in rows]
+        if all(pm.parse_ok and pm.sympy_obj is not None for pm in parsed_sys):
+            return tuple(pm.sympy_obj for pm in parsed_sys)
+    pw = sp.Piecewise(*[
+        (_parse_scalar(rule), _parse_condition(guard) if guard else True)
+        for rule, guard in rows
+    ])
     if prefix.endswith("="):
         lhs_str = prefix[:-1].strip()
         if lhs_str:
@@ -930,7 +1083,18 @@ def _parse_number_set(token: str) -> sp.Set | None:
         return sp.Interval.open(0, sp.oo)
     if t_nospace in ("R^-", "R^{-}", r"\mathbb{R}^-", r"\mathbb{R}^{-}"):
         return sp.Interval.open(-sp.oo, 0)
-    return _try_parse_interval(t)
+    iv = _try_parse_interval(t)
+    if iv is None:
+        iv = _try_parse_shorthand_set(t)
+    if iv is not None:
+        return iv
+    if t.startswith(r"\{") and t.endswith(r"\}"):
+        inner_fs = t[2:-2].strip()
+        if inner_fs and ":" not in inner_fs and r"\mid" not in inner_fs:
+            vals = [_parse_scalar(v) for v in _split_top_level_commas(inner_fs) if v.strip()]
+            if vals:
+                return sp.FiniteSet(*vals)
+    return None
 
 
 def _try_parse_shorthand_set(piece: str, *, real_vars: bool = True) -> sp.Set | None:
@@ -979,16 +1143,27 @@ def _try_parse_shorthand_set(piece: str, *, real_vars: bool = True) -> sp.Set | 
 
 def _try_parse_interval(s: str) -> sp.Set | None:
     stripped = _strip_delimiters(s)
-    # e.g. R \setminus \{0\} or (-oo, 3]
+    # Set difference e.g. `R \setminus \{-\frac{1}{2}\}`, `R \setminus [-1, 0]`, `(-\pi/2, 3\pi/2) \setminus \{\pi/2\}`
     if r"\setminus" in stripped or r"\backslash" in stripped:
         parts = re.split(r"\\(?:setminus|backslash)", stripped, maxsplit=1)
-        base_set = _parse_number_set(parts[0])
-        if base_set is None and any(t in parts[0] for t in ("R", r"\mathbb{R}")):
+        lhs_s = parts[0].strip()
+        base_set = _parse_number_set(lhs_s)
+        if base_set is None and lhs_s in ("R", r"\mathbb{R}"):
             base_set = sp.S.Reals
         if base_set is not None and len(parts) == 2:
-            exc = parts[1].strip().lstrip(r"\{").rstrip(r"\}").strip("{} ")
-            vals = [_parse_scalar(v) for v in exc.split(",") if v.strip()]
-            return sp.Complement(base_set, sp.FiniteSet(*vals))
+            rhs_s = parts[1].strip()
+            # First check if excluded set is itself an interval or union (e.g. `R \setminus [-1, 0]`)
+            rhs_iv = _try_parse_interval(rhs_s) or _try_parse_shorthand_set(rhs_s)
+            if rhs_iv is not None:
+                return sp.Complement(base_set, rhs_iv)
+            exc = rhs_s
+            if exc.startswith(r"\{") and exc.endswith(r"\}"):
+                exc = exc[2:-2].strip()
+            elif exc.startswith("{") and exc.endswith("}"):
+                exc = exc[1:-1].strip()
+            vals = [_parse_scalar(v) for v in _split_top_level_commas(exc) if v.strip()]
+            if vals:
+                return sp.Complement(base_set, sp.FiniteSet(*vals))
     if r"\cup" in stripped:
         subs = [_try_parse_interval(p) or _parse_number_set(p) or _try_parse_shorthand_set(p) for p in stripped.split(r"\cup")]
         if all(x is not None for x in subs):
@@ -997,32 +1172,63 @@ def _try_parse_interval(s: str) -> sp.Set | None:
         subs = [_try_parse_interval(p) or _parse_number_set(p) or _try_parse_shorthand_set(p) for p in stripped.split(r"\cap")]
         if all(x is not None for x in subs):
             return sp.Intersection(*subs)  # type: ignore[arg-type]
-    m = re.fullmatch(r"(\[|\()\s*([^,]+)\s*,\s*([^,]+)\s*(\]|\))", stripped)
-    if not m:
-        return None
-    if any(op in m.group(2) + m.group(3) for op in ("=", "<", ">", r"\le", r"\ge", r"\ne")):
-        return None
-    left_open = m.group(1) == "("
-    right_open = m.group(4) == ")"
-    lo = _parse_scalar(m.group(2))
-    hi = _parse_scalar(m.group(3))
-    return sp.Interval(lo, hi, left_open=left_open, right_open=right_open)
+    if len(stripped) >= 5 and stripped[0] in "[(" and stripped[-1] in "])":
+        inner_iv = stripped[1:-1].strip()
+        iv_parts = _split_top_level_commas(inner_iv)
+        if len(iv_parts) == 2 and not any(
+            op in iv_parts[0] + iv_parts[1] for op in ("=", "<", ">", r"\le", r"\ge", r"\ne")
+        ):
+            left_open = stripped[0] == "("
+            right_open = stripped[-1] == ")"
+            lo = _parse_scalar(iv_parts[0])
+            hi = _parse_scalar(iv_parts[1])
+            # Do not collapse ordered coordinate pairs `(3, 2)` (both parens) with lo >= hi into EmptySet
+            if (
+                left_open
+                and right_open
+                and getattr(lo, "is_number", False)
+                and getattr(hi, "is_number", False)
+                and lo.is_real
+                and hi.is_real
+                and lo >= hi
+            ):
+                return None
+            return sp.Interval(lo, hi, left_open=left_open, right_open=right_open)
+    return None
+
+
+def _contains_uncalled_callable(obj: Any, depth: int = 0) -> bool:
+    if isinstance(obj, type):
+        return True
+    if depth > 24:
+        return False
+    if isinstance(obj, (tuple, list)):
+        return any(_contains_uncalled_callable(x, depth + 1) for x in obj)
+    if isinstance(obj, sp.Basic):
+        return any(_contains_uncalled_callable(x, depth + 1) for x in obj.args)
+    return False
 
 
 def _safe_eval_sympy(norm: str, *, real_vars: bool = True) -> Any:
     ld = _local_dict(real_vars=real_vars)
-    for sub_sym in re.findall(r"\b[A-Za-z]{1,8}_[A-Za-z0-9]{1,4}\b", norm):
-        if "__" not in sub_sym and sub_sym not in ld:
+    for ufn_name in re.findall(r"\b_ufn_[A-Za-z0-9_]{1,24}\b", norm):
+        if "__" not in ufn_name and ufn_name not in ld:
+            ld[ufn_name] = sp.Function(ufn_name[5:])
+    for sub_sym in re.findall(r"\b[A-Za-z]{1,10}_[A-Za-z0-9_]{1,10}\b", norm):
+        if "__" not in sub_sym and not sub_sym.startswith(("_fn_", "_ufn_")) and sub_sym not in ld:
             ld[sub_sym] = sp.Symbol(sub_sym, real=True if real_vars else None)
     code_str = stringify_expr(norm, ld, dict(_SAFE_GLOBALS), _TRANSFORMS)
     _validate_ast_and_complexity(code_str)
-    return parse_expr(
+    res = parse_expr(
         norm,
         local_dict=ld,
         global_dict=dict(_SAFE_GLOBALS),
         transformations=_TRANSFORMS,
         evaluate=True,
     )
+    if _contains_uncalled_callable(res):
+        raise ValueError("Uncalled function operator without operand")
+    return res
 
 
 def _parse_scalar(raw: str, *, real_vars: bool = True) -> Any:
@@ -1039,7 +1245,7 @@ def _split_top_level_commas(text: str) -> list[str]:
             depth += 1
         elif ch in ")]}":
             depth = max(0, depth - 1)
-        elif ch == "," and depth == 0:
+        elif ch == "," and depth == 0 and (idx == 0 or text[idx - 1] != "\\"):
             parts.append(text[start:idx].strip())
             start = idx + 1
     tail = text[start:].strip()
@@ -1084,7 +1290,7 @@ def parse_math_expression(raw: str, *, real_vars: bool = True) -> ParsedMath:
         return ParsedMath(raw=raw, normalized_expr="", sympy_obj=None, variables=[], operator_signature=[], parse_ok=False, error="Empty expression")
 
     try:
-        if re.fullmatch(r"\\mathbb\{[RCZNQJ]\}(?:\^\{?\+\}?)?", stripped):
+        if re.fullmatch(r"(?:\\mathbb\{[RCZNQJ]\}\s*(?:\^\s*\{?[+\-]\}?)?|[RCZNQJ]\s*\^\s*\{?[+\-]\}?)", stripped):
             number_set = _parse_number_set(stripped)
             if number_set is not None:
                 return ParsedMath(raw=raw, normalized_expr=str(number_set), sympy_obj=number_set,
@@ -1108,11 +1314,46 @@ def parse_math_expression(raw: str, *, real_vars: bool = True) -> ParsedMath:
             v, ops = _sympy_ast_signature(pw)
             return ParsedMath(raw=raw, normalized_expr=str(pw), sympy_obj=pw, variables=v, operator_signature=ops, parse_ok=True)
 
-        if r"\cup" in stripped or r"\setminus" in stripped or re.fullmatch(r"(\[|\().*,.*(\]|\))", stripped):
+        # Explicit set assignment e.g. `A = \{1, 2, 3\}`, `D = R \setminus \{0\}`, `S = [0, 2\pi]`
+        m_set_eq = re.match(r"^([A-Za-z](?:_[A-Za-z0-9]+)?)\s*=\s*(.+)$", stripped)
+        if m_set_eq:
+            rhs_cand = m_set_eq.group(2).strip()
+            rhs_set_obj: sp.Set | None = None
+            if rhs_cand.startswith(r"\{") and rhs_cand.endswith(r"\}"):
+                rhs_set_obj = _try_parse_shorthand_set(rhs_cand, real_vars=real_vars)
+                if rhs_set_obj is None:
+                    inner_fs = rhs_cand[2:-2]
+                    items_fs = [_parse_scalar(x, real_vars=real_vars) for x in _split_top_level_commas(inner_fs) if x.strip()]
+                    rhs_set_obj = sp.FiniteSet(*items_fs)
+            elif (
+                r"\cup" in rhs_cand
+                or r"\cap" in rhs_cand
+                or r"\setminus" in rhs_cand
+                or r"\backslash" in rhs_cand
+                or (len(rhs_cand) >= 5 and rhs_cand[0] in "[(" and rhs_cand[-1] in "])" and (rhs_cand[0], rhs_cand[-1]) != ("(", ")"))
+            ):
+                rhs_set_obj = _try_parse_interval(rhs_cand)
+            if rhs_set_obj is not None:
+                lhs_sym = _parse_scalar(m_set_eq.group(1), real_vars=real_vars)
+                eq_set = sp.Eq(lhs_sym, rhs_set_obj, evaluate=False)
+                v, ops = _sympy_ast_signature(eq_set)
+                return ParsedMath(raw=raw, normalized_expr=str(eq_set), sympy_obj=eq_set, variables=v, operator_signature=ops, parse_ok=True)
+
+        if r"\cup" in stripped or r"\cap" in stripped or r"\setminus" in stripped or r"\backslash" in stripped or re.fullmatch(r"(\[|\().*,.*(\]|\))", stripped):
             iv = _try_parse_interval(stripped)
             if iv is not None:
                 v, ops = _sympy_ast_signature(iv)
                 return ParsedMath(raw=raw, normalized_expr=str(iv), sympy_obj=iv, variables=v, operator_signature=ops, parse_ok=True)
+
+        # Simultaneous equations joined by `and` e.g. `mx - 6y = 10 \text{ and } 4x - my = 10 - m`
+        if re.search(r"\band\b", stripped) and not stripped.startswith(r"\{"):
+            and_parts = [p.strip() for p in re.split(r"\band\b", stripped) if p.strip()]
+            if len(and_parts) >= 2 and all(re.search(r"<=|>=|!=|\\le|\\ge|\\ne|=|<|>", p) for p in and_parts):
+                p_ands = [parse_math_expression(p, real_vars=real_vars) for p in and_parts]
+                if all(pa.parse_ok and pa.sympy_obj is not None for pa in p_ands):
+                    tup_and = tuple(pa.sympy_obj for pa in p_ands)
+                    v, ops = _sympy_ast_signature(tup_and)
+                    return ParsedMath(raw=raw, normalized_expr=str(tup_and), sympy_obj=tup_and, variables=v, operator_signature=ops, parse_ok=True)
 
         # Set-builder notation \{x : P(x)\} / \{x \mid P(x)\}, shorthand \{-0.4 < x < 3.8\}, or finite set \{1, 2\}
         if stripped.startswith(r"\{") and stripped.endswith(r"\}"):

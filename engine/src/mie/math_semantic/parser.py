@@ -13,6 +13,7 @@ from mie.data.schemas import CanonicalQuestion
 from mie.math_engine.latex_parser import (
     UnsafeMathInputError,
     _extract_balanced_group,
+    _piecewise_source_with_params,
     _unwrap_tex_wrappers,
     expand_grouped_condition_clauses,
     extract_latex_blocks,
@@ -28,8 +29,14 @@ from mie.math_semantic.ir import (
     MathObjectKind,
     MathValueType,
     ParseDiagnosticCategory,
+    QuantitySpec,
     VariableBinding,
     compute_structural_hash,
+)
+from mie.math_semantic.layers import (
+    compute_layer_status_ledger,
+    run_layer1_source_evidence,
+    run_layer2_lossless_tokenization,
 )
 
 
@@ -213,6 +220,8 @@ def _infer_value_type(kind: MathObjectKind, obj: Any, is_continuation: bool = Fa
         return MathValueType.FUNCTION_RULE
     if isinstance(obj, sp.Eq):
         return MathValueType.EQUATION
+    if isinstance(obj, tuple) and obj and all(isinstance(x, Relational) for x in obj):
+        return MathValueType.EQUATION_SYSTEM
     if isinstance(obj, tuple):
         return MathValueType.TUPLE_COORDS
     if kind == MathObjectKind.PROBABILITY_STAT_OBJ:
@@ -220,42 +229,32 @@ def _infer_value_type(kind: MathObjectKind, obj: Any, is_continuation: bool = Fa
     return MathValueType.SCALAR
 
 
-def _extract_signature_domain_codomain_units(raw: str) -> tuple[str, str, str, str, str, str]:
-    """Extract mapping signature (`f` or `f^{-1}: D -> C, rule`), inline domain tail, codomain, and physical units."""
-    s = raw.strip().replace("\u2012", "-").replace("\u2013", "-")
-    for dl, dr in [(r"\(", r"\)"), (r"\[", r"\]"), ("$$", "$$"), ("$", "$")]:
-        if s.startswith(dl) and s.endswith(dr):
-            s = s[len(dl) : len(s) - len(dr)].strip()
-            break
-
-    units = ""
-    # Detect explicit trailing \text{unit} / \mathrm{unit} physical units BEFORE unwrapping TeX wrappers
-    m_phys_unit = re.search(
-        r"(?:\\\s|\\,|\\;|\s)*\\(?:text|mathrm)\s*\{\s*(ms|cm|mm|km|kg|mL|m/s|km/h|rad|radians?)\s*\}"
-        r"(\s*\^\s*\{?\s*[-+]?\d+\s*\}?)?\s*$",
-        s,
-    )
-    if m_phys_unit:
-        u_base = m_phys_unit.group(1).strip()
-        u_exp = re.sub(r"[\s{}]", "", m_phys_unit.group(2) or "")
-        units = f"{u_base}{u_exp}"
-        s = s[: m_phys_unit.start()].strip()
+def _extract_signature_domain_codomain_units(
+    raw: str,
+    *,
+    pre_normalized: str | None = None,
+    pre_units: str = "",
+) -> tuple[str, str, str, str, str, str]:
+    """Extract mapping signature (`f`, `h_1`, `f'`, `f^{-1}: D -> C, rule`), inline domain tail, codomain, and physical units."""
+    if pre_normalized is not None:
+        s = pre_normalized.strip()
+        units = pre_units
+    else:
+        l1 = run_layer1_source_evidence(raw)
+        l2 = run_layer2_lossless_tokenization(l1.unwrapped_latex)
+        s = l2.normalized_latex.strip()
+        units = l2.units
 
     s = _unwrap_tex_wrappers(s)
     s = re.sub(r"^(?:\\displaystyle|\\textstyle|\\scriptstyle)\s*", "", s).strip()
 
-    if not units:
-        if re.search(r"\^\{\s*\\circ\s*\}\s*(?:\\mathrm\{)?C\}?", s):
-            units = "degC"
-        elif re.search(r"\^\{\s*\\circ\s*\}", s):
-            units = "deg"
-
     sig_domain_str = ""
     codomain_str = ""
-    # Match function mapping e.g. `f: [0, \infty) \to R, f(x) = ...` or `f^{-1}: (-\infty, 0] \to R, f^{-1}(x) = ...`
+    # Match function mapping e.g. `f: [0, \infty) \to R, f(x) = ...`, `h_{1}: [-5, 3] \to R, ...`, `T: R^2 \to R^2, ...`
     sig_m = re.match(
-        r"^([A-Za-z](?:_[A-Za-z0-9]+)?(?:\^\{\s*-1\s*\}|\^-1)?)\s*:\s*(.+?)\s*(?:\\to|\\rightarrow|->)\s*"
-        r"((?:\\mathbb\{[RCZNQ]\}|[RCZNQ])(?:\s*\^\{?[+\-]?\}?)?(?:\s*\\setminus\s*\\\{[^}]+\\\})?)\s*[,;]\s*(.+)$",
+        r"^([A-Za-z](?:_(?:\{[^{}]+\}|[A-Za-z0-9]+))?(?:'{1,2}|\^\{\s*-1\s*\}|\^-1)?)\s*:\s*(.+?)\s*(?:\\to|\\rightarrow|->)\s*"
+        r"((?:\\mathbb\{[RCZNQ]\}|[RCZNQ])(?:\s*\^\{?[+\-23]?\}?)?(?:\s*(?:\\setminus|\\backslash)\s*(?:\\\{[^}]+\\\}|\[[^\]]+\]|\([^)]+\)))?)"
+        r"\s*(?:[,;]|\\quad|\\qquad)\s*(.+)$",
         s,
     )
     if sig_m:
@@ -264,17 +263,26 @@ def _extract_signature_domain_codomain_units(raw: str) -> tuple[str, str, str, s
         s = sig_m.group(4).strip()
 
     inline_domain_str = ""
-    # Extract inline `\quad domain` or trailing glued inequality `... 0\le x\le 2\pi` after an equation (leave comma clauses intact)
-    q_dom = re.match(
-        r"^(.+?=[^\\]*?[^,\s])\s*(?:\\quad|\\qquad|\s+(?=(?:[-+\d\\]|\\?[A-Za-z]\s*(?:<=|>=|\\le|\\ge|\\in\b|<|>))))\s*([-+0-9A-Za-z\\{}\(\)\[\]\s]*(?:<=|>=|\\le|\\ge|\\in\b|<|>).*)$",
-        s,
-    )
-    if q_dom and "=" in q_dom.group(1) and not re.search(r"\\begin\{|\\to\b", s):
-        g1 = q_dom.group(1).strip()
-        d_tail = q_dom.group(2).strip()
-        if "," not in g1 and "," not in d_tail and re.search(r"<=|>=|\\le|\\ge|\\in\b|<|>", d_tail):
-            s = g1
-            inline_domain_str = d_tail
+    # Extract inline `\quad domain` or trailing glued inequality `... 0\le x\le 2\pi` after an equation
+    if "=" in s and not re.search(r"\\begin\{|\\to\b", s):
+        m_glued_chain = re.match(
+            r"^(.+?=[^,]+?[)\]}])\s*((-?(?:\d+(?:\.\d+)?|\\pi|\\frac\{[^{}]+\}\{[^{}]+\}))\s*(?:<=|>=|\\le|\\ge|\\leq|\\geq|<|>)\s*[A-Za-z]\s*(?:<=|>=|\\le|\\ge|\\leq|\\geq|<|>)\s*[^=]+)$",
+            s,
+        )
+        if m_glued_chain:
+            s = m_glued_chain.group(1).strip()
+            inline_domain_str = m_glued_chain.group(2).strip()
+        else:
+            q_dom = re.match(
+                r"^(.+?=[^\\]*?[^,\s])\s*(?:\\quad|\\qquad|\s+(?=(?:[-+\d\\]|\\?[A-Za-z]\s*(?:<=|>=|\\le|\\ge|\\in\b|<|>))))\s*([-+0-9A-Za-z\\{}\(\)\[\]\s]*(?:<=|>=|\\le|\\ge|\\in\b|<|>).*)$",
+                s,
+            )
+            if q_dom:
+                g1 = q_dom.group(1).strip()
+                d_tail = q_dom.group(2).strip()
+                if "," not in g1 and "," not in d_tail and "=" not in d_tail and re.search(r"<=|>=|\\le|\\ge|\\in\b|<|>", d_tail):
+                    s = g1
+                    inline_domain_str = d_tail
 
     domain_str = f"{sig_domain_str}; {inline_domain_str}".strip("; ") if (sig_domain_str and inline_domain_str) else (sig_domain_str or inline_domain_str)
     return s, domain_str, sig_domain_str, inline_domain_str, codomain_str, units  # type: ignore[return-value]
@@ -318,7 +326,7 @@ def _try_structured_sig_or_mapping(cleaned: str, raw: str, provenance: str, doma
                 sympy_obj_repr=ast_node.to_sexpr(),
             )
     sig_only = re.match(
-        r"^([A-Za-z](?:_[A-Za-z0-9]+)?(?:\^\{\s*-1\s*\}|\^-1)?)\s*:\s*(.+?)\s*(?:\\to|\\rightarrow|->)\s*(.+)$",
+        r"^([A-Za-z](?:_(?:\{[^{}]+\}|[A-Za-z0-9]+))?(?:'{1,2}|\^\{\s*-1\s*\}|\^-1)?)\s*:\s*(.+?)\s*(?:\\to|\\rightarrow|->)\s*(.+)$",
         cleaned,
     )
     if sig_only and "=" not in cleaned and "," not in sig_only.group(3):
@@ -499,6 +507,39 @@ def _try_structured_prob_or_proof(cleaned: str, raw: str, provenance: str, domai
                 parse_ok=True,
                 sympy_obj_repr=ast_node.to_sexpr(),
             )
+    # Unparenthesized VCE probability relation e.g. `Pr -2 <= Z <= 2 = 0.95`
+    m_pr_noparen = re.match(r"^(?:\\?Pr)\s+([^=]+?)(?:\s*=\s*(.+))?$", cleaned)
+    if m_pr_noparen:
+        ev_s = m_pr_noparen.group(1).strip()
+        rhs_s = m_pr_noparen.group(2).strip() if m_pr_noparen.group(2) else None
+        ev_p = parse_math_expression(ev_s, real_vars=True)
+        if ev_p.parse_ok and ev_p.sympy_obj is not None:
+            pr_node = MathASTNode(op="Prob", args=[sympy_to_math_ast(ev_p.sympy_obj)])
+            ast_node = pr_node
+            if rhs_s:
+                rp = parse_math_expression(rhs_s, real_vars=True)
+                r_node = sympy_to_math_ast(rp.sympy_obj) if rp.parse_ok and rp.sympy_obj is not None else MathASTNode(op="Atom", value=rhs_s)
+                ast_node = MathASTNode(op="Eq", args=[pr_node, r_node])
+            return CanonicalMathIR(
+                raw_input=raw,
+                cleaned_latex=cleaned,
+                kind=MathObjectKind.PROBABILITY_STAT_OBJ,
+                value_type=MathValueType.PROBABILITY_EXPR,
+                ast_root=ast_node,
+                canonical_sexpr=ast_node.to_sexpr(),
+                structural_hash=compute_structural_hash(ast_node),
+                operator_signature=["Prob", ast_node.op],
+                variables=ev_p.variables or ["Z"],
+                assumptions=["real"],
+                assumption_origin=AssumptionOrigin.INFERRED_FROM_OPERATOR,
+                domain_str=domain_str,
+                units=units,
+                provenance=provenance,
+                parse_confidence=0.92,
+                diagnostic=ParseDiagnosticCategory.VALID_PARSED,
+                parse_ok=True,
+                sympy_obj_repr=ast_node.to_sexpr(),
+            )
     return None
 
 
@@ -511,7 +552,7 @@ def _split_top_level_comma_clauses(s: str) -> list[str]:
             depth += 1
         elif ch in ")]}":
             depth = max(0, depth - 1)
-        elif ch == "," and depth == 0:
+        elif ch == "," and depth == 0 and (idx == 0 or s[idx - 1] != "\\"):
             parts.append(s[start:idx].strip())
             start = idx + 1
     tail = s[start:].strip()
@@ -552,7 +593,7 @@ def _try_structured_hyp_or_table(cleaned: str, raw: str, provenance: str, domain
                 parse_ok=True,
                 sympy_obj_repr=ast_node.to_sexpr(),
             )
-    if r"\begin{array}" in cleaned and re.search(r"\\Pr\s*\(|\\mathrm\{Pr\}|\bP\s*\(", cleaned):
+    if r"\begin{array}" in cleaned and re.search(r"\\?Pr\s*\(|\\mathrm\{Pr\}|\bP\s*\(|Probability", cleaned, re.I):
         rows = [r.strip() for r in cleaned.split(r"\\") if "&" in r]
         if rows:
             ast_node = MathASTNode(op="ProbTable", value=f"{len(rows)}rows", args=[MathASTNode(op="Atom", value=f"rows:{len(rows)}")])
@@ -1104,38 +1145,130 @@ def _collect_bindings_and_assumptions(
     return assumptions, origin, sorted(bound_roles), bindings
 
 
+def _finalize_ir(
+    ir: CanonicalMathIR,
+    *,
+    warnings: list[str],
+    conf_cap: float = 1.0,
+    quantity: QuantitySpec | None = None,
+) -> CanonicalMathIR:
+    """Layer 8 finalizer attaching warnings, QuantitySpec, evidence confidence cap, and 8-layer status."""
+    if warnings:
+        ir.conversion_warnings = list(dict.fromkeys([*ir.conversion_warnings, *warnings]))
+    if ir.parse_ok and conf_cap < ir.parse_confidence:
+        ir.parse_confidence = conf_cap
+    if quantity is not None and ir.quantity is None:
+        mag_s = ir.canonical_sexpr if ir.canonical_sexpr else quantity.magnitude_sexpr
+        ir.quantity = QuantitySpec(
+            magnitude_sexpr=mag_s,
+            unit_raw=quantity.unit_raw,
+            canonical_unit=quantity.canonical_unit,
+            dimensions=dict(quantity.dimensions),
+            si_scale_factor=quantity.si_scale_factor,
+        )
+        if ir.parse_ok and ir.value_type == MathValueType.SCALAR and ir.units:
+            ir.value_type = MathValueType.QUANTITY_WITH_UNIT
+    ir.layer_status = compute_layer_status_ledger(ir)
+    return ir
+
+
 def parse_to_canonical_ir(
     raw: str,
     *,
     provenance: str = "unknown",
     source_format: str = "latex",
     real_vars: bool | None = None,
+    upstream_metadata: dict[str, Any] | None = None,
 ) -> CanonicalMathIR:
-    """Convert raw mathematical input into typed CanonicalMathIR with root-cause diagnostics on failure."""
-    pre_diag = classify_input_corruption_or_artifact(raw)
+    """Execute the 8-layer mathematical semantic parsing pipeline into typed CanonicalMathIR."""
+    # Layer 1: Source evidence inspection & clean presentation wrapper unwrapping
+    l1 = run_layer1_source_evidence(raw, upstream_metadata=upstream_metadata)
+    if l1.rejected_category is not None:
+        return _finalize_ir(
+            CanonicalMathIR(
+                raw_input=raw,
+                source_format=source_format,
+                cleaned_latex=l1.unwrapped_latex,
+                provenance=provenance,
+                parse_confidence=0.0,
+                diagnostic=l1.rejected_category,
+                diagnostic_detail=l1.rejected_detail,
+                parse_ok=False,
+            ),
+            warnings=l1.warnings,
+            conf_cap=0.0,
+        )
+
+    # Layer 2: Lossless Unicode math canonicalization & physical unit/quantity extraction
+    l2 = run_layer2_lossless_tokenization(l1.unwrapped_latex)
+    all_warnings = [*l1.warnings, *l2.warnings]
+
+    # Standalone physical unit specification (e.g. `\text{ms}^{-1}`, `\text{cm}^3`, `\mathrm{L}/\min`)
+    if l2.is_standalone_unit and l2.quantity is not None:
+        # Check raw C0/C1 corruption first
+        raw_corrupt = classify_input_corruption_or_artifact(l1.unwrapped_latex)
+        if raw_corrupt is None:
+            unit_ast = MathASTNode(op="UnitSpec", value=l2.quantity.canonical_unit)
+            return _finalize_ir(
+                CanonicalMathIR(
+                    raw_input=raw,
+                    source_format=source_format,
+                    cleaned_latex=l1.unwrapped_latex,
+                    kind=MathObjectKind.ALGEBRAIC_EXPR,
+                    value_type=MathValueType.UNIT_SPEC,
+                    ast_root=unit_ast,
+                    canonical_sexpr=unit_ast.to_sexpr(),
+                    structural_hash=compute_structural_hash(unit_ast),
+                    operator_signature=["UnitSpec"],
+                    assumptions=["real"],
+                    assumption_origin=AssumptionOrigin.INFERRED_FROM_OPERATOR,
+                    units=l2.units,
+                    quantity=l2.quantity,
+                    provenance=provenance,
+                    parse_confidence=0.96,
+                    diagnostic=ParseDiagnosticCategory.VALID_PARSED,
+                    parse_ok=True,
+                    sympy_obj_repr=unit_ast.to_sexpr(),
+                ),
+                warnings=all_warnings,
+                conf_cap=l1.evidence_confidence_cap,
+                quantity=l2.quantity,
+            )
+
+    # Pre-diagnostic corruption / truncation check on Layer-1 unwrapped payload
+    pre_diag = classify_input_corruption_or_artifact(l1.unwrapped_latex)
     cleaned_body, domain_str, sig_domain_str, inline_domain_str, codomain_str, units = (
-        _extract_signature_domain_codomain_units(raw)
+        _extract_signature_domain_codomain_units(
+            raw,
+            pre_normalized=l2.normalized_latex,
+            pre_units=l2.units,
+        )
     )
 
     if pre_diag is not None:
         cat, detail = pre_diag
-        return CanonicalMathIR(
-            raw_input=raw,
-            source_format=source_format,
-            cleaned_latex=cleaned_body,
-            provenance=provenance,
-            domain_str=domain_str,
-            units=units,
-            parse_confidence=0.0,
-            diagnostic=cat,
-            diagnostic_detail=detail,
-            parse_ok=False,
+        return _finalize_ir(
+            CanonicalMathIR(
+                raw_input=raw,
+                source_format=source_format,
+                cleaned_latex=cleaned_body,
+                provenance=provenance,
+                domain_str=domain_str,
+                units=units,
+                parse_confidence=0.0,
+                diagnostic=cat,
+                diagnostic_detail=detail,
+                parse_ok=False,
+            ),
+            warnings=all_warnings,
+            conf_cap=0.0,
+            quantity=l2.quantity,
         )
 
     try:
         hyp_ir = _try_structured_hyp_or_table(cleaned_body, raw, provenance, domain_str, units)
         if hyp_ir is not None:
-            return hyp_ir
+            return _finalize_ir(hyp_ir, warnings=all_warnings, conf_cap=l1.evidence_confidence_cap, quantity=l2.quantity)
 
         has_complex_cue = bool(
             r"\overline" in raw
@@ -1145,12 +1278,12 @@ def parse_to_canonical_ir(
         )
         has_order_or_real = bool(
             domain_str
-            or re.search(r"<=|>=|\\le|\\ge|\\begin\{cases\}|<|>", raw)
+            or re.search(r"<=|>=|\\le|\\ge|\\begin\{cases\}|<|>", l1.unwrapped_latex)
             or (real_vars is True)
         )
         eff_real = False if (real_vars is False or has_complex_cue or not has_order_or_real) else True
 
-        # Extract trailing side-constraints (`expr, z_1, z_2 \in \mathbb{C}` / `expr, x > 0` / `expr, k \in J`)
+        # Extract trailing side-constraints (`expr, z_1, z_2 \in \mathbb{C}` / `expr, x > 0` / `rule, R\setminus\{0\}, R^+`)
         constraint_nodes: list[MathASTNode] = []
         side_cond_pairs: list[tuple[str, Any, MathASTNode]] = []
         parse_target = cleaned_body
@@ -1177,6 +1310,29 @@ def parse_to_canonical_ir(
                 side_cond_pairs = cand_pairs
                 joined_c = ", ".join(c_strs)
                 domain_str = f"{domain_str}; {joined_c}".strip("; ") if domain_str else joined_c
+        elif len(clauses) >= 2 and "=" in clauses[0] and r"\begin{cases}" not in cleaned_body:
+            # Rule followed by explicit domain/codomain sets e.g. `f(g(x)) = |x^3|, R \setminus \{0\}, R^+`
+            set_cands = [parse_math_expression(c, real_vars=eff_real) for c in clauses[1:]]
+            if all(sc.parse_ok and isinstance(sc.sympy_obj, sp.Set) for sc in set_cands):
+                parse_target = clauses[0]
+                for c_str, sc in zip(clauses[1:], set_cands, strict=True):
+                    c_ast = sympy_to_math_ast(sc.sympy_obj)
+                    constraint_nodes.append(c_ast)
+                    side_cond_pairs.append((c_str, sc.sympy_obj, c_ast))
+                joined_c = ", ".join(clauses[1:])
+                domain_str = f"{domain_str}; {joined_c}".strip("; ") if domain_str else joined_c
+
+        # Also harvest piecewise `where a, b \in R` parameter side-rows into side_cond_pairs
+        if r"\begin{cases}" in parse_target:
+            pw_meta = _piecewise_source_with_params(parse_target)
+            if pw_meta is not None and pw_meta[2]:
+                for raw_pc in pw_meta[2]:
+                    for sub_pc in expand_grouped_condition_clauses(["_dummy_", *_split_top_level_comma_clauses(raw_pc)])[1:]:
+                        p_pc = parse_math_expression(sub_pc, real_vars=eff_real)
+                        if p_pc.parse_ok and p_pc.sympy_obj is not None:
+                            pc_ast = sympy_to_math_ast(p_pc.sympy_obj)
+                            constraint_nodes.append(pc_ast)
+                            side_cond_pairs.append((sub_pc, p_pc.sympy_obj, pc_ast))
 
         # Handle multi-line derivation steps starting with `= rhs`
         is_continuation = False
@@ -1207,27 +1363,32 @@ def parse_to_canonical_ir(
                     )
                     for cl, cs, ca in side_cond_pairs
                 )
-            return sig_ir
+            return _finalize_ir(sig_ir, warnings=all_warnings, conf_cap=l1.evidence_confidence_cap, quantity=l2.quantity)
 
         prob_ir = _try_structured_prob_or_proof(parse_target_norm, raw, provenance, domain_str, units)
         if prob_ir is not None:
             if constraint_nodes:
                 prob_ir.domain_constraints = constraint_nodes
-            return prob_ir
+            return _finalize_ir(prob_ir, warnings=all_warnings, conf_cap=l1.evidence_confidence_cap, quantity=l2.quantity)
 
         pm = parse_math_expression(parse_target_norm, real_vars=eff_real)
     except UnsafeMathInputError as exc:
-        return CanonicalMathIR(
-            raw_input=raw,
-            source_format=source_format,
-            cleaned_latex=cleaned_body,
-            provenance=provenance,
-            domain_str=domain_str,
-            units=units,
-            parse_confidence=0.0,
-            diagnostic=ParseDiagnosticCategory.SANDBOX_SAFETY_BLOCK,
-            diagnostic_detail=str(exc),
-            parse_ok=False,
+        return _finalize_ir(
+            CanonicalMathIR(
+                raw_input=raw,
+                source_format=source_format,
+                cleaned_latex=cleaned_body,
+                provenance=provenance,
+                domain_str=domain_str,
+                units=units,
+                parse_confidence=0.0,
+                diagnostic=ParseDiagnosticCategory.SANDBOX_SAFETY_BLOCK,
+                diagnostic_detail=str(exc),
+                parse_ok=False,
+            ),
+            warnings=all_warnings,
+            conf_cap=0.0,
+            quantity=l2.quantity,
         )
 
     if not pm.parse_ok or pm.sympy_obj is None:
@@ -1236,18 +1397,23 @@ def parse_to_canonical_ir(
             cat = ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX
         else:
             cat = ParseDiagnosticCategory.SEMANTIC_LOWERING_ERROR
-        return CanonicalMathIR(
-            raw_input=raw,
-            source_format=source_format,
-            cleaned_latex=cleaned_body,
-            provenance=provenance,
-            domain_str=domain_str,
-            units=units,
-            parse_confidence=0.0,
-            diagnostic=cat,
-            diagnostic_detail=pm.error or "lowering_failed",
-            parse_ok=False,
-            metadata={"sympy_input_expr": pm.normalized_expr},
+        return _finalize_ir(
+            CanonicalMathIR(
+                raw_input=raw,
+                source_format=source_format,
+                cleaned_latex=cleaned_body,
+                provenance=provenance,
+                domain_str=domain_str,
+                units=units,
+                parse_confidence=0.0,
+                diagnostic=cat,
+                diagnostic_detail=pm.error or "lowering_failed",
+                parse_ok=False,
+                metadata={"sympy_input_expr": pm.normalized_expr},
+            ),
+            warnings=all_warnings,
+            conf_cap=0.0,
+            quantity=l2.quantity,
         )
 
     ast_root = sympy_to_math_ast(pm.sympy_obj)
@@ -1290,33 +1456,38 @@ def parse_to_canonical_ir(
 
     if side_cond_pairs:
         meta["constrained_body_latex"] = parse_target_norm
-    return CanonicalMathIR(
-        raw_input=raw,
-        source_format=source_format,
-        cleaned_latex=cleaned_body,
-        kind=kind,
-        value_type=vtype,
-        ast_root=ast_root,
-        canonical_sexpr=ast_root.to_sexpr(),
-        structural_hash=compute_structural_hash(ast_root),
-        operator_signature=pm.operator_signature,
-        variables=all_vars,
-        defined_symbols=defined_syms,
-        assumptions=assumptions,
-        assumption_origin=a_origin,
-        bound_variables=bound_vars,
-        variable_bindings=v_bindings,
-        numeric_precision=num_prec,
-        domain_str=domain_str,
-        domain_constraints=constraint_nodes,
-        constraints=constraints,
-        units=units,
-        provenance=provenance,
-        parse_confidence=0.98 if kind != MathObjectKind.PARAMETRIC_GEOMETRIC_OBJ else 0.92,
-        diagnostic=ParseDiagnosticCategory.VALID_PARSED,
-        parse_ok=True,
-        sympy_obj_repr=str(pm.sympy_obj),
-        metadata=meta,
+    return _finalize_ir(
+        CanonicalMathIR(
+            raw_input=raw,
+            source_format=source_format,
+            cleaned_latex=cleaned_body,
+            kind=kind,
+            value_type=vtype,
+            ast_root=ast_root,
+            canonical_sexpr=ast_root.to_sexpr(),
+            structural_hash=compute_structural_hash(ast_root),
+            operator_signature=pm.operator_signature,
+            variables=all_vars,
+            defined_symbols=defined_syms,
+            assumptions=assumptions,
+            assumption_origin=a_origin,
+            bound_variables=bound_vars,
+            variable_bindings=v_bindings,
+            numeric_precision=num_prec,
+            domain_str=domain_str,
+            domain_constraints=constraint_nodes,
+            constraints=constraints,
+            units=units,
+            provenance=provenance,
+            parse_confidence=0.98 if kind != MathObjectKind.PARAMETRIC_GEOMETRIC_OBJ else 0.92,
+            diagnostic=ParseDiagnosticCategory.VALID_PARSED,
+            parse_ok=True,
+            sympy_obj_repr=str(pm.sympy_obj),
+            metadata=meta,
+        ),
+        warnings=all_warnings,
+        conf_cap=l1.evidence_confidence_cap,
+        quantity=l2.quantity,
     )
 
 

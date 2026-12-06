@@ -184,3 +184,43 @@ def test_alternative_notation_preserves_mathematical_structure():
 def test_restricted_solution_sets(formula, candidate, domain):
     result = MathVerificationEngine().verify_solution_set(formula, candidate, domain_raw=domain)
     assert result.status.value == "proved_correct", result.proof_trace
+
+
+@pytest.mark.parametrize(("lhs_rule", "rhs_rule", "guard", "excluded"), [
+    # The cancelled pole at -2 lies outside the selected branch.
+    (r"\frac{x+2}{x+2}", "1", "x>0", None),
+    # The pole at 2 lies in the selected branch. It must not fall through.
+    (r"\frac{x-2}{x-2}", "1", "x>0", "{2}"),
+    # A pole at the endpoint matters only when that endpoint selects the branch.
+    (r"\frac{x}{x}", "1", "x>0", None),
+    (r"\frac{x}{x}", "1", r"x\ge 0", "{0}"),
+    # The fallback makes this a total function on the reals.
+    (r"\sqrt{x}", r"\sqrt{x}", "x>0", None),
+    (r"\ln(x)", r"\ln(x)", "x>0", None),
+])
+def test_piecewise_operator_domain_is_local_to_the_selected_branch(lhs_rule, rhs_rule, guard, excluded):
+    left = rf"\begin{{cases}}{lhs_rule} & {guard} \\ 0 & \text{{otherwise}}\end{{cases}}"
+    right = rf"\begin{{cases}}{rhs_rule} & {guard} \\ 0 & \text{{elsewhere}}\end{{cases}}"
+    result = MathVerificationEngine().verify_equivalence(left, right)
+    if excluded is None:
+        assert result.status.value == "proved_correct", result.proof_trace
+        assert result.domain_checked in {"Reals", "Interval(-oo, oo)"}
+    else:
+        assert result.status.value == "proved_incorrect", result.proof_trace
+        assert result.counterexample == excluded
+
+
+@pytest.mark.parametrize(("left", "right", "expected"), [
+    # Earlier selection shadows a later branch's excluded point.
+    (r"\begin{cases}2 & x\le 2 \\ \frac{x-2}{x-2} & x>1\end{cases}",
+     r"\begin{cases}2 & x\le 2 \\ 1 & x>2\end{cases}", "proved_correct"),
+    # SymPy collapses identical lowered branches to a constant. Keep the source pole.
+    (r"\begin{cases}\frac{x-2}{x-2} & x>0 \\ 1 & \text{otherwise}\end{cases}", "1", "proved_incorrect"),
+    (r"\begin{cases}\frac{x+2}{x+2} & x>0 \\ 1 & \text{otherwise}\end{cases}", "1", "proved_correct"),
+    # Root and log constraints can be on opposite sides of a split.
+    (r"\begin{cases}\ln(x) & x>0 \\ \sqrt{-x} & x\le 0\end{cases}",
+     r"\begin{cases}\ln(x) & x>0 \\ \sqrt{-x} & \text{otherwise}\end{cases}", "proved_correct"),
+])
+def test_piecewise_source_support_survives_order_and_cas_simplification(left, right, expected):
+    result = MathVerificationEngine().verify_equivalence(left, right)
+    assert result.status.value == expected, result.proof_trace

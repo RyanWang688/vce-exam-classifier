@@ -36,6 +36,8 @@ The stage-two reranker is opt-in. The frozen evaluation's historical Recall@10 d
 
 The verifier compares effective scalar domains and exact branch supports. A retained predicate records its origin, variables and whether lowering cancelled it. Identical fully parsed IR objects use reflexivity. The self-comparison benchmark consequently measures identity handling, including refusal for incomplete fragments. Independent pairs exercise the reasoning path.
 
+For univariate real piecewise proofs, the verifier reads the original ordered cases using the same row parser as the LaTeX parser. It intersects operator preconditions with the selected branch region before comparing effective domains. A selected branch still takes precedence if its rule is undefined at a point. The original rows preserve these distinctions when lowering merges the branches or cancels a denominator.
+
 Revoked, superseded, stale and conflicting formula evidence vetoes question admission, including for a question carrying an earlier verified verdict. Successful IR parsing cannot supply a missing semantic review. The consumer retains candidate producer metadata for audit. Real v1.2 integration awaits a versioned producer dev export.
 
 The measurements, remaining limitations and release gates are recorded in the Phase IV-D handover report. Latency and domain retention depend on the benchmark population and are measured separately.

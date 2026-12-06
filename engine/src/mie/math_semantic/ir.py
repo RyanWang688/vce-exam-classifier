@@ -68,6 +68,9 @@ class MathValueType(StrEnum):
     DISTRIBUTION_SPEC = "distribution_spec"
     TUPLE_COORDS = "tuple_coords"
     DERIVATION_CONTINUATION = "derivation_continuation"
+    QUANTITY_WITH_UNIT = "quantity_with_unit"
+    UNIT_SPEC = "unit_spec"
+    EQUATION_SYSTEM = "equation_system"
 
 
 class AssumptionOrigin(StrEnum):
@@ -105,6 +108,16 @@ class MathConstraint(StrictModel):
     canonical_sexpr: str = ""
     variables: list[str] = Field(default_factory=list)
     preserved_in_lowering: bool = True
+
+
+class QuantitySpec(StrictModel):
+    """Subject-independent physical/mathematical quantity & dimensional metadata (Phase V-A P5)."""
+
+    magnitude_sexpr: str = ""
+    unit_raw: str = ""
+    canonical_unit: str = ""
+    dimensions: dict[str, int] = Field(default_factory=dict)
+    si_scale_factor: float | None = None
 
 
 class VariableBinding(StrictModel):
@@ -156,6 +169,8 @@ class CanonicalMathIR(StrictModel):
     domain_constraints: list[MathASTNode] = Field(default_factory=list)
     constraints: list[MathConstraint] = Field(default_factory=list)
     units: str = ""
+    quantity: QuantitySpec | None = None
+    layer_status: dict[str, bool] = Field(default_factory=dict)
     provenance: str = "unknown"
     parse_confidence: float = Field(default=0.0, ge=0.0, le=1.0)
     diagnostic: ParseDiagnosticCategory = ParseDiagnosticCategory.VALID_PARSED
@@ -215,3 +230,34 @@ def compute_structural_hash(node: MathASTNode | None) -> str:
         return ""
     skel = compute_structural_skeleton(node)
     return hashlib.sha256(skel.encode("utf-8")).hexdigest()[:16]
+
+
+def extract_subexpression_skeletons(
+    node: MathASTNode | None,
+    *,
+    min_args: int = 1,
+    max_hashes: int = 16,
+) -> list[str]:
+    """Extract alpha-invariant structural hashes for root and non-trivial operator subtrees."""
+    if node is None:
+        return []
+    hashes: list[str] = []
+    seen: set[str] = set()
+    trivial_ops = frozenset({"Num", "Sym", "Const", "Rat", "Atom", "Row", "Otherwise"})
+
+    def _visit(cur: MathASTNode, depth: int) -> None:
+        if len(hashes) >= max_hashes or depth > 14:
+            return
+        if cur.op not in trivial_ops and len(cur.args) >= min_args:
+            # Skip unary Neg over a bare literal so sub-skeletons carry genuine operator structure
+            if not (cur.op == "Neg" and len(cur.args) == 1 and cur.args[0].op in trivial_ops):
+                skel = compute_structural_skeleton(cur)
+                h = hashlib.sha256(skel.encode("utf-8")).hexdigest()[:12]
+                if h not in seen:
+                    seen.add(h)
+                    hashes.append(h)
+        for child in cur.args:
+            _visit(child, depth + 1)
+
+    _visit(node, 0)
+    return hashes
