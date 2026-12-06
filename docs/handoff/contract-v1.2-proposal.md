@@ -48,3 +48,24 @@ v1.1 的 `formula_id` 是位置编号（`<record_id>#f<n>`）。第 48 轮实测
 4. A–G 错误归因里，“定位错误”（框不完整、两个公式并框）归到哪一类。
 
 只共享 dev 诊断数据；不改 Gemini 工作树；不提前合并两个引擎。
+
+## 5. 部分实现（TITAN P4，2026-12-06）
+
+`export_contract.py --minor 2` 写出 v1.2 的增量字段（`contract_minor = 2`，v1.1 字段不变）；`contract_events.py` 比较两次导出，生成事件。
+
+已实现：
+
+| 字段 / 事件 | 状态 |
+|---|---|
+| `source_anchor`、`occurrence_id` | **部分**：解析器还不保留每个公式的框和原生字形，锚点是“题目区域（页 + 1/200 页量化的上下边）+ 题号 + 公式序号”。`anchor_granularity = "question_region+ordinal"` 明确写出这一点：同一题里前面多出 / 少掉一个公式，后面的锚点会移位 |
+| `content_fingerprint` | 已实现：规范化 LaTeX 按命令 / 单字符切成 token 后的 SHA-256 前 16 位，带 `scorer_version = tokens-v1` |
+| `extraction` | 已实现：`parser_commit`、`route`（text-layer / docx / ocr / mixed）、`scorer_version` |
+| `candidates`、`selected`、`uncertainty` | 已实现但只有一条路线：`selected.reason = "only_candidate"`，`uncertainty` 一律 `unverified`（单一候选不构成核实） |
+| `glyph_evidence` | **未实现**：一律写 `unavailable`，不重建 |
+| 事件 `corrected` / `withdrawn` / `inserted` | 已实现（按 `occurrence_id` 比较指纹）；val 的事件只带身份和指纹，不带内容 |
+
+实测（`base65` → `base66`，第 58 轮）：92094 → 92037 个公式；dev 修正 619、撤回 53；val 修正 107、新增 9、撤回 13。
+修正数偏大，主要是序号锚点的移位：分数把掉在外面的因子收回去以后，同一题后面的公式序号都变了。
+这正是逐公式锚点（框 + 字形哈希）要解决的问题，留待解析器保留每个公式的来源框以后再做。
+
+导出文件含试卷内容，只写在仓库外（`D:/workshop/vce-bank/contract/`）。没有改动 Codex / Gemini MIE 的代码。

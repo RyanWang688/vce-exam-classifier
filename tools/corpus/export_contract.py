@@ -7,7 +7,7 @@ One JSON line per question. Blind sets are refused (they stay sealed until accep
 exam text: write it outside the repository (it is copyrighted); only the schema, this exporter and summary
 counts are versioned. kb_eligible is true only for records without any uncertainty flag.
 """
-import argparse, collections, json, os, re, sys
+import argparse, collections, hashlib, json, os, re, sys
 
 sys.stdout.reconfigure(encoding="utf-8")
 ap = argparse.ArgumentParser()
@@ -18,6 +18,7 @@ ap.add_argument("--commit", required=True)
 ap.add_argument("--out", required=True)
 ap.add_argument("--summary")
 ap.add_argument("--fidelity-gt", help="json {record_id: {status, method, scope, ref}} from an independent full-page review")
+ap.add_argument("--minor", type=int, default=1, help="2 = also write the additive v1.2 formula identity fields (TITAN P4, partial)")
 args = ap.parse_args()
 sets = args.set.split(",")
 if any(s.startswith("blind") or s == "holdout" for s in sets):
@@ -28,6 +29,32 @@ if os.path.abspath(args.out).startswith(os.path.abspath(os.path.join(os.path.dir
 split = json.load(open(args.split, encoding="utf-8"))
 fidelity_gt = json.load(open(args.fidelity_gt, encoding="utf-8")) if args.fidelity_gt else {}
 LATEX = re.compile(r"\\\(.*?\\\)|\\\[.*?\\\]", re.S)
+SCORER_VERSION = "tokens-v1"  # content_fingerprint normalisation: latex_normalized split into commands / single characters
+
+
+def v12_fields(formula, record, region_key, ordinal, commit):
+    """v1.2 (TITAN P4, partial). Identity is split from content (docs/handoff/contract-v1.2-proposal.md).
+    The parser does not yet keep a box or the native glyph run per formula, so the anchor is the question region plus
+    the formula's ordinal inside it (anchor_granularity says so): a formula inserted earlier in the same question
+    still shifts later anchors. Glyph evidence is reported as unavailable, never reconstructed."""
+    tokens = re.findall(r"\\[A-Za-z]+|\\.|\S", formula["latex_normalized"])
+    fingerprint = hashlib.sha256((SCORER_VERSION + "|" + " ".join(tokens)).encode("utf-8")).hexdigest()[:16]
+    anchor = f"{record['document']['sha256'][:16]}:{region_key}"
+    route = "native" if formula["source"] in ("text-layer", "docx") else "visual"
+    return {
+        "source_anchor": anchor, "anchor_granularity": "question_region+ordinal",
+        "occurrence_id": f"{anchor}#{ordinal}",
+        "content_fingerprint": {"value": fingerprint, "scorer_version": SCORER_VERSION},
+        "extraction": {"parser_commit": commit, "route": formula["source"], "scorer_version": SCORER_VERSION},
+        "glyph_evidence": "unavailable",
+        "candidates": [{"route": route, "latex": formula["latex_extracted"], "producer": {"parser_commit": commit},
+                        "verification": {"glyph_inventory": "unavailable", "script_sizes": "unavailable"}}],
+        "selected": {"route": route, "reason": "only_candidate"},
+        # one candidate cannot be in conflict with another; a damaged formula is unverified, never "verified"
+        "uncertainty": "unverified",
+    }
+
+
 stats = collections.Counter()
 flag_counts = collections.Counter()
 with open(args.out, "w", encoding="utf-8", newline="\n") as out:
@@ -165,6 +192,13 @@ with open(args.out, "w", encoding="utf-8", newline="\n") as out:
                            "figures": [{"asset": f.get("image_asset"), "page": f.get("page"), "sub_part": f.get("sub_part")} for f in q.get("figures") or []]},
                 "quality": {"flags": flags, "kb_eligible": not flags, "classification_notes": topic_notes},
             }
+            if args.minor >= 2:
+                record["contract_minor"] = 2
+                first = regions[0] if regions else {"page": (pages or [0])[0], "top": 0, "bottom": 1}
+                region_key = f"p{first['page']}:{round(first['top'] * 200)}-{round(first['bottom'] * 200)}:{section or '-'}:{q['question_number']}"
+                for ordinal, formula in enumerate(record["formulas"]):
+                    formula.update(v12_fields(formula, record, region_key, ordinal, args.commit))
+                stats["v12_formulas"] += len(record["formulas"])
             out.write(json.dumps(record, ensure_ascii=False) + "\n")
             stats["records"] += 1
             stats["kb_eligible"] += not flags
