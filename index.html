@@ -1701,15 +1701,79 @@ async function ocrWorkerReady() {
   if (!window.Tesseract) throw new UserError('OCR 组件未加载', 'Tesseract.js 没能从 CDN 加载，请检查网络后刷新页面。');
   if (!ocrWorker) {
     const t = performance.now();
+    ocrChain = { hash: '', pending: [] };
     ocrWorker = await window.Tesseract.createWorker('eng');
     if (ocrStats) { ocrStats.worker_inits += 1; ocrStats.init_ms += performance.now() - t; }
   }
   return ocrWorker;
 }
+// TITAN P5：批量运行的 OCR 结果缓存。只在 window.__ocrCacheUrl 设置时启用（headless-run --ocr-cache）；网页版不设置，行为不变。
+// Tesseract 会从同一个 worker 识别过的页面学习，同一张图在不同前序下结果可能不同。所以键是这个 worker 从创建起
+// 收到的所有图像的内容哈希链（加阶段和引擎版本），只有前序完全相同才命中。命中时 worker 没看到这张图：
+// 之后一旦未命中，先把命中过的图补喂给 worker（结果丢弃），再识别这一张，worker 的状态和不用缓存时完全一样。
+let ocrChain = { hash: '', pending: [] };
+const OCR_ENGINE_TAG = 'tesseract.js@5.1.1|eng|default';
+async function sha256Hex(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function ocrImageHash(image) {
+  const pixels = image.getContext('2d').getImageData(0, 0, image.width, image.height).data;
+  const head = new TextEncoder().encode(`${image.width}x${image.height}|`);
+  const all = new Uint8Array(head.length + pixels.length);
+  all.set(head);
+  all.set(pixels, head.length);
+  return sha256Hex(all);
+}
+// 只留下游用到的数据（行、词、字及其框、置信度、文字），去掉指回上层的引用（有环，不能存成 JSON）。
+function ocrPlainData(data) {
+  const keep = (node, children) => {
+    const out = {};
+    Object.entries(node).forEach(([k, v]) => {
+      if (v === null || typeof v !== 'object') out[k] = v;
+      else if (k === 'bbox' || k === 'baseline') out[k] = { ...v };
+      else if (k === 'choices' && Array.isArray(v)) out[k] = v.map((c) => ({ ...c }));
+    });
+    children.forEach(([key, next]) => { if (Array.isArray(node[key])) out[key] = node[key].map((child) => keep(child, next)); });
+    return out;
+  };
+  const symbols = [];
+  const words = [['symbols', symbols]];
+  return { text: data.text, lines: (data.lines || []).map((line) => keep(line, [['words', words]])) };
+}
 async function ocrRecognize(image, stage) {
   const worker = await ocrWorkerReady();
   const t = performance.now();
-  const result = await worker.recognize(image);
+  const cacheUrl = window.__ocrCacheUrl;
+  let result;
+  let key = null;
+  if (cacheUrl) {
+    ocrChain.hash = await sha256Hex(new TextEncoder().encode(`${ocrChain.hash}|${await ocrImageHash(image)}`));
+    key = await sha256Hex(new TextEncoder().encode(`${OCR_ENGINE_TAG}|${stage}|${ocrChain.hash}`));
+    const hit = await fetch(cacheUrl + key).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (hit) {
+      // 留着这张图，万一后面未命中要补喂。多了就先压成 PNG，控制内存。
+      ocrChain.pending.push(image);
+      if (ocrChain.pending.length > 8) {
+        const i = ocrChain.pending.findIndex((p) => !(p instanceof Blob));
+        if (i >= 0) ocrChain.pending[i] = await new Promise((r) => ocrChain.pending[i].toBlob(r, 'image/png'));
+      }
+      if (ocrStats) ocrStats.cache_hits = (ocrStats.cache_hits || 0) + 1;
+      result = { data: hit };
+    }
+  }
+  if (!result) {
+    for (const earlier of ocrChain.pending) await worker.recognize(earlier);
+    if (ocrStats && ocrChain.pending.length) ocrStats.cache_replays = (ocrStats.cache_replays || 0) + ocrChain.pending.length;
+    ocrChain.pending = [];
+    result = await worker.recognize(image);
+    if (key) {
+      const plain = ocrPlainData(result.data);
+      await fetch(cacheUrl + key, { method: 'POST', body: JSON.stringify(plain) }).catch(() => null);
+      // 命中和未命中拿到的是同一种数据，下游行为不因缓存而不同。
+      result = { data: plain };
+    }
+  }
   if (ocrStats) {
     const s = ocrStats.stages[stage] || (ocrStats.stages[stage] = { calls: 0, ms: 0 });
     s.calls += 1;
@@ -1721,6 +1785,7 @@ async function releaseOcrWorker() {
   if (!ocrWorker) return;
   const old = ocrWorker;
   ocrWorker = null;
+  ocrChain = { hash: '', pending: [] };
   const t = performance.now();
   await old.terminate();
   if (ocrStats) ocrStats.release_ms += performance.now() - t;
@@ -1731,6 +1796,8 @@ function ocrStatsSnapshot() {
   return {
     worker_inits: ocrStats.worker_inits, init_ms: r(ocrStats.init_ms), release_ms: r(ocrStats.release_ms),
     split_ms: r(ocrStats.split_ms), read_ms: r(ocrStats.read_ms),
+    ...(ocrStats.cache_hits !== undefined ? { cache_hits: ocrStats.cache_hits } : {}),
+    ...(ocrStats.cache_replays !== undefined ? { cache_replays: ocrStats.cache_replays } : {}),
     stages: Object.fromEntries(Object.entries(ocrStats.stages).map(([k, v]) => [k, { calls: v.calls, ms: r(v.ms) }])),
   };
 }

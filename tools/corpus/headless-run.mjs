@@ -27,6 +27,10 @@ const flag = (name) => argv.includes(`--${name}`);
 const SCRIPT_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..');
 // --root <checkout>: serve the app from a frozen checkout (git worktree at the tested commit) instead of the live
 // working tree. Without it, edits made while a run is going leak into later page loads (round 46 incident).
+const ocrCacheDir = opt('ocr-cache', null) ? path.resolve(opt('ocr-cache')) : null;
+if (ocrCacheDir && (ocrCacheDir + path.sep).toLowerCase().startsWith(SCRIPT_ROOT.toLowerCase() + path.sep)) {
+  console.error('--ocr-cache must be outside the repository (it holds exam text)'); process.exit(2);
+}
 const ROOT = argv.includes('--root') ? path.resolve(argv[argv.indexOf('--root') + 1]) : SCRIPT_ROOT;
 function checkoutCommit(dir) {
   try {
@@ -114,6 +118,21 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   const rel = decodeURIComponent(url.pathname);
   res.setHeader('Access-Control-Allow-Origin', '*');
+  // --ocr-cache <dir>（TITAN P5）：OCR 结果缓存，键由页面代码算（图像哈希链 + 阶段 + 引擎版本）。目录放在仓库外：里面是试卷文字。
+  if (ocrCacheDir && rel.startsWith('/__ocr/')) {
+    const key = path.basename(rel);
+    if (!/^[0-9a-f]{64}$/.test(key)) { res.statusCode = 400; return res.end(); }
+    const file = path.join(ocrCacheDir, key.slice(0, 2), `${key}.json`);
+    if (req.method === 'POST') {
+      const chunks = [];
+      req.on('data', (c) => chunks.push(c));
+      req.on('end', () => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, Buffer.concat(chunks)); res.end('ok'); });
+      return;
+    }
+    if (!fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
+    res.setHeader('Content-Type', 'application/json');
+    return fs.createReadStream(file).pipe(res);
+  }
   if (rel.startsWith('/out/')) {
     const file = path.join(out, path.basename(rel));
     if (req.method === 'POST') {
@@ -186,6 +205,7 @@ async function loadPage(client) {
     try { if (await evaluate(client, `typeof analyzeCurrent === 'function' && typeof memoryDriver === 'function' && document.readyState === 'complete'`)) break; } catch { /* navigating */ }
   }
   await evaluate(client, `new Promise((r, j) => { const s = document.createElement('script'); s.src = '/tools/corpus/corpus-run.js?' + Date.now(); s.onload = r; s.onerror = j; document.head.append(s); })`);
+  if (ocrCacheDir) await evaluate(client, `window.__ocrCacheUrl = '/__ocr/'`);
 }
 
 if (regression) {
