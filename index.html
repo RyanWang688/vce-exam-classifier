@@ -2819,8 +2819,19 @@ function glyphSignature(font, ch) {
       bits.push(dark(left + Math.floor(((u + 0.5) * w) / 12), top + Math.floor(((v + 0.5) * h) / 12)) ? 1 : 0);
     }
   }
-  return { bits, top: (140 - top) / px, bottom: (bottom + 1 - 140) / px, left: (left - 60) / px, width: w / px };
+  // 12×12 位图每格只取中心一个点，细横线可能正好落在两个取样行之间（∈ 中间那道线，TITAN P1：MAV 2006 的 ∈ 被认成 ⊂）。
+  // 另外按原始分辨率看字形中部有没有一道横贯大半个字宽的横线，供 ⊂/∈、⊃/∋ 这类只差一道线的字形对使用。
+  let midBar = false;
+  for (let j = top + Math.floor(h * 0.3); j <= top + Math.ceil(h * 0.7) && !midBar; j++) {
+    let run = 0;
+    for (let i = left; i <= right; i++) if (dark(i, j)) run++;
+    if (run >= w * 0.6) midBar = true;
+  }
+  return { bits, top: (140 - top) / px, bottom: (bottom + 1 - 140) / px, left: (left - 60) / px, width: w / px, midBar };
 }
+// 只差中间一道横线的字形对：按原始分辨率的横线证据定（见 glyphSignature 的 midBar）。
+const BAR_TWINS = { '⊂': ['⊂', '∈'], '∈': ['⊂', '∈'], '⊃': ['⊃', '∋'], '∋': ['⊃', '∋'] };
+const settleBarTwin = (ch, signature) => (BAR_TWINS[ch] && signature && !(window.__adr2Off || {}).barTwin ? BAR_TWINS[ch][signature.midBar ? 1 : 0] : ch);
 
 // 形状完全相同、只能靠编码区分的字形对（拉丁 o 和希腊 omicron 等）。没有可靠编码时取拉丁字母，
 // 并把另一个作为候选记进证据（info.alternatives），不当成确定的结果（第 50-B 轮）。
@@ -2887,6 +2898,20 @@ const symbolMisread = (glyph, ch) => SYMBOL_FONT.test(glyph.fontName || '') && !
 // 有的 Symbol 子集字体从 ! 开始给用到的字形重新编号（第 54 轮 K125，MAV 2011）：标注 ! " # $ 实际是 − → { ( 等。
 // Symbol 字体里的 ASCII 标点一律按字形核对；认得出就用字形，认不出保留原标注（和以前一样，不变坏）。
 const symbolRecoded = (glyph, ch) => SYMBOL_FONT.test(glyph.fontName || '') && /^[!-/:-@[-`{-~]$/.test(ch);
+// 自定义编码的数学字体（Mathematical Pi 一类；TITAN P1：MAV 2006 的 MMVariableA / MMVariableB / MMRelation / MMArrow）把
+// ( ) [ ] ≤ → ∫ 等排在 ASCII 码位上，PDF 标注就是这些 ASCII 字符（] g ^ h 6 @ " #）。字体名认不全，所以看字形证据：
+// 同一字体家族（名字前缀相同）里至少两个不同标注的字形，形状明确是另一种括号，才认定整个家族重新编码，
+// 家族里的 ASCII 标注一律按字形核对；正文字体、Symbol、Cambria、MT Extra 有各自的处理，不在此列。
+const TEXT_FONT = /Times|Arial|Helvetica|Roman|Calibri|Garamond|Georgia|Verdana|Tahoma|Courier|Palatino|Century|Book|Gill|Frutiger|Myriad|Minion|Univers|Futura|Optima|Segoe/i;
+const fontFamilyKey = (name) => {
+  const bare = (name || '').replace(/^.*\+/, '');
+  // 前缀 + 单词：MMVariableA、MMRelation、MMaGreek-Italic 都属于 MM；大写串后面不是小写字母（TT5F0o00、CMMI10）不拆。
+  const caps = /^([A-Z]{2,})[a-z]/.exec(bare);
+  if (caps) return caps[1].length >= 3 ? caps[1].slice(0, -1) : caps[1];
+  return bare.replace(/[-,].*$/, '');
+};
+const recodeCandidate = (glyph, ch) => /^[!-~]$/.test(ch) && !TEXT_FONT.test(glyph.fontName || '') && !SYMBOL_FONT.test(glyph.fontName || '')
+  && !/Cambria|Wingding|MT ?Extra/i.test(glyph.fontName || '');
 // Windows 编码的 – — (0x96 0x97) 被按 Mac 编码解成 ñ ó（第 54 轮 K041，VCAA 2006）。
 // 正文字体里标成这些带重音字母的字形，只有形状确实是一道横线时才改成破折号。
 const MAC_ROMAN_LETTERS = /^[ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü]$/u;
@@ -2984,6 +3009,35 @@ async function resolveGlyphs(glyphs, context = {}) {
     evidence.set(key, { page: context.page || null, font: (glyph.fontName || '').replace(/^.*\+/, ''), raw: glyph.clean ?? glyph.unicode ?? '',
       ch, source, alternatives, x0: round(glyph.x0), y: round(glyph.y), size: round(glyph.size || 0), count: 1 });
   };
+  // 重新编码的字体家族：先找证据（见 recodeCandidate 上面的说明）。每个家族最多看 40 个不同字形，找到两个就停。
+  const recodedFamilies = context.recodedFamilies || new Set();
+  if (!(window.__adr2Off || {}).recodedFont) {
+    const byFamily = new Map();
+    glyphs.forEach((glyph) => {
+      const ch = glyph.unicode || '';
+      if (!recodeCandidate(glyph, ch)) return;
+      const family = fontFamilyKey(glyph.fontName);
+      if (!byFamily.has(family)) byFamily.set(family, new Map());
+      const seen = byFamily.get(family);
+      const key = `${glyph.font}\n${glyph.fontChar}`;
+      if (!seen.has(key)) seen.set(key, glyph);
+    });
+    for (const [family, seen] of byFamily) {
+      if (recodedFamilies.has(family)) continue;
+      // 标注里没有标点的家族（普通斜体字母字体）不查。
+      if (![...seen.values()].some((g) => /^[^0-9A-Za-z]$/.test(g.unicode))) continue;
+      const wrong = new Set();
+      const ordered = [...seen.values()].sort((a, b) => /[0-9A-Za-z]/.test(a.unicode) - /[0-9A-Za-z]/.test(b.unicode)).slice(0, 40);
+      for (const glyph of ordered) {
+        try { await document.fonts.load(`96px "${glyph.font}"`, glyph.fontChar); } catch (e) { /* 认不出就不算证据 */ }
+        const signature = glyphSignature(glyph.font, glyph.fontChar);
+        const seenAs = signature ? matchGlyph(signature, GLYPH_REFS, false, '', {}) : UNKNOWN_GLYPH;
+        if (hasChar('()[]{}', seenAs) && seenAs !== glyph.unicode) wrong.add(glyph.unicode);
+        if (wrong.size >= 2) { recodedFamilies.add(family); break; }
+      }
+    }
+  }
+  const recodedGlyph = (glyph, ch) => recodedFamilies.size > 0 && recodeCandidate(glyph, ch) && recodedFamilies.has(fontFamilyKey(glyph.fontName));
   glyphs.forEach((glyph) => {
     let ch = glyph.unicode || '';
     const points = [...ch];
@@ -2997,7 +3051,7 @@ async function resolveGlyphs(glyphs, context = {}) {
     const blank = !ch.trim() && glyph.x1 - glyph.x0 > 0.5 && !/^[\s]$/.test(glyph.fontChar || ' ');
     const coded = symbolCode(glyph, ch);
     if (coded) { settle(glyph, coded); note(glyph, coded, 'font-code'); }
-    else if (isCambria(glyph) || symbolMisread(glyph, ch) || symbolRecoded(glyph, ch) || dashSuspect(glyph, ch)) unknown.set(`${glyph.font}\n${glyph.fontChar}`, glyph);
+    else if (isCambria(glyph) || symbolMisread(glyph, ch) || symbolRecoded(glyph, ch) || dashSuspect(glyph, ch) || recodedGlyph(glyph, ch)) unknown.set(`${glyph.font}\n${glyph.fontChar}`, glyph);
     else if (FIXED_GLYPHS[ch] && !blank) settle(glyph, FIXED_GLYPHS[ch]);
     else if (blank || /^[\u0000-\u001f\ue000-\uf8ff\ufffd]/u.test(ch)) unknown.set(`${glyph.font}\n${glyph.fontChar}`, glyph);
     else settle(glyph, ch);
@@ -3021,6 +3075,7 @@ async function resolveGlyphs(glyphs, context = {}) {
         if (seen !== UNKNOWN_GLYPH && !(piece && '|[]()'.includes(seen))) { ch = seen; source = 'shape'; }
       }
       // 结果和标注相同就不记证据（和直接用编码一样）；标注被字形改掉时记为 shape。
+      ch = settleBarTwin(ch, signature);
       found.set(key, { ch, source: ch === glyph.clean ? 'label-kept' : source, alternatives: null });
       continue;
     }
@@ -3032,7 +3087,8 @@ async function resolveGlyphs(glyphs, context = {}) {
     // Word 的标注只有在同一字体里不重复时才可信。
     const visible = VISIBLE_LABEL.test(glyph.clean) && !PRIVATE_OR_REPLACEMENT.test(glyph.clean);
     const misread = symbolMisread(glyph, glyph.clean);
-    const trusted = visible && MATH_PLAUSIBLE.test(glyph.clean) && !misread;
+    const recoded = recodedGlyph(glyph, glyph.clean); // 标注是私有码位，不能当结果，也不能用 Symbol 的字母表。
+    const trusted = visible && MATH_PLAUSIBLE.test(glyph.clean) && !misread && !recoded;
     const info = {};
     let ch = signature ? matchGlyph(signature, refs, false, trusted ? glyph.clean : '', info) : (loaded ? ' ' : UNKNOWN_GLYPH);
     let source = signature ? 'shape' : 'no-ink';
@@ -3045,6 +3101,18 @@ async function resolveGlyphs(glyphs, context = {}) {
       if (first && second && first[1] <= 0.12 && whole(first[0]) && whole(first[0]) === whole(second[0]) && hasChar('()[]{}', whole(first[0]))) { ch = whole(first[0]); source = 'shape-variant'; }
     }
     if (ch === UNKNOWN_GLYPH && misread && SYMBOL_LETTERS[glyph.clean]) { ch = SYMBOL_LETTERS[glyph.clean]; source = 'symbol-letter'; }
+    // 重新编码字体里的斜体希腊字母（θ）不像 Symbol 的直立参考字形，再和数学斜体参考字形严格比一次（不放宽）。
+    if (ch === UNKNOWN_GLYPH && recoded && signature) {
+      const italicInfo = {};
+      const italic = matchGlyph(signature, CAMBRIA_REFS_ALL, false, '', italicInfo);
+      if (italic !== UNKNOWN_GLYPH && !/^[!-~]$/.test(italic)) { ch = italic; source = 'shape-italic'; }
+      // 认不出时不猜：把两套参考字形里最像的几个记成候选（只是候选，不进正文），正文里是 �。
+      else if (!info.alternatives) {
+        const near = [...(italicInfo.top || []), ...(info.relaxedTop || []).map((c) => (Array.isArray(c) ? c[0] : c))]
+          .map((c) => (Array.isArray(c) ? c[0] : c).normalize('NFKC')).filter((c, i, all) => c && all.indexOf(c) === i).slice(0, 4);
+        if (near.length) info.alternatives = near;
+      }
+    }
     if (ch === UNKNOWN_GLYPH && signature && isArrowPiece(signature)) { ch = ARROW_PIECE; source = 'arrow-piece'; }
     // 有的老 PDF 正文字体缺编码表，数字变成控制字符（“� marks”）。正文字体里认不出的字形和标准数字比对。
     if (ch === UNKNOWN_GLYPH && signature && /Times|Arial|Helvetica|Roman|Calibri|Garamond/i.test(glyph.fontName || '') && !/Symbol|Math|Wingding/i.test(glyph.fontName || '')) {
@@ -3055,6 +3123,8 @@ async function resolveGlyphs(glyphs, context = {}) {
     // 正文字体的空格有时也带墨迹（VCAA 2023 General），不在此列。
     if (ch === UNKNOWN_GLYPH && (glyph.isSpace || (!glyph.clean.trim() && (!signature || !isCambria(glyph) || isBoxGlyph(signature))))) { ch = ' '; source = 'space'; }
     if (ch === UNKNOWN_GLYPH) source = 'rejected';
+    const twin = settleBarTwin(ch, signature);
+    if (twin !== ch) { ch = twin; source = `${source}+bar`; }
     found.set(key, { ch, source, alternatives: info.alternatives || null });
   }
   glyphs.forEach((glyph) => {
@@ -5196,6 +5266,7 @@ async function readPdfRows(onPage = () => {}) {
   documentTurn = null;
   uprightVotes = 0;
   const glyphEvidence = new Map(); // 第 50-B 轮：每个不是直接用 PDF 编码得到的字形，字从哪里来、有没有候选。
+  const recodedFamilies = new Set(); // TITAN P1：整份卷里已经有字形证据的重新编码字体家族（证据可能在别的页）。
   for (let number = 1; number <= total; number++) {
     onPage(number, total);
     const page = images ? null : await pdf.getPage(number);
@@ -5204,7 +5275,7 @@ async function readPdfRows(onPage = () => {}) {
     if (!images) {
       try {
         layout = await readPageLayout(page, viewport);
-        await resolveGlyphs(layout.glyphs, { page: number, evidence: glyphEvidence });
+        await resolveGlyphs(layout.glyphs, { page: number, evidence: glyphEvidence, recodedFamilies });
       } catch (e) {
         console.warn(`第 ${number} 页的公式结构读取失败，改用普通文字`, e);
       }
@@ -5247,7 +5318,10 @@ async function readPdfRows(onPage = () => {}) {
   }
   await recoverMissingQuestions(pages);
   if (pageTurns.size && state.meta) state.meta.page_turns = Object.fromEntries(pageTurns); // 从题库重新打开时按同样方向渲染。
-  if (state.meta) state.meta.glyph_evidence = glyphEvidenceSummary(glyphEvidence);
+  if (state.meta) {
+    state.meta.glyph_evidence = glyphEvidenceSummary(glyphEvidence);
+    if (recodedFamilies.size) state.meta.glyph_evidence.recoded_font_families = [...recodedFamilies];
+  }
   return pages;
 }
 

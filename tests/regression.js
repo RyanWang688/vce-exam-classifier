@@ -249,6 +249,18 @@
       { n: 2, has: ['(x)=0'], lacks: ['(x)-0'] },
     ] },
     // knownParse：Q11 的公式乱码在 base65 就已存在（同一字体的函数名、竖线未认出，另一问题）。
+    // TITAN P1：MAV 2006 的 Mathematical Pi 字体（MMVariableA/B、MMRelation、MMArrow、MMaGreek）把括号、→、≤、∈、θ 排在 ASCII 码位上，
+    // PDF 标注是 ] g ^ h 6 @ " # ! i r。按字形认；斜体 π 认不出时是 �（安全拒识），不能是 r。
+    { file: 'MAV/2006 MAV Exam 2.pdf', corpus: true, note: 'TITAN P1：自定义编码数学字体按字形恢复', checks: [
+      { s: '2', n: 2, has: ['f:[-5,5]\\to R', 'g(f(x))', '\\log _{e}(21)', 'r:[0,20]\\to R'], lacks: [']x', 'f]x', '6-5'] },
+      { s: '1', n: 16, has: ['x\\in R\\setminus \\{\\frac{1}{2}\\}'], lacks: ['\\subset', 'x!R'] },
+      { s: '1', n: 9, has: ['\\tan (2\\theta )'], lacks: ['2i)', '{4r}'] },
+      { s: '1', n: 11, has: ["f'"], lacks: ['\\mathrm{l}'] },
+    ] },
+    { file: 'MAV/2006 MAV Exam 1.pdf', corpus: true, note: 'TITAN P1：同一套 Pi 字体（另一份卷）', checks: [
+      { n: 1, has: ['f:R\\setminus \\{3\\}\\to R'], lacks: ['"R'] },
+      { n: 2, has: ['x\\in [-'], lacks: ['[-r,r]'] },
+    ] },
     { file: 'MAV/2009 MAV Exam 2.pdf', corpus: true, knownParse: ['11'], note: 'TITAN：轮廓画的 = 不是 −', checks: [
       { s: '1', n: 7, has: ['+1=0'], lacks: ['+1-0'] },
     ] },
