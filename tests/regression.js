@@ -231,6 +231,19 @@
     // 要按正文字体的形状认；= 的两横同时被读成横线，不能再当上划线；一条拆成几段的路径不能从页面原点画起。
     { file: '2010/MAV/2010 MAV Trial Exam 2.pdf', corpus: true, note: 'TITAN P1：轮廓字形 y=1/f(x)、x=a、x=b', checks: [
       { s: '1', n: 1, has: ['y=f(x)', 'y=\\frac{1}{f(x)}', 'asymptotes at \\(x=a\\) and \\(x=b\\)'], lacks: ['\\overline{=}', 'Ι'] },
+      // TITAN P1：括号 (c, 1/d) 由轮廓恢复；轮廓字自己的边不当横线（3π/2 不能排成带上划线的 �，减号两条边不拼成 -/-）。
+      { s: '1', n: 1, has: ['\\left( c,\\frac{1}{d} \\right)'] },
+      { s: '1', n: 5, has: ['\\le \\frac{3', '-\\sqrt{3}'], lacks: ['\\overline{�}', '\\frac{-}{-}'] },
+      { s: '1', n: 16, has: ['=0'], lacks: ['=\\theta'] },
+      { s: '2', n: 1, has: ['x\\in \\left[ -1,1 \\right]'], lacks: ['\\overline{[}', '-\\overline{'] },
+    ] },
+    // 同一系列（TITAN P1 矢量证据恢复）：|z| 的竖线在 z、+、i 都是轮廓时也要配对（H069、K108）；一条细竖条的两条边只算一条竖线；
+    // (x-9)^2 的括号组装成盒子后，上标 2 仍是上标，不能自成一行排到括号前面。
+    { file: '2009/MAV/2009 MAV Trial Exam 2.pdf', corpus: true, note: 'TITAN P1：轮廓绝对值、高括号后的指数', checks: [
+      { s: '1', n: 5, has: ['|z|+|z+i|=2'] },
+      { s: '2', n: 2, has: ['|z+1+\\sqrt{3}i|\\le |z|'], lacks: ['||'] },
+      { s: '1', n: 9, has: ['\\frac{2x+1}{\\left( x-9 \\right)^{2}}', '\\frac{B}{\\left( x-3 \\right)^{2}}'], lacks: ['2\\ \\left('] },
+      { s: '1', n: 8, has: ['\\frac{3'], lacks: ['\\overline{�}'] },
     ] },
     // 同一系列（F023）：负号是很薄的填充矩形；0 和 θ 的区别在中间一横，那一横是单独画的细矩形，要归到 θ 这个字形里。
     { file: '2010/MAV/2010 MAV Trial Exam 1.pdf', corpus: true, note: 'TITAN P1：轮廓负号 x³−1、0 和 θ', checks: [
