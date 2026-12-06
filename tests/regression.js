@@ -236,6 +236,11 @@
     // 读到的选项行变多，整页从普通文字行换成了公式还原，Q19 原本可读的选项全变成乱码。
     { file: 'FHS/2021/2021 Unit 3 Methods Exam 2.pdf', corpus: true, note: '扫描页：行内分数的字号规则不能改变整页的还原路线', checks: [
       { s: 'A', n: 19, has: ['A.x=-3,y=2', 'C.x=3,y=2'] },
+      // 第 58 轮：同一基线补字只补字母、数字，句点不能补进分母。
+      { s: 'A', n: 8, lacks: ['\\frac{X}{.3}'] },
+    ] },
+    { file: 'NEAP/2008 NEAP Exam 2.pdf', corpus: true, scan: true, note: '第 58 轮全量：选项 B 是 8/3，句点不能补进分母', checks: [
+      { s: '1', n: 17, has: ['\\frac{8}{3}'], lacks: ['\\frac{8}{.3}'] },
     ] },
     // 放宽的宽度规则只用于单个字母的分子分母：3/2^{4/3}、1/2^{1/5} 的分母底数 2 没收进来时，不能拼成 3/(4/3)、1/(1/5)。
     { file: 'MAV/2021-mav-exam-1.pdf', corpus: true, note: '1/2^{1/5} 的底数 2 不能丢', checks: [

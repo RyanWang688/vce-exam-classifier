@@ -3284,8 +3284,9 @@ function tryFraction(rule, atoms, bars, rules) {
   const lowest = Math.max(...nearAbove.map((a) => a.bottom));
   const highest = Math.min(...nearBelow.map((a) => a.top));
   // 根号、分数这类框的顶/底比同一行的字母远得多（根号的顶是横线）：和已选中的字形同一基线的，也是这一行（第 58 轮 K066：
-  // 分母 x√(x²−49) 的 x 比根号横线低半个字以上，被当成下一行扔掉）。
-  const sameRow = (group, pool) => pool.filter((a) => group.includes(a) || group.some((b) => !a.box && Math.abs(a.y - b.y) <= a.size * 0.15 && a.size >= b.size * 0.8));
+  // 分母 x√(x²−49) 的 x 比根号横线低半个字以上，被当成下一行扔掉）。只补字母、数字：句点、逗号、括号补进来会把
+  // 8/3 变成 8/.3、dx 变成 d,x，把 (t−10) 的括号单独拉进分母（第 58 轮全量 base66 发现）。
+  const sameRow = (group, pool) => pool.filter((a) => group.includes(a) || group.some((b) => !a.box && /[\p{L}\p{N}]/u.test((a.ch || '').normalize('NFKC')) && Math.abs(a.y - b.y) <= a.size * 0.15 && a.size >= b.size * 0.8));
   const above = sameRow(nearAbove.filter((a) => a.bottom >= lowest - a.size * 0.5), nearAbove);
   const below = sameRow(nearBelow.filter((a) => a.top <= highest + a.size * 0.5), nearBelow);
   // 一行文字正好压在分数线上方时，那行字两侧还有内容，不是分子。
