@@ -239,6 +239,28 @@
       { n: 9, has: ['t\\ge 0'] },
       { n: 3, has: ['(\\theta )'] },
     ] },
+    // 同一系列（TITAN P1 全量复核）：轮廓画的 h，竖笔的边和顶上的衬线也被读成斜线 + 横线，不能再拼出一个根号（√√h）。
+    { file: '2009/MAV/2009 MAV Trial Exam 1.pdf', corpus: true, note: 'TITAN P1：轮廓字自身的边不拼根号', checks: [
+      { n: 10, has: ['8\\sqrt{h}\\text{cm}^{3}'], lacks: ['\\sqrt{\\sqrt'] },
+    ] },
+    // 保护（TITAN 全量复核，cd8f73e 的副作用）：分母里补回同一行的字母时，夹在中间的 − 和括号也要一起补，
+    // 否则 π/2 − arccos(2 − x) 的 − 和括号被留在分数外面，quotient rule 的 − 掉到下一行。
+    { file: '2018/2018 Specialist Mathematics NHT Exam 2.pdf', corpus: true, note: 'TITAN：分母 π/2 − arccos(2 − x) 完整', checks: [
+      { n: 3, has: ['\\frac{3x}{\\frac{\\pi }{2}-\\arccos (2-x)}'] },
+    ] },
+    { file: '2004/[Specialist] 2004 Heffernan Exam 2.pdf', corpus: true, note: 'TITAN：quotient rule 分子里的 − 不能掉出分数', checks: [
+      { n: 5, has: ['\\frac{v\\frac{du}{dx}-u\\frac{dv}{dx}}{v^{2}}'] },
+    ] },
+    // 保护（TITAN P1 全量复核）：路径起点修好后，第 8 页的图形区不再盖住整个下半页；选项里斜线拼成的根号，
+    // 左下的小钩是单独的填充轮廓，属于根号，不能变成 √ 前的 �。
+    { file: '2006/NEAP/2006 NEAP Trial Exam 2.pdf', corpus: true, note: 'TITAN P1：根号小钩不是未知符号', checks: [
+      { s: '1', n: 16, has: ['20\\sqrt{2}g', '10\\sqrt{2}g'], lacks: ['�'] },
+    ] },
+    // 保护（TITAN P1 全量复核）：解答里 “Tip” 旁边的手绘小图标由几十块互相叠着的笔触画成，不能认成 ∴、×。
+    // knownParse：这几题的其他公式在 P1 之前就解析失败（另一问题）。
+    { file: '2024/2024 Insight/2024 TE_Specialist Maths 1_Solns.pdf', corpus: true, knownParse: ['1', '3', '4', '5', '10'], note: 'TITAN P1：Tip 图标的笔触不是字形', checks: [
+      { n: 1, lacks: ['{}^{\\therefore }'] }, { n: 3, lacks: ['{}^{\\therefore }'] },
+    ] },
     // 小字号的行内分数（第 54 轮验收 K012）：Word 把行内分数的分子分母排成小字号（7.8 / 11），
     // 分数线在数学轴上，分母低于基线。不能因为字号小就当成上下标（f(x)=^{…}、x=_{b}^{a}）。
     { file: 'QAT/2024-qats-units-3-4-exam-1.pdf', corpus: true, note: 'K012：f(x) = (ax − bx²)/√x、x = a/b 是行内分数，不是上下标', checks: [

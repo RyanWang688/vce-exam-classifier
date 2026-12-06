@@ -3112,7 +3112,14 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = []) {
   if ((window.__adr2Off || {}).outlineText) return { added: [], used: new Set() };
   // 和拉丁字母、数字长得一样的希腊大写字母（Ι 和 1、Ο 和 O）在试卷公式里不会出现，不作候选。
   const refs = [...IMAGE_REFS, ...GLYPH_REFS.filter((ref) => !IMAGE_REFS.some((other) => other.ch === ref.ch))].filter((ref) => !'ΑΒΕΖΗΙΚΜΝΟΡΤΥΧο'.includes(ref.ch));
-  const bodies = outlines.slice(0, 600).filter((o) => !inFigure(o) && o.steps && o.y1 - o.y0 >= 1.5 && o.y1 - o.y0 <= 30 && o.x1 - o.x0 <= 30);
+  const candidates = outlines.slice(0, 600).filter((o) => !inFigure(o) && o.steps && o.y1 - o.y0 >= 1.5 && o.y1 - o.y0 <= 30 && o.x1 - o.x0 <= 30);
+  // 字体里的字形彼此不叠：一块轮廓和至少两块差不多大的轮廓大半重叠，是手绘小图标（Tip 灯泡、铅笔）的笔触，不是字。
+  const area = (o) => Math.max((o.x1 - o.x0) * (o.y1 - o.y0), 1e-6);
+  const stacked = (a, b) => {
+    const overlap = Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+    return overlap >= Math.min(area(a), area(b)) * 0.5 && Math.max(area(a), area(b)) <= Math.min(area(a), area(b)) * 4;
+  };
+  const bodies = candidates.filter((o) => candidates.filter((other) => other !== o && stacked(o, other)).length < 2);
   const added = [];
   const used = new Set();
   // 字形归属：有的字体把一个字拆成几块画（θ 的中间一横、π 的顶横是单独的薄矩形）。被某个字形框住、
@@ -3270,14 +3277,16 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = []) {
   return { added, used };
 }
 
-function outlineAtoms(outlines, atoms, figures, rules = []) {
+function outlineAtoms(outlines, atoms, figures, rules = [], radicals = []) {
   const added = [];
   const inFigure = (o) => figures.some((f) => o.x0 >= f.x0 && o.x1 <= f.x1 && o.y0 >= f.y0 && o.y1 <= f.y1);
+  // 斜线拼成的根号，左下那个小钩常是单独的填充轮廓：它属于根号，不是夹在公式中间的未知符号（√ 前多一个 �）。
+  const inRadicalHook = (o) => radicals.some((r) => r.ruleX0 !== undefined && o.x0 >= r.x0 - 1 && o.x1 <= r.ruleX0 + 0.5 && o.y0 >= r.y0 - 0.5 && o.y1 <= r.bottom + 1);
   const text = outlineTextAtoms(outlines, atoms, inFigure, rules);
   added.push(...text.added);
   outlines.slice(0, 200).forEach((outline) => {
     if (text.used.has(outline)) return;
-    if (inFigure(outline)) return;
+    if (inFigure(outline) || inRadicalHook(outline)) return;
     const middle = (outline.y0 + outline.y1) / 2;
     const gapTo = (a) => Math.max(0, a.x0 - outline.x1, outline.x0 - a.x1);
     const near = atoms.filter((a) => Math.abs(a.y - a.size * 0.3 - middle) <= a.size * 1.4 && gapTo(a) <= a.size * 2.2)
@@ -3525,7 +3534,22 @@ function tryFraction(rule, atoms, bars, rules) {
   // 根号、分数这类框的顶/底比同一行的字母远得多（根号的顶是横线）：和已选中的字形同一基线的，也是这一行（第 58 轮 K066：
   // 分母 x√(x²−49) 的 x 比根号横线低半个字以上，被当成下一行扔掉）。只补字母、数字：句点、逗号、括号补进来会把
   // 8/3 变成 8/.3、dx 变成 d,x，把 (t−10) 的括号单独拉进分母（第 58 轮全量 base66 发现）。
-  const sameRow = (group, pool) => pool.filter((a) => group.includes(a) || group.some((b) => !a.box && /[\p{L}\p{N}]/u.test((a.ch || '').normalize('NFKC')) && Math.abs(a.y - b.y) <= a.size * 0.15 && a.size >= b.size * 0.8));
+  // 补进来的字母之间夹着的运算符、括号也是这一行（TITAN 全量复核：分母 π/2 − arccos(2 − x) 只补了字母，− 和括号被留在分数外）；
+  // 只补夹在中间的，两头的句点、逗号、括号仍然不补。
+  const sameRow = (group, pool) => {
+    const letters = pool.filter((a) => group.includes(a) || group.some((b) => !a.box && /[\p{L}\p{N}]/u.test((a.ch || '').normalize('NFKC')) && Math.abs(a.y - b.y) <= a.size * 0.15 && a.size >= b.size * 0.8));
+    if (letters.length === group.length) return letters;
+    const added = letters.filter((a) => !group.includes(a));
+    const left = Math.min(...letters.map((a) => a.x0));
+    const right = Math.max(...letters.map((a) => a.x1));
+    const onRow = (a) => !a.box && added.some((b) => Math.abs(a.y - b.y) <= b.size * 0.15);
+    const row = pool.filter((a) => letters.includes(a) || (onRow(a) && /^[-−–+=±×÷·()[\]|<>≤≥]$/u.test(a.ch || '') && a.x0 >= left && a.x1 <= right));
+    // 括号配对：( 补进来了、) 在最后一个字母右边，也补上（反过来同理）。
+    const count = (ch) => row.filter((a) => a.ch === ch).length;
+    const opener = pool.filter((a) => a.ch === '(' && onRow(a) && a.x1 <= left).sort((x, y) => y.x0 - x.x0);
+    const closer = pool.filter((a) => a.ch === ')' && onRow(a) && a.x0 >= right).sort((x, y) => x.x0 - y.x0);
+    return [...row, ...closer.slice(0, Math.max(0, count('(') - count(')'))), ...opener.slice(0, Math.max(0, count(')') - count('(')))];
+  };
   const above = sameRow(nearAbove.filter((a) => a.bottom >= lowest - a.size * 0.5), nearAbove);
   const below = sameRow(nearBelow.filter((a) => a.top <= highest + a.size * 0.5), nearBelow);
   // 一行文字正好压在分数线上方时，那行字两侧还有内容，不是分子。
@@ -4371,13 +4395,15 @@ function assemblePrimitives(layout) {
     if (!radicals.some((o) => same(o, r, ['x0', 'x1', 'y0', 'bottom']))) radicals.push(r);
   });
   const diagonals = layout.diagonals || [];
+  const insideOutline = (d) => (layout.outlines || []).some((o) => d.x0 >= o.x0 - 0.3 && d.x1 <= o.x1 + 0.3 && d.y0 >= o.y0 - 0.3 && d.y1 <= o.y1 + 0.3);
   const rules = [];
   layout.rules.forEach((rule) => {
     if (rules.some((o) => same(o, rule, ['x0', 'x1', 'y0', 'y1']))) return;
     const y = (rule.y0 + rule.y1) / 2;
     // 根号的长斜笔从左下升到右上，上端正好接在横线左端。
+    // 填充轮廓画的字（h 的竖笔和顶上的衬线）自身的边也会读成斜线、横线：整个落在一个轮廓里的不拼根号。
     const stem = diagonals.find((d) => d.risesRight && Math.abs(d.x1 - rule.x0) <= 1.5 && Math.abs(d.y0 - y) <= 1.5 && d.y1 - d.y0 >= 4);
-    if (!stem) { rules.push(rule); return; }
+    if (!stem || [stem, rule].every(insideOutline)) { rules.push(rule); return; }
     let x0 = stem.x0;
     let bottom = stem.y1;
     diagonals.forEach((d) => {
@@ -4542,7 +4568,7 @@ function layoutRows(layout, viewport, number) {
       italic: false, bold: false, symbol: true, stacked: true, delim: !isIntegral, tallGlyph: true,
     });
   });
-  const outlined = outlineAtoms(layout.outlines, atoms, layout.figures.filter((f) => (f.x1 - f.x0) * (f.y1 - f.y0) < viewport.width * viewport.height * 0.45), rawRules);
+  const outlined = outlineAtoms(layout.outlines, atoms, layout.figures.filter((f) => (f.x1 - f.x0) * (f.y1 - f.y0) < viewport.width * viewport.height * 0.45), rawRules, layout.radicals);
   atoms.push(...outlined);
   // 画成填充轮廓的字（= 的两横、1 的竖笔和底座）同时被读成了横线、竖线。字已经认出来了，这些线属于字本身，不再当分数线、上划线用。
   const ownedBy = outlined.filter((a) => a.fromOutline);
