@@ -41,6 +41,8 @@ if (ei >= 0) {
   await evaluate(`__try(${JSON.stringify(rels[0])})`);
   await evaluate(`new Promise((r) => { const s = document.createElement('script'); s.src = '/tools/corpus/ocr_route_experiment.js?' + Date.now(); s.onload = r; document.head.append(s); })`);
   await evaluate(`new Promise((r) => { const s = document.createElement('script'); s.src = '/tools/corpus/glyph_dump.js?' + Date.now(); s.onload = r; document.head.append(s); })`);
+  await evaluate(`new Promise((r) => { const s = document.createElement('script'); s.src = '/tools/corpus/outline_probe.js?' + Date.now(); s.onload = r; document.head.append(s); })`);
+  await evaluate(`new Promise((r) => { const s = document.createElement('script'); s.src = '/tools/corpus/titan_ablation.js?' + Date.now(); s.onload = r; document.head.append(s); })`);
   console.log(JSON.stringify(await evaluate(argv[ei + 1]), null, 1));
   ws.close(); proc.kill(); server.close(); process.exit(0);
 }
