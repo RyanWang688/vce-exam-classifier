@@ -243,6 +243,15 @@
     { file: '2009/MAV/2009 MAV Trial Exam 1.pdf', corpus: true, note: 'TITAN P1：轮廓字自身的边不拼根号', checks: [
       { n: 10, has: ['8\\sqrt{h}\\text{cm}^{3}'], lacks: ['\\sqrt{\\sqrt'] },
     ] },
+    // 同一系列（TITAN 报告第 3.4 节）：= 也画成两条很薄的填充矩形。上面那条正好在数学轴附近，
+    // 不能被薄负号规则当成 −（2cos(3x)+1=0 变成 +1-0，意思变了）。
+    { file: 'MAV/2009 MAV Exam 1.pdf', corpus: true, note: 'TITAN：轮廓画的 = 不是 −', checks: [
+      { n: 2, has: ['(x)=0'], lacks: ['(x)-0'] },
+    ] },
+    // knownParse：Q11 的公式乱码在 base65 就已存在（同一字体的函数名、竖线未认出，另一问题）。
+    { file: 'MAV/2009 MAV Exam 2.pdf', corpus: true, knownParse: ['11'], note: 'TITAN：轮廓画的 = 不是 −', checks: [
+      { s: '1', n: 7, has: ['+1=0'], lacks: ['+1-0'] },
+    ] },
     // 保护（TITAN 全量复核，cd8f73e 的副作用）：分母里补回同一行的字母时，夹在中间的 − 和括号也要一起补，
     // 否则 π/2 − arccos(2 − x) 的 − 和括号被留在分数外面，quotient rule 的 − 掉到下一行。
     { file: '2018/2018 Specialist Mathematics NHT Exam 2.pdf', corpus: true, note: 'TITAN：分母 π/2 − arccos(2 − x) 完整', checks: [

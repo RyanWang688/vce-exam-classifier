@@ -3133,6 +3133,10 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = []) {
     const x0 = Math.min(top.x0, bottom.x0);
     const x1 = Math.max(top.x1, bottom.x1);
     if (pieces.some((o) => Math.abs(o.x0 - x0) < 0.3 && Math.abs(o.y0 - y0) < 0.3)) return;
+    // 这对横线是某块轮廓自己的边（轮廓画的 = 的两横）：四个角都是那块轮廓路径上的点，墨迹已经在字形里，
+    // 不能再配成薄块并进去（同一处画两遍，= 被认成 −）。θ 那一横是单独画的，不在 θ 的路径上。
+    const corner = (o, x, y) => o.steps.some((step) => (step.points || []).some(([px, py]) => Math.abs(px - x) < 0.1 && Math.abs(py - y) < 0.1));
+    if (candidates.some((o) => [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].every(([x, y]) => corner(o, x, y)))) return;
     pieces.push({ x0, x1, y0, y1, fromEdges: true, steps: [{ points: [[x0, y0]] }, { line: true, points: [[x1, y0]] }, { line: true, points: [[x1, y1]] }, { line: true, points: [[x0, y1]] }, { close: true, points: [] }] });
   }));
   const owners = new Map();
