@@ -358,9 +358,17 @@
     { file: 'QAT/2016-qats-exam-2.pdf', corpus: true, note: 'TITAN：普通括号不能被拉出 T(t)', checks: [
       { s: 'B', n: 1, has: ['T(t)=20-4\\cos '] },
       // TITAN P1（lineMerge）：标注不可信的单字形高括号也按高括号排版，同基线的两行合并，矩阵和 f(x) 都对。
-      // TITAN P1（base81 复核）：同基线的几个高盒子从左往右归行，E. 和后面的公式在同一行。
-      { s: 'A', n: 9, hasLine: ['E. \\(\\frac{2!}{1!1!}'] },
       { s: 'A', n: 10, has: ['T\\left( \\begin{bmatrix} x \\\\ y \\end{bmatrix} \\right)=\\begin{bmatrix} 2 & 0 \\\\ 0 & -1 \\end{bmatrix}\\begin{bmatrix} x \\\\ y \\end{bmatrix}+\\begin{bmatrix} -1 \\\\ 2 \\end{bmatrix}'] },
+      // TITAN P1（base81 复核）：同基线的几个高盒子先归能归进已有行的，E. 和后面的公式在同一行。
+      { s: 'A', n: 9, hasLine: ['E. \\(\\frac{2!}{1!1!}'] },
+    ] },
+    // 保护（TITAN base82 复核）：同基线高盒子不能固定从左往右归行——公式在句首时最左边的盒子离正文最远，会自成一行排到句子后面。
+    { file: '2010/MAV/2010 MAV Trial Exam 2.pdf', corpus: true, note: 'TITAN：句首的高括号公式和 simplifies to 同一行', checks: [
+      { s: '1', n: 8, hasLine: ['(a\\operatorname{cis} (\\frac{\\pi }{3}))^{3}(b\\operatorname{cis} (\\frac{\\pi }{6}))^{2}\\) simplifies to'] },
+    ] },
+    // knownParse：Q16 的 ° 公式解析失败在本轮之前就有（另一问题）。
+    { file: 'SACE/2016.pdf', corpus: true, note: 'TITAN：置信区间两个根号在同一行', knownParse: ['16'], checks: [
+      { n: 16, hasLine: ['p\\quad 1.96\\sqrt{\\frac{p(1-p)}{n}'] },
     ] },
     // 保护（TITAN 全量复核 base75，5fb98db 的副作用）：字形轮廓不当图的曲线以后，散点图的点、网络图的节点、坐标轴的箭头
     // 也是填充轮廓，图没认出来，坐标刻度、节点的点漏进题干。字形轮廓连成的一片还要有坐标轴、连线或很多段线才是图。
