@@ -1,0 +1,110 @@
+{
+  "contract_version": "1.0",
+  "subject": "vce-mathematical-methods",
+  "version": "vcaa-2023-2027",
+  "source": "https://www.vcaa.vic.edu.au/sites/default/files/2025-10/2023MathematicsSD.docx",
+  "skills": [
+    {
+      "id": "factor-polynomial",
+      "unit": 1,
+      "area": "Algebra",
+      "topic": "Polynomials",
+      "subtopic": "Factorisation",
+      "micro_skill": "Factor a monic quadratic",
+      "prerequisites": [],
+      "objective": "Expose zero factors in a quadratic",
+      "operation": "Factorise",
+      "misconception": "Confuse the product and sum of the roots",
+      "assessment_form": "short-response",
+      "cognitive_demand": "routine",
+      "technology_policy": "technology-free practice",
+      "source_section": "Unit 1, Algebra, number and structure"
+    },
+    {
+      "id": "solve-quadratic",
+      "unit": 1,
+      "area": "Algebra",
+      "topic": "Equations",
+      "subtopic": "Quadratic equations",
+      "micro_skill": "Determine the real solution set",
+      "prerequisites": [
+        "factor-polynomial"
+      ],
+      "objective": "Find and justify all real solutions of a quadratic equation",
+      "operation": "Solve over the reals",
+      "misconception": "Discard a root by dividing by an expression that may be zero",
+      "assessment_form": "short-response",
+      "cognitive_demand": "application",
+      "technology_policy": "technology-free practice",
+      "source_section": "Unit 1, Algebra, number and structure"
+    },
+    {
+      "id": "power-rule",
+      "unit": 2,
+      "area": "Calculus",
+      "topic": "Differentiation",
+      "subtopic": "Polynomial derivatives",
+      "micro_skill": "Apply the power rule",
+      "prerequisites": [],
+      "objective": "Differentiate polynomial terms with respect to the input",
+      "operation": "Differentiate",
+      "misconception": "Retain the original exponent after differentiation",
+      "assessment_form": "short-response",
+      "cognitive_demand": "routine",
+      "technology_policy": "technology-free practice",
+      "source_section": "Unit 2, Calculus"
+    },
+    {
+      "id": "chain-rule",
+      "unit": 3,
+      "area": "Calculus",
+      "topic": "Differentiation",
+      "subtopic": "Composite functions",
+      "micro_skill": "Differentiate a composite polynomial",
+      "prerequisites": [
+        "power-rule"
+      ],
+      "objective": "Differentiate a composite function and account for its inner derivative",
+      "operation": "Differentiate a composition",
+      "misconception": "Omit the derivative of the inner function",
+      "assessment_form": "short-response",
+      "cognitive_demand": "application",
+      "technology_policy": "technology-free practice",
+      "source_section": "Units 3 and 4, Calculus"
+    },
+    {
+      "id": "bernoulli-trials",
+      "unit": 4,
+      "area": "Probability and statistics",
+      "topic": "Discrete random variables",
+      "subtopic": "Bernoulli trials",
+      "micro_skill": "Identify repeated binary trials",
+      "prerequisites": [],
+      "objective": "Identify independent repeated trials with a common success probability",
+      "operation": "Identify model assumptions",
+      "misconception": "Treat dependent trials as independent",
+      "assessment_form": "short-response",
+      "cognitive_demand": "routine",
+      "technology_policy": "technology-free practice",
+      "source_section": "Units 3 and 4, Data analysis, probability and statistics"
+    },
+    {
+      "id": "binomial-event",
+      "unit": 4,
+      "area": "Probability and statistics",
+      "topic": "Discrete distributions",
+      "subtopic": "Binomial distribution",
+      "micro_skill": "Calculate an exact binomial event probability",
+      "prerequisites": [
+        "bernoulli-trials"
+      ],
+      "objective": "Translate a count event and calculate its binomial probability",
+      "operation": "Calculate a binomial probability",
+      "misconception": "Confuse an exact count with a cumulative event",
+      "assessment_form": "short-response",
+      "cognitive_demand": "application",
+      "technology_policy": "technology-free practice",
+      "source_section": "Units 3 and 4, Data analysis, probability and statistics"
+    }
+  ]
+}
