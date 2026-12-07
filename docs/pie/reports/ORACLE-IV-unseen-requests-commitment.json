@@ -1,0 +1,11 @@
+{
+  "protocol": "oracle-iv-combination-holdout/v1",
+  "sha256": "70b1494a99c05c949bcf00359608a89ffb8f9df888ce50159adeb9f1c4e4eef9",
+  "rows": 30,
+  "per_form": {
+    "Exam 1": 10,
+    "Exam 2 / A": 10,
+    "Exam 2 / B": 10
+  },
+  "state": "SEALED UNTIL PLANNER COMMIT"
+}
