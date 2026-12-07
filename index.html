@@ -3423,9 +3423,13 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
           // 下限 0.85：再小就是上下标（另有按小字号重认的路线），按正文字号认会把 a² 的 ² 当成正常的 2。
           if (own < size * 0.85 || own > size * 1.4) continue;
           const sig = outlineSignature(outline, outline.y1, own);
-          const ch = sig ? decideOutline(sig) : UNKNOWN_GLYPH;
+          const info = {};
+          const ch = sig ? decideOutline(sig, info) : UNKNOWN_GLYPH;
           // 只接受数字、拉丁字母和 π：字号是推出来的，形近的希腊大写（λ 认成 Π）不能靠这条路线进来。
           if (!/^[0-9A-Za-zπ]$/u.test(ch.normalize('NFKC'))) continue;
+          // 而且要比得很像（≤0.20）：公式里认出的字都在 0.19 以内；图、校徽里的轮廓被硬认成 C、F、1、i 的在 0.21 以上
+          // （base75 全量复核：VCAA 2020 FM2 的圆柱图、SACE 2017 的校徽、Insight 2021 的切线标注）。
+          if (!(info.score <= 0.2)) continue;
           const ref = refs.find((r) => r.ch === ch);
           if (!ref || ref.bottom > 0.06) continue;
           const refTall = ref.top >= 0.58;
@@ -3763,7 +3767,11 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
     // 上标不能给正常字定尺寸：借来的轮廓字字号明显小于这个轮廓的高度时不用（(x-9)^2 的 ) 借了上标 2 的字号 7，括号被当成小字）。
     const neighbours = (window.__adr2Off || {}).outlineNeighbours ? atoms
       : [...atoms, ...text.added.filter((a) => a.size >= (outline.y1 - outline.y0) * 0.75)];
-    const near = neighbours.filter((a) => Math.abs(a.y - a.size * 0.3 - middle) <= a.size * 1.4 && gapTo(a) <= a.size * 2.2)
+    // TITAN P1：整个轮廓都在某个字的基线以下 0.4 个字号还多的，不在那一行上，不能借那一行的基线
+    // （MAV 2009 Exam 2：Q15 公式里积分号的上限落到上面标题 Question 15 的基线上，夹进 Qu 和 estion 之间，标题认不出，Q15 并进 Q14）。
+    // 只排除正文、标题这种文字层邻居；公式里的轮廓字母（波浪号、积分号下面那种）照旧当邻居
+    const below = (a) => !(window.__adr2Off || {}).nearBelow && !a.fromOutline && outline.y0 > a.y + a.size * 0.4;
+    const near = neighbours.filter((a) => Math.abs(a.y - a.size * 0.3 - middle) <= a.size * 1.4 && gapTo(a) <= a.size * 2.2 && !below(a))
       .sort((a, b) => gapTo(a) + Math.abs(a.y - middle) - gapTo(b) - Math.abs(b.y - middle))[0];
     if (!near) return;
     const signature = outlineSignature(outline, near.y, near.size);
