@@ -3144,7 +3144,11 @@ async function resolveGlyphs(glyphs, context = {}) {
     const info = {};
     let ch = signature ? matchGlyph(signature, refs, false, trusted ? glyph.clean : '', info) : (loaded ? ' ' : UNKNOWN_GLYPH);
     let source = signature ? 'shape' : 'no-ink';
-    if (ch === UNKNOWN_GLYPH && trusted && labels.get(`${glyph.font}\n${glyph.clean}`).size === 1) { ch = glyph.clean; source = 'label'; }
+    // TITAN P1：比一行还高（上下合计超过 1.05 em）的字形只能是括号、积分号、求和号这类伸缩符号。标注是数字、字母、标点的
+    // 不可信（TSSM 2019 Exam 2 A Q13：Word 的单字形高括号 ( [ ] ) 被标成 . 0 1 /，矩阵整个散掉，H030）。交给下面的形状和尺寸变体判断。
+    const tallLabel = signature && signature.top - -signature.bottom > 1.05 && !/^[()[\]{}|‖∫∬∭∮∑∏√⟨⟩⌈⌉⌊⌋⎛-⎿]/u.test(glyph.clean) &&
+      !(window.__adr2Off || {}).tallLabel;
+    if (ch === UNKNOWN_GLYPH && trusted && !tallLabel && labels.get(`${glyph.font}\n${glyph.clean}`).size === 1) { ch = glyph.clean; source = 'label'; }
     if (ch === UNKNOWN_GLYPH && signature) { ch = matchGlyph(signature, refs, true, trusted ? glyph.clean : '', info); source = 'shape-relaxed'; }
     // 一个字形就画完的高括号（尺寸变体）：位图和同一种括号的上、下段都一样像，它就是这种括号本身。
     if (ch === UNKNOWN_GLYPH && signature && signature.top - -signature.bottom > 1.05 && info.relaxedTop) {
@@ -3177,13 +3181,16 @@ async function resolveGlyphs(glyphs, context = {}) {
     if (ch === UNKNOWN_GLYPH) source = 'rejected';
     const twin = settleBarTwin(ch, signature);
     if (twin !== ch) { ch = twin; source = `${source}+bar`; }
-    found.set(key, { ch, source, alternatives: info.alternatives || null });
+    // 标注被否决、按形状认成括号的高字形：记下墨迹的上下范围，排版时当高括号（见 makeAtom）。
+    const tall = tallLabel && hasChar('()[]{}', ch) ? { top: signature.top, bottom: signature.bottom } : null;
+    found.set(key, { ch, source, alternatives: info.alternatives || null, tall });
   }
   glyphs.forEach((glyph) => {
     if (glyph.ch !== undefined) return;
     const hit = found.get(`${glyph.font}\n${glyph.fontChar}`) || { ch: UNKNOWN_GLYPH, source: 'rejected', alternatives: null };
     settle(glyph, hit.ch);
     if (hit.alternatives) glyph.alternatives = hit.alternatives;
+    if (hit.tall) glyph.tallInk = hit.tall;
     if (hit.source !== 'space' && hit.source !== 'no-ink' && hit.source !== 'label-kept') note(glyph, glyph.ch, hit.source, hit.alternatives);
   });
 }
@@ -3840,6 +3847,16 @@ function makeAtom(glyph) {
   if (/MathExtension|CMEX/i.test(glyph.fontName) && hasChar('()[]{}', glyph.ch)) {
     const top = glyph.y - 1;
     const bottom = glyph.y + glyph.size * (hasChar('{}', glyph.ch) ? 3.4 : 2.1); // 花括号通常跨三行。
+    return {
+      ch: glyph.ch, x0: glyph.x0, x1: glyph.x1, y: (top + bottom) / 2 + glyph.size * 0.28, size: glyph.size, top, bottom,
+      italic: false, bold: false, symbol: true, delim: true, stacked: true,
+    };
+  }
+  // TITAN P1：Word 的单字形高括号（标注不可信、按形状认出，见 resolveGlyphs 的 tallLabel）：按墨迹的真实上下范围做高括号，
+  // 里面上下两行的矩阵元素才能归进括号（TSSM 2019 Exam 2 A Q13）。
+  if (glyph.tallInk && hasChar('()[]{}', glyph.ch)) {
+    const top = glyph.y - glyph.size * glyph.tallInk.top;
+    const bottom = glyph.y + glyph.size * glyph.tallInk.bottom;
     return {
       ch: glyph.ch, x0: glyph.x0, x1: glyph.x1, y: (top + bottom) / 2 + glyph.size * 0.28, size: glyph.size, top, bottom,
       italic: false, bold: false, symbol: true, delim: true, stacked: true,

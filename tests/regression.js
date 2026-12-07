@@ -338,6 +338,13 @@
     { file: '../newcorpus/vcaa/2020furmath2-w.pdf', corpus: true, note: 'TITAN：图里的轮廓不能认成 CC', checks: [
       { s: 'C', n: 1, lacks: ['�CC'] },
     ] },
+    // TITAN P1（H030）：Word 的单字形高括号（Cambria Math）标注是 . 0 1 /，比一行还高的字形不信这种标注，按形状认成括号，
+    // 并按墨迹高度当高括号，矩阵元素才能归进括号。
+    { file: 'TSSM/2019-tssm-exam-2.pdf', corpus: true, note: 'TITAN：单字形高括号 ( [ ] ) 不是 . 0 1 /', checks: [
+      { s: 'A', n: 13, has: ['T\\left( \\begin{bmatrix} x \\\\ y \\end{bmatrix} \\right)=\\begin{bmatrix} -2 & 0 \\\\ 0 & 1 \\end{bmatrix}\\begin{bmatrix} x \\\\ y \\end{bmatrix}+\\begin{bmatrix} 3 \\\\ 4 \\end{bmatrix}',
+        '\\begin{bmatrix} -1 & 0 \\\\ 0 & 2 \\end{bmatrix}'], lacks: ['T.0y1/'] },
+      { s: 'A', n: 1, has: ['-2\\cos \\left( \\frac{x-\\pi }{4} \\right)-1'] },
+    ] },
     // 保护（TITAN 全量复核 base75，5fb98db 的副作用）：字形轮廓不当图的曲线以后，散点图的点、网络图的节点、坐标轴的箭头
     // 也是填充轮廓，图没认出来，坐标刻度、节点的点漏进题干。字形轮廓连成的一片还要有坐标轴、连线或很多段线才是图。
     { file: '../newcorpus/vcaa/2023genmath1-w.pdf', corpus: true, note: 'TITAN：点图的刻度不进题干', checks: [
