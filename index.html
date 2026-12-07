@@ -4569,7 +4569,11 @@ function splitLines(atoms) {
       const a = lines[i - 1];
       const b = lines[i];
       const s = Math.min(a.size, b.size);
-      if (Math.abs(a.size - b.size) <= s * 0.1 && Math.abs(a.y - b.y) <= s * 0.1) {
+      // 只合并左右交错的两行（括号那一行落在正文那一行的横向范围里）；并排、互不重叠的两块（一排选项矩阵）照旧分开。
+      const span = (line) => [Math.min(...line.atoms.map((x) => x.x0)), Math.max(...line.atoms.map((x) => x.x1))];
+      const [a0, a1] = span(a);
+      const [b0, b1] = span(b);
+      if (Math.abs(a.size - b.size) <= s * 0.1 && Math.abs(a.y - b.y) <= s * 0.1 && Math.min(a1, b1) - Math.max(a0, b0) > 0) {
         const main = a.atoms.length >= b.atoms.length ? a : b;
         a.atoms.push(...b.atoms);
         a.y = main.y;
