@@ -3181,8 +3181,9 @@ async function resolveGlyphs(glyphs, context = {}) {
     if (ch === UNKNOWN_GLYPH) source = 'rejected';
     const twin = settleBarTwin(ch, signature);
     if (twin !== ch) { ch = twin; source = `${source}+bar`; }
-    // 标注被否决、按形状认成括号的高字形：记下墨迹的上下范围，排版时当高括号（见 makeAtom）。
-    const tall = tallLabel && hasChar('()[]{}', ch) ? { top: signature.top, bottom: signature.bottom } : null;
+    // 按形状认成括号的高字形（标注被否决，或标注本来就不可信：埃塞俄比亚文、空白）：记下墨迹的上下范围，排版时当高括号（见 makeAtom）。
+    // 同一行普通括号被拉到另一行的问题由 splitLines 的同基线合并处理（lineMerge）。
+    const tall = (tallLabel || (!(window.__adr2Off || {}).tallUntrusted && !trusted && signature && signature.top - -signature.bottom > 1.05)) && hasChar('()[]{}', ch) ? { top: signature.top, bottom: signature.bottom } : null;
     found.set(key, { ch, source, alternatives: info.alternatives || null, tall });
   }
   glyphs.forEach((glyph) => {
@@ -4559,6 +4560,24 @@ function splitLines(atoms) {
     if (best) best.atoms.push(atom);
     else lines.push({ y: atom.y, size: atom.size, atoms: [atom] });
   });
+  // TITAN P1：同字号、基线相差不到 0.1 个字号的两行是同一行。按 y 先后归行时，比正文略高的普通括号会先自成一行，
+  // 隔得远的高括号盒子归不进去另起一行，正文字母再按距离归到高括号那一行，括号和指数就被留在另一行
+  // （Engage 2012 Exam 1 Q1b：f(x)=sin(2x)e^{3x} 和 f′(π/2) 同一行，页面上有 14 pt 标题，正文都按小字排序）。
+  if (!(window.__adr2Off || {}).lineMerge) {
+    lines.sort((a, b) => a.y - b.y);
+    for (let i = lines.length - 1; i > 0; i--) {
+      const a = lines[i - 1];
+      const b = lines[i];
+      const s = Math.min(a.size, b.size);
+      if (Math.abs(a.size - b.size) <= s * 0.1 && Math.abs(a.y - b.y) <= s * 0.1) {
+        const main = a.atoms.length >= b.atoms.length ? a : b;
+        a.atoms.push(...b.atoms);
+        a.y = main.y;
+        a.size = main.size;
+        lines.splice(i, 1);
+      }
+    }
+  }
   return lines.sort((a, b) => a.y - b.y);
 }
 

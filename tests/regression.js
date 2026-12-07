@@ -348,10 +348,13 @@
     // 保护（复核 base78）：只否决会被采用的可信标注。标注本来就不可信（埃塞俄比亚文、空白）的字体按形状认得好好的，
     // 不能因为同一行有高括号就把 f(x)、T(t) 的普通括号拉到另一行。
     { file: 'Engage/2012 Engage Exam 1.pdf', corpus: true, note: 'TITAN：普通括号不能被拉出 f(x)', checks: [
-      { n: 1, has: ['f(x)=\\sin (2x)e^{3x}'] },
+      { n: 1, has: ['f(x)=\\sin (2x)e^{3x}', "f^{'}\\left( \\frac{\\pi }{2} \\right)"] },
+      { n: 4, has: ['T\\left( \\begin{bmatrix} x \\\\ y \\end{bmatrix} \\right)=A\\begin{bmatrix} x \\\\ y \\end{bmatrix}+b'] },
     ] },
     { file: 'QAT/2016-qats-exam-2.pdf', corpus: true, note: 'TITAN：普通括号不能被拉出 T(t)', checks: [
       { s: 'B', n: 1, has: ['T(t)=20-4\\cos '] },
+      // TITAN P1（lineMerge）：标注不可信的单字形高括号也按高括号排版，同基线的两行合并，矩阵和 f(x) 都对。
+      { s: 'A', n: 10, has: ['T\\left( \\begin{bmatrix} x \\\\ y \\end{bmatrix} \\right)=\\begin{bmatrix} 2 & 0 \\\\ 0 & -1 \\end{bmatrix}\\begin{bmatrix} x \\\\ y \\end{bmatrix}+\\begin{bmatrix} -1 \\\\ 2 \\end{bmatrix}'] },
     ] },
     // 保护（TITAN 全量复核 base75，5fb98db 的副作用）：字形轮廓不当图的曲线以后，散点图的点、网络图的节点、坐标轴的箭头
     // 也是填充轮廓，图没认出来，坐标刻度、节点的点漏进题干。字形轮廓连成的一片还要有坐标轴、连线或很多段线才是图。
