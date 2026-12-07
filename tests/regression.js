@@ -120,6 +120,13 @@
     // ADR-002（统一空间模型）的底线用例：来自第 48 轮 112 题原文审查（F 编号），对照原卷页面写出。只作为必须通过的底线，不作为成绩。
     { file: '2020/MAV/2020-mav-exam-2.pdf', corpus: true, note: 'F050：选项 B 的积分上限 π/4 不能被旁边的根号拿去当根指数', checks: [
       { s: 'A', n: 8, has: ['\\int_{0}^{\\frac{\\pi }{4}}\\sqrt{8'], lacks: ['\\sqrt[\\frac'] },
+      // TITAN P1：OA⃗ 的箭头轮廓只画了右边一段，杆的其余部分是几段细横线；箭头要接上这些横线、盖住整个 OA，
+      // 不能变成 O 上的上划线 + A 上的箭头。O 本身认不出时留 �（它仍在箭头里）。
+      { s: 'A', n: 13, has: ['\\overrightarrow{�A}=-2\\underset{\\sim}{i}', '\\overrightarrow{�C}=2\\underset{\\sim}{i}'], lacks: ['\\overline{�}'] },
+    ] },
+    // TITAN P1：公式外面画了一个框（被当成图），框里的箭头轮廓不能因为“在图里”被丢掉，杆也不能变成上划线。
+    { file: '2001/[Specialist] 2001 MAV Exam 1.pdf', corpus: true, note: 'TITAN P1：框里的向量箭头', checks: [
+      { s: 'A', n: 1, has: ['\\overrightarrow{OA}=2', '\\overrightarrow{OB}=3', '\\overrightarrow{AB}'], lacks: ['\\overline{OA}', '\\overline{OB}'] },
     ] },
     { file: '2024/2024SM2-nht-w.pdf', corpus: true, note: 'F088：选项 A 的下标 n−1 不能被题干积分吸成下限', checks: [
       { s: 'A', n: 11, has: ['I_{n-1}'], lacks: ['\\int_{1\\ n-1}'] },

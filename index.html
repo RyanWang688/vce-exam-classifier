@@ -3560,7 +3560,8 @@ function arrowGlyph(outline) {
   if (leftY1 - leftY0 > h * 0.35 || Math.abs((leftY0 + leftY1) / 2 - mid) > h * 0.2) return false;
   const tip = points.filter((p) => p[0] >= outline.x1 - Math.max(0.2, w * 0.03));
   if (!tip.length || tip.some((p) => Math.abs(p[1] - mid) > h * 0.25)) return false;
-  return points.filter((p) => p[1] <= outline.y0 + h * 0.15 || p[1] >= outline.y1 - h * 0.15).every((p) => p[0] >= outline.x0 + w * 0.5);
+  if (!points.filter((p) => p[1] <= outline.y0 + h * 0.15 || p[1] >= outline.y1 - h * 0.15).every((p) => p[0] >= outline.x0 + w * 0.5)) return false;
+  return { shaftY: (leftY0 + leftY1) / 2 };
 }
 
 // TITAN P1：向量下方的波浪线画成一块轮廓（MAV 2010 Trial 2 Q14、Q15 的 i~、a~）：扁、带曲线、左边高右边低的一段 ~。
@@ -3614,16 +3615,33 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
   }
   outlines.slice(0, 200).forEach((outline) => {
     if (text.used.has(outline) || outline.wide) return;
-    if (inFigure(outline) || inRadicalHook(outline)) return;
     // 向量箭头：自己拥有自己的边（横杆不再当上划线），交给 applyArrows 盖到下面的字母上。
     // 只有正下方紧贴着字母时才是向量箭头；同一行里的箭头（f: R → R）照旧走字形匹配。
+    // 放在“图里的轮廓不要”之前：MathType 公式外面常有一个画出来的框，被当成图（MAV 2001 Exam 1 Q1 的 OA⃗、OB⃗ 在框里，
+    // 箭头被丢、横杆成了上划线）。正下方紧贴着字母这一条已经说明它是公式里的箭头。
     const letterBelow = (a) => /^\p{L}$/u.test(a.ch || '') && a.top - outline.y1 >= -1 && a.top - outline.y1 <= a.size * 0.6 &&
       centerX(a) >= outline.x0 - 4 && centerX(a) <= outline.x1 + 4;
-    if (arrowGlyph(outline) && [...atoms, ...text.added].some(letterBelow)) {
-      added.push({ ch: '→', outlineArrow: true, x0: outline.x0, x1: outline.x1, y: outline.y1, size: (outline.y1 - outline.y0) * 2.5,
-        top: outline.y0, bottom: outline.y1, italic: false, bold: false, symbol: true, fromOutline: true });
-      return;
+    const arrow = !inRadicalHook(outline) && arrowGlyph(outline);
+    if (arrow) {
+      // 箭头杆可能只画了一小段，其余是左边几段相接的细横线（MAV 2020 Exam 2 Q13：OA⃗ 的轮廓只盖住 A）。
+      // 顺着杆的高度往左接上相接的横线，箭头才盖得住整个 OA。
+      let x0 = outline.x0;
+      for (let grown = true; grown;) {
+        grown = false;
+        rules.forEach((r) => {
+          if (r.x0 < x0 - 0.3 && r.x1 >= x0 - 1 && r.x1 - r.x0 <= 30 && Math.abs((r.y0 + r.y1) / 2 - arrow.shaftY) <= 0.6) { x0 = r.x0; grown = true; }
+        });
+      }
+      const span = { ...outline, x0 };
+      const under = (a) => letterBelow(a) || (/^\p{L}$/u.test(a.ch || '') && a.top - outline.y1 >= -1 && a.top - outline.y1 <= a.size * 0.6 &&
+        centerX(a) >= span.x0 - 4 && centerX(a) <= span.x1 + 4);
+      if ([...atoms, ...text.added].some(under)) {
+        added.push({ ch: '→', outlineArrow: true, x0, x1: outline.x1, y: outline.y1, size: (outline.y1 - outline.y0) * 2.5,
+          top: Math.min(outline.y0, arrow.shaftY - 0.6), bottom: outline.y1, italic: false, bold: false, symbol: true, fromOutline: true });
+        return;
+      }
     }
+    if (inFigure(outline) || inRadicalHook(outline)) return;
     // 向量下方的波浪线：正上方紧贴着一个字母。
     const letterAbove = (a) => /^\p{L}$/u.test(a.ch || '') && outline.y0 - a.bottom >= -0.5 && outline.y0 - a.bottom <= a.size * 0.4 &&
       Math.min(a.x1, outline.x1) - Math.max(a.x0, outline.x0) >= (outline.x1 - outline.x0) * 0.5;
@@ -3836,7 +3854,8 @@ function applyArrows(atoms) {
     // 轮廓画的箭头（arrowGlyph）：字母紧贴在箭头下方，按箭头的底边和字母的顶边比，不按 Symbol 字体的基线差。
     const below = (a) => (arrow.outlineArrow ? a.top - arrow.bottom >= -1 && a.top - arrow.bottom <= a.size * 0.6
       : a.y - arrow.y >= 5 && a.y - arrow.y <= 14);
-    const letters = atoms.filter((a) => (arrow.outlineArrow ? /^\p{L}$/u.test(a.ch || '') && !a.box : /^[A-Z]$/.test(a.ch)) && below(a) &&
+    // 箭头下认不出的字（�）也在箭头里，不能把它挤到箭头外面（MAV 2020 Exam 2 Q13 的 O 认不出时）。
+    const letters = atoms.filter((a) => (arrow.outlineArrow ? (/^\p{L}$/u.test(a.ch || '') || a.ch === UNKNOWN_GLYPH) && !a.box : /^[A-Z]$/.test(a.ch)) && below(a) &&
       centerX(a) >= arrow.x0 - 4 && centerX(a) <= arrow.x1 + 4);
     // 下面没有字母的轮廓箭头不当成 → 写进公式（它是箭头记号，不是关系符）。
     if (!letters.length || letters.length > 3) { if (arrow.outlineArrow) used.add(arrow); return; }
