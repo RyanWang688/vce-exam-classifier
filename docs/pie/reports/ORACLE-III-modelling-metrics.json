@@ -1,0 +1,420 @@
+{
+  "development_prototypes": 12,
+  "verified_vector_cases": 6,
+  "verified_vector_editions": 12,
+  "elapsed_s": 2.267,
+  "paid_calls": 0,
+  "cases": [
+    {
+      "code": "M01",
+      "mechanism": "Read the condition for a stock turning point, then accumulate to that time.",
+      "level_3": "BLOCKED",
+      "editions": [
+        {
+          "svg_sha256": "1a101ffbfc622b243af173543864dc5e2b066362e9fc835dbd5fedf2f5c287eb",
+          "rendered_png_sha256": "fc9ac114a647eee1f96ac399acd39cf83f809d58d70e743d0d76be8a4da6def1"
+        },
+        {
+          "svg_sha256": "4deb71ec955f214b72d664f436efe6f22d5713592d7dfd52c857ff58be906096",
+          "rendered_png_sha256": "18c7ea55444801e223a7ea6db0775d560655b356ef4d2556f6e4824b886b7dd5"
+        }
+      ],
+      "answers": [
+        "3",
+        "23"
+      ],
+      "reasoning": [
+        {
+          "operation": "root",
+          "dependencies": []
+        },
+        {
+          "operation": "evaluate",
+          "dependencies": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "code": "M02",
+      "mechanism": "Convert a comparison of two position curves into a root of their difference.",
+      "level_3": "BLOCKED",
+      "editions": [
+        {
+          "svg_sha256": "a9ce5d108a2b44b4328bf39c8b3dbf3b63cf24380faedf802c6a0d5c756838b8",
+          "rendered_png_sha256": "20aaa2f60bbc0f0113d08432c26bee2ae4346e9ab63d967cf0fdaf25f054771b"
+        },
+        {
+          "svg_sha256": "ff04d3da34ab79a554ae3dea55463176c30f56f61a0f4b1b4ec6dd7a747c3f5a",
+          "rendered_png_sha256": "d3d7cc38151e19868cb40c769d3446a415fbb96a5a2a80cfa1a21a73cbfb55f0"
+        }
+      ],
+      "answers": [
+        "4",
+        "9"
+      ],
+      "reasoning": [
+        {
+          "operation": "root",
+          "dependencies": []
+        },
+        {
+          "operation": "value",
+          "dependencies": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "code": "M03",
+      "mechanism": "Constrain periodic inversion to the observed cycle branch.",
+      "level_3": "BLOCKED",
+      "editions": [],
+      "answers": [
+        "2",
+        "12"
+      ],
+      "reasoning": [
+        {
+          "operation": "evaluate",
+          "dependencies": []
+        },
+        {
+          "operation": "evaluate",
+          "dependencies": [
+            0
+          ]
+        },
+        {
+          "operation": "root",
+          "dependencies": [
+            1
+          ]
+        },
+        {
+          "operation": "period",
+          "dependencies": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "code": "M04",
+      "mechanism": "Find an event time by inversion and use it in a later derivative.",
+      "level_3": "BLOCKED",
+      "editions": [],
+      "answers": [
+        "12",
+        "-5*log(2)/2"
+      ],
+      "reasoning": [
+        {
+          "operation": "evaluate",
+          "dependencies": []
+        },
+        {
+          "operation": "root",
+          "dependencies": [
+            0
+          ]
+        },
+        {
+          "operation": "rate",
+          "dependencies": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "code": "M05",
+      "mechanism": "Set and optimise a realistic objective under a resource cap.",
+      "level_3": "BLOCKED",
+      "editions": [],
+      "answers": [
+        "8",
+        "128"
+      ],
+      "reasoning": [
+        {
+          "operation": "evaluate",
+          "dependencies": []
+        },
+        {
+          "operation": "maximiser",
+          "dependencies": [
+            0
+          ]
+        },
+        {
+          "operation": "value",
+          "dependencies": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "code": "M06",
+      "mechanism": "Eliminate a dimension, preserve both inverse solutions and compare constrained extrema.",
+      "level_3": "BLOCKED",
+      "editions": [],
+      "answers": [
+        "(3, 4)",
+        "49/2"
+      ],
+      "reasoning": [
+        {
+          "operation": "evaluate",
+          "dependencies": []
+        },
+        {
+          "operation": "zeros",
+          "dependencies": [
+            0
+          ]
+        },
+        {
+          "operation": "peak",
+          "dependencies": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "code": "M07",
+      "mechanism": "Transfer from visible function estimation to exact probability with a mass constraint.",
+      "level_3": "BLOCKED",
+      "editions": [
+        {
+          "svg_sha256": "204704c63a68342ba6023c9b63c307a339b02a075c1dc83e6ce81a83a5417a9d",
+          "rendered_png_sha256": "d384f1f2679bd3e6aa2db676a4f44521f0200babfe27cb4ff0489bf860006a3c"
+        },
+        {
+          "svg_sha256": "e4012ccf07fdce7041cb280de58f65067e62086bb5f09d80354eeff269c7402c",
+          "rendered_png_sha256": "5d6aec35ab9ed78f18e3df42ee5e3d6639d7872c6872089b988e46b47a2de4af"
+        }
+      ],
+      "answers": [
+        "1/18",
+        "7/27"
+      ],
+      "reasoning": [
+        {
+          "operation": "evaluate",
+          "dependencies": []
+        },
+        {
+          "operation": "evaluate",
+          "dependencies": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "code": "M08",
+      "mechanism": "Condition on the applicable population before weighting a prevention decision.",
+      "level_3": "BLOCKED",
+      "editions": [
+        {
+          "svg_sha256": "911efcdff20b5af1d675e9bad2e551b52d97ece4f8e4810a07e0d1dd95ec67d8",
+          "rendered_png_sha256": "e907a212b9e4e384db02af7f5c456381d717cd4a3cb3505b2fc4e3698e22456a"
+        },
+        {
+          "svg_sha256": "1ce98ed9dce6c976b8aaae7dbb68827aef1c5bd7a62b75bbd3c60521ee50337d",
+          "rendered_png_sha256": "ff417d2892f4d977743f71608bffd044bbe1c772b35543370a8b6cb74ad6a352"
+        }
+      ],
+      "answers": [
+        "7/10",
+        "28"
+      ],
+      "reasoning": [
+        {
+          "operation": "probability",
+          "dependencies": []
+        },
+        {
+          "operation": "evaluate",
+          "dependencies": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "code": "M09",
+      "mechanism": "Reduce two physical quantities via conservation, then transfer the solution to a second relationship.",
+      "level_3": "BLOCKED",
+      "editions": [],
+      "answers": [
+        "8",
+        "48"
+      ],
+      "reasoning": [
+        {
+          "operation": "evaluate",
+          "dependencies": []
+        },
+        {
+          "operation": "evaluate",
+          "dependencies": [
+            0
+          ]
+        },
+        {
+          "operation": "root",
+          "dependencies": [
+            1
+          ]
+        },
+        {
+          "operation": "evaluate",
+          "dependencies": [
+            0
+          ]
+        },
+        {
+          "operation": "value",
+          "dependencies": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "code": "M10",
+      "mechanism": "Use the inverse coordinate map and contrast peak location with change of gradient.",
+      "level_3": "BLOCKED",
+      "editions": [
+        {
+          "svg_sha256": "afd49b0ca61951d198d6c18e3c949921d1cab81bcdcc7c967fa08a0031ed30ed",
+          "rendered_png_sha256": "d0b6e3f3e28616a749b1a9fda1103f24cf421b604beb5ae8acdcfa383d6f6e8f"
+        },
+        {
+          "svg_sha256": "865cc9c82a907bef4be3601710dd58407e464bf4fb47bb212a6bd44a69a5ca12",
+          "rendered_png_sha256": "751e7a812ebf017cfc2e5647e619afbe03a55d3f13ba0505f098f7fc1e5ae190"
+        }
+      ],
+      "answers": [
+        "3/2",
+        "2"
+      ],
+      "reasoning": [
+        {
+          "operation": "compose",
+          "dependencies": []
+        },
+        {
+          "operation": "maximiser",
+          "dependencies": [
+            0
+          ]
+        },
+        {
+          "operation": "rate",
+          "dependencies": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "code": "M11",
+      "mechanism": "Infer an unknown parameter from a measurement, then transfer to a different target.",
+      "level_3": "BLOCKED",
+      "editions": [],
+      "answers": [
+        "2",
+        "8"
+      ],
+      "reasoning": [
+        {
+          "operation": "evaluate",
+          "dependencies": []
+        },
+        {
+          "operation": "value",
+          "dependencies": [
+            0
+          ]
+        },
+        {
+          "operation": "root",
+          "dependencies": [
+            1
+          ]
+        },
+        {
+          "operation": "evaluate",
+          "dependencies": [
+            2
+          ]
+        },
+        {
+          "operation": "rate",
+          "dependencies": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "code": "M12",
+      "mechanism": "Combine accumulation across pieces with a local derivative on the active piece.",
+      "level_3": "BLOCKED",
+      "editions": [
+        {
+          "svg_sha256": "6901cc12f9b2f7cb4157a6a987d1b123e0ece074cd2e26026f86902356bce2c7",
+          "rendered_png_sha256": "8b57b8ec1fe1a8a2d457103c7d8b78e19ce39b3d0f2b9870be422a0e1c790821"
+        },
+        {
+          "svg_sha256": "fc91ae89a879937385d03f3820d3fcb857baf5df6062e5fe5fd210a0fe9ec6de",
+          "rendered_png_sha256": "0980a1436f5e9e46125b472196bb1354dff53720beab70c906b41d45ffd30c23"
+        }
+      ],
+      "answers": [
+        "27",
+        "0"
+      ],
+      "reasoning": [
+        {
+          "operation": "integral",
+          "dependencies": []
+        },
+        {
+          "operation": "rate",
+          "dependencies": []
+        }
+      ]
+    }
+  ],
+  "counterfactuals": {
+    "legitimate_changes": [
+      "required curve changes the peak and stock",
+      "same curve supports a different goal",
+      "calibrated axis change alters normalisation",
+      "declared and visible open domain agree",
+      "different contingency counts change decision"
+    ],
+    "rejections": {
+      "missing required image": "The student figure is required by this copy.",
+      "conflicting axis label": "The written domain conflicts with the visible endpoints.",
+      "wrong unit": "Visible units conflict with the written figure description.",
+      "false labelled sample": "The drawn curve contradicts the visible sample labels.",
+      "extra path": "Series, endpoints or legend entries are missing or in conflict.",
+      "clipping": "Page size and coordinate system disagree.",
+      "invisible stroke": "Visible ink has insufficient contrast.",
+      "swapped visual type": "A unique horizontal axis is required.",
+      "conflicting endpoint": "The written domain conflicts with the visible endpoints."
+    }
+  }
+}
