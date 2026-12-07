@@ -2760,9 +2760,11 @@ async function readPageLayout(page, viewport) {
           pendingBracket = null;
           pendingOutline = null;
           lines.push(...pending);
-          // TITAN P1：填充的字形轮廓是字，不是图：它的曲线不参加“图”的判定。MAV 2009 Trial 2 的公式全是轮廓字，
-          // 带分数的公式高过 30，曲线连成一片被当成图，整条公式里的字都按“图里的字”丢掉（Q3 的双曲线方程只剩 =）。
-          if (!glyphInk || (window.__adr2Off || {}).glyphInkFigure) drawings.push(...pending, ...shapes);
+          // TITAN P1：填充的字形轮廓（glyph）照样进“图”的判定，但光凭它们的曲线不成图（见 figureAreas）。
+          // MAV 2009 Trial 2 的公式全是轮廓字，带分数的公式高过 30，曲线连成一片被当成图，整条公式里的字都按“图里的字”丢掉
+          // （Q3 的双曲线方程只剩 =）。散点图的点、网络图的节点、坐标轴的箭头也是填充轮廓，但同一块里有坐标轴、连线，仍是图。
+          const glyph = glyphInk && !(window.__adr2Off || {}).glyphInkFigure;
+          drawings.push(...[...pending, ...shapes].map((box) => (glyph ? { ...box, glyph: true } : box)));
           diagonals.push(...pendingDiagonals);
           pending = [];
           shapes = [];
@@ -2787,23 +2789,41 @@ async function readPageLayout(page, viewport) {
 
 // 图表由曲线或斜线组成；表格只有横竖线，不算。图里的坐标和标注已经在截图里，不进题干。
 function figureAreas(drawings) {
-  const areas = [];
-  drawings.forEach((shape) => {
-    let merged = { ...shape };
-    for (let i = areas.length - 1; i >= 0; i--) {
-      const area = areas[i];
-      const near = merged.x0 <= area.x1 + 8 && merged.x1 >= area.x0 - 8 && merged.y0 <= area.y1 + 8 && merged.y1 >= area.y0 - 8;
-      if (!near) continue;
-      merged = {
-        x0: Math.min(merged.x0, area.x0), x1: Math.max(merged.x1, area.x1),
-        y0: Math.min(merged.y0, area.y0), y1: Math.max(merged.y1, area.y1),
-        curved: merged.curved || area.curved,
+  // 按 8 的间距把形状连成片。curved：不是字形轮廓的曲线、斜线；glyphCurved：字形轮廓（glyph）的曲线。
+  // tall：不是字形轮廓的长竖线、长斜线（坐标轴、连线，≥30；根号那一笔只有十几），或很长的横线
+  // （≥60：点图的数轴、受力图的地面；公式的分数线、根号顶上那一横一般在 30 上下）。plain：不是字形轮廓的形状个数。
+  const cluster = (list) => {
+    const areas = [];
+    list.forEach((shape) => {
+      let merged = {
+        x0: shape.x0, x1: shape.x1, y0: shape.y0, y1: shape.y1,
+        curved: Boolean(shape.curved && !shape.glyph), glyphCurved: Boolean(shape.curved && shape.glyph),
+        tall: !shape.glyph && (shape.y1 - shape.y0 >= 30 || shape.x1 - shape.x0 >= 60), plain: shape.glyph ? 0 : 1,
       };
-      areas.splice(i, 1);
-    }
-    areas.push(merged);
-  });
-  return areas.filter((a) => a.curved && a.x1 - a.x0 >= 40 && a.y1 - a.y0 >= 30);
+      for (let i = areas.length - 1; i >= 0; i--) {
+        const area = areas[i];
+        const near = merged.x0 <= area.x1 + 8 && merged.x1 >= area.x0 - 8 && merged.y0 <= area.y1 + 8 && merged.y1 >= area.y0 - 8;
+        if (!near) continue;
+        merged = {
+          x0: Math.min(merged.x0, area.x0), x1: Math.max(merged.x1, area.x1),
+          y0: Math.min(merged.y0, area.y0), y1: Math.max(merged.y1, area.y1),
+          curved: merged.curved || area.curved, glyphCurved: merged.glyphCurved || area.glyphCurved,
+          tall: merged.tall || area.tall, plain: merged.plain + area.plain,
+        };
+        areas.splice(i, 1);
+      }
+      areas.push(merged);
+    });
+    return areas.filter((a) => a.x1 - a.x0 >= 40 && a.y1 - a.y0 >= 30);
+  };
+  // 1. 不算字形轮廓：原来的判定（有曲线、斜线的一片，至少 40×30）。
+  const plain = cluster(drawings.filter((d) => !d.glyph)).filter((a) => a.curved);
+  // 2. 算上字形轮廓（散点图的点、网络图的节点、坐标轴的箭头）：只有字形轮廓和短横线（分数线、根号）连成的一片是公式，不是图；
+  //    还要有坐标轴、连线这类长线，或者很多段不是字形轮廓的线（≥40：复平面的虚线网格 67 段；一列五个带分数、根号的选项约 27 段）。
+  //    字形轮廓会把一列公式选项连成一大片，所以第 1 步的大小判定不能用这一步的片。
+  const mixed = drawings.some((d) => d.glyph)
+    ? cluster(drawings).filter((a) => (a.curved || a.glyphCurved) && (a.tall || a.plain >= 40)) : [];
+  return [...plain, ...mixed];
 }
 
 // 标准数字的字形（衬线和无衬线各一套），第一次用到时画出来。

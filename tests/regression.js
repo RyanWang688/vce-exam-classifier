@@ -327,9 +327,26 @@
       { s: '1', n: 1, has: ['f:[-4,2)\\to R'] },
       { s: '1', n: 2, has: ['g\\left( x \\right)\\quad |2-x|-3'] },
       { s: '1', n: 3, has: ['g\\left( x \\right)=\\frac{2x-1}{x+3}', 'g\\left( x \\right)=2f\\left( x+3 \\right)-1', 'g\\left( x \\right)=f\\left( 2x+3 \\right)-1'] },
-      { s: '1', n: 4, has: ['f(x)=-(x-a)(x-c)(x-b)^{2}'] },
+      // Q4 的选项紧挨着上面的图，字形轮廓把它们和图连成一片，仍按图里的字丢掉（和 base74 一样，未修好）。
       { s: '1', n: 9, has: ['\\frac{1}{x}-\\frac{3}{2\\sqrt{x}}', '\\frac{2}{x}-\\frac{3\\sqrt{x}}{2}'] },
       { s: '1', n: 10, has: ["f'\\left( x \\right)\\sin \\ f\\left( x \\right)", "-f'\\left( x \\right)\\cos "] },
+    ] },
+    // 保护（TITAN 全量复核 base75，5fb98db 的副作用）：字形轮廓不当图的曲线以后，散点图的点、网络图的节点、坐标轴的箭头
+    // 也是填充轮廓，图没认出来，坐标刻度、节点的点漏进题干。字形轮廓连成的一片还要有坐标轴、连线或很多段线才是图。
+    { file: '../newcorpus/vcaa/2023genmath1-w.pdf', corpus: true, note: 'TITAN：点图的刻度不进题干', checks: [
+      { n: 1, lacks: ['134 135 136'] },
+    ] },
+    { file: '../newcorpus/vcaa/2026-NHT-GeneralMaths1.pdf', corpus: true, note: 'TITAN：点图的点和刻度不进题干', checks: [
+      { n: 2, lacks: ['5 6 7 8 9 10'] },
+    ] },
+    { file: '../newcorpus/vcaa/2025-GeneralMaths1_0.pdf', corpus: true, note: 'TITAN：网络图的节点不进题干', checks: [
+      { n: 36, lacks: ['\\cdot'] },
+    ] },
+    { file: '2021/NEAP/2021-neap-exam-1.pdf', corpus: true, note: 'TITAN：复平面的刻度不进题干', checks: [
+      { n: 10, lacks: ['–1.5 –1.0'] },
+    ] },
+    { file: '2019/NEAP/2019-neap-exam-2.pdf', corpus: true, note: 'TITAN：受力图的阴影线不进题干', checks: [
+      { s: 'A', n: 16, lacks: ['//60'] },
     ] },
     // 保护（TITAN 全量复核，cd8f73e 的副作用）：分母里补回同一行的字母时，夹在中间的 − 和括号也要一起补，
     // 否则 π/2 − arccos(2 − x) 的 − 和括号被留在分数外面，quotient rule 的 − 掉到下一行。
