@@ -1,0 +1,497 @@
+{
+  "K01": {
+    "mechanism": {
+      "knowledge": "三角函数、区间与精确根",
+      "micro_skill": "把频率换成角度范围后按周期枚举",
+      "objects_constraints": "有界余弦、缩小的草图区间和闭端点",
+      "context_role": "无情景依赖",
+      "visual_role": "C",
+      "reasoning": "从振幅与平移得值域；相位还原后数根；最后重选画图域",
+      "subpart_dependencies": "值域、方程、草图依赖共有规则，画图域在末问另给",
+      "scoring_evidence": "值域端点、完整根集、草图端点坐标",
+      "misconceptions": "将单周期的解直接用于多周期定义域",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "在同一对象上分开求根域与作答图域",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV continuation"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K01 private page and region comparison"
+      },
+      "formula": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K01 private page and region comparison"
+      },
+      "conditions": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K01 private page and region comparison"
+      },
+      "figure": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K01 private page and region comparison"
+      },
+      "parts": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K01 private page and region comparison"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K01 private page and region comparison"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K01 private page and region comparison"
+      }
+    }
+  },
+  "K02": {
+    "mechanism": {
+      "knowledge": "乘积微分、梯形估计、导函数",
+      "micro_skill": "将导数值域作为零点存在证据",
+      "objects_constraints": "三角乘积、近似步长、导数定义域与给定极值坐标",
+      "context_role": "无情景依赖",
+      "visual_role": "C",
+      "reasoning": "数值近似；乘积法则→导数值域→驻点存在；最后画导图",
+      "subpart_dependencies": "导数值域供证明。后题给近似地标约束草图",
+      "scoring_evidence": "正确步长权重、导数符号、闭区间与标注",
+      "misconceptions": "把原函数和导函数的极值当作同一组点",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "由值域而不是单点读图证明驻点存在",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV continuation"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K02 private page and region comparison"
+      },
+      "formula": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K02 private page and region comparison"
+      },
+      "conditions": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K02 private page and region comparison"
+      },
+      "figure": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K02 private page and region comparison"
+      },
+      "parts": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K02 private page and region comparison"
+      },
+      "marks": {
+        "value": "UNKNOWN",
+        "tier": "SOURCE_CHECK",
+        "reference": "K02 private page and region comparison"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K02 private page and region comparison"
+      }
+    }
+  },
+  "K03": {
+    "mechanism": {
+      "knowledge": "有理函数、渐近线与几何面积",
+      "micro_skill": "从表达式确定奇点及边界上下顺序",
+      "objects_constraints": "排除点、坐标轴及定积分区间",
+      "context_role": "无情景依赖",
+      "visual_role": "C",
+      "reasoning": "定性画出曲线，再根据边界确定几何面积",
+      "subpart_dependencies": "可重用图的上下位置，积分量须用函数算出",
+      "scoring_evidence": "两渐近线、正确可行交点、有向积分的符号",
+      "misconceptions": "在选定区间把负函数的积分当作正面积",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "先用草图识别区域，再转换成精确有向积分",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV continuation"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K03 private page and region comparison"
+      },
+      "formula": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K03 private page and region comparison"
+      },
+      "conditions": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K03 private page and region comparison"
+      },
+      "figure": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K03 private page and region comparison"
+      },
+      "parts": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K03 private page and region comparison"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K03 private page and region comparison"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K03 private page and region comparison"
+      }
+    }
+  },
+  "K04": {
+    "mechanism": {
+      "knowledge": "周期、切线、Newton 与匹配模型",
+      "micro_skill": "把特例的局部切线转为参量化目标",
+      "objects_constraints": "受限周期函数、变化接触点及值与导数配对",
+      "context_role": "无情景依赖",
+      "visual_role": "C",
+      "reasoning": "精确值和受限重复→数值迭代与图上作答→局部拦截最值→用双约束拟合和比较",
+      "subpart_dependencies": "早期函数值与切线助推迭代；后段单独引入匹配条件",
+      "scoring_evidence": "对域内平移的约束、迭代点、参数化截距与面积",
+      "misconceptions": "把周期可无限平移的全域结论直接当作有限域结论",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "在模型切换前后分开披露函数值与导数匹配",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV continuation"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K04 private page and region comparison"
+      },
+      "formula": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K04 private page and region comparison"
+      },
+      "conditions": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K04 private page and region comparison"
+      },
+      "figure": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K04 private page and region comparison"
+      },
+      "parts": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K04 private page and region comparison"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K04 private page and region comparison"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K04 private page and region comparison"
+      }
+    }
+  },
+  "K05": {
+    "mechanism": {
+      "knowledge": "指数叠加、逆支与相交面积",
+      "micro_skill": "按严格单调区间选逆支，用交点划分积分",
+      "objects_constraints": "同规则的两个逆支、可变缩放和区域边界",
+      "context_role": "无情景依赖",
+      "visual_role": "B",
+      "reasoning": "图像变换→逆支→互交边界→推广到参数临界值",
+      "subpart_dependencies": "早期逆支定义供交点与区域，后期引入参数族",
+      "scoring_evidence": "域值交换、交点对应及区域识别、阈值",
+      "misconceptions": "把两个逆支合并成一个无条件反函数",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "用逆分支及相交条件识别何时出现有界面积",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV continuation"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K05 private page and region comparison"
+      },
+      "formula": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K05 private page and region comparison"
+      },
+      "conditions": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K05 private page and region comparison"
+      },
+      "figure": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K05 private page and region comparison"
+      },
+      "parts": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K05 private page and region comparison"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K05 private page and region comparison"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K05 private page and region comparison"
+      }
+    }
+  },
+  "K06": {
+    "mechanism": {
+      "knowledge": "复合顺序、链式法则与定义域",
+      "micro_skill": "识别内函数值域排除外因子的零点",
+      "objects_constraints": "两个同源三角函数、不同复合规则、收窄的外函数域",
+      "context_role": "无情景依赖",
+      "visual_role": "B",
+      "reasoning": "两图对比→内值域排除伪驻点→相交区间面积→限制域原像",
+      "subpart_dependencies": "导数因子判别供驻点。面积小问分开陈述积分与数值",
+      "scoring_evidence": "正确复合顺序、链式因子和上下边界、端点排除",
+      "misconceptions": "交换内外函数或把限制域直接照搬到输入变量",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "复合前后均做值域和定义域传播",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV continuation"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K06 private page and region comparison"
+      },
+      "formula": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K06 private page and region comparison"
+      },
+      "conditions": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K06 private page and region comparison"
+      },
+      "figure": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K06 private page and region comparison"
+      },
+      "parts": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K06 private page and region comparison"
+      },
+      "marks": {
+        "value": "UNKNOWN",
+        "tier": "SOURCE_CHECK",
+        "reference": "K06 private page and region comparison"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K06 private page and region comparison"
+      }
+    }
+  },
+  "K07": {
+    "mechanism": {
+      "knowledge": "离散约束下的成本优化",
+      "micro_skill": "分清最优整数输入与最小单位成本",
+      "objects_constraints": "正整数产量、分式成本项及凸性",
+      "context_role": "产量的不可分割性改变最优解",
+      "visual_role": "NONE",
+      "reasoning": "先定连续极小附近，再比较相邻整数并评估目标",
+      "subpart_dependencies": "单题",
+      "scoring_evidence": "正确目标单位、比较相邻整数后选出最小成本",
+      "misconceptions": "将连续极小值当实可行答案；把件数误当成本",
+      "distractors": "独立计算证实备选值分别包含连续极小成本、相邻整数成本及近似产量。具体命题者意图未独立核验",
+      "transfer": "把解析优化与整数可行性结合",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV continuation"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K07 private page and region comparison"
+      },
+      "formula": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K07 private page and region comparison"
+      },
+      "conditions": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K07 private page and region comparison"
+      },
+      "figure": {
+        "value": "NOT_APPLICABLE",
+        "tier": "SOURCE_CHECK",
+        "reference": "K07 private page and region comparison"
+      },
+      "parts": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K07 private page and region comparison"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K07 private page and region comparison"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K07 private page and region comparison"
+      }
+    }
+  },
+  "K08": {
+    "mechanism": {
+      "knowledge": "三角函数相位、缩放与周期",
+      "micro_skill": "将输入尺度与相位和幅值分离",
+      "objects_constraints": "有相移、有竖移的正弦",
+      "context_role": "无情景依赖",
+      "visual_role": "D",
+      "reasoning": "由输入倍率恢复重复间隔",
+      "subpart_dependencies": "单题",
+      "scoring_evidence": "读对影响周期的倍率",
+      "misconceptions": "把相移、振幅或半周期当周期",
+      "distractors": "选项支持未缩放、半周期等误解假设，具体设计意图 UNKNOWN",
+      "transfer": "只比较改变周期的变换参数",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV continuation"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K08 private page and region comparison"
+      },
+      "formula": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K08 private page and region comparison"
+      },
+      "conditions": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K08 private page and region comparison"
+      },
+      "figure": {
+        "value": "NOT_APPLICABLE",
+        "tier": "SOURCE_CHECK",
+        "reference": "K08 private page and region comparison"
+      },
+      "parts": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K08 private page and region comparison"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K08 private page and region comparison"
+      },
+      "label": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K08 private page and region comparison"
+      }
+    }
+  },
+  "K09": {
+    "mechanism": {
+      "knowledge": "二次函数全域严格正性",
+      "micro_skill": "把全称不等式转为最小值的严格判别",
+      "objects_constraints": "开口系数、参数、全实数域与严格大于",
+      "context_role": "无情景依赖",
+      "visual_role": "NONE",
+      "reasoning": "配方或判别式→参数绝对值临界→去除等号",
+      "subpart_dependencies": "单题",
+      "scoring_evidence": "识别全域正值与重根条件互斥",
+      "misconceptions": "允许重根，或把正参数区间反选为补集",
+      "distractors": "可见候选含严格与非严格边界及补集，对应独立可计算的判别错误",
+      "transfer": "用极值可达性审查参数可行域",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV continuation"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K09 private page and region comparison"
+      },
+      "formula": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K09 private page and region comparison"
+      },
+      "conditions": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K09 private page and region comparison"
+      },
+      "figure": {
+        "value": "NOT_APPLICABLE",
+        "tier": "SOURCE_CHECK",
+        "reference": "K09 private page and region comparison"
+      },
+      "parts": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K09 private page and region comparison"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K09 private page and region comparison"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "K09 private page and region comparison"
+      }
+    }
+  }
+}

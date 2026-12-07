@@ -1,0 +1,79 @@
+{
+  "unique_records": 209,
+  "modes": {
+    "Exam 1": {
+      "audit": 42,
+      "visual": 23,
+      "audit_curriculum": {
+        "current design": 34,
+        "previous design": 8
+      },
+      "mechanism_in_audit": 14,
+      "mechanism_all": 14,
+      "visual_roles": {
+        "UNKNOWN": 9,
+        "C": 7,
+        "B": 5,
+        "A": 2
+      },
+      "field_verdicts": {
+        "MATCH": 66,
+        "MISMATCH": 9,
+        "UNKNOWN": 9
+      },
+      "complete_fidelity_in_audit": 3,
+      "independent_mechanisms": 0
+    },
+    "Exam 2 / A": {
+      "audit": 84,
+      "visual": 42,
+      "audit_curriculum": {
+        "current design": 70,
+        "previous design": 14
+      },
+      "mechanism_in_audit": 12,
+      "mechanism_all": 13,
+      "visual_roles": {
+        "A": 7,
+        "UNKNOWN": 32,
+        "D": 1,
+        "E": 1,
+        "B": 1
+      },
+      "field_verdicts": {
+        "MATCH": 54,
+        "UNKNOWN": 8,
+        "MISMATCH": 11,
+        "NOT_APPLICABLE": 4
+      },
+      "complete_fidelity_in_audit": 5,
+      "independent_mechanisms": 0
+    },
+    "Exam 2 / B": {
+      "audit": 24,
+      "visual": 35,
+      "audit_curriculum": {
+        "current design": 19,
+        "previous design": 5
+      },
+      "mechanism_in_audit": 13,
+      "mechanism_all": 14,
+      "visual_roles": {
+        "UNKNOWN": 21,
+        "C": 4,
+        "B": 5,
+        "A": 4,
+        "D": 1
+      },
+      "field_verdicts": {
+        "MATCH": 59,
+        "UNKNOWN": 10,
+        "MISMATCH": 14,
+        "NOT_APPLICABLE": 1
+      },
+      "complete_fidelity_in_audit": 3,
+      "independent_mechanisms": 0
+    }
+  },
+  "snapshot_sha256": "0f85a822712f1c5d75d629d18aca88f0516f0d794500af4d4c61d91185e2e036"
+}

@@ -35,7 +35,7 @@ SOURCE_FIELDS = (
     "label",
 )
 TIERS = {"AUTOMATIC", "SOURCE_CHECK", "RESEARCH_JUDGMENT", "INDEPENDENT_REVIEW"}
-VISUAL_ROLES = {"A", "B", "C", "D", "E"}
+VISUAL_ROLES = {"A", "B", "C", "D", "E", "NONE"}
 
 
 def read(path):
