@@ -1,0 +1,32 @@
+{
+  "flagship": {
+    "items": 12,
+    "marks": 75,
+    "verified_parts": 41,
+    "student_pages": 12,
+    "teacher_pages": 21,
+    "student_sha256": "5248a558cd2a6122d54a4066f594093599ae325aa48c4491ab8a42f5d443897b",
+    "teacher_sha256": "6711a0d67c2520a7724b5973a32478d6c51b1f3262af652cdabfaa1af3088e95",
+    "seconds": 2.757
+  },
+  "exam-1": {
+    "items": 7,
+    "marks": 40,
+    "verified_parts": 23,
+    "student_pages": 8,
+    "teacher_pages": 12,
+    "student_sha256": "2b5cb5dcb2256ad8a1990273093821dfc3528fc7d442c36e09a108f5ec7c06f2",
+    "teacher_sha256": "58b3cc33aa20ac9adb606b3b887fd3909f700869597da83bd52cabe59e315638",
+    "seconds": 1.033
+  },
+  "exam-2": {
+    "items": 28,
+    "marks": 80,
+    "verified_parts": 51,
+    "student_pages": 20,
+    "teacher_pages": 25,
+    "student_sha256": "134b6471b9459f641cfb9dcc2e657c3666ef0cccb182a833b32a944b6623eddb",
+    "teacher_sha256": "291e2b6f831c20f5e13a8efe36ee1faebb1f7bf7d34fad09d553481fe2853fe1",
+    "seconds": 2.234
+  }
+}
