@@ -265,6 +265,22 @@
       { s: '1', n: 12, has: ['\\sin '], lacks: ['Ι'] },
       // 宽轮廓（一整块画的 arcsin/arccos）：拆开按函数名词典认；y 不能按小字号重认成 f。
       { s: '1', n: 8, has: ['y=\\arcsin \\left( x+2 \\right)', 'y=2\\ \\arccos \\left( -x-1 \\right)'], lacks: ['f=2'] },
+      // MathType 公式（12 pt，正文 10.8 pt）：sin( 一块轮廓里带着高括号，剥掉括号再按函数名认（cot、tan 里的 t 不是括号）；
+      // 轮廓字画的公式不当成图（整条公式原来被丢掉）；按自身高度推字号认数字，整组基线跟着它们走（小数点不丢）。
+      { s: '2', n: 1, has: ['\\sin (\\theta )=\\frac{x}{2}', '0\\le \\theta \\le \\frac{\\pi }{2}', '\\sin (2\\theta )', 'x=2\\ \\sin (\\theta )'] },
+      { s: '2', n: 1, has: ['\\sqrt{4-x^{2}}dx=2\\ \\sin ^{-1}\\left( \\frac{x}{2} \\right)'] },
+      { s: '1', n: 4, has: ['t\\in \\left( \\frac{\\pi }{3},\\frac{\\pi }{2} \\right)'] },
+      { s: '1', n: 10, has: ['f(x)dx+m', 'f(x)dx-b'] },
+      { s: '2', n: 2, has: ['z^{6}-64=0'] },
+      { s: '2', n: 4, has: ['3\\ \\sin (\\pi t)'] },
+      { s: '2', n: 5, has: ['\\sin (\\theta )=0.6'] },
+      { s: '1', n: 7, has: ['\\frac{3\\pi }{8}', '\\frac{8\\pi }{3}', '=\\cot (ax)'] },
+      { s: '1', n: 3, has: ['\\frac{4a}{b}'] },
+      { s: '1', n: 11, has: ['(x-4\\sqrt{2-x})dx', '(u-4\\sqrt{u})du'] },
+      { s: '1', n: 12, has: ['1+0.1\\ \\sin '] },
+      { s: '1', n: 16, has: ['-34.75'], lacks: ['\\eta'] },
+      { s: '1', n: 17, has: ['\\pi +0.5', '4\\pi +2'] },
+      { s: '1', n: 20, has: ['2\\sqrt{4-2t}', '2\\sqrt{2t+4}'] },
     ] },
     // 同一系列（F023）：负号是很薄的填充矩形；0 和 θ 的区别在中间一横，那一横是单独画的细矩形，要归到 θ 这个字形里。
     { file: '2010/MAV/2010 MAV Trial Exam 1.pdf', corpus: true, note: 'TITAN P1：轮廓负号 x³−1、0 和 θ', checks: [
@@ -306,6 +322,14 @@
       { s: '1', n: 10, has: ["g'\\left( x \\right)"] },
       { s: '1', n: 12, has: ['x\\in R'] },
       { s: '2', n: 2, has: ['Q\\left( a,f\\left( a \\right) \\right)'] },
+      // TITAN P1：MathType 把一条公式里同一字体的字（f、x、g…）画成一条路径，中间夹着另外画的括号，总宽超过 60 被整条丢掉。
+      // 拆成一个个字大小的连通块再认（scatterOutline）。
+      { s: '1', n: 1, has: ['f:[-4,2)\\to R'] },
+      { s: '1', n: 2, has: ['g\\left( x \\right)\\quad |2-x|-3'] },
+      { s: '1', n: 3, has: ['g\\left( x \\right)=\\frac{2x-1}{x+3}', 'g\\left( x \\right)=2f\\left( x+3 \\right)-1', 'g\\left( x \\right)=f\\left( 2x+3 \\right)-1'] },
+      { s: '1', n: 4, has: ['f(x)=-(x-a)(x-c)(x-b)^{2}'] },
+      { s: '1', n: 9, has: ['\\frac{1}{x}-\\frac{3}{2\\sqrt{x}}', '\\frac{2}{x}-\\frac{3\\sqrt{x}}{2}'] },
+      { s: '1', n: 10, has: ["f'\\left( x \\right)\\sin \\ f\\left( x \\right)", "-f'\\left( x \\right)\\cos "] },
     ] },
     // 保护（TITAN 全量复核，cd8f73e 的副作用）：分母里补回同一行的字母时，夹在中间的 − 和括号也要一起补，
     // 否则 π/2 − arccos(2 − x) 的 − 和括号被留在分数外面，quotient rule 的 − 掉到下一行。
