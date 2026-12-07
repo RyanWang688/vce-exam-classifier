@@ -10,6 +10,9 @@ class OutsideScope(ValueError):
 DEPENDENCIES = {
     "compose": (),
     "logarithm": (),
+    "trigonometry": (),
+    "piecewise": (),
+    "exponential": (),
     "density": (),
     "domain": (),
     "roots": ("domain",),
@@ -93,6 +96,8 @@ class Model:
     tangent_at: object | None = None
     density: Density | None = None
     logarithmic: bool = False
+    form: str = "polynomial"
+    right_branch: Rule | None = None
 
 
 @dataclass(frozen=True)

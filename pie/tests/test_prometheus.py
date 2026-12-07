@@ -39,8 +39,8 @@ class PrometheusTests(TestCase):
         result = c1_metrics(Path(__file__).with_name("fixtures") / "prometheus-C1.json")
         self.assertEqual(sum(g["requests"] for g in result["by_request_group"].values()), 100)
         self.assertEqual(result["by_request_group"]["existing"]["engineering_delivery"], 25)
-        self.assertEqual(result["by_request_group"]["novel"]["engineering_delivery"], 60)
-        self.assertEqual(sum(result["failure_reasons"].values()), 15)
+        self.assertEqual(result["by_request_group"]["novel"]["engineering_delivery"], 70)
+        self.assertEqual(sum(result["failure_reasons"].values()), 5)
 
     def test_alternative_channels_and_same_answer_changes(self):
         require_mie(self)
@@ -100,9 +100,23 @@ class PrometheusTests(TestCase):
         with self.assertRaises(ValueError):
             solve_request(payload | {"expected": Fraction(2)})
 
+    def test_additional_forms_certify_edges(self):
+        require_mie(self)
+        from vce_pie.prometheus.solve import solve_student_text
+        for goals in (("trigonometry","roots","parameter"),("piecewise","extrema","integral"),
+                      ("exponential","range","integral")):
+            q = construct(Request(goals,8))
+            result = review(q,q.text)
+            self.assertEqual(result.mathematics,"LOCALLY VERIFIED",result.reason)
+            if goals[0]=="trigonometry":
+                self.assertEqual([count for _,count in result.solution.steps[-1].value],[0,2,2,1,0])
+            if goals[0]=="piecewise":
+                self.assertEqual(len(next(s.value for s in result.solution.steps if s.operation=="stationary")),0)
+                bad = q.text.replace("3 - 3*x", "4 - 3*x")
+                self.assertEqual(review(q,bad).mathematics,"ABSTAINED")
     def test_legacy_semantic_bias(self):
         problems = {a[0]: a[2] for a in audit_legacy()}
         self.assertEqual(problems["roots"], "solve-quadratic")
         self.assertEqual(problems["binomial-variance"], "discrete-variance")
         self.assertEqual(problems["binomial-not-all"], "probability-complement")
-        self.assertEqual(len(crosswalk()), 22)
+        self.assertEqual(len(crosswalk()), 25)

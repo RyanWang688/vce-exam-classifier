@@ -5,6 +5,9 @@ from ..construction import FAMILIES
 
 # Two skills under one official dot point can have different mathematical evidence.
 SEMANTICS = {
+    "trigonometry": ("trig-graph", "U2.F.5", "identify amplitude and a period of a cosine rule"),
+    "piecewise": ("function-domain", "U1.F.1", "test the shared branch value at a join"),
+    "exponential": ("exp-graph", "U2.F.7", "derive a horizontal asymptote via a limit"),
     "logarithm": ("log-laws", "U2.A.2", "combine a positive multiple of a logarithm into one logarithm"),
     "density": ("density-normalise", "U34.P.9", "select the scale giving unit integral"),
     "compose": ("composition", "U34.A.3", "substitution into the outer rule"),

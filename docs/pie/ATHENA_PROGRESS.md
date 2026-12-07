@@ -1,10 +1,6 @@
 # Athena 研发进度
 
-- 原 P0–P2 基线 `e1a6d56`。保留 30 道题、6 个微技能及 3 条前置关系。
-- P-III P0 `23b0438`。冻结 MIE `44367ad`，缺依赖时严格验收失败。
-- P-III P1 `3ab1686`。284 个官方来源定位、67 个微技能及 133 条关系。
-- P-III P2–P3 `52f6892`。128 道受控题面验证通过，30 个冻结扰动阻止准入。
-- P-III P4–P6 `e875694`。独立认知估计、54 条错误路径、64 份类型化模拟作答。
-- P-III P7–P9。40 分研究卷、学生和教师版、认知对照、教师盲审包、量化验收及 Git 复现见 [P-III 总报告](reports/OPERATION_ATHENA_GENERATIVE_PEDAGOGICAL_REASONING_REPORT.md)。
-
-Production HOLD。开放题面验证、教师校准和完整课程考试适切性 BLOCKED。
+- P-III 冻结对照 `da7a0b8`。旧版 30 题、P-III 128 题、A1 30 扰动、25 个旧目标、图谱、64 个旧评分样本和研究卷已保留。
+- Prometheus 基线审计与 C1 冻结 `5494730`。对象图、三路题面验证、诊断和评分检查点 `c684281`。
+- Prometheus 交付。C1 95/100、60 道高级开发题、六组各六档设计、43 类动态错误规则、200 个模拟作答和一套专业排版研究卷。 [总报告](reports/OPERATION_ATHENA_PROMETHEUS_REPORT.md)
+- Production HOLD。开放图表、真实难度与考试效用、教师评审和正式 NEXUS 接口 BLOCKED。

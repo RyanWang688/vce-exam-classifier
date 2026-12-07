@@ -98,6 +98,10 @@ def evaluate(problem):
         results[part.operation] = value
         evidence.append(Inference(part.operation, part.uses, value, argument, certificate))
 
+    if model.form != "polynomial":
+        from .forms import solve_extended
+
+        return solve_extended(problem)
     if model.density:
         d = model.density
         x = s.Symbol("x", real=True)

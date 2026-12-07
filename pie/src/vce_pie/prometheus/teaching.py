@@ -42,7 +42,7 @@ def execute_errors(solution):
         if op in data and not equivalent(wrong, data[op]):
             paths.append(WrongPath(rule, op, wrong, mistake, correction))
 
-    if model.density or model.logarithmic:
+    if model.density or model.logarithmic or model.form != "polynomial":
         return ()
     if model.trial:
         t = model.trial

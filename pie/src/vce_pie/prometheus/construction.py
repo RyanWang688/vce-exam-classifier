@@ -10,6 +10,9 @@ from .model import (
 )
 
 PROMPTS = {
+    "trigonometry": "Determine the amplitude and period of f.",
+    "piecewise": "Determine the value at the join and establish continuity there.",
+    "exponential": "Give the horizontal asymptote of the unrestricted exponential rule.",
     "logarithm": "Rewrite f(x) as a single natural logarithm plus a constant.",
     "density": "Find the normalising constant c for the displayed density.",
     "compose": "Expand the formula for h(x).",
@@ -50,6 +53,14 @@ def plan(request: Request):
         raise OutsideScope("Unsupported depth or method requirement.")
     trial = set(request.goals) <= PROBABILITY
     continuous = "density" in request.goals
+    domains = {
+        "trigonometry": {"trigonometry", "domain", "roots", "derivative", "stationary", "range", "extrema", "parameter"},
+        "piecewise": {"piecewise", "domain", "derivative", "stationary", "extrema", "range", "integral"},
+        "exponential": {"exponential", "domain", "derivative", "stationary", "extrema", "range", "integral"},
+    }
+    for form, supported in domains.items():
+        if form in request.goals and set(request.goals)-supported:
+            raise OutsideScope(f"No certified {form} construction for that combination.")
     logarithmic = "logarithm" in request.goals
     if continuous and set(request.goals) - {"density", "probability", "conditional", "variance"}:
         raise OutsideScope("Unsupported operation for the continuous density model.")
@@ -62,6 +73,8 @@ def plan(request: Request):
     # Prefer composition when a request wants to relate admissibility and parameter cases.
     composed = "compose" in request.goals or {"domain", "parameter"} <= set(request.goals)
     composed |= not trial and "domain" in request.goals and request.min_steps >= 5
+    if set(domains) & set(request.goals):
+        composed = False
     order = {}
 
     def visit(operation):
@@ -83,6 +96,20 @@ def choose_model(request, graph, composed, trial):
     import sympy as s
 
     rng = Random(request.seed)
+    x = s.Symbol("x", real=True)
+    if "trigonometry" in graph.operations:
+        a=rng.randint(2,5)
+        b=rng.randint(-a,a)
+        return Model(outer=Rule(a*s.cos(x)+b,(-s.pi,s.pi)),form="trigonometry")
+    if "piecewise" in graph.operations:
+        a,b=rng.randint(1,4),rng.randint(1,4)
+        join,peak=rng.randint(-3,3),rng.randint(2,7)
+        lo,hi=join-rng.randint(1,3),join+rng.randint(2,4)
+        return Model(outer=Rule(a*x+(peak-a*join),tuple(map(s.Integer,(lo,join)))),
+                     right_branch=Rule(-b*x+(peak+b*join),tuple(map(s.Integer,(join,hi)))),form="piecewise")
+    if "exponential" in graph.operations:
+        a,b=rng.randint(1,4),rng.randint(-3,3)
+        return Model(outer=Rule(a*s.exp(x)+b,(s.S.Zero,s.Integer(rng.randint(1,3)))),form="exponential")
     if "density" in graph.operations:
         b = s.Integer(rng.randint(3, 8))
         return Model(density=Density(b, b-1, s.S.One))
@@ -136,6 +163,10 @@ def _render(problem):
             f"X counts successes in {t.count} independent trials with success probability {t.chance}.",
             f"The target event is X >= {t.event}. The condition is X >= {t.given}.",
         ))
+    elif model.form == "piecewise":
+        left,right=model.outer,model.right_branch
+        lines.append(f"Let f(x) be {left.expression} on [{left.bounds[0]}, {left.bounds[1]}] and "
+                     f"{right.expression} on [{right.bounds[0]}, {right.bounds[1]}].")
     else:
         for symbol, rule in (("f", model.outer), ("g", model.inner)):
             if rule:

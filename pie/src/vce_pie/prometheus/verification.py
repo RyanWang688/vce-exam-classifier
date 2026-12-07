@@ -20,9 +20,9 @@ class Assessment:
 def _same_model(a, b):
     import sympy as s
 
-    if (a.trial, a.density, a.tangent_at, a.logarithmic) != (b.trial, b.density, b.tangent_at, b.logarithmic):
+    if (a.trial, a.density, a.tangent_at, a.logarithmic, a.form) != (b.trial, b.density, b.tangent_at, b.logarithmic, b.form):
         return False
-    for rule, other in ((a.outer,b.outer),(a.inner,b.inner)):
+    for rule, other in ((a.outer,b.outer),(a.inner,b.inner),(a.right_branch,b.right_branch)):
         if (rule is None) != (other is None):
             return False
         if rule and (rule.bounds != other.bounds or s.expand(rule.expression-other.expression) != 0):

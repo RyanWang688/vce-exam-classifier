@@ -9,6 +9,9 @@ NUM = r"-?\d{1,6}(?:/\d{1,6})?"
 NAME = r"[hf]"
 # Alternative surfaces have deliberately independent wording.
 READERS = {
+    "trigonometry": (r"determine the amplitude and period of f",),
+    "piecewise": (r"determine the value at the join and establish continuity there",),
+    "exponential": (r"give the horizontal asymptote of the unrestricted exponential rule",),
     "logarithm": (r"rewrite f\(x\) as a single natural logarithm plus a constant",),
     "density": (r"find the normalising constant c for the displayed density",),
     "compose": (r"expand the formula for h\(x\)", r"write an expanded rule for h"),
@@ -74,6 +77,8 @@ def read_question(text):
     tangent = None
     trial_data = event_data = density_upper = None
     logarithmic = False
+    form = "polynomial"
+    right_branch = None
     parts = []
     targets = set()
 
@@ -99,6 +104,34 @@ def read_question(text):
 
         if parts:
             raise OutsideScope("A new condition follows the task list.")
+        trig = re.fullmatch(r"Let f\(x\) = (\d{1,2})\*cos\(x\)(?: ([+-]) (\d{1,3}))? for x in \[-pi, pi\]\.",row)
+        exp_rule = re.fullmatch(rf"Let f\(x\) = (?:(\d{{1,2}})\*)?exp\(x\)(?: ([+-]) (\d{{1,3}}))? for x in \[({NUM}), ({NUM})\]\.",row)
+        pieces = re.fullmatch(rf"Let f\(x\) be (.+?) on \[({NUM}), ({NUM})\] and (.+?) on \[({NUM}), ({NUM})\]\.",row)
+        if trig or exp_rule or pieces:
+            if rules or form!="polynomial":
+                raise OutsideScope("Repeated or mixed extended function declarations.")
+            x=s.Symbol("x",real=True)
+            if trig:
+                coeff, sign, offset=trig.groups()
+                rules["f"]=Rule(int(coeff)*s.cos(x)+int((sign or "+")+(offset or "0")),(-s.pi,s.pi))
+                form="trigonometry"
+            elif exp_rule:
+                coeff,sign,offset,lo,hi=exp_rule.groups()
+                a,b=map(s.Rational,(lo,hi))
+                if a>=b:
+                    raise OutsideScope("Invalid exponential interval.")
+                rules["f"]=Rule(int(coeff or 1)*s.exp(x)+int((sign or "+")+(offset or "0")),(a,b))
+                form="exponential"
+            else:
+                left,a,b,right,c,d=pieces.groups()
+                a,b,c,d=map(s.Rational,(a,b,c,d))
+                f,g=_poly(left),_poly(right)
+                if not a<b==c<d or s.degree(f,x)!=1 or s.degree(g,x)!=1:
+                    raise OutsideScope("The supported piecewise model requires two lines sharing one join.")
+                rules["f"]=Rule(f,(a,b))
+                right_branch=Rule(g,(c,d))
+                form="piecewise"
+            continue
         given = re.fullmatch(
             rf"(?:Let |Suppose )?([fg])\(x\) = (.+?)(?: for x in |; x in )\[({NUM}),\s*({NUM})\]\.", row
         )
@@ -163,7 +196,10 @@ def read_question(text):
             raise OutsideScope("Missing logarithmic rule.")
         if density_upper is not None and any(p.operation not in {"density", "probability", "conditional", "variance"} for p in parts):
             raise OutsideScope("Unsupported density operation.")
-        model = Model(rules["f"], rules.get("g"), tangent_at=tangent, logarithmic=logarithmic)
+        if form != "polynomial" and (composed or logarithmic or tangent is not None):
+            raise OutsideScope("Mixed source forms are outside this reader.")
+        model = Model(rules["f"], rules.get("g"), tangent_at=tangent, logarithmic=logarithmic,
+                      form=form,right_branch=right_branch)
     graph = ReasoningGraph(tuple(parts))
     validate_graph(graph, composed, bool(model.trial or model.density), logarithmic, model.density is not None)
     return Problem(model, graph)
