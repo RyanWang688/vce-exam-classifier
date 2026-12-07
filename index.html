@@ -4568,11 +4568,13 @@ function splitLines(atoms) {
   // TITAN P1：同一基线、同字号的几个高盒子，先归能归进已有行的那个，再看剩下的（间距按离本行最近的字算，
   // 归进去一个，旁边的就近了）。按原顺序先处理最远的那个会因间距超限另起一行，近的再跟着它走
   // （QAT 2016 Exam 2 A Q9 E：E. 后面的 2!/(1!1!)(3/7)(4/7)）。固定从左往右也不行：公式在句首时最左边的最远（2010 MAV Exam 2 Q8）。
-  const fitFirst = !(window.__adr2Off || {}).tallOrder;
+  // 扫描件（OCR 字）不用：版面质量的一点变化会让整页在“OCR 原文”和“公式版面”两条路线之间换（CSE 2006 Exam 2 第 9 页）。
+  const fitFirst = !(window.__adr2Off || {}).tallOrder && !atoms.some((a) => a.fromImage);
   for (let i = 0; i < order.length;) {
     let j = i + 1;
-    if (fitFirst && isTall(order[i])) {
-      while (j < order.length && isTall(order[j]) && rank(order[j]) === rank(order[i]) && order[j].size === order[i].size && order[j].y === order[i].y) j++;
+    // 只对盒子（括号盒子、分数、矩阵）这样排。
+    if (fitFirst && order[i].box) {
+      while (j < order.length && order[j].box && rank(order[j]) === rank(order[i]) && order[j].size === order[i].size && order[j].y === order[i].y) j++;
     }
     const group = order.slice(i, j);
     while (group.length) {
