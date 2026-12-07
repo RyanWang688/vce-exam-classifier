@@ -1,0 +1,80 @@
+{
+  "S1": {
+    "knowledge": "数值法与函数交点",
+    "micro_skill": "跟踪离散首次满足条件及返回值",
+    "objects_constraints": "两函数、搜索区间、步进和误差判据",
+    "context_role": "无情景依赖",
+    "visual_role": "B",
+    "reasoning": "图示相交 → 判断离散判据 → 首次返回",
+    "subpart_dependencies": "单题",
+    "scoring_evidence": "正确返回值",
+    "misconceptions": "混淆自变量、步长与残差",
+    "distractors": "原报告推断：连续根、步长、残差混淆",
+    "transfer": "从函数关系到离散终止规则"
+  },
+  "S2": {
+    "knowledge": "函数拟合、平移、周期与变化率",
+    "micro_skill": "区分离散观测与连续模型",
+    "objects_constraints": "极值与导数条件、平移模型、周期分量、时间域",
+    "context_role": "现实观测约束模型解释",
+    "visual_role": "B",
+    "reasoning": "图表→极值约束→求参数→平移；第二模型求导与极值",
+    "subpart_dependencies": "拟合供平移；求导供最大瞬时变化率",
+    "scoring_evidence": "精确条件、表示转换、模型输出",
+    "misconceptions": "把离散高值等作模型最大变化率",
+    "distractors": "NOT_APPLICABLE",
+    "transfer": "多表征拟合后比较条件"
+  },
+  "S3": {
+    "knowledge": "有理函数与复合",
+    "micro_skill": "用不可取点得出渐近行为",
+    "objects_constraints": "有理式、最大定义域与复合",
+    "context_role": "无情景依赖",
+    "visual_role": "C",
+    "reasoning": "识别不可取点→草图→复合分解",
+    "subpart_dependencies": "早期定义域可供草图，复合需另判",
+    "scoring_evidence": "定义域、渐近线和截距证据、复合结果",
+    "misconceptions": "对常数平移与输入位移混淆",
+    "distractors": "NOT_APPLICABLE",
+    "transfer": "从约束到作答图、再到复合"
+  },
+  "S4": {
+    "knowledge": "反函数与积分",
+    "micro_skill": "反函数选支和闭边界可达性",
+    "objects_constraints": "受限二次函数、反函数、包围区域",
+    "context_role": "无情景依赖",
+    "visual_role": "B",
+    "reasoning": "选择单调支→反射→代数选支→找边界及积分",
+    "subpart_dependencies": "函数与反函数供最后求面积",
+    "scoring_evidence": "端点、反函数域和值域、区域积分",
+    "misconceptions": "反函数选错支或把图中显示范围当定义域",
+    "distractors": "NOT_APPLICABLE",
+    "transfer": "约束选支与后续面积"
+  },
+  "S5": {
+    "knowledge": "三角模型、弧长与平均值",
+    "micro_skill": "识别组合函数输入输出和角度域",
+    "objects_constraints": "物理长度、角度域、时间到高度",
+    "context_role": "长度与角度的物理意义约束结果",
+    "visual_role": "B",
+    "reasoning": "角度到高度，再引入时间组合，几何及积分求量",
+    "subpart_dependencies": "高度规则与角度时间模型供后续复合",
+    "scoring_evidence": "极值、周期、弧长、平均高度",
+    "misconceptions": "混淆角周期与时间周期",
+    "distractors": "NOT_APPLICABLE",
+    "transfer": "多变量模型分层与区间平均"
+  },
+  "S6": {
+    "knowledge": "函数图像和输入变换",
+    "micro_skill": "跟踪曲线地标的逆映射",
+    "objects_constraints": "图像、复合输入与图像候选",
+    "context_role": "无情景依赖",
+    "visual_role": "A",
+    "reasoning": "提取地标→反向映射输入→比较候选",
+    "subpart_dependencies": "单题",
+    "scoring_evidence": "选出满足横向变换的候选",
+    "misconceptions": "将输入系数作为横轴正向倍率",
+    "distractors": "原报告推断：变换顺序或倍率反转",
+    "transfer": "可见地标转换与误解驱动分支"
+  }
+}
