@@ -1,0 +1,303 @@
+{
+  "protocol": "oracle-ii-source-and-exposure-v1",
+  "current_exams_profile": {
+    "Exam 1": {
+      "questions": 52,
+      "sittings": {
+        "NHT": 26,
+        "main": 26
+      },
+      "titan_marks": {
+        "3": 11,
+        "2": 4,
+        "5": 6,
+        "4": 15,
+        "6": 9,
+        "8": 2,
+        "7": 3,
+        "9": 2
+      },
+      "titan_tagged_visual": 18,
+      "titan_multipart": 44,
+      "native_comparison": {
+        "questions": 42,
+        "with_native_window": 42,
+        "own_native_question_anchor": 35,
+        "word_coverage_at_least_80pct": 20,
+        "numeric_coverage_at_least_80pct": 34,
+        "numeric_coverage_evaluable": 41,
+        "marks_native_explicit_or_sum": 35,
+        "marks_supported_by_mcq_policy": 0,
+        "with_native_part_labels": 29,
+        "missing_titan_section": 0,
+        "missing_section_with_native_choice_block": 0,
+        "questions_with_linked_figure_regions": 15,
+        "native_supported_figure_regions": 15,
+        "linked_figure_regions": 18,
+        "native_visual_reference": 4,
+        "answer_contracts": {
+          "produce separately marked results": 29,
+          "provide a written mathematical response": 6,
+          "unresolved response contract": 7
+        },
+        "answer_objects": {
+          "requires semantic or human analysis": 42
+        },
+        "observable_features": {
+          "numeric or symbolic givens": 35,
+          "tagged visual region": 15,
+          "segmented written response": 22,
+          "visual reference": 4,
+          "explicit prior-result wording": 2
+        },
+        "uncertainty": {
+          "weak source overlap for extracted words": 22,
+          "figure linkage lacks sufficient native graphic support": 3,
+          "question anchor unavailable or outside the proposed crop window": 7,
+          "weak source overlap for extracted numeric atoms": 7
+        },
+        "strict_whole_question_adjudications": 0
+      }
+    },
+    "Exam 2 / A": {
+      "questions": 120,
+      "sittings": {
+        "NHT": 60,
+        "main": 60
+      },
+      "titan_marks": {
+        "1": 120
+      },
+      "titan_tagged_visual": 23,
+      "titan_multipart": 0,
+      "native_comparison": {
+        "questions": 84,
+        "with_native_window": 84,
+        "own_native_question_anchor": 67,
+        "word_coverage_at_least_80pct": 37,
+        "numeric_coverage_at_least_80pct": 54,
+        "numeric_coverage_evaluable": 80,
+        "marks_native_explicit_or_sum": 0,
+        "marks_supported_by_mcq_policy": 42,
+        "with_native_part_labels": 1,
+        "missing_titan_section": 30,
+        "missing_section_with_native_choice_block": 21,
+        "questions_with_linked_figure_regions": 11,
+        "native_supported_figure_regions": 19,
+        "linked_figure_regions": 22,
+        "native_visual_reference": 3,
+        "answer_contracts": {
+          "unresolved response contract": 42,
+          "select among visible alternatives": 42
+        },
+        "answer_objects": {
+          "requires semantic or human analysis": 42,
+          "mathematical choice target unresolved": 16,
+          "choose a relation or formula": 7,
+          "choose a numeric, interval, or set candidate": 19
+        },
+        "observable_features": {
+          "numeric or symbolic givens": 69,
+          "choice representations": 42,
+          "visual reference": 3,
+          "tagged visual region": 11
+        },
+        "uncertainty": {
+          "weak source overlap for extracted words": 47,
+          "weak source overlap for extracted numeric atoms": 26,
+          "question anchor unavailable or outside the proposed crop window": 17,
+          "figure linkage lacks sufficient native graphic support": 3
+        },
+        "strict_whole_question_adjudications": 0
+      }
+    },
+    "Exam 2 / B": {
+      "questions": 28,
+      "sittings": {
+        "NHT": 14,
+        "main": 14
+      },
+      "titan_marks": {
+        "16": 1,
+        "13": 5,
+        "11": 7,
+        "10": 3,
+        "12": 4,
+        "15": 4,
+        "14": 2,
+        "19": 1,
+        "17": 1
+      },
+      "titan_tagged_visual": 20,
+      "titan_multipart": 28,
+      "native_comparison": {
+        "questions": 24,
+        "with_native_window": 24,
+        "own_native_question_anchor": 20,
+        "word_coverage_at_least_80pct": 18,
+        "numeric_coverage_at_least_80pct": 17,
+        "numeric_coverage_evaluable": 24,
+        "marks_native_explicit_or_sum": 20,
+        "marks_supported_by_mcq_policy": 0,
+        "with_native_part_labels": 20,
+        "missing_titan_section": 0,
+        "missing_section_with_native_choice_block": 0,
+        "questions_with_linked_figure_regions": 16,
+        "native_supported_figure_regions": 22,
+        "linked_figure_regions": 28,
+        "native_visual_reference": 6,
+        "answer_contracts": {
+          "produce separately marked results": 20,
+          "unresolved response contract": 4
+        },
+        "answer_objects": {
+          "requires semantic or human analysis": 24
+        },
+        "observable_features": {
+          "segmented written response": 20,
+          "numeric or symbolic givens": 20,
+          "tagged visual region": 16,
+          "explicit prior-result wording": 6,
+          "visual reference": 6
+        },
+        "uncertainty": {
+          "figure linkage lacks sufficient native graphic support": 5,
+          "weak source overlap for extracted numeric atoms": 7,
+          "weak source overlap for extracted words": 6,
+          "question anchor unavailable or outside the proposed crop window": 4
+        },
+        "strict_whole_question_adjudications": 0
+      }
+    }
+  },
+  "source_comparison": {
+    "questions": 150,
+    "with_native_window": 150,
+    "own_native_question_anchor": 122,
+    "word_coverage_at_least_80pct": 75,
+    "numeric_coverage_at_least_80pct": 105,
+    "numeric_coverage_evaluable": 145,
+    "marks_native_explicit_or_sum": 55,
+    "marks_supported_by_mcq_policy": 42,
+    "with_native_part_labels": 50,
+    "missing_titan_section": 30,
+    "missing_section_with_native_choice_block": 21,
+    "questions_with_linked_figure_regions": 42,
+    "native_supported_figure_regions": 56,
+    "linked_figure_regions": 68,
+    "native_visual_reference": 13,
+    "answer_contracts": {
+      "produce separately marked results": 49,
+      "provide a written mathematical response": 6,
+      "unresolved response contract": 53,
+      "select among visible alternatives": 42
+    },
+    "answer_objects": {
+      "requires semantic or human analysis": 108,
+      "mathematical choice target unresolved": 16,
+      "choose a relation or formula": 7,
+      "choose a numeric, interval, or set candidate": 19
+    },
+    "observable_features": {
+      "numeric or symbolic givens": 124,
+      "tagged visual region": 42,
+      "segmented written response": 42,
+      "visual reference": 13,
+      "explicit prior-result wording": 8,
+      "choice representations": 42
+    },
+    "uncertainty": {
+      "weak source overlap for extracted words": 75,
+      "figure linkage lacks sufficient native graphic support": 11,
+      "question anchor unavailable or outside the proposed crop window": 28,
+      "weak source overlap for extracted numeric atoms": 40
+    },
+    "strict_whole_question_adjudications": 0
+  },
+  "visual_candidate_source_comparison": {
+    "questions": 100,
+    "with_native_window": 100,
+    "own_native_question_anchor": 91,
+    "word_coverage_at_least_80pct": 64,
+    "numeric_coverage_at_least_80pct": 77,
+    "numeric_coverage_evaluable": 96,
+    "marks_native_explicit_or_sum": 52,
+    "marks_supported_by_mcq_policy": 17,
+    "with_native_part_labels": 51,
+    "missing_titan_section": 18,
+    "missing_section_with_native_choice_block": 8,
+    "questions_with_linked_figure_regions": 96,
+    "native_supported_figure_regions": 135,
+    "linked_figure_regions": 157,
+    "native_visual_reference": 29,
+    "answer_contracts": {
+      "produce separately marked results": 51,
+      "select among visible alternatives": 17,
+      "unresolved response contract": 30,
+      "provide a written mathematical response": 2
+    },
+    "answer_objects": {
+      "requires semantic or human analysis": 83,
+      "choose a numeric, interval, or set candidate": 10,
+      "mathematical choice target unresolved": 6,
+      "choose a relation or formula": 1
+    },
+    "observable_features": {
+      "segmented written response": 48,
+      "numeric or symbolic givens": 91,
+      "visual reference": 29,
+      "tagged visual region": 96,
+      "choice representations": 17,
+      "explicit prior-result wording": 10
+    },
+    "uncertainty": {
+      "figure linkage lacks sufficient native graphic support": 20,
+      "question anchor unavailable or outside the proposed crop window": 9,
+      "weak source overlap for extracted words": 36,
+      "weak source overlap for extracted numeric atoms": 19
+    },
+    "strict_whole_question_adjudications": 0
+  },
+  "previous_unknown_population_comparison": {
+    "questions": 353,
+    "with_native_window": 353,
+    "own_native_question_anchor": 326,
+    "word_coverage_at_least_80pct": 160,
+    "numeric_coverage_at_least_80pct": 274,
+    "numeric_coverage_evaluable": 342,
+    "marks_native_explicit_or_sum": 1,
+    "marks_supported_by_mcq_policy": 243,
+    "with_native_part_labels": 1,
+    "missing_titan_section": 158,
+    "missing_section_with_native_choice_block": 103,
+    "questions_with_linked_figure_regions": 63,
+    "native_supported_figure_regions": 109,
+    "linked_figure_regions": 120,
+    "native_visual_reference": 20,
+    "answer_contracts": {
+      "provide a written mathematical response": 1,
+      "select among visible alternatives": 243,
+      "unresolved response contract": 109
+    },
+    "answer_objects": {
+      "requires semantic or human analysis": 110,
+      "choose a relation or formula": 31,
+      "choose a numeric, interval, or set candidate": 101,
+      "mathematical choice target unresolved": 111
+    },
+    "observable_features": {
+      "numeric or symbolic givens": 337,
+      "choice representations": 243,
+      "tagged visual region": 63,
+      "visual reference": 20
+    },
+    "uncertainty": {
+      "weak source overlap for extracted words": 193,
+      "weak source overlap for extracted numeric atoms": 68,
+      "figure linkage lacks sufficient native graphic support": 11,
+      "question anchor unavailable or outside the proposed crop window": 27
+    },
+    "strict_whole_question_adjudications": 0
+  },
+  "unique_compared_records": 460
+}
