@@ -235,6 +235,11 @@
       { s: '1', n: 1, has: ['\\left( c,\\frac{1}{d} \\right)'] },
       { s: '1', n: 5, has: ['\\le \\frac{3', '-\\sqrt{3}'], lacks: ['\\overline{�}', '\\frac{-}{-}'] },
       { s: '1', n: 16, has: ['=0'], lacks: ['=\\theta'] },
+      // TITAN P1：向量箭头画成一块轮廓（细横杆 + 右端箭头），盖在两个字母上方；不能变成只盖一个字母的上划线，也不能丢。
+      { s: '1', n: 16, has: ['\\overrightarrow{OA}.\\overrightarrow{OC}=0', '|\\overrightarrow{OA}|=|\\overrightarrow{OC}|', '\\overrightarrow{OC}=\\overrightarrow{AB}'], lacks: ['\\overline{O}', '\\overline{B}', '\\overline{A}', '\\overline{C}'] },
+      { s: '1', n: 14, has: ['\\overrightarrow{OX}=m', '\\overrightarrow{OY}=\\underset{\\sim}{i}+2', '\\overrightarrow{OZ}=-\\underset{\\sim}{i}'], lacks: ['\\overline{O}'] },
+      // 向量下方的波浪线也画成轮廓：认成 \utilde，不静默丢。
+      { s: '1', n: 15, has: ['|\\underset{\\sim}{a}|=5', '|\\underset{\\sim}{a}+\\underset{\\sim}{b}|'] },
       { s: '2', n: 1, has: ['x\\in \\left[ -1,1 \\right]'], lacks: ['\\overline{[}', '-\\overline{'] },
       // 函数名整块画成轮廓：词典只排序候选，每个字母仍要有形状证据（sec、cos⁻¹、sin(y₂)）；和 1 同形的希腊字母 Ι 不能出现。
       { s: '2', n: 1, has: ['g(x)=\\sec (2x)', 'f(x)=\\cos ^{-1}(x)'] },
