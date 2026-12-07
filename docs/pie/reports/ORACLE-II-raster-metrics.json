@@ -1,0 +1,535 @@
+{
+  "cases": {
+    "01": {
+      "operation_path": [
+        "segments",
+        "signed areas",
+        "sum"
+      ],
+      "answer": "4",
+      "counterfactual_answer": "20",
+      "student_image_sha256": "3a410f3d9c237dc73ad1b6c49e534d34af8b4ca0df39ee87d7c38fe9d6e645b7",
+      "counterfactual_image_sha256": "b0a067f89bbcc501d2ffd7d8d3d33892d6dcc6c62d0751abd77f7ddbc2c5b687"
+    },
+    "02": {
+      "operation_path": [
+        "critical times",
+        "accumulated changes",
+        "maximiser"
+      ],
+      "answer": "(7/2)",
+      "counterfactual_answer": "(16/3)",
+      "student_image_sha256": "3a410f3d9c237dc73ad1b6c49e534d34af8b4ca0df39ee87d7c38fe9d6e645b7",
+      "counterfactual_image_sha256": "b0a067f89bbcc501d2ffd7d8d3d33892d6dcc6c62d0751abd77f7ddbc2c5b687"
+    },
+    "03": {
+      "operation_path": [
+        "zero partition",
+        "negative widths",
+        "sum"
+      ],
+      "answer": "23/6",
+      "counterfactual_answer": "2",
+      "student_image_sha256": "22fbaa41c0d088f20b83eec973e234cfb8eca82587cbeedcd5380a31a2d77457",
+      "counterfactual_image_sha256": "b9d0ce399d71cbd4ff1cf88664df0df05ec414fe2306e900f9b7fa01381a5ac2"
+    },
+    "04": {
+      "operation_path": [
+        "first segment",
+        "gradient"
+      ],
+      "answer": "3",
+      "counterfactual_answer": "1",
+      "student_image_sha256": "4f1522f59b1e716d1e1a492dea248085a98fcc89a893b4b29e33481a116d50e7",
+      "counterfactual_image_sha256": "3aa221fe123a404a405ad615b3d86463b19175924f8be8a8b632912071d9751a"
+    },
+    "05": {
+      "operation_path": [
+        "difference curve",
+        "intersection times"
+      ],
+      "answer": "(1, 7)",
+      "counterfactual_answer": "(2, 6)",
+      "student_image_sha256": "dd9a04696703deeb6248096efa22559eae6d78fde5ecaf2c9b0b649a807b4e38",
+      "counterfactual_image_sha256": "681d1016896cc7976ce04faab875b2dc4c21f0aaecfdae33071cd1870f729a2c"
+    },
+    "06": {
+      "operation_path": [
+        "marked heights",
+        "range with attainment"
+      ],
+      "answer": "(-4, no, 8, yes)",
+      "counterfactual_answer": "(-4, yes, 8, yes)",
+      "student_image_sha256": "36eb7cdedf2378030cdbe66f85a2a1c14b22f653010bde371911dd85b45d6fe9",
+      "counterfactual_image_sha256": "f82135e023b9c5d323533eba99226a4fc051935a19552f87bfddbd1fa75471d5"
+    },
+    "07": {
+      "operation_path": [
+        "shaded partition",
+        "absolute areas",
+        "sum"
+      ],
+      "answer": "11",
+      "counterfactual_answer": "13",
+      "student_image_sha256": "4e193a49c1cacbf40c172f357f0b69f8b543913b2bb06a0ae67acf5edc26a409",
+      "counterfactual_image_sha256": "bcd015cbc05f2c49b3cb83c07b3c9f80776f8d001363afcfde61bc25ca38f2a6"
+    },
+    "08": {
+      "operation_path": [
+        "normalising mass",
+        "shaded mass",
+        "ratio"
+      ],
+      "answer": "13/16",
+      "counterfactual_answer": "25/48",
+      "student_image_sha256": "cf1f1f44a02855109e2cf76a7de19b9bb74a5c0a2b0f5294ce4b0d59dd6c15c5",
+      "counterfactual_image_sha256": "6d7f5d60d8a86308430a61a7d7e924e47d3211938fa5c81d61825dae34d7fefe"
+    },
+    "09": {
+      "operation_path": [
+        "conditioning interval",
+        "tail mass",
+        "conditional ratio"
+      ],
+      "answer": "8/11",
+      "counterfactual_answer": "0",
+      "student_image_sha256": "284ad271ea748269df04b8dd7b3326c47abbb685ace97ce877f56b2d92f20b95",
+      "counterfactual_image_sha256": "2d23b1238cf672c70b052d27fb5f39443fe007b383d06ddca63a19f7ea3f60a8"
+    },
+    "10": {
+      "operation_path": [
+        "source margin",
+        "ratio"
+      ],
+      "answer": "3/5",
+      "counterfactual_answer": "1/4",
+      "student_image_sha256": "d207208dcd71f0aa0ed1b216e2b1ed7cce0b345673d2861d46252009a974a720",
+      "counterfactual_image_sha256": "5d8494425d5ef6e560475b41315736c06db3ed4a11da1fb9a7a509eb7a863db6"
+    },
+    "11": {
+      "operation_path": [
+        "pass margin",
+        "ratio"
+      ],
+      "answer": "2/3",
+      "counterfactual_answer": "1/4",
+      "student_image_sha256": "d207208dcd71f0aa0ed1b216e2b1ed7cce0b345673d2861d46252009a974a720",
+      "counterfactual_image_sha256": "5d8494425d5ef6e560475b41315736c06db3ed4a11da1fb9a7a509eb7a863db6"
+    },
+    "12": {
+      "operation_path": [
+        "pass-rate comparison",
+        "independence decision"
+      ],
+      "answer": "no",
+      "counterfactual_answer": "yes",
+      "student_image_sha256": "d207208dcd71f0aa0ed1b216e2b1ed7cce0b345673d2861d46252009a974a720",
+      "counterfactual_image_sha256": "b17f9b958ac1a6e1faf7d6e94d8be42ac80b2308fa9c43d4d923f3d05baa9983"
+    },
+    "13": {
+      "operation_path": [
+        "outcome totals",
+        "weighted return"
+      ],
+      "answer": "1/4",
+      "counterfactual_answer": "1/2",
+      "student_image_sha256": "d207208dcd71f0aa0ed1b216e2b1ed7cce0b345673d2861d46252009a974a720",
+      "counterfactual_image_sha256": "5d8494425d5ef6e560475b41315736c06db3ed4a11da1fb9a7a509eb7a863db6"
+    },
+    "14": {
+      "operation_path": [
+        "critical times",
+        "first zero",
+        "signed area"
+      ],
+      "answer": "25/2",
+      "counterfactual_answer": "70/3",
+      "student_image_sha256": "3a410f3d9c237dc73ad1b6c49e534d34af8b4ca0df39ee87d7c38fe9d6e645b7",
+      "counterfactual_image_sha256": "b0a067f89bbcc501d2ffd7d8d3d33892d6dcc6c62d0751abd77f7ddbc2c5b687"
+    },
+    "15": {
+      "operation_path": [
+        "sampled heights",
+        "positive count"
+      ],
+      "answer": "3",
+      "counterfactual_answer": "4",
+      "student_image_sha256": "e07105ffe8b9600304e98355d6b5acb8b66dc3539d2576720c2b2983e386652c",
+      "counterfactual_image_sha256": "d9bc247f40727e46e086a4077dfe8806209483915e59c2db113b765824cc5c31"
+    },
+    "16": {
+      "operation_path": [
+        "first segment",
+        "gradient"
+      ],
+      "answer": "-3",
+      "counterfactual_answer": "3",
+      "student_image_sha256": "32a9aedb106990642f4b59e6171b9c5162eb3fd08a1bc993196024270c9dc30b",
+      "counterfactual_image_sha256": "4f1522f59b1e716d1e1a492dea248085a98fcc89a893b4b29e33481a116d50e7"
+    },
+    "17": {
+      "operation_path": [
+        "marked heights",
+        "range with attainment"
+      ],
+      "answer": "(-4, yes, 8, yes)",
+      "counterfactual_answer": "(-4, no, 8, yes)",
+      "student_image_sha256": "211bdbb7b1b47f745bcafbf4a6d7b7b43881a939370261953c06afabed299b8f",
+      "counterfactual_image_sha256": "0405e1f871838de1ef7784e7e39f489d746ed2912f3fd4ac75fd8acbc1e200c3"
+    },
+    "18": {
+      "operation_path": [
+        "pass margin",
+        "ratio"
+      ],
+      "answer": "3/4",
+      "counterfactual_answer": "2/3",
+      "student_image_sha256": "2eb6a866d1cbd034445a2b981c60213453ea765eba9e40b940afcdc315b6275e",
+      "counterfactual_image_sha256": "d207208dcd71f0aa0ed1b216e2b1ed7cce0b345673d2861d46252009a974a720"
+    },
+    "19": {
+      "operation_path": [
+        "pass-rate comparison",
+        "independence decision"
+      ],
+      "answer": "yes",
+      "counterfactual_answer": "no",
+      "student_image_sha256": "b17f9b958ac1a6e1faf7d6e94d8be42ac80b2308fa9c43d4d923f3d05baa9983",
+      "counterfactual_image_sha256": "d207208dcd71f0aa0ed1b216e2b1ed7cce0b345673d2861d46252009a974a720"
+    },
+    "20": {
+      "operation_path": [
+        "zero partition",
+        "negative widths",
+        "sum"
+      ],
+      "answer": "2",
+      "counterfactual_answer": "23/6",
+      "student_image_sha256": "e871d1877a880845f8a13e048ebdf06b4cc4fb2b1c0160b7aff2bbaf5bcd8a35",
+      "counterfactual_image_sha256": "22fbaa41c0d088f20b83eec973e234cfb8eca82587cbeedcd5380a31a2d77457"
+    }
+  },
+  "graph_count": 14,
+  "table_count": 6,
+  "reasoning_path_count": 15,
+  "valid_counterfactual_pairs": 20,
+  "insufficient_or_mismatched_images_rejected": 7,
+  "originality": {
+    "normalised_geometry_collisions": [
+      [
+        "01",
+        "02"
+      ],
+      [
+        "01",
+        "03"
+      ],
+      [
+        "01",
+        "14"
+      ],
+      [
+        "01",
+        "15"
+      ],
+      [
+        "02",
+        "03"
+      ],
+      [
+        "02",
+        "14"
+      ],
+      [
+        "02",
+        "15"
+      ],
+      [
+        "03",
+        "14"
+      ],
+      [
+        "03",
+        "15"
+      ],
+      [
+        "10",
+        "11"
+      ],
+      [
+        "10",
+        "12"
+      ],
+      [
+        "10",
+        "13"
+      ],
+      [
+        "11",
+        "12"
+      ],
+      [
+        "11",
+        "13"
+      ],
+      [
+        "12",
+        "13"
+      ],
+      [
+        "14",
+        "15"
+      ]
+    ],
+    "same_task_path_collisions": [
+      [
+        "03",
+        "20"
+      ],
+      [
+        "04",
+        "16"
+      ],
+      [
+        "06",
+        "17"
+      ],
+      [
+        "11",
+        "18"
+      ],
+      [
+        "12",
+        "19"
+      ]
+    ],
+    "coarse_condition_collisions": [
+      [
+        "01",
+        "02"
+      ],
+      [
+        "01",
+        "14"
+      ],
+      [
+        "02",
+        "14"
+      ],
+      [
+        "03",
+        "20"
+      ],
+      [
+        "04",
+        "16"
+      ],
+      [
+        "06",
+        "15"
+      ],
+      [
+        "06",
+        "17"
+      ],
+      [
+        "08",
+        "09"
+      ],
+      [
+        "10",
+        "11"
+      ],
+      [
+        "10",
+        "12"
+      ],
+      [
+        "10",
+        "13"
+      ],
+      [
+        "10",
+        "18"
+      ],
+      [
+        "10",
+        "19"
+      ],
+      [
+        "11",
+        "12"
+      ],
+      [
+        "11",
+        "13"
+      ],
+      [
+        "11",
+        "18"
+      ],
+      [
+        "11",
+        "19"
+      ],
+      [
+        "12",
+        "13"
+      ],
+      [
+        "12",
+        "18"
+      ],
+      [
+        "12",
+        "19"
+      ],
+      [
+        "13",
+        "18"
+      ],
+      [
+        "13",
+        "19"
+      ],
+      [
+        "15",
+        "17"
+      ],
+      [
+        "18",
+        "19"
+      ]
+    ],
+    "context_object_collisions": [
+      [
+        "01",
+        "02"
+      ],
+      [
+        "01",
+        "14"
+      ],
+      [
+        "02",
+        "14"
+      ],
+      [
+        "04",
+        "05"
+      ],
+      [
+        "04",
+        "16"
+      ],
+      [
+        "05",
+        "16"
+      ],
+      [
+        "08",
+        "09"
+      ],
+      [
+        "10",
+        "11"
+      ],
+      [
+        "10",
+        "12"
+      ],
+      [
+        "10",
+        "13"
+      ],
+      [
+        "10",
+        "18"
+      ],
+      [
+        "10",
+        "19"
+      ],
+      [
+        "11",
+        "12"
+      ],
+      [
+        "11",
+        "13"
+      ],
+      [
+        "11",
+        "18"
+      ],
+      [
+        "11",
+        "19"
+      ],
+      [
+        "12",
+        "13"
+      ],
+      [
+        "12",
+        "18"
+      ],
+      [
+        "12",
+        "19"
+      ],
+      [
+        "13",
+        "18"
+      ],
+      [
+        "13",
+        "19"
+      ],
+      [
+        "18",
+        "19"
+      ]
+    ],
+    "unique_normalised_geometries": 13,
+    "matches_ORACLE_P1_flow_shape": [],
+    "pilot_table_shape_comparable": false,
+    "historical_geometry_and_reasoning_path": "NOT RUN",
+    "teacher_authenticity": "BLOCKED",
+    "dev_questions": 619,
+    "max_shingle_jaccard_by_task": {
+      "balance": 0.002840909090909091,
+      "peak": 0.023255813953488372,
+      "negative": 0.025,
+      "slope": 0.012195121951219513,
+      "meeting": 0.017543859649122806,
+      "range": 0.03225806451612903,
+      "area": 0.020833333333333332,
+      "density": 0.023529411764705882,
+      "tail": 0.006535947712418301,
+      "row": 0.0196078431372549,
+      "column": 0.011494252873563218,
+      "independence": 0.0,
+      "cost": 0.002583979328165375,
+      "first-half": 0.008928571428571428,
+      "point-count": 0.01098901098901099
+    },
+    "exact_shingle_matches_by_task": {
+      "balance": 0,
+      "peak": 0,
+      "negative": 0,
+      "slope": 0,
+      "meeting": 0,
+      "range": 0,
+      "area": 0,
+      "density": 0,
+      "tail": 0,
+      "row": 0,
+      "column": 0,
+      "independence": 0,
+      "cost": 0,
+      "first-half": 0,
+      "point-count": 0
+    }
+  }
+}

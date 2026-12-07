@@ -1,5 +1,11 @@
 # Athena 研发进度
 
+## ORACLE II · 原页与学生图像验证
+
+- 150 道现行 Dev 原页对照，六道深读；100 个视觉候选和 353 个旧 unknown 保留分母与证据等级。
+- 12 道切片局部验收后交付 20 道原创样例，覆盖 15 条操作路径。20 对可见 PNG 反事实与 7 类错配通过本地测试。
+- [报告](reports/OPERATION_ATHENA_ORACLE_II_RECONSTRUCTION_REPORT.md)。教师、跨引擎和新研究卷 BLOCKED。生产 HOLD。
+
 ## ORACLE · 当前优先级
 
 - 真实考试研究优先。Dev 语料与 EISLE 初版提交 `2712254`。原件核对确认两个官方样题册，正式考试队列最终为 36 卷、619 题。
