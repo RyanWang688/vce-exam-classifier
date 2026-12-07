@@ -3146,10 +3146,10 @@ async function resolveGlyphs(glyphs, context = {}) {
     let source = signature ? 'shape' : 'no-ink';
     // TITAN P1：比一行还高（上下合计超过 1.05 em）的字形只能是括号、积分号、求和号这类伸缩符号。标注是数字、字母、标点的
     // 不可信（TSSM 2019 Exam 2 A Q13：Word 的单字形高括号 ( [ ] ) 被标成 . 0 1 /，矩阵整个散掉，H030）。交给下面的形状和尺寸变体判断。
-    const tallLabel = signature && signature.top - -signature.bottom > 1.05 && !/^[()[\]{}|‖∫∬∭∮∑∏√⟨⟩⌈⌉⌊⌋⎛-⎿]/u.test(glyph.clean) &&
+    const tallLabel = trusted && signature && signature.top - -signature.bottom > 1.05 && !/^[()[\]{}|‖∫∬∭∮∑∏√⟨⟩⌈⌉⌊⌋⎛-⎿]/u.test(glyph.clean) &&
       !(window.__adr2Off || {}).tallLabel;
     if (ch === UNKNOWN_GLYPH && trusted && !tallLabel && labels.get(`${glyph.font}\n${glyph.clean}`).size === 1) { ch = glyph.clean; source = 'label'; }
-    if (ch === UNKNOWN_GLYPH && signature) { ch = matchGlyph(signature, refs, true, trusted ? glyph.clean : '', info); source = 'shape-relaxed'; }
+    if (ch === UNKNOWN_GLYPH && signature) { ch = matchGlyph(signature, refs, true, trusted && !tallLabel ? glyph.clean : '', info); source = 'shape-relaxed'; }
     // 一个字形就画完的高括号（尺寸变体）：位图和同一种括号的上、下段都一样像，它就是这种括号本身。
     if (ch === UNKNOWN_GLYPH && signature && signature.top - -signature.bottom > 1.05 && info.relaxedTop) {
       const [first, second] = info.relaxedTop;

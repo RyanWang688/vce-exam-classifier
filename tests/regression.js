@@ -345,6 +345,14 @@
         '\\begin{bmatrix} -1 & 0 \\\\ 0 & 2 \\end{bmatrix}'], lacks: ['T.0y1/'] },
       { s: 'A', n: 1, has: ['-2\\cos \\left( \\frac{x-\\pi }{4} \\right)-1'] },
     ] },
+    // 保护（复核 base78）：只否决会被采用的可信标注。标注本来就不可信（埃塞俄比亚文、空白）的字体按形状认得好好的，
+    // 不能因为同一行有高括号就把 f(x)、T(t) 的普通括号拉到另一行。
+    { file: 'Engage/2012 Engage Exam 1.pdf', corpus: true, note: 'TITAN：普通括号不能被拉出 f(x)', checks: [
+      { n: 1, has: ['f(x)=\\sin (2x)e^{3x}'] },
+    ] },
+    { file: 'QAT/2016-qats-exam-2.pdf', corpus: true, note: 'TITAN：普通括号不能被拉出 T(t)', checks: [
+      { s: 'B', n: 1, has: ['T(t)=20-4\\cos '] },
+    ] },
     // 保护（TITAN 全量复核 base75，5fb98db 的副作用）：字形轮廓不当图的曲线以后，散点图的点、网络图的节点、坐标轴的箭头
     // 也是填充轮廓，图没认出来，坐标刻度、节点的点漏进题干。字形轮廓连成的一片还要有坐标轴、连线或很多段线才是图。
     { file: '../newcorpus/vcaa/2023genmath1-w.pdf', corpus: true, note: 'TITAN：点图的刻度不进题干', checks: [
