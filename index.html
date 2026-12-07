@@ -4565,31 +4565,11 @@ function splitLines(atoms) {
     });
     return best;
   };
-  // TITAN P1：同一基线、同字号的几个高盒子，先归能归进已有行的那个，再看剩下的（间距按离本行最近的字算，
-  // 归进去一个，旁边的就近了）。按原顺序先处理最远的那个会因间距超限另起一行，近的再跟着它走
-  // （QAT 2016 Exam 2 A Q9 E：E. 后面的 2!/(1!1!)(3/7)(4/7)）。固定从左往右也不行：公式在句首时最左边的最远（2010 MAV Exam 2 Q8）。
-  // 扫描件（OCR 字）不用：版面质量的一点变化会让整页在“OCR 原文”和“公式版面”两条路线之间换（CSE 2006 Exam 2 第 9 页）。
-  const fitFirst = !(window.__adr2Off || {}).tallOrder && !atoms.some((a) => a.fromImage);
-  for (let i = 0; i < order.length;) {
-    let j = i + 1;
-    // 只对盒子（括号盒子、分数、矩阵）这样排。
-    if (fitFirst && order[i].box) {
-      while (j < order.length && order[j].box && rank(order[j]) === rank(order[i]) && order[j].size === order[i].size && order[j].y === order[i].y) j++;
-    }
-    const group = order.slice(i, j);
-    while (group.length) {
-      let k = 0;
-      let best = null;
-      for (let g = 0; g < group.length && !best; g++) {
-        best = bestLine(group[g]);
-        if (best) k = g;
-      }
-      const atom = group.splice(k, 1)[0];
-      if (best) best.atoms.push(atom);
-      else lines.push({ y: atom.y, size: atom.size, atoms: [atom] });
-    }
-    i = j;
-  }
+  order.forEach((atom) => {
+    const best = bestLine(atom);
+    if (best) best.atoms.push(atom);
+    else lines.push({ y: atom.y, size: atom.size, atoms: [atom] });
+  });
   // TITAN P1：同字号、基线相差不到 0.1 个字号的两行是同一行。按 y 先后归行时，比正文略高的普通括号会先自成一行，
   // 隔得远的高括号盒子归不进去另起一行，正文字母再按距离归到高括号那一行，括号和指数就被留在另一行
   // （Engage 2012 Exam 1 Q1b：f(x)=sin(2x)e^{3x} 和 f′(π/2) 同一行，页面上有 14 pt 标题，正文都按小字排序）。
@@ -4603,7 +4583,13 @@ function splitLines(atoms) {
       const span = (line) => [Math.min(...line.atoms.map((x) => x.x0)), Math.max(...line.atoms.map((x) => x.x1))];
       const [a0, a1] = span(a);
       const [b0, b1] = span(b);
-      if (Math.abs(a.size - b.size) <= s * 0.1 && Math.abs(a.y - b.y) <= s * 0.1 && Math.min(a1, b1) - Math.max(a0, b0) > 0) {
+      // 只有盒子的一行（括号盒子、分数）紧跟在同基线一行的左右，间距不超过 5 个字号，也是同一行：高盒子按原顺序归行时，
+      // 先归的那个离正文最远、间距超限另起一行，近的跟着它走（QAT 2016 Exam 2 A Q9 E：E. 后面的 2!/(1!1!)(3/7)(4/7)）。
+      // 归行顺序不动：先归近的会把盒子拉到上一行（SACE 2014 Q17），扫描件会整页换路线（CSE 2006 Exam 2）。
+      const boxOnly = (line) => line.atoms.every((x) => x.box);
+      const beside = !(window.__adr2Off || {}).boxMerge && !a.atoms.concat(b.atoms).some((x) => x.fromImage) &&
+        (boxOnly(a) !== boxOnly(b)) && Math.max(a0, b0) - Math.min(a1, b1) <= s * 5;
+      if (Math.abs(a.size - b.size) <= s * 0.1 && Math.abs(a.y - b.y) <= s * 0.1 && (Math.min(a1, b1) - Math.max(a0, b0) > 0 || beside)) {
         const main = a.atoms.length >= b.atoms.length ? a : b;
         a.atoms.push(...b.atoms);
         a.y = main.y;
