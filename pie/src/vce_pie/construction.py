@@ -15,6 +15,7 @@ class QuestionSpecification:
     seed: int
     supporting_skills: tuple[str, ...] = ()
     family: str | None = None
+    cognitive_targets: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -73,6 +74,17 @@ FAMILIES = (
     QuestionFamily("binomial-conditional", "conditional-event", "repeated-trials", ("binomial-event",)),
     QuestionFamily("binomial-not-all", "event-union", "repeated-trials", ("binomial-event",)),
 )
+
+
+COGNITIVE_TARGETS = {
+    "combine-rules": {"compose", "line-system", "product-derivative"},
+    "restrict-domain": {"intersection", "inverse", "stationary"},
+    "compare-endpoints": {"range", "maximum"},
+    "split-signed-interval": {"area"},
+    "connect-prior-result": {"tangent-parts"},
+    "interpret-rate-units": {"unit-rate"},
+    "condition-on-event": {"binomial-conditional"},
+}
 
 
 def _render(conditions):
@@ -199,11 +211,14 @@ def construct(specification: QuestionSpecification, graph=None) -> ConstructionI
     graph.requirements(specification.objective)
     for skill in specification.supporting_skills:
         graph.requirements(skill)
+    if set(specification.cognitive_targets) - COGNITIVE_TARGETS.keys():
+        raise ValueError("Unknown cognitive target.")
     supported = [
         family for family in FAMILIES
         if family.objective == specification.objective
         and set(specification.supporting_skills) <= set(family.skills)
         and (specification.family is None or specification.family == family.id)
+        and all(family.task in COGNITIVE_TARGETS[target] for target in specification.cognitive_targets)
     ]
     if not supported:
         raise ValueError("No construction satisfies the requested learning objective and skills.")

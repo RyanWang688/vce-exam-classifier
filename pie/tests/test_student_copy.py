@@ -24,6 +24,8 @@ class StudentCopyTests(TestCase):
     def test_graph_selection(self):
         selected = construct(QuestionSpecification("definite-integral", 1, ("secant-rate",)))
         self.assertEqual(selected.family.task, "average")
+        linked = construct(QuestionSpecification("tangent-line", 0, cognitive_targets=("connect-prior-result",)))
+        self.assertEqual(linked.family.task, "tangent-parts")
         with self.assertRaises(ValueError):
             construct(QuestionSpecification("definite-integral", 1, ("binomial-event",)))
 

@@ -1,19 +1,19 @@
 # Pedagogical Intelligence Engine
 
-Run from the repository root with Python 3.12+. The curriculum and teaching IR package is independently installable.
+Run from the repository root with Python 3.12+. Install the independent curriculum package with `python -m pip install ./pie`. Run `python -m vce_pie --skill chain-rule` to query the legacy graph.
+
+For strict P-III checks, run the launcher using a Python environment with the MIE runtime dependencies. The launcher reads the pinned MIE source from a local Git database and leaves that worktree alone. The runtime must be able to import MIE's dependencies. In the following example, `$mieRepo` is the local MIE worktree, and `$miePython` points to that environment's Python executable.
 
 ```powershell
-python -m pip install ./pie
-python -m vce_pie --skill chain-rule
+& $miePython -B pie/tools/verify.py $mieRepo
+& $miePython -B pie/tools/verify.py $mieRepo -m vce_pie --review-batch
+& $miePython -B pie/tools/verify.py $mieRepo -m vce_pie.research metrics
+& $miePython -B pie/tools/verify.py $mieRepo -m vce_pie.research generate tangent-line --cognitive-target connect-prior-result
+& $miePython -B pie/tools/verify.py $mieRepo -m vce_pie.research solve <absolute-student-text-path>
+& $miePython -B pie/tools/verify.py $mieRepo -m vce_pie.research exam student
+& $miePython -B pie/tools/verify.py $mieRepo -m vce_pie.research exam teacher
 ```
 
-To reproduce the full development batch, use an environment with the local MIE package from commit `44367ad1d3711cd0e164f1b3ff8f007f0184808e`. The commands below use the existing MIE environment in read-only mode. Set `$miePython` to its Python executable. The math integration test is skipped in a standard Python environment without MIE.
+The solve command also accepts standard input. The research CLI includes `catalogue`, `blind-pack`, and `progressions`. It reports unsupported questions as blocked. The 30-question legacy regression and 128-question P-III cohort have separate evidence protocols.
 
-```powershell
-$env:PYTHONPATH = (Resolve-Path pie/src).Path
-& $miePython -B -m unittest discover -s pie/tests -v
-& $miePython -B -X utf8 -m vce_pie --review-batch
-& $miePython -B -X utf8 -m vce_pie --review-batch --skill solve-quadratic --level 9
-```
-
-The catalogue is a 30-question development sample. Technology settings are practice policies. Difficulty, learning objectives, and step marking await external teacher evaluation. Production admission is on hold.
+The frozen curriculum locator index may be reproduced with `python -B pie/tools/index_study_design.py <local-official-docx>`. Its package data contain locators and authored descriptions. Exams, scoring and difficulty await external teacher assessment. Production HOLD.

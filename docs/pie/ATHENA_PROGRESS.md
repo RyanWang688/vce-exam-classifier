@@ -1,6 +1,10 @@
 # Athena 研发进度
 
-- P0 VERIFIED。权限与双引擎实际 HEAD 已核对。起点为远端 main 的 `896d30c`。对应提交 `7c8e174`。详见 [上下文与能力地图](PIE_PROJECT_CONTEXT_AND_CAPABILITY_MAP.md)。
-- P1 VERIFIED（工程切片）。6 个微技能、3 条前置边、教学 IR 与 CLI 通过独立测试。对应提交 `b60cd72`。
-- P2 PARTIAL。30 个原创候选通过独立条件复算与 MIE 数学验证。难度和评分仍待外部校准。详见 [P2 报告](reports/OPERATION_ATHENA_PEDAGOGICAL_INTELLIGENCE_REPORT.md)与 [30 道题及证据](reports/P2-question-catalogue.md)。
-- 生产准入 HOLD。后续见 [路线图](ROADMAP.md) 与 [度量](QUALITY_METRICS.md)。
+- 原 P0–P2 基线 `e1a6d56`。保留 30 道题、6 个微技能及 3 条前置关系。
+- P-III P0 `23b0438`。冻结 MIE `44367ad`，缺依赖时严格验收失败。
+- P-III P1 `3ab1686`。284 个官方来源定位、67 个微技能及 133 条关系。
+- P-III P2–P3 `52f6892`。128 道受控题面验证通过，30 个冻结扰动阻止准入。
+- P-III P4–P6 `e875694`。独立认知估计、54 条错误路径、64 份类型化模拟作答。
+- P-III P7–P9。40 分研究卷、学生和教师版、认知对照、教师盲审包、量化验收及 Git 复现见 [P-III 总报告](reports/OPERATION_ATHENA_GENERATIVE_PEDAGOGICAL_REASONING_REPORT.md)。
+
+Production HOLD。开放题面验证、教师校准和完整课程考试适切性 BLOCKED。
