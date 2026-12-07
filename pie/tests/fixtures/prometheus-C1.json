@@ -1,0 +1,1176 @@
+{
+  "protocol": "PROMETHEUS-C1",
+  "evaluation": "Locally authored holdback; frozen before implementation. Not a teacher or sealed benchmark.",
+  "cases": [
+    {
+      "id": "C1-001",
+      "group": "existing",
+      "seed": 38227,
+      "goals": [
+        "compose"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-002",
+      "group": "existing",
+      "seed": 46134,
+      "goals": [
+        "compose"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-003",
+      "group": "existing",
+      "seed": 54041,
+      "goals": [
+        "compose"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-004",
+      "group": "existing",
+      "seed": 61948,
+      "goals": [
+        "compose"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-005",
+      "group": "existing",
+      "seed": 69855,
+      "goals": [
+        "compose"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-006",
+      "group": "existing",
+      "seed": 3761,
+      "goals": [
+        "derivative"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-007",
+      "group": "existing",
+      "seed": 11668,
+      "goals": [
+        "derivative"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-008",
+      "group": "existing",
+      "seed": 19575,
+      "goals": [
+        "derivative"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-009",
+      "group": "existing",
+      "seed": 27482,
+      "goals": [
+        "derivative"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-010",
+      "group": "existing",
+      "seed": 35389,
+      "goals": [
+        "derivative"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-011",
+      "group": "existing",
+      "seed": 69298,
+      "goals": [
+        "roots"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-012",
+      "group": "existing",
+      "seed": 77205,
+      "goals": [
+        "roots"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-013",
+      "group": "existing",
+      "seed": 85112,
+      "goals": [
+        "roots"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-014",
+      "group": "existing",
+      "seed": 93019,
+      "goals": [
+        "roots"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-015",
+      "group": "existing",
+      "seed": 923,
+      "goals": [
+        "roots"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-016",
+      "group": "existing",
+      "seed": 34832,
+      "goals": [
+        "area"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-017",
+      "group": "existing",
+      "seed": 42739,
+      "goals": [
+        "area"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-018",
+      "group": "existing",
+      "seed": 50646,
+      "goals": [
+        "area"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-019",
+      "group": "existing",
+      "seed": 58553,
+      "goals": [
+        "area"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-020",
+      "group": "existing",
+      "seed": 66460,
+      "goals": [
+        "area"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-021",
+      "group": "existing",
+      "seed": 366,
+      "goals": [
+        "probability"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-022",
+      "group": "existing",
+      "seed": 8273,
+      "goals": [
+        "probability"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-023",
+      "group": "existing",
+      "seed": 16180,
+      "goals": [
+        "probability"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-024",
+      "group": "existing",
+      "seed": 24087,
+      "goals": [
+        "probability"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-025",
+      "group": "existing",
+      "seed": 31994,
+      "goals": [
+        "probability"
+      ],
+      "min_steps": 1,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-026",
+      "group": "novel",
+      "seed": 65903,
+      "goals": [
+        "domain",
+        "range",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-027",
+      "group": "novel",
+      "seed": 73810,
+      "goals": [
+        "domain",
+        "range",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-028",
+      "group": "novel",
+      "seed": 81717,
+      "goals": [
+        "domain",
+        "range",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-029",
+      "group": "novel",
+      "seed": 89624,
+      "goals": [
+        "domain",
+        "range",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-030",
+      "group": "novel",
+      "seed": 97531,
+      "goals": [
+        "domain",
+        "range",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-031",
+      "group": "novel",
+      "seed": 31437,
+      "goals": [
+        "compose",
+        "domain",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-032",
+      "group": "novel",
+      "seed": 39344,
+      "goals": [
+        "compose",
+        "domain",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-033",
+      "group": "novel",
+      "seed": 47251,
+      "goals": [
+        "compose",
+        "domain",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-034",
+      "group": "novel",
+      "seed": 55158,
+      "goals": [
+        "compose",
+        "domain",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-035",
+      "group": "novel",
+      "seed": 63065,
+      "goals": [
+        "compose",
+        "domain",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-036",
+      "group": "novel",
+      "seed": 96974,
+      "goals": [
+        "roots",
+        "sign",
+        "area"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-037",
+      "group": "novel",
+      "seed": 4878,
+      "goals": [
+        "roots",
+        "sign",
+        "area"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-038",
+      "group": "novel",
+      "seed": 12785,
+      "goals": [
+        "roots",
+        "sign",
+        "area"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-039",
+      "group": "novel",
+      "seed": 20692,
+      "goals": [
+        "roots",
+        "sign",
+        "area"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-040",
+      "group": "novel",
+      "seed": 28599,
+      "goals": [
+        "roots",
+        "sign",
+        "area"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-041",
+      "group": "novel",
+      "seed": 62508,
+      "goals": [
+        "derivative",
+        "stationary",
+        "extrema"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-042",
+      "group": "novel",
+      "seed": 70415,
+      "goals": [
+        "derivative",
+        "stationary",
+        "extrema"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-043",
+      "group": "novel",
+      "seed": 78322,
+      "goals": [
+        "derivative",
+        "stationary",
+        "extrema"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-044",
+      "group": "novel",
+      "seed": 86229,
+      "goals": [
+        "derivative",
+        "stationary",
+        "extrema"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-045",
+      "group": "novel",
+      "seed": 94136,
+      "goals": [
+        "derivative",
+        "stationary",
+        "extrema"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-046",
+      "group": "novel",
+      "seed": 28042,
+      "goals": [
+        "integral",
+        "area",
+        "balance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-047",
+      "group": "novel",
+      "seed": 35949,
+      "goals": [
+        "integral",
+        "area",
+        "balance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-048",
+      "group": "novel",
+      "seed": 43856,
+      "goals": [
+        "integral",
+        "area",
+        "balance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-049",
+      "group": "novel",
+      "seed": 51763,
+      "goals": [
+        "integral",
+        "area",
+        "balance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-050",
+      "group": "novel",
+      "seed": 59670,
+      "goals": [
+        "integral",
+        "area",
+        "balance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-051",
+      "group": "novel",
+      "seed": 93579,
+      "goals": [
+        "probability",
+        "conditional",
+        "variance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-052",
+      "group": "novel",
+      "seed": 1483,
+      "goals": [
+        "probability",
+        "conditional",
+        "variance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-053",
+      "group": "novel",
+      "seed": 9390,
+      "goals": [
+        "probability",
+        "conditional",
+        "variance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-054",
+      "group": "novel",
+      "seed": 17297,
+      "goals": [
+        "probability",
+        "conditional",
+        "variance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-055",
+      "group": "novel",
+      "seed": 25204,
+      "goals": [
+        "probability",
+        "conditional",
+        "variance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-056",
+      "group": "novel",
+      "seed": 59113,
+      "goals": [
+        "compose",
+        "stationary",
+        "extrema",
+        "parameter"
+      ],
+      "min_steps": 4,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-057",
+      "group": "novel",
+      "seed": 67020,
+      "goals": [
+        "compose",
+        "stationary",
+        "extrema",
+        "parameter"
+      ],
+      "min_steps": 4,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-058",
+      "group": "novel",
+      "seed": 74927,
+      "goals": [
+        "compose",
+        "stationary",
+        "extrema",
+        "parameter"
+      ],
+      "min_steps": 4,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-059",
+      "group": "novel",
+      "seed": 82834,
+      "goals": [
+        "compose",
+        "stationary",
+        "extrema",
+        "parameter"
+      ],
+      "min_steps": 4,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-060",
+      "group": "novel",
+      "seed": 90741,
+      "goals": [
+        "compose",
+        "stationary",
+        "extrema",
+        "parameter"
+      ],
+      "min_steps": 4,
+      "alternatives": 2
+    },
+    {
+      "id": "C1-061",
+      "group": "novel",
+      "seed": 24647,
+      "goals": [
+        "tangent",
+        "roots",
+        "sign"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-062",
+      "group": "novel",
+      "seed": 32554,
+      "goals": [
+        "tangent",
+        "roots",
+        "sign"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-063",
+      "group": "novel",
+      "seed": 40461,
+      "goals": [
+        "tangent",
+        "roots",
+        "sign"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-064",
+      "group": "novel",
+      "seed": 48368,
+      "goals": [
+        "tangent",
+        "roots",
+        "sign"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-065",
+      "group": "novel",
+      "seed": 56275,
+      "goals": [
+        "tangent",
+        "roots",
+        "sign"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-066",
+      "group": "novel",
+      "seed": 90184,
+      "goals": [
+        "compose",
+        "range",
+        "sign",
+        "integral"
+      ],
+      "min_steps": 4,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-067",
+      "group": "novel",
+      "seed": 98091,
+      "goals": [
+        "compose",
+        "range",
+        "sign",
+        "integral"
+      ],
+      "min_steps": 4,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-068",
+      "group": "novel",
+      "seed": 5995,
+      "goals": [
+        "compose",
+        "range",
+        "sign",
+        "integral"
+      ],
+      "min_steps": 4,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-069",
+      "group": "novel",
+      "seed": 13902,
+      "goals": [
+        "compose",
+        "range",
+        "sign",
+        "integral"
+      ],
+      "min_steps": 4,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-070",
+      "group": "novel",
+      "seed": 21809,
+      "goals": [
+        "compose",
+        "range",
+        "sign",
+        "integral"
+      ],
+      "min_steps": 4,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-071",
+      "group": "novel",
+      "seed": 55718,
+      "goals": [
+        "domain",
+        "roots",
+        "integral",
+        "area",
+        "balance"
+      ],
+      "min_steps": 5,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-072",
+      "group": "novel",
+      "seed": 63625,
+      "goals": [
+        "domain",
+        "roots",
+        "integral",
+        "area",
+        "balance"
+      ],
+      "min_steps": 5,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-073",
+      "group": "novel",
+      "seed": 71532,
+      "goals": [
+        "domain",
+        "roots",
+        "integral",
+        "area",
+        "balance"
+      ],
+      "min_steps": 5,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-074",
+      "group": "novel",
+      "seed": 79439,
+      "goals": [
+        "domain",
+        "roots",
+        "integral",
+        "area",
+        "balance"
+      ],
+      "min_steps": 5,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-075",
+      "group": "novel",
+      "seed": 87346,
+      "goals": [
+        "domain",
+        "roots",
+        "integral",
+        "area",
+        "balance"
+      ],
+      "min_steps": 5,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-076",
+      "group": "novel",
+      "seed": 21252,
+      "goals": [
+        "logarithm",
+        "domain",
+        "derivative"
+      ],
+      "min_steps": 2,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-077",
+      "group": "novel",
+      "seed": 29159,
+      "goals": [
+        "logarithm",
+        "domain",
+        "derivative"
+      ],
+      "min_steps": 2,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-078",
+      "group": "novel",
+      "seed": 37066,
+      "goals": [
+        "logarithm",
+        "domain",
+        "derivative"
+      ],
+      "min_steps": 2,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-079",
+      "group": "novel",
+      "seed": 44973,
+      "goals": [
+        "logarithm",
+        "domain",
+        "derivative"
+      ],
+      "min_steps": 2,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-080",
+      "group": "novel",
+      "seed": 52880,
+      "goals": [
+        "logarithm",
+        "domain",
+        "derivative"
+      ],
+      "min_steps": 2,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-081",
+      "group": "novel",
+      "seed": 86789,
+      "goals": [
+        "trigonometry",
+        "roots",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-082",
+      "group": "novel",
+      "seed": 94696,
+      "goals": [
+        "trigonometry",
+        "roots",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-083",
+      "group": "novel",
+      "seed": 2600,
+      "goals": [
+        "trigonometry",
+        "roots",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-084",
+      "group": "novel",
+      "seed": 10507,
+      "goals": [
+        "trigonometry",
+        "roots",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-085",
+      "group": "novel",
+      "seed": 18414,
+      "goals": [
+        "trigonometry",
+        "roots",
+        "parameter"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-086",
+      "group": "novel",
+      "seed": 52323,
+      "goals": [
+        "piecewise",
+        "extrema",
+        "integral"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-087",
+      "group": "novel",
+      "seed": 60230,
+      "goals": [
+        "piecewise",
+        "extrema",
+        "integral"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-088",
+      "group": "novel",
+      "seed": 68137,
+      "goals": [
+        "piecewise",
+        "extrema",
+        "integral"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-089",
+      "group": "novel",
+      "seed": 76044,
+      "goals": [
+        "piecewise",
+        "extrema",
+        "integral"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-090",
+      "group": "novel",
+      "seed": 83951,
+      "goals": [
+        "piecewise",
+        "extrema",
+        "integral"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-091",
+      "group": "novel",
+      "seed": 17857,
+      "goals": [
+        "density",
+        "conditional",
+        "variance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-092",
+      "group": "novel",
+      "seed": 25764,
+      "goals": [
+        "density",
+        "conditional",
+        "variance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-093",
+      "group": "novel",
+      "seed": 33671,
+      "goals": [
+        "density",
+        "conditional",
+        "variance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-094",
+      "group": "novel",
+      "seed": 41578,
+      "goals": [
+        "density",
+        "conditional",
+        "variance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-095",
+      "group": "novel",
+      "seed": 49485,
+      "goals": [
+        "density",
+        "conditional",
+        "variance"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-096",
+      "group": "novel",
+      "seed": 83394,
+      "goals": [
+        "plot-evidence",
+        "compose",
+        "domain"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-097",
+      "group": "novel",
+      "seed": 91301,
+      "goals": [
+        "plot-evidence",
+        "compose",
+        "domain"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-098",
+      "group": "novel",
+      "seed": 99208,
+      "goals": [
+        "plot-evidence",
+        "compose",
+        "domain"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-099",
+      "group": "novel",
+      "seed": 7112,
+      "goals": [
+        "plot-evidence",
+        "compose",
+        "domain"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    },
+    {
+      "id": "C1-100",
+      "group": "novel",
+      "seed": 15019,
+      "goals": [
+        "plot-evidence",
+        "compose",
+        "domain"
+      ],
+      "min_steps": 3,
+      "alternatives": 0
+    }
+  ]
+}
