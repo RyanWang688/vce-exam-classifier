@@ -1,0 +1,196 @@
+{
+  "historical_reviewed_abstract_profiles": 15,
+  "coarse_comparisons": 180,
+  "independent_eval_cases": 0,
+  "development_groups": {
+    "visual": 4,
+    "modelling": 6,
+    "data": 2
+  },
+  "frozen_quotas": {
+    "visual": 20,
+    "modelling": 20,
+    "data": 10,
+    "synthesis": 10
+  },
+  "admitted": {
+    "visual": 0,
+    "modelling": 0,
+    "data": 0,
+    "synthesis": 0
+  },
+  "development_cases": [
+    {
+      "id": "M01",
+      "unique_development_group": "visual",
+      "nearest_reviewed_abstract_profile": "S4",
+      "dimension_matches": {
+        "relationship": 0.5,
+        "operations": 0.25,
+        "context": 0.0,
+        "visual": 0.0,
+        "subpart_design": 1.0
+      },
+      "historical_exact_graph_and_topology": "UNKNOWN",
+      "challenge_admission": "PENDING"
+    },
+    {
+      "id": "M02",
+      "unique_development_group": "visual",
+      "nearest_reviewed_abstract_profile": "S5",
+      "dimension_matches": {
+        "relationship": 0.0,
+        "operations": 0.0,
+        "context": 1.0,
+        "visual": 0.0,
+        "subpart_design": 1.0
+      },
+      "historical_exact_graph_and_topology": "UNKNOWN",
+      "challenge_admission": "PENDING"
+    },
+    {
+      "id": "M03",
+      "unique_development_group": "modelling",
+      "nearest_reviewed_abstract_profile": "G03",
+      "dimension_matches": {
+        "relationship": 0.5,
+        "operations": 0.0,
+        "context": 0.0,
+        "visual": 0.0,
+        "subpart_design": 1.0
+      },
+      "historical_exact_graph_and_topology": "UNKNOWN",
+      "challenge_admission": "PENDING"
+    },
+    {
+      "id": "M04",
+      "unique_development_group": "modelling",
+      "nearest_reviewed_abstract_profile": "S4",
+      "dimension_matches": {
+        "relationship": 0.3333333333333333,
+        "operations": 0.0,
+        "context": 0.0,
+        "visual": 0.0,
+        "subpart_design": 1.0
+      },
+      "historical_exact_graph_and_topology": "UNKNOWN",
+      "challenge_admission": "PENDING"
+    },
+    {
+      "id": "M05",
+      "unique_development_group": "modelling",
+      "nearest_reviewed_abstract_profile": "S2",
+      "dimension_matches": {
+        "relationship": 0.5,
+        "operations": 0.0,
+        "context": 0.0,
+        "visual": 0.0,
+        "subpart_design": 1.0
+      },
+      "historical_exact_graph_and_topology": "UNKNOWN",
+      "challenge_admission": "PENDING"
+    },
+    {
+      "id": "M06",
+      "unique_development_group": "modelling",
+      "nearest_reviewed_abstract_profile": "G03",
+      "dimension_matches": {
+        "relationship": 0.0,
+        "operations": 0.6666666666666666,
+        "context": 0.0,
+        "visual": 0.0,
+        "subpart_design": 1.0
+      },
+      "historical_exact_graph_and_topology": "UNKNOWN",
+      "challenge_admission": "PENDING"
+    },
+    {
+      "id": "M07",
+      "unique_development_group": "data",
+      "nearest_reviewed_abstract_profile": "S4",
+      "dimension_matches": {
+        "relationship": 0.3333333333333333,
+        "operations": 0.25,
+        "context": 0.0,
+        "visual": 0.0,
+        "subpart_design": 1.0
+      },
+      "historical_exact_graph_and_topology": "UNKNOWN",
+      "challenge_admission": "PENDING"
+    },
+    {
+      "id": "M08",
+      "unique_development_group": "data",
+      "nearest_reviewed_abstract_profile": "G07",
+      "dimension_matches": {
+        "relationship": 0.5,
+        "operations": 0.25,
+        "context": 1.0,
+        "visual": 1.0,
+        "subpart_design": 1.0
+      },
+      "historical_exact_graph_and_topology": "UNKNOWN",
+      "challenge_admission": "PENDING"
+    },
+    {
+      "id": "M09",
+      "unique_development_group": "modelling",
+      "nearest_reviewed_abstract_profile": "S2",
+      "dimension_matches": {
+        "relationship": 0.0,
+        "operations": 0.0,
+        "context": 0.0,
+        "visual": 0.0,
+        "subpart_design": 1.0
+      },
+      "historical_exact_graph_and_topology": "UNKNOWN",
+      "challenge_admission": "PENDING"
+    },
+    {
+      "id": "M10",
+      "unique_development_group": "visual",
+      "nearest_reviewed_abstract_profile": "S6",
+      "dimension_matches": {
+        "relationship": 0.5,
+        "operations": 0.3333333333333333,
+        "context": 0.0,
+        "visual": 1.0,
+        "subpart_design": 0.0
+      },
+      "historical_exact_graph_and_topology": "UNKNOWN",
+      "challenge_admission": "PENDING"
+    },
+    {
+      "id": "M11",
+      "unique_development_group": "modelling",
+      "nearest_reviewed_abstract_profile": "S4",
+      "dimension_matches": {
+        "relationship": 1.0,
+        "operations": 0.0,
+        "context": 0.0,
+        "visual": 0.0,
+        "subpart_design": 1.0
+      },
+      "historical_exact_graph_and_topology": "UNKNOWN",
+      "challenge_admission": "PENDING"
+    },
+    {
+      "id": "M12",
+      "unique_development_group": "visual",
+      "nearest_reviewed_abstract_profile": "G01",
+      "dimension_matches": {
+        "relationship": 0.0,
+        "operations": 0.3333333333333333,
+        "context": 0.0,
+        "visual": 0.0,
+        "subpart_design": 1.0
+      },
+      "historical_exact_graph_and_topology": "UNKNOWN",
+      "challenge_admission": "PENDING"
+    }
+  ],
+  "verified_choice_sets": 3,
+  "distinct_executed_distractors": 12,
+  "elapsed_s": 0.227,
+  "paid_calls": 0
+}
