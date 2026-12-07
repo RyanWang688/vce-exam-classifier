@@ -15,6 +15,27 @@ MUTED = (0.28, 0.32, 0.37)
 LINE = (0.73, 0.76, 0.79)
 
 
+def displayed_result(value):
+    import sympy as s
+
+    if isinstance(value, tuple):
+        return (
+            "(" + ", ".join(map(displayed_result, value)) + ")"
+            if value
+            else "No solution"
+        )
+    return (
+        s.sstr(value)
+        .replace("log(", "ln(")
+        .replace("sqrt(", "√(")
+        .replace("**2", "²")
+        .replace("**3", "³")
+        .replace("*", "×")
+        .replace("pi", "π")
+        .replace("-", "−")
+    )
+
+
 def publish(edition, output, teacher=False, axes_only=False):
     import pymupdf as f
 
@@ -126,6 +147,15 @@ def publish(edition, output, teacher=False, axes_only=False):
                         y = put(y, f"{letter}. {option}", space=3, x=73, width=450)
                     y += 19
                 elif teacher:
+                    y = put(
+                        y,
+                        "Answer. " + displayed_result(key.answer),
+                        10.6,
+                        True,
+                        space=5,
+                        x=71,
+                        width=459,
+                    )
                     y = put(
                         y,
                         "Worked solution. " + key.working,

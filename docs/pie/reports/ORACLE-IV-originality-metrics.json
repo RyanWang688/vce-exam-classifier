@@ -1,0 +1,488 @@
+{
+  "historic_questions": 617,
+  "compared_pairs": 19744,
+  "frozen_source_rows": 619,
+  "excluded_ambiguous_source_rows": 2,
+  "historic_coverage": {
+    "strict_normalised_polynomial_rule": 51,
+    "known_mark_layout": 615,
+    "explicit_part_references": 7,
+    "linked_visual_regions": 176,
+    "context_unit_signals": 30
+  },
+  "prototype_groups": {
+    "visual": 4,
+    "modelling": 4,
+    "choice": 20,
+    "synthesis": 2,
+    "written": 2
+  },
+  "research_verified": 0,
+  "production_eligible": 0,
+  "missing_comparability_dimensions": [
+    "historical exact visual topology",
+    "historical full solving graph",
+    "historical context relation graph"
+  ],
+  "cases": [
+    {
+      "case": "E01",
+      "group": "visual",
+      "planned_link_count": 3,
+      "mark_layout": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "both_have_linked_visual_regions": 176,
+        "same_explicit_reference_count": 1,
+        "same_mark_layout": 2
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E02",
+      "group": "visual",
+      "planned_link_count": 0,
+      "mark_layout": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "both_have_linked_visual_regions": 176
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E03",
+      "group": "visual",
+      "planned_link_count": 3,
+      "mark_layout": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "both_have_linked_visual_regions": 176,
+        "same_explicit_reference_count": 1,
+        "same_mark_layout": 2
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E04",
+      "group": "visual",
+      "planned_link_count": 0,
+      "mark_layout": [
+        2,
+        3,
+        2
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "both_have_linked_visual_regions": 176
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E05",
+      "group": "modelling",
+      "planned_link_count": 3,
+      "mark_layout": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_explicit_reference_count": 1
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E06",
+      "group": "modelling",
+      "planned_link_count": 5,
+      "mark_layout": [
+        2,
+        1,
+        2,
+        2,
+        2
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {},
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E07",
+      "group": "modelling",
+      "planned_link_count": 2,
+      "mark_layout": [
+        2,
+        2,
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {},
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E08",
+      "group": "modelling",
+      "planned_link_count": 2,
+      "mark_layout": [
+        2,
+        2,
+        2,
+        3
+      ],
+      "tested_polynomial_families": 1,
+      "screen_matches": {},
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E09",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E10",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E11",
+      "group": "synthesis",
+      "planned_link_count": 3,
+      "mark_layout": [
+        2,
+        3,
+        2,
+        1
+      ],
+      "tested_polynomial_families": 2,
+      "screen_matches": {
+        "polynomial_family": 28,
+        "same_explicit_reference_count": 1
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E12",
+      "group": "synthesis",
+      "planned_link_count": 3,
+      "mark_layout": [
+        2,
+        3,
+        2,
+        1
+      ],
+      "tested_polynomial_families": 1,
+      "screen_matches": {
+        "polynomial_family": 21,
+        "same_explicit_reference_count": 1
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E13",
+      "group": "written",
+      "planned_link_count": 0,
+      "mark_layout": [
+        2,
+        2
+      ],
+      "tested_polynomial_families": 1,
+      "screen_matches": {
+        "polynomial_family": 21,
+        "same_mark_layout": 19
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E14",
+      "group": "written",
+      "planned_link_count": 0,
+      "mark_layout": [
+        2,
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 6
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E15",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 1,
+      "screen_matches": {
+        "same_mark_layout": 373,
+        "polynomial_family": 4
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E16",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 1,
+      "screen_matches": {
+        "polynomial_family": 21,
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E17",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 1,
+      "screen_matches": {
+        "polynomial_family": 21,
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E18",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 1,
+      "screen_matches": {
+        "polynomial_family": 21,
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E19",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E20",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E21",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 1,
+      "screen_matches": {
+        "polynomial_family": 21,
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E22",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E23",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E24",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E25",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E26",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 1,
+      "screen_matches": {
+        "polynomial_family": 21,
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E27",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E28",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E29",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E30",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E31",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 0,
+      "screen_matches": {
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "case": "E32",
+      "group": "choice",
+      "planned_link_count": 0,
+      "mark_layout": [
+        1
+      ],
+      "tested_polynomial_families": 2,
+      "screen_matches": {
+        "polynomial_family": 28,
+        "same_mark_layout": 373
+      },
+      "stage": "DEVELOPMENT"
+    }
+  ],
+  "index_id": "998a528f8690a0b90f1041cc110754f95510e5b0873619c1ef16388a88de53d6",
+  "cache_reused": false,
+  "seconds": 0.429,
+  "paid_calls": 0
+}
