@@ -312,6 +312,10 @@
       { s: '1', n: 16, has: ['x\\in R\\setminus \\{\\frac{1}{2}\\}'], lacks: ['\\subset', 'x!R'] },
       { s: '1', n: 9, has: ['\\tan (2\\theta )'], lacks: ['2i)', '{4r}'] },
       { s: '1', n: 11, has: ["f'"], lacks: ['\\mathrm{l}'] },
+      // TITAN P1（base81 复核）：高括号组装成括号盒子后，(½)^{¼} 的分数指数前面是盒子，也要归到这一行；
+      // 指数里的小括号组 e^{-(x²/2)} 按上下标归行，不按高括号的半高。
+      { s: '1', n: 17, hasLine: ['D. \\((\\frac{1}{2})^{\\frac{1}{4}}+1+(\\frac{3}{2})^{\\frac{1}{4}}\\)'], lacks: ['\\begin{pmatrix}'] },
+      { s: '1', n: 20, hasLine: ['\\int_{\\infty }^{\\infty }e^{-(x^{2}/2)}dx'] },
     ] },
     { file: 'MAV/2006 MAV Exam 1.pdf', corpus: true, note: 'TITAN P1：同一套 Pi 字体（另一份卷）', checks: [
       { n: 1, has: ['f:R\\setminus \\{3\\}\\to R'], lacks: ['"R'] },
@@ -354,6 +358,8 @@
     { file: 'QAT/2016-qats-exam-2.pdf', corpus: true, note: 'TITAN：普通括号不能被拉出 T(t)', checks: [
       { s: 'B', n: 1, has: ['T(t)=20-4\\cos '] },
       // TITAN P1（lineMerge）：标注不可信的单字形高括号也按高括号排版，同基线的两行合并，矩阵和 f(x) 都对。
+      // TITAN P1（base81 复核）：同基线的几个高盒子从左往右归行，E. 和后面的公式在同一行。
+      { s: 'A', n: 9, hasLine: ['E. \\(\\frac{2!}{1!1!}'] },
       { s: 'A', n: 10, has: ['T\\left( \\begin{bmatrix} x \\\\ y \\end{bmatrix} \\right)=\\begin{bmatrix} 2 & 0 \\\\ 0 & -1 \\end{bmatrix}\\begin{bmatrix} x \\\\ y \\end{bmatrix}+\\begin{bmatrix} -1 \\\\ 2 \\end{bmatrix}'] },
     ] },
     // 保护（TITAN 全量复核 base75，5fb98db 的副作用）：字形轮廓不当图的曲线以后，散点图的点、网络图的节点、坐标轴的箭头
@@ -534,6 +540,9 @@
       const text = allText(q);
       (check.has || []).forEach((piece) => { if (!text.includes(norm(piece))) sink.push(`${label} 缺少 ${piece}`); });
       (check.lacks || []).forEach((piece) => { if (text.includes(norm(piece))) sink.push(`${label} 不该有 ${piece}`); });
+      // hasLine：必须在同一行里出现（allText 把各行用空格连起来，看不出断行）。
+      const rawLines = [q.text || '', ...q.sub_parts.map((p) => p.text || '')].join('\n').split('\n').map((line) => norm(line));
+      (check.hasLine || []).forEach((piece) => { if (!rawLines.some((line) => line.includes(norm(piece)))) sink.push(`${label} 同一行里缺少 ${piece}`); });
       // labels 小问编号（按顺序），marks 对应的小问分值（null 表示原卷没有单独给分）。
       if (check.labels && q.sub_parts.map((p) => p.label).join(',') !== check.labels.join(',')) sink.push(`${label} 小问是 ${q.sub_parts.map((p) => p.label).join(',')}`);
       if (check.marks && JSON.stringify(q.sub_parts.map((p) => p.marks)) !== JSON.stringify(check.marks)) sink.push(`${label} 小问分值是 ${JSON.stringify(q.sub_parts.map((p) => p.marks))}`);

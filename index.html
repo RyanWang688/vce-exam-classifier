@@ -4434,6 +4434,7 @@ function applyDelimiters(atoms) {
     const innerChars = inner.filter((a) => !a.box && !a.delim && /[0-9A-Za-z\u0370-\u03ff]/.test(a.ch || ''));
     box.parenSize = innerChars.length ? Math.max(...innerChars.map((a) => a.size)) : 0;
     box.parenBox = box.parenSize > 0;
+    box.delimBox = true;
     list = list.filter((a) => !used.includes(a));
     list.push(box);
   });
@@ -4518,7 +4519,10 @@ function splitLines(atoms) {
   const mainSize = plainSizes.length || parenSizes.length ? Math.max(...plainSizes, ...parenSizes) : (common ? common[0] : 0);
   const isTall = (a) => a.box || a.delim || a.size > mainSize * 1.1; // 放大的括号和积分号不能决定一行的基线。
   const rank = (a) => (a.size < mainSize * SCRIPT_RATIO ? 2 : isTall(a) ? 1 : 0);
-  const order = [...atoms].sort((a, b) => rank(a) - rank(b) || b.size - a.size || a.y - b.y);
+  // TITAN P1：同一基线的几个高盒子从左往右归行，近的先归进去，远的才能按“离本行最近的字”算间距
+  // （QAT 2016 Exam 2 A Q9 E：E. 后面的 2!/(1!1!)(3/7)(4/7)，先归最远的 (4/7) 会因间距超限另起一行）。
+  const tieX = !(window.__adr2Off || {}).tallOrder;
+  const order = [...atoms].sort((a, b) => rank(a) - rank(b) || b.size - a.size || a.y - b.y || (tieX && isTall(a) && isTall(b) ? a.x0 - b.x0 : 0));
   const lines = [];
   const gapTo = (atom, line) => Math.min(...line.atoms.map((b) => Math.max(0, atom.x0 - b.x1, b.x0 - atom.x1)));
   order.forEach((atom) => {
@@ -4528,7 +4532,9 @@ function splitLines(atoms) {
       const distance = Math.abs(atom.y - line.y);
       const s = line.size;
       let fits = false;
-      if (isTall(atom)) {
+      // TITAN P1：指数里的括号组（e^{-(x²/2)}）组装成盒子后也算“高”，但它是小字，按上下标归行，不按高括号的半高归行（MAV 2006 Exam 2 Q20）。
+      const scriptGroup = atom.delimBox && atom.size < s * SCRIPT_RATIO && !(window.__adr2Off || {}).delimBoxBase;
+      if (isTall(atom) && !scriptGroup) {
         const reach = Math.max(s * 0.45, ((atom.bottom - atom.top) / 2) * 0.7);
         fits = distance <= reach && gapTo(atom, line) <= s * 5;
       } else if (atom.size >= s * SCRIPT_RATIO) {
@@ -4542,7 +4548,9 @@ function splitLines(atoms) {
       // 它的中心离基线远，按距离归不进这一行，会自成一行插在两个选项之间（第 50-B 轮 P1，G016、NEAP 2019 A7）。
       if (!fits && atom.box && atom.size < s * SCRIPT_RATIO) {
         const raised = atom.bottom <= line.y - s * 0.1 && atom.bottom >= line.y - s * 0.95 && atom.top >= line.y - s * 2.4;
-        fits = raised && line.atoms.some((b) => !b.box && b.size >= s * SCRIPT_RATIO && b.x1 <= atom.x0 + s * 0.15 &&
+        // TITAN P1：高括号先组装成括号盒子，(½)^{¼} 的指数前面就是这个盒子，也算（MAV 2006 Exam 2 Q17）。
+        const glyphLike = (b) => !b.box || (b.delimBox && !(window.__adr2Off || {}).delimBoxBase);
+        fits = raised && line.atoms.some((b) => glyphLike(b) && b.size >= s * SCRIPT_RATIO && b.x1 <= atom.x0 + s * 0.15 &&
           atom.x0 - b.x1 <= s * 0.35 && b.top < atom.bottom);
       }
       // 高括号、高分数后面的指数：小字紧跟在这个高字形右边，基线在它的上部（Elite 2019 的 (x−75/6)²，G043）。
