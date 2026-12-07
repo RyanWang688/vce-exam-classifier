@@ -9,4 +9,4 @@ description = "VCE Pedagogical Intelligence Engine"
 requires-python = ">=3.12"
 
 [tool.setuptools.package-data]
-vce_pie = ["methods.json"]
+vce_pie = ["methods.json", "research-skills.txt", "study-index.json"]
