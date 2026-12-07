@@ -365,6 +365,14 @@
       { n: 14, has: ["f'(x)=A\\begin{bmatrix}", 'V_{\\mathrm{T}}(t)=A\\begin{bmatrix}'], lacks: ['{}_{\\mathrm{T}}^{V}', '(^{x})'] },
     ] },
     // TITAN P1 全量复核（base70）：图里标注 y = x² 的 = 画成两条细直条的一块轮廓，按形状就是 =；认不出的 ² 留成 �，不能连 = 一起丢。
+    // 保护（TITAN P1 全量复核 base71）：画成一条细轮廓的分数线不能按形状认成 −（那样分数全散了）。只有两三条叠着的细直条才按形状认成 = / ≡。
+    { file: 'Legac/2020 MM 3&4 Exam2 paper New.pdf', corpus: true, note: '保护：轮廓分数线不是负号', checks: [
+      { s: 'A', n: 6, has: ['\\frac{45}{8}'] },
+      { s: 'A', n: 2, has: ['\\left( \\frac{1}{5},2 \\right]'] },
+    ] },
+    { file: '2016/MAV/2016 MAS MAV Trial Exam 2.pdf', corpus: true, note: '保护：轮廓分数线不是负号', checks: [
+      { s: 'A', n: 4, has: ['y=-\\frac{11}{3}'], lacks: ['\\surd'] },
+    ] },
     // knownParse：Q6 的积分上下限乱码在 base65 就已存在（另一问题）。
     { file: '2023/Insight/2023-insight-exam-2.pdf', corpus: true, knownParse: ['6'], note: 'TITAN P1：两条细直条的轮廓就是 =', checks: [
       { s: 'A', n: 1, has: ['y=x'], lacks: ['y�x'] },
