@@ -1,5 +1,11 @@
 # Athena 研发进度
 
+## ORACLE IV · EXAMINER
+
+- 发布 12 道旗舰题、两套内部研究卷及五问 12 分规划示例的学生与教师 PDF。主成品 115 个小问版次从最终学生版复算。
+- Dev 冻结队列深读 30/150，视觉角色 32/100，26 道逐字段检查。30 条未见请求中 13 条通过 PDF 复算。
+- [最终报告](reports/OPERATION_ATHENA_ORACLE_IV_EXAMINER_REPORT.md)。研究卷未认证，生产 HOLD。
+
 ## ORACLE III
 
 - 真实 Dev 试题累计深读 24，冻结研究队列内 22/150。视觉角色 24/100，18 道七字段逐项审查。

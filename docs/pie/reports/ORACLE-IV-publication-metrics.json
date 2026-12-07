@@ -14,10 +14,10 @@
     "marks": 40,
     "verified_parts": 23,
     "student_pages": 8,
-    "teacher_pages": 13,
-    "student_sha256": "2b5cb5dcb2256ad8a1990273093821dfc3528fc7d442c36e09a108f5ec7c06f2",
-    "teacher_sha256": "cc2493a8f8cd052f239ae4551a37d485358d9f33b918e91220557585a97ad644",
-    "seconds": 2.12
+    "teacher_pages": 12,
+    "student_sha256": "f5dbfdb3eda9930db682e00949c294fefb7c706c9bbd177c86afa5ef9d22c0a0",
+    "teacher_sha256": "755118aa3f05bbbf0577b14e36f6bde5de1eb251189f20afb46b005b610e383c",
+    "seconds": 3.318
   },
   "exam-2": {
     "items": 28,

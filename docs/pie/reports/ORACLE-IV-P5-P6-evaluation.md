@@ -13,11 +13,11 @@
 
 ## 历史结构原创性预检
 
-对 32 道不同出版开发题和 617 道可唯一定位的官方 Dev 题完成 **19,744** 对比较。冻结账本 619 条中两个条目共享同一来源键，未任意选其一，故两条同时排除。只复用源题已冻结单卷抽取和结构账本，未复读全库 PDF。缓存绑定账本 SHA、Split v4 和 TITAN 版本。
+最初 32 道开发题完成 19,744 对比较。去除两卷互相重复的题目后，以 35 道当前出版开发题和 617 道可唯一定位的官方 Dev 题完成 **21,595** 对比较。冻结账本 619 条中两个条目共享同一来源键，未任意选其一，故两条同时排除。只复用源题已冻结单卷抽取和结构账本，未复读全库 PDF。缓存绑定账本 SHA、Split v4 和 TITAN 版本。
 
 历史覆盖有 51 道可严格解析并归一化的多项式规则、615 道可用分值布局、7 道识别到显式小问引用、176 道有联接图域、30 道有旧情景单位提示。公共课程族的多项式碰撞不当作抄袭证据。完全的数学条件图、解题路径、情景关系和图像拓扑仍未覆盖。预检结果只提供进一步复查的排序，不能批准研究或生产准入。 [对照覆盖与分母](ORACLE-IV-originality-metrics.json)
 
-本批 32 DEVELOPMENT、0 RESEARCH VERIFIED、0 PRODUCTION ELIGIBLE。最终 PDF 已经取得本地数学证据，60 题挑战尚无题通过包含完整历史结构原创性的研究级门禁。正式 NEXUS 与教师评审保持 BLOCKED。付费调用 0。
+本批 35 DEVELOPMENT、0 RESEARCH VERIFIED、0 PRODUCTION ELIGIBLE。最终 PDF 已经取得本地数学证据，60 题挑战尚无题通过包含完整历史结构原创性的研究级门禁。正式 NEXUS 与教师评审保持 BLOCKED。付费调用 0。
 
 ```powershell
 python -B pie/tools/review_oracle_iv_originality.py <split-v4> <base74-bank> <private-ledger.jsonl> <private-cache> <metrics.json>

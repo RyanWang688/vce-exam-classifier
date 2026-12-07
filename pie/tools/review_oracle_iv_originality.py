@@ -8,7 +8,7 @@ from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from vce_pie.oracle.examiner_items import E1, E2, FLAGSHIP, SUPPLEMENT
+from vce_pie.oracle.examiner_items import EXAM_ONE_EXTRAS, FLAGSHIP, SUPPLEMENT
 from vce_pie.oracle.examiner_originality import index, preflight
 
 
@@ -19,7 +19,7 @@ def main():
     args = parser.parse_args()
     start = perf_counter()
     identifier, rows, reused = index(args.split, args.bank, args.ledger, args.cache)
-    result = preflight((*FLAGSHIP, E1, E2, *SUPPLEMENT), rows)
+    result = preflight((*FLAGSHIP, *EXAM_ONE_EXTRAS, *SUPPLEMENT), rows)
     result.update(
         index_id=identifier,
         cache_reused=reused,

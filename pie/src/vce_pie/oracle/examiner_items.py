@@ -1000,6 +1000,168 @@ E2 = item(
 )
 
 
+E3 = item(
+    "written",
+    ("functions", "calculus"),
+    ("J03",),
+    "",
+    ("Let f(x) = x³ − 3x.", "The model applies for −2 ≤ x ≤ 2."),
+    (
+        entry(
+            "Find all values of x for which f = 0.",
+            "factor and solve",
+            (-s.sqrt(3), 0, s.sqrt(3)),
+            "The factorisation is x(x² − 3), so there are three admissible roots.",
+            (
+                "Finds the factor x.",
+                "Retains zero and both real square-root solutions.",
+            ),
+            "Solve the two factors separately.",
+            "Dividing by x loses the zero root.",
+        ),
+        entry(
+            "Find the gradient of f at x = 0.",
+            "rate at central root",
+            -3,
+            "The derivative is 3x² − 3, giving gradient −3 at the origin.",
+            ("Obtains the signed gradient.",),
+            "Use the first-degree term for the rate at the origin.",
+            "Using the cubic coefficient as the gradient.",
+            (0,),
+        ),
+        entry(
+            "Find the equation of the tangent to the graph of f at x = 0.",
+            "tangent through a known root",
+            -3 * X,
+            "The contact is the origin and the slope is −3, so y = −3x.",
+            (
+                "Uses the contact coordinate and correct slope.",
+                "States the full equation.",
+            ),
+            "Write the point-slope form with both contact coordinates zero.",
+            "Reporting a nonzero intercept from the cubic curve.",
+            (0, 1),
+        ),
+        entry(
+            "Find the average value of f from −2 to 2.",
+            "odd symmetry",
+            0,
+            "The integrals over the two symmetric halves of this odd function cancel.",
+            ("Uses symmetry or an equivalent exact integral.",),
+            "Evaluate x⁴/4 − 3x²/2 at both endpoints, then divide by the interval length.",
+            "Adding unsigned areas when asked for an average.",
+        ),
+    ),
+)
+
+
+E4 = item(
+    "written",
+    ("trigonometric functions", "calculus"),
+    ("H03", "J05"),
+    "",
+    ("Let f(x) = 4 + 2cos(π x/3).", "The model applies for 0 ≤ x ≤ 6."),
+    (
+        entry(
+            "Find f(0).",
+            "starting level",
+            6,
+            "Cosine is one at zero, so the starting level is 6.",
+            ("Gives exactly 6.",),
+            "Read the centre plus amplitude.",
+            "Giving only the amplitude.",
+        ),
+        entry(
+            "Find all values of x for which f = 4.",
+            "exact crossings",
+            (Q(3, 2), Q(9, 2)),
+            "The cosine must be zero over one period. This occurs at angles π/2 and 3π/2.",
+            (
+                "Identifies both cosine arguments in the stated period.",
+                "Converts them into admissible x values.",
+            ),
+            "Use the quarter-period and three-quarter-period locations.",
+            "Reporting the angles instead of the x coordinates.",
+        ),
+        entry(
+            "Find the gradient of f at x = 1.",
+            "chain factor",
+            -s.pi * s.sqrt(3) / 3,
+            "Differentiate to −(2π/3)sin(πx/3), then use sin(π/3) = √3/2.",
+            (
+                "Includes the inside derivative and negative sign.",
+                "Gives the exact simplified gradient.",
+            ),
+            "Keep the exact unsimplified product of the slope factor and sine value.",
+            "Omitting the input scaling.",
+        ),
+        entry(
+            "Determine the greatest possible value of f.",
+            "attainment of upper bound",
+            6,
+            "The cosine cannot exceed one. Both x = 0 and x = 6 attain one.",
+            (
+                "Establishes the upper bound.",
+                "Shows it is attained in the stated interval.",
+            ),
+            "Use a period sketch to identify both endpoint peaks.",
+            "Concluding no maximum because it is attained at more than one input.",
+            (0,),
+        ),
+    ),
+)
+
+
+E5 = item(
+    "written",
+    ("continuous probability", "calculus"),
+    ("G01", "J02"),
+    "",
+    (
+        "Let f(x) = x/8.",
+        "The model applies for 0 ≤ x ≤ 4.",
+        "The density of T is given by f over the stated interval and is zero elsewhere.",
+    ),
+    (
+        entry(
+            "Find P(T ≤ 2).",
+            "area of a triangular probability interval",
+            Q(1, 4),
+            "The area from zero to two is half the base 2 times the height 1/4, giving 1/4.",
+            ("Identifies the required probability interval.", "Computes the area."),
+            "Integrate x/8 exactly between zero and two.",
+            "Using only the density ordinate at the upper bound.",
+        ),
+        entry(
+            "Find P(T ≥ 3 | T ≥ 2).",
+            "conditional tail",
+            Q(7, 12),
+            "The mass above 3 is 7/16 and the mass above 2 is 3/4. Their ratio is 7/12.",
+            (
+                "Uses the intersection tail from 3 to 4.",
+                "Obtains the conditioning mass.",
+                "Computes the exact ratio.",
+            ),
+            "Use one minus the conditional probability of the interval from 2 to 3.",
+            "Using the entire distribution as the denominator.",
+            (0,),
+        ),
+        entry(
+            "Find the expected value of T.",
+            "exact first moment",
+            Q(8, 3),
+            "Integrate x times the density x/8 from zero to four, obtaining 8/3.",
+            ("Sets up the first moment with the factor x.", "Evaluates it as 8/3."),
+            "Use the horizontal coordinate of the triangular area's centroid.",
+            "Integrating the density by itself and obtaining one.",
+        ),
+    ),
+)
+
+
+EXAM_ONE_EXTRAS = (E1, E2, E3, E4, E5)
+
+
 def editions():
     flagship = Edition(
         "Flagship questions",
@@ -1021,7 +1183,7 @@ def editions():
             "Technology and notes are not permitted. Use the Mathematical Methods formula sheet supplied for the session.",
             "Give exact answers unless otherwise specified.",
         ),
-        (("Written response", (E1, E2, V2, C3, C1, V3, H1)),),
+        (("Written response", (E1, E2, E3, V2, E4, C1, E5)),),
     )
     two = Edition(
         "Examination 2 · internal research paper",
@@ -1040,4 +1202,6 @@ def editions():
     )
     if (one.marks, two.marks, len(two.sections[0][1])) != (40, 80, 20):
         raise ValueError("The research papers do not meet the frozen mark allocations.")
+    if any(a == b for a in one.items() for b in two.items()):
+        raise ValueError("The two research examinations share a complete question.")
     return {"flagship": flagship, "exam-1": one, "exam-2": two}
