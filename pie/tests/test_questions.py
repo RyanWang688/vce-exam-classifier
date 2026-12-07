@@ -1,4 +1,6 @@
 from dataclasses import replace
+from os import environ
+from pathlib import Path
 from unittest import TestCase
 
 from vce_pie.questions import development_batch
@@ -21,10 +23,13 @@ class BatchTests(TestCase):
     def test_gateway_with_mie(self):
         try:
             import mie
-        except ImportError:
+            from vce_pie.math_gateway import review
+        except ImportError as exc:
+            if environ.get("ATHENA_STRICT_MIE") == "1":
+                self.fail(f"MIE import required for strict acceptance: {exc}")
             self.skipTest("Local MIE runtime is required")
-        self.assertTrue(mie.__file__)
-        from vce_pie.math_gateway import review
+        if expected := environ.get("ATHENA_MIE_SOURCE"):
+            self.assertEqual(Path(mie.__file__).resolve().parent, Path(expected).resolve())
 
         batch = development_batch()
         for q in batch:
