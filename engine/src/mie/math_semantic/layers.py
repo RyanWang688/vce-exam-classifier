@@ -233,7 +233,13 @@ def run_layer1_source_evidence(
         len(s) >= 4
         and s.endswith(".")
         and not s.endswith("..")
-        and (s[-2] in ")}]" or (s[-2].isalpha() and any(op in s for op in ("=", "<", ">", r"\in", r"\to"))))
+        and (
+            s[-2] in ")}]"
+            or (
+                (s[-2].isalpha() or (s[-3] == "^" and s[-2].isdigit()))
+                and any(op in s for op in ("=", "<", ">", r"\in", r"\to"))
+            )
+        )
     ):
         s = s[:-1].strip()
         warnings.append("stripped_trailing_sentence_period")
@@ -279,37 +285,37 @@ def _extract_compound_or_standalone_units(s: str) -> tuple[str, str, QuantitySpe
 
     m_standalone_rate = re.fullmatch(
         r"(?:\\(?:text|mathrm)\s*\{\s*)?(cm|mm|km|mL|L|m|kg|g)(?:\s*\}\s*)?(?:\^\s*\{?\s*(\d+)\s*\}?)?\s*/\s*"
-        r"(?:\\min\b|\\(?:text|mathrm)\s*\{\s*(min|s|h|hr|m\^?3|cm\^?3)\s*\}|(min|s|h|hr))",
+        r"(?:\\(min)\b|\\(?:text|mathrm)\s*\{\s*(min|s|h|hr|m\^?3|cm\^?3)\s*\}|(min|s|h|hr))",
         s,
     )
     if m_standalone_rate:
         num_u = m_standalone_rate.group(1) + (f"^{m_standalone_rate.group(2)}" if m_standalone_rate.group(2) else "")
-        den_u = m_standalone_rate.group(3) or m_standalone_rate.group(4) or "min"
+        den_u = m_standalone_rate.group(3) or m_standalone_rate.group(4) or m_standalone_rate.group(5) or "min"
         u_key = f"{num_u}/{den_u}"
         return "", u_key, _lookup_unit_spec(u_key, s, mag_sexpr="(UnitSpec)"), True
 
     # 2. Trailing compound rate unit after an expression/number: `900\ \mathrm{L}/\min`, `12\ \mathrm{cm}^3/\mathrm{s}`
     m_trailing_rate = re.search(
-        r"(?:\\\s|\\,|\\;|\s)+(?:\\(?:text|mathrm)\s*\{\s*(cm|mm|km|mL|L|m|kg|g)\s*\}(?:\s*\^\s*\{?\s*(\d+)\s*\}?)?"
+        r"(?:\\\s|\\,|\\;|\s)*(?:\\(?:text|mathrm)\s*\{\s*(cm|mm|km|mL|L|m|kg|g)\s*\}(?:\s*\^\s*\{?\s*(\d+)\s*\}?)?"
         r"|\\(?:text|mathrm)\s*\{\s*(m/s|km/h|cm/s|mL/min|L/min)\s*\})"
-        r"(?:\s*/\s*(?:\\min\b|\\(?:text|mathrm)\s*\{\s*(min|s|h|hr)\s*\}|(min|s|h|hr)))?\s*$",
+        r"(?:\s*/\s*(?:\\(min)\b|\\(?:text|mathrm)\s*\{\s*(min|s|h|hr)\s*\}|(min|s|h|hr)))?\s*$",
         s,
     )
     if m_trailing_rate and m_trailing_rate.start() > 0:
         if m_trailing_rate.group(3):
-            u_key = m_trailing_rate.group(3)
+            u_key = m_trailing_rate.group(3).strip()
         else:
             num_u = m_trailing_rate.group(1) + (f"^{m_trailing_rate.group(2)}" if m_trailing_rate.group(2) else "")
-            den_u = m_trailing_rate.group(4) or m_trailing_rate.group(5) or ""
+            den_u = m_trailing_rate.group(4) or m_trailing_rate.group(5) or m_trailing_rate.group(6) or ""
             u_key = f"{num_u}/{den_u}" if den_u else num_u
         if u_key in _UNIT_DIMENSION_TABLE or "/" in u_key:
             body = s[: m_trailing_rate.start()].strip()
             if body and body not in ("-", "+"):
                 return body, u_key, _lookup_unit_spec(u_key, m_trailing_rate.group(0).strip()), False
 
-    # 3. Classic trailing `\text{ms}^{-1}`, `\mathrm{cm}^2`, `\text{radians}`
+    # 3. Classic trailing `\text{ms}^{-1}`, `\mathrm{cm}^2`, `\text{radians}`, `\text{N}`
     m_phys_unit = re.search(
-        r"(?:\\\s|\\,|\\;|\s)*\\(?:text|mathrm)\s*\{\s*(ms|cm|mm|km|kg|mL|m/s|km/h|rad|radians?)\s*\}"
+        r"(?:\\\s|\\,|\\;|\s)*\\(?:text|mathrm)\s*\{\s*(ms|cm|mm|km|kg|mL|m/s|km/h|rad|radians?|N|J|W)\s*\}"
         r"(\s*\^\s*\{?\s*[-+]?\d+\s*\}?)?\s*$",
         s,
     )

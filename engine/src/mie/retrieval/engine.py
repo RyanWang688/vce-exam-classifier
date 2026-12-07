@@ -29,11 +29,14 @@ from mie.data.storage import SQLiteQuestionRepository
 from mie.knowledge_graph import build_default_vcaa_knowledge_graph
 from mie.retrieval.math_features import (
     QueryIntent,
+    _semantic_verbal_tokens,
     build_fts_query,
     classify_query_intent,
+    extract_concept_hierarchy,
     extract_core_terms,
     extract_math_structural_tokens,
     extract_math_task_facets,
+    extract_operation_intents,
     extract_polarity_flags,
     question_search_document,
 )
@@ -64,8 +67,8 @@ class LocalSVDEmbeddingProvider:
     def _tokens(text: str) -> list[str]:
         import re
 
-        words = re.findall(r"[a-z0-9]+", (text or "").lower())
-        bigrams = [f"{words[i]}_{words[i + 1]}" for i in range(len(words) - 1)]
+        words = re.findall(r"[a-z0-9_]+", (text or "").lower())
+        bigrams = [f"{words[i]}__{words[i + 1]}" for i in range(len(words) - 1)]
         return words + bigrams
 
     def fit_corpus(self, docs: list[str]) -> None:
@@ -169,13 +172,19 @@ class RetrievalQuery(StrictModel):
     enable_kg_expansion: bool = True
     enable_adaptive_routing: bool = True
     diversity_lambda: float = Field(default=0.80, ge=0.0, le=1.0)
-    enable_math_reranker: bool = False
+    enable_math_reranker: bool = True
     enable_mmr: bool = True
-    rerank_pool: int = Field(default=60, ge=10, le=200)
-    rerank_dense_weight: float = Field(default=0.35, ge=0.0, le=5.0)
-    rerank_task_weight: float = Field(default=0.90, ge=0.0, le=5.0)
-    rerank_conjunction_weight: float = Field(default=0.70, ge=0.0, le=5.0)
-    rerank_ir_weight: float = Field(default=0.35, ge=0.0, le=5.0)
+    enable_concept_bridge: bool = True
+    enable_subexpr_skeleton: bool = True
+    enable_operation_intent: bool = True
+    rerank_pool: int = Field(default=120, ge=10, le=300)
+    rerank_dense_weight: float = Field(default=0.45, ge=0.0, le=5.0)
+    rerank_task_weight: float = Field(default=1.35, ge=0.0, le=5.0)
+    rerank_conjunction_weight: float = Field(default=0.85, ge=0.0, le=5.0)
+    rerank_ir_weight: float = Field(default=0.85, ge=0.0, le=5.0)
+    rerank_concept_weight: float = Field(default=1.65, ge=0.0, le=5.0)
+    rerank_intent_weight: float = Field(default=1.05, ge=0.0, le=5.0)
+    rerank_subskel_weight: float = Field(default=0.85, ge=0.0, le=5.0)
 
 
 @dataclass(frozen=True)
@@ -206,8 +215,12 @@ class HybridMathRetrievalEngine:
         self._core_terms: dict[str, frozenset[str]] = {}
         self._polarities: dict[str, frozenset[str]] = {}
         self._task_facets: dict[str, frozenset[str]] = {}
+        self._stem_tags: dict[str, set[str]] = {}
+        self._stem_tasks: dict[str, frozenset[str]] = {}
+        self._has_stem: dict[str, bool] = {}
         self._kg_strats: dict[str, frozenset[str]] = {}
         self._kg_inv: dict[str, list[str]] = defaultdict(list)
+        self._occurrence_to_sid: dict[str, str] = {}
         self._dense_mat: np.ndarray | None = None
         self._subj_indices: dict[str, np.ndarray] = {}
         # (subject, topic, qtype, diff, marks, tier, tenant, split_set, input_type, retrievable, admitted_for_generation, usage_tier)
@@ -237,8 +250,12 @@ class HybridMathRetrievalEngine:
         self._core_terms.clear()
         self._polarities.clear()
         self._task_facets.clear()
+        self._stem_tags.clear()
+        self._stem_tasks.clear()
+        self._has_stem.clear()
         self._kg_strats.clear()
         self._kg_inv.clear()
+        self._occurrence_to_sid.clear()
         self._subj_indices.clear()
         self._meta.clear()
 
@@ -258,7 +275,11 @@ class HybridMathRetrievalEngine:
                 doc = question_search_document(q)
                 docs.append(doc)
                 tags = extract_math_structural_tokens(doc, use_ir=True)
-                for rec in q.formula_records[:6]:
+                for rec in q.formula_records[:10]:
+                    if rec.occurrence_id:
+                        self._occurrence_to_sid[rec.occurrence_id] = q.source_id
+                    if rec.revoked or rec.evidence_stale:
+                        continue
                     if rec.math_object_kind:
                         tags.add(f"ir_kind:{rec.math_object_kind}")
                     if rec.structural_hash:
@@ -270,6 +291,10 @@ class HybridMathRetrievalEngine:
                 self._core_terms[q.source_id] = extract_core_terms(doc)
                 self._polarities[q.source_id] = extract_polarity_flags(doc)
                 self._task_facets[q.source_id] = extract_math_task_facets(doc)
+                stem_only = (q.stem or "").strip()
+                self._has_stem[q.source_id] = bool(stem_only)
+                self._stem_tags[q.source_id] = extract_math_structural_tokens(stem_only, use_ir=True) if stem_only else set()
+                self._stem_tasks[q.source_id] = extract_math_task_facets(stem_only) if stem_only else frozenset()
                 matched_kg = frozenset(st.node_id for st, _ in _DEFAULT_KG.match_solution_strategies(doc, ir_tags=tags, subject=q.subject, top_k=2))
                 self._kg_strats[q.source_id] = matched_kg
                 for ks in matched_kg:
@@ -306,6 +331,12 @@ class HybridMathRetrievalEngine:
             self._meta.pop(q.source_id, None)
             return
         self._questions[q.source_id] = q
+        for rec in q.formula_records:
+            if rec.occurrence_id:
+                self._occurrence_to_sid[rec.occurrence_id] = q.source_id
+        has_revoked_or_stale = any(r.revoked or r.evidence_stale for r in q.formula_records)
+        eff_retrievable = q.retrievable and not has_revoked_or_stale
+        eff_admitted = q.admitted_for_generation and not has_revoked_or_stale and not any(r.candidate_conflict for r in q.formula_records)
         self._meta[q.source_id] = (
             q.subject.value,
             q.topic,
@@ -316,11 +347,30 @@ class HybridMathRetrievalEngine:
             q.provenance.tenant_id,
             q.split_set.value,
             q.input_type,
-            q.retrievable,
-            q.admitted_for_generation,
+            eff_retrievable,
+            eff_admitted,
             q.usage_tier.value,
         )
         self.index_epoch += 1
+
+    def invalidate_questions(self, source_ids: Sequence[str]) -> int:
+        """Immediately evict revoked, superseded, or stale questions from active retrieval serving."""
+        evicted = 0
+        for sid in source_ids:
+            if sid in self._meta or sid in self._questions:
+                self._meta.pop(sid, None)
+                self._questions.pop(sid, None)
+                evicted += 1
+        if evicted:
+            self.index_epoch += 1
+        return evicted
+
+    def invalidate_occurrence(self, occurrence_id: str) -> str | None:
+        """Invalidate downstream question index entry associated with a revoked/superseded Contract v1.2 occurrence_id."""
+        sid = self._occurrence_to_sid.get(occurrence_id)
+        if sid is not None:
+            self.invalidate_questions([sid])
+        return sid
 
     def _matches_facets(self, sid: str, req: RetrievalQuery) -> bool:
         m = self._meta.get(sid)
@@ -422,14 +472,31 @@ class HybridMathRetrievalEngine:
         if req.usage_context == RetrievalUsageContext.VAL_EVALUATION:
             return self._search_val_isolated(req)
         allowed_fts_splits = list(req.splits) if req.splits else [DatasetSplit(s) for s in self.indexed_splits if s != DatasetSplit.VAL.value]
-        pool_k = max(60, req.top_k * 6)
+        pool_k = max(req.rerank_pool if req.enable_math_reranker else 60, 100 if req.enable_math_reranker else 60, req.top_k * 6)
         intent = classify_query_intent(req.query_text) if req.enable_adaptive_routing else QueryIntent.FORMULA_STRUCTURAL
         q_core = extract_core_terms(req.query_text) if req.enable_core_coverage else frozenset()
+        if not req.enable_concept_bridge and q_core:
+            q_core = frozenset(t for t in q_core if not t.startswith("concept_"))
         q_pol = extract_polarity_flags(req.query_text) if req.enable_adaptive_routing else frozenset()
         q_tags = extract_math_structural_tokens(req.query_text, use_ir=True) if req.query_text.strip() else set()
+        if not req.enable_concept_bridge:
+            q_tags = {t for t in q_tags if not t.startswith("concept:")}
+        if not req.enable_subexpr_skeleton:
+            q_tags = {t for t in q_tags if not t.startswith("sub_skel:")}
+        if not req.enable_operation_intent:
+            q_tags = {t for t in q_tags if not t.startswith("op_intent:")}
 
-        # Phase IV-C Typed-MathIR routing: keep Dense-SVD active across all non-empty query intents
-        # (including FORMULA_STRUCTURAL & MIXED_CONCEPT_FORMULA) so 98.75% Pool@60 recall reaches ranking.
+        q_dense_text = req.query_text
+        if req.query_text.strip() and (req.enable_adaptive_routing or req.enable_math_reranker):
+            sem_q = _semantic_verbal_tokens(
+                extract_polarity_flags(req.query_text),
+                extract_concept_hierarchy(req.query_text) if req.enable_concept_bridge else frozenset(),
+                extract_operation_intents(req.query_text) if req.enable_operation_intent else frozenset(),
+                broad=True,
+            )
+            if sem_q:
+                q_dense_text = f"{req.query_text} {' '.join(sem_q)}"
+
         explicit_dense_only = req.enable_dense and not req.enable_bm25 and not req.enable_ast
         use_dense = req.enable_dense and (explicit_dense_only or bool(req.query_text.strip()))
         use_ast = req.enable_ast and (
@@ -441,7 +508,10 @@ class HybridMathRetrievalEngine:
         # 1. BM25 via physically split-isolated SQLite FTS5
         bm25_ranks: dict[str, int] = {}
         if req.enable_bm25 and req.query_text.strip():
-            fts_q = build_fts_query(req.query_text)
+            fts_q = build_fts_query(
+                req.query_text,
+                include_semantic_bridges=(req.enable_adaptive_routing and req.enable_concept_bridge),
+            )
             if fts_q:
                 if self._sids:
                     id_hits = self.repo.fts_search_ids(
@@ -478,37 +548,43 @@ class HybridMathRetrievalEngine:
                             if rank > pool_k:
                                 break
 
-        # 2. Typed-MathIR / MathAST structural channel (subject-partitioned & prioritized for sub-15ms latency)
+        # 2. Typed-MathIR / SubExprAST / Concept-Intent structural channel
         ast_ranks: dict[str, int] = {}
         q_ast_motifs: set[str] = set()
         if use_ast and req.query_text.strip() and self._sids:
             q_ast_motifs = {
                 tg
                 for tg in q_tags
-                if tg.startswith(("ast:", "ir:", "ir_kind:", "ir_type:", "ir_op:", "ir_dom:", "ir_hash:"))
+                if tg.startswith(("concept:", "op_intent:", "sub_skel:", "ast:", "ir:", "ir_kind:", "ir_type:", "ir_op:", "ir_dom:", "ir_ckind:", "ir_hash:"))
             }
             subj_filter = req.subject.value if req.subject else None
             def _postings(tg: str) -> list[str]:
                 return self._subj_ast_inv.get((subj_filter, tg), []) if subj_filter is not None else self._ast_inv.get(tg, [])
 
             hi_tags = sorted((tg for tg in q_ast_motifs if _postings(tg)), key=lambda tg: len(_postings(tg)))
-            sorted_tags = hi_tags[:10] if hi_tags else sorted(
+            sorted_tags = hi_tags[:16] if hi_tags else sorted(
                 (tg for tg in q_tags if 0 < len(_postings(tg)) <= 2500),
                 key=lambda tg: len(_postings(tg)),
-            )[:6]
+            )[:8]
             if sorted_tags:
                 overlap_w: dict[str, float] = defaultdict(float)
                 overlap_cnt: dict[str, int] = defaultdict(int)
                 for tg in sorted_tags:
                     postings = _postings(tg)
-                    if tg.startswith("ir:"):
+                    if tg.startswith("concept:"):
+                        wt = 7.5
+                    elif tg.startswith(("sub_skel:", "ir_hash:")):
+                        wt = 6.5
+                    elif tg.startswith("ir:"):
                         wt = 6.0
-                    elif tg.startswith(("ir_kind:", "ir_type:", "ir_hash:")):
+                    elif tg.startswith("op_intent:"):
+                        wt = 5.0
+                    elif tg.startswith(("ir_kind:", "ir_type:")):
                         wt = 4.5
                     elif tg.startswith("ast:"):
                         wt = 3.5
-                    elif tg.startswith(("ir_op:", "ir_dom:")):
-                        wt = 2.0
+                    elif tg.startswith(("ir_op:", "ir_dom:", "ir_ckind:")):
+                        wt = 2.2
                     else:
                         wt = 0.75
                     for sid in postings:
@@ -552,10 +628,10 @@ class HybridMathRetrievalEngine:
                 for r, sid in enumerate(dict.fromkeys(kg_cands), 1):
                     kg_ranks[sid] = r
 
-        # 4. Dense SVD semantic channel (adaptive: omitted when exact formula polarity or full BM25 governs)
+        # 4. Dense SVD semantic channel
         dense_ranks: dict[str, int] = {}
         if use_dense and req.query_text.strip() and self._dense_mat is not None and len(self._sids) > 0:
-            qvec = self.embedder.encode_query(req.query_text)
+            qvec = self.embedder.encode_query(q_dense_text if not explicit_dense_only else req.query_text)
             if req.subject:
                 sub_idx = self._subj_indices.get(req.subject.value)
                 if sub_idx is not None and len(sub_idx) > 0:
@@ -601,11 +677,11 @@ class HybridMathRetrievalEngine:
         rrf_k = 60.0
         q_kg_set = set(matched_q_kg)
         if intent == QueryIntent.CONCEPT_METHOD:
-            w_bm25, w_dense, w_ast, w_kg = 1.45, 1.55, 0.80, 0.85
+            w_bm25, w_dense, w_ast, w_kg = (1.35, 1.35, 1.45, 0.90) if q_ast_motifs else (1.45, 1.55, 0.80, 0.85)
         elif intent == QueryIntent.MIXED_CONCEPT_FORMULA:
-            w_bm25, w_dense, w_ast, w_kg = 1.35, 1.45, 1.45, 0.90
+            w_bm25, w_dense, w_ast, w_kg = 1.30, 1.35, 1.60, 0.90
         else:
-            w_bm25, w_dense, w_ast, w_kg = 1.25, 1.15, 1.65, 0.85
+            w_bm25, w_dense, w_ast, w_kg = 1.20, 1.15, 1.75, 0.85
 
         fused: list[tuple[float, str]] = []
         for sid in all_cands:
@@ -623,9 +699,11 @@ class HybridMathRetrievalEngine:
             if req.enable_core_coverage and q_core and sid in self._core_terms:
                 d_core = self._core_terms[sid]
                 cov = len(q_core & d_core) / len(q_core)
+                cand_tags_cov = self._ast_tags.get(sid, set())
+                has_struct_match = bool(q_ast_motifs and (q_ast_motifs & cand_tags_cov))
                 if cov == 0.0 and sid not in bm25_ranks:
-                    if dense_ranks.get(sid, 999) <= 15 and ast_ranks.get(sid, 999) <= 15:
-                        s *= 0.60
+                    if has_struct_match or (dense_ranks.get(sid, 999) <= 15 and ast_ranks.get(sid, 999) <= 15):
+                        s *= 0.85
                     else:
                         s *= 0.25
                 else:
@@ -637,7 +715,6 @@ class HybridMathRetrievalEngine:
 
             if req.enable_adaptive_routing and q_pol:
                 d_pol = self._polarities.get(sid, frozenset())
-                # Hard-negative polarity & mathematical task vetoes (no cross-calculus derivative/integral veto)
                 veto = False
                 if "exp_neg" in q_pol and "exp_pos_scaled" in d_pol:
                     veto = True
@@ -655,12 +732,15 @@ class HybridMathRetrievalEngine:
                 else:
                     pol_cov = len(q_pol & d_pol) / len(q_pol)
                     s *= 1.0 + 0.95 * pol_cov
-            elif q_ast_motifs:
+
+            if q_ast_motifs:
                 cand_tags = self._ast_tags.get(sid, set())
-                if q_ast_motifs.issubset(cand_tags):
-                    s *= 1.35
-                elif not (q_ast_motifs & cand_tags):
-                    s *= 0.70
+                inter_m = q_ast_motifs & cand_tags
+                if inter_m:
+                    m_frac = len(inter_m) / len(q_ast_motifs)
+                    s *= 1.0 + 0.65 * m_frac
+                else:
+                    s *= 0.72
 
             q = self._questions[sid]
             if q.quality_tier in (QualityTier.GOLD_GROUND_TRUTH, QualityTier.TEACHER_APPROVED):
@@ -674,7 +754,7 @@ class HybridMathRetrievalEngine:
         # Stage-2 interpretable mathematical relevance reranking over the bounded candidate pool
         if req.enable_math_reranker and req.query_text.strip() and fused:
             pool = fused[: req.rerank_pool]
-            q_vec = self.embedder.encode_query(req.query_text) if (req.enable_dense and self._dense_mat is not None and req.rerank_dense_weight > 0) else None
+            q_vec = self.embedder.encode_query(q_dense_text) if (req.enable_dense and self._dense_mat is not None and req.rerank_dense_weight > 0) else None
             dense_lookup = (
                 {sid: self._dense_mat[self._sid_to_idx[sid]] for _, sid in pool if sid in self._sid_to_idx}
                 if q_vec is not None and self._dense_mat is not None
@@ -686,6 +766,9 @@ class HybridMathRetrievalEngine:
                     task=req.rerank_task_weight,
                     conjunction=req.rerank_conjunction_weight,
                     ir_constraint=req.rerank_ir_weight,
+                    concept_hierarchy=req.rerank_concept_weight if req.enable_concept_bridge else 0.0,
+                    operation_intent=req.rerank_intent_weight if req.enable_operation_intent else 0.0,
+                    subexpr_skeleton=req.rerank_subskel_weight if req.enable_subexpr_skeleton else 0.0,
                 )
             )
             breakdown = reranker.rerank(
@@ -700,6 +783,9 @@ class HybridMathRetrievalEngine:
                 d_tags=self._ast_tags,
                 d_pol=self._polarities,
                 dense_lookup=dense_lookup,
+                d_stem_tasks=self._stem_tasks,
+                d_stem_tags=self._stem_tags,
+                d_has_stem=self._has_stem,
             )
             fused = [(b.final_score, b.sid) for b in breakdown] + fused[req.rerank_pool :]
 

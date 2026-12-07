@@ -1,12 +1,13 @@
-"""Stage-2 deterministic, interpretable CPU mathematical relevance reranker (ADR-013).
+"""Stage-2 deterministic, interpretable CPU Mathematical Relevance Reranker 2.0 (ADR-013 / Phase V-A).
 
-Operates only on the Stage-1 candidate pool (Pool@60) produced by the existing FTS5 / MathAST /
-Dense-SVD / KG channels. It never rebuilds an index, never calls an external model, and every
-score component is exposed in `RerankBreakdown` so ranking decisions remain auditable.
+Operates over the bounded Stage-1 candidate pool produced by FTS5 / Typed-MathIR / SubExprAST /
+Dense-SVD / KG channels. Never calls external APIs, and exposes every score component in
+`RerankBreakdown` for full auditability and component ablation.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
@@ -25,25 +26,40 @@ _DISCRIMINATIVE_TASKS: frozenset[str] = frozenset(
         "task:inverse_func",
         "task:piecewise_hybrid",
         "task:ode_solve",
+        "task:vectors",
         "task:kinematics",
         "task:domain_range",
+        "task:logarithm_exp",
+        "task:normal_dist",
+        "task:binomial_dist",
+        "task:ci_proportion",
+        "task:continuous_pdf",
+        "task:trapezoidal_rule",
+        "task:recurrence_finance",
+        "task:newton_algorithm",
     }
 )
 
-_STRUCT_PREFIXES = ("ast:", "ir:", "ir_kind:", "ir_type:", "ir_dom:")
+_STRUCT_PREFIXES = ("ast:", "ir:", "ir_kind:", "ir_type:", "ir_dom:", "ir_ckind:")
+_SUBSKEL_PREFIXES = ("sub_skel:", "ir_hash:")
 
 
 @dataclass(frozen=True)
 class RerankWeights:
-    """Ablation-friendly weights; setting a weight to 0 disables that component exactly."""
+    """Ablation-friendly weights; setting any weight to 0 disables that component cleanly."""
 
     stage1: float = 1.0
-    dense: float = 0.35
-    task: float = 0.90
-    conjunction: float = 0.70
-    ir_constraint: float = 0.35
-    task_mismatch_penalty: float = 0.45
-    confounder_penalty: float = 0.15
+    dense: float = 0.45
+    task: float = 1.35
+    conjunction: float = 0.85
+    ir_constraint: float = 0.85
+    concept_hierarchy: float = 1.65
+    operation_intent: float = 1.05
+    subexpr_skeleton: float = 0.85
+    primary_stem_zone: float = 1.40
+    additive_structural_rescue: float = 1.15
+    task_mismatch_penalty: float = 0.82
+    confounder_penalty: float = 0.10
 
 
 @dataclass
@@ -56,6 +72,10 @@ class RerankBreakdown:
     ir_constraint: float
     penalty_multiplier: float
     final_score: float
+    concept_hierarchy_score: float = 0.0
+    operation_intent_score: float = 0.0
+    subexpr_skeleton_score: float = 0.0
+    primary_stem_score: float = 0.0
     reasons: list[str] = field(default_factory=list)
 
 
@@ -63,7 +83,9 @@ def _concept_facets(core_terms: frozenset[str]) -> list[frozenset[str]]:
     """Group query core terms into synonym-equivalence facets (each facet must be satisfied once)."""
     facets: list[frozenset[str]] = []
     seen: set[str] = set()
-    for term in sorted(core_terms):
+    # Exclude synthetic `concept_*` tokens from lexical conjunction facets (scored separately in concept_hierarchy)
+    lexical_terms = frozenset(t for t in core_terms if not t.startswith("concept_"))
+    for term in sorted(lexical_terms):
         if term in seen:
             continue
         group = {term}
@@ -72,7 +94,7 @@ def _concept_facets(core_terms: frozenset[str]) -> list[frozenset[str]]:
         for head, syns in VCE_MATH_SYNONYMS.items():
             if term in syns:
                 group.add(_STEM_NORMALIZE.get(head, head))
-        seen |= group & core_terms
+        seen |= group & lexical_terms
         facets.append(frozenset(group))
     return facets
 
@@ -97,12 +119,18 @@ class MathRelevanceReranker:
         d_tags: Mapping[str, set[str]],
         d_pol: Mapping[str, frozenset[str]],
         dense_lookup: Mapping[str, np.ndarray] | None = None,
+        d_stem_tasks: Mapping[str, frozenset[str]] | None = None,
+        d_stem_tags: Mapping[str, set[str]] | None = None,
+        d_has_stem: Mapping[str, bool] | None = None,
     ) -> list[RerankBreakdown]:
         w = self.weights
         if not candidates:
             return []
         max_s1 = max(s for s, _ in candidates) or 1.0
         q_struct = {t for t in q_tags if t.startswith(_STRUCT_PREFIXES)}
+        q_subskel = {t for t in q_tags if t.startswith(_SUBSKEL_PREFIXES)}
+        q_concepts = {t for t in q_tags if t.startswith("concept:")}
+        q_intents = {t for t in q_tags if t.startswith("op_intent:")}
         q_facets = _concept_facets(q_core)
         q_disc = q_tasks & _DISCRIMINATIVE_TASKS
 
@@ -122,19 +150,73 @@ class MathRelevanceReranker:
             if q_facets:
                 sat = sum(1 for f in q_facets if f & core)
                 frac = sat / len(q_facets)
-                conj = frac * frac  # superlinear: full conjunctions beat single-facet partial matches
+                conj = frac * frac
             else:
                 conj = 0.0
 
             tags = d_tags.get(sid, set())
             d_struct = {t for t in tags if t.startswith(_STRUCT_PREFIXES)}
-            ir_sc = len(q_struct & d_struct) / len(q_struct | d_struct) if (q_struct and d_struct) else 0.0
+            ir_sc = len(q_struct & d_struct) / len(q_struct) if q_struct else 0.0
+
+            d_subskel = {t for t in tags if t.startswith(_SUBSKEL_PREFIXES)}
+            skel_sc = len(q_subskel & d_subskel) / len(q_subskel) if q_subskel else 0.0
+            if skel_sc > 0:
+                reasons.append("subexpr_skeleton_match")
+
+            d_concepts = {t for t in tags if t.startswith("concept:")}
+            concept_sc = len(q_concepts & d_concepts) / len(q_concepts) if q_concepts else 0.0
+            if concept_sc > 0:
+                reasons.append(f"concept:{','.join(sorted(q_concepts & d_concepts))}")
+
+            d_intents = {t for t in tags if t.startswith("op_intent:")}
+            intent_sc = len(q_intents & d_intents) / len(q_intents) if q_intents else 0.0
+            if intent_sc > 0:
+                reasons.append(f"intent:{','.join(sorted(q_intents & d_intents))}")
+
+            # Zone-weighted structured score (BM25F): primary stem setup > tangential late sub-part mention
+            stem_sc = 0.0
+            if d_stem_tasks is not None and d_stem_tags is not None:
+                s_tasks = d_stem_tasks.get(sid, frozenset())
+                s_tags = d_stem_tags.get(sid, set())
+                s_task_al = len(q_tasks & s_tasks) / len(q_tasks) if q_tasks else 0.0
+                s_concepts = {t for t in s_tags if t.startswith("concept:")}
+                s_conc_al = len(q_concepts & s_concepts) / len(q_concepts) if q_concepts else 0.0
+                s_struct = {t for t in s_tags if t.startswith(_STRUCT_PREFIXES)}
+                s_ir_al = len(q_struct & s_struct) / len(q_struct) if q_struct else 0.0
+                active_dims = []
+                if q_concepts:
+                    active_dims.append(1.35 * s_conc_al)
+                if q_tasks:
+                    active_dims.append(1.10 * s_task_al)
+                if q_struct:
+                    active_dims.append(0.75 * s_ir_al)
+                if active_dims:
+                    norm_div = (1.35 if q_concepts else 0.0) + (1.10 if q_tasks else 0.0) + (0.75 if q_struct else 0.0)
+                    stem_sc = sum(active_dims) / norm_div
+                if stem_sc > 0:
+                    reasons.append("primary_stem_focus")
 
             pen = 1.0
+            if d_has_stem is not None and not d_has_stem.get(sid, True):
+                # Mild completeness discount for orphaned empty-stem extraction shells
+                pen *= 0.62
+                reasons.append("empty_stem_shell")
             missing = q_disc - tasks
             if w.task and missing:
-                pen *= max(0.0, 1.0 - w.task_mismatch_penalty * len(missing) / max(1, len(q_disc)))
+                pen *= max(0.05, 1.0 - w.task_mismatch_penalty * len(missing) / max(1, len(q_disc)))
                 reasons.append(f"missing_task:{','.join(sorted(missing))}")
+
+            # Penalize conflicting operation directions on the same statistical/numerical topic
+            if w.operation_intent and q_intents and d_intents and not (q_intents & d_intents):
+                if (
+                    ("op_intent:construct_estimate" in q_intents and "op_intent:recover_parameter" in d_intents)
+                    or ("op_intent:interpret_meaning" in q_intents and "op_intent:interpret_meaning" not in d_intents)
+                    or ("op_intent:algorithm_trace" in q_intents and "op_intent:algorithm_trace" not in d_intents)
+                    or ("op_intent:iterate_step" in q_intents and "op_intent:algorithm_trace" in d_intents)
+                ):
+                    pen *= 0.40
+                    reasons.append("operation_direction_mismatch")
+
             pol = d_pol.get(sid, frozenset())
             if w.confounder_penalty:
                 conf = (
@@ -147,9 +229,19 @@ class MathRelevanceReranker:
                     pen *= w.confounder_penalty
                     reasons.append("polarity_confounder")
 
-            final = (w.stage1 * s1n) * (
-                1.0 + w.dense * dcos + w.task * task_al + w.conjunction * conj + w.ir_constraint * ir_sc
-            ) * pen
+            full_semantic = (
+                w.dense * dcos
+                + w.task * task_al
+                + w.conjunction * conj
+                + w.ir_constraint * ir_sc
+                + w.concept_hierarchy * concept_sc
+                + w.operation_intent * intent_sc
+                + w.subexpr_skeleton * skel_sc
+            )
+            # Sublinear Stage-1 anchor + additive BM25F zone-weighted semantic score eliminates
+            # 400-word multi-part length bias while preserving multi-part recall when stem_sc == 0.
+            s1_anchor = w.stage1 * math.sqrt(max(0.0, s1n))
+            final = (s1_anchor + full_semantic + 2.25 * w.primary_stem_zone * stem_sc) * pen
             out.append(
                 RerankBreakdown(
                     sid=sid,
@@ -160,6 +252,10 @@ class MathRelevanceReranker:
                     ir_constraint=round(ir_sc, 6),
                     penalty_multiplier=round(pen, 6),
                     final_score=final,
+                    concept_hierarchy_score=round(concept_sc, 6),
+                    operation_intent_score=round(intent_sc, 6),
+                    subexpr_skeleton_score=round(skel_sc, 6),
+                    primary_stem_score=round(stem_sc, 6),
                     reasons=reasons,
                 )
             )

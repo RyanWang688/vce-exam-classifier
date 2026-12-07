@@ -98,6 +98,33 @@ class ClaudeBankHandoffReport(StrictModel):
     ingested_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
+class ContractV12LifecycleReplayReport(StrictModel):
+    """Structured audit report for Cross-Engine Contract v1.2 occurrence lifecycle event replay."""
+
+    events_seen: int = 0
+    events_applied: int = 0
+    corrected_count: int = 0
+    withdrawn_count: int = 0
+    inserted_count: int = 0
+    stale_marked_count: int = 0
+    revoked_marked_count: int = 0
+    questions_updated_count: int = 0
+    index_invalidated_count: int = 0
+    skipped_other_split_count: int = 0
+    unmatched_record_count: int = 0
+
+
+def _normalize_fingerprint(fp: Any) -> tuple[str | None, str | None]:
+    """Extract canonical fingerprint hex value and optional scorer_version from v1.1 str or v1.2 dict."""
+    if isinstance(fp, dict):
+        val = fp.get("value")
+        ver = fp.get("scorer_version")
+        return (str(val) if val else None, str(ver) if ver else None)
+    if fp:
+        return (str(fp), None)
+    return (None, None)
+
+
 def _is_contract_v1_record(item: Any) -> bool:
     return isinstance(item, dict) and item.get("contract") == "question-record/v1" or (
         isinstance(item, dict) and "contract" in item and "record_id" in item and "document" in item
@@ -322,6 +349,7 @@ def ingest_claude_bank_export(
 
     if is_contract_v1:
         schema_ver = int(raw_items[0].get("contract_minor") or 0) if isinstance(raw_items[0], dict) else 1
+        contract_ver_seen = f"question-record/v1.{schema_ver}"
         for rec in raw_items:
             if not isinstance(rec, dict):
                 continue
@@ -469,25 +497,32 @@ def ingest_claude_bank_export(
                 # Preserve optional Contract v1.2 identity/localisation/versioning without fabricating missing evidence
                 occ_id = f_entry.get("occurrence_id")
                 src_anc = f_entry.get("source_anchor")
-                c_fp = f_entry.get("content_fingerprint")
+                c_fp_val, c_fp_ver = _normalize_fingerprint(f_entry.get("content_fingerprint"))
                 loc_d = f_entry.get("localisation") if isinstance(f_entry.get("localisation"), dict) else None
-                ext_meta = f_entry.get("extraction") if isinstance(f_entry.get("extraction"), dict) else {}
-                bound_fp = f_entry.get("bound_content_fingerprint")
+                ext_meta = dict(f_entry.get("extraction")) if isinstance(f_entry.get("extraction"), dict) else {}
+                if c_fp_ver and "fingerprint_scorer_version" not in ext_meta:
+                    ext_meta["fingerprint_scorer_version"] = c_fp_ver
+                if f_entry.get("anchor_granularity"):
+                    ext_meta.setdefault("anchor_granularity", str(f_entry["anchor_granularity"]))
+                if f_entry.get("glyph_evidence"):
+                    ext_meta.setdefault("glyph_evidence", str(f_entry["glyph_evidence"]))
+                bound_fp_val, _ = _normalize_fingerprint(f_entry.get("bound_content_fingerprint"))
                 rev_blk = f_entry.get("revocation") if isinstance(f_entry.get("revocation"), dict) else {}
                 is_revoked = bool(f_entry.get("revoked") or rev_blk.get("revoked"))
                 rev_reason = f_entry.get("revocation_reason") or rev_blk.get("reason")
                 sup_of = f_entry.get("supersedes_occurrence_id") or rev_blk.get("supersedes")
                 sup_by = f_entry.get("superseded_by_occurrence_id") or rev_blk.get("superseded_by")
+                eff_bound_fp = bound_fp_val or c_fp_val
                 frec = frec.model_copy(
                     update={
                         "occurrence_id": str(occ_id) if occ_id else None,
                         "source_anchor": str(src_anc) if src_anc else None,
-                        "content_fingerprint": str(c_fp) if c_fp else None,
+                        "content_fingerprint": c_fp_val,
                         "structural_fingerprint": frec.structural_hash or None,
                         "localisation": loc_d,
-                        "extraction_meta": dict(ext_meta),
-                        "bound_content_fingerprint": str(bound_fp or c_fp) if (bound_fp or c_fp) else None,
-                        "evidence_stale": bool(bound_fp and (not c_fp or str(bound_fp) != str(c_fp))),
+                        "extraction_meta": ext_meta,
+                        "bound_content_fingerprint": eff_bound_fp,
+                        "evidence_stale": bool(bound_fp_val and (not c_fp_val or bound_fp_val != c_fp_val)),
                         "revoked": is_revoked or bool(sup_by),
                         "revocation_reason": str(rev_reason) if rev_reason else ("superseded" if sup_by else None),
                         "supersedes_occurrence_id": str(sup_of) if sup_of else None,
@@ -567,6 +602,22 @@ def ingest_claude_bank_export(
     q_reasons: dict[str, int] = {}
 
     for q in questions:
+        # Propagate Contract v1.2 formula-level revocation, staleness & candidate conflict into question admission
+        unusable_reasons = list(dict.fromkeys(r for f in q.formula_records for r in f.unusable_evidence_reasons))
+        has_revoked_or_stale_formula = any(f.revoked or f.evidence_stale for f in q.formula_records)
+        if unusable_reasons:
+            merged_unc = list(dict.fromkeys([*q.verification_evidence.uncertainty_flags, *unusable_reasons]))
+            q.verification_evidence = q.verification_evidence.model_copy(
+                update={
+                    "uncertainty_flags": merged_unc,
+                    "warning_free": False,
+                    **(
+                        {"semantics_status": "not_assessed"}
+                        if has_revoked_or_stale_formula and q.verification_evidence.semantics_status == "verified"
+                        else {}
+                    ),
+                }
+            )
         c_valid, c_err, adm_tier = contract_state_by_sid.get(q.source_id, (True, None, None))
         dec = policy.evaluate(
             q,
@@ -577,17 +628,17 @@ def ingest_claude_bank_export(
             allow_sealed=allow_sealed,
         )
         q.quality_tier = dec.quality_tier
-        q.usage_tier = dec.usage_tier
-        q.retrievable = dec.retrievable
-        q.admitted_for_generation = dec.admitted_for_generation
+        q.usage_tier = UsagePermissionTier.ARCHIVE_ONLY if has_revoked_or_stale_formula else dec.usage_tier
+        q.retrievable = False if has_revoked_or_stale_formula else dec.retrievable
+        q.admitted_for_generation = False if unusable_reasons else dec.admitted_for_generation
 
         if not q.answers:
             missing_ans += 1
         if q.usage_tier == UsagePermissionTier.ARCHIVE_ONLY:
             archive_cnt += 1
-        if dec.retrievable:
+        if q.retrievable:
             ret_cnt += 1
-        if dec.admitted_for_generation:
+        if q.admitted_for_generation:
             admitted_gen_cnt += 1
         if not dec.quarantined and dec.quality_tier in (QualityTier.AUTO_VERIFIED, QualityTier.TEACHER_APPROVED, QualityTier.GOLD_GROUND_TRUTH):
             rag_ok_cnt += 1
@@ -709,3 +760,300 @@ def ingest_claude_bank_export(
         reconciliation=reconciliation_rep,
     )
     return report, papers, questions
+
+
+def apply_contract_v12_events(
+    events: list[dict[str, Any]],
+    *,
+    repo: SQLiteQuestionRepository,
+    retrieval_engine: Any | None = None,
+    tenant_id: str = "shared_vcaa",
+    target_splits: tuple[DatasetSplit, ...] | None = None,
+    allow_sealed: bool = False,
+    reparse_corrected_ir: bool = False,
+) -> ContractV12LifecycleReplayReport:
+    """Replay Cross-Engine Contract v1.2 occurrence lifecycle events (`corrected`, `withdrawn`, `inserted`, `revoked`).
+
+    Enforces fail-closed downstream propagation:
+      - `withdrawn` / `revoked`: marks occurrence `revoked=True`, forces question `retrievable=False`,
+        `admitted_for_generation=False`, `usage_tier=ARCHIVE_ONLY`, updates SQLite & evicts from retrieval index.
+      - `corrected`: detects `content_fingerprint` drift; marks prior bound evidence `evidence_stale=True` unless
+        `reparse_corrected_ir=True` explicitly re-parses the new LaTeX and re-binds the fingerprint, syncing index.
+      - `inserted`: appends new `FormulaEvidenceRecord` for the inserted `occurrence_id` and syncs index.
+    """
+    policy = EvidenceDrivenAdmissionPolicy()
+    ir_cache: dict[str, CanonicalMathIR] = {}
+    events_seen = 0
+    events_applied = 0
+    corrected_cnt = 0
+    withdrawn_cnt = 0
+    inserted_cnt = 0
+    stale_cnt = 0
+    revoked_cnt = 0
+    skipped_split = 0
+    unmatched_rec = 0
+
+    touched_questions: dict[str, CanonicalQuestion] = {}
+    touched_formulas: list[FormulaEvidenceRecord] = []
+    invalidated_sids: set[str] = set()
+    invalidated_occs: set[str] = set()
+
+    for ev in events:
+        if not isinstance(ev, dict):
+            continue
+        events_seen += 1
+        raw_set = str(ev.get("set") or "dev").strip().lower()
+        split = SPLIT_NAME_MAP.get(raw_set, DatasetSplit.DEV)
+        if split in SEALED_SPLITS and not allow_sealed:
+            raise DatasetLeakageError(
+                f"Blocked sealed split lifecycle event '{ev.get('occurrence_id')}' ({raw_set})"
+            )
+        if target_splits is not None and split not in target_splits:
+            skipped_split += 1
+            continue
+
+        rec_id = str(ev.get("record_id") or "").strip()
+        occ_id = str(ev.get("occurrence_id") or "").strip()
+        ev_type = str(ev.get("event") or ev.get("action") or "").strip().lower()
+        if not rec_id or not ev_type:
+            continue
+
+        q = touched_questions.get(rec_id)
+        if q is None:
+            q = repo.get_question(rec_id, tenant_id=tenant_id, allow_sealed=allow_sealed)
+            if q is None:
+                unmatched_rec += 1
+                continue
+            touched_questions[rec_id] = q
+
+        from_blk = ev.get("from") if isinstance(ev.get("from"), dict) else {}
+        to_blk = ev.get("to") if isinstance(ev.get("to"), dict) else {}
+        from_fp, _ = _normalize_fingerprint(from_blk.get("content_fingerprint"))
+        to_fp, to_ver = _normalize_fingerprint(to_blk.get("content_fingerprint"))
+        to_ltx = str(to_blk.get("latex") or "")
+
+        matched_idx: int | None = None
+        for idx, fr in enumerate(q.formula_records):
+            if occ_id and fr.occurrence_id == occ_id:
+                matched_idx = idx
+                break
+        if matched_idx is None and from_fp:
+            for idx, fr in enumerate(q.formula_records):
+                if fr.content_fingerprint == from_fp:
+                    matched_idx = idx
+                    break
+
+        if ev_type in ("withdrawn", "revoked"):
+            withdrawn_cnt += 1
+            events_applied += 1
+            revoked_cnt += 1
+            if occ_id:
+                invalidated_occs.add(occ_id)
+            invalidated_sids.add(q.source_id)
+            if matched_idx is not None:
+                fr = q.formula_records[matched_idx]
+                unc_r = list(dict.fromkeys([*fr.uncertainty_reasons, "upstream_evidence_revoked"]))
+                fr_new = fr.model_copy(
+                    update={
+                        "revoked": True,
+                        "revocation_reason": ev_type,
+                        "epistemic_status": VerificationEpistemicStatus.UNVERIFIABLE,
+                        "uncertainty_reasons": unc_r,
+                    }
+                )
+                q.formula_records[matched_idx] = fr_new
+                touched_formulas.append(fr_new)
+            else:
+                fr_stub, _ = build_formula_evidence_record(
+                    formula_id=f"{q.source_id}#rev_{len(q.formula_records)}",
+                    record_id=q.source_id,
+                    document_id=q.provenance.paper_id or "",
+                    split_set=q.split_set,
+                    latex_extracted=str(from_blk.get("latex") or ""),
+                    contract_version="question-record/v1.2",
+                    parse_ir=False,
+                )
+                fr_stub = fr_stub.model_copy(
+                    update={
+                        "occurrence_id": occ_id or None,
+                        "content_fingerprint": from_fp,
+                        "bound_content_fingerprint": from_fp,
+                        "revoked": True,
+                        "revocation_reason": ev_type,
+                        "uncertainty_reasons": ["upstream_evidence_revoked"],
+                    }
+                )
+                q.formula_records.append(fr_stub)
+                touched_formulas.append(fr_stub)
+
+        elif ev_type == "corrected":
+            corrected_cnt += 1
+            events_applied += 1
+            fp_changed = (from_fp != to_fp) or (matched_idx is not None and q.formula_records[matched_idx].bound_content_fingerprint != to_fp)
+            if matched_idx is not None:
+                fr = q.formula_records[matched_idx]
+                ext_meta = dict(fr.extraction_meta)
+                if to_blk.get("parser_commit"):
+                    ext_meta["parser_commit"] = str(to_blk["parser_commit"])
+                if to_ver:
+                    ext_meta["fingerprint_scorer_version"] = to_ver
+                if reparse_corrected_ir and to_ltx:
+                    ir_new = _cached_parse_ir(to_ltx, q.source_id, ir_cache)
+                    fr_new = fr.model_copy(
+                        update={
+                            "latex_extracted": to_ltx,
+                            "latex_normalized": to_ltx,
+                            "content_fingerprint": to_fp,
+                            "bound_content_fingerprint": to_fp,
+                            "evidence_stale": False,
+                            "semantic_parse_ok": ir_new.parse_ok,
+                            "math_ast_sexpr": ir_new.canonical_sexpr,
+                            "structural_hash": ir_new.structural_hash,
+                            "structural_fingerprint": ir_new.structural_hash or None,
+                            "math_object_kind": ir_new.kind.value,
+                            "variables": list(ir_new.variables),
+                            "domain_str": ir_new.domain_str,
+                            "units": ir_new.units,
+                            "diagnostic_category": ir_new.diagnostic.value,
+                            "extraction_meta": ext_meta,
+                        }
+                    )
+                else:
+                    is_stale = bool(fp_changed)
+                    if is_stale:
+                        stale_cnt += 1
+                        if occ_id:
+                            invalidated_occs.add(occ_id)
+                        invalidated_sids.add(q.source_id)
+                    unc_r = list(fr.uncertainty_reasons)
+                    if is_stale and "upstream_fingerprint_changed_stale" not in unc_r:
+                        unc_r.append("upstream_fingerprint_changed_stale")
+                    fr_new = fr.model_copy(
+                        update={
+                            "latex_extracted": to_ltx or fr.latex_extracted,
+                            "latex_normalized": to_ltx or fr.latex_normalized,
+                            "content_fingerprint": to_fp,
+                            "evidence_stale": is_stale,
+                            "epistemic_status": VerificationEpistemicStatus.UNVERIFIABLE if is_stale else fr.epistemic_status,
+                            "uncertainty_reasons": unc_r,
+                            "extraction_meta": ext_meta,
+                        }
+                    )
+                q.formula_records[matched_idx] = fr_new
+                touched_formulas.append(fr_new)
+            else:
+                is_stale = not reparse_corrected_ir
+                if is_stale:
+                    stale_cnt += 1
+                    invalidated_sids.add(q.source_id)
+                ir_new = _cached_parse_ir(to_ltx, q.source_id, ir_cache) if (reparse_corrected_ir and to_ltx) else None
+                fr_corr, _ = build_formula_evidence_record(
+                    formula_id=f"{q.source_id}#corr_{len(q.formula_records)}",
+                    record_id=q.source_id,
+                    document_id=q.provenance.paper_id or "",
+                    split_set=q.split_set,
+                    latex_extracted=to_ltx,
+                    latex_normalized=to_ltx,
+                    contract_version="question-record/v1.2",
+                    parse_ir=bool(ir_new is not None),
+                    precomputed_ir=ir_new,
+                )
+                fr_corr = fr_corr.model_copy(
+                    update={
+                        "occurrence_id": occ_id or None,
+                        "content_fingerprint": to_fp,
+                        "bound_content_fingerprint": to_fp if reparse_corrected_ir else from_fp,
+                        "evidence_stale": is_stale,
+                    }
+                )
+                q.formula_records.append(fr_corr)
+                touched_formulas.append(fr_corr)
+
+        elif ev_type == "inserted":
+            inserted_cnt += 1
+            events_applied += 1
+            ir_ins = _cached_parse_ir(to_ltx, q.source_id, ir_cache) if (reparse_corrected_ir and to_ltx) else None
+            fr_ins, _ = build_formula_evidence_record(
+                formula_id=f"{q.source_id}#ins_{len(q.formula_records)}",
+                record_id=q.source_id,
+                document_id=q.provenance.paper_id or "",
+                split_set=q.split_set,
+                latex_extracted=to_ltx,
+                latex_normalized=to_ltx,
+                contract_version="question-record/v1.2",
+                parse_ir=bool(ir_ins is not None),
+                precomputed_ir=ir_ins,
+            )
+            fr_ins = fr_ins.model_copy(
+                update={
+                    "occurrence_id": occ_id or None,
+                    "content_fingerprint": to_fp,
+                    "bound_content_fingerprint": to_fp,
+                    "evidence_stale": False,
+                }
+            )
+            q.formula_records.append(fr_ins)
+            touched_formulas.append(fr_ins)
+
+    # Re-evaluate fail-closed question admission and persist + sync retrieval index
+    updated_q_list: list[CanonicalQuestion] = []
+    for q in touched_questions.values():
+        unusable = list(dict.fromkeys(r for f in q.formula_records for r in f.unusable_evidence_reasons))
+        has_rev_or_stale = any(f.revoked or f.evidence_stale for f in q.formula_records)
+        if unusable:
+            merged_u = list(dict.fromkeys([*q.verification_evidence.uncertainty_flags, *unusable]))
+            q.verification_evidence = q.verification_evidence.model_copy(
+                update={
+                    "uncertainty_flags": merged_u,
+                    "warning_free": False,
+                    **(
+                        {"semantics_status": "not_assessed"}
+                        if has_rev_or_stale and q.verification_evidence.semantics_status == "verified"
+                        else {}
+                    ),
+                }
+            )
+        adm_tier = q.legacy_passthrough.get("upstream_admission_tier")
+        dec = policy.evaluate(
+            q,
+            evidence=q.verification_evidence,
+            upstream_admission_tier=str(adm_tier) if adm_tier else None,
+            allow_sealed=allow_sealed,
+        )
+        q.quality_tier = dec.quality_tier
+        q.usage_tier = UsagePermissionTier.ARCHIVE_ONLY if has_rev_or_stale else dec.usage_tier
+        q.retrievable = False if has_rev_or_stale else dec.retrievable
+        q.admitted_for_generation = False if unusable else dec.admitted_for_generation
+        updated_q_list.append(q)
+
+    if touched_formulas:
+        repo.upsert_formula_records(touched_formulas)
+    if updated_q_list:
+        repo.upsert_questions(updated_q_list)
+
+    idx_inv = 0
+    if retrieval_engine is not None:
+        for occ in invalidated_occs:
+            evicted_sid = retrieval_engine.invalidate_occurrence(occ)
+            if evicted_sid is not None:
+                idx_inv += 1
+        remaining_inv = [sid for sid in invalidated_sids if sid in getattr(retrieval_engine, "_sid_to_idx", {})]
+        if remaining_inv:
+            idx_inv += int(retrieval_engine.invalidate_questions(remaining_inv))
+        for q in updated_q_list:
+            if q.source_id not in invalidated_sids:
+                retrieval_engine.sync_question(q)
+
+    return ContractV12LifecycleReplayReport(
+        events_seen=events_seen,
+        events_applied=events_applied,
+        corrected_count=corrected_cnt,
+        withdrawn_count=withdrawn_cnt,
+        inserted_count=inserted_cnt,
+        stale_marked_count=stale_cnt,
+        revoked_marked_count=revoked_cnt,
+        questions_updated_count=len(updated_q_list),
+        index_invalidated_count=idx_inv,
+        skipped_other_split_count=skipped_split,
+        unmatched_record_count=unmatched_rec,
+    )

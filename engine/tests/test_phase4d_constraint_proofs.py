@@ -50,7 +50,7 @@ def test_frozen_proofs_preserve_decided_coverage_and_report_only_adjudicated_dis
             assert (result.status.value == "proved_correct") == expected, (case["case_id"], result.proof_trace)
             decided += 1
     assert len(cases) == 151
-    assert decided >= 139
+    assert decided == 151
 
 
 def test_explicit_unit_survives_tex_control_space_and_comparison():

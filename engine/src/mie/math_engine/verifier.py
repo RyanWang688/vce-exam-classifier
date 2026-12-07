@@ -828,7 +828,9 @@ class MathVerificationEngine:
                 failure_reason=VerificationFailureReason.INCOMPLETE_MATH_IR,
             )
 
-        if ir_a.units != ir_b.units:
+        unit_a = ir_a.quantity.canonical_unit if (ir_a.quantity and ir_a.quantity.canonical_unit) else ir_a.units
+        unit_b = ir_b.quantity.canonical_unit if (ir_b.quantity and ir_b.quantity.canonical_unit) else ir_b.units
+        if unit_a != unit_b:
             return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0,
                                 ["A unit conversion or missing unit must be resolved before comparison"],
                                 equivalence_mode=eq_mode, constraints_checked=checked_ledger)

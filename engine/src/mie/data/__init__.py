@@ -6,7 +6,12 @@ from mie.data.admission import (
     EvidenceDrivenAdmissionPolicy,
     reevaluate_question_admission,
 )
-from mie.data.claude_contract import ClaudeBankHandoffReport, ingest_claude_bank_export
+from mie.data.claude_contract import (
+    ClaudeBankHandoffReport,
+    ContractV12LifecycleReplayReport,
+    apply_contract_v12_events,
+    ingest_claude_bank_export,
+)
 from mie.data.dedupe import (
     CorpusRelationshipAnalyzer,
     CorpusRelationshipGraph,
@@ -71,6 +76,7 @@ __all__ = [
     "CanonicalPaper",
     "CanonicalQuestion",
     "ClaudeBankHandoffReport",
+    "ContractV12LifecycleReplayReport",
     "CorpusRelationshipAnalyzer",
     "CorpusRelationshipGraph",
     "DatasetLeakageError",
@@ -110,6 +116,7 @@ __all__ = [
     "VceBankAdapter",
     "VerificationEpistemicStatus",
     "VerificationEvidenceBundle",
+    "apply_contract_v12_events",
     "assess_generation_originality",
     "compute_audit_merkle_root",
     "compute_record_identity",

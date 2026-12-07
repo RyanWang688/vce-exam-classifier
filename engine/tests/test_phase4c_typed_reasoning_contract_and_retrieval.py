@@ -97,9 +97,16 @@ def test_typed_canonical_ir_fields_and_bd_structures() -> None:
     assert ir_approx.ast_root is not None and ir_approx.ast_root.op == "ApproxEq"
 
     ir_opt = parse_to_canonical_ir(r"C.\quad 12\pi")
-    assert ir_opt.parse_ok is False
-    assert ir_opt.diagnostic == ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT
-    assert ir_opt.diagnostic_detail == "leaked_mc_option_label_prefix"
+    assert ir_opt.parse_ok is True
+    assert ir_opt.cleaned_latex == r"12\pi"
+    assert "stripped_mc_option_prefix" in ir_opt.conversion_warnings
+
+    ir_bare_opt = parse_to_canonical_ir("C.")
+    assert ir_bare_opt.parse_ok is False
+    assert ir_bare_opt.diagnostic in (
+        ParseDiagnosticCategory.SOURCE_EXTRACTION_NON_MATH_ARTIFACT,
+        ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX,
+    )
 
     # Symbol-font mojibake diagnosed before safety block
     ir_moji = parse_to_canonical_ir(r'f:R"R')
