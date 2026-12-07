@@ -5,7 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from .corpus import DevCorpus
+from .corpus import DevCorpus, SPLIT_SHA
 from .study import VIS_REFERENCE, text_of
 
 
@@ -21,7 +21,10 @@ def original_path(original_root, entry):
 
 def select(corpus, manifest_path, original_root):
     # Entries have already been authenticated by DevCorpus.
-    manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
+    raw=manifest_path.read_bytes()
+    if sha256(raw).hexdigest()!=SPLIT_SHA:
+        raise ValueError("Visual pilot requires the same frozen manifest.")
+    manifest=json.loads(raw)
     lookup={r["sha"]:r for r in manifest["papers"] if r["set"]=="dev" and r["sha"] in corpus.allowed}
     grouped={}
     for p in corpus.allowed.values():

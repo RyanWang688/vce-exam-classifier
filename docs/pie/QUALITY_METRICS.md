@@ -1,5 +1,21 @@
 # Athena 质量度量
 
+## ORACLE · 真实试卷研究
+
+| 指标 | 最新 |
+|---|---:|
+| 官方 Dev 原件 SHA 验证 | 38/38，含 2 个分列样题册 |
+| 正式考试范围 | 36 卷、619 个主问题 |
+| 结构筛选与数学条件筛选 | 523/619 与 376/619 |
+| MIE 显式公式跨度 | 5,296/6,834 |
+| 图像标签及可定位图域 | 177/619 与 281/281 |
+| 原页确认的必要图表 | 5/10（分层小样本） |
+| 文本近重筛选分母 | 619 道 Dev 提取题 |
+| 原创图表研究草案 | 2 道，均通过删除图表弃权检验 |
+| 外部教师与生产 | BLOCKED / HOLD |
+
+[实测汇总](reports/ORACLE-dev-aggregates.json) 与 [ORACLE 总报告](reports/OPERATION_ATHENA_ORACLE_AUTHENTIC_EXAMINATION_REPORT.md)。
+
 ## P-IV Prometheus
 
 | 指标 | 分母及最新值 |

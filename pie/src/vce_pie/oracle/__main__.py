@@ -13,9 +13,17 @@ def main():
     parser.add_argument("--split",type=Path,required=True)
     parser.add_argument("--bank",type=Path,required=True)
     parser.add_argument("--local-ledger",type=Path)
+    parser.add_argument("--comparison",action="store_true")
     args=parser.parse_args()
-    metrics,_=discover(DevCorpus(args.split,args.bank),args.local_ledger)
-    print(json.dumps(metrics,ensure_ascii=False,indent=2))
+    corpus=DevCorpus(args.split,args.bank)
+    if args.comparison:
+        if args.local_ledger:
+            parser.error("--comparison does not write a question ledger.")
+        from .compare import screen
+        metrics=screen(corpus)
+    else:
+        metrics,_=discover(corpus,args.local_ledger)
+    print(json.dumps(metrics,ensure_ascii=False,indent=2,default=str))
 
 
 if __name__=="__main__":

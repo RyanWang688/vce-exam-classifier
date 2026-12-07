@@ -3,7 +3,6 @@
 from collections import Counter
 from dataclasses import asdict, dataclass
 from functools import lru_cache
-from hashlib import sha256
 from itertools import pairwise
 import json
 from pathlib import Path
@@ -60,6 +59,20 @@ class ExaminationQuestionDNA:
     visual_assets_complete: bool
     evidence_refs: tuple[str, ...]
 
+
+@dataclass(frozen=True)
+class ExaminationBlueprintDNA:
+    year: int
+    exam: str
+    cohort: str
+    sitting: str
+    questions: int
+    marks: int
+    figure_questions: int
+    multi_part: int
+    response_forms: dict[str,int]
+    provisional_admitted_topic_marks: dict[str,int]
+    ordered_sections: tuple[tuple[int,int,int], ...]
 
 def policy(paper):
     if 2023 <= paper.year <= 2027 and paper.exam in {"1","2"}:
@@ -210,18 +223,27 @@ def discover(corpus, ledger=None):
                            if (m:=DIRECTION.match(text_of(item))))
         rows.extend(observed)
         info=bank["paper"].get("info") or {}
-        papers.append({
-            "year":paper.year,"exam":paper.exam,"cohort":cohort(paper.year),
-            "sitting":str(info.get("sitting") or "unknown"),"questions":len(observed),
-            "marks":sum(row.marks or 0 for row in observed),
-            "figure_questions":sum(row.visual_regions>0 for row in observed),
-            "multi_part":sum(row.information_arrangement!=("single",) for row in observed),
-        })
+        slices=[]
+        for i in range(3):
+            group=observed[i*len(observed)//3:(i+1)*len(observed)//3]
+            slices.append((len(group),sum(q.marks or 0 for q in group),
+                           sum(q.visual_regions>0 for q in group)))
+        papers.append(asdict(ExaminationBlueprintDNA(
+            paper.year,paper.exam,cohort(paper.year),str(info.get("sitting") or "unknown"),
+            len(observed),sum(row.marks or 0 for row in observed),
+            sum(row.visual_regions>0 for row in observed),
+            sum(row.information_arrangement!=("single",) for row in observed),
+            dict(Counter(row.response_form for row in observed)),
+            dict(sum_topic_marks([row for row in observed if row.structure_candidate])),
+            tuple(slices),
+        )))
     if ledger is not None:
         dump_ledger(ledger,rows)
     return {
         "source": {
-            "dev_exams":len(corpus.allowed),"old_dev_reports_metadata_only":len(corpus.entries)-len(corpus.allowed),
+            "dev_exams":len(corpus.allowed),
+            "official_dev_sample_booklets_excluded":sum(p.role=="official-sample" for p in corpus.entries),
+            "old_dev_reports_metadata_only":sum(p.role=="non_exam:report" for p in corpus.entries),
             "opened_papers":len(papers),"missing":missing,"titan":corpus.parser,
             "licensed_scope":"VCAA published Mathematical Methods; local research over the frozen Dev set",
         },

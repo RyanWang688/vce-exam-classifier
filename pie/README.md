@@ -43,3 +43,16 @@ For the two local examination PDFs, use Typst 0.15.2. Install it in the MIE runt
 ```
 
 Publication is deterministic. The mathematical tests and core do not need Typst. The examination has research status pending external review.
+
+## ORACLE
+
+ORACLE uses the official VCAA Mathematical Methods records in the frozen Split v4 Dev set. Supply the authenticated TITAN base74 bank. The loader resolves only individual allowlisted paper files. The local ledger and the original-page review index belong outside the repository.
+
+```powershell
+$split = (Resolve-Path tools/corpus/split-2026-12-01-v4.json).Path
+& $miePython -B pie/tools/verify.py $mieRepo -m vce_pie.oracle --split $split --bank $titanBase74 --local-ledger $privateLedger
+& $miePython -B pie/tools/verify.py $mieRepo -m vce_pie.oracle --split $split --bank $titanBase74 --comparison
+& $miePython -B pie/tools/verify.py $mieRepo -m vce_pie.oracle.pilot $split $titanBase74 $originalCorpusRoots $privateReviewIndex
+```
+
+The first command prints aggregate counts, including role exclusions. The PDF pilot index verifies the individual official source digests. The comparison command tests the two authored figure/table cases and screens only local Dev text. Neither command requires an external network or model API.

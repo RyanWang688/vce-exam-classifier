@@ -10,6 +10,11 @@ SPLIT_SHA = "40731c7fc1717bee89ad5d9f81d05b3d20e4a29597b6e1aadccb89c8925efc38"
 TITAN_COMMIT = "100c8b9ae97dc82f4016ae9f76ea69b90775cb5a"
 # This source policy is local research only. The public report carries aggregates.
 POLICY = "vcaa-dev-mathematical-methods/local-research-only"
+# These Dev PDFs are individually SHA-verified official 2023 sample-question booklets.
+SAMPLE_BOOKLETS = frozenset({
+    "bc21ae7585b28aad524b316136234058085d52dca81515d52f2518ba1249724d",
+    "67f7eda3c683a176d839b33ccc8306265b5d54a13992b5d593bae2d0732d79c9",
+})
 
 
 def load_json(path):
@@ -39,7 +44,8 @@ class DevCorpus:
             raise ValueError("Expected the pinned TITAN run and Split v4 provenance.")
         # Only this allowlist reaches per-paper I/O. In particular, no mixed JSONL scan.
         self.entries = tuple(
-            DevPaper(p["sha"], p["family"], p["year"], p["exam"], p["input_type"])
+            DevPaper(p["sha"], p["family"], p["year"], p["exam"],
+                     "official-sample" if p["sha"] in SAMPLE_BOOKLETS else p["input_type"])
             for p in manifest["papers"]
             if p["set"]=="dev" and p["publisher"]=="vcaa"
             and p["subject_hint"]=="Mathematical Methods"

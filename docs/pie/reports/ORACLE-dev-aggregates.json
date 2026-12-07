@@ -1,85 +1,86 @@
 {
   "source": {
-    "dev_exams": 38,
+    "dev_exams": 36,
+    "official_dev_sample_booklets_excluded": 2,
     "old_dev_reports_metadata_only": 7,
-    "opened_papers": 38,
+    "opened_papers": 36,
     "missing": 0,
     "titan": "100c8b9ae97dc82f4016ae9f76ea69b90775cb5a",
     "licensed_scope": "VCAA published Mathematical Methods; local research over the frozen Dev set"
   },
   "funnel": {
-    "questions": 635,
-    "structure_candidates": 535,
-    "formula_profile_questions": 620,
-    "formula_spans": 6980,
-    "mie_parsed_spans": 5433,
-    "condition_screen_candidates": 385,
+    "questions": 619,
+    "structure_candidates": 523,
+    "formula_profile_questions": 604,
+    "formula_spans": 6834,
+    "mie_parsed_spans": 5296,
+    "condition_screen_candidates": 376,
     "source_verified_whole_question": 0,
-    "figure_tagged_questions": 183,
-    "visual_asset_complete_given_tag": 183,
-    "visual_regions": 292,
-    "linked_visual_regions": 292,
-    "tagged_with_textual_visual_reference": 61,
+    "figure_tagged_questions": 177,
+    "visual_asset_complete_given_tag": 177,
+    "visual_regions": 281,
+    "linked_visual_regions": 281,
+    "tagged_with_textual_visual_reference": 58,
     "visual_reference_without_figure_tag": 7,
-    "both_condition_screen_and_complete_linkage_if_tagged": 385,
-    "multipart_questions": 216,
+    "both_condition_screen_and_complete_linkage_if_tagged": 376,
+    "multipart_questions": 210,
     "explicit_prior_part_questions": 7,
     "explicit_prior_part_links": 9,
     "unresolved_part_references": 12,
     "response_form": {
-      "short answer": 94,
-      "extended response": 162,
-      "multiple choice": 379
+      "short answer": 90,
+      "extended response": 157,
+      "multiple choice": 372
     },
     "guidance_signal_questions": {
-      "displayed constraint": 379,
+      "displayed constraint": 368,
       "show that": 59,
-      "using": 41,
-      "explain": 9,
+      "using": 35,
+      "explain": 8,
       "hence": 25,
       "justify": 2,
-      "verify": 5
+      "verify": 4
     },
     "recurrent_structure_shapes_top": {
-      "multiple choice | no-tag | single | algebraic_expr,function_signature_and_rule": 59,
-      "multiple choice | no-tag | single | algebraic_expr": 52,
+      "multiple choice | no-tag | single | algebraic_expr,function_signature_and_rule": 58,
+      "multiple choice | no-tag | single | algebraic_expr": 51,
       "multiple choice | no-tag | single | algebraic_expr,equation_or_system": 41,
       "multiple choice | no-tag | single | unknown": 21,
-      "multiple choice | no-tag | single | algebraic_expr,equation_or_system,function_signature_and_rule": 20,
+      "multiple choice | no-tag | single | algebraic_expr,equation_or_system,function_signature_and_rule": 19,
       "multiple choice | no-tag | single | algebraic_expr,probability_stat_obj": 15,
       "multiple choice | figure | single | algebraic_expr": 11,
-      "short answer | no-tag | single | algebraic_expr,equation_or_system": 8,
       "multiple choice | no-tag | single | equation_or_system": 7,
       "multiple choice | figure | single | algebraic_expr,probability_stat_obj": 7,
       "short answer | no-tag | multipart | calculus_obj,equation_or_system,function_signature_and_rule": 6,
+      "short answer | no-tag | single | algebraic_expr,equation_or_system": 6,
       "multiple choice | figure | single | algebraic_expr,function_signature_and_rule": 6
     },
-    "units_witness_questions": 31,
+    "units_witness_questions": 30,
     "upstream_topic_provisional_counts": {
-      "Functions, relations and graphs": 161,
-      "Algebra, number and structure": 80,
+      "Functions, relations and graphs": 160,
+      "Algebra, number and structure": 73,
       "Calculus: differentiation": 112,
       "Probability: discrete random variables": 70,
-      "Calculus: anti-differentiation and integration": 61,
-      "Probability: continuous random variables": 34,
+      "Calculus: anti-differentiation and integration": 59,
+      "Probability: continuous random variables": 32,
       "Statistics: sample proportions and confidence intervals": 17
     },
     "upstream_topic_provisional_marks": {
-      "Functions, relations and graphs": 331,
-      "Algebra, number and structure": 161,
+      "Functions, relations and graphs": 326,
+      "Algebra, number and structure": 147,
       "Calculus: differentiation": 262,
       "Probability: discrete random variables": 144,
-      "Calculus: anti-differentiation and integration": 140,
-      "Probability: continuous random variables": 72,
+      "Calculus: anti-differentiation and integration": 133,
+      "Probability: continuous random variables": 68,
       "Statistics: sample proportions and confidence intervals": 36
     },
     "joint_topic_ordered_pairs_top": {
-      "Functions, relations and graphs → Calculus: differentiation": 12,
+      "Functions, relations and graphs → Calculus: differentiation": 11,
       "Calculus: differentiation → Calculus: anti-differentiation and integration": 10,
       "Calculus: differentiation → Functions, relations and graphs": 8,
       "Functions, relations and graphs → Calculus: anti-differentiation and integration": 8,
       "Functions, relations and graphs → Algebra, number and structure": 7,
-      "Calculus: anti-differentiation and integration → Calculus: differentiation": 7,
+      "Calculus: anti-differentiation and integration → Calculus: differentiation": 6,
       "Algebra, number and structure → Functions, relations and graphs": 5,
       "Probability: discrete random variables → Statistics: sample proportions and confidence intervals": 3,
       "Calculus: anti-differentiation and integration → Functions, relations and graphs": 3,
@@ -89,15 +90,15 @@
       "Functions, relations and graphs → Probability: discrete random variables": 2,
       "Algebra, number and structure → Calculus: anti-differentiation and integration": 1
     },
-    "archetype_signatures": 86,
+    "archetype_signatures": 83,
     "observed_sequences_top": {
-      "unknown": 355,
-      "find": 34,
+      "unknown": 353,
+      "find": 31,
       "find → find": 26,
       "solve": 8,
-      "estimate": 8,
       "find → evaluate": 5,
       "find → find → find": 5,
+      "estimate": 5,
       "determine": 3,
       "unknown → unknown → unknown": 2,
       "find → state": 2,
@@ -117,109 +118,108 @@
       "state → find": 5,
       "find → determine": 5,
       "find → unknown": 4,
-      "calculate → calculate": 4,
       "unknown → find": 4,
       "find → show": 4,
-      "state → solve": 3
+      "state → solve": 3,
+      "calculate → calculate": 3
     },
     "mie_kinds_top": {
-      "algebraic_expr": 538,
-      "function_signature_and_rule": 300,
-      "equation_or_system": 254,
-      "probability_stat_obj": 73,
-      "calculus_obj": 68,
-      "parametric_geometric_obj": 67,
-      "inequality": 66,
-      "chained_comparison": 39,
+      "algebraic_expr": 523,
+      "function_signature_and_rule": 291,
+      "equation_or_system": 245,
+      "probability_stat_obj": 71,
+      "calculus_obj": 67,
+      "parametric_geometric_obj": 66,
+      "inequality": 62,
+      "chained_comparison": 38,
       "differential_equation": 37,
-      "exp_log_expr": 26,
+      "exp_log_expr": 25,
       "matrix_vector_obj": 15,
       "complex_expr": 12,
       "trig_expr": 7
     },
     "uncertainty_counts": {
-      "no independent whole-question source-fidelity verdict": 635,
-      "teacher calibration absent": 635,
-      "upstream review note": 155,
-      "visual dependence requires original-page judgement": 190,
-      "at least one displayed expression abstained": 178,
+      "no independent whole-question source-fidelity verdict": 619,
+      "teacher calibration absent": 619,
+      "upstream review note": 150,
+      "visual dependence requires original-page judgement": 184,
+      "at least one displayed expression abstained": 174,
       "no delimited formula to check": 15,
       "upstream or visible notation issue": 95,
-      "unreconciled part marks or labels": 95,
+      "unreconciled part marks or labels": 93,
       "missing positive main marks": 3,
       "upstream mark conflict": 8,
-      "duplicated question anchor": 2,
-      "upstream crop issue": 2
+      "duplicated question anchor": 2
     }
   },
   "by_design_and_exam": {
     "2023–2027 verified design / Exam 1": {
-      "questions": 59,
-      "structure_candidates": 53,
-      "formula_profile_questions": 59,
-      "formula_spans": 487,
-      "mie_parsed_spans": 393,
-      "condition_screen_candidates": 37,
+      "questions": 52,
+      "structure_candidates": 47,
+      "formula_profile_questions": 52,
+      "formula_spans": 439,
+      "mie_parsed_spans": 348,
+      "condition_screen_candidates": 33,
       "source_verified_whole_question": 0,
-      "figure_tagged_questions": 20,
-      "visual_asset_complete_given_tag": 20,
-      "visual_regions": 23,
-      "linked_visual_regions": 23,
-      "tagged_with_textual_visual_reference": 5,
+      "figure_tagged_questions": 18,
+      "visual_asset_complete_given_tag": 18,
+      "visual_regions": 21,
+      "linked_visual_regions": 21,
+      "tagged_with_textual_visual_reference": 4,
       "visual_reference_without_figure_tag": 0,
-      "both_condition_screen_and_complete_linkage_if_tagged": 37,
-      "multipart_questions": 48,
+      "both_condition_screen_and_complete_linkage_if_tagged": 33,
+      "multipart_questions": 44,
       "explicit_prior_part_questions": 0,
       "explicit_prior_part_links": 0,
       "unresolved_part_references": 0,
       "response_form": {
-        "short answer": 31,
-        "extended response": 28
+        "short answer": 27,
+        "extended response": 25
       },
       "guidance_signal_questions": {
-        "displayed constraint": 42,
+        "displayed constraint": 36,
         "show that": 7,
         "hence": 3,
-        "verify": 4,
-        "using": 4
+        "verify": 3,
+        "using": 3
       },
       "recurrent_structure_shapes_top": {
         "extended response | figure | multipart | algebraic_expr,function_signature_and_rule": 3,
-        "short answer | no-tag | single | algebraic_expr,equation_or_system": 3,
-        "extended response | no-tag | multipart | algebraic_expr,function_signature_and_rule": 2,
         "extended response | no-tag | multipart | algebraic_expr,equation_or_system": 2,
-        "extended response | figure | multipart | algebraic_expr,equation_or_system,function_signature_and_rule": 2,
         "short answer | no-tag | multipart | calculus_obj,equation_or_system,function_signature_and_rule": 2,
         "short answer | no-tag | multipart | algebraic_expr,probability_stat_obj": 2,
         "extended response | figure | multipart | algebraic_expr": 2,
         "short answer | no-tag | multipart | algebraic_expr,calculus_obj,equation_or_system": 1,
         "short answer | no-tag | single | algebraic_expr,differential_equation,function_signature_and_rule": 1,
         "extended response | no-tag | multipart | algebraic_expr,probability_stat_obj": 1,
-        "short answer | no-tag | multipart | algebraic_expr,exp_log_expr,function_signature_and_rule": 1
+        "short answer | no-tag | multipart | algebraic_expr,exp_log_expr,function_signature_and_rule": 1,
+        "extended response | no-tag | multipart | algebraic_expr,function_signature_and_rule,inequality,probability_stat_obj": 1,
+        "extended response | no-tag | multipart | algebraic_expr,function_signature_and_rule": 1,
+        "extended response | figure | multipart | algebraic_expr,differential_equation,function_signature_and_rule": 1
       },
       "units_witness_questions": 1,
       "upstream_topic_provisional_counts": {
-        "Calculus: anti-differentiation and integration": 10,
+        "Calculus: anti-differentiation and integration": 9,
         "Probability: discrete random variables": 4,
-        "Algebra, number and structure": 9,
-        "Probability: continuous random variables": 5,
+        "Algebra, number and structure": 6,
+        "Probability: continuous random variables": 4,
         "Calculus: differentiation": 10,
-        "Functions, relations and graphs": 13,
+        "Functions, relations and graphs": 12,
         "Statistics: sample proportions and confidence intervals": 2
       },
       "upstream_topic_provisional_marks": {
-        "Calculus: anti-differentiation and integration": 41,
+        "Calculus: anti-differentiation and integration": 35,
         "Probability: discrete random variables": 14,
-        "Algebra, number and structure": 33,
-        "Probability: continuous random variables": 22,
+        "Algebra, number and structure": 23,
+        "Probability: continuous random variables": 19,
         "Calculus: differentiation": 52,
-        "Functions, relations and graphs": 62,
+        "Functions, relations and graphs": 57,
         "Statistics: sample proportions and confidence intervals": 8
       },
       "joint_topic_ordered_pairs_top": {
-        "Calculus: anti-differentiation and integration → Calculus: differentiation": 4,
         "Calculus: differentiation → Calculus: anti-differentiation and integration": 4,
-        "Functions, relations and graphs → Calculus: differentiation": 3,
+        "Calculus: anti-differentiation and integration → Calculus: differentiation": 3,
+        "Functions, relations and graphs → Calculus: differentiation": 2,
         "Calculus: differentiation → Functions, relations and graphs": 2,
         "Functions, relations and graphs → Calculus: anti-differentiation and integration": 2,
         "Calculus: anti-differentiation and integration → Functions, relations and graphs": 2,
@@ -231,10 +231,10 @@
         "Functions, relations and graphs → Probability: discrete random variables": 1,
         "Functions, relations and graphs → Statistics: sample proportions and confidence intervals": 1
       },
-      "archetype_signatures": 35,
+      "archetype_signatures": 32,
       "observed_sequences_top": {
         "find → find": 9,
-        "find": 7,
+        "find": 4,
         "find → find → find": 3,
         "find → evaluate": 2,
         "solve": 2,
@@ -257,100 +257,99 @@
         "find → determine": 3,
         "find → evaluate": 2,
         "find → state": 2,
-        "state → determine": 2,
         "show → determine": 2,
         "evaluate → solve": 1,
         "state → find": 1,
+        "state → determine": 1,
         "determine → show": 1,
         "evaluate → find": 1
       },
       "mie_kinds_top": {
-        "algebraic_expr": 54,
-        "function_signature_and_rule": 34,
-        "equation_or_system": 25,
+        "algebraic_expr": 47,
+        "function_signature_and_rule": 30,
+        "equation_or_system": 21,
         "calculus_obj": 10,
         "probability_stat_obj": 9,
-        "inequality": 9,
         "differential_equation": 7,
-        "parametric_geometric_obj": 5,
+        "inequality": 7,
+        "parametric_geometric_obj": 4,
         "chained_comparison": 3,
-        "exp_log_expr": 2,
-        "complex_expr": 2
+        "complex_expr": 2,
+        "exp_log_expr": 1
       },
       "uncertainty_counts": {
-        "upstream review note": 24,
-        "no independent whole-question source-fidelity verdict": 59,
-        "teacher calibration absent": 59,
+        "upstream review note": 22,
+        "no independent whole-question source-fidelity verdict": 52,
+        "teacher calibration absent": 52,
         "upstream or visible notation issue": 9,
-        "at least one displayed expression abstained": 17,
-        "visual dependence requires original-page judgement": 20,
-        "unreconciled part marks or labels": 5,
-        "upstream crop issue": 1
+        "at least one displayed expression abstained": 15,
+        "visual dependence requires original-page judgement": 18,
+        "unreconciled part marks or labels": 5
       },
-      "paper_count": 7
+      "paper_count": 6
     },
     "2023–2027 verified design / Exam 2": {
-      "questions": 157,
-      "structure_candidates": 133,
-      "formula_profile_questions": 151,
-      "formula_spans": 1797,
-      "mie_parsed_spans": 1472,
-      "condition_screen_candidates": 85,
+      "questions": 148,
+      "structure_candidates": 127,
+      "formula_profile_questions": 142,
+      "formula_spans": 1699,
+      "mie_parsed_spans": 1380,
+      "condition_screen_candidates": 80,
       "source_verified_whole_question": 0,
-      "figure_tagged_questions": 47,
-      "visual_asset_complete_given_tag": 47,
-      "visual_regions": 87,
-      "linked_visual_regions": 87,
-      "tagged_with_textual_visual_reference": 12,
+      "figure_tagged_questions": 43,
+      "visual_asset_complete_given_tag": 43,
+      "visual_regions": 78,
+      "linked_visual_regions": 78,
+      "tagged_with_textual_visual_reference": 10,
       "visual_reference_without_figure_tag": 2,
-      "both_condition_screen_and_complete_linkage_if_tagged": 85,
-      "multipart_questions": 30,
+      "both_condition_screen_and_complete_linkage_if_tagged": 80,
+      "multipart_questions": 28,
       "explicit_prior_part_questions": 1,
       "explicit_prior_part_links": 1,
       "unresolved_part_references": 1,
       "response_form": {
-        "multiple choice": 127,
-        "extended response": 30
+        "multiple choice": 120,
+        "extended response": 28
       },
       "guidance_signal_questions": {
-        "displayed constraint": 79,
-        "using": 22,
+        "displayed constraint": 74,
+        "using": 17,
         "show that": 16,
-        "explain": 4,
+        "explain": 3,
         "hence": 7,
         "verify": 1
       },
       "recurrent_structure_shapes_top": {
-        "multiple choice | no-tag | single | algebraic_expr": 23,
+        "multiple choice | no-tag | single | algebraic_expr": 22,
         "multiple choice | no-tag | single | algebraic_expr,equation_or_system": 17,
-        "multiple choice | no-tag | single | algebraic_expr,function_signature_and_rule": 16,
-        "multiple choice | no-tag | single | algebraic_expr,equation_or_system,function_signature_and_rule": 9,
+        "multiple choice | no-tag | single | algebraic_expr,function_signature_and_rule": 15,
+        "multiple choice | no-tag | single | algebraic_expr,equation_or_system,function_signature_and_rule": 8,
         "multiple choice | no-tag | single | unknown": 7,
         "multiple choice | figure | single | algebraic_expr": 5,
         "multiple choice | no-tag | single | algebraic_expr,probability_stat_obj": 4,
         "multiple choice | no-tag | single | algebraic_expr,function_signature_and_rule,inequality": 3,
         "multiple choice | figure | single | algebraic_expr,probability_stat_obj": 3,
         "multiple choice | figure | single | function_signature_and_rule": 3,
-        "multiple choice | figure | single | unknown": 3,
-        "multiple choice | no-tag | single | equation_or_system": 3
+        "multiple choice | no-tag | single | equation_or_system": 3,
+        "multiple choice | no-tag | single | algebraic_expr,calculus_obj": 2
       },
-      "units_witness_questions": 9,
+      "units_witness_questions": 8,
       "upstream_topic_provisional_counts": {
         "Functions, relations and graphs": 41,
         "Calculus: differentiation": 27,
         "Probability: discrete random variables": 18,
-        "Calculus: anti-differentiation and integration": 11,
-        "Probability: continuous random variables": 11,
-        "Algebra, number and structure": 22,
+        "Calculus: anti-differentiation and integration": 10,
+        "Probability: continuous random variables": 10,
+        "Algebra, number and structure": 18,
         "Statistics: sample proportions and confidence intervals": 3
       },
       "upstream_topic_provisional_marks": {
         "Functions, relations and graphs": 92,
         "Calculus: differentiation": 37,
         "Probability: discrete random variables": 32,
-        "Calculus: anti-differentiation and integration": 11,
-        "Probability: continuous random variables": 11,
-        "Algebra, number and structure": 22,
+        "Calculus: anti-differentiation and integration": 10,
+        "Probability: continuous random variables": 10,
+        "Algebra, number and structure": 18,
         "Statistics: sample proportions and confidence intervals": 12
       },
       "joint_topic_ordered_pairs_top": {
@@ -365,11 +364,11 @@
         "Functions, relations and graphs → Calculus: anti-differentiation and integration": 1,
         "Functions, relations and graphs → Probability: discrete random variables": 1
       },
-      "archetype_signatures": 14,
+      "archetype_signatures": 13,
       "observed_sequences_top": {
-        "unknown": 107,
+        "unknown": 105,
         "find": 8,
-        "estimate": 7,
+        "estimate": 4,
         "express → give → find → find → describe → find": 1,
         "give → give → give → unknown → show → find": 1,
         "find → calculate → explain → show → find → find": 1,
@@ -379,8 +378,7 @@
         "determine": 1,
         "define": 1,
         "find → sketch → complete → find → write → show": 1,
-        "solve": 1,
-        "use": 1
+        "solve": 1
       },
       "multipart_action_transitions_top": {
         "find → find": 17,
@@ -399,31 +397,30 @@
         "explain → show": 1
       },
       "mie_kinds_top": {
-        "algebraic_expr": 134,
-        "function_signature_and_rule": 71,
-        "equation_or_system": 59,
-        "probability_stat_obj": 18,
-        "inequality": 15,
+        "algebraic_expr": 126,
+        "function_signature_and_rule": 66,
+        "equation_or_system": 54,
+        "probability_stat_obj": 16,
+        "inequality": 13,
         "parametric_geometric_obj": 13,
-        "calculus_obj": 10,
-        "chained_comparison": 10,
+        "calculus_obj": 9,
         "differential_equation": 9,
+        "chained_comparison": 9,
         "exp_log_expr": 3,
         "complex_expr": 3
       },
       "uncertainty_counts": {
-        "at least one displayed expression abstained": 58,
-        "no independent whole-question source-fidelity verdict": 157,
-        "teacher calibration absent": 157,
-        "visual dependence requires original-page judgement": 49,
+        "at least one displayed expression abstained": 56,
+        "no independent whole-question source-fidelity verdict": 148,
+        "teacher calibration absent": 148,
+        "visual dependence requires original-page judgement": 45,
         "no delimited formula to check": 6,
         "upstream or visible notation issue": 27,
-        "upstream review note": 39,
-        "unreconciled part marks or labels": 23,
-        "upstream mark conflict": 1,
-        "upstream crop issue": 1
+        "upstream review note": 36,
+        "unreconciled part marks or labels": 21,
+        "upstream mark conflict": 1
       },
-      "paper_count": 7
+      "paper_count": 6
     },
     "historical; exact design unverified / Exam 1": {
       "questions": 113,
@@ -705,20 +702,19 @@
   },
   "by_sitting": {
     "main": 420,
-    "NHT": 199,
-    "unknown": 16
+    "NHT": 199
   },
   "leading_tokens_unforced": {
-    "find": 346,
-    "the": 288,
-    "let": 180,
-    "consider": 66,
-    "state": 60,
+    "find": 336,
+    "the": 283,
+    "let": 177,
+    "consider": 63,
+    "state": 59,
     "if": 50,
     "show": 40,
     "for": 35,
-    "determine": 25,
-    "sketch": 22,
+    "determine": 23,
+    "sketch": 20,
     "what": 19,
     "hence": 19,
     "solve": 18,
@@ -726,13 +722,13 @@
     "use": 16,
     "given": 16,
     "evaluate": 15,
-    "calculate": 15,
     "write": 14,
     "in": 13,
-    "on": 12,
-    "using": 11,
+    "calculate": 13,
+    "on": 11,
     "at": 10,
-    "tasmania": 9
+    "tasmania": 9,
+    "using": 9
   },
   "paper_blueprints": [
     {
@@ -743,7 +739,34 @@
       "questions": 11,
       "marks": 40,
       "figure_questions": 4,
-      "multi_part": 7
+      "multi_part": 7,
+      "response_forms": {
+        "short answer": 8,
+        "extended response": 3
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 9,
+        "Algebra, number and structure": 12,
+        "Calculus: differentiation": 8,
+        "Probability: discrete random variables": 11
+      },
+      "ordered_sections": [
+        [
+          3,
+          8,
+          0
+        ],
+        [
+          4,
+          16,
+          2
+        ],
+        [
+          4,
+          16,
+          2
+        ]
+      ]
     },
     {
       "year": 2006,
@@ -753,7 +776,36 @@
       "questions": 26,
       "marks": 80,
       "figure_questions": 8,
-      "multi_part": 4
+      "multi_part": 4,
+      "response_forms": {
+        "multiple choice": 22,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 9,
+        "Algebra, number and structure": 3,
+        "Probability: discrete random variables": 3,
+        "Calculus: differentiation": 4,
+        "Calculus: anti-differentiation and integration": 2,
+        "Probability: continuous random variables": 1
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          0
+        ],
+        [
+          9,
+          9,
+          2
+        ],
+        [
+          9,
+          63,
+          6
+        ]
+      ]
     },
     {
       "year": 2009,
@@ -763,7 +815,34 @@
       "questions": 10,
       "marks": 40,
       "figure_questions": 1,
-      "multi_part": 5
+      "multi_part": 5,
+      "response_forms": {
+        "extended response": 5,
+        "short answer": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: differentiation": 16,
+        "Functions, relations and graphs": 5,
+        "Algebra, number and structure": 10,
+        "Probability: discrete random variables": 9
+      },
+      "ordered_sections": [
+        [
+          3,
+          13,
+          0
+        ],
+        [
+          3,
+          10,
+          0
+        ],
+        [
+          4,
+          17,
+          1
+        ]
+      ]
     },
     {
       "year": 2009,
@@ -773,7 +852,36 @@
       "questions": 26,
       "marks": 80,
       "figure_questions": 5,
-      "multi_part": 4
+      "multi_part": 4,
+      "response_forms": {
+        "multiple choice": 22,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Algebra, number and structure": 4,
+        "Functions, relations and graphs": 6,
+        "Calculus: differentiation": 6,
+        "Probability: continuous random variables": 2,
+        "Probability: discrete random variables": 3,
+        "Calculus: anti-differentiation and integration": 1
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          0
+        ],
+        [
+          9,
+          9,
+          1
+        ],
+        [
+          9,
+          63,
+          4
+        ]
+      ]
     },
     {
       "year": 2011,
@@ -783,7 +891,33 @@
       "questions": 11,
       "marks": 31,
       "figure_questions": 2,
-      "multi_part": 8
+      "multi_part": 8,
+      "response_forms": {
+        "short answer": 9,
+        "extended response": 2
+      },
+      "provisional_admitted_topic_marks": {
+        "Algebra, number and structure": 8,
+        "Functions, relations and graphs": 8,
+        "Probability: discrete random variables": 4
+      },
+      "ordered_sections": [
+        [
+          3,
+          8,
+          0
+        ],
+        [
+          4,
+          16,
+          0
+        ],
+        [
+          4,
+          7,
+          2
+        ]
+      ]
     },
     {
       "year": 2011,
@@ -793,7 +927,34 @@
       "questions": 26,
       "marks": 58,
       "figure_questions": 6,
-      "multi_part": 5
+      "multi_part": 5,
+      "response_forms": {
+        "multiple choice": 22,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 17,
+        "Calculus: differentiation": 2,
+        "Calculus: anti-differentiation and integration": 1,
+        "Probability: discrete random variables": 1
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          0
+        ],
+        [
+          9,
+          9,
+          3
+        ],
+        [
+          9,
+          41,
+          3
+        ]
+      ]
     },
     {
       "year": 2012,
@@ -803,7 +964,35 @@
       "questions": 10,
       "marks": 40,
       "figure_questions": 2,
-      "multi_part": 7
+      "multi_part": 7,
+      "response_forms": {
+        "short answer": 6,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 3,
+        "Calculus: anti-differentiation and integration": 6,
+        "Algebra, number and structure": 8,
+        "Probability: discrete random variables": 6,
+        "Probability: continuous random variables": 5
+      },
+      "ordered_sections": [
+        [
+          3,
+          7,
+          0
+        ],
+        [
+          3,
+          15,
+          2
+        ],
+        [
+          4,
+          18,
+          0
+        ]
+      ]
     },
     {
       "year": 2012,
@@ -813,7 +1002,36 @@
       "questions": 27,
       "marks": 80,
       "figure_questions": 7,
-      "multi_part": 5
+      "multi_part": 5,
+      "response_forms": {
+        "multiple choice": 22,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 16,
+        "Calculus: differentiation": 8,
+        "Calculus: anti-differentiation and integration": 2,
+        "Probability: continuous random variables": 1,
+        "Probability: discrete random variables": 3,
+        "Algebra, number and structure": 1
+      },
+      "ordered_sections": [
+        [
+          9,
+          9,
+          1
+        ],
+        [
+          9,
+          9,
+          2
+        ],
+        [
+          9,
+          62,
+          4
+        ]
+      ]
     },
     {
       "year": 2013,
@@ -823,7 +1041,34 @@
       "questions": 10,
       "marks": 40,
       "figure_questions": 3,
-      "multi_part": 5
+      "multi_part": 5,
+      "response_forms": {
+        "extended response": 4,
+        "short answer": 6
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: differentiation": 12,
+        "Calculus: anti-differentiation and integration": 7,
+        "Algebra, number and structure": 6,
+        "Probability: continuous random variables": 3
+      },
+      "ordered_sections": [
+        [
+          3,
+          9,
+          0
+        ],
+        [
+          3,
+          9,
+          0
+        ],
+        [
+          4,
+          22,
+          3
+        ]
+      ]
     },
     {
       "year": 2013,
@@ -833,7 +1078,36 @@
       "questions": 26,
       "marks": 80,
       "figure_questions": 8,
-      "multi_part": 4
+      "multi_part": 4,
+      "response_forms": {
+        "multiple choice": 22,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 5,
+        "Algebra, number and structure": 3,
+        "Calculus: differentiation": 6,
+        "Probability: discrete random variables": 4,
+        "Calculus: anti-differentiation and integration": 3,
+        "Probability: continuous random variables": 1
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          1
+        ],
+        [
+          9,
+          9,
+          3
+        ],
+        [
+          9,
+          63,
+          4
+        ]
+      ]
     },
     {
       "year": 2015,
@@ -843,7 +1117,35 @@
       "questions": 10,
       "marks": 40,
       "figure_questions": 2,
-      "multi_part": 8
+      "multi_part": 8,
+      "response_forms": {
+        "extended response": 6,
+        "short answer": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: anti-differentiation and integration": 5,
+        "Calculus: differentiation": 6,
+        "Functions, relations and graphs": 3,
+        "Probability: discrete random variables": 6,
+        "Algebra, number and structure": 5
+      },
+      "ordered_sections": [
+        [
+          3,
+          9,
+          0
+        ],
+        [
+          3,
+          12,
+          1
+        ],
+        [
+          4,
+          19,
+          1
+        ]
+      ]
     },
     {
       "year": 2015,
@@ -853,7 +1155,36 @@
       "questions": 27,
       "marks": 80,
       "figure_questions": 10,
-      "multi_part": 5
+      "multi_part": 5,
+      "response_forms": {
+        "multiple choice": 22,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 8,
+        "Algebra, number and structure": 4,
+        "Calculus: differentiation": 15,
+        "Calculus: anti-differentiation and integration": 4,
+        "Probability: continuous random variables": 2,
+        "Probability: discrete random variables": 3
+      },
+      "ordered_sections": [
+        [
+          9,
+          9,
+          4
+        ],
+        [
+          9,
+          9,
+          1
+        ],
+        [
+          9,
+          62,
+          5
+        ]
+      ]
     },
     {
       "year": 2017,
@@ -863,7 +1194,35 @@
       "questions": 9,
       "marks": 40,
       "figure_questions": 2,
-      "multi_part": 8
+      "multi_part": 8,
+      "response_forms": {
+        "short answer": 5,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: differentiation": 13,
+        "Functions, relations and graphs": 8,
+        "Statistics: sample proportions and confidence intervals": 2,
+        "Probability: discrete random variables": 9,
+        "Algebra, number and structure": 3
+      },
+      "ordered_sections": [
+        [
+          3,
+          12,
+          1
+        ],
+        [
+          3,
+          9,
+          0
+        ],
+        [
+          3,
+          19,
+          1
+        ]
+      ]
     },
     {
       "year": 2017,
@@ -873,7 +1232,37 @@
       "questions": 24,
       "marks": 80,
       "figure_questions": 10,
-      "multi_part": 4
+      "multi_part": 4,
+      "response_forms": {
+        "multiple choice": 20,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 7,
+        "Calculus: differentiation": 15,
+        "Probability: discrete random variables": 3,
+        "Statistics: sample proportions and confidence intervals": 2,
+        "Algebra, number and structure": 2,
+        "Calculus: anti-differentiation and integration": 2,
+        "Probability: continuous random variables": 1
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          2
+        ],
+        [
+          8,
+          8,
+          2
+        ],
+        [
+          8,
+          64,
+          6
+        ]
+      ]
     },
     {
       "year": 2018,
@@ -883,7 +1272,35 @@
       "questions": 9,
       "marks": 40,
       "figure_questions": 2,
-      "multi_part": 7
+      "multi_part": 7,
+      "response_forms": {
+        "short answer": 6,
+        "extended response": 3
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: differentiation": 4,
+        "Functions, relations and graphs": 7,
+        "Calculus: anti-differentiation and integration": 10,
+        "Algebra, number and structure": 3,
+        "Statistics: sample proportions and confidence intervals": 3
+      },
+      "ordered_sections": [
+        [
+          3,
+          10,
+          0
+        ],
+        [
+          3,
+          10,
+          0
+        ],
+        [
+          3,
+          20,
+          2
+        ]
+      ]
     },
     {
       "year": 2018,
@@ -893,7 +1310,37 @@
       "questions": 24,
       "marks": 80,
       "figure_questions": 6,
-      "multi_part": 4
+      "multi_part": 4,
+      "response_forms": {
+        "multiple choice": 20,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 7,
+        "Probability: discrete random variables": 3,
+        "Algebra, number and structure": 2,
+        "Calculus: differentiation": 3,
+        "Probability: continuous random variables": 1,
+        "Calculus: anti-differentiation and integration": 16,
+        "Statistics: sample proportions and confidence intervals": 1
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          2
+        ],
+        [
+          8,
+          8,
+          0
+        ],
+        [
+          8,
+          64,
+          4
+        ]
+      ]
     },
     {
       "year": 2019,
@@ -903,7 +1350,33 @@
       "questions": 8,
       "marks": 40,
       "figure_questions": 1,
-      "multi_part": 7
+      "multi_part": 7,
+      "response_forms": {
+        "short answer": 3,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: differentiation": 6,
+        "Functions, relations and graphs": 9,
+        "Probability: discrete random variables": 9
+      },
+      "ordered_sections": [
+        [
+          2,
+          6,
+          0
+        ],
+        [
+          3,
+          17,
+          0
+        ],
+        [
+          3,
+          17,
+          1
+        ]
+      ]
     },
     {
       "year": 2019,
@@ -913,7 +1386,37 @@
       "questions": 25,
       "marks": 80,
       "figure_questions": 10,
-      "multi_part": 5
+      "multi_part": 5,
+      "response_forms": {
+        "multiple choice": 20,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: differentiation": 3,
+        "Functions, relations and graphs": 16,
+        "Algebra, number and structure": 17,
+        "Probability: discrete random variables": 2,
+        "Calculus: anti-differentiation and integration": 3,
+        "Probability: continuous random variables": 1,
+        "Statistics: sample proportions and confidence intervals": 1
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          2
+        ],
+        [
+          8,
+          8,
+          2
+        ],
+        [
+          9,
+          64,
+          6
+        ]
+      ]
     },
     {
       "year": 2021,
@@ -923,7 +1426,36 @@
       "questions": 9,
       "marks": 40,
       "figure_questions": 2,
-      "multi_part": 8
+      "multi_part": 8,
+      "response_forms": {
+        "short answer": 5,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: differentiation": 8,
+        "Calculus: anti-differentiation and integration": 2,
+        "Algebra, number and structure": 5,
+        "Functions, relations and graphs": 8,
+        "Probability: discrete random variables": 6,
+        "Probability: continuous random variables": 3
+      },
+      "ordered_sections": [
+        [
+          3,
+          10,
+          0
+        ],
+        [
+          3,
+          14,
+          1
+        ],
+        [
+          3,
+          16,
+          1
+        ]
+      ]
     },
     {
       "year": 2021,
@@ -933,7 +1465,36 @@
       "questions": 25,
       "marks": 80,
       "figure_questions": 5,
-      "multi_part": 5
+      "multi_part": 5,
+      "response_forms": {
+        "multiple choice": 20,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 6,
+        "Statistics: sample proportions and confidence intervals": 2,
+        "Calculus: differentiation": 6,
+        "Probability: discrete random variables": 4,
+        "Calculus: anti-differentiation and integration": 12,
+        "Probability: continuous random variables": 14
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          1
+        ],
+        [
+          8,
+          8,
+          0
+        ],
+        [
+          9,
+          64,
+          4
+        ]
+      ]
     },
     {
       "year": 2022,
@@ -943,7 +1504,34 @@
       "questions": 8,
       "marks": 40,
       "figure_questions": 4,
-      "multi_part": 7
+      "multi_part": 7,
+      "response_forms": {
+        "short answer": 3,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: differentiation": 8,
+        "Calculus: anti-differentiation and integration": 9,
+        "Algebra, number and structure": 3,
+        "Probability: discrete random variables": 5
+      },
+      "ordered_sections": [
+        [
+          2,
+          7,
+          0
+        ],
+        [
+          3,
+          13,
+          1
+        ],
+        [
+          3,
+          20,
+          3
+        ]
+      ]
     },
     {
       "year": 2022,
@@ -953,7 +1541,37 @@
       "questions": 25,
       "marks": 80,
       "figure_questions": 6,
-      "multi_part": 5
+      "multi_part": 5,
+      "response_forms": {
+        "multiple choice": 20,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 4,
+        "Calculus: differentiation": 16,
+        "Algebra, number and structure": 2,
+        "Calculus: anti-differentiation and integration": 2,
+        "Statistics: sample proportions and confidence intervals": 1,
+        "Probability: discrete random variables": 2,
+        "Probability: continuous random variables": 2
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          1
+        ],
+        [
+          8,
+          8,
+          1
+        ],
+        [
+          9,
+          64,
+          4
+        ]
+      ]
     },
     {
       "year": 2022,
@@ -963,7 +1581,33 @@
       "questions": 8,
       "marks": 40,
       "figure_questions": 2,
-      "multi_part": 6
+      "multi_part": 6,
+      "response_forms": {
+        "short answer": 3,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: differentiation": 5,
+        "Statistics: sample proportions and confidence intervals": 2,
+        "Functions, relations and graphs": 11
+      },
+      "ordered_sections": [
+        [
+          2,
+          5,
+          0
+        ],
+        [
+          3,
+          13,
+          1
+        ],
+        [
+          3,
+          22,
+          1
+        ]
+      ]
     },
     {
       "year": 2022,
@@ -973,7 +1617,37 @@
       "questions": 25,
       "marks": 80,
       "figure_questions": 8,
-      "multi_part": 5
+      "multi_part": 5,
+      "response_forms": {
+        "multiple choice": 20,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Algebra, number and structure": 5,
+        "Functions, relations and graphs": 5,
+        "Calculus: differentiation": 3,
+        "Probability: continuous random variables": 2,
+        "Statistics: sample proportions and confidence intervals": 2,
+        "Probability: discrete random variables": 2,
+        "Calculus: anti-differentiation and integration": 1
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          1
+        ],
+        [
+          8,
+          8,
+          3
+        ],
+        [
+          9,
+          64,
+          4
+        ]
+      ]
     },
     {
       "year": 2023,
@@ -983,7 +1657,36 @@
       "questions": 8,
       "marks": 40,
       "figure_questions": 2,
-      "multi_part": 7
+      "multi_part": 7,
+      "response_forms": {
+        "short answer": 3,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: anti-differentiation and integration": 5,
+        "Probability: discrete random variables": 5,
+        "Algebra, number and structure": 4,
+        "Probability: continuous random variables": 6,
+        "Calculus: differentiation": 14,
+        "Functions, relations and graphs": 6
+      },
+      "ordered_sections": [
+        [
+          2,
+          5,
+          0
+        ],
+        [
+          3,
+          15,
+          0
+        ],
+        [
+          3,
+          20,
+          2
+        ]
+      ]
     },
     {
       "year": 2023,
@@ -993,7 +1696,36 @@
       "questions": 9,
       "marks": 40,
       "figure_questions": 4,
-      "multi_part": 7
+      "multi_part": 7,
+      "response_forms": {
+        "short answer": 5,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: differentiation": 4,
+        "Algebra, number and structure": 3,
+        "Functions, relations and graphs": 11,
+        "Calculus: anti-differentiation and integration": 12,
+        "Statistics: sample proportions and confidence intervals": 4,
+        "Probability: continuous random variables": 6
+      },
+      "ordered_sections": [
+        [
+          3,
+          11,
+          1
+        ],
+        [
+          3,
+          10,
+          1
+        ],
+        [
+          3,
+          19,
+          2
+        ]
+      ]
     },
     {
       "year": 2023,
@@ -1003,7 +1735,37 @@
       "questions": 25,
       "marks": 80,
       "figure_questions": 4,
-      "multi_part": 5
+      "multi_part": 5,
+      "response_forms": {
+        "multiple choice": 20,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 35,
+        "Calculus: differentiation": 16,
+        "Probability: discrete random variables": 3,
+        "Calculus: anti-differentiation and integration": 2,
+        "Probability: continuous random variables": 2,
+        "Algebra, number and structure": 2,
+        "Statistics: sample proportions and confidence intervals": 10
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          1
+        ],
+        [
+          8,
+          8,
+          1
+        ],
+        [
+          9,
+          64,
+          2
+        ]
+      ]
     },
     {
       "year": 2023,
@@ -1013,7 +1775,36 @@
       "questions": 25,
       "marks": 80,
       "figure_questions": 7,
-      "multi_part": 5
+      "multi_part": 5,
+      "response_forms": {
+        "multiple choice": 20,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 6,
+        "Algebra, number and structure": 3,
+        "Calculus: differentiation": 6,
+        "Calculus: anti-differentiation and integration": 1,
+        "Probability: discrete random variables": 17,
+        "Probability: continuous random variables": 2
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          0
+        ],
+        [
+          8,
+          8,
+          2
+        ],
+        [
+          9,
+          64,
+          5
+        ]
+      ]
     },
     {
       "year": 2024,
@@ -1023,7 +1814,36 @@
       "questions": 9,
       "marks": 40,
       "figure_questions": 3,
-      "multi_part": 9
+      "multi_part": 9,
+      "response_forms": {
+        "short answer": 6,
+        "extended response": 3
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: differentiation": 4,
+        "Algebra, number and structure": 5,
+        "Functions, relations and graphs": 8,
+        "Statistics: sample proportions and confidence intervals": 4,
+        "Calculus: anti-differentiation and integration": 16,
+        "Probability: discrete random variables": 3
+      },
+      "ordered_sections": [
+        [
+          3,
+          14,
+          1
+        ],
+        [
+          3,
+          11,
+          1
+        ],
+        [
+          3,
+          15,
+          1
+        ]
+      ]
     },
     {
       "year": 2024,
@@ -1033,7 +1853,34 @@
       "questions": 8,
       "marks": 40,
       "figure_questions": 2,
-      "multi_part": 6
+      "multi_part": 6,
+      "response_forms": {
+        "short answer": 4,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 8,
+        "Algebra, number and structure": 7,
+        "Probability: discrete random variables": 3,
+        "Calculus: differentiation": 16
+      },
+      "ordered_sections": [
+        [
+          2,
+          6,
+          0
+        ],
+        [
+          3,
+          14,
+          1
+        ],
+        [
+          3,
+          20,
+          1
+        ]
+      ]
     },
     {
       "year": 2024,
@@ -1043,7 +1890,36 @@
       "questions": 25,
       "marks": 80,
       "figure_questions": 10,
-      "multi_part": 5
+      "multi_part": 5,
+      "response_forms": {
+        "multiple choice": 20,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 17,
+        "Probability: discrete random variables": 4,
+        "Algebra, number and structure": 4,
+        "Calculus: differentiation": 6,
+        "Probability: continuous random variables": 1,
+        "Calculus: anti-differentiation and integration": 1
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          1
+        ],
+        [
+          8,
+          8,
+          3
+        ],
+        [
+          9,
+          64,
+          6
+        ]
+      ]
     },
     {
       "year": 2024,
@@ -1053,7 +1929,36 @@
       "questions": 25,
       "marks": 80,
       "figure_questions": 7,
-      "multi_part": 5
+      "multi_part": 5,
+      "response_forms": {
+        "multiple choice": 20,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 6,
+        "Calculus: anti-differentiation and integration": 3,
+        "Probability: discrete random variables": 4,
+        "Calculus: differentiation": 4,
+        "Probability: continuous random variables": 2,
+        "Algebra, number and structure": 1
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          1
+        ],
+        [
+          8,
+          8,
+          2
+        ],
+        [
+          9,
+          64,
+          4
+        ]
+      ]
     },
     {
       "year": 2025,
@@ -1063,7 +1968,36 @@
       "questions": 9,
       "marks": 40,
       "figure_questions": 3,
-      "multi_part": 8
+      "multi_part": 8,
+      "response_forms": {
+        "short answer": 4,
+        "extended response": 5
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: differentiation": 3,
+        "Calculus: anti-differentiation and integration": 2,
+        "Functions, relations and graphs": 6,
+        "Algebra, number and structure": 4,
+        "Probability: discrete random variables": 3,
+        "Probability: continuous random variables": 5
+      },
+      "ordered_sections": [
+        [
+          3,
+          11,
+          1
+        ],
+        [
+          3,
+          11,
+          1
+        ],
+        [
+          3,
+          18,
+          1
+        ]
+      ]
     },
     {
       "year": 2025,
@@ -1073,7 +2007,37 @@
       "questions": 24,
       "marks": 80,
       "figure_questions": 9,
-      "multi_part": 4
+      "multi_part": 4,
+      "response_forms": {
+        "multiple choice": 20,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Functions, relations and graphs": 21,
+        "Algebra, number and structure": 3,
+        "Calculus: anti-differentiation and integration": 2,
+        "Statistics: sample proportions and confidence intervals": 1,
+        "Probability: discrete random variables": 2,
+        "Probability: continuous random variables": 2,
+        "Calculus: differentiation": 2
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          1
+        ],
+        [
+          8,
+          8,
+          2
+        ],
+        [
+          8,
+          64,
+          6
+        ]
+      ]
     },
     {
       "year": 2026,
@@ -1083,7 +2047,33 @@
       "questions": 9,
       "marks": 40,
       "figure_questions": 4,
-      "multi_part": 7
+      "multi_part": 7,
+      "response_forms": {
+        "short answer": 5,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Calculus: differentiation": 11,
+        "Functions, relations and graphs": 18,
+        "Probability: continuous random variables": 2
+      },
+      "ordered_sections": [
+        [
+          3,
+          12,
+          1
+        ],
+        [
+          3,
+          10,
+          1
+        ],
+        [
+          3,
+          18,
+          2
+        ]
+      ]
     },
     {
       "year": 2026,
@@ -1093,27 +2083,37 @@
       "questions": 24,
       "marks": 80,
       "figure_questions": 6,
-      "multi_part": 4
-    },
-    {
-      "year": 2023,
-      "exam": "1",
-      "cohort": "2023–2027 verified design",
-      "sitting": "unknown",
-      "questions": 7,
-      "marks": 29,
-      "figure_questions": 2,
-      "multi_part": 4
-    },
-    {
-      "year": 2023,
-      "exam": "2",
-      "cohort": "2023–2027 verified design",
-      "sitting": "unknown",
-      "questions": 9,
-      "marks": 29,
-      "figure_questions": 4,
-      "multi_part": 2
+      "multi_part": 4,
+      "response_forms": {
+        "multiple choice": 20,
+        "extended response": 4
+      },
+      "provisional_admitted_topic_marks": {
+        "Statistics: sample proportions and confidence intervals": 1,
+        "Algebra, number and structure": 5,
+        "Probability: continuous random variables": 1,
+        "Functions, relations and graphs": 7,
+        "Calculus: differentiation": 3,
+        "Probability: discrete random variables": 2,
+        "Calculus: anti-differentiation and integration": 1
+      },
+      "ordered_sections": [
+        [
+          8,
+          8,
+          1
+        ],
+        [
+          8,
+          8,
+          0
+        ],
+        [
+          8,
+          64,
+          5
+        ]
+      ]
     }
   ]
 }
