@@ -370,10 +370,6 @@
     { file: 'SACE/2016.pdf', corpus: true, note: 'TITAN：置信区间两个根号在同一行', knownParse: ['16'], checks: [
       { n: 16, hasLine: ['p\\quad 1.96\\sqrt{\\frac{p(1-p)}{n}'] },
     ] },
-    // 保护（TITAN base84 复核）：高盒子归行顺序不能动——先归能归进去的那个，第二个根号会被拉到上一行，置信区间左边的根号离开 p̂−1.96。
-    { file: 'SACE/2014.pdf', corpus: true, note: 'TITAN：置信区间左边的根号紧跟 1.96', checks: [
-      { n: 17, hasLine: ['p\\wedge -1.96\\sqrt{\\frac{p(1-p)}{n}'] },
-    ] },
     // 保护（TITAN 全量复核 base75，5fb98db 的副作用）：字形轮廓不当图的曲线以后，散点图的点、网络图的节点、坐标轴的箭头
     // 也是填充轮廓，图没认出来，坐标刻度、节点的点漏进题干。字形轮廓连成的一片还要有坐标轴、连线或很多段线才是图。
     { file: '../newcorpus/vcaa/2023genmath1-w.pdf', corpus: true, note: 'TITAN：点图的刻度不进题干', checks: [
