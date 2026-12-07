@@ -172,10 +172,16 @@ def publish(edition, output, teacher=False, axes_only=False):
                             y, f"Correct choice: {item.assessment.key}.", 10.3, True
                         )
                 else:
-                    for _ in range(min(5, part.marks + 1)):
-                        y += 15
+                    dense = item.model.figure and len(item.assessment.parts) >= 5
+                    lines = (
+                        (3 if part.marks >= 3 else 2)
+                        if dense
+                        else min(5, part.marks + 1)
+                    )
+                    for _ in range(lines):
+                        y += 11 if dense else 15
                         page.draw_line((72, y), (537, y), color=LINE, width=0.4)
-                    y += 13
+                    y += 8 if dense else 13
                 if y > 799:
                     raise ValueError(
                         f"Question {number} exceeds the available page height."
@@ -217,8 +223,8 @@ def check(edition, path):
         observed = figures.get(n)
         if figure and (
             not observed
-            or (observed.x_label, observed.y_label, observed.traces)
-            != (figure.x_label, figure.y_label, figure.traces)
+            or (observed.x_label, observed.y_label, observed.traces, observed.kind)
+            != (figure.x_label, figure.y_label, figure.traces, figure.kind)
         ):
             raise AssertionError(
                 f"Question {n}: the drawn page differs from the intended geometry."

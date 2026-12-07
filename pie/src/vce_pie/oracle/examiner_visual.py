@@ -19,6 +19,7 @@ class Plot:
     x_ticks: tuple[int, ...]
     y_ticks: tuple[int, ...]
     traces: tuple[tuple[tuple[int, int], ...], ...]
+    kind: str = "curve"
 
 
 @dataclass(frozen=True)
@@ -26,13 +27,17 @@ class Observation:
     x_label: str
     y_label: str
     traces: tuple[tuple[tuple[int, int], ...], ...]
+    kind: str = "curve"
 
     @property
     def bounds(self):
         return tuple(self.traces[0][i][0] for i in (0, -1))
 
     def rule(self, x, which=0):
-        require(0 <= which < len(self.traces), "A named visible curve is missing.")
+        require(
+            self.kind == "curve" and 0 <= which < len(self.traces),
+            "A named visible curve is missing.",
+        )
         branches = []
         for (a, p), (b, q) in pairwise(self.traces[which]):
             branches.append((p + s.Rational(q - p, b - a) * (x - a), x <= b))
@@ -85,6 +90,10 @@ def render_plot(page, plot, top, label, axes_only=False):
             size=9,
         )
     if not axes_only:
+        if plot.kind == "observations":
+            for a, b in plot.traces[0]:
+                page.draw_circle((x(a), y(b)), 3.2, color=None, fill=(0, 0, 0))
+            return bottom + 48
         for index, series in enumerate(plot.traces):
             stroke(
                 page,
@@ -202,6 +211,31 @@ def extract_plot(page, band):
             "The plotted trace is not a function.",
         )
         grouped[which] = tuple(vertices)
+    marks = [
+        d["rect"] for d in drawings if d["type"] == "f" and d["fill"] == (0.0, 0.0, 0.0)
+    ]
+    if marks:
+        require(
+            not grouped and len(marks) >= 2 and x_label and y_label,
+            "The visible calibration marks conflict with other plot geometry.",
+        )
+        readings = []
+        for box in marks:
+            require(
+                6 <= box.width <= 6.6 and 6 <= box.height <= 6.6 and len(readings) < 21,
+                "A visible calibration observation is ambiguous.",
+            )
+            a, c = x((box.x0 + box.x1) / 2), y((box.y0 + box.y1) / 2)
+            require(
+                abs(a - round(a)) < 0.015 and abs(c - round(c)) < 0.015,
+                "A calibration mark does not coincide with a readable grid position.",
+            )
+            readings.append((round(a), round(c)))
+        require(
+            len({a for a, _ in readings}) == len(readings),
+            "Conflicting calibration readings share a time.",
+        )
+        return Observation(x_label, y_label, (tuple(sorted(readings)),), "observations")
     require(
         0 in grouped and bool(x_label and y_label),
         "The curve or its axis meaning is missing.",
@@ -224,6 +258,28 @@ def crosscheck_raster(page, observation, band):
     import pymupdf as f
 
     drawings = [d for d in page.get_drawings() if f.Rect(band).contains(d["rect"])]
+    if observation.kind == "observations":
+        marks = [
+            d["rect"]
+            for d in drawings
+            if d["type"] == "f" and d["fill"] == (0.0, 0.0, 0.0)
+        ]
+        require(
+            len(marks) == len(observation.traces[0]),
+            "Visible calibration marks were lost.",
+        )
+        for zoom in (1, 2):
+            raster = page.get_pixmap(
+                matrix=f.Matrix(zoom, zoom), colorspace=f.csGRAY, alpha=False
+            )
+            for box in marks:
+                x = round(zoom * (box.x0 + box.x1) / 2)
+                y = round(zoom * (box.y0 + box.y1) / 2)
+                require(
+                    raster.pixel(x, y)[0] < 80,
+                    "Calibration mark does not survive printing.",
+                )
+        return True
     curves = [d for d in drawings if d["type"] == "s" and d["width"] >= 1.3]
     require(len(curves) == len(observation.traces), "Expected plot ink is missing.")
     for scale in (1, 2):

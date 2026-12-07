@@ -162,6 +162,26 @@ def declarations(line, m, visual):
         m.initial[key] = (number(val), unit)
         return
     if hit := re.fullmatch(
+        rf"The calibration readings for ({SYMBOL}) are plotted against ({SYMBOL})\.",
+        line,
+    ):
+        name, var = hit.groups()
+        require(
+            visual is not None and visual.kind == "observations",
+            "The calibration readings are available only from the printed markers.",
+        )
+        parse_axis(m, visual.x_label, var)
+        parse_axis(m, visual.y_label, name)
+        x = m.symbol(var)
+        for a, b in visual.traces[0]:
+            key = (name, x, s.Integer(a))
+            require(
+                key not in m.initial,
+                "A written measurement conflicts with a plotted measurement.",
+            )
+            m.initial[key] = (s.Integer(b), None)
+        return
+    if hit := re.fullmatch(
         rf"The graph shows the rate of change of ({SYMBOL}) with respect to ({SYMBOL})\.",
         line,
     ):
@@ -805,12 +825,17 @@ def task(body, m):
                 "The calibration measure conflicts with the model.",
             )
             if variable in f.free_symbols:
-                laws.append(f.subs(x, a) - v)
+                law = s.simplify(f.subs(x, a) - v)
+                if law != 0:
+                    laws.append(law)
         require(laws, "A parameter calibration is missing.")
         domain = get_domain(m, variable)
-        real = finite_set(
-            s.Intersection(*(s.solveset(law, variable, domain=domain) for law in laws))
-        )
+        proposed = finite_set(s.solveset(laws[0], variable, domain=domain))
+        real = [
+            value
+            for value in proposed
+            if all(s.simplify(law.subs(variable, value)) == 0 for law in laws)
+        ]
         require(
             len(real) == 1, "The rule does not determine a unique admissible parameter."
         )
