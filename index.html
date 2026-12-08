@@ -5129,23 +5129,50 @@ function atlasExclude(ids, reason) {
 const atlasBox = (a) => ({ x0: a.x0, x1: a.x1, y0: a.top !== undefined ? a.top : a.y - (a.size || 10) * 0.72, y1: a.bottom !== undefined ? a.bottom : a.y });
 const atlasInside = (inner, outer, slack = 1) => inner.x0 >= outer.x0 - slack && inner.x1 <= outer.x1 + slack && inner.y0 >= outer.y0 - slack && inner.y1 <= outer.y1 + slack;
 // 一步结构识别前后：被消耗的原子把来源交给空间上包含它的新盒子；没有盒子接收的记下“在这一步被丢掉”。
+// 空间网格索引：只在附近的格子里找，避免整页两两比较（表格、密集页上会慢几倍）。
+function atlasGrid(items, boxOf, cell = 32) {
+  const cells = new Map();
+  const span = (v0, v1) => [Math.floor(v0 / cell), Math.floor(v1 / cell)];
+  items.forEach((item) => {
+    const b = boxOf(item);
+    const [cx0, cx1] = span(b.x0, b.x1);
+    const [cy0, cy1] = span(b.y0, b.y1);
+    for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) {
+      const key = `${cx},${cy}`;
+      if (!cells.has(key)) cells.set(key, []);
+      cells.get(key).push(item);
+    }
+  });
+  return (b, slack = 0) => {
+    const found = new Set();
+    const [cx0, cx1] = span(b.x0 - slack, b.x1 + slack);
+    const [cy0, cy1] = span(b.y0 - slack, b.y1 + slack);
+    for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) (cells.get(`${cx},${cy}`) || []).forEach((item) => found.add(item));
+    return [...found];
+  };
+}
 function atlasStage(name, input, output) {
   if (!ATLAS.current) return output;
   const inSet = new Set(input);
   const outSet = new Set(output);
   const consumed = input.filter((a) => !outSet.has(a) && (a.src || []).length);
+  if (!consumed.length) return output;
   const produced = output.filter((a) => !inSet.has(a));
+  const nearProduced = atlasGrid(produced, atlasBox);
+  let nearOutput = null;
+  const gained = new Map();
   consumed.forEach((a) => {
     const box = atlasBox(a);
     const centre = { x0: (box.x0 + box.x1) / 2, x1: (box.x0 + box.x1) / 2, y0: (box.y0 + box.y1) / 2, y1: (box.y0 + box.y1) / 2 };
-    let hosts = produced.filter((p) => atlasInside(centre, atlasBox(p), 1.5));
+    const local = nearProduced(box, 2);
+    let hosts = local.filter((p) => atlasInside(centre, atlasBox(p), 1.5));
     if (!hosts.length) {
       // 中心不在任何新盒子里（向量箭头比下面的字母长）：交给和它重叠最多的新盒子。
       const overlap = (p) => {
         const q = atlasBox(p);
         return Math.max(0, Math.min(box.x1, q.x1) - Math.max(box.x0, q.x0)) * Math.max(0, Math.min(box.y1, q.y1) - Math.max(box.y0, q.y0));
       };
-      const best = produced.map((p) => [p, overlap(p)]).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1])[0];
+      const best = local.map((p) => [p, overlap(p)]).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1])[0];
       if (best) hosts = [best[0]];
     }
     if (!hosts.length) {
@@ -5157,23 +5184,29 @@ function atlasStage(name, input, output) {
         if (overlapX < Math.min(box.x1 - box.x0, q.x1 - q.x0) * 0.3) return Infinity;
         return Math.max(0, q.y0 - box.y1, box.y0 - q.y1);
       };
-      const near = output.filter((p) => p !== a).map((p) => [p, gap(p)]).filter(([, v]) => v <= reach).sort((x, y) => x[1] - y[1])[0];
+      if (!nearOutput) nearOutput = atlasGrid(output, atlasBox);
+      const near = nearOutput(box, reach).filter((p) => p !== a).map((p) => [p, gap(p)]).filter(([, v]) => v <= reach).sort((x, y) => x[1] - y[1])[0];
       if (near) hosts = [near[0]];
     }
     if (!hosts.length) { a.src.forEach((id) => ATLAS.current.notes.has(id) || ATLAS.current.notes.set(id, `stage:${name}`)); return; }
-    hosts.forEach((p) => { p.src = [...new Set([...(p.src || []), ...a.src])]; });
+    hosts.forEach((p) => {
+      if (!gained.has(p)) gained.set(p, new Set(p.src || []));
+      a.src.forEach((id) => gained.get(p).add(id));
+    });
   });
+  gained.forEach((ids, p) => { p.src = [...ids]; });
   return output;
 }
 // 新生成、没有来源的原子（画出来的竖线、括号、轮廓字）：按空间关系对回原始节点。
 function atlasAttach(atoms, kinds) {
   const page = ATLAS.current;
   if (!page) return;
-  const pool = page.nodes.filter((n) => kinds.includes(n.kind));
-  atoms.forEach((a) => {
-    if ((a.src || []).length) return;
+  const todo = atoms.filter((a) => !(a.src || []).length);
+  if (!todo.length) return;
+  const nearNodes = atlasGrid(page.nodes.filter((n) => kinds.includes(n.kind)), (n) => n);
+  todo.forEach((a) => {
     const box = atlasBox(a);
-    const ids = pool.filter((n) => atlasInside(n, box, 0.6) || atlasInside(box, n, 0.6)).map((n) => n.id);
+    const ids = nearNodes(box, 1).filter((n) => atlasInside(n, box, 0.6) || atlasInside(box, n, 0.6)).map((n) => n.id);
     if (ids.length) a.src = ids;
   });
 }
