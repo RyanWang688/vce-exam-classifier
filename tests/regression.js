@@ -329,6 +329,18 @@
       { n: 1, has: ['f:R\\setminus \\{3\\}\\to R'], lacks: ['"R'] },
       { n: 2, has: ['x\\in [-'], lacks: ['[-r,r]'] },
     ] },
+    // TITAN P2 ATLAS：图的主体本身就是字形轮廓（点图的点、受力图和坐标图的标注），离坐标轴超过 16。
+    // 第一版不让字形轮廓之间接力，图形区被切小，点和标注漏进题干（base88）。
+    { file: '../newcorpus/vcaa/2026-NHT-GeneralMaths1.pdf', corpus: true, note: 'ATLAS：点图的点属于图', checks: [
+      { n: 2, lacks: ['\\cdot'] },
+      { n: 3, lacks: ['\\cdot'] },
+    ] },
+    { file: '2019/NEAP/2019-neap-exam-2.pdf', corpus: true, note: 'ATLAS：受力图的标注属于图', checks: [
+      { s: 'A', n: 16, lacks: ['4\\ \\mathrm{N}'] },
+    ] },
+    { file: '2023/MAV/2023-mav-exam-2.pdf', corpus: true, note: 'ATLAS：坐标图的标注属于图', checks: [
+      { s: 'A', n: 12, lacks: ['O(0,0'] },
+    ] },
     // TITAN P2 ATLAS：过山车图下面一行的轮廓方程被字形轮廓接力连进图形区，按“图里的字”丢掉，输出成 “by the equation , where”。
     { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS：图下面的轮廓方程不属于图', checks: [
       { s: '2', n: 1, hasLine: ['equation\\(d=A\\sin(nx)+B\\),where'] },
