@@ -14,9 +14,17 @@
  */
 (() => {
   const norm = (text) => text.replace(/\\displaystyle|\\left|\\right|\s/g, '');
-  const question = (list, section, number) => list.find((q) => String(q.question_number) === String(number) &&
-    (!section || (q.section || '').endsWith(section)));
   const allText = (q) => norm([q.text, ...q.sub_parts.map((p) => p.text)].join(' '));
+  // 稳定定位：同一份卷子里题号可能重复（附页、多个 Section、同页两道同号题）。
+  // check 里可加 page（起始页）、occ（同号题按出现顺序的第几个，从 1 开始）、at（题干里必须有的一小段，作来源锚点）。
+  // 有多道候选又没给这些信息时，返回 ambiguous，不再默默取第一个。
+  const locate = (list, check) => {
+    let hits = list.filter((q) => String(q.question_number) === String(check.n) && (!check.s || (q.section || '').endsWith(check.s)));
+    if (check.page !== undefined) hits = hits.filter((q) => q.page === check.page);
+    if (check.at) hits = hits.filter((q) => allText(q).includes(norm(check.at)));
+    if (check.occ !== undefined) return { q: hits[check.occ - 1], count: hits.length };
+    return { q: hits.length === 1 ? hits[0] : undefined, count: hits.length };
+  };
 
   // total：题数和总分。scored：所有带分值的小问数。其余按题检查：
   // has 必须出现的公式，lacks 不能出现的内容，topic 主知识点，parts 小问分值分布。
@@ -207,13 +215,13 @@
     ] },
     { file: '2011/MAV/2011 MAV Trial Exam 2.pdf', corpus: true, note: 'K125：Symbol 子集字体重新编号，! 是负号，不能照标注输出', checks: [
       { n: 10, has: ['Ae^{-ax}+Be^{bx}'], lacks: ['!'] },
-      { n: 3, has: ['4x^{2}+9y^{2}-8x+36y+4=0'], lacks: ['!'] },
+      { n: 3, page: 3, has: ['4x^{2}+9y^{2}-8x+36y+4=0'], lacks: ['!'] },
       { n: 16, has: ['c=2i-3j-k', 'b=3\\ j-5k'], lacks: ['j!5k', 'i!3j'] },
       // known：MT-Extra 子集字体里的向量波浪线也被编成 !，形状对不上任何参考字形，现在单独成行。
       { n: 16, lacks: ['! !'], known: true },
       // known：g′(a)、g″(a) 的撇号字体不同，仍是 g!(a)、g!!(a)。
       { n: 9, has: ["g'(a)"], known: true },
-      { n: 5, has: ['g:[-1,1]\\to R'], lacks: ['!'] },
+      { n: 5, page: 3, has: ['g:[-1,1]\\to R'], lacks: ['!'] },
     ] },
     // knownParse：Section 1 的高括号分段（⎛⎜⎝ 等）没有组装成括号，本轮之前就是乱码（另一问题）。
     { file: 'MAV/2014 MAV Exam 2.pdf', corpus: true, knownParse: ['1', '2', '4', '9', '22'], note: 'K125 同类：负号要认出；高括号的分段不能认成 |（会把括号变成绝对值）', checks: [
@@ -340,7 +348,9 @@
     ] },
     // 保护（复核 base76）：按自己的大小重认的轮廓要认得很像（≤0.20），图里的轮廓不能硬认成 C。
     { file: '../newcorpus/vcaa/2020furmath2-w.pdf', corpus: true, note: 'TITAN：图里的轮廓不能认成 CC', checks: [
-      { s: 'C', n: 1, lacks: ['�CC'] },
+      // C 区两个模块各有一道 C1，两道都查。
+      { s: 'C', n: 1, occ: 1, lacks: ['�CC'] },
+      { s: 'C', n: 1, occ: 2, lacks: ['�CC'] },
     ] },
     // TITAN P1（H030）：Word 的单字形高括号（Cambria Math）标注是 . 0 1 /，比一行还高的字形不信这种标注，按形状认成括号，
     // 并按墨迹高度当高括号，矩阵元素才能归进括号。
@@ -390,7 +400,7 @@
     // 保护（TITAN 全量复核，cd8f73e 的副作用）：分母里补回同一行的字母时，夹在中间的 − 和括号也要一起补，
     // 否则 π/2 − arccos(2 − x) 的 − 和括号被留在分数外面，quotient rule 的 − 掉到下一行。
     { file: '2018/2018 Specialist Mathematics NHT Exam 2.pdf', corpus: true, note: 'TITAN：分母 π/2 − arccos(2 − x) 完整', checks: [
-      { n: 3, has: ['\\frac{3x}{\\frac{\\pi }{2}-\\arccos (2-x)}'] },
+      { n: 3, page: 3, has: ['\\frac{3x}{\\frac{\\pi }{2}-\\arccos (2-x)}'] },
     ] },
     { file: '2004/[Specialist] 2004 Heffernan Exam 2.pdf', corpus: true, note: 'TITAN：quotient rule 分子里的 − 不能掉出分数', checks: [
       { n: 5, has: ['\\frac{v\\frac{du}{dx}-u\\frac{dv}{dx}}{v^{2}}'] },
@@ -542,9 +552,9 @@
     })));
     item.checks.forEach((check) => {
       const sink = check.known ? known : failures;
-      const q = question(list, check.s, check.n);
-      const label = `${check.s || ''}${check.n}`;
-      if (!q) { sink.push(`${label} 没找到`); return; }
+      const { q, count } = locate(list, check);
+      const label = `${check.s || ''}${check.n}${check.page !== undefined ? `@p${check.page}` : ''}${check.occ ? `#${check.occ}` : ''}`;
+      if (!q) { sink.push(count > 1 ? `${label} 有 ${count} 道同号题，需要 page/occ/at 定位` : `${label} 没找到`); return; }
       const text = allText(q);
       (check.has || []).forEach((piece) => { if (!text.includes(norm(piece))) sink.push(`${label} 缺少 ${piece}`); });
       (check.lacks || []).forEach((piece) => { if (text.includes(norm(piece))) sink.push(`${label} 不该有 ${piece}`); });
