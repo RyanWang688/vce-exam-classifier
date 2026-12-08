@@ -2783,12 +2783,12 @@ async function readPageLayout(page, viewport) {
     outlines,
     strokes,
     diagonals,
-    figures: figureAreas(drawings),
+    figures: figureAreas(drawings, glyphs),
   };
 }
 
 // 图表由曲线或斜线组成；表格只有横竖线，不算。图里的坐标和标注已经在截图里，不进题干。
-function figureAreas(drawings) {
+function figureAreas(drawings, glyphs = []) {
   // 按 8 的间距把形状连成片。curved：不是字形轮廓的曲线、斜线；glyphCurved：字形轮廓（glyph）的曲线。
   // tall：不是字形轮廓的长竖线、长斜线（坐标轴、连线，≥30；根号那一笔只有十几），或很长的横线
   // （≥60：点图的数轴、受力图的地面；公式的分数线、根号顶上那一横一般在 30 上下）。plain：不是字形轮廓的形状个数。
@@ -2823,7 +2823,59 @@ function figureAreas(drawings) {
   //    字形轮廓会把一列公式选项连成一大片，所以第 1 步的大小判定不能用这一步的片。
   const mixed = drawings.some((d) => d.glyph)
     ? cluster(drawings).filter((a) => (a.curved || a.glyphCurved) && (a.tall || a.plain >= 40)) : [];
-  return [...plain, ...mixed];
+  if ((window.__adr2Off || {}).figureRows) return [...plain, ...mixed];
+  return [...plain, ...mixed.map((area) => trimGlyphChain(area, drawings, glyphs))];
+}
+
+// TITAN P2 ATLAS：字形轮廓按 8 的间距一个接一个连进图，会把图下面、旁边整行的轮廓公式也连进来
+// （MAV 2009 (CAS) Exam 2 S2 Q1：过山车图下面的 d = A sin(nx) + B；MAV 2009 Exam 2 Q4：四次函数图下面五个选项），
+// 这些轮廓随后按“图里的字”被丢掉。图的核心只由不是字形轮廓的线条（曲线、坐标轴、连线）组成；字形轮廓只有同时满足
+// 两条才算图的一部分：离核心不超过 16（坐标刻度、轴名、点的标注），而且不在正文的文字行上（同一行、核心外面有文字层的字，
+// 比如选项标号 A.、“modelled by the equation”）。字形轮廓之间不再互相接力。只用位置证据，不看公式内容。
+function trimGlyphChain(area, drawings, glyphs) {
+  const inArea = (d) => d.x0 >= area.x0 - 0.5 && d.x1 <= area.x1 + 0.5 && d.y0 >= area.y0 - 0.5 && d.y1 <= area.y1 + 0.5;
+  const members = drawings.filter(inArea);
+  const core = members.filter((d) => !d.glyph);
+  const marks = members.filter((d) => d.glyph);
+  if (!core.length || !marks.length) return area;
+  const box = {
+    x0: Math.min(...core.map((d) => d.x0)), x1: Math.max(...core.map((d) => d.x1)),
+    y0: Math.min(...core.map((d) => d.y0)), y1: Math.max(...core.map((d) => d.y1)),
+  };
+  // 核心外面的文字层字形按基线分行；行的范围沿横向接上贴着它的字形轮廓（间距不超过 2 个字号），这些轮廓是正文里的公式。
+  const outside = glyphs.filter((g) => g.size > 0 && !g.isSpace && (g.unicode || '').trim() && !((g.x0 + g.x1) / 2 >= box.x0 - 2 && (g.x0 + g.x1) / 2 <= box.x1 + 2 &&
+    g.y >= box.y0 - 2 && g.y - g.size * 0.3 <= box.y1 + 2));
+  const rows = [];
+  outside.forEach((g) => {
+    const row = rows.find((r) => Math.abs(r.y - g.y) <= Math.min(r.size, g.size) * 0.25);
+    if (row) { row.x0 = Math.min(row.x0, g.x0); row.x1 = Math.max(row.x1, g.x1); row.size = Math.max(row.size, g.size); }
+    else rows.push({ y: g.y, size: g.size, x0: g.x0, x1: g.x1 });
+  });
+  const onRow = new Set();
+  rows.forEach((row) => {
+    const top = row.y - row.size * 0.8;
+    const bottom = row.y + row.size * 0.3;
+    const band = marks.filter((d) => (d.y0 + d.y1) / 2 >= top && (d.y0 + d.y1) / 2 <= bottom).sort((p, q) => p.x0 - q.x0);
+    let [left, right] = [row.x0, row.x1];
+    for (let grown = true; grown;) {
+      grown = false;
+      band.forEach((d) => {
+        if (onRow.has(d) || d.x0 > right + row.size * 2 || d.x1 < left - row.size * 2) return;
+        onRow.add(d);
+        left = Math.min(left, d.x0);
+        right = Math.max(right, d.x1);
+        grown = true;
+      });
+    }
+  });
+  const gap = (d) => Math.max(0, box.x0 - d.x1, d.x0 - box.x1, box.y0 - d.y1, d.y0 - box.y1);
+  const labels = marks.filter((d) => !onRow.has(d) && gap(d) <= 16);
+  const keep = [...core, ...labels];
+  return {
+    ...area,
+    x0: Math.min(...keep.map((d) => d.x0)), x1: Math.max(...keep.map((d) => d.x1)),
+    y0: Math.min(...keep.map((d) => d.y0)), y1: Math.max(...keep.map((d) => d.y1)),
+  };
 }
 
 // 标准数字的字形（衬线和无衬线各一套），第一次用到时画出来。

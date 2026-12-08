@@ -329,6 +329,10 @@
       { n: 1, has: ['f:R\\setminus \\{3\\}\\to R'], lacks: ['"R'] },
       { n: 2, has: ['x\\in [-'], lacks: ['[-r,r]'] },
     ] },
+    // TITAN P2 ATLAS：过山车图下面一行的轮廓方程被字形轮廓接力连进图形区，按“图里的字”丢掉，输出成 “by the equation , where”。
+    { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS：图下面的轮廓方程不属于图', checks: [
+      { s: '2', n: 1, hasLine: ['equation\\(d=A\\sin(nx)+B\\),where'] },
+    ] },
     { file: 'MAV/2009 MAV Exam 2.pdf', corpus: true, knownParse: ['11'], note: 'TITAN：轮廓画的 = 不是 −', checks: [
       { s: '1', n: 7, has: ['+1=0'], lacks: ['+1-0'] },
       { s: '1', n: 10, has: ["g'\\left( x \\right)"] },
@@ -337,6 +341,9 @@
       // TITAN P1：MathType 把一条公式里同一字体的字（f、x、g…）画成一条路径，中间夹着另外画的括号，总宽超过 60 被整条丢掉。
       // 拆成一个个字大小的连通块再认（scatterOutline）。
       { s: '1', n: 1, has: ['f:[-4,2)\\to R'] },
+      // TITAN P2 ATLAS：四次函数图下面五个选项全是轮廓，字形轮廓一行接一行连进图形区，整段按“图里的字”被静默丢掉（base85 五个选项为空）。
+      { s: '1', n: 4, hasLine: ['A. \\(f(x)=(x-a)(x-c)(x-b)^{2}', 'B. \\(f(x)=-(x-a)(x-c)(x-b)^{2}', 'C. \\(f(x)=(x+a)(x-c)(x+b)^{2}',
+        'D. \\(f(x)=-(x+a)(x-a)(x+b)^{2}', 'E. \\(f(x)=-(x-a)(x-b)(x-c)^{2}'] },
       { s: '1', n: 2, has: ['g\\left( x \\right)\\quad |2-x|-3'] },
       { s: '1', n: 3, has: ['g\\left( x \\right)=\\frac{2x-1}{x+3}', 'g\\left( x \\right)=2f\\left( x+3 \\right)-1', 'g\\left( x \\right)=f\\left( 2x+3 \\right)-1'] },
       // Q4 的选项紧挨着上面的图，字形轮廓把它们和图连成一片，仍按图里的字丢掉（和 base74 一样，未修好）。
