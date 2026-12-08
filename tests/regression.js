@@ -341,6 +341,17 @@
     { file: '2023/MAV/2023-mav-exam-2.pdf', corpus: true, note: 'ATLAS：坐标图的标注属于图', checks: [
       { s: 'A', n: 12, lacks: ['O(0,0'] },
     ] },
+    // TITAN P2 ATLAS：放宽阈值的轮廓认字只在符号表里挑“最像的”，去掉 200 块上限后暴露出来：上标 8 认成 ε、∞ 认成 ⎨（拼成大括号）、
+    // 上标 1 认成 ]。现在放宽认出的字要在全套参考字形里也排第一，π 那条放宽只接受 π；认不出就弃权（�），不输出形近的别的字。
+    { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS：认不准的轮廓弃权（8 不是 ε）', checks: [
+      { s: '1', n: 5, lacks: ['\\varepsilon'] },
+    ] },
+    { file: 'MAV/2009 MAV Exam 2.pdf', corpus: true, note: 'ATLAS：认不准的轮廓弃权（∞ 不是大括号）', checks: [
+      { s: '1', n: 6, lacks: ['(\\left\\{ ,1]'] },
+    ] },
+    { file: 'MAV/2010 MAV Exam 2.pdf', corpus: true, note: 'ATLAS：认不准的轮廓弃权（1 不是 ]）', checks: [
+      { s: '1', n: 17, lacks: ['\\frac{]}{3}'] },
+    ] },
     // TITAN P2 ATLAS：MathType 的高方括号画成同一列上下相接的三段轮廓（⎡、细竖条、⎣），以前按 unknown-shape 丢掉，
     // 边被读成竖线和上划线，矩阵成了 \overline{||}。
     { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS：分段画的高方括号', checks: [

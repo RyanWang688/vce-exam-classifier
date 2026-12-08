@@ -3766,6 +3766,29 @@ function tildeGlyph(outline) {
   return wave(atBottom, atTop) || wave(atTop, atBottom);
 }
 
+// TITAN P2 ATLAS：放宽阈值、只比位图的认字只在 GLYPH_REFS（符号表，没有数字、拉丁字母）里挑，挑出的是“表里最像的”，
+// 不一定是“最像的”：上标 8 被认成 ε（0.174），1 被认成 ]（0.299）。放宽认出的字还要在全套参考字形（含数字、字母，
+// 同 outlineTextAtoms）里按位图也排第一，并且领先下一个不同的字至少 0.03；否则弃权，按认不出处理，不输出成形近的别的字。
+let outlineFullRefs = null;
+function confirmRelaxed(signature, ch) {
+  if (ch === UNKNOWN_GLYPH || (window.__adr2Off || {}).relaxedConfirm) return ch;
+  if (!outlineFullRefs) {
+    outlineFullRefs = [...IMAGE_REFS, ...GLYPH_REFS.filter((ref) => !IMAGE_REFS.some((other) => other.ch === ref.ch))]
+      .filter((ref) => !LOOKALIKE_GREEK.includes(ref.ch));
+  }
+  const key = (c) => c.normalize('NFKC');
+  const best = new Map();
+  outlineFullRefs.forEach((ref) => {
+    let differ = 0;
+    for (let i = 0; i < 144; i++) if (ref.bits[i] !== signature.bits[i]) differ += 1;
+    const k = key(ref.ch);
+    if (!best.has(k) || differ < best.get(k)) best.set(k, differ);
+  });
+  const ranked = [...best.entries()].sort((a, b) => a[1] - b[1]);
+  if (!ranked.length || ranked[0][0] !== key(ch)) return UNKNOWN_GLYPH;
+  return ranked[1] && (ranked[1][1] - ranked[0][1]) / 144 < 0.03 ? UNKNOWN_GLYPH : ch;
+}
+
 function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRefs = () => []) {
   const added = [];
   // TITAN P2 ATLAS：以前只看整页前 200 块轮廓，图里的轮廓也算在这 200 块里：图在前、公式在后的页（MAV 2009 (CAS) Exam 2 第 3 页
@@ -3909,9 +3932,11 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
       const strict = matchGlyph({ ...signature, left: GLYPH_LEFT_ANY }, GLYPH_REFS);
       if (strict !== UNKNOWN_GLYPH) return strict;
       const loose = matchGlyph(signature, GLYPH_REFS, 0.25);
-      if (loose !== UNKNOWN_GLYPH) return loose;
+      if (loose !== UNKNOWN_GLYPH) return confirmRelaxed(signature, loose);
       // π 和 τ 的轮廓形状接近，但试卷的公式里只会是 π。
-      return matchGlyph(signature, GLYPH_REFS.filter((ref) => ref.ch !== 'τ'), 0.3);
+      // TITAN P2 ATLAS：这条 0.3 的放宽只为 π 而设，只接受 π；别的字在这里被接受是“表里最像的”（1 认成 ]，∞ 认成 ⎨），弃权。
+      const pi = matchGlyph(signature, GLYPH_REFS.filter((ref) => ref.ch !== 'τ'), 0.3);
+      return (window.__adr2Off || {}).relaxedConfirm || pi === 'π' ? pi : UNKNOWN_GLYPH;
     })();
     // 认不出、本来要保留成 � 的轮廓：先按自己的形状看是不是 = / ≡（见 barGlyph）。
     if (ch === UNKNOWN_GLYPH) ch = barGlyph(outline) || ch;
