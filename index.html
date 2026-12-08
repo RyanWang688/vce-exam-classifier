@@ -3767,11 +3767,12 @@ function tildeGlyph(outline) {
 }
 
 // TITAN P2 ATLAS：放宽阈值、只比位图的认字只在 GLYPH_REFS（符号表，没有数字、拉丁字母）里挑，挑出的是“表里最像的”，
-// 不一定是“最像的”：上标 8 被认成 ε（0.174），1 被认成 ]（0.299）。放宽认出的字还要在全套参考字形（含数字、字母，
-// 同 outlineTextAtoms）里按位图也排第一，并且领先下一个不同的字至少 0.03；否则弃权，按认不出处理，不输出成形近的别的字。
+// 不一定是“最像的”：上标 8 被认成 ε（全套参考里 8 是 0.083，ε 是 0.174）。放宽认出的字再和全套参考字形（含数字、字母，
+// 同 outlineTextAtoms）按位图比一次：有另一个字比它好 0.03 以上（有反证）就弃权，保留成 �，不输出成形近的别的字。
+// 打平不算反证（θ 和 0 只差 0.021，后面没有中间一横的 θ 会改成 0）；和拉丁字母同形的希腊字母不在全套参考里，交给后面的同形字母路线。
 let outlineFullRefs = null;
 function confirmRelaxed(signature, ch) {
-  if (ch === UNKNOWN_GLYPH || (window.__adr2Off || {}).relaxedConfirm) return ch;
+  if (ch === UNKNOWN_GLYPH || (window.__adr2Off || {}).relaxedConfirm || (LOOKALIKE_GREEK + 'ι').includes(ch)) return ch;
   if (!outlineFullRefs) {
     outlineFullRefs = [...IMAGE_REFS, ...GLYPH_REFS.filter((ref) => !IMAGE_REFS.some((other) => other.ch === ref.ch))]
       .filter((ref) => !LOOKALIKE_GREEK.includes(ref.ch));
@@ -3784,9 +3785,10 @@ function confirmRelaxed(signature, ch) {
     const k = key(ref.ch);
     if (!best.has(k) || differ < best.get(k)) best.set(k, differ);
   });
-  const ranked = [...best.entries()].sort((a, b) => a[1] - b[1]);
-  if (!ranked.length || ranked[0][0] !== key(ch)) return UNKNOWN_GLYPH;
-  return ranked[1] && (ranked[1][1] - ranked[0][1]) / 144 < 0.03 ? UNKNOWN_GLYPH : ch;
+  const own = best.get(key(ch));
+  if (own === undefined) return ch;
+  const winner = Math.min(...best.values());
+  return (own - winner) / 144 >= 0.03 ? UNKNOWN_GLYPH : ch;
 }
 
 function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRefs = () => []) {
@@ -3928,15 +3930,20 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
     if (!signature) { atlasNote(outline, 'no-signature'); return; }
     const tall = outline.y1 - outline.y0 > near.size * 1.05;
     // 高括号比例被拉长，只能比形状；轮廓来自另一种字体，形状也要放宽。
+    // 放宽认出、但被全套参考否决的字（abstained）：以前会输出成那个形近的字，现在一律保留成 �（不论大小），不静默丢掉。
+    let abstained = false;
+    const confirmed = (c) => { const kept = confirmRelaxed(signature, c); if (c !== UNKNOWN_GLYPH && kept === UNKNOWN_GLYPH) abstained = true; return kept; };
     let ch = tall ? matchGlyph(signature, GLYPH_REFS, 0.25) : (() => {
       const strict = matchGlyph({ ...signature, left: GLYPH_LEFT_ANY }, GLYPH_REFS);
       if (strict !== UNKNOWN_GLYPH) return strict;
       const loose = matchGlyph(signature, GLYPH_REFS, 0.25);
-      if (loose !== UNKNOWN_GLYPH) return confirmRelaxed(signature, loose);
+      if (loose !== UNKNOWN_GLYPH) return confirmed(loose);
       // π 和 τ 的轮廓形状接近，但试卷的公式里只会是 π。
       // TITAN P2 ATLAS：这条 0.3 的放宽只为 π 而设，只接受 π；别的字在这里被接受是“表里最像的”（1 认成 ]，∞ 认成 ⎨），弃权。
       const pi = matchGlyph(signature, GLYPH_REFS.filter((ref) => ref.ch !== 'τ'), 0.3);
-      return (window.__adr2Off || {}).relaxedConfirm || pi === 'π' ? pi : UNKNOWN_GLYPH;
+      if ((window.__adr2Off || {}).relaxedConfirm || pi === 'π' || pi === UNKNOWN_GLYPH || (LOOKALIKE_GREEK + 'ι').includes(pi)) return pi;
+      abstained = true;
+      return UNKNOWN_GLYPH;
     })();
     // 认不出、本来要保留成 � 的轮廓：先按自己的形状看是不是 = / ≡（见 barGlyph）。
     if (ch === UNKNOWN_GLYPH) ch = barGlyph(outline) || ch;
@@ -3972,7 +3979,7 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
         Math.max(0, a.x0 - outline.x1, outline.x0 - a.x1) <= near.size * 0.5 && Math.abs((a.bottom - a.top) - (outline.y1 - outline.y0)) <= near.size * 0.4);
       // 同形字母已经是“像一个字”的证据：上标位置（sin⁻¹ 的 1）也保留，只要求大小像字。
       const charSized = outline.y1 - outline.y0 >= 2 && outline.y1 - outline.y0 <= near.size * 1.1;
-      if (!(lookalike && charSized) && (!glyphSized || !((leftSide && rightSide) || outlineNeighbour))) { atlasNote(outline, 'unknown-shape'); return; }
+      if (!abstained && !(lookalike && charSized) && (!glyphSized || !((leftSide && rightSide) || outlineNeighbour))) { atlasNote(outline, 'unknown-shape'); return; }
     }
     const delimiter = tall && hasChar('()[]{}', ch);
     if (tall && !delimiter) { atlasNote(outline, 'tall-not-delimiter'); return; }

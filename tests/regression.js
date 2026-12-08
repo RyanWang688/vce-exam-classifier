@@ -349,6 +349,10 @@
     { file: 'MAV/2009 MAV Exam 2.pdf', corpus: true, note: 'ATLAS：认不准的轮廓弃权（∞ 不是大括号）', checks: [
       { s: '1', n: 6, lacks: ['(\\left\\{ ,1]'] },
     ] },
+    // 弃权不等于丢：r 下面的向量波浪线放宽认成 ∼ 被全套参考否决后，保留成 �，不能变成没有标记的 r(t)。
+    { file: '2008/MAV/2008 MAV Trial Exam 2.pdf', corpus: true, note: 'ATLAS：弃权的轮廓保留成 �', checks: [
+      { s: '2', n: 1, lacks: ['velocity, \\(r(t)'] },
+    ] },
     { file: 'MAV/2010 MAV Exam 2.pdf', corpus: true, note: 'ATLAS：认不准的轮廓弃权（1 不是 ]）', checks: [
       { s: '1', n: 17, lacks: ['\\frac{]}{3}'] },
     ] },
