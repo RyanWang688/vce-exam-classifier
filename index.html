@@ -3768,6 +3768,9 @@ function tildeGlyph(outline) {
 
 function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRefs = () => []) {
   const added = [];
+  // TITAN P2 ATLAS：以前只看整页前 200 块轮廓，图里的轮廓也算在这 200 块里：图在前、公式在后的页（MAV 2009 (CAS) Exam 2 第 3 页
+  // 399 块），后面整段公式的轮廓一块都没看就丢了。图里的轮廓本来就按位置排除，不需要按块数截断。
+  const examined = (window.__adr2Off || {}).outlineCap ? outlines.slice(0, 200) : outlines;
   const inFigure = (o) => figures.some((f) => o.x0 >= f.x0 && o.x1 <= f.x1 && o.y0 >= f.y0 && o.y1 <= f.y1);
   // 斜线拼成的根号，左下那个小钩常是单独的填充轮廓：它属于根号，不是夹在公式中间的未知符号（√ 前多一个 �）。
   const inRadicalHook = (o) => radicals.some((r) => r.ruleX0 !== undefined && o.x0 >= r.x0 - 1 && o.x1 <= r.ruleX0 + 0.5 && o.y0 >= r.y0 - 0.5 && o.y1 <= r.bottom + 1);
@@ -3778,7 +3781,7 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
   // 横笔在顶上的是上段、在底下的是下段。
   // 放在文字路线之前：中间的细竖条会先被文字路线猜成 |，整列就拼不起来了。
   if (!(window.__adr2Off || {}).stackedBracket) {
-    const free = outlines.slice(0, 200).filter((o) => !inFigure(o) && o.steps && !o.wide && !o.steps.some((step) => step.curve));
+    const free = examined.filter((o) => !inFigure(o) && o.steps && !o.wide && !o.steps.some((step) => step.curve));
     const corner = (o) => {
       const w = o.x1 - o.x0;
       const h = o.y1 - o.y0;
@@ -3827,7 +3830,7 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
   // TITAN P1：MathType 的高圆括号画成三段轮廓：上钩、中间一条细竖条、下钩，同一列上下相接。上下两钩都带曲线，
   // 钩往右弯是 (，往左弯是 )。认成一个高括号；这几段的竖边不再当绝对值竖线（见 layoutRows 的 curvedOwner）。
   if (!(window.__adr2Off || {}).stackedParen) {
-    const free = outlines.slice(0, 200).filter((o) => !text.used.has(o) && !inFigure(o) && o.steps && !o.wide);
+    const free = examined.filter((o) => !text.used.has(o) && !inFigure(o) && o.steps && !o.wide);
     const curved = (o) => o.steps.some((step) => step.curve);
     free.filter((ext) => ext.x1 - ext.x0 < 1.2 && ext.y1 - ext.y0 >= 4 && !curved(ext)).forEach((ext) => {
       const column = (o) => o !== ext && curved(o) && ext.x0 >= o.x0 - 0.3 && ext.x1 <= o.x1 + 0.3 && o.x1 - o.x0 < 8;
@@ -3846,7 +3849,7 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
         italic: false, bold: false, symbol: true, stacked: true, delim: true, tallGlyph: true, fromOutline: true });
     });
   }
-  outlines.slice(0, 200).forEach((outline) => {
+  examined.forEach((outline) => {
     if (text.used.has(outline)) return;
     if (outline.wide) { atlasNote(outline, 'wide-unread'); return; }
     // 向量箭头：自己拥有自己的边（横杆不再当上划线），交给 applyArrows 盖到下面的字母上。
@@ -5439,10 +5442,10 @@ function layoutRows(layout, viewport, number) {
   const outlined = outlineAtoms(layout.outlines, atoms, layout.figures.filter((f) => (f.x1 - f.x0) * (f.y1 - f.y0) < viewport.width * viewport.height * 0.45), rawRules, layout.radicals, docRefs);
   if (atlas) {
     atlasAttach(outlined, ['o']);
-    // outlineTextAtoms 只看前 600 块、outlineAtoms 只看前 200 块轮廓（两处里面记下的理由优先）。
+    // outlineTextAtoms 只看前 600 块轮廓（里面记下的理由优先）；outlineAtoms 不再截断（__adr2Off.outlineCap 恢复前 200 块）。
     const figureOf = (o) => (layout.figures || []).some((f) => o.x0 >= f.x0 && o.x1 <= f.x1 && o.y0 >= f.y0 && o.y1 <= f.y1);
     layout.outlines.slice(600).forEach((o) => atlasNote(o, figureOf(o) ? 'outline-cap-600:in-figure' : 'outline-cap-600'));
-    layout.outlines.slice(200).forEach((o) => atlasNote(o, figureOf(o) ? 'outline-cap-200:in-figure' : 'outline-cap-200'));
+    if ((window.__adr2Off || {}).outlineCap) layout.outlines.slice(200).forEach((o) => atlasNote(o, figureOf(o) ? 'outline-cap-200:in-figure' : 'outline-cap-200'));
   }
   atoms.push(...outlined);
   // 画成填充轮廓的字（= 的两横、1 的竖笔和底座）同时被读成了横线、竖线。字已经认出来了，这些线属于字本身，不再当分数线、上划线用。
