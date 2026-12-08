@@ -355,6 +355,8 @@
     ] },
     { file: 'MAV/2010 MAV Exam 2.pdf', corpus: true, note: 'ATLAS：认不准的轮廓弃权（1 不是 ]）', checks: [
       { s: '1', n: 17, lacks: ['\\frac{]}{3}'] },
+      // θ 不被否决，交给中间一横的证据改成 0：S₀ 的下标 0 不能变成 �。
+      { s: '1', n: 16, lacks: ['S�=['] },
     ] },
     // TITAN P2 ATLAS：MathType 的高方括号画成同一列上下相接的三段轮廓（⎡、细竖条、⎣），以前按 unknown-shape 丢掉，
     // 边被读成竖线和上划线，矩阵成了 \overline{||}。

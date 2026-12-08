@@ -3772,7 +3772,8 @@ function tildeGlyph(outline) {
 // 打平不算反证（θ 和 0 只差 0.021，后面没有中间一横的 θ 会改成 0）；和拉丁字母同形的希腊字母不在全套参考里，交给后面的同形字母路线。
 let outlineFullRefs = null;
 function confirmRelaxed(signature, ch) {
-  if (ch === UNKNOWN_GLYPH || (window.__adr2Off || {}).relaxedConfirm || (LOOKALIKE_GREEK + 'ι').includes(ch)) return ch;
+  // θ 和 0 交给后面专门的中间一横证据（没有横的 θ 改成 0），这里不否决（MAV 2010 Exam 2 Q16 的 S₀：全套参考里 0 领先 θ 0.035）。
+  if (ch === UNKNOWN_GLYPH || (window.__adr2Off || {}).relaxedConfirm || (LOOKALIKE_GREEK + 'ι').includes(ch) || /^[θϑ]$/.test(ch)) return ch;
   if (!outlineFullRefs) {
     outlineFullRefs = [...IMAGE_REFS, ...GLYPH_REFS.filter((ref) => !IMAGE_REFS.some((other) => other.ch === ref.ch))]
       .filter((ref) => !LOOKALIKE_GREEK.includes(ref.ch));
