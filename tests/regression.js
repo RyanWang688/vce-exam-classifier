@@ -346,6 +346,7 @@
     { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS：分段画的高方括号', checks: [
       { s: '1', n: 3, hasLine: ['B. \\(T\\left( \\begin{bmatrix} x \\\\ y \\end{bmatrix} \\right)=\\begin{bmatrix} 0.5 & 0 \\\\ 0 & -1 \\end{bmatrix}\\begin{bmatrix} x \\\\ y \\end{bmatrix}+\\begin{bmatrix} 0 \\\\ 3 \\end{bmatrix}',
         'C. \\(T\\left( \\begin{bmatrix} x \\\\ y \\end{bmatrix} \\right)=\\begin{bmatrix} 2 & 0 \\\\ 0 & -1 \\end{bmatrix}\\begin{bmatrix} x \\\\ y \\end{bmatrix}+\\begin{bmatrix} 0 \\\\ -3 \\end{bmatrix}'], lacks: ['\\overline{||}0.5'] },
+      { s: '1', n: 19, hasLine: ['A. \\(\\begin{bmatrix} 1 & 1 \\\\ 2 & 4 \\end{bmatrix}\\begin{bmatrix} a \\\\ b \\end{bmatrix}=\\begin{bmatrix} 0.5 \\\\ 1.0 \\end{bmatrix}', 'E. \\(\\begin{bmatrix} 1 & 2 \\\\ 1 & 4 \\end{bmatrix}\\begin{bmatrix} a \\\\ b \\end{bmatrix}=\\begin{bmatrix} 1.0 \\\\ 0.25 \\end{bmatrix}'] },
     ] },
     // TITAN P2 ATLAS：过山车图下面一行的轮廓方程被字形轮廓接力连进图形区，按“图里的字”丢掉，输出成 “by the equation , where”。
     { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS：图下面的轮廓方程不属于图', checks: [
