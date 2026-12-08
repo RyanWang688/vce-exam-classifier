@@ -3771,7 +3771,58 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
   const inFigure = (o) => figures.some((f) => o.x0 >= f.x0 && o.x1 <= f.x1 && o.y0 >= f.y0 && o.y1 <= f.y1);
   // 斜线拼成的根号，左下那个小钩常是单独的填充轮廓：它属于根号，不是夹在公式中间的未知符号（√ 前多一个 �）。
   const inRadicalHook = (o) => radicals.some((r) => r.ruleX0 !== undefined && o.x0 >= r.x0 - 1 && o.x1 <= r.ruleX0 + 0.5 && o.y0 >= r.y0 - 0.5 && o.y1 <= r.bottom + 1);
-  const text = outlineTextAtoms(outlines, atoms, inFigure, rules, docRefs);
+  const bracketPieces = new Set();
+  // TITAN P2 ATLAS：MathType 的高方括号也画成同一列上下相接的几段轮廓：上段 ⎡/⎤（一条竖笔加顶上一横，没有曲线）、
+  // 中间若干条细竖条、下段 ⎣/⎦（竖笔加底下一横）。认不出时它们按 unknown-shape 被丢，边又被读成竖线和上划线，
+  // 矩阵成了 \overline{||}（MAV 2009 (CAS) Exam 2 S1 Q3）。只按每段自己的形状认：竖笔贯通整段的一侧是括号的开口反面，
+  // 横笔在顶上的是上段、在底下的是下段。
+  // 放在文字路线之前：中间的细竖条会先被文字路线猜成 |，整列就拼不起来了。
+  if (!(window.__adr2Off || {}).stackedBracket) {
+    const free = outlines.slice(0, 200).filter((o) => !inFigure(o) && o.steps && !o.wide && !o.steps.some((step) => step.curve));
+    const corner = (o) => {
+      const w = o.x1 - o.x0;
+      const h = o.y1 - o.y0;
+      if (w < 2 || w > 8 || h < 6 || h > 40 || o.steps.filter((step) => !step.close && !step.curve && !step.line).length !== 1) return null;
+      const points = o.steps.flatMap((step) => step.points);
+      const span = (list) => (list.length ? Math.max(...list.map((p) => p[1])) - Math.min(...list.map((p) => p[1])) : 0);
+      const edge = Math.min(1.2, w * 0.3);
+      const leftFull = span(points.filter((p) => p[0] <= o.x0 + edge)) >= h * 0.9;
+      const rightFull = span(points.filter((p) => p[0] >= o.x1 - edge)) >= h * 0.9;
+      if (leftFull === rightFull) return null;
+      // 开口一侧的点（横笔的端头）只能在顶端或底端
+      const tip = points.filter((p) => (leftFull ? p[0] >= o.x1 - edge : p[0] <= o.x0 + edge));
+      const thin = Math.max(1.2, h * 0.12);
+      const atTop = tip.every((p) => p[1] <= o.y0 + thin);
+      const atBottom = tip.every((p) => p[1] >= o.y1 - thin);
+      if (atTop === atBottom) return null;
+      return { ch: leftFull ? '[' : ']', top: atTop };
+    };
+    const extender = (o) => o.x1 - o.x0 < 1.2 && o.y1 - o.y0 >= 4;
+    free.forEach((first) => {
+      const head = corner(first);
+      if (!head || !head.top || bracketPieces.has(first)) return;
+      const stroke = (o) => (head.ch === '[' ? Math.abs(o.x0 - first.x0) <= 0.4 : Math.abs(o.x1 - first.x1) <= 0.4);
+      const chain = [first];
+      let last = first;
+      for (;;) {
+        const next = free.find((o) => !chain.includes(o) && !bracketPieces.has(o) && stroke(o) && o.y0 > last.y0 && o.y0 <= last.y1 + 1 && o.y0 >= last.y1 - (last.y1 - last.y0) * 0.5);
+        if (!next) return;
+        chain.push(next);
+        if (extender(next)) { last = next; continue; }
+        const tail = corner(next);
+        if (!tail || tail.top || tail.ch !== head.ch || Math.abs((next.x1 - next.x0) - (first.x1 - first.x0)) > 0.6) return;
+        break;
+      }
+      chain.forEach((o) => bracketPieces.add(o));
+      const y0 = first.y0;
+      const y1 = chain[chain.length - 1].y1;
+      const size = 12;
+      added.push({ ch: head.ch, x0: Math.min(...chain.map((o) => o.x0)), x1: Math.max(...chain.map((o) => o.x1)), y: (y0 + y1) / 2 + size * 0.28, size, top: y0, bottom: y1,
+        italic: false, bold: false, symbol: true, stacked: true, delim: true, tallGlyph: true, fromOutline: true });
+    });
+  }
+  const text = outlineTextAtoms(outlines, atoms, (o) => inFigure(o) || bracketPieces.has(o), rules, docRefs);
+  bracketPieces.forEach((o) => text.used.add(o));
   added.push(...text.added);
   // TITAN P1：MathType 的高圆括号画成三段轮廓：上钩、中间一条细竖条、下钩，同一列上下相接。上下两钩都带曲线，
   // 钩往右弯是 (，往左弯是 )。认成一个高括号；这几段的竖边不再当绝对值竖线（见 layoutRows 的 curvedOwner）。

@@ -341,6 +341,12 @@
     { file: '2023/MAV/2023-mav-exam-2.pdf', corpus: true, note: 'ATLAS：坐标图的标注属于图', checks: [
       { s: 'A', n: 12, lacks: ['O(0,0'] },
     ] },
+    // TITAN P2 ATLAS：MathType 的高方括号画成同一列上下相接的三段轮廓（⎡、细竖条、⎣），以前按 unknown-shape 丢掉，
+    // 边被读成竖线和上划线，矩阵成了 \overline{||}。
+    { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS：分段画的高方括号', checks: [
+      { s: '1', n: 3, hasLine: ['B. \\(T\\left( \\begin{bmatrix} x \\\\ y \\end{bmatrix} \\right)=\\begin{bmatrix} 0.5 & 0 \\\\ 0 & -1 \\end{bmatrix}\\begin{bmatrix} x \\\\ y \\end{bmatrix}+\\begin{bmatrix} 0 \\\\ 3 \\end{bmatrix}',
+        'C. \\(T\\left( \\begin{bmatrix} x \\\\ y \\end{bmatrix} \\right)=\\begin{bmatrix} 2 & 0 \\\\ 0 & -1 \\end{bmatrix}\\begin{bmatrix} x \\\\ y \\end{bmatrix}+\\begin{bmatrix} 0 \\\\ -3 \\end{bmatrix}'], lacks: ['\\overline{||}0.5'] },
+    ] },
     // TITAN P2 ATLAS：过山车图下面一行的轮廓方程被字形轮廓接力连进图形区，按“图里的字”丢掉，输出成 “by the equation , where”。
     { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS：图下面的轮廓方程不属于图', checks: [
       { s: '2', n: 1, hasLine: ['equation\\(d=A\\sin(nx)+B\\),where'] },
