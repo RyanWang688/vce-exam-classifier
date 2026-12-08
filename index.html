@@ -3732,7 +3732,8 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
     });
   }
   outlines.slice(0, 200).forEach((outline) => {
-    if (text.used.has(outline) || outline.wide) return;
+    if (text.used.has(outline)) return;
+    if (outline.wide) { atlasNote(outline, 'wide-unread'); return; }
     // 向量箭头：自己拥有自己的边（横杆不再当上划线），交给 applyArrows 盖到下面的字母上。
     // 只有正下方紧贴着字母时才是向量箭头；同一行里的箭头（f: R → R）照旧走字形匹配。
     // 放在“图里的轮廓不要”之前：MathType 公式外面常有一个画出来的框，被当成图（MAV 2001 Exam 1 Q1 的 OA⃗、OB⃗ 在框里，
@@ -3759,7 +3760,7 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
         return;
       }
     }
-    if (inFigure(outline) || inRadicalHook(outline)) return;
+    if (inFigure(outline) || inRadicalHook(outline)) { atlasNote(outline, inFigure(outline) ? 'in-figure' : 'radical-hook'); return; }
     // 向量下方的波浪线：正上方紧贴着一个字母。
     const letterAbove = (a) => /^\p{L}$/u.test(a.ch || '') && outline.y0 - a.bottom >= -0.5 && outline.y0 - a.bottom <= a.size * 0.4 &&
       Math.min(a.x1, outline.x1) - Math.max(a.x0, outline.x0) >= (outline.x1 - outline.x0) * 0.5;
@@ -3781,9 +3782,9 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
     const below = (a) => !(window.__adr2Off || {}).nearBelow && !a.fromOutline && outline.y0 > a.y + a.size * 0.4;
     const near = neighbours.filter((a) => Math.abs(a.y - a.size * 0.3 - middle) <= a.size * 1.4 && gapTo(a) <= a.size * 2.2 && !below(a))
       .sort((a, b) => gapTo(a) + Math.abs(a.y - middle) - gapTo(b) - Math.abs(b.y - middle))[0];
-    if (!near) return;
+    if (!near) { atlasNote(outline, 'no-neighbour'); return; }
     const signature = outlineSignature(outline, near.y, near.size);
-    if (!signature) return;
+    if (!signature) { atlasNote(outline, 'no-signature'); return; }
     const tall = outline.y1 - outline.y0 > near.size * 1.05;
     // 高括号比例被拉长，只能比形状；轮廓来自另一种字体，形状也要放宽。
     let ch = tall ? matchGlyph(signature, GLYPH_REFS, 0.25) : (() => {
@@ -3828,10 +3829,10 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
         Math.max(0, a.x0 - outline.x1, outline.x0 - a.x1) <= near.size * 0.5 && Math.abs((a.bottom - a.top) - (outline.y1 - outline.y0)) <= near.size * 0.4);
       // 同形字母已经是“像一个字”的证据：上标位置（sin⁻¹ 的 1）也保留，只要求大小像字。
       const charSized = outline.y1 - outline.y0 >= 2 && outline.y1 - outline.y0 <= near.size * 1.1;
-      if (!(lookalike && charSized) && (!glyphSized || !((leftSide && rightSide) || outlineNeighbour))) return;
+      if (!(lookalike && charSized) && (!glyphSized || !((leftSide && rightSide) || outlineNeighbour))) { atlasNote(outline, 'unknown-shape'); return; }
     }
     const delimiter = tall && hasChar('()[]{}', ch);
-    if (tall && !delimiter) return;
+    if (tall && !delimiter) { atlasNote(outline, 'tall-not-delimiter'); return; }
     const piece = Boolean(STACK_PIECES[ch] || ch === '⎪'); // 高括号的上下段，交给 mergeStacks 合并。
     added.push({
       ch: shape, x0: outline.x0, x1: outline.x1, y: piece ? outline.y0 + near.size * 0.75 : delimiter ? middle + near.size * 0.28 : near.y, size: near.size,
@@ -5089,27 +5090,165 @@ function splitByRegions(bands, items, mid) {
   return [...groups, rest];
 }
 
+// TITAN P2 ATLAS L0：原始证据层（影子模式，只记录，不改变任何输出）。
+// 每页的原始字形、轮廓、笔画、横线、竖线、根号、括号、图形区各编一个 ID（页:类型序号），记录冻结后不再修改。
+// 结构识别各步骤按空间包含关系把来源 ID 传给新生成的盒子（atom.src），最后核对每个原始节点的去向：
+// used（进了输出的行）、excluded（有明确理由排除：页码、页边竖排字、图里的标签……）、dropped（丢了，记下丢在哪一步）。
+// window.__atlasOff = true 时完全不记录（对照用）。
+const ATLAS = { version: 'L0-1', pages: new Map(), current: null };
+const atlasIds = new WeakMap();
+const ATLAS_CONTENT = new Set(['g', 'o', 's', 'x']); // 字形、轮廓、笔画、OCR / 补充字：丢了就是内容丢了。
+function atlasBeginPage(number) {
+  if (window.__atlasOff) { ATLAS.current = null; return null; }
+  const page = { number, nodes: [], objs: [], notes: new Map(), used: new Set(), excluded: new Map(), route: 'vector' };
+  ATLAS.pages.set(number, page);
+  ATLAS.current = page;
+  return page;
+}
+function atlasNode(kind, obj, box, extra = {}) {
+  const page = ATLAS.current;
+  if (!page || !obj) return null;
+  if (atlasIds.has(obj)) return atlasIds.get(obj);
+  const id = `p${page.number}:${kind}${page.nodes.length}`;
+  const r = (v) => Math.round(v * 100) / 100;
+  page.nodes.push(Object.freeze({ id, kind, x0: r(box.x0), y0: r(box.y0), x1: r(box.x1), y1: r(box.y1), ...extra }));
+  page.objs.push(obj);
+  atlasIds.set(obj, id);
+  return id;
+}
+const atlasId = (obj) => (obj && atlasIds.get(obj)) || null;
+function atlasNote(obj, reason) {
+  const page = ATLAS.current;
+  const id = atlasId(obj);
+  if (page && id && !page.notes.has(id)) page.notes.set(id, reason);
+}
+function atlasExclude(ids, reason) {
+  const page = ATLAS.current;
+  if (page) ids.forEach((id) => { if (!page.excluded.has(id)) page.excluded.set(id, reason); });
+}
+const atlasBox = (a) => ({ x0: a.x0, x1: a.x1, y0: a.top !== undefined ? a.top : a.y - (a.size || 10) * 0.72, y1: a.bottom !== undefined ? a.bottom : a.y });
+const atlasInside = (inner, outer, slack = 1) => inner.x0 >= outer.x0 - slack && inner.x1 <= outer.x1 + slack && inner.y0 >= outer.y0 - slack && inner.y1 <= outer.y1 + slack;
+// 一步结构识别前后：被消耗的原子把来源交给空间上包含它的新盒子；没有盒子接收的记下“在这一步被丢掉”。
+function atlasStage(name, input, output) {
+  if (!ATLAS.current) return output;
+  const inSet = new Set(input);
+  const outSet = new Set(output);
+  const consumed = input.filter((a) => !outSet.has(a) && (a.src || []).length);
+  const produced = output.filter((a) => !inSet.has(a));
+  consumed.forEach((a) => {
+    const box = atlasBox(a);
+    const centre = { x0: (box.x0 + box.x1) / 2, x1: (box.x0 + box.x1) / 2, y0: (box.y0 + box.y1) / 2, y1: (box.y0 + box.y1) / 2 };
+    let hosts = produced.filter((p) => atlasInside(centre, atlasBox(p), 1.5));
+    if (!hosts.length) {
+      // 中心不在任何新盒子里（向量箭头比下面的字母长）：交给和它重叠最多的新盒子。
+      const overlap = (p) => {
+        const q = atlasBox(p);
+        return Math.max(0, Math.min(box.x1, q.x1) - Math.max(box.x0, q.x0)) * Math.max(0, Math.min(box.y1, q.y1) - Math.max(box.y0, q.y0));
+      };
+      const best = produced.map((p) => [p, overlap(p)]).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1])[0];
+      if (best) hosts = [best[0]];
+    }
+    if (!hosts.length) {
+      // 没有新盒子（重音、波浪号挂到字母上，改的是字母的 marks）：交给横向有重叠、距离不到一个字号的最近原子。
+      const reach = a.size || 10;
+      const gap = (p) => {
+        const q = atlasBox(p);
+        const overlapX = Math.min(box.x1, q.x1) - Math.max(box.x0, q.x0);
+        if (overlapX < Math.min(box.x1 - box.x0, q.x1 - q.x0) * 0.3) return Infinity;
+        return Math.max(0, q.y0 - box.y1, box.y0 - q.y1);
+      };
+      const near = output.filter((p) => p !== a).map((p) => [p, gap(p)]).filter(([, v]) => v <= reach).sort((x, y) => x[1] - y[1])[0];
+      if (near) hosts = [near[0]];
+    }
+    if (!hosts.length) { a.src.forEach((id) => ATLAS.current.notes.has(id) || ATLAS.current.notes.set(id, `stage:${name}`)); return; }
+    hosts.forEach((p) => { p.src = [...new Set([...(p.src || []), ...a.src])]; });
+  });
+  return output;
+}
+// 新生成、没有来源的原子（画出来的竖线、括号、轮廓字）：按空间关系对回原始节点。
+function atlasAttach(atoms, kinds) {
+  const page = ATLAS.current;
+  if (!page) return;
+  const pool = page.nodes.filter((n) => kinds.includes(n.kind));
+  atoms.forEach((a) => {
+    if ((a.src || []).length) return;
+    const box = atlasBox(a);
+    const ids = pool.filter((n) => atlasInside(n, box, 0.6) || atlasInside(box, n, 0.6)).map((n) => n.id);
+    if (ids.length) a.src = ids;
+  });
+}
+function atlasEndPage() {
+  ATLAS.current = null;
+}
+function atlasFates(page) {
+  return page.nodes.map((node) => {
+    if (page.used.has(node.id)) return { node, fate: 'used' };
+    if (page.excluded.has(node.id)) return { node, fate: 'excluded', reason: page.excluded.get(node.id) };
+    return { node, fate: 'dropped', reason: page.notes.get(node.id) || 'unreached' };
+  });
+}
+function atlasSummary() {
+  const byKind = {};
+  const dropped = [];
+  let pages = 0;
+  ATLAS.pages.forEach((page) => {
+    pages += 1;
+    atlasFates(page).forEach(({ node, fate, reason }) => {
+      const k = byKind[node.kind] || (byKind[node.kind] = { total: 0, used: 0, excluded: {}, dropped: {} });
+      k.total += 1;
+      if (fate === 'used') k.used += 1;
+      else k[fate][reason] = (k[fate][reason] || 0) + 1;
+      if (fate === 'dropped' && ATLAS_CONTENT.has(node.kind) && page.route === 'vector') dropped.push({ ...node, page: page.number, reason });
+    });
+  });
+  const routes = {};
+  ATLAS.pages.forEach((page) => { routes[page.route] = (routes[page.route] || 0) + 1; });
+  return { version: ATLAS.version, pages, routes, by_kind: byKind, dropped_content: dropped.length, dropped: dropped.slice(0, 300) };
+}
+
 function layoutRows(layout, viewport, number) {
   // 合并重复横线之前的原始边：细矩形的上下两条边相距不到 1，合并后只剩一条，字形归属要用原始的两条。
   const rawRules = layout.rules;
+  const atlas = atlasBeginPage(number);
+  if (atlas) {
+    layout.glyphs.forEach((g) => { if (g.ch && g.ch.trim()) atlasNode('g', g, { x0: g.x0, x1: g.x1, y0: g.y - g.size * 0.72, y1: g.y + g.size * 0.22 }, { ch: g.ch, font: g.fontName || '' }); });
+    (layout.strokes || []).forEach((m) => atlasNode('s', m, { x0: m.x0, x1: m.x1, y0: m.top, y1: m.bottom }, { ch: m.ch }));
+    (layout.extraAtoms || []).forEach((a) => atlasNode('x', a, atlasBox(a), { ch: a.ch }));
+    rawRules.forEach((r) => atlasNode('r', r, r));
+    (layout.bars || []).forEach((b) => atlasNode('b', b, b));
+    (layout.radicals || []).forEach((m) => atlasNode('q', m, { x0: m.x0, x1: m.x1, y0: m.y0, y1: m.bottom !== undefined ? m.bottom : m.y1 }));
+    (layout.brackets || []).forEach((m) => atlasNode('k', m, m));
+    (layout.figures || []).forEach((f) => atlasNode('f', f, f));
+  }
   layout = assemblePrimitives(layout);
+  if (atlas) layout.radicals.forEach((m) => atlasNode('q', m, { x0: m.x0, x1: m.x1, y0: m.y0, y1: m.bottom !== undefined ? m.bottom : m.y1 }));
   pageBlanks = layout.glyphs.filter((g) => g.ch !== undefined && !g.ch.trim());
-  const seen = new Set();
+  const seen = new Map();
   const atoms = [];
   layout.glyphs.forEach((glyph) => {
     if (!glyph.ch || !glyph.ch.trim()) return;
     // 页边竖排的 “NO WRITING…” 是大号字，不属于题目。
-    if (glyph.size >= 18 && (glyph.x1 < 30 || glyph.x0 > viewport.width - 30)) return;
+    if (glyph.size >= 18 && (glyph.x1 < 30 || glyph.x0 > viewport.width - 30)) { if (atlas) atlasExclude([atlasId(glyph)], 'margin-vertical'); return; }
     const key = `${glyph.ch}|${Math.round(glyph.x0 * 2)}|${Math.round(glyph.y * 2)}`; // 加粗有时靠重复绘制。
-    if (seen.has(key)) return;
-    seen.add(key);
-    atoms.push(makeAtom(glyph));
+    if (seen.has(key)) {
+      // 重复绘制的同一个字：内容由第一次绘制的那个字带进输出，这一份记到它名下。
+      if (atlas) seen.get(key).src.push(atlasId(glyph));
+      return;
+    }
+    const atom = makeAtom(glyph);
+    if (atlas) atom.src = [atlasId(glyph)];
+    seen.set(key, atom);
+    atoms.push(atom);
   });
   // 页码是一组居中的数字，不能跟下一行连成上标。
   const pageNumbers = atoms.filter((a) => /^\d$/.test(a.ch) && (a.y < viewport.height * 0.075 || a.y > viewport.height * 0.94) &&
     Math.abs(centerX(a) - viewport.width / 2) < viewport.width * 0.08 &&
     !atoms.some((b) => !/^\d$/.test(b.ch) && Math.abs(b.y - a.y) < 1.5 && Math.abs(centerX(b) - centerX(a)) < viewport.width * 0.2));
   pageNumbers.forEach((a) => atoms.splice(atoms.indexOf(a), 1));
+  if (atlas) {
+    atlasExclude(pageNumbers.flatMap((a) => a.src || []), 'page-number');
+    (layout.extraAtoms || []).forEach((a) => { a.src = [atlasId(a)].filter(Boolean); });
+  }
   const strayBars = [];
   atoms.push(...(layout.extraAtoms || []));
   // 单独一条弧线多半是图里的曲线，括号必须成对出现。
@@ -5121,8 +5260,10 @@ function layoutRows(layout, viewport, number) {
     atoms.push({
       ch: mark.ch, x0: mark.x0, x1: mark.x1, y: (mark.top + mark.bottom) / 2 + size * 0.28, size, top: mark.top, bottom: mark.bottom,
       italic: false, bold: false, symbol: true, stacked: true, delim: !isIntegral, tallGlyph: true,
+      ...(atlas ? { src: [atlasId(mark)].filter(Boolean) } : {}),
     });
   });
+  if (atlas) (layout.strokes || []).filter((m) => !paired.includes(m)).forEach((m) => atlasNote(m, 'unpaired-stroke'));
   // 同一份卷文字层里的字母、数字（同一套字体）：只在有轮廓认不出时才渲染，作为补充参考字形。
   // 先登记本页的字形（只记字体和码位，不渲染）；有轮廓认不出时才把登记过的字形渲染成参考。
   layout.glyphs.forEach((g) => {
@@ -5144,7 +5285,17 @@ function layoutRows(layout, viewport, number) {
     return pageRefs;
   };
   layout.outlines = (layout.outlines || []).flatMap(peelOutlineBracket);
+  if (atlas) {
+    layout.outlines.forEach((o) => atlasNode('o', o, o, o.wide ? { wide: true } : {}));
+  }
   const outlined = outlineAtoms(layout.outlines, atoms, layout.figures.filter((f) => (f.x1 - f.x0) * (f.y1 - f.y0) < viewport.width * viewport.height * 0.45), rawRules, layout.radicals, docRefs);
+  if (atlas) {
+    atlasAttach(outlined, ['o']);
+    // outlineTextAtoms 只看前 600 块、outlineAtoms 只看前 200 块轮廓（两处里面记下的理由优先）。
+    const figureOf = (o) => (layout.figures || []).some((f) => o.x0 >= f.x0 && o.x1 <= f.x1 && o.y0 >= f.y0 && o.y1 <= f.y1);
+    layout.outlines.slice(600).forEach((o) => atlasNote(o, figureOf(o) ? 'outline-cap-600:in-figure' : 'outline-cap-600'));
+    layout.outlines.slice(200).forEach((o) => atlasNote(o, figureOf(o) ? 'outline-cap-200:in-figure' : 'outline-cap-200'));
+  }
   atoms.push(...outlined);
   // 画成填充轮廓的字（= 的两横、1 的竖笔和底座）同时被读成了横线、竖线。字已经认出来了，这些线属于字本身，不再当分数线、上划线用。
   // TITAN P1：一整块宽轮廓（一串字）自己的边也不当横线、竖线，认没认出都一样（MAV 2009 Exam 1 Q9：≤≤ 的边成了两个 −）。
@@ -5197,6 +5348,7 @@ function layoutRows(layout, viewport, number) {
       });
     });
   });
+  if (atlas) atlasAttach(atoms.filter((a) => a.ch === '|'), ['b']);
   // ADR-002：结构识别按区域进行（选项各自一个区域），区域之间不互相拿字形和横线。
   // window.__adr2Off = { regions: true, dashes: true } 只用于实验对照（定位是哪一部分改变了结果），正式运行不设置。
   const off = window.__adr2Off || {};
@@ -5208,14 +5360,23 @@ function layoutRows(layout, viewport, number) {
   const regionRadicals = splitByRegions(bands, layout.radicals, (r) => (r.y0 + r.bottom) / 2);
   const regionBrackets = splitByRegions(bands, layout.brackets, (r) => (r.y0 + r.y1) / 2);
   let list = [];
+  if (atlas) {
+    const placed = new Set(regionAtoms.flat());
+    atoms.filter((a) => !placed.has(a)).forEach((a) => (a.src || []).forEach((id) => atlas.notes.has(id) || atlas.notes.set(id, 'no-region')));
+  }
+  // atlasStage 只记录来源，原样返回这一步的结果。
+  const stage = atlas ? (name, input, output) => atlasStage(name, input, output) : (name, input, output) => output;
   regionAtoms.forEach((part, k) => {
-    let region = mergeStacks(applyAccents(part)).concat(bracketAtoms(regionBrackets[k]));
-    region = applyRules(region, regionRules[k], layout.bars, regionRadicals[k]);
-    region = applyBigOperators(region);
-    region = applyDelimiters(region);
+    const accented = stage('accents', [...part], applyAccents(part));
+    const brackets = bracketAtoms(regionBrackets[k]);
+    if (atlas) atlasAttach(brackets, ['k']);
+    let region = stage('stacks', [...accented], mergeStacks(accented)).concat(brackets);
+    region = stage('rules', [...region], applyRules(region, regionRules[k], layout.bars, regionRadicals[k]));
+    region = stage('bigOperators', [...region], applyBigOperators(region));
+    region = stage('delimiters', [...region], applyDelimiters(region));
     list.push(...region);
   });
-  list = applyTables(list, layout.rules, layout.bars, layout.figures);
+  list = stage('tables', [...list], applyTables(list, layout.rules, layout.bars, layout.figures));
   const rows = [];
   const footers = [];
   splitLines(list).forEach((line) => {
@@ -5249,6 +5410,21 @@ function layoutRows(layout, viewport, number) {
       return keep;
     });
     const text = kept.map((segment) => renderLine(segment)).join(' ').replace(/\s+/g, ' ').trim();
+    if (atlas) {
+      // 原子按中心落在哪一段判断是否进了输出；整行没有文字时全部算丢。
+      const span = (segment) => [Math.min(...segment.map((a) => a.x0)), Math.max(...segment.map((a) => a.x1))];
+      const keptSpans = text ? kept.map(span) : [];
+      const footerSet = new Set(footers);
+      const footerSpans = segments.filter((segment) => segment.some((a) => footerSet.has(a))).map(span);
+      line.atoms.forEach((a) => {
+        const x = centerX(a);
+        const within = (spans) => spans.some(([x0, x1]) => x >= x0 - 0.5 && x <= x1 + 0.5);
+        const ids = a.src || [];
+        if (within(keptSpans)) ids.forEach((id) => atlas.used.add(id));
+        else if (!text && kept.length) ids.forEach((id) => atlas.notes.has(id) || atlas.notes.set(id, 'empty-line'));
+        else atlasExclude(ids, within(footerSpans) ? 'footer' : 'figure-segment');
+      });
+    }
     if (!text) return;
     const problems = mathProblems(text);
     if (items.some((item) => item.unsure)) problems.push('上下标没有对应的字符');
@@ -5269,6 +5445,16 @@ function layoutRows(layout, viewport, number) {
   });
   rows.sort((a, b) => a.y - b.y || a.left - b.left);
   rows.pageNumbers = [...pageNumbers, ...footers]; // 切题截图时要涂掉。
+  if (atlas) {
+    // 横线、竖线、根号、括号不是内容本身：被结构识别用上（分数线、根号）的算 used，其余记 unused。
+    atlas.objs.forEach((obj, i) => {
+      const node = atlas.nodes[i];
+      if ('rbqk'.includes(node.kind) && obj.used) atlas.used.add(node.id);
+      else if ('rbqkf'.includes(node.kind) && !atlas.used.has(node.id)) atlasExclude([node.id], node.kind === 'f' ? 'figure-region' : 'structure-unused');
+    });
+    atlas.objs = [];
+    atlasEndPage();
+  }
   return rows;
 }
 
@@ -5812,6 +5998,8 @@ async function readPdfRows(onPage = () => {}) {
   documentTurn = null;
   documentRefGlyphs = new Map();
   uprightVotes = 0;
+  ATLAS.pages = new Map();
+  ATLAS.current = null;
   const glyphEvidence = new Map(); // 第 50-B 轮：每个不是直接用 PDF 编码得到的字形，字从哪里来、有没有候选。
   const recodedFamilies = new Set(); // TITAN P1：整份卷里已经有字形证据的重新编码字体家族（证据可能在别的页）。
   for (let number = 1; number <= total; number++) {
@@ -5840,6 +6028,7 @@ async function readPdfRows(onPage = () => {}) {
         const scanned = await ocrPageCells(number, viewport);
         if (commonWordCount(scanned.map((cell) => cell.text).join(' ')) >= words + 8) {
           ocrCells.set(number, scanned);
+          if (ATLAS.pages.has(number)) ATLAS.pages.get(number).route = 'ocr-replaced';
           pages.push({ number, rows: attachPlainWords(bestOcrRows(number, viewport, scanned), scanned), height: viewport.height, width: viewport.width });
           continue;
         }
@@ -5868,6 +6057,7 @@ async function readPdfRows(onPage = () => {}) {
   if (state.meta) {
     state.meta.glyph_evidence = glyphEvidenceSummary(glyphEvidence);
     if (recodedFamilies.size) state.meta.glyph_evidence.recoded_font_families = [...recodedFamilies];
+    if (!window.__atlasOff) state.meta.atlas_l0 = atlasSummary();
   }
   return pages;
 }
