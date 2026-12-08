@@ -336,7 +336,7 @@
       { n: 3, lacks: ['\\cdot'] },
     ] },
     { file: '2019/NEAP/2019-neap-exam-2.pdf', corpus: true, note: 'ATLAS：受力图的标注属于图', checks: [
-      { s: 'A', n: 16, lacks: ['4\\ \\mathrm{N}'] },
+      { s: 'A', n: 16, lacks: ['respectively. \\(4\\ \\mathrm{N}'] },
     ] },
     { file: '2023/MAV/2023-mav-exam-2.pdf', corpus: true, note: 'ATLAS：坐标图的标注属于图', checks: [
       { s: 'A', n: 12, lacks: ['O(0,0'] },
