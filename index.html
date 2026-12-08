@@ -2842,15 +2842,19 @@ function trimGlyphChain(area, drawings, glyphs) {
     x0: Math.min(...core.map((d) => d.x0)), x1: Math.max(...core.map((d) => d.x1)),
     y0: Math.min(...core.map((d) => d.y0)), y1: Math.max(...core.map((d) => d.y1)),
   };
-  // 核心外面的文字层字形按基线分行；行的范围沿横向接上贴着它的字形轮廓（间距不超过 2 个字号），这些轮廓是正文里的公式。
+  // 核心外面的文字层字形按基线、再按字距（空隙超过 2 个字号就断开）分成一段段文字；段的范围沿横向接上贴着它的字形轮廓
+  // （间距不超过 2 个字号），这些轮廓是正文里的公式。离核心不到 16、又很短（不到 8 个字号宽）的段是图的标注
+  // （网络图节点旁的 source、sink，VCAA 2025 GM1 Q36），不当正文的证据；正文句子很长，紧挨着图也算（过山车方程那一句离 y 轴下端约 15）。
   const outside = glyphs.filter((g) => g.size > 0 && !g.isSpace && (g.unicode || '').trim() && !((g.x0 + g.x1) / 2 >= box.x0 - 2 && (g.x0 + g.x1) / 2 <= box.x1 + 2 &&
-    g.y >= box.y0 - 2 && g.y - g.size * 0.3 <= box.y1 + 2));
-  const rows = [];
+    g.y >= box.y0 - 2 && g.y - g.size * 0.3 <= box.y1 + 2)).sort((p, q) => p.x0 - q.x0);
+  const runs = [];
   outside.forEach((g) => {
-    const row = rows.find((r) => Math.abs(r.y - g.y) <= Math.min(r.size, g.size) * 0.25);
-    if (row) { row.x0 = Math.min(row.x0, g.x0); row.x1 = Math.max(row.x1, g.x1); row.size = Math.max(row.size, g.size); }
-    else rows.push({ y: g.y, size: g.size, x0: g.x0, x1: g.x1 });
+    const run = runs.find((r) => Math.abs(r.y - g.y) <= Math.min(r.size, g.size) * 0.25 && g.x0 - r.x1 <= Math.max(r.size, g.size) * 2);
+    if (run) { run.x1 = Math.max(run.x1, g.x1); run.size = Math.max(run.size, g.size); }
+    else runs.push({ y: g.y, size: g.size, x0: g.x0, x1: g.x1 });
   });
+  const gapToCore = (r) => Math.max(0, box.x0 - r.x1, r.x0 - box.x1, box.y0 - (r.y + r.size * 0.22), r.y - r.size * 0.72 - box.y1);
+  const rows = runs.filter((r) => gapToCore(r) > 16 || r.x1 - r.x0 >= r.size * 8);
   const onRow = new Set();
   rows.forEach((row) => {
     const top = row.y - row.size * 0.8;
