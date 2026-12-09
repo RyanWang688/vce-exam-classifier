@@ -96,6 +96,38 @@ Word 的公式直接读取原始结构，准确度最高。图片和扫描版的
 
 修过的问题都写在 `tests/regression.js` 里，改算法后要跑一遍，发现新问题时先加检查再改代码。用法写在文件开头。试卷不进仓库，只放在被忽略的 `tmp-fixtures/`。回归检查运行时换成内存题库，不会把测试卷存进真实题库。`tests/handwriting-check.js` 检查手写题（先运行 `tests/fetch-handwriting.ps1` 下载测试图片；默认只测本机部分，设 `window.__hwUseAi = true` 才调用 Gemini 并和标准答案逐题比较）。`tests/paper-check.js` 检查组卷规则，`tests/bank-check.js` 检查题库接口（升级旧格式、保存、删除、合并、导出导入）和 5000 题时的组卷速度，这两个不需要试卷文件。
 
+## 快照清理与推送（vce-bank）
+
+`tools/corpus/headless-run.mjs` 每次运行都在 `D:\workshop\vce-bank\baseNN` 生成一个快照。跑完后会自动调用 `tools/snapshot_housekeeping.py run`，按顺序做四件事：
+
+1. **磁盘检查**：可用空间低于 20 GB 时打印警告。低于 5 GB 时 headless-run 拒绝开始新快照。
+2. **对比**：最新快照和上一个比，结果写到 `<快照>/_report.md` 和 `_report.json`。内容有：新增、删除、修改的题目（按 `.bank.json` 判断），`.result.json` 指标，变好/变差的试卷，以及代码 commit。val 只计数，不列题目。结果文件里没有正确率字段，所以用"免复核率 = 1 − review / n"作为汇总指标。
+3. **推送**：把 json 复制到数据仓库 `D:\workshop\vce-bank-data`，提交并 `git push`。数据仓库里的布局是 `bank/`、`results/`、`reports/<快照>.md/.json` 和 `CHANGELOG.md`，`.gitignore` 排除图片。
+   - 数据仓库要自己先在 GitHub 建（私有）并 clone 到这个位置，脚本不会建仓库。
+   - 单个文件超过 50 MB 就停止。push 失败就停止，不删除任何东西。
+   - **默认不推送题目原文**：题干换成 `text_sha256`，题目改动仍然能看出来。要推原文，在 `.housekeeping.json` 里设 `"publish_full_text": true`。
+4. **清理**：保留最新 `KEEP_LATEST`（默认 3）个快照。以下快照不删：`vce-bank\.keep` 里列出的、没有出现在 `vce-bank\.published`（推送成功记录）里的、2 小时内改动过的、正在运行的。`_assets` 里没有被任何保留快照引用的图片也一起删。**默认只是 dry-run**，确认后再开启真删。
+
+图片不再复制到每个快照：它们按内容哈希写进共享的 `vce-bank\_assets\ab\<sha256>.jpg`，`bank.json` 的 `assets[].file` 指向 `../_assets/...`（相对路径，`path.join(快照目录, file)` 照样能用）。加 `--no-assets` 恢复旧行为，加 `--no-housekeeping` 跳过清理。
+
+```powershell
+# python 不在 PATH 时先设置：$env:VCE_PYTHON = "<python.exe 路径>"
+python tools/snapshot_housekeeping.py run                    # 对比 + 推送 + 清理（清理按配置，默认 dry-run）
+python tools/snapshot_housekeeping.py compare --latest base104
+python tools/snapshot_housekeeping.py publish --backfill     # 把所有未推送的快照按时间顺序推上去
+python tools/snapshot_housekeeping.py prune --dry-run        # 只看会删什么、腾出多少空间
+python tools/snapshot_housekeeping.py prune --apply --keep 5 # 真删，这次保留 5 个
+python -m unittest tests/test_snapshot_housekeeping.py
+```
+
+配置文件 `D:\workshop\vce-bank\.housekeeping.json`（可选）：
+
+```json
+{ "keep_latest": 3, "prune_apply": false, "data_repo": "D:\\workshop\\vce-bank-data", "publish_full_text": false }
+```
+
+脚本只删除 `D:\workshop\vce-bank\` 下直接一层的快照文件夹，不碰别的路径。
+
 ## 处理方式
 
 左上角可以选择 Google Gemini 或非 AI 模式。额度核对于 2026-11-06。

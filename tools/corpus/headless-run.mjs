@@ -60,6 +60,39 @@ const chrome = opt('chrome', ['C:/Program Files/Google/Chrome/Application/chrome
 const regression = flag('regression');
 if (!regression && (!version || !opt('out') || !splitPath)) { console.error('need --version --out --split (or --regression)'); process.exit(2); }
 if (!regression) fs.mkdirSync(out, { recursive: true });
+// disk guard: warn below 20 GB free on the output drive, refuse to start a new snapshot below 5 GB
+if (!regression) {
+  const st = fs.statfsSync(out);
+  const freeGb = (st.bavail * st.bsize) / 2 ** 30;
+  if (freeGb < 5) { console.error(`only ${freeGb.toFixed(1)} GB free on ${path.parse(out).root}; refusing to start a new snapshot (run tools/snapshot_housekeeping.py prune)`); process.exit(2); }
+  if (freeGb < 20) console.log(`${'!'.repeat(70)}\n!! LOW DISK: ${freeGb.toFixed(1)} GB free on ${path.parse(out).root}\n${'!'.repeat(70)}`);
+}
+// Shared image cache (default <out>/../_assets): snapshot/figure images are stored once, named by content hash
+// (ab/<sha256>.jpg); each run lists its images in <out>/_assets.manifest and its bank.json "file" fields point
+// there (../_assets/ab/<sha256>.jpg). --no-assets keeps the old behaviour (images inside the snapshot folder).
+const assetsDir = regression || flag('no-assets') ? null : path.resolve(opt('assets', path.join(path.dirname(out), '_assets')));
+const assetMap = new Map(); // original file name -> path relative to assetsDir
+const isImage = (name) => /\.(jpe?g|png)$/i.test(name);
+function storeAsset(name, buf) {
+  const hash = crypto.createHash('sha256').update(buf).digest('hex');
+  const rel = `${hash.slice(0, 2)}/${hash}${path.extname(name).toLowerCase()}`;
+  const file = path.join(assetsDir, rel);
+  if (!fs.existsSync(file)) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const tmp = `${file}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, buf);
+    try { fs.renameSync(tmp, file); } catch { fs.rmSync(tmp, { force: true }); }
+  } else {
+    fs.utimesSync(file, new Date(), new Date()); // fresh mtime: the cleaner never removes assets younger than 2 h
+  }
+  assetMap.set(name, rel);
+  fs.appendFileSync(path.join(out, '_assets.manifest'), `${name}\t${rel}\n`);
+}
+if (assetsDir && fs.existsSync(path.join(out, '_assets.manifest'))) { // resumed run
+  for (const line of fs.readFileSync(path.join(out, '_assets.manifest'), 'utf8').split('\n')) {
+    const [name, rel] = line.split('\t'); if (name && rel) assetMap.set(name, rel);
+  }
+}
 const servedCommit = checkoutCommit(ROOT);
 if (!regression && argv.includes('--root') && !(servedCommit || '').startsWith(String(version).split('+')[0])) {
   console.error(`--root ${ROOT} is at ${servedCommit}, not ${version}: refusing to label results with the wrong version`);
@@ -138,11 +171,17 @@ const server = http.createServer((req, res) => {
     if (req.method === 'POST') {
       const chunks = [];
       req.on('data', (c) => chunks.push(c));
-      req.on('end', () => { fs.writeFileSync(file, Buffer.concat(chunks)); res.end('ok'); });
+      req.on('end', () => {
+        const buf = Buffer.concat(chunks);
+        if (assetsDir && isImage(file)) storeAsset(path.basename(file), buf); else fs.writeFileSync(file, buf);
+        res.end('ok');
+      });
       return;
     }
-    if (!fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
-    return fs.createReadStream(file).pipe(res);
+    const mapped = assetsDir && assetMap.get(path.basename(file));
+    const served = mapped ? path.join(assetsDir, mapped) : file;
+    if (!fs.existsSync(served)) { res.statusCode = 404; return res.end(); }
+    return fs.createReadStream(served).pipe(res);
   }
   const file = path.join(ROOT, rel === '/' ? 'index.html' : rel);
   if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = 404; return res.end(); }
@@ -315,9 +354,33 @@ const summary = {
   resources: resources && { ...resources, samples: undefined },
   date: new Date().toISOString(), per_paper: results,
 };
+// point bank.json image references at the shared cache (relative, so path.join(snapshotDir, file) still works)
+if (assetsDir && assetMap.size) {
+  const relDir = path.relative(out, assetsDir).split(path.sep).join('/');
+  for (const f of fs.readdirSync(out).filter((n) => n.endsWith('.bank.json'))) {
+    const bank = JSON.parse(fs.readFileSync(path.join(out, f), 'utf8'));
+    let changed = false;
+    for (const a of bank.assets || []) {
+      const rel = a.file && assetMap.get(a.file);
+      if (rel) { a.file = `${relDir}/${rel}`; a.sha256 = path.basename(rel).split('.')[0]; changed = true; }
+    }
+    if (changed) fs.writeFileSync(path.join(out, f), JSON.stringify(bank));
+  }
+  summary.assets = { dir: assetsDir, files: assetMap.size, unique: new Set(assetMap.values()).size };
+}
 fs.writeFileSync(path.join(out, '_run.json'), JSON.stringify(summary, null, 1));
 if (resources) fs.writeFileSync(path.join(out, '_resources.json'), JSON.stringify(resources));
 console.log(`done: ${results.length} papers in ${Math.round(wall)} s (${summary.papers_per_minute}/min), system RAM in use at peak ${summary.machine.system_ram_used_peak_gb} GB`);
 if (lockFile && fs.existsSync(lockFile)) fs.unlinkSync(lockFile);
 console.log(`run ${runId}: integrity ${integrity}`);
+// housekeeping (compare -> publish -> prune, tools/snapshot_housekeeping.py); --no-housekeeping skips it.
+// Its outcome never changes this run's exit code. Python: $VCE_PYTHON, else python on PATH.
+if (!flag('no-housekeeping') && integrity === 'ok') {
+  const { spawnSync } = await import('node:child_process');
+  const py = [process.env.VCE_PYTHON, 'python3', 'python'].filter(Boolean)
+    .find((p) => spawnSync(p, ['--version'], { encoding: 'utf8' }).status === 0);
+  const hk = path.join(SCRIPT_ROOT, 'tools', 'snapshot_housekeeping.py');
+  if (!py) console.log(`housekeeping skipped: no python found (set VCE_PYTHON); run it by hand: python ${hk} run --latest ${path.basename(out)}`);
+  else spawnSync(py, ['-X', 'utf8', hk, 'run', '--latest', path.basename(out), '--bank-root', path.dirname(out)], { stdio: 'inherit', cwd: SCRIPT_ROOT });
+}
 process.exit(integrity === "ok" || !argv.includes("--root") ? 0 : 3);
