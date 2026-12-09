@@ -383,6 +383,20 @@
     { file: '2024/2024 Insight/2024 TE_Specialist Maths 1_Solns.pdf', corpus: true, knownParse: ['1', '3', '4', '5', '10'], note: 'ATLAS II：灯泡图标碎片不恢复成 +', checks: [
       { n: 1, lacks: ['+++'] }, { n: 5, lacks: ['+++'] },
     ] },
+    // ATLAS II L1：画成轮廓的高积分号（全套参考第一名 ∫、领先明显）恢复成竖直叠放的大运算符；旧规则在一侧找不到上下限时，
+    // 按上下限的顶边 / 底边贴着积分号补找。上下限 1 和 I、l 分不开，保留 �，不按数学上合理补成 1。
+    { file: '2009/MAV/2009 MAV Trial Exam 2.pdf', corpus: true, note: 'ATLAS II L1：轮廓积分号和上下限', checks: [
+      { s: '1', n: 10, has: ['\\int_{a}^{b}f(x)dx', '\\int_{a}^{b}f(x)dx+m', '\\int_{a}^{m}f(x)dx-b'] },
+      { s: '1', n: 14, has: ['\\pi \\int_{0}^{', '\\int_{�}^{2}4'] },
+    ] },
+    // ATLAS II L1：指数开头的负号画成一条短横线，抬在 e 的右上方、紧挨着小分数 x/2：按“宿主右上方、上标左边”的关系认成负号，
+    // 并进分数盒子；以前横线没人用，负号丢，x/2 隔着一个负号宽挂不上 e，成了单独一行。
+    { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS II L1：指数里的负号', checks: [
+      { s: '2', n: 2, has: ['2xe^{-\\frac{x}{2}}'] },
+    ] },
+    { file: 'MAV/2009 MAV Exam 2.pdf', corpus: true, note: 'ATLAS II L1：指数里的负号', checks: [
+      { s: '2', n: 2, has: ['2xe^{-\\frac{x}{2}}'] },
+    ] },
     // ATLAS II：题干 “The transformation T:R²→R² with rule” 下面紧挨着矩阵。T:R 和左边正文以正常字距相连，是正文，不是矩阵列标签。
     { file: 'MAV/2010 MAV Exam 1.pdf', corpus: true, note: 'ATLAS II：正文行不当矩阵列标签', checks: [
       { n: 7, lacks: ['The transformation \\(\\to R', 'overset{T:R}'] },

@@ -3927,6 +3927,26 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
         italic: false, bold: false, symbol: true, fromOutline: true });
       return;
     }
+    // 积分号的形状证据：全套参考里第一名是 ∫（位图差 ≤0.1）、领先第二名 ≥0.08、高度至少 1.3 个字号。只看形状，不看旁边有没有像上下限的小字。
+    // 认出时按笔画画的积分号一样，加成竖直叠放的大运算符（2009 MAV Trial 2 Q10、Q14 的积分号都是轮廓）。
+    const integralOutline = (o, sig, size) => {
+      if ((window.__adr2Off || {}).tallIntegral || o.y1 - o.y0 < size * 1.3) return false;
+      if (!outlineFullRefs) confirmRelaxed(sig, '?');
+      const best = new Map();
+      (outlineFullRefs || []).forEach((ref) => {
+        let differ = 0;
+        for (let i = 0; i < 144; i++) if (ref.bits[i] !== sig.bits[i]) differ += 1;
+        const k = ref.ch.normalize('NFKC');
+        if (!best.has(k) || differ < best.get(k)) best.set(k, differ);
+      });
+      const ranked = [...best.entries()].sort((p, q) => p[1] - q[1]);
+      if (!(ranked.length > 1 && ranked[0][0] === '∫' && ranked[0][1] / 144 <= 0.1 && (ranked[1][1] - ranked[0][1]) / 144 >= 0.08)) return false;
+      added.push({
+        ch: '∫', x0: o.x0, x1: o.x1, y: (o.y0 + o.y1) / 2 + size * 0.28, size, top: o.y0, bottom: o.y1,
+        italic: false, bold: false, symbol: true, stacked: true, delim: false, tallGlyph: true, fromOutline: true,
+      });
+      return true;
+    };
     const middle = (outline.y0 + outline.y1) / 2;
     const gapTo = (a) => Math.max(0, a.x0 - outline.x1, outline.x0 - a.x1);
     // TITAN P1：已经认出的轮廓字也算邻居（分子里的 π 挨着轮廓画的 3，基线跟着 3 走，而不是跟着下面一行的文字）。
@@ -3939,7 +3959,20 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
     const below = (a) => !(window.__adr2Off || {}).nearBelow && !a.fromOutline && outline.y0 > a.y + a.size * 0.4;
     const near = neighbours.filter((a) => Math.abs(a.y - a.size * 0.3 - middle) <= a.size * 1.4 && gapTo(a) <= a.size * 2.2 && !below(a))
       .sort((a, b) => gapTo(a) + Math.abs(a.y - middle) - gapTo(b) - Math.abs(b.y - middle))[0];
-    if (!near) { atlasNote(outline, 'no-neighbour'); return; }
+    if (!near) {
+      // ATLAS II L1：高轮廓的邻居只认差不多高的字；旁边只有正常大小的轮廓字（π∫(2cos…) 的 π）时找不到邻居。
+      // 只为积分号的形状测试，借任意大小的邻居定尺度（正常字号、比它矮 1.3 倍以上）；认不成积分号的照旧丢。
+      const nearAny = !(window.__adr2Off || {}).tallIntegral && [...atoms, ...text.added].filter((a) => !a.box && a.size > 0 &&
+        Math.abs(a.y - a.size * 0.3 - middle) <= a.size * 1.4 && gapTo(a) <= a.size * 2.2 && !below(a) && outline.y1 - outline.y0 >= a.size * 1.3)
+        .sort((a, b) => gapTo(a) + Math.abs(a.y - middle) - gapTo(b) - Math.abs(b.y - middle))[0];
+      const sig = nearAny ? outlineSignature(outline, nearAny.y, nearAny.size) : null;
+      if (sig) {
+        const ev = atlasGlyphEvidence(outline, sig, nearAny);
+        if (integralOutline(outline, sig, nearAny.size)) { if (ev) { ev.decision = '∫'; ev.reason = 'tall-integral-any-neighbour'; } return; }
+      }
+      atlasNote(outline, 'no-neighbour');
+      return;
+    }
     const signature = outlineSignature(outline, near.y, near.size);
     if (!signature) { atlasNote(outline, 'no-signature'); return; }
     const evidence = atlasGlyphEvidence(outline, signature, near);
@@ -4076,6 +4109,8 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
       }
     }
     const delimiter = tall && hasChar('()[]{}', ch);
+    // ATLAS II L1：高轮廓在全套参考里第一名是 ∫、而且领先明显，是画出来的积分号（见 integralOutline）。
+    if (tall && !delimiter && integralOutline(outline, signature, near.size)) { decide('∫', 'tall-integral'); return; }
     if (tall && !delimiter) { atlasNote(outline, 'tall-not-delimiter'); return; }
     decide(shape);
     // 按小号认出的字（上下标）保留自己的原始位置，是不是上标由版面按真实位置判断，不能贴到正文基线上（否则 (2x+1)⁸ 变成 (2x+1)8）。
@@ -4464,7 +4499,7 @@ function drawnSymbols(atoms, rules, bars) {
   const short = [];
   rules.filter((r) => r.x1 - r.x0 >= 3.5 && r.x1 - r.x0 <= 11).forEach((rule) => {
     const y = (rule.y0 + rule.y1) / 2;
-    if (!short.some((o) => Math.abs(o.x0 - rule.x0) <= 0.5 && Math.abs(o.y - y) <= 1.1)) short.push({ ...rule, y });
+    if (!short.some((o) => Math.abs(o.x0 - rule.x0) <= 0.5 && Math.abs(o.y - y) <= 1.1)) short.push({ ...rule, y, orig: rule });
   });
   const taken = new Set();
   const added = [];
@@ -4489,6 +4524,34 @@ function drawnSymbols(atoms, rules, bars) {
       top: near.y - near.size * 0.72, bottom: near.y + near.size * 0.22, italic: false, bold: false, symbol: true, floating: true,
     });
   });
+  // ATLAS II L1：指数开头的负号（e^{-x/2}）画成一条短横线，抬在宿主字母的右上方，不在本行的数学轴上，上面的规则找不到邻居，
+  // 横线被丢掉；没有负号，指数和宿主之间空出一个负号宽，指数也挂不上（MAV 2009 Exam 2 S2 Q2 的 2xe^{-x/2}，成了单独一行 x/2）。
+  // 按关系判断：左边紧挨着一个正常字号的字母 / 数字 / 右括号（间距不到半个字号），横线抬在它基线以上 0.3–1.1 个字号；
+  // 右边紧挨着一个小字号的上标（字母、数字或小分数），横线落在它的上下范围里，长度是它字号的 0.3–1 倍。
+  // 小分数：负号并进分数盒子的开头；单个小字：加一个同字号、同基线的负号。
+  if (!(window.__adr2Off || {}).scriptMinus) {
+    short.forEach((rule) => {
+      if (taken.has(rule)) return;
+      const axis = rule.y;
+      const right = atoms.filter((a) => a.x0 >= rule.x1 - 0.5 && (a.box ? a.tex && !a.display : SCRIPT_BODY.test(a.ch || '')) &&
+        a.x0 - rule.x1 <= a.size * 0.5 && axis >= a.top - 0.5 && axis <= a.bottom + 0.5).sort((p, q) => p.x0 - q.x0)[0];
+      if (!right || rule.x1 - rule.x0 < right.size * 0.3 || rule.x1 - rule.x0 > right.size * 1.0) return;
+      const host = atoms.filter((h) => h !== right && !h.box && SCRIPT_HOST.test(h.ch || '') && right.size < h.size * SCRIPT_RATIO &&
+        h.x1 <= rule.x0 + 0.5 && rule.x0 - h.x1 <= h.size * 0.5 && axis <= h.y - h.size * 0.3 && axis >= h.y - h.size * 1.1)
+        .sort((p, q) => q.x1 - p.x1)[0];
+      if (!host) return;
+      taken.add(rule);
+      // 同一处墨迹的几条边（细矩形的上下两边）都算用上了。
+      rules.filter((r) => Math.abs(r.x0 - rule.x0) <= 0.5 && Math.abs((r.y0 + r.y1) / 2 - axis) <= 1.1).forEach((r) => { r.used = true; });
+      if (right.box) {
+        right.tex = `-${right.tex}`;
+        right.x0 = rule.x0;
+      } else {
+        added.push({ ch: '−', x0: rule.x0, x1: rule.x1, y: right.y, size: right.size, top: rule.y0 - right.size * 0.1, bottom: rule.y1 + right.size * 0.1,
+          italic: false, bold: false, symbol: true, floating: true });
+      }
+    });
+  }
   return atoms.concat(added);
 }
 
@@ -4573,8 +4636,21 @@ function applyBigOperators(atoms) {
       });
       return out;
     };
-    const upper = pick(small.filter((a) => a.y < mid));
-    const lower = pick(small.filter((a) => a.y > mid));
+    let upper = pick(small.filter((a) => a.y < mid));
+    let lower = pick(small.filter((a) => a.y > mid));
+    // ATLAS II L1：竖直叠放的运算符，旧规则按“小字基线到运算符中心的距离”找上下限；下限的基线在字的底下，
+    // 离中心比上限远一个字高，轮廓积分号的下限 a 正好够不着（2009 MAV Trial 2 Q10）。旧规则在某一侧什么都没找到时，
+    // 才按 L1 的关系补找：下限的顶边贴着运算符的底边（−0.45 到 +0.6 个字号），上限的底边贴着顶边；横向压在运算符上。
+    if (op.stacked && !(window.__adr2Off || {}).limitEdges) {
+      const sz = op.size;
+      // 轮廓认出的字按邻居定的字号可能是正文字号（积分号下的 0 只有 0.44 个字号高）：轮廓字按自己的墨迹高度判断是不是小字。
+      const smallInk = (a) => a.size < scriptSize || (a.fromOutline && a.bottom - a.top <= sz * 0.5);
+      const edgeGroup = (side) => list.filter((a) => a !== op && !a.box && smallInk(a) && !integrandScript(a) &&
+        (!nearestOp.has(a) || nearestOp.get(a) === op) && centerX(a) >= op.x0 - sz * 0.5 && centerX(a) <= op.x1 + sz * 1.0 &&
+        (side === 'lower' ? a.top >= op.bottom - sz * 0.45 && a.top <= op.bottom + sz * 0.6 : a.bottom <= op.top + sz * 0.45 && a.bottom >= op.top - sz * 0.6));
+      if (!lower.length) lower = pick(edgeGroup('lower').filter((a) => !upper.includes(a)));
+      if (!upper.length) upper = pick(edgeGroup('upper').filter((a) => !lower.includes(a)));
+    }
     if (!upper.length && !lower.length) return;
     const used = [...upper, ...lower];
     const lim = (group, mark) => (group.length ? `${mark}{${atomsToTex(group)}}` : '');
