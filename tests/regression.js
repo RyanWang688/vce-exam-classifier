@@ -397,6 +397,18 @@
     { file: 'MAV/2009 MAV Exam 2.pdf', corpus: true, note: 'ATLAS II L1：指数里的负号', checks: [
       { s: '2', n: 2, has: ['2xe^{-\\frac{x}{2}}'] },
     ] },
+    // ATLAS II L1（frozen 全量 base101 复核发现）：积分号上限是小分数 π/2 时，积分号不算分母候选，分数照常组装，整体挂成上限；
+    // 下限 −2 的负号（横线画的，字号抄自旁边的 2）跟着 2 一起算小字，不能和 then 一起被拼成矩阵；
+    // 上下限没拼完整的（π/3 的 π、3π 的 3）不挂，不拿碎片当上下限。
+    { file: '2010/MAV/2010 MAV Trial Exam 1.pdf', corpus: true, note: 'ATLAS II L1：小分数上限', checks: [
+      { n: 6, has: ['\\int_{m}^{\\frac{\\pi }{2}}\\sec '] },
+    ] },
+    { file: 'MAV/2009 MAV Exam 2.pdf', corpus: true, note: 'ATLAS II L1：下限负号、正文不进矩阵', checks: [
+      { s: '1', n: 15, has: ['then \\(\\displaystyle \\int_{-2}^{1}'], lacks: ['\\text{hen}'] },
+    ] },
+    { file: 'MAV/2010 MAV Exam 2.pdf', corpus: true, note: 'ATLAS II L1：碎片不当上下限', checks: [
+      { s: '1', n: 22, lacks: ['\\int_{\\pi }', '\\int^{3}'] },
+    ] },
     // ATLAS II：题干 “The transformation T:R²→R² with rule” 下面紧挨着矩阵。T:R 和左边正文以正常字距相连，是正文，不是矩阵列标签。
     { file: 'MAV/2010 MAV Exam 1.pdf', corpus: true, note: 'ATLAS II：正文行不当矩阵列标签', checks: [
       { n: 7, lacks: ['The transformation \\(\\to R', 'overset{T:R}'] },

@@ -4360,8 +4360,15 @@ function tryFraction(rule, atoms, bars, rules) {
   const width = rule.x1 - rule.x0;
   if (width > 280) return null;
   const within = (a) => centerX(a) >= rule.x0 - 1 && centerX(a) <= rule.x1 + 1;
-  const nearAbove = atoms.filter((a) => within(a) && a.bottom <= ruleY + 1.5 && a.bottom >= ruleY - a.size * 0.95);
-  const nearBelow = atoms.filter((a) => within(a) && a.top >= ruleY - 1.5 && a.top <= ruleY + a.size * 0.95);
+  let nearAbove = atoms.filter((a) => within(a) && a.bottom <= ruleY + 1.5 && a.bottom >= ruleY - a.size * 0.95);
+  let nearBelow = atoms.filter((a) => within(a) && a.top >= ruleY - 1.5 && a.top <= ruleY + a.size * 0.95);
+  // ATLAS II L1：积分号上限是小分数（∫ 上方的 π/2）时，竖直叠放的积分号也落在分数线下方的范围里，下面的规则看到积分号就整个放弃分数，
+  // 分子分母散开，2 被当成积分上限（2010 MAV Trial 1 Q6）。分数线和这个运算符之间整个隔着另一个候选字时，运算符在分母（分子）之外，不算候选。
+  if (!(window.__adr2Off || {}).fracOpBeyond) {
+    const op = (a) => a.stacked && hasChar('∫∑∏', a.ch);
+    nearBelow = nearBelow.filter((a) => !op(a) || !nearBelow.some((b) => b !== a && !op(b) && b.bottom <= a.top + 0.5));
+    nearAbove = nearAbove.filter((a) => !op(a) || !nearAbove.some((b) => b !== a && !op(b) && b.top >= a.bottom - 0.5));
+  }
   if (!nearAbove.length || !nearBelow.length) return null;
   // 分数夹在两行正文之间时，分数线上方可能同时有分子和上一行的字：只取最贴近分数线的那一行。
   // ATLAS II（L1 局部尺度）：最贴近分数线的那一行按主字号的字定，不按上下标定。分母 a² 的 ² 抬得比 a 高、顶边离分数线更近，
@@ -4533,11 +4540,13 @@ function drawnSymbols(atoms, rules, bars) {
     short.forEach((rule) => {
       if (taken.has(rule)) return;
       const axis = rule.y;
-      const right = atoms.filter((a) => a.x0 >= rule.x1 - 0.5 && (a.box ? a.tex && !a.display : SCRIPT_BODY.test(a.ch || '')) &&
+      // 扫描页（OCR 文字、图片来的字）不用：L1 影子消融里错误的孤行候选集中在扫描页。
+      const right = atoms.filter((a) => !a.ocrText && !a.fromImage && a.x0 >= rule.x1 - 0.5 && (a.box ? a.tex && !a.display : SCRIPT_BODY.test(a.ch || '')) &&
         a.x0 - rule.x1 <= a.size * 0.5 && axis >= a.top - 0.5 && axis <= a.bottom + 0.5).sort((p, q) => p.x0 - q.x0)[0];
       if (!right || rule.x1 - rule.x0 < right.size * 0.3 || rule.x1 - rule.x0 > right.size * 1.0) return;
-      const host = atoms.filter((h) => h !== right && !h.box && SCRIPT_HOST.test(h.ch || '') && right.size < h.size * SCRIPT_RATIO &&
-        h.x1 <= rule.x0 + 0.5 && rule.x0 - h.x1 <= h.size * 0.5 && axis <= h.y - h.size * 0.3 && axis >= h.y - h.size * 1.1)
+      const host = atoms.filter((h) => h !== right && !h.box && !h.ocrText && !h.fromImage && SCRIPT_HOST.test(h.ch || '') && right.size < h.size * SCRIPT_RATIO &&
+        h.x1 <= rule.x0 + 0.5 && rule.x0 - h.x1 <= h.size * 0.5 && axis <= h.y - h.size * 0.3 && axis >= h.y - h.size * 1.1 &&
+        right.bottom <= h.y - h.size * 0.1) // 上标整个抬在宿主基线以上（根号盒子、正文里的小字不算；2011 VCAA MM1 的 √(x²−9) 前面曾多出负号）。
         .sort((p, q) => q.x1 - p.x1)[0];
       if (!host) return;
       taken.add(rule);
@@ -4585,7 +4594,7 @@ function applyLimits(atoms) {
 }
 
 // 积分和求和的上下限。
-function applyBigOperators(atoms) {
+function applyBigOperators(atoms, pageRules = []) {
   markTallOperators(atoms);
   let list = applyLimits(atoms);
   const ops = atoms.filter((a) => a.ch === '∫' || a.ch === '∑' || a.ch === '∏');
@@ -4644,12 +4653,51 @@ function applyBigOperators(atoms) {
     if (op.stacked && !(window.__adr2Off || {}).limitEdges) {
       const sz = op.size;
       // 轮廓认出的字按邻居定的字号可能是正文字号（积分号下的 0 只有 0.44 个字号高）：轮廓字按自己的墨迹高度判断是不是小字。
-      const smallInk = (a) => a.size < scriptSize || (a.fromOutline && a.bottom - a.top <= sz * 0.5);
-      const edgeGroup = (side) => list.filter((a) => a !== op && !a.box && smallInk(a) && !integrandScript(a) &&
+      const inkSmall = (a) => a.fromOutline && a.bottom - a.top <= sz * 0.5;
+      // 横线画出的负号没有自己的字高（字号抄自旁边的字）：紧挨在一个按墨迹算小的字左边、同一基线的，跟它一起算小字（下限 −2 的负号）。
+      const smallInk = (a) => a.size < scriptSize || inkSmall(a) || (a.floating && /^[−-]$/.test(a.ch || '') &&
+        list.some((b) => b !== a && inkSmall(b) && Math.abs(b.y - a.y) < 0.5 && b.x0 - a.x1 >= -0.5 && b.x0 - a.x1 <= sz * 0.4));
+      // 小分数（上限 π/2）作为整体算一个小字（盒子按自己的字号）。
+      const edgeGroup = (side) => list.filter((a) => a !== op && (a.box ? !a.display && a.size < scriptSize : smallInk(a)) && !integrandScript(a) &&
         (!nearestOp.has(a) || nearestOp.get(a) === op) && centerX(a) >= op.x0 - sz * 0.5 && centerX(a) <= op.x1 + sz * 1.0 &&
         (side === 'lower' ? a.top >= op.bottom - sz * 0.45 && a.top <= op.bottom + sz * 0.6 : a.bottom <= op.top + sz * 0.45 && a.bottom >= op.top - sz * 0.6));
-      if (!lower.length) lower = pick(edgeGroup('lower').filter((a) => !upper.includes(a)));
-      if (!upper.length) upper = pick(edgeGroup('upper').filter((a) => !lower.includes(a)));
+      // 补找到的一组上下面（离运算符更远的一侧）还紧贴着另一个小字（没组装成分数的 π/3：π 下面是 3）：结构没拼完整，
+      // 这一侧不挂（2010 MAV Exam 2 Q22 的 4π/3、π/3 曾被挂成 \int_{π}、\int^{3}，值是错的）。保持原样，不拿碎片当上下限。
+      const brokenStack = (group, side) => {
+        if (!group.length) return false;
+        const x0 = Math.min(...group.map((a) => a.x0));
+        const x1 = Math.max(...group.map((a) => a.x1));
+        const top = Math.min(...group.map((a) => a.top));
+        const bottom = Math.max(...group.map((a) => a.bottom));
+        const small = (a) => a !== op && !group.includes(a) && (a.box ? a.size < scriptSize : smallInk(a) || a.bottom - a.top <= sz * 0.5);
+        const stacked = list.some((a) => small(a) && a.x1 > x0 && a.x0 < x1 &&
+          (side === 'lower' ? a.top >= bottom - 0.5 && a.top - bottom <= sz * 0.8 : a.bottom <= top + 0.5 && top - a.bottom <= sz * 0.8));
+        // 同一行紧挨着、没收进来的小字（上限 3π 只收了 3）：也是没拼完整。
+        const rowY = group.map((a) => a.y).sort((p, q) => p - q)[Math.floor(group.length / 2)];
+        const besideRow = list.some((a) => small(a) && Math.abs(a.y - rowY) <= sz * 0.25 && Math.max(a.x0 - x1, x0 - a.x1) <= sz * 0.3);
+        // 没用上的短横线（分数线）紧贴在这组字远离运算符的一边：分数没组装起来（分母可能落在下一个选项的区域里）。
+        const bar = pageRules.some((r) => !r.used && r.x1 - r.x0 <= sz * 3 && r.x1 > x0 && r.x0 < x1 &&
+          (side === 'lower' ? r.y0 >= bottom - 0.5 && r.y0 - bottom <= sz * 0.5 : r.y1 <= top + 0.5 && top - r.y1 <= sz * 0.5));
+        return stacked || besideRow || bar;
+      };
+      if (!lower.length) { const g = pick(edgeGroup('lower').filter((a) => !upper.includes(a))); if (!brokenStack(g, 'lower')) lower = g; }
+      if (!upper.length) { const g = pick(edgeGroup('upper').filter((a) => !lower.includes(a))); if (!brokenStack(g, 'upper')) upper = g; }
+      // 轮廓恢复的积分号（新路径）：旧规则找到的上下限也查一遍是不是碎片；笔画画的积分号保持旧行为。
+      if (op.fromOutline) {
+        if (brokenStack(lower, 'lower')) { lower = []; op.limitsUnsure = true; }
+        if (brokenStack(upper, 'upper')) { upper = []; op.limitsUnsure = true; }
+      }
+      if (!lower.length || !upper.length) {
+        const probe = (side) => pick(edgeGroup(side));
+        if ((!lower.length && brokenStack(probe('lower'), 'lower')) || (!upper.length && brokenStack(probe('upper'), 'upper'))) op.limitsUnsure = true;
+      }
+    }
+    // 上下限没拼完整、不挂的轮廓积分号：做成不接上下标的盒子。旁边的碎片（π/3 里的 π）不能再被 buildItems 当成积分号的下标，
+    // 成为一个带“上下标没有对应的字符”提示的 {}_{π}，交人工复核。
+    if (!upper.length && !lower.length && op.limitsUnsure) {
+      list = list.filter((a) => a !== op);
+      list.push(makeBox({ tex: TEX_SYMBOLS[op.ch].trim(), x0: op.x0, x1: op.x1, y: op.y, size: op.size, top: op.top, bottom: op.bottom, noScripts: true }));
+      return;
     }
     if (!upper.length && !lower.length) return;
     const used = [...upper, ...lower];
@@ -5000,7 +5048,7 @@ function buildItems(atoms) {
     const up = run.filter((a) => a.y < baseline);
     const down = run.filter((a) => a.y >= baseline);
     const previous = items[items.length - 1];
-    const attached = previous && run[0].x0 - previous.x1 <= base * 0.75;
+    const attached = previous && !previous.noScripts && run[0].x0 - previous.x1 <= base * 0.75;
     const target = attached ? previous : { box: true, tex: '{}', ch: '', x0: run[0].x0, x1: run[0].x1, y: baseline, size: base, unsure: true };
     if (!attached) items.push(target);
     if (up.length) target.sup = [target.sup, atomsToTex(up)].filter(Boolean).join('');
@@ -5946,7 +5994,7 @@ function layoutRows(layout, viewport, number) {
     if (atlas) atlasAttach(brackets, ['k']);
     let region = stage('stacks', [...accented], mergeStacks(accented)).concat(brackets);
     region = stage('rules', [...region], applyRules(region, regionRules[k], layout.bars, regionRadicals[k]));
-    region = stage('bigOperators', [...region], applyBigOperators(region));
+    region = stage('bigOperators', [...region], applyBigOperators(region, layout.rules));
     region = stage('delimiters', [...region], applyDelimiters(region));
     list.push(...region);
   });
