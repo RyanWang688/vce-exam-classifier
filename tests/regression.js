@@ -397,6 +397,11 @@
     { file: 'MAV/2009 MAV Exam 2.pdf', corpus: true, note: 'ATLAS II L1：指数里的负号', checks: [
       { s: '2', n: 2, has: ['2xe^{-\\frac{x}{2}}'] },
     ] },
+    // ATLAS II L2：高括号起头的一行把同基线的 −3e 当成自己的小字，和 Find 拆成两行；指数 x²+1 在另一行找不到宿主，
+    // d/dx(−3e) 被挤到 b 小问。按两行正常字号文字的基线合并。
+    { file: 'FHS/2022/2022 MM Units 3&4 Exam 1 (MAV).pdf', corpus: true, note: 'ATLAS II L2：同基线的两行合并，指数找回宿主', checks: [
+      { n: 1, has: ['Find \\(\\displaystyle \\frac{d}{dx}(-3e^{x^{2}+1})'], lacks: ['{}^{x^{2}+1}'] },
+    ] },
     // ATLAS II L1（frozen 全量 base101 复核发现）：积分号上限是小分数 π/2 时，积分号不算分母候选，分数照常组装，整体挂成上限；
     // 下限 −2 的负号（横线画的，字号抄自旁边的 2）跟着 2 一起算小字，不能和 then 一起被拼成矩阵；
     // 上下限没拼完整的（π/3 的 π、3π 的 3）不挂，不拿碎片当上下限。
