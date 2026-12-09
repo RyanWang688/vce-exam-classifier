@@ -5376,7 +5376,7 @@ function splitByRegions(bands, items, mid) {
 // 结构识别各步骤按空间包含关系把来源 ID 传给新生成的盒子（atom.src），最后核对每个原始节点的去向：
 // used（进了输出的行）、excluded（有明确理由排除：页码、页边竖排字、图里的标签……）、dropped（丢了，记下丢在哪一步）。
 // window.__atlasOff = true 时完全不记录（对照用）。
-const ATLAS = { version: 'L0-2', pages: new Map(), current: null };
+const ATLAS = { version: 'L0-2+L1s', pages: new Map(), current: null };
 const atlasIds = new WeakMap();
 const ATLAS_CONTENT = new Set(['g', 'o', 's', 'x']); // 字形、轮廓、笔画、OCR / 补充字：丢了就是内容丢了。
 function atlasBeginPage(number) {
@@ -5543,6 +5543,109 @@ function atlasAttach(atoms, kinds) {
 function atlasEndPage() {
   ATLAS.current = null;
 }
+// ATLAS II L1：局部尺度与基线（影子模式，只记录，不改变任何输出；__adr2Off.l1Shadow 关掉记录）。
+// 旧规则（splitLines / buildItems）用一整行的最大字号和中位基线判断上下标；L1 对每个字只看它左右几个字号内的邻居，
+// 估计局部主字号和局部基线，给出 L1 认为的角色（基线 / 上标 / 下标），和旧规则的角色不同的记下来。
+// 另外找“孤行”：整行都是小字、贴在相邻一行某个字的右上 / 右下（上下标）或大运算符的上下（积分上下限），
+// 记下候选宿主；同样合适的宿主不止一个时记成冲突，不替它选。候选只是证据，不改输出。
+function atlasL1(lines, figures = []) {
+  const page = ATLAS.current;
+  if (!page || (window.__adr2Off || {}).l1Shadow) return;
+  const r = (v) => Math.round(v * 100) / 100;
+  const isOp = (a) => !a.box && hasChar('∫∑∏', a.ch);
+  const plainOf = (a) => !a.box && !a.delim && !a.tallGlyph && !a.ocrText && !isDelimiterChar(a.ch) && !hasChar('∫∑∏√', a.ch) && a.size > 0;
+  const median = (xs) => { const s = [...xs].sort((p, q) => p - q); return s.length ? s[Math.floor(s.length / 2)] : null; };
+  const modeSize = (atoms) => {
+    const counts = new Map();
+    atoms.forEach((a) => { const k = Math.round(a.size * 2) / 2; counts.set(k, (counts.get(k) || 0) + 1); });
+    const best = [...counts.entries()].sort((p, q) => q[1] - p[1] || q[0] - p[0])[0];
+    return best ? best[0] : null;
+  };
+  const textOf = (atoms) => [...atoms].sort((p, q) => p.x0 - q.x0).map((a) => (a.box ? `[${(a.tex || '').slice(0, 24)}]` : a.ch || '')).join('');
+  const l1 = { lines: lines.length, atoms: 0, roleDiff: [], orphans: [] };
+  const summaries = lines.map((line, index) => {
+    const plain = line.atoms.filter(plainOf);
+    // 旧规则的角色：照 buildItems 的整行字号、整行基线。
+    const base = plain.length ? Math.max(...plain.map((a) => a.size)) : line.size;
+    const main = plain.filter((a) => a.size >= base * 0.9);
+    const baseline = median(main.map((a) => a.y)) ?? line.y;
+    const oldRole = (a) => (a.size < base * SCRIPT_RATIO && Math.abs(a.y - baseline) > base * 0.05 ? (a.y < baseline ? 'sup' : 'sub') : 'base');
+    // L1 的角色：只看左右 8 个字号以内的普通字，局部众数字号、局部基线。
+    plain.forEach((a) => {
+      l1.atoms += 1;
+      const mid = centerX(a);
+      const nearby = plain.filter((b) => Math.abs(centerX(b) - mid) <= a.size * 8);
+      const localSize = Math.max(modeSize(nearby), a.size);
+      const localBase = median(nearby.filter((b) => b.size >= localSize * 0.9).map((b) => b.y)) ?? a.y;
+      const raise = (localBase - a.y) / localSize;
+      const role = a.size < localSize * SCRIPT_RATIO && Math.abs(raise) > 0.05 ? (raise > 0 ? 'sup' : 'sub') : 'base';
+      const was = oldRole(a);
+      if (role !== was && l1.roleDiff.length < 400) {
+        l1.roleDiff.push({ line: index, ch: a.ch, x: r(a.x0), y: r(a.y), size: r(a.size), old: was, l1: role,
+          lineSize: r(base), localSize: r(localSize), raise: r(raise), src: (a.src || []).slice(0, 2) });
+      }
+    });
+    const xs = line.atoms.map((a) => [a.x0, a.x1]);
+    return { index, line, plain, base, baseline, x0: Math.min(...xs.map((v) => v[0])), x1: Math.max(...xs.map((v) => v[1])),
+      top: Math.min(...line.atoms.map((a) => a.top)), bottom: Math.max(...line.atoms.map((a) => a.bottom)) };
+  });
+  // 孤行：本行的字号全都小于某一相邻行主字号的 SCRIPT_RATIO，本行窄（不超过 4 个宿主字号宽、8 个字），在宿主行附近。
+  summaries.forEach((L) => {
+    const small = L.line.atoms.length <= 8 && L.line.atoms.every((a) => !a.delim && !isOp(a));
+    if (!small) return;
+    const Ls = Math.max(...L.line.atoms.map((a) => a.size));
+    const found = [];
+    const nearHosts = [];
+    summaries.forEach((H) => {
+      if (H === L || !H.plain.length) return;
+      const S = H.base;
+      if (Ls >= S * SCRIPT_RATIO || L.x1 - L.x0 > S * 4) return;
+      if (L.bottom < H.baseline - S * 2.6 || L.top > H.baseline + S * 1.4) return;
+      if (L.x1 < H.x0 - S * 2 || L.x0 > H.x1 + S * 2) return;
+      nearHosts.push(H);
+      H.line.atoms.forEach((h) => {
+        const gapX = L.x0 - h.x1;
+        const raise = (H.baseline - L.line.y) / S;
+        if (isOp(h) || (h.tallGlyph && h.ch === '∫')) {
+          const cx = (L.x0 + L.x1) / 2;
+          const over = cx >= h.x0 - S * 0.5 && cx <= h.x1 + S * 1.0;
+          if (over && L.bottom <= h.top + S * 0.45) found.push({ role: 'limit-upper', h, H, score: Math.abs(L.bottom - h.top) / S });
+          else if (over && L.top >= h.bottom - S * 0.45) found.push({ role: 'limit-lower', h, H, score: Math.abs(L.top - h.bottom) / S });
+          return;
+        }
+        if (gapX < -S * 0.15 || gapX > S * 0.5) return;
+        if (raise >= 0.15 && raise <= 1.1 && L.bottom <= H.baseline - S * 0.05) found.push({ role: 'sup', h, H, score: gapX / S + Math.abs(raise - 0.45) });
+        else if (raise <= -0.1 && raise >= -0.6) found.push({ role: 'sub', h, H, score: gapX / S + Math.abs(raise + 0.25) });
+      });
+    });
+    if (!found.length) {
+      // 没有宿主：附近有大字号的行，却没有能挂的字。记下附近被丢掉的原始轮廓（宿主可能在 L0 就丢了，例如积分号）。
+      if (!nearHosts.length || l1.orphans.length >= 200) return;
+      const S = Math.max(...nearHosts.map((H) => H.base));
+      const lost = page.nodes.filter((n) => n.kind === 'o' && page.notes.has(n.id) && n.x1 >= L.x0 - S && n.x0 <= L.x1 + S &&
+        n.y1 >= L.top - S * 2 && n.y0 <= L.bottom + S * 2).map((n) => `${n.id}:${page.notes.get(n.id)}`).slice(0, 4);
+      l1.orphans.push({ line: L.index, text: textOf(L.line.atoms), y: r(L.line.y), size: r(Ls), role: 'no-host', host: null,
+        hostLine: nearHosts[0].index, hostText: textOf(nearHosts[0].line.atoms).slice(0, 60), score: null, conflict: null,
+        inFigure: figures.some((f) => L.x0 >= f.x0 - 4 && L.x1 <= f.x1 + 4 && L.top >= f.y0 - 4 && L.bottom <= f.y1 + 4),
+        lost, src: L.line.atoms.flatMap((a) => a.src || []).slice(0, 6) });
+      return;
+    }
+    found.sort((p, q) => p.score - q.score);
+    const best = found[0];
+    // 冲突：别的宿主（不同的字或不同的角色）分数差不到 0.15。
+    const rivals = found.slice(1).filter((f) => (f.h !== best.h || f.role !== best.role) && f.score - best.score < 0.15);
+    const inFigure = figures.some((f) => L.x0 >= f.x0 - 4 && L.x1 <= f.x1 + 4 && L.top >= f.y0 - 4 && L.bottom <= f.y1 + 4);
+    if (l1.orphans.length < 200) {
+      l1.orphans.push({ line: L.index, text: textOf(L.line.atoms), y: r(L.line.y), size: r(Ls), role: best.role,
+        host: best.h.box ? `[${(best.h.tex || '').slice(0, 24)}]` : best.h.ch, hostLine: best.H.index, hostText: textOf(best.H.line.atoms).slice(0, 60),
+        score: r(best.score), conflict: rivals.length ? rivals.slice(0, 3).map((f) => `${f.role}:${f.h.box ? 'box' : f.h.ch}@${f.H.index}`) : null,
+        inFigure, src: L.line.atoms.flatMap((a) => a.src || []).slice(0, 6) });
+    }
+  });
+  if (window.__l1Debug) l1.rows = summaries.map((L) => ({ i: L.index, y: r(L.line.y), base: r(L.base), x0: r(L.x0), x1: r(L.x1), top: r(L.top), bottom: r(L.bottom),
+    atoms: L.line.atoms.map((a) => `${a.box ? 'box' : a.ch}${a.tallGlyph ? '!' : ''}@${r(a.x0)},${r(a.y)},s${r(a.size)},t${r(a.top)},b${r(a.bottom)}`) }));
+  page.l1 = l1;
+}
 function atlasFates(page) {
   return page.nodes.map((node) => {
     if (page.used.has(node.id)) return { node, fate: 'used' };
@@ -5581,8 +5684,24 @@ function atlasSummary() {
       glyphs.push(out);
     });
   });
+  // L1 影子：角色分歧和孤行候选，每份卷各最多 200 条，另给计数。
+  const l1 = { lines: 0, atoms: 0, role_diff: 0, orphans: 0, conflicts: 0, no_host_with_lost: 0, by_role: {}, diff_kinds: {}, role_diffs: [], orphan_lines: [] };
+  ATLAS.pages.forEach((page) => {
+    if (!page.l1) return;
+    l1.lines += page.l1.lines;
+    l1.atoms += page.l1.atoms;
+    l1.role_diff += page.l1.roleDiff.length;
+    page.l1.roleDiff.forEach((d) => { const k = `${d.old}>${d.l1}`; l1.diff_kinds[k] = (l1.diff_kinds[k] || 0) + 1; if (l1.role_diffs.length < 200) l1.role_diffs.push({ page: page.number, ...d }); });
+    page.l1.orphans.forEach((o) => {
+      l1.orphans += 1;
+      if (o.conflict) l1.conflicts += 1;
+      if (o.role === 'no-host' && (o.lost || []).length) l1.no_host_with_lost += 1;
+      l1.by_role[o.role] = (l1.by_role[o.role] || 0) + 1;
+      if (l1.orphan_lines.length < 200) l1.orphan_lines.push({ page: page.number, ...o });
+    });
+  });
   return { version: ATLAS.version, pages, routes, by_kind: byKind, dropped_content: dropped.length, dropped: dropped.slice(0, 300),
-    glyph_evidence_counts: glyphCounts, glyph_evidence: glyphs.slice(0, 300) };
+    glyph_evidence_counts: glyphCounts, glyph_evidence: glyphs.slice(0, 300), l1 };
 }
 
 function layoutRows(layout, viewport, number) {
@@ -5758,7 +5877,9 @@ function layoutRows(layout, viewport, number) {
   list = stage('tables', [...list], applyTables(list, layout.rules, layout.bars, layout.figures));
   const rows = [];
   const footers = [];
-  splitLines(list).forEach((line) => {
+  const lineList = splitLines(list);
+  if (atlas) atlasL1(lineList, layout.figures || []);
+  lineList.forEach((line) => {
     const items = buildItems(line.atoms);
     // 右侧单独的分值（如 “2 marks”）要和正文分开。
     const segments = [[]];
