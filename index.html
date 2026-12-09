@@ -2560,6 +2560,9 @@ async function readPageLayout(page, viewport) {
     const opensLeft = span(right) >= (bottom - top) * 0.8;
     if (opensRight === opensLeft) return null;
     const foot = points.filter((q) => Math.abs(q[0] - (opensRight ? right : left)) <= 0.8).map((q) => q[1]);
+    // TITAN P2 ATLAS：方括号开口一侧的点是上下两端的短横（脚），只在顶端或底端。填充画的 < / > 也有一侧整高（两条斜边的端点），
+    // 但开口一侧只有中间一个尖：不是括号（MAV 2009 (CAS) Exam 2 Q5 的 m < 0 读成 m ] 0）。
+    if (!(window.__adr2Off || {}).bracketFoot && foot.some((y) => y - top > (bottom - top) * 0.25 && bottom - y > (bottom - top) * 0.25)) return null;
     const footY = foot.reduce((sum, y) => sum + y, 0) / (foot.length || 1);
     const corner = bottom - top < 3 ? null : footY < (top + bottom) / 2 ? 'top' : 'bottom';
     return { ch: opensRight ? '[' : ']', x0: left, x1: right, y0: top, y1: bottom, corner };
