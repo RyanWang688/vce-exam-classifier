@@ -4318,12 +4318,13 @@ function tryFraction(rule, atoms, bars, rules) {
   // 分数夹在两行正文之间时，分数线上方可能同时有分子和上一行的字：只取最贴近分数线的那一行。
   // ATLAS II（L1 局部尺度）：最贴近分数线的那一行按主字号的字定，不按上下标定。分母 a² 的 ² 抬得比 a 高、顶边离分数线更近，
   // 按它定行时 a（只有 x 高度）落在半个字以外，分母只剩 ²（2009 MAV Trial 2 Q3）。上下标随后由 grow 收进来。
+  // 上下标按关系认，不按“组里最大的字号”认：分数线下方的候选里常混着下一行的正文或积分号，按最大字号会把分数自己的小字
+  // （π/4 的 4）当成上标排除（base97 全量发现）。只排除紧跟在一个更大的字右边、基线明显抬高的小字。
   const mainOf = (group) => {
     if ((window.__adr2Off || {}).fracMainSeed) return group;
-    const plain = group.filter((a) => !a.box && !isDelimiterChar(a.ch));
-    if (!plain.length) return group;
-    const big = Math.max(...plain.map((a) => a.size));
-    const main = group.filter((a) => a.box || isDelimiterChar(a.ch) || a.size >= big * SCRIPT_RATIO);
+    const scripted = (a) => !a.box && group.some((b) => b !== a && !b.box && b.ch && a.size < b.size * SCRIPT_RATIO + 0.01 &&
+      b.x1 <= a.x0 + 0.5 && a.x0 - b.x1 <= b.size * 0.3 && a.y <= b.y - b.size * 0.25 && a.bottom >= b.top - b.size * 0.3);
+    const main = group.filter((a) => !scripted(a));
     return main.length ? main : group;
   };
   const lowest = Math.max(...mainOf(nearAbove).map((a) => a.bottom));
