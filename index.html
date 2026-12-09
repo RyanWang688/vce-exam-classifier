@@ -3776,6 +3776,8 @@ function tildeGlyph(outline) {
 let outlineFullRefs = null;
 // 参考表里的数学斜体字母（𝑥、𝑦，来自 Cambria 参考）输出成普通字母：斜体是排版，不是另一个字。只折叠数学字母数字区（U+1D400–1D7FF），
 // ℝ、ℕ 这类本身有意义的字母不动。
+const SCRIPT_BODY = /^[A-Za-z0-9\u03B1-\u03C9]$/u;
+const SCRIPT_HOST = /^[A-Za-z0-9\u03B1-\u03C9)\]}|]$/u;
 const plainMath = (c) => (/[\u{1D400}-\u{1D7FF}]/u.test(c) ? c.normalize('NFKC') : c);
 function confirmRelaxed(signature, ch) {
   // θ 和 0 交给后面专门的中间一横证据（没有横的 θ 改成 0），这里不否决（MAV 2010 Exam 2 Q16 的 S₀：全套参考里 0 领先 θ 0.035）。
@@ -3965,7 +3967,12 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
     let recoveredSmall = false;
     let recoveredItalic = false;
     let recoveredRef = null;
-    if (ch === UNKNOWN_GLYPH && !tall && !(window.__adr2Off || {}).fullRefRecovery) {
+    // 恢复只给紧挨着一个字的轮廓（间距 ≤0.8 字号）：邻居最远可到 2.2 字号，大号标题旁的插图碎片（2024 Insight 的灯泡）也会有“邻居”。
+    // 插图碎片和别的轮廓叠在一起（灯泡的螺纹压在灯泡上），公式里的字彼此不叠。两样都占（离字远、又压着别的轮廓）才不恢复。
+    const overlapsOther = examined.some((o) => o !== outline && !text.used.has(o) && o.x0 < outline.x1 - 0.2 && o.x1 > outline.x0 + 0.2 &&
+      o.y0 < outline.y1 - 0.2 && o.y1 > outline.y0 + 0.2);
+    const adjacent = (window.__adr2Off || {}).recoverAdjacent || gapTo(near) <= near.size * 0.8 || !overlapsOther;
+    if (ch === UNKNOWN_GLYPH && !tall && adjacent && !(window.__adr2Off || {}).fullRefRecovery) {
       if (!outlineFullRefs) confirmRelaxed(signature, '?');
       const scaled = outlineSignature(outline, near.y, near.size * 0.7);
       // 比正文小得多的轮廓（高度不到局部字号的 0.75：上下标、小号数字）位置不在正文基线上，严格档里的上下位置项不适用，
@@ -3987,12 +3994,18 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
       const impliedSize = refOf && refOf.top + refOf.bottom > 0.2 ? (outline.y1 - outline.y0) / (refOf.top + refOf.bottom) : near.size;
       const sizeFits = (window.__adr2Off || {}).recoverSize || (impliedSize >= near.size * 0.45 && impliedSize <= near.size * 1.15);
       if (found && !sizeFits && evidence) evidence.reason = 'full-ref-size-mismatch';
-      if (found && sizeFits && settled !== UNKNOWN_GLYPH && !(LOOKALIKE_GREEK + 'ι').includes(found)) {
+      // 大型运算符（∏ ∑ ∫ …）在页面上一定比正文高，不会是不高的这块轮廓（MAV 2010 Exam 2 的 tan 里的 n 认成 ∏）。
+      const bigOperator = found && /^[∏-∑∫-∳⋀-⋃⨀-⨆]$/u.test(found);
+      if (bigOperator && evidence) evidence.reason = 'full-ref-big-operator';
+      if (found && sizeFits && !bigOperator && settled !== UNKNOWN_GLYPH && !(LOOKALIKE_GREEK + 'ι').includes(found)) {
         ch = settled;
         recoveredRef = outlineFullRefs.find((ref) => ref.ch === found) || null;
         recoveredItalic = found !== plainMath(found); // 对上的是数学斜体参考（𝑥）：形状本身是斜体。
         abstained = false;
-        recoveredSmall = small;
+        // 只有字母、数字才可能是上下标、保留自己的位置；∞、运算符这类符号各字体里离基线的高度不同（Times 的 ∞ 比参考高 0.13 字号），
+        // 落在本行字带里的就放回本行基线（MAV 2009 Exam 2 的 (0,∞) 不能成 (0,^{∞})）。
+        const inBand = outline.y0 >= near.y - near.size * 0.8 && outline.y1 <= near.y + near.size * 0.2;
+        recoveredSmall = small && (SCRIPT_BODY.test(settled) || !inBand);
         if (evidence) evidence.reason = 'full-ref-two-scale';
       }
     }
@@ -4075,7 +4088,7 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
       // 单个字的高度定不了它是不是上标（这份卷的上标数字只有正文的 0.83），证据在关系里：左边紧挨着一个字
       // （间距不到它 0.3 个字号）、自己的基线比它高出 0.3 个字号以上、底边不低于它的顶，就是它的上标，字号按它的 0.7 封顶。
       // 否则分母 a² 的 ² 被当成和 a 一样大的字，拆成两行（2009 MAV Trial 2 Q3）。
-      const host = (window.__adr2Off || {}).scriptHost ? null : [...atoms, ...text.added, ...added].filter((a) => !a.box && a.ch &&
+      const host = (window.__adr2Off || {}).scriptHost ? null : [...atoms, ...text.added, ...added].filter((a) => !a.box && SCRIPT_HOST.test(a.ch || '') &&
         a.x1 <= outline.x0 + 0.5 && outline.x0 - a.x1 <= a.size * 0.3 && base <= a.y - a.size * 0.3 && outline.y1 >= a.top - a.size * 0.3)
         .sort((p, q) => q.x1 - p.x1)[0];
       const scriptSize = host ? Math.min(own, host.size * 0.7) : own;
@@ -4322,7 +4335,9 @@ function tryFraction(rule, atoms, bars, rules) {
   // （π/4 的 4）当成上标排除（base97 全量发现）。只排除紧跟在一个更大的字右边、基线明显抬高的小字。
   const mainOf = (group) => {
     if ((window.__adr2Off || {}).fracMainSeed) return group;
-    const scripted = (a) => !a.box && group.some((b) => b !== a && !b.box && b.ch && a.size < b.size * SCRIPT_RATIO + 0.01 &&
+    // 上标本身是字母或数字，宿主是字母、数字或右括号；减号、逗号这类不当上标也不当宿主（2008 MAV Trial 1 的 −1−i√3：
+    // 由横线得来的减号字号偏小，被当成 1 的上标排除出分母的行）。
+    const scripted = (a) => !a.box && SCRIPT_BODY.test(a.ch || '') && group.some((b) => b !== a && !b.box && SCRIPT_HOST.test(b.ch || '') && a.size < b.size * SCRIPT_RATIO + 0.01 &&
       b.x1 <= a.x0 + 0.5 && a.x0 - b.x1 <= b.size * 0.3 && a.y <= b.y - b.size * 0.25 && a.bottom >= b.top - b.size * 0.3);
     const main = group.filter((a) => !scripted(a));
     return main.length ? main : group;

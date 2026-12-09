@@ -362,6 +362,27 @@
     { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS II：轮廓按连通块保留不确定性（−∞ 的负号）', checks: [
       { s: '1', n: 6, lacks: ['E. \\((�,1]'] },
     ] },
+    // ATLAS II base97/98 全量核页发现：
+    // (1) 分数按主字号定行时，上标只能是字母数字、宿主只能是字母数字或右括号：由横线得来的减号字号偏小，曾被当成 1 的上标排出分母（−1−i√3 → −1 i√3）。
+    { file: '../nested/2008__MAV__2008 MAV Trial Exams/2008 MAV Trial Exam 1.pdf', corpus: true, note: 'ATLAS II：分母里的减号不是上标', checks: [
+      { s: '2', n: 2, hasLine: ['\\frac{1+i}{-1-i\\sqrt{3}}'] },
+    ] },
+    // (2) 认回的 ∞ 这类符号放回本行基线，不是上标（Times 的 ∞ 比参考高 0.13 字号）。
+    { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS II：认回的 ∞ 在本行基线上', checks: [
+      { s: '1', n: 6, has: ['C. \\((0,\\infty )\\)', 'D. \\((1,\\infty )\\)'], lacks: ['^{\\infty'] },
+    ] },
+    // (3) 大型运算符不会是正文高度的小轮廓（tan 的 n 认成 ∏）。
+    { file: 'MAV/2010 MAV Exam 2.pdf', corpus: true, note: 'ATLAS II：tan 里的 n 不是 ∏', checks: [
+      { s: '1', n: 6, lacks: ['\\prod'] },
+    ] },
+    // (4) 行内小分数（π/4、1/2）的分子分母不能因“比组里最大的字小”被当成上标排除（base97：\frac{\pi}{4} 成 -^{\pi}）。
+    { file: 'TSSM/2019-tssm-exam-2.pdf', corpus: true, note: 'ATLAS II：行内小分数按关系认上标', checks: [
+      { s: 'A', n: 1, has: ['B. \\(\\displaystyle \\frac{\\pi }{2}\\) and'] }, { s: 'B', n: 4, has: ['\\frac{1}{8}'] },
+    ] },
+    // (5) 插图碎片压在别的轮廓上、离字又远，不做全参考恢复（base98 把 Tip 灯泡的螺纹认成 +）。
+    { file: '2024/2024 Insight/2024 TE_Specialist Maths 1_Solns.pdf', corpus: true, knownParse: ['1', '3', '4', '5', '10'], note: 'ATLAS II：灯泡图标碎片不恢复成 +', checks: [
+      { n: 1, lacks: ['+++'] }, { n: 5, lacks: ['+++'] },
+    ] },
     // ATLAS II：题干 “The transformation T:R²→R² with rule” 下面紧挨着矩阵。T:R 和左边正文以正常字距相连，是正文，不是矩阵列标签。
     { file: 'MAV/2010 MAV Exam 1.pdf', corpus: true, note: 'ATLAS II：正文行不当矩阵列标签', checks: [
       { n: 7, lacks: ['The transformation \\(\\to R', 'overset{T:R}'] },
