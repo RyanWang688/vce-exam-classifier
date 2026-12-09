@@ -343,6 +343,17 @@
     ] },
     // TITAN P2 ATLAS：放宽阈值的轮廓认字只在符号表里挑“最像的”，去掉 200 块上限后暴露出来：上标 8 认成 ε、∞ 认成 ⎨（拼成大括号）、
     // 上标 1 认成 ]。现在放宽认出的字要在全套参考字形里也排第一，π 那条放宽只接受 π；认不出就弃权（�），不输出形近的别的字。
+    // ATLAS II：一条路径里画了 −∞ 两个字。整块认不出时不能整块当一个 �：认得出的负号要留下，认不出的 ∞ 单独保留。
+    { file: 'MAV/2009 MAV Exam 2.pdf', corpus: true, note: 'ATLAS II：轮廓按连通块保留不确定性（−∞ 的负号）', checks: [
+      { s: '1', n: 6, lacks: ['E. \\((�,1]'] },
+    ] },
+    { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS II：轮廓按连通块保留不确定性（−∞ 的负号）', checks: [
+      { s: '1', n: 6, lacks: ['E. \\((�,1]'] },
+    ] },
+    // ATLAS II：题干 “The transformation T:R²→R² with rule” 下面紧挨着矩阵。T:R 和左边正文以正常字距相连，是正文，不是矩阵列标签。
+    { file: 'MAV/2010 MAV Exam 1.pdf', corpus: true, note: 'ATLAS II：正文行不当矩阵列标签', checks: [
+      { n: 7, lacks: ['The transformation \\(\\to R', 'overset{T:R}'] },
+    ] },
     { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS：认不准的轮廓弃权（8 不是 ε）', checks: [
       { s: '1', n: 5, lacks: ['\\varepsilon'] },
       // 填充画的 < 不是 ]：方括号开口一侧的点只在上下两端，< 的尖在中间。

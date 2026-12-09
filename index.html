@@ -3985,6 +3985,26 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
       const charSized = outline.y1 - outline.y0 >= 2 && outline.y1 - outline.y0 <= near.size * 1.1;
       if (!abstained && !(lookalike && charSized) && (!glyphSized || !((leftSide && rightSide) || outlineNeighbour))) { atlasNote(outline, 'unknown-shape'); return; }
     }
+    // ATLAS II：要保留成 � 的轮廓如果由几个横向分开的连通块组成（一条路径里画了几个字：MAV 2009 Exam 2 Q6 E 的 −∞），
+    // 不确定性只属于认不出的那一块：每块按同一基线、字号单独严格认，认出的块输出那个字，认不出的块各自保留成 �。
+    // 整块当一个 � 会吞掉认得出的字和它的边（−∞ 的负号在 base91 起丢失）。
+    if (ch === UNKNOWN_GLYPH && !tall && !(window.__adr2Off || {}).unknownParts) {
+      const parts = splitOutlineComponents(outline);
+      const apart = parts.length >= 2 && parts.length <= 6 && parts.every((p, i) => i === 0 || p.x0 - parts[i - 1].x1 >= 0.3);
+      if (apart) {
+        const read = parts.map((part) => {
+          const sig = outlineSignature(part, near.y, near.size);
+          return sig ? matchGlyph({ ...sig, left: GLYPH_LEFT_ANY }, GLYPH_REFS) : UNKNOWN_GLYPH;
+        });
+        if (read.some((c) => c !== UNKNOWN_GLYPH)) {
+          parts.forEach((part, i) => added.push({
+            ch: read[i], x0: part.x0, x1: part.x1, y: near.y, size: near.size, top: part.y0, bottom: part.y1,
+            italic: false, bold: false, symbol: true, floating: true, fromOutline: !(window.__adr2Off || {}).ownEdge, outlinePart: true,
+          }));
+          return;
+        }
+      }
+    }
     const delimiter = tall && hasChar('()[]{}', ch);
     if (tall && !delimiter) { atlasNote(outline, 'tall-not-delimiter'); return; }
     const piece = Boolean(STACK_PIECES[ch] || ch === '⎪'); // 高括号的上下段，交给 mergeStacks 合并。
@@ -4509,7 +4529,11 @@ function matrixLabels(list, left, right, rows, columns, inner) {
     }
     return [...word];
   };
-  const prose = aboveRaw.some((a) => {
+  // ATLAS II：候选标签所在的那一行如果以正常字距接着候选范围外的内容（同一基线，间距不到 0.6 个字号），
+  // 它是正文的一部分，不是独立的列标签行（MAV 2010 Exam 1 Q7：题干 “transformation T:R²→R²” 的 T:R 被当成矩阵列标签）。
+  const continues = !(window.__adr2Off || {}).headerLine && aboveRaw.some((a) => list.some((b) => !aboveRaw.includes(b) && !b.delim && b !== left && b !== right &&
+    !inner.includes(b) && Math.abs(b.y - a.y) < 1 && Math.max(b.x0 - a.x1, a.x0 - b.x1) <= size * 0.6));
+  const prose = continues || aboveRaw.some((a) => {
     const word = wordOf(a);
     return word.some((b) => !aboveRaw.includes(b));
   });
