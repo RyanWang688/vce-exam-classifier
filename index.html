@@ -3774,6 +3774,9 @@ function tildeGlyph(outline) {
 // 同 outlineTextAtoms）按位图比一次：有另一个字比它好 0.03 以上（有反证）就弃权，保留成 �，不输出成形近的别的字。
 // 打平不算反证（θ 和 0 只差 0.021，后面没有中间一横的 θ 会改成 0）；和拉丁字母同形的希腊字母不在全套参考里，交给后面的同形字母路线。
 let outlineFullRefs = null;
+// 参考表里的数学斜体字母（𝑥、𝑦，来自 Cambria 参考）输出成普通字母：斜体是排版，不是另一个字。只折叠数学字母数字区（U+1D400–1D7FF），
+// ℝ、ℕ 这类本身有意义的字母不动。
+const plainMath = (c) => (/[\u{1D400}-\u{1D7FF}]/u.test(c) ? c.normalize('NFKC') : c);
 function confirmRelaxed(signature, ch) {
   // θ 和 0 交给后面专门的中间一横证据（没有横的 θ 改成 0），这里不否决（MAV 2010 Exam 2 Q16 的 S₀：全套参考里 0 领先 θ 0.035）。
   if (ch === UNKNOWN_GLYPH || (window.__adr2Off || {}).relaxedConfirm || (LOOKALIKE_GREEK + 'ι').includes(ch) || /^[θϑ]$/.test(ch)) return ch;
@@ -3796,6 +3799,11 @@ function confirmRelaxed(signature, ch) {
 }
 
 function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRefs = () => []) {
+  // ATLAS II：参考表里没有正体大写 I 和小写 l，竖条形的字只能被认成 1（2010 MAV Trial 2 Q7 的 Im(z) 读成 1�(z)）。
+  // 候选里缺了形近字，“严格认出”不是证据。试过用这份卷文字层自己的 1、I、l 再比：文字层是正文字体，不是公式的轮廓字体，
+  // Im 的 I 仍更像 1（0.143 对 0.24），10 的 1 和 l 几乎打平（0.109 对 0.116），分不开。所以新路线（全套参考、拆块）
+  // 认成 1 / I / l 时一律弃权（�），候选留在证据记录里。旧路线原来就认的 1 不受影响。
+  const settleStroke = (sig, c) => (/^[1Il]$/.test(c) && !(window.__adr2Off || {}).strokeLookalike ? UNKNOWN_GLYPH : c);
   const added = [];
   // TITAN P2 ATLAS：以前只看整页前 200 块轮廓，图里的轮廓也算在这 200 块里：图在前、公式在后的页（MAV 2009 (CAS) Exam 2 第 3 页
   // 399 块），后面整段公式的轮廓一块都没看就丢了。图里的轮廓本来就按位置排除，不需要按块数截断。
@@ -3932,6 +3940,8 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
     if (!near) { atlasNote(outline, 'no-neighbour'); return; }
     const signature = outlineSignature(outline, near.y, near.size);
     if (!signature) { atlasNote(outline, 'no-signature'); return; }
+    const evidence = atlasGlyphEvidence(outline, signature, near);
+    const decide = (c, why) => { if (evidence) { evidence.decision = c; if (why) evidence.reason = why; } };
     const tall = outline.y1 - outline.y0 > near.size * 1.05;
     // 高括号比例被拉长，只能比形状；轮廓来自另一种字体，形状也要放宽。
     // 放宽认出、但被全套参考否决的字（abstained）：以前会输出成那个形近的字，现在一律保留成 �（不论大小），不静默丢掉。
@@ -3949,6 +3959,43 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
       abstained = true;
       return UNKNOWN_GLYPH;
     })();
+    // ATLAS II：符号表里认不出的轮廓，再和全套参考字形（含数字、字母）用同一套严格阈值比（matchGlyph 的严格档，不放宽）。
+    // 小号上标常按正文行的字号取样，所以在正文尺度和上标尺度（0.7）各比一次：至少一个尺度严格认出，另一个尺度的第一名也是同一个字，
+    // 才采用（两个尺度的证据一致）。上标 8 原来只能在符号表里挑成 ε、再弃权成 �（MAV 2009 Exam 2 Q5 的 (2x+1)⁸）。
+    let recoveredSmall = false;
+    let recoveredItalic = false;
+    let recoveredRef = null;
+    if (ch === UNKNOWN_GLYPH && !tall && !(window.__adr2Off || {}).fullRefRecovery) {
+      if (!outlineFullRefs) confirmRelaxed(signature, '?');
+      const scaled = outlineSignature(outline, near.y, near.size * 0.7);
+      // 比正文小得多的轮廓（高度不到局部字号的 0.75：上下标、小号数字）位置不在正文基线上，严格档里的上下位置项不适用，
+      // 用 matchGlyph 为上下标设的放宽档（只比位图，≤0.17 且领先 ≥0.05）；正常大小的用严格档。
+      const small = outline.y1 - outline.y0 <= near.size * 0.75;
+      const strictAt = (sig) => (sig ? matchGlyph({ ...sig, left: GLYPH_LEFT_ANY }, outlineFullRefs, small) : UNKNOWN_GLYPH);
+      const firstAt = (sig) => {
+        if (!sig) return UNKNOWN_GLYPH;
+        const info = {};
+        matchGlyph({ ...sig, left: GLYPH_LEFT_ANY }, outlineFullRefs, small, '', info);
+        return small ? (((info.relaxedTop || [])[0] || [])[0] || UNKNOWN_GLYPH) : (((info.ranked || [])[0] || {}).ch || UNKNOWN_GLYPH);
+      };
+      const [a, b] = [strictAt(signature), strictAt(scaled)];
+      const found = a !== UNKNOWN_GLYPH ? (firstAt(scaled) === a ? a : null) : b !== UNKNOWN_GLYPH ? (firstAt(signature) === b ? b : null) : null;
+      const settled = found ? settleStroke(signature, plainMath(found)) : null;
+      // 字号一致性：按对上的参考字形自己的高度比例，这块轮廓要是这个字，字号得是多少。在局部字号的 0.45–1.15 倍以外的，
+      // 大小和这个字对不上（SACE 2016 Q16 p̂ 上的帽子只有 1.7 高，对上 ∧ 时字号只有 2.8），弃权。
+      const refOf = found ? outlineFullRefs.find((ref) => ref.ch === found) : null;
+      const impliedSize = refOf && refOf.top + refOf.bottom > 0.2 ? (outline.y1 - outline.y0) / (refOf.top + refOf.bottom) : near.size;
+      const sizeFits = (window.__adr2Off || {}).recoverSize || (impliedSize >= near.size * 0.45 && impliedSize <= near.size * 1.15);
+      if (found && !sizeFits && evidence) evidence.reason = 'full-ref-size-mismatch';
+      if (found && sizeFits && settled !== UNKNOWN_GLYPH && !(LOOKALIKE_GREEK + 'ι').includes(found)) {
+        ch = settled;
+        recoveredRef = outlineFullRefs.find((ref) => ref.ch === found) || null;
+        recoveredItalic = found !== plainMath(found); // 对上的是数学斜体参考（𝑥）：形状本身是斜体。
+        abstained = false;
+        recoveredSmall = small;
+        if (evidence) evidence.reason = 'full-ref-two-scale';
+      }
+    }
     // 认不出、本来要保留成 � 的轮廓：先按自己的形状看是不是 = / ≡（见 barGlyph）。
     if (ch === UNKNOWN_GLYPH) ch = barGlyph(outline) || ch;
     // TITAN P1：认成和拉丁字母同形的希腊字母（MAV 2009–2010 的 1 被认成 Ι、ι）：公式里不会用。只接受去掉这些字母后
@@ -3983,6 +4030,7 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
         Math.max(0, a.x0 - outline.x1, outline.x0 - a.x1) <= near.size * 0.5 && Math.abs((a.bottom - a.top) - (outline.y1 - outline.y0)) <= near.size * 0.4);
       // 同形字母已经是“像一个字”的证据：上标位置（sin⁻¹ 的 1）也保留，只要求大小像字。
       const charSized = outline.y1 - outline.y0 >= 2 && outline.y1 - outline.y0 <= near.size * 1.1;
+      if (evidence) evidence.reason = abstained ? 'relaxed-vetoed' : lookalike ? 'lookalike-unresolved' : 'no-match';
       if (!abstained && !(lookalike && charSized) && (!glyphSized || !((leftSide && rightSide) || outlineNeighbour))) { atlasNote(outline, 'unknown-shape'); return; }
     }
     // ATLAS II：要保留成 � 的轮廓如果由几个横向分开的连通块组成（一条路径里画了几个字：MAV 2009 Exam 2 Q6 E 的 −∞），
@@ -3992,11 +4040,20 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
       const parts = splitOutlineComponents(outline);
       const apart = parts.length >= 2 && parts.length <= 6 && parts.every((p, i) => i === 0 || p.x0 - parts[i - 1].x1 >= 0.3);
       if (apart) {
+        // 每块和整块走同一套证据：先符号表严格比，再全套参考严格比；θ 必须有中间一横，否则是 0（同下面的 θ 规则）。
+        // 只用符号表时，没有数字候选，0 会被认成 θ（MAV 2009 (CAS) Exam 2 S2 Q2 的 P(0,0) 曾读成 P(θ,θ)）。
+        if (!outlineFullRefs) confirmRelaxed(signature, '?');
         const read = parts.map((part) => {
           const sig = outlineSignature(part, near.y, near.size);
-          return sig ? matchGlyph({ ...sig, left: GLYPH_LEFT_ANY }, GLYPH_REFS) : UNKNOWN_GLYPH;
+          if (!sig) return UNKNOWN_GLYPH;
+          // 和拉丁字母、数字同形的希腊字母（Ι、ο…）不作候选（同整块路线的 lookalike 规则）：1 不能读成 Ι。
+          let c = matchGlyph({ ...sig, left: GLYPH_LEFT_ANY }, GLYPH_REFS.filter((ref) => !(LOOKALIKE_GREEK + 'ι').includes(ref.ch)));
+          if (c === UNKNOWN_GLYPH) c = matchGlyph({ ...sig, left: GLYPH_LEFT_ANY }, outlineFullRefs);
+          if (/^[θϑ]$/.test(c) && sig.midBar === false) c = '0';
+          return settleStroke(sig, plainMath(c));
         });
         if (read.some((c) => c !== UNKNOWN_GLYPH)) {
+          decide(read.join(''), 'split-components');
           parts.forEach((part, i) => added.push({
             ch: read[i], x0: part.x0, x1: part.x1, y: near.y, size: near.size, top: part.y0, bottom: part.y1,
             italic: false, bold: false, symbol: true, floating: true, fromOutline: !(window.__adr2Off || {}).ownEdge, outlinePart: true,
@@ -4007,10 +4064,30 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
     }
     const delimiter = tall && hasChar('()[]{}', ch);
     if (tall && !delimiter) { atlasNote(outline, 'tall-not-delimiter'); return; }
+    decide(shape);
+    // 按小号认出的字（上下标）保留自己的原始位置，是不是上标由版面按真实位置判断，不能贴到正文基线上（否则 (2x+1)⁸ 变成 (2x+1)8）。
+    // 字号和基线按对上的那个参考字形自己的度量换算：参考记着基线以上、以下各占几个字号（top、bottom）。
+    // 不能一律按“字高 = 0.7 个字号”：a、m 只有 x 高度，按 0.7 算出的字号只有实际的一半，分母 a² 里 a 比自己的上标还小，被拆到另一行。
+    if (recoveredSmall) {
+      const span = recoveredRef ? recoveredRef.top + recoveredRef.bottom : 0.7;
+      const own = (outline.y1 - outline.y0) / (span > 0.2 ? span : 0.7);
+      const base = recoveredRef && span > 0.2 ? outline.y1 - recoveredRef.bottom * own : outline.y1;
+      // 单个字的高度定不了它是不是上标（这份卷的上标数字只有正文的 0.83），证据在关系里：左边紧挨着一个字
+      // （间距不到它 0.3 个字号）、自己的基线比它高出 0.3 个字号以上、底边不低于它的顶，就是它的上标，字号按它的 0.7 封顶。
+      // 否则分母 a² 的 ² 被当成和 a 一样大的字，拆成两行（2009 MAV Trial 2 Q3）。
+      const host = (window.__adr2Off || {}).scriptHost ? null : [...atoms, ...text.added, ...added].filter((a) => !a.box && a.ch &&
+        a.x1 <= outline.x0 + 0.5 && outline.x0 - a.x1 <= a.size * 0.3 && base <= a.y - a.size * 0.3 && outline.y1 >= a.top - a.size * 0.3)
+        .sort((p, q) => q.x1 - p.x1)[0];
+      const scriptSize = host ? Math.min(own, host.size * 0.7) : own;
+      if (evidence && host) evidence.scriptOf = { ch: host.ch, raise: Math.round(((host.y - base) / host.size) * 1000) / 1000 };
+      added.push({ ch: shape, x0: outline.x0, x1: outline.x1, y: base, size: scriptSize, top: outline.y0, bottom: outline.y1,
+        italic: recoveredItalic, bold: false, symbol: true, fromOutline: !(window.__adr2Off || {}).ownEdge, recovered: true });
+      return;
+    }
     const piece = Boolean(STACK_PIECES[ch] || ch === '⎪'); // 高括号的上下段，交给 mergeStacks 合并。
     added.push({
       ch: shape, x0: outline.x0, x1: outline.x1, y: piece ? outline.y0 + near.size * 0.75 : delimiter ? middle + near.size * 0.28 : near.y, size: near.size,
-      top: outline.y0, bottom: outline.y1, italic: false, bold: false, symbol: true, delim: delimiter, stacked: delimiter, floating: !piece && !delimiter,
+      top: outline.y0, bottom: outline.y1, italic: recoveredItalic, bold: false, symbol: true, delim: delimiter, stacked: delimiter, floating: !piece && !delimiter,
       // TITAN P1：旧路线认出（或保留为 �）的轮廓字也拥有自己的边：π 顶上那一横的上沿不再被当成上划线（3π/2 排成 3\overline{�}/2）。
       fromOutline: !(window.__adr2Off || {}).ownEdge,
     });
@@ -4239,8 +4316,18 @@ function tryFraction(rule, atoms, bars, rules) {
   const nearBelow = atoms.filter((a) => within(a) && a.top >= ruleY - 1.5 && a.top <= ruleY + a.size * 0.95);
   if (!nearAbove.length || !nearBelow.length) return null;
   // 分数夹在两行正文之间时，分数线上方可能同时有分子和上一行的字：只取最贴近分数线的那一行。
-  const lowest = Math.max(...nearAbove.map((a) => a.bottom));
-  const highest = Math.min(...nearBelow.map((a) => a.top));
+  // ATLAS II（L1 局部尺度）：最贴近分数线的那一行按主字号的字定，不按上下标定。分母 a² 的 ² 抬得比 a 高、顶边离分数线更近，
+  // 按它定行时 a（只有 x 高度）落在半个字以外，分母只剩 ²（2009 MAV Trial 2 Q3）。上下标随后由 grow 收进来。
+  const mainOf = (group) => {
+    if ((window.__adr2Off || {}).fracMainSeed) return group;
+    const plain = group.filter((a) => !a.box && !isDelimiterChar(a.ch));
+    if (!plain.length) return group;
+    const big = Math.max(...plain.map((a) => a.size));
+    const main = group.filter((a) => a.box || isDelimiterChar(a.ch) || a.size >= big * SCRIPT_RATIO);
+    return main.length ? main : group;
+  };
+  const lowest = Math.max(...mainOf(nearAbove).map((a) => a.bottom));
+  const highest = Math.min(...mainOf(nearBelow).map((a) => a.top));
   // 根号、分数这类框的顶/底比同一行的字母远得多（根号的顶是横线）：和已选中的字形同一基线的，也是这一行（第 58 轮 K066：
   // 分母 x√(x²−49) 的 x 比根号横线低半个字以上，被当成下一行扔掉）。只补字母、数字：句点、逗号、括号补进来会把
   // 8/3 变成 8/.3、dx 变成 d,x，把 (t−10) 的括号单独拉进分母（第 58 轮全量 base66 发现）。
@@ -4260,8 +4347,8 @@ function tryFraction(rule, atoms, bars, rules) {
     const closer = pool.filter((a) => a.ch === ')' && onRow(a) && a.x0 >= right).sort((x, y) => x.x0 - y.x0);
     return [...row, ...closer.slice(0, Math.max(0, count('(') - count(')'))), ...opener.slice(0, Math.max(0, count(')') - count('(')))];
   };
-  const above = sameRow(nearAbove.filter((a) => a.bottom >= lowest - a.size * 0.5), nearAbove);
-  const below = sameRow(nearBelow.filter((a) => a.top <= highest + a.size * 0.5), nearBelow);
+  const above = sameRow(mainOf(nearAbove).filter((a) => a.bottom >= lowest - a.size * 0.5), nearAbove);
+  const below = sameRow(mainOf(nearBelow).filter((a) => a.top <= highest + a.size * 0.5), nearBelow);
   // 一行文字正好压在分数线上方时，那行字两侧还有内容，不是分子。
   const runsPast = (group) => group.some((a) => !a.box && atoms.some((b) => !group.includes(b) && !b.box && Math.abs(b.y - a.y) < 1 &&
     Math.max(b.x0 - a.x1, a.x0 - b.x1) < a.size * 0.5 && !within(b)));
@@ -5273,7 +5360,7 @@ function splitByRegions(bands, items, mid) {
 // 结构识别各步骤按空间包含关系把来源 ID 传给新生成的盒子（atom.src），最后核对每个原始节点的去向：
 // used（进了输出的行）、excluded（有明确理由排除：页码、页边竖排字、图里的标签……）、dropped（丢了，记下丢在哪一步）。
 // window.__atlasOff = true 时完全不记录（对照用）。
-const ATLAS = { version: 'L0-1', pages: new Map(), current: null };
+const ATLAS = { version: 'L0-2', pages: new Map(), current: null };
 const atlasIds = new WeakMap();
 const ATLAS_CONTENT = new Set(['g', 'o', 's', 'x']); // 字形、轮廓、笔画、OCR / 补充字：丢了就是内容丢了。
 function atlasBeginPage(number) {
@@ -5303,6 +5390,55 @@ function atlasNote(obj, reason) {
 function atlasExclude(ids, reason) {
   const page = ATLAS.current;
   if (page) ids.forEach((id) => { if (!page.excluded.has(id)) page.excluded.set(id, reason); });
+}
+// ATLAS II：候选字形证据（影子模式，只记录，不改变输出）。进入轮廓认字的每块轮廓记下：原始几何（子路径、连通块、曲线）、
+// 墨迹网格、相对局部基线的位置、同一行文字字形的字体、全套参考里的前五名候选和分差、第二个尺度上的前三名、最终决定和弃权原因。
+// 候选只是证据：不用候选改写输出，也不用数学上下文补字。
+function atlasGlyphEvidence(outline, signature, near) {
+  const page = ATLAS.current;
+  const id = atlasId(outline);
+  if (!page || !id || !signature || (window.__adr2Off || {}).glyphEvidence) return null;
+  if (!page.glyphs) page.glyphs = new Map();
+  if (page.glyphs.has(id)) return page.glyphs.get(id);
+  const r = (v) => Math.round(v * 1000) / 1000;
+  const rank = (sig) => {
+    if (!outlineFullRefs) confirmRelaxed(sig, '?');
+    const best = new Map();
+    (outlineFullRefs || []).forEach((ref) => {
+      let differ = 0;
+      for (let i = 0; i < 144; i++) if (ref.bits[i] !== sig.bits[i]) differ += 1;
+      const k = ref.ch.normalize('NFKC');
+      if (!best.has(k) || differ < best.get(k)) best.set(k, differ);
+    });
+    return [...best.entries()].sort((a, b) => a[1] - b[1]).slice(0, 5).map(([ch, d]) => ({ ch, score: r(d / 144) }));
+  };
+  const steps = outline.steps || [];
+  const subpaths = steps.filter((st) => !st.close && !st.curve && !st.line).length;
+  const components = outline.steps ? splitOutlineComponents(outline).length : 0;
+  const ink = signature.bits.reduce((n, b) => n + b, 0);
+  const hex = signature.bits.join('').match(/.{4}/g).map((q) => parseInt(q, 2).toString(16)).join('');
+  const h = outline.y1 - outline.y0;
+  const font = (() => {
+    const line = page.nodes.filter((n) => n.kind === 'g' && Math.abs(n.y1 - near.size * 0.22 - near.y) < near.size * 0.5);
+    if (!line.length) return '';
+    const mid = (outline.x0 + outline.x1) / 2;
+    const closest = line.reduce((a, b) => (Math.abs((a.x0 + a.x1) / 2 - mid) <= Math.abs((b.x0 + b.x1) / 2 - mid) ? a : b));
+    return (closest.font || '').replace(/^.*\+/, '');
+  })();
+  const scaled = outlineSignature(outline, near.y, near.size * 0.7);
+  const rec = {
+    id, page: page.number, box: [outline.x0, outline.y0, outline.x1, outline.y1].map(r),
+    geometry: { subpaths, components, curved: steps.some((st) => st.curve), width: r(outline.x1 - outline.x0), height: r(h) },
+    ink: { grid: hex, density: r(ink / 144), midBar: signature.midBar === undefined ? null : Boolean(signature.midBar) },
+    local: { baseline: r(near.y), size: r(near.size), neighbour: near.ch || (near.box ? 'box' : ''), font,
+      raise: r((near.y - outline.y1) / near.size), relHeight: r(h / near.size) },
+    candidates: rank(signature),
+    candidatesAtScriptScale: scaled ? rank(scaled).slice(0, 3) : [],
+    decision: null, reason: null,
+  };
+  rec.margin = rec.candidates.length > 1 ? r(rec.candidates[1].score - rec.candidates[0].score) : null;
+  page.glyphs.set(id, rec);
+  return rec;
 }
 const atlasBox = (a) => ({ x0: a.x0, x1: a.x1, y0: a.top !== undefined ? a.top : a.y - (a.size || 10) * 0.72, y1: a.bottom !== undefined ? a.bottom : a.y });
 const atlasInside = (inner, outer, slack = 1) => inner.x0 >= outer.x0 - slack && inner.x1 <= outer.x1 + slack && inner.y0 >= outer.y0 - slack && inner.y1 <= outer.y1 + slack;
@@ -5414,7 +5550,23 @@ function atlasSummary() {
   });
   const routes = {};
   ATLAS.pages.forEach((page) => { routes[page.route] = (routes[page.route] || 0) + 1; });
-  return { version: ATLAS.version, pages, routes, by_kind: byKind, dropped_content: dropped.length, dropped: dropped.slice(0, 300) };
+  // 候选字形证据：只导出没有确定认出的（弃权成 �、或作为 unknown-shape 等被丢掉的），每份卷最多 300 条；另给全部的计数。
+  const glyphs = [];
+  const glyphCounts = { examined: 0, decided: 0, kept_unknown: 0, dropped: 0 };
+  ATLAS.pages.forEach((page) => {
+    if (!page.glyphs) return;
+    const fates = new Map(atlasFates(page).map(({ node, fate, reason }) => [node.id, { fate, reason }]));
+    page.glyphs.forEach((rec) => {
+      const f = fates.get(rec.id) || {};
+      glyphCounts.examined += 1;
+      const out = { ...rec, fate: f.fate || null, reason: rec.reason || f.reason || null };
+      if (rec.decision && rec.decision !== UNKNOWN_GLYPH) { glyphCounts.decided += 1; return; }
+      if (rec.decision === UNKNOWN_GLYPH) glyphCounts.kept_unknown += 1; else glyphCounts.dropped += 1;
+      glyphs.push(out);
+    });
+  });
+  return { version: ATLAS.version, pages, routes, by_kind: byKind, dropped_content: dropped.length, dropped: dropped.slice(0, 300),
+    glyph_evidence_counts: glyphCounts, glyph_evidence: glyphs.slice(0, 300) };
 }
 
 function layoutRows(layout, viewport, number) {
