@@ -402,6 +402,14 @@
     { file: 'FHS/2022/2022 MM Units 3&4 Exam 1 (MAV).pdf', corpus: true, note: 'ATLAS II L2：同基线的两行合并，指数找回宿主', checks: [
       { n: 1, has: ['Find \\(\\displaystyle \\frac{d}{dx}(-3e^{x^{2}+1})'], lacks: ['{}^{x^{2}+1}'] },
     ] },
+    // ATLAS II L2 跨行孤行接管：只有小字的一行抬在下一行一个字形右上方的空白里，是那个字形的指数，并回去。
+    // 大字号括号（不是拼装括号）后的 ⁿ，和抬得比上标归行范围还高的斜分数指数（分子、分母各成一行）。
+    { file: 'Kilbaha/2017 Kilhaba Exam 2.pdf', corpus: true, note: 'ATLAS II L2：大字号括号后的指数单独成行', checks: [
+      { s: 'B', n: 4, has: ['\\((a^{m}+b^{m})^{n}\\), find the values of'], lacks: ['\\(n\\)\n\\((a^{m}+b^{m})\\)'] },
+    ] },
+    { file: 'TSFX/2005-tsfx-exam-1.pdf', corpus: true, note: 'ATLAS II L2：斜分数指数单独成行', checks: [
+      { n: 10, has: ['A \\(f(x)=-e^{(3x)}\\)\nB \\(f(x)=e^{(-3x)}\\)', 'C \\(f(x)=-e^{(x'], lacks: ['\\((-3x)\\)\nB'] },
+    ] },
     // ATLAS II L1（frozen 全量 base101 复核发现）：积分号上限是小分数 π/2 时，积分号不算分母候选，分数照常组装，整体挂成上限；
     // 下限 −2 的负号（横线画的，字号抄自旁边的 2）跟着 2 一起算小字，不能和 then 一起被拼成矩阵；
     // 上下限没拼完整的（π/3 的 π、3π 的 3）不挂，不拿碎片当上下限。

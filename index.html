@@ -5012,6 +5012,32 @@ function splitLines(atoms) {
         !a.atoms.concat(b.atoms).some((x) => x.fromImage) &&
         Math.abs(pa.size - pb.size) <= Math.min(pa.size, pb.size) * 0.1 && Math.abs(pa.y - pb.y) <= Math.min(pa.size, pb.size) * 0.1 &&
         Math.min(a1, b1) - Math.max(a0, b0) > 0;
+      // ATLAS II L2（跨行孤行接管）：只有小字的一行，抬在下一行基线以上，左端紧跟下一行一个正常字号字形的右边，
+      // 横向落在空白里（不压在下一行正常字号的字上）——它是那个字形的指数，被单独成行了。
+      // 两种来源：大字号括号不是拼装括号、没有 delim 标记，“高括号后的指数”规则不认（Kilbaha 2017 Exam 2 Q4c.ii 的 (aᵐ+bᵐ)ⁿ）；
+      // 斜分数指数抬得比上标归行范围（0.68 个字号）还高（TSFX 2005 Exam 1 Q10 的 e^{(x⁄3)}）。
+      const scriptAbove = (() => {
+        if ((window.__adr2Off || {}).scriptLineMerge || !pb) return false;
+        const hs = pb.size;
+        const hy = pb.y;
+        if (a.atoms.some((x) => x.fromImage || x.ocrText || x.box || x.size >= hs * SCRIPT_RATIO) || b.atoms.some((x) => x.fromImage)) return false;
+        const top = Math.min(...a.atoms.map((x) => x.top));
+        const bottom = Math.max(...a.atoms.map((x) => x.bottom));
+        if (bottom > hy - hs * 0.1 || top < hy - hs * 2.4 || a1 - a0 > hs * 6) return false;
+        const big = b.atoms.filter((x) => x.size >= hs * SCRIPT_RATIO);
+        const host = big.filter((x) => x.x1 <= a0 + hs * 0.15 && a0 - x.x1 <= hs * 0.35 && x.top < bottom)
+          .sort((p, q) => q.x1 - p.x1)[0];
+        // 指数的另一块（斜分数指数的分子）：落在下一行已经抬起的小字指数的横向范围里，和它上下相差不到 0.6 个字号。
+        const raisedSmall = b.atoms.filter((x) => x.size < hs * SCRIPT_RATIO && x.bottom <= hy - hs * 0.1);
+        const inGroup = raisedSmall.length > 0 && a0 >= Math.min(...raisedSmall.map((x) => x.x0)) - hs * 0.2 &&
+          a1 <= Math.max(...raisedSmall.map((x) => x.x1)) + hs * 0.2 && raisedSmall.some((x) => Math.abs(x.y - a.y) <= hs * 0.6);
+        return (Boolean(host) || inGroup) && !big.some((x) => x !== host && x.x1 > a0 + hs * 0.15 && x.x0 < a1);
+      })();
+      if (scriptAbove) {
+        b.atoms.push(...a.atoms);
+        lines.splice(i - 1, 1);
+        continue;
+      }
       if (sameText || (Math.abs(a.size - b.size) <= s * 0.1 && Math.abs(a.y - b.y) <= s * 0.1 && (Math.min(a1, b1) - Math.max(a0, b0) > 0 || beside))) {
         const main = sameText ? (tallSeeded(a, pa) ? b : a) : a.atoms.length >= b.atoms.length ? a : b;
         a.atoms.push(...b.atoms);
