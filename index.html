@@ -3524,7 +3524,7 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
         // TITAN P1：函数名（sec、cos、arcsin…）整个画成一块轮廓，每个字母单独和参考字形比都差一点（正体 Times 的 e 中间那一横
         // 很细，采样常漏掉，像 c）。词典只用来给候选排序，不造证据：每一段的前两名候选里必须有词典要的那个字母，
         // e 必须有原始分辨率的中间一横、c/o 必须没有，而且整块只对得上一个函数名，才采用（标 lexicon）。
-        const lexicon = (() => {
+        const lexiconOf = (parts, outline) => {
           if ((window.__adr2Off || {}).fnLexicon || parts.length < 3) return null;
           const names = OUTLINE_FUNCTION_NAMES.filter((name) => name.length === parts.length);
           if (!names.length) return null;
@@ -3561,18 +3561,9 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
           const lines = Math.abs(outline.y1 - baseline) > 0.3 ? [baseline, outline.y1] : [baseline];
           const found = lines.map(readAt).filter(Boolean);
           return found.length && found.every((f) => f.name === found[0].name) ? found[0] : null;
-        })();
-        if (lexicon) {
-          used.add(outline);
-          (owners.get(outline) || []).forEach((piece) => used.add(piece));
-          parts.forEach((part, i) => added.push({
-            ch: lexicon.name[i], x0: part.x0, x1: part.x1, y: lexicon.line, size, top: part.y0, bottom: part.y1,
-            italic: false, bold: false, symbol: false, fromOutline: true, splitFrom: parts.length, lexicon: lexicon.name,
-          }));
-          return;
-        }
-        if (parts.length > 4) return;
-        const read = parts.map((part) => {
+        };
+        // 宽轮廓里的一块按字母、数字认：先严格比对，再用本文档的参考字形，最后按自身高度推字号只认数字。
+        const readPart = (part) => {
           const sig = outlineSignature(part, baseline, size);
           let ch = sig ? decideOutline(sig) : UNKNOWN_GLYPH;
           if (ch === UNKNOWN_GLYPH && sig && docRefs().length) ch = decideOutline(sig, {}, docRefs());
@@ -3584,7 +3575,70 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
             if (/^[0-9]$/.test(digit.normalize('NFKC'))) ch = digit;
           }
           return ch === UNKNOWN_GLYPH || !/^[0-9A-Za-z]$/.test(ch.normalize('NFKC')) ? null : { part, ch: ch.normalize('NFKC'), italic: /[\u{1D400}-\u{1D7FF}ℎ]/u.test(ch) };
-        });
+        };
+        const lexicon = lexiconOf(parts, outline);
+        if (lexicon) {
+          used.add(outline);
+          (owners.get(outline) || []).forEach((piece) => used.add(piece));
+          parts.forEach((part, i) => added.push({
+            ch: lexicon.name[i], x0: part.x0, x1: part.x1, y: lexicon.line, size, top: part.y0, bottom: part.y1,
+            italic: false, bold: false, symbol: false, fromOutline: true, splitFrom: parts.length, lexicon: lexicon.name,
+          }));
+          return;
+        }
+        // ATLAS III P3：一条宽轮廓里画了两个词（MAV 2009 Exam 2 Q17 的 sin…cos 是一条路径，= 和 + 是另一条）。
+        // 按字间空隙（≥0.6 个字号）把连通块分成几个词：3 块以上的词按函数名词典认，单块的按自己的形状认运算符（= 由 barGlyph 认，
+        // + − 由严格比对认）或字母、数字。每个词都认得出才采用，否则整块照旧没认出。
+        if (!(window.__adr2Off || {}).wideWords && parts.length >= 2) {
+          const words = [];
+          parts.forEach((part) => {
+            const last = words[words.length - 1];
+            if (last && part.x0 - last[last.length - 1].x1 < size * 0.6) last.push(part); else words.push([part]);
+          });
+          if (words.length >= 2) {
+            const boxOf = (list) => ({ x0: Math.min(...list.map((p) => p.x0)), x1: Math.max(...list.map((p) => p.x1)), y0: Math.min(...list.map((p) => p.y0)), y1: Math.max(...list.map((p) => p.y1)) });
+            const named = (list) => {
+              const hit = list.length >= 3 ? lexiconOf(list, boxOf(list)) : null;
+              return hit ? list.map((part, i) => ({ part, ch: hit.name[i], y: hit.line, lexicon: hit.name })) : null;
+            };
+            const single = (part) => {
+              if (barGlyph(part) === '=') return { part, ch: '=', y: baseline, symbol: true };
+              const sig = outlineSignature(part, baseline, size);
+              const ch = sig ? decideOutline(sig).normalize('NFKC') : UNKNOWN_GLYPH;
+              if (/^[+−]$/.test(ch)) return { part, ch, y: baseline, symbol: true };
+              // 关系符号也按严格比对认（MAV 2009 Exam 2 S2 Q2 的 f: R → R, f(x) = …：→ 和 = 画在同一条路径里）。
+              if (/^[→<>≤≥×]$/.test(ch) && !(window.__adr2Off || {}).wideRelations) return { part, ch, y: baseline, symbol: true };
+              const alnum = readPart(part);
+              return alnum ? { ...alnum, y: baseline } : null;
+            };
+            const singles = (list) => { const r = list.map(single); return r.every(Boolean) ? r : null; };
+            // 一个词：整词是函数名；或者函数名在词尾 / 词首（8log、2sin），其余逐块认；或者逐块都认得出（24、16）。
+            const reads = words.map((word) => {
+              const whole = named(word);
+              if (whole) return whole;
+              for (let k = Math.min(6, word.length - 1); k >= 3; k--) {
+                const tail = named(word.slice(word.length - k));
+                const head = tail ? singles(word.slice(0, word.length - k)) : null;
+                if (tail && head) return [...head, ...tail];
+                const lead = named(word.slice(0, k));
+                const rest = lead ? singles(word.slice(k)) : null;
+                if (lead && rest) return [...lead, ...rest];
+              }
+              return word.length <= 4 ? singles(word) : null;
+            });
+            if (reads.every(Boolean)) {
+              used.add(outline);
+              (owners.get(outline) || []).forEach((piece) => used.add(piece));
+              reads.flat().forEach(({ part, ch, y, symbol, italic, lexicon: name }) => added.push({
+                ch, x0: part.x0, x1: part.x1, y, size, top: part.y0, bottom: part.y1,
+                italic: Boolean(italic), bold: false, symbol: Boolean(symbol), fromOutline: true, splitFrom: parts.length, ...(name ? { lexicon: name } : {}),
+              }));
+              return;
+            }
+          }
+        }
+        if (parts.length > 4) return;
+        const read = parts.map(readPart);
         if (read.some((r) => !r)) return;
         used.add(outline);
         (owners.get(outline) || []).forEach((piece) => used.add(piece));
@@ -3657,7 +3711,9 @@ const OUTLINE_FUNCTION_NAMES = ['arcsin', 'arccos', 'arctan', 'cosec', 'sin', 'c
 // 拆分和函数名词典都没机会用，整块成了 �。两端有一个明显比其余各块高、窄的连通块（括号）时，把它剥成单独一块轮廓：
 // 剩下的字照常拆分、按词典认，括号照常按括号认。
 function peelOutlineBracket(outline) {
-  if ((window.__adr2Off || {}).peelBracket || outline.wide || !outline.steps) return [outline];
+  // ATLAS III P3：宽轮廓（sec( 宽 18.4，MAV 2010 Trial 1 Q10 的 N=mg sec(θ)）也剥：不剥时 4 个连通块对不上任何 3 个字母的函数名，
+  // 整块记为 wide-unread 丢掉（函数名和左括号一起静默丢失）。
+  if ((window.__adr2Off || {}).peelBracket || (outline.wide && (window.__adr2Off || {}).peelWide) || !outline.steps) return [outline];
   const parts = splitOutlineComponents(outline);
   if (parts.length < 3 || parts.length > 7) return [outline];
   const ends = [parts[0], parts[parts.length - 1]];
@@ -4064,6 +4120,73 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
         rules.some((r) => r.y1 - r.y0 < 1.5 && within(r) && band(r.y0, r.y1));
       if (!signature.midBar && !separateBar) shape = '0';
     }
+    // ATLAS III P3：分数的分子、分母（dv/dt 的 dv、−4/v 的 4）离正文基线半行，按正文基线比位置对不上，认不出又不在行上，被丢掉。
+    // 只看紧贴一条横线（分数线）上方或下方、横向落在线内的轮廓：按各连通块自己的底边逐个当基线，用全套参考严格认；
+    // 每块都认成字母或数字才算这个基线读得通。读得通的基线给出的读法必须一致（dy 里 y 有下伸部，按 y 的底边读不通，只剩 d 的底边），
+    // 不一致就保留不确定、照旧不认。
+    if (ch === UNKNOWN_GLYPH && !tall && !(window.__adr2Off || {}).fracOwnBaseline) {
+      const bar = rules.find((r) => r.y1 - r.y0 < 1.5 && r.x0 <= outline.x0 + 1 && r.x1 >= outline.x1 - 1 &&
+        ((r.y0 - outline.y1 >= -0.5 && r.y0 - outline.y1 <= near.size * 0.6) || (outline.y0 - r.y1 >= -0.5 && outline.y0 - r.y1 <= near.size * 0.6)));
+      // 上标里的几个字（MAV 2010 Trial 2 Q12 的 e^{kx²} 的 kx）同理：左边紧挨着一个能带上标的字（间距不到它 0.3 个字号）、
+      // 底边比它的基线高出 0.2 个字号以上、又不高过它的顶 0.3 个字号，字号按它的 0.7（同 recoveredSmall 的 scriptHost）。
+      const host = bar || (window.__adr2Off || {}).scriptWords ? null : [...atoms, ...text.added, ...added].filter((a) => !a.box && SCRIPT_HOST.test(a.ch || '') &&
+        a.x1 <= outline.x0 + 0.5 && outline.x0 - a.x1 <= a.size * 0.3 && outline.y1 <= a.y - a.size * 0.2 && outline.y1 >= a.top - a.size * 0.3)
+        .sort((p, q) => q.x1 - p.x1)[0];
+      const startSize = host ? host.size * 0.7 : near.size;
+      const parts = bar || host ? splitOutlineComponents(outline) : [];
+      // 斜体的 d、v 会稍稍交叠，只要求左边缘依次右移。
+      if (parts.length && parts.length <= 4 && parts.every((p, i) => i === 0 || p.x0 > parts[i - 1].x0 + 1)) {
+        if (!outlineFullRefs) confirmRelaxed(signature, '?');
+        const readAt = (base, size) => parts.map((part) => {
+          const sig = outlineSignature(part, base, size);
+          let c = sig ? matchGlyph({ ...sig, left: GLYPH_LEFT_ANY }, outlineFullRefs) : UNKNOWN_GLYPH;
+          if (/^[θϑ]$/.test(c) && sig.midBar === false) c = '0';
+          // 通用参考分不开的（斜体 v 和 ν 只差 0.015），再和这份卷文字层里同一套字体的字母、数字严格比（同 readPart 的 docRefs）。
+          if (c === UNKNOWN_GLYPH && sig && docRefs().length) c = matchGlyph({ ...sig, left: GLYPH_LEFT_ANY }, docRefs());
+          // 同 outlineTextAtoms 的 ownSize：公式字号可能比正文大，按自身高度推字号再认一次，只认数字。
+          if (c === UNKNOWN_GLYPH && !(window.__adr2Off || {}).ownSize) {
+            const own = (part.y1 - part.y0) / 0.68;
+            const ownSig = own >= size * 0.85 && own <= size * 1.4 ? outlineSignature(part, base, own) : null;
+            const digit = ownSig ? matchGlyph({ ...ownSig, left: GLYPH_LEFT_ANY }, outlineFullRefs) : UNKNOWN_GLYPH;
+            if (/^[0-9]$/.test(plainMath(digit))) c = digit;
+          }
+          const plain = plainMath(c);
+          return /^[0-9A-Za-z]$/.test(plain) ? { ch: plain, italic: plain !== c, raw: c } : null;
+        });
+        // 公式字号可能和正文不同（MAV 2009 Trial 2 Q20 的 dv：d 按正文字号严格认出，v 差一点）：
+        // 由同一块里已严格认出的字按它的参考字形高度推出字号，整块按这个字号重读；已认出的字重读后必须不变，所有块都认出才采用。
+        const siblingSize = (read) => {
+          const sizes = read.map((r, i) => {
+            const ref = r && [...outlineFullRefs, ...docRefs()].find((item) => item.ch === r.raw);
+            const span = ref ? ref.top + ref.bottom : 0;
+            return span > 0.2 ? (parts[i].y1 - parts[i].y0) / span : null;
+          }).filter(Boolean).sort((p, q) => p - q);
+          const size = sizes.length ? sizes[Math.floor(sizes.length / 2)] : null;
+          return size && size >= startSize * 0.85 && size <= startSize * 1.4 ? size : null;
+        };
+        const hits = [];
+        [...new Set(parts.map((part) => Math.round(part.y1 * 100) / 100))].forEach((base) => {
+          let read = readAt(base, startSize);
+          let size = startSize;
+          if (!read.every(Boolean) && read.some(Boolean) && !(window.__adr2Off || {}).fracSiblingSize) {
+            const own = siblingSize(read);
+            const again = own ? readAt(base, own) : null;
+            if (again && again.every(Boolean) && read.every((r, i) => !r || r.ch === again[i].ch)) { read = again; size = own; }
+          }
+          if (read.every(Boolean)) hits.push({ base, read, size });
+        });
+        const word = (hit) => hit.read.map((r) => r.ch).join('');
+        if (hits.length && hits.every((hit) => word(hit) === word(hits[0]))) {
+          const { base, read, size } = hits.sort((p, q) => q.base - p.base)[0];
+          decide(word(hits[0]), host ? 'script-own-baseline' : 'fraction-own-baseline');
+          parts.forEach((part, i) => added.push({
+            ch: read[i].ch, x0: part.x0, x1: part.x1, y: base, size, top: part.y0, bottom: part.y1,
+            italic: read[i].italic, bold: false, symbol: false, fromOutline: true, outlinePart: true,
+          }));
+          return;
+        }
+      }
+    }
     if (ch === UNKNOWN_GLYPH) {
       // 认不出的图形只有夹在一行公式中间才算符号，否则多半是图里的节点。
       const sameLine = atoms.filter((a) => Math.abs(a.y - near.y) < 1 && !a.prose);
@@ -4084,11 +4207,15 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
     // 整块当一个 � 会吞掉认得出的字和它的边（−∞ 的负号在 base91 起丢失）。
     if (ch === UNKNOWN_GLYPH && !tall && !(window.__adr2Off || {}).unknownParts) {
       const parts = splitOutlineComponents(outline);
-      const apart = parts.length >= 2 && parts.length <= 6 && parts.every((p, i) => i === 0 || p.x0 - parts[i - 1].x1 >= 0.3);
+      // ATLAS III P3：斜体字母（kx、ky）的块会稍稍交叠，只要求左边缘依次右移（同分子分母的读法）。
+      const overlapOk = !(window.__adr2Off || {}).splitOverlap;
+      const apart = parts.length >= 2 && parts.length <= 6 && parts.every((p, i) => i === 0 || (overlapOk ? p.x0 > parts[i - 1].x0 + 1 : p.x0 - parts[i - 1].x1 >= 0.3));
       if (apart) {
         // 每块和整块走同一套证据：先符号表严格比，再全套参考严格比；θ 必须有中间一横，否则是 0（同下面的 θ 规则）。
         // 只用符号表时，没有数字候选，0 会被认成 θ（MAV 2009 (CAS) Exam 2 S2 Q2 的 P(0,0) 曾读成 P(θ,θ)）。
         if (!outlineFullRefs) confirmRelaxed(signature, '?');
+        // 对上的是数学斜体参考（𝑘、𝑥）时形状本身是斜体，和整块路线一样记下，否则 2kx 被当成正文排到公式外面。
+        const italics = [];
         const read = parts.map((part) => {
           const sig = outlineSignature(part, near.y, near.size);
           if (!sig) return UNKNOWN_GLYPH;
@@ -4096,13 +4223,14 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
           let c = matchGlyph({ ...sig, left: GLYPH_LEFT_ANY }, GLYPH_REFS.filter((ref) => !(LOOKALIKE_GREEK + 'ι').includes(ref.ch)));
           if (c === UNKNOWN_GLYPH) c = matchGlyph({ ...sig, left: GLYPH_LEFT_ANY }, outlineFullRefs);
           if (/^[θϑ]$/.test(c) && sig.midBar === false) c = '0';
+          if (!(window.__adr2Off || {}).splitItalic) italics.push(c !== plainMath(c));
           return settleStroke(sig, plainMath(c));
         });
         if (read.some((c) => c !== UNKNOWN_GLYPH)) {
           decide(read.join(''), 'split-components');
           parts.forEach((part, i) => added.push({
             ch: read[i], x0: part.x0, x1: part.x1, y: near.y, size: near.size, top: part.y0, bottom: part.y1,
-            italic: false, bold: false, symbol: true, floating: true, fromOutline: !(window.__adr2Off || {}).ownEdge, outlinePart: true,
+            italic: Boolean(italics[i]), bold: false, symbol: true, floating: true, fromOutline: !(window.__adr2Off || {}).ownEdge, outlinePart: true,
           }));
           return;
         }
@@ -5335,7 +5463,11 @@ function classifyItems(items) {
     const boldLetters = word.filter((a) => isLetter(a.ch));
     const boldWord = boldLetters.length >= 3 || (boldLetters.length !== 1 && !boldLetters.some((a) => a.italic));
     if (word.every((a) => a.bold && !a.box && !hasScript(a)) && boldWord) word.forEach((a) => { a.kind = 'T'; });
-    if (!ITALIC_FUNCTIONS.includes(spelled) && /[a-z]/.test(spelled) && styled.length >= needed && styled.length >= word.filter((a) => !neutral.test(a.ch) && !hasChar('()[]', a.ch)).length && !word.some((a) => a.box || TEX_SYMBOLS[a.ch])) {
+    // ATLAS III P3：字母后面紧跟左括号（f(x)）是函数作用，不是强调的单词（MAV 2009 (CAS) Exam 2 S2 Q2f 的 y)f(x)f(y) 曾被排成正文）。
+    // 只认单个字母紧跟括号（f(、g(）：point(s)、Var( 前面是一串字母，仍按原规则判断。
+    const applied = !(window.__adr2Off || {}).emphasisApply && word.some((a, k) => a.ch === '(' && k > 0 && isLetter(word[k - 1].ch) &&
+      !(k > 1 && isLetter(word[k - 2].ch)));
+    if (!applied && !ITALIC_FUNCTIONS.includes(spelled) && /[a-z]/.test(spelled) && styled.length >= needed && styled.length >= word.filter((a) => !neutral.test(a.ch) && !hasChar('()[]', a.ch)).length && !word.some((a) => a.box || TEX_SYMBOLS[a.ch])) {
       styled.forEach((a) => { a.kind = 'T'; });
       word.emphasis = true;
     }
@@ -5398,7 +5530,21 @@ function renderLine(items) {
     const after = flat[end + 1];
     const hasOperator = flat.slice(i, end + 1).some((entry) => /^[-−+=]$/.test(entry.item.ch || '')) ||
       Boolean(after && /^[-−+=×÷]$/.test(after.item.ch || ''));
-    if ((inFormula(flat[i - 1]) && (inFormula(flat[end + 1]) || closesBracket)) || (hasOperator && inFormula(flat[end + 1]))) {
+    // ATLAS III P3：只有标点、前面又不是公式的一串（选项标号 D. 的句点，后面紧跟 −z）不因后面的运算符并进公式：
+    // 否则输出 D\(.\quad -z\)（MAV 2010 Trial 2 Q6 D）。
+    const labelPunct = !(window.__adr2Off || {}).labelPunct && !inFormula(flat[i - 1]) && flat.slice(i, end + 1).every((entry) => /^[.,;:]$/.test(entry.item.ch || ''));
+    const joins = (inFormula(flat[i - 1]) && (inFormula(flat[end + 1]) || closesBracket)) || (hasOperator && inFormula(flat[end + 1]));
+    // 同理，行首选项标号（A. 到 E.、a. 到 h.）后面的句点和紧跟的 −2 连成一串时（MAV 2009 Trial 2 Q20 的 A.  −2√(4−2t)），
+    // 句点留在标号上，从后面的字开始重新判断是否并进公式。
+    const labelLead = !(window.__adr2Off || {}).labelLead && /^[A-Ea-h]$/.test(flat.slice(0, i).map((entry) => entry.item.ch || '').join('')) &&
+      /^[.,]$/.test(flat[i].item.ch || '') && end > i && !/^[.,;:]$/.test(flat[i + 1].item.ch || '');
+    if (labelLead) {
+      if (joins) renderLine.labelPunctHits = (renderLine.labelPunctHits || 0) + 1;
+      continue;
+    }
+    // 记下这条规则真正改变了结果的次数：扫描件的 OCR 路线按“选项行 A. 开头”计分择优，这一修正不能改变路线选择（见 bestOcrRows）。
+    if (joins && labelPunct && !(inFormula(flat[i - 1]) && (inFormula(flat[end + 1]) || closesBracket))) renderLine.labelPunctHits = (renderLine.labelPunctHits || 0) + 1;
+    if ((inFormula(flat[i - 1]) && (inFormula(flat[end + 1]) || closesBracket)) || (hasOperator && !labelPunct && inFormula(flat[end + 1]))) {
       for (let k = i; k <= end; k++) flat[k].item.kind = 'M';
     }
     i = end;
@@ -6276,7 +6422,9 @@ function layoutRows(layout, viewport, number) {
       if (!keep && /page\d+of\d+|^\d{4}VCE|EXAM\d|Examination\d/i.test(words)) footers.push(...segment);
       return keep;
     });
+    const hitsBefore = renderLine.labelPunctHits || 0;
     const text = kept.map((segment) => renderLine(segment)).join(' ').replace(/\s+/g, ' ').trim();
+    const labelPunct = (renderLine.labelPunctHits || 0) !== hitsBefore;
     if (atlas) {
       // 原子按中心落在哪一段判断是否进了输出；整行没有文字时全部算丢。
       const span = (segment) => [Math.min(...segment.map((a) => a.x0)), Math.max(...segment.map((a) => a.x1))];
@@ -6307,7 +6455,7 @@ function layoutRows(layout, viewport, number) {
     rows.push({
       y: line.y, left: Math.min(...line.atoms.map((a) => a.x0)), top: Math.min(...line.atoms.map((a) => a.top)),
       right: Math.max(...line.atoms.map((a) => a.x1)), bottom: Math.max(...line.atoms.map((a) => a.bottom)),
-      text, page: number, ocr: false, math_problems: problems,
+      text, page: number, ocr: false, math_problems: problems, ...(labelPunct ? { labelPunct: true } : {}),
     });
   });
   rows.sort((a, b) => a.y - b.y || a.left - b.left);
@@ -6960,7 +7108,8 @@ function bestOcrRows(number, viewport, cells) {
   const landmarks = (rows) => rows.reduce((sum, row) => {
     const text = row.text.trim();
     const heading = QUESTION_LINE.test(text) || OCR_QUESTION_LINE.test(text);
-    return sum + (heading ? 10 : 0) + (/\bmarks?\b/i.test(text) ? 1 : 0) + (/^[A-E]\.\s/.test(text) ? 1 : 0);
+    // ATLAS III P3：选项标号句点的渲染修正（row.labelPunct）以前输出成 A\(.\quad …\)，不算选项行；照旧不算，路线选择不变。
+    return sum + (heading ? 10 : 0) + (/\bmarks?\b/i.test(text) ? 1 : 0) + (/^[A-E]\.\s/.test(text) && !row.labelPunct ? 1 : 0);
   }, 0);
   const scoreRich = landmarks(rich);
   const scorePlain = landmarks(plain);

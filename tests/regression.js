@@ -475,7 +475,8 @@
       // TITAN P2 ATLAS：四次函数图下面五个选项全是轮廓，字形轮廓一行接一行连进图形区，整段按“图里的字”被静默丢掉（base85 五个选项为空）。
       { s: '1', n: 4, hasLine: ['A. \\(f(x)=(x-a)(x-c)(x-b)^{2}', 'B. \\(f(x)=-(x-a)(x-c)(x-b)^{2}', 'C. \\(f(x)=(x+a)(x-c)(x+b)^{2}',
         'D. \\(f(x)=-(x+a)(x-a)(x+b)^{2}', 'E. \\(f(x)=-(x-a)(x-b)(x-c)^{2}'] },
-      { s: '1', n: 2, has: ['g\\left( x \\right)\\quad |2-x|-3'] },
+      // ATLAS III P3：原页 A 是 g(x)=|2−x|−3。旧断言记的是当时缺 = 的输出（\quad），宽轮廓按词读回 = 之后改成原页内容。
+      { s: '1', n: 2, has: ['g\\left( x \\right)=|2-x|-3'], lacks: ['g\\left( x \\right)\\quad |2-x|'] },
       { s: '1', n: 3, has: ['g\\left( x \\right)=\\frac{2x-1}{x+3}', 'g\\left( x \\right)=2f\\left( x+3 \\right)-1', 'g\\left( x \\right)=f\\left( 2x+3 \\right)-1'] },
       // Q4 的选项紧挨着上面的图，字形轮廓把它们和图连成一片，仍按图里的字丢掉（和 base74 一样，未修好）。
       { s: '1', n: 9, has: ['\\frac{1}{x}-\\frac{3}{2\\sqrt{x}}', '\\frac{2}{x}-\\frac{3\\sqrt{x}}{2}'] },
@@ -633,6 +634,40 @@
     // ATLAS III P2：Word 卷不建 ATLAS 证据图；排在 PDF 后面跑时，不能留着那份 PDF 的 ATLAS 页面。
     { file: 'Legac/2017-legac-exam-1.docx', corpus: true, after: 'Legac/2017-legac-exam-1.pdf', atlasIsolated: true, note: 'ATLAS 证据图按文件隔离', checks: [] },
     { file: 'Legac/2017-legac-exam-1.pdf', corpus: true, after: 'MAV/2008 MAV Exam 1.pdf', atlasIsolated: true, note: 'ATLAS 证据图按文件隔离（PDF 接 PDF）', checks: [] },
+    // ATLAS III P3：宽轮廓里的函数名。sec( 宽 18.4 也剥括号；一条轮廓里画了几个词（sin…cos、= 和 +）按词读；
+    // 函数名在词首、词尾（8log）其余逐块严格认；log 的 e 下标照旧。
+    { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS III P3：宽轮廓按词读（log 选项）', checks: [
+      { s: '1', n: 16, has: ['A.\\(8\\ \\log_{e}(2)-3\\)', 'B.\\(\\log_{e}(24)\\)', 'C.\\(\\log_{e}(6)\\)', 'E.\\(\\log_{e}(16)-3\\)'], lacks: ['()'] },
+      { s: '2', n: 2, has: ['a=2\\ \\log_{e}(2)+1', 'f:R\\toR,f(x)=2xe^{-\\frac{x}{2}}', '2xy\\timesf(x+y)=(x+y)f(x)f(y)\\)for'] },
+    ] },
+    { file: 'MAV/2009 MAV Exam 2.pdf', corpus: true, note: 'ATLAS III P3：一条轮廓里的 sin…cos 和 = +', checks: [
+      { s: '1', n: 17, has: ['h(x)=\\sin(x)+\\cos(x)', 'A.\\(-\\frac{4}{\\pi}\\)'], lacks: ['A\\(.'] },
+    ] },
+    { file: '2009/MAV/2009 MAV Trial Exam 2.pdf', corpus: true, note: 'ATLAS III P3：tan(、sec( 宽轮廓；分数分子按自己的基线认；选项标号句点', checks: [
+      { s: '1', n: 4, has: ['x=\\tan(2t),y=\\sec(2t)'] },
+      { s: '1', n: 14, has: ['y=2\\ \\cos(2x)'] },
+      { s: '1', n: 20, has: ['\\frac{dv}{dt}=-\\frac{4}{v}', 'A.\\(-2\\sqrt{4-2t}\\)', 'C.\\(4-2\\sqrt{2t}\\)'], lacks: ['A\\(.', 'C\\(.'] },
+    ] },
+    { file: '2010/MAV/2010 MAV Trial Exam 1.pdf', corpus: true, note: 'ATLAS III P3：sec( 宽轮廓', checks: [
+      { n: 10, has: ['N=mg\\ \\sec(\\theta)'] },
+    ] },
+    { file: '2010/MAV/2010 MAV Trial Exam 2.pdf', corpus: true, note: 'ATLAS III P3：分子 dy、选项 D. −z 的句点', checks: [
+      { s: '1', n: 6, has: ['D.\\(-z\\)'], lacks: ['D\\(.'] },
+      { s: '1', n: 10, has: ['\\frac{dy}{dx}=x-\\sin(y)'] },
+      // 上标里的 kx 按自己的基线和上标字号认；斜体 kx、ky 的块稍有交叠也按块拆开认。
+      { s: '1', n: 12, has: ['y=e^{kx^{2}}', '-2kx\\frac{dy}{dx}+2ky=0', '-2kx\\frac{dy}{dx}-y=0'], lacks: ['�'] },
+      { s: '1', n: 4, has: ['B.\\(-1\\lex\\le1\\)'], lacks: ['B\\(.'] },
+    ] },
+    // 保护（ATLAS III P3 开发中出现过）：只有单个字母紧跟括号才算函数作用；point(s)、Var( 这类多字母词照旧是正文。
+    { file: 'TSSM/2013 TSSM Exam 2.pdf', corpus: true, note: '保护：point(s) 不是函数作用', checks: [
+      { s: '2', n: 1, lacks: ['\\(p0int(s)\\)'] },
+    ] },
+    { file: 'Engage/2012 Engage Exam 1.pdf', corpus: true, note: '保护：Var(2X) 不是函数作用', checks: [
+      { n: 8, lacks: ['\\textit{Var}'] },
+    ] },
+    { file: '2009/MAV/2009 MAV Trial Exam 1.pdf', corpus: true, note: 'ATLAS III P3：分子 dy 按自己的基线认', checks: [
+      { n: 7, has: ['\\frac{dy}{dx}'] },
+    ] },
     { file: 'Heffernan/1998-heffernan-exam-2.PDF', corpus: true, after: 'iartv/1994-iartv-exam-1.PDF', note: '一纸两页的扫描件：切分结果不能取决于前一份卷子', scan: true, total: [4, 60], checks: [] },
   ];
 
