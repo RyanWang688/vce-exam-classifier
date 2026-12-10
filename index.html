@@ -4356,6 +4356,13 @@ function tryDrawnRadical(mark, atoms) {
 }
 
 function tryFraction(rule, atoms, bars, rules) {
+  // ATLAS III P2：外层分数线也是破折号串时（NEAP 2010 Exam 2 Q15 C 的 −f'(x) / (2(f(x))^{3/2})），它最右的破折号正好在
+  // 指数小分数 3/2 的正上方。更宽的破折号串里的字形不可能是这条更窄的线的分子分母（分子里的横线一定比分数线窄），
+  // 不作候选；否则这个破折号被当成分子、左右还连着同一串破折号，整个小分数被放弃，“--”和 2 散成上标。
+  if (!(window.__adr2Off || {}).fracOuterDashes && rules) {
+    const outer = new Set(rules.filter((r) => r !== rule && r.dashes && r.x1 - r.x0 > rule.x1 - rule.x0 + 1).flatMap((r) => r.dashes));
+    if (outer.size) atoms = atoms.filter((a) => !outer.has(a));
+  }
   const ruleY = (rule.y0 + rule.y1) / 2;
   const width = rule.x1 - rule.x0;
   if (width > 280) return null;
@@ -4370,6 +4377,14 @@ function tryFraction(rule, atoms, bars, rules) {
     nearAbove = nearAbove.filter((a) => !op(a) || !nearAbove.some((b) => b !== a && !op(b) && b.top >= a.bottom - 0.5));
   }
   if (!nearAbove.length || !nearBelow.length) return null;
+  // ATLAS III P2：分数线下方最近的只有一个抬高的小分数（指数 3/2），它的宿主（右括号）所在的主行比它低一截、落在候选范围外。
+  // 按空间关系找宿主：紧挨在小分数左边、比它大一号、基线比它低。找到了就把宿主那一行（在分数线范围内的）一起作为分母候选。
+  if (!(window.__adr2Off || {}).fracOuterDashes) {
+    const hostOf = (a) => (a.box && /^\\frac/.test(a.tex || '') ? atoms.find((b) => !b.box && SCRIPT_HOST.test(b.ch || '') && a.size < b.size * SCRIPT_RATIO + 0.01 &&
+      b.x1 <= a.x0 + 0.5 && a.x0 - b.x1 <= b.size * 0.3 && a.y <= b.y - b.size * 0.25 && a.bottom >= b.top - b.size * 0.3) : null);
+    const hosts = nearBelow.map(hostOf);
+    if (hosts.every(Boolean)) nearBelow = nearBelow.concat(atoms.filter((a) => !nearBelow.includes(a) && within(a) && hosts.some((h) => Math.abs(a.y - h.y) <= h.size * 0.15)));
+  }
   // 分数夹在两行正文之间时，分数线上方可能同时有分子和上一行的字：只取最贴近分数线的那一行。
   // ATLAS II（L1 局部尺度）：最贴近分数线的那一行按主字号的字定，不按上下标定。分母 a² 的 ² 抬得比 a 高、顶边离分数线更近，
   // 按它定行时 a（只有 x 高度）落在半个字以外，分母只剩 ²（2009 MAV Trial 2 Q3）。上下标随后由 grow 收进来。
@@ -4379,7 +4394,9 @@ function tryFraction(rule, atoms, bars, rules) {
     if ((window.__adr2Off || {}).fracMainSeed) return group;
     // 上标本身是字母或数字，宿主是字母、数字或右括号；减号、逗号这类不当上标也不当宿主（2008 MAV Trial 1 的 −1−i√3：
     // 由横线得来的减号字号偏小，被当成 1 的上标排除出分母的行）。
-    const scripted = (a) => !a.box && SCRIPT_BODY.test(a.ch || '') && group.some((b) => b !== a && !b.box && SCRIPT_HOST.test(b.ch || '') && a.size < b.size * SCRIPT_RATIO + 0.01 &&
+    // ATLAS III P2：已拼好的小分数（指数 3/2）也按上标认，不能当分母的主行（否则分母只剩 3/2，2(f(x)) 被扔掉）。
+    const scriptBox = (a) => a.box && a.tex && /^\\frac/.test(a.tex) && !(window.__adr2Off || {}).fracOuterDashes;
+    const scripted = (a) => (scriptBox(a) || (!a.box && SCRIPT_BODY.test(a.ch || ''))) && group.some((b) => b !== a && !b.box && SCRIPT_HOST.test(b.ch || '') && a.size < b.size * SCRIPT_RATIO + 0.01 &&
       b.x1 <= a.x0 + 0.5 && a.x0 - b.x1 <= b.size * 0.3 && a.y <= b.y - b.size * 0.25 && a.bottom >= b.top - b.size * 0.3);
     const main = group.filter((a) => !scripted(a));
     return main.length ? main : group;
@@ -4405,8 +4422,23 @@ function tryFraction(rule, atoms, bars, rules) {
     const closer = pool.filter((a) => a.ch === ')' && onRow(a) && a.x0 >= right).sort((x, y) => x.x0 - y.x0);
     return [...row, ...closer.slice(0, Math.max(0, count('(') - count(')'))), ...opener.slice(0, Math.max(0, count(')') - count('(')))];
   };
-  const above = sameRow(mainOf(nearAbove).filter((a) => a.bottom >= lowest - a.size * 0.5), nearAbove);
-  const below = sameRow(mainOf(nearBelow).filter((a) => a.top <= highest + a.size * 0.5), nearBelow);
+  // ATLAS III P2：小分数（指数 −t/10 的 t）最贴近分数线时，按它的字号定这一行的范围，不按每个字自己的字号。
+  // 否则上一行的大字（MAV 2008 Exam 1 Q2b 的 “healed”）底边离 t 不到半个大字号，被当成分子，整个分数被放弃。
+  // 只在最贴近的字比候选里最大的字小一号（上下标字号），而且按小字号的范围里没有大字时用：
+  // 最贴近的小字只是大字的下标（QATS 2024 的 f₁′(x) 的 1）时，这一行是大字的行，和原来一样按每个字的字号。
+  const reach = (group, edge, pick) => {
+    if ((window.__adr2Off || {}).fracScriptScale) return (a) => a.size;
+    const ref = group.find((a) => pick(a) === edge);
+    const big = Math.max(...group.map((a) => a.size));
+    // OCR 认出的字（fromImage）字号不可靠（NEAP 2014 扫描件把 d² 的 2 认成小号 ∏），不按它缩小范围。
+    if (!ref || ref.box || ref.fromImage || ref.size >= big * SCRIPT_RATIO) return (a) => a.size;
+    const bigInRow = group.some((a) => a.size >= big * SCRIPT_RATIO && Math.abs(pick(a) - edge) <= ref.size * 0.5);
+    return bigInRow ? (a) => a.size : () => ref.size;
+  };
+  const upReach = reach(mainOf(nearAbove), lowest, (a) => a.bottom);
+  const downReach = reach(mainOf(nearBelow), highest, (a) => a.top);
+  const above = sameRow(mainOf(nearAbove).filter((a) => a.bottom >= lowest - upReach(a) * 0.5), nearAbove);
+  const below = sameRow(mainOf(nearBelow).filter((a) => a.top <= highest + downReach(a) * 0.5), nearBelow);
   // 一行文字正好压在分数线上方时，那行字两侧还有内容，不是分子。
   const runsPast = (group) => group.some((a) => !a.box && atoms.some((b) => !group.includes(b) && !b.box && Math.abs(b.y - a.y) < 1 &&
     Math.max(b.x0 - a.x1, a.x0 - b.x1) < a.size * 0.5 && !within(b)));
@@ -5020,7 +5052,9 @@ function splitLines(atoms) {
         if ((window.__adr2Off || {}).scriptLineMerge || !pb) return false;
         const hs = pb.size;
         const hy = pb.y;
-        if (a.atoms.some((x) => x.fromImage || x.ocrText || x.box || x.size >= hs * SCRIPT_RATIO) || b.atoms.some((x) => x.fromImage)) return false;
+        // ATLAS III P2：上下标字号的小分数盒子（指数 −t/10）也可以并回宿主行；其他盒子（根号、大分数、表格）不并。
+        const smallFrac = (x) => x.box && !(window.__adr2Off || {}).scriptFracMerge && /^-?\\frac\{/.test(x.tex || '') && !x.display && !x.scanned;
+        if (a.atoms.some((x) => x.fromImage || x.ocrText || (x.box && !smallFrac(x)) || x.size >= hs * SCRIPT_RATIO) || b.atoms.some((x) => x.fromImage)) return false;
         const top = Math.min(...a.atoms.map((x) => x.top));
         const bottom = Math.max(...a.atoms.map((x) => x.bottom));
         if (bottom > hy - hs * 0.1 || top < hy - hs * 2.4 || a1 - a0 > hs * 6) return false;
@@ -13731,6 +13765,8 @@ async function analyzeCurrent() {
   state.cropPages = null;
   state.cropPageMarks = [];
   state.cleanPages = null;
+  // ATLAS III P2：证据图按文件隔离。Word、只走 OCR 的文件不经过 readPdfRows，以前会留着上一份卷的 ATLAS 页面。
+  if (!(window.__adr2Off || {}).atlasFileReset) { ATLAS.pages = new Map(); ATLAS.current = null; }
   state.meta = {
     file: state.files.length > 1 ? `${state.file.name} 等 ${state.files.length} 张` : state.file.name,
     files: state.files.map((file) => file.name),

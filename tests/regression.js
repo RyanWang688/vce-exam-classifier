@@ -404,6 +404,13 @@
     ] },
     // ATLAS II L2 跨行孤行接管：只有小字的一行抬在下一行一个字形右上方的空白里，是那个字形的指数，并回去。
     // 大字号括号（不是拼装括号）后的 ⁿ，和抬得比上标归行范围还高的斜分数指数（分子、分母各成一行）。
+    // 保护（ATLAS III P2 分层抽样发现）：分子最贴近分数线的是下标 f₁′ 的 1，这一行仍是大字的行，′ 不能丢。
+    { file: '2024/2024 QATS/16. QATS Exam 1 - 2024.pdf', corpus: true, note: '保护：下标不决定分子行的范围', checks: [
+      { n: 8, lacks: ['\\frac{f_{1}(x)}{f_{1}(x)}', '\\frac{f_{n}(x)}{f_{n}(x)}'] } ] },
+    { file: 'MAV/2008 MAV Exam 1.pdf', corpus: true, note: 'ATLAS III P2：指数是画线小分数 −t/10，上一行的大字不能算分子', checks: [
+      { n: 2, has: ['\\(\\displaystyle A(t)=8e^{-\\frac{t}{10}},t\\ge 0\\)'], lacks: ['e^{t\\ -\\ 10}'] } ] },
+    { file: 'NEAP/2010 NEAP Exam 2.pdf', corpus: true, note: 'ATLAS III P2：外层和指数的分数线都是破折号串（指数 3/2）', checks: [
+      { s: 'Section 1', n: 15, has: ["C. \\(\\displaystyle -\\frac{f'(x)}{2(f(x))^{\\frac{3}{2}}}\\)"], lacks: ['^{--', "{f'(x)}{3}", "{f'(x)}{\\frac{3}{2}}"] } ] },
     { file: 'Kilbaha/2017 Kilhaba Exam 2.pdf', corpus: true, note: 'ATLAS II L2：大字号括号后的指数单独成行', checks: [
       { s: 'B', n: 4, has: ['\\((a^{m}+b^{m})^{n}\\), find the values of'], lacks: ['\\(n\\)\n\\((a^{m}+b^{m})\\)'] },
     ] },
@@ -623,6 +630,9 @@
     { file: 'Engage/2017-engage-exam-1.pdf', corpus: true, note: '同上，较新的版式', scan: true, total: [11, 40], checks: [] },
     // after：先在同一页面里跑另一份卷子，结果必须和单独跑一样（确定性矩阵 d736f6d 发现：一纸两页的切分判断
     // 用了上一份卷子的 OCR worker，单独跑 4 题 60 分，排在 IARTV 1994 后面只剩 1 题 11 分）。
+    // ATLAS III P2：Word 卷不建 ATLAS 证据图；排在 PDF 后面跑时，不能留着那份 PDF 的 ATLAS 页面。
+    { file: 'Legac/2017-legac-exam-1.docx', corpus: true, after: 'Legac/2017-legac-exam-1.pdf', atlasIsolated: true, note: 'ATLAS 证据图按文件隔离', checks: [] },
+    { file: 'Legac/2017-legac-exam-1.pdf', corpus: true, after: 'MAV/2008 MAV Exam 1.pdf', atlasIsolated: true, note: 'ATLAS 证据图按文件隔离（PDF 接 PDF）', checks: [] },
     { file: 'Heffernan/1998-heffernan-exam-2.PDF', corpus: true, after: 'iartv/1994-iartv-exam-1.PDF', note: '一纸两页的扫描件：切分结果不能取决于前一份卷子', scan: true, total: [4, 60], checks: [] },
   ];
 
@@ -673,6 +683,8 @@
       const count = list.filter((q) => (q.section || '').endsWith('B')).flatMap((q) => q.sub_parts.filter((p) => p.marks)).length;
       if (count !== item.scoredB) failures.push(`B 区计分小问 ${count}，应为 ${item.scoredB}`);
     }
+    // atlasIsolated：ATLAS 证据图只能是这一份卷的（前一份卷的页面不能留下）。全局页面数必须等于这份卷记下的页数，没有记就是 0。
+    if (item.atlasIsolated && ATLAS.pages.size !== (((state.meta || {}).atlas_l0 || {}).pages || 0)) failures.push(`ATLAS 留着别的卷的 ${ATLAS.pages.size} 页`);
     if (item.figures !== undefined && list.reduce((sum, q) => sum + (q.figures || []).length, 0) !== item.figures) failures.push('配图数量变了');
     // 扫描件的题目看裁图，OCR 还原的公式不显示，不要求能渲染。
     // knownParse：已知解析失败、另有待办的题号（记入 known，不算本用例失败）。
