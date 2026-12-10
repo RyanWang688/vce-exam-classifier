@@ -477,8 +477,24 @@ def dir_size(p: Path) -> int:
     return total
 
 
+# Asset register (ATLAS III P1): <bank>/.assets.json says what each folder is. Prune never infers this from a
+# folder name: a snapshot is deletable only if the register explicitly gives it a cleanable class.
+CLEANABLE_CLASSES = {"temp_output", "regenerable_cache"}
+
+
+def asset_register(root: Path) -> dict:
+    f = root / ".assets.json"
+    if not f.exists():
+        return {}
+    try:
+        return json.loads(f.read_text(encoding="utf-8")).get("assets") or {}
+    except Exception as e:
+        raise HousekeepingError(f"cannot read asset register {f}: {e}")
+
+
 def plan_prune(root: Path, keep_latest: int) -> tuple[list[Snapshot], list[tuple[Snapshot, str]]]:
     snaps = list_snapshots(root)
+    register = asset_register(root)
     pinned = set(read_lines(root / ".keep"))
     published = set(read_lines(root / ".published"))
     now = time.time()
@@ -495,6 +511,8 @@ def plan_prune(root: Path, keep_latest: int) -> tuple[list[Snapshot], list[tuple
             kept.append((s, f"changed within {MIN_AGE_HOURS:g} h"))
         elif s.name not in published:
             kept.append((s, "not published to GitHub"))
+        elif (register.get(s.name) or {}).get("class") not in CLEANABLE_CLASSES:
+            kept.append((s, f"asset class {(register.get(s.name) or {}).get('class') or 'unregistered'} is not cleanable"))
         else:
             delete.append(s)
     return delete, kept
@@ -536,6 +554,10 @@ def referenced_assets(root: Path, snaps: list[Snapshot]) -> set[str]:
 def do_prune(root: Path, keep_latest: int, apply: bool, workers: int = 4) -> dict:
     if not allowed_root(root):
         raise HousekeepingError(f"refusing to prune {root}: only {DEFAULT_BANK_ROOT} is allowed")
+    # evidence-integrity freeze (ATLAS III P0): while <bank>/.deletion-frozen exists nothing is deleted, --apply or not
+    if apply and (root / ".deletion-frozen").exists():
+        log(f"prune: deletion is frozen ({root / '.deletion-frozen'} exists); falling back to a dry run")
+        apply = False
     delete, kept = plan_prune(root, keep_latest)
     mode = "DELETE" if apply else "DRY-RUN (nothing deleted)"
     log(f"prune [{mode}] keep newest {keep_latest} under {root}")
@@ -552,6 +574,9 @@ def do_prune(root: Path, keep_latest: int, apply: bool, workers: int = 4) -> dic
     # shared image cache: files no remaining snapshot references
     assets_dir = root / "_assets"
     asset_bytes, asset_files = 0, 0
+    orphans_cleanable = bool((asset_register(root).get("_assets") or {}).get("orphan_delete"))
+    if apply and not orphans_cleanable:
+        log("  _assets: orphan deletion not enabled in .assets.json; reporting only")
     if assets_dir.is_dir() and not is_link(assets_dir):
         remaining = [s for s in list_snapshots(root) if s.name not in {d.name for d in delete}] if not apply else list_snapshots(root)
         refs = referenced_assets(root, remaining)
@@ -564,7 +589,7 @@ def do_prune(root: Path, keep_latest: int, apply: bool, workers: int = 4) -> dic
                 continue
             asset_bytes += f.stat().st_size
             asset_files += 1
-            if apply:
+            if apply and orphans_cleanable:
                 f.unlink()
     freed = sum(sizes.values()) + asset_bytes
     log(f"  _assets: {asset_files} unreferenced files, {asset_bytes / 2 ** 30:.2f} GB")

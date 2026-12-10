@@ -128,6 +128,24 @@ python -m unittest tests/test_snapshot_housekeeping.py
 
 脚本只删除 `D:\workshop\vce-bank\` 下直接一层的快照文件夹，不碰别的路径。
 
+### 研发资产登记与备份（ATLAS III）
+
+2026-12-09 的一次磁盘清理按文件夹名删掉了 `vce-bank` 里除 base100–103 以外的所有目录，冻结审计（`titan`）和测试输入（`nested`）也在其中。从那以后：
+
+- **删除冻结**：`vce-bank\.deletion-frozen` 存在时，`prune --apply` 自动降级为 dry-run，什么都不删。这个文件只能由用户决定移除。
+- **默认不删**：清理不再从文件夹名判断能不能删。快照必须在资产登记里明确是 `temp_output` 或 `regenerable_cache` 才可能被清理；没登记的、`frozen_baseline` 等一律保留。`_assets` 里没人引用的图片默认只报告，不删。
+- **资产登记**：`tools/research_assets.py` 维护登记表 `D:\workshop\vce-research-vault\register.json`（类别、保护级别、备份方式、恢复状态），并生成 `vce-bank\.assets.json` 给清理脚本读。
+- **备份**：不可替代的资产（冻结基准、人工复核证据、研发账本、恢复出来的证据）按 SHA-256 内容寻址复制到 `D:\workshop\vce-research-vault\objects\`，并镜像到 `%USERPROFILE%\vce-research-vault-mirror`。原始语料和封存集只记哈希，不复制、不读封存文件。
+- **核验**：`verify` 重算所有对象的哈希，把最新清单完整还原到临时目录逐一比对（还原演练），检查冻结文件有没有被改，并检查 `_assets` 每个文件名是否等于内容哈希。
+
+```powershell
+python tools/research_assets.py status
+python tools/research_assets.py register base105 D:\workshop\vce-bank\base105 frozen_baseline --include "*.json"
+python tools/research_assets.py backup
+python tools/research_assets.py verify
+python -m unittest tests/test_research_assets.py
+```
+
 ## 处理方式
 
 左上角可以选择 Google Gemini 或非 AI 模式。额度核对于 2026-11-06。

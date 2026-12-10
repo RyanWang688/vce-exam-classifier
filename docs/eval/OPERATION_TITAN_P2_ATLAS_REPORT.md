@@ -985,3 +985,55 @@ ATLAS 的改动（base86–95）把大量局部符号改对，但整题正确率
 - 斜分数指数的斜线在文字层里不存在（是画出来的线段）。要补，得用 L0 的轮廓证据，不能按数学上看起来合理就补字。
 - 需要用户确认 `vce-bank\nested` 和 `vce-bank\titan` 是否可以从原位置恢复：不恢复的话，2008 MAV Trial 1 会一直未测量，61 题和账本也只能用副本比较。
 - 生产保持 HOLD。付费 API 0。没有访问封存集；val 只计数。
+
+## 21. ATLAS III P0/P1：证据恢复与资产保护（详见 `ATLAS_III_DATA_RECOVERY_AUDIT.md`）
+
+起点：代码 `492e4d5`，远端 `1115c98`，本地与远端一致。本节没有改识别代码（index.html 不变），所以没有新的冻结全量运行。
+
+### 21.1 恢复结果
+
+| 资产 | 状态 |
+|---|---|
+| 2008 MAV Trial Exam 1（nested） | **VERIFIED RECOVERED**：从语料 zip 取出，SHA-256 与 split v4 一致 |
+| 196 项账本 base69 | UNVERIFIABLE：来源可证，但没有原始哈希 |
+| 196 项账本 base72–base85 | RECONSTRUCTED：按会话记录重放，每一步的计数都和当时记录一致 |
+| 61 题清单和 base85 判定 | PARTIAL RECOVERY：判定和备注全部保留；base66 文本和裁剪区域丢失 |
+| 61 题 base95、base99 判定 | RECONSTRUCTED |
+| 61 张原页截图 | 11 张 UNVERIFIABLE（会话记录里的图片副本），50 张 MISSING |
+| freeze-base85 清单、base85 快照、base48–99、titan 回归日志 | MISSING |
+
+- 恢复副本放在 `D:\workshop\vce-evidence\titan-recovered-2026-12-10\`，没有写回 `vce-bank\titan`。
+- 历史分母和历史结果不变。已删除的基准无法重新测量。
+- 没有做磁盘级恢复：SSD + TRIM，而且需要用户授权。
+
+### 21.2 2008 MAV Trial 1 重新测量（代码 = `base104`）
+
+- #310：已修好，本轮实测，文字与 `base103` 相同。
+- #311：未修好。
+- 账本已修好仍是 **123**，现在全部是实测。§20.4 里“122 实测”的说明不再适用。
+- 这份卷另有 6 题因为 `base104` 的指数归位而改变，全部是改进：1 题对照原页确认，5 题按结构判断，从对变错 0。
+
+### 21.3 同口径指标（`base104` 代码，补测 nested 之后）
+
+| 指标 | `base104` | 目标 |
+|---|---|---|
+| 61 题整题正确 | 20 / 61 | ≥31，未达到 |
+| 196 项账本已修好 | 123（实测 123） | ≥147，未达到 |
+| 回归 | 已执行 128 / 128；4 项缺失（mocksac.pdf、AURORA1/2.pdf、mocksac.docx） | — |
+
+- nested 输入恢复后，回归的缺失文件从 5 个降到 4 个。nested 那条用例本轮没有在全量回归里单独补跑。
+- 输入完整性：635 份全部可用（634 份之前已核验，nested 这份本轮核验）。
+
+### 21.4 资产保护
+
+- 删除冻结标记 `vce-bank\.deletion-frozen` 已建立：存在时 `prune --apply` 只做 dry-run。
+- 清理改为默认拒绝：只有登记为 `temp_output` 或 `regenerable_cache` 的快照才可能被清理；共享图片的孤立文件只报告。
+- 新工具 `tools/research_assets.py` 负责资产登记、内容寻址金库、镜像和还原演练。
+  - 核验通过：3300 / 3300 个文件还原后哈希一致，0 个损坏对象；`_assets` 里文件名与内容不符 0。
+- 测试：housekeeping 18 项、research_assets 3 项，全部通过。
+
+### 21.5 本节没有做的（ATLAS III P2–P8）
+
+- P2：NEAP 2010 Exam 2 Q15 C 的局部错误；`base104` 里 50 道未逐页核对的变更题；全题差分；三类回退分开统计；ATLAS 页面状态跨文件残留的隔离回归。
+- P3–P8：整题依赖图、统一关系图、L3 垂直切片、新风险队列、三引擎接口切片、三级验证体系。都还没开始。
+- 生产保持 HOLD。付费 API 0。没有读取封存集；val 只计数。

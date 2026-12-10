@@ -56,8 +56,28 @@ class Base(unittest.TestCase):
         for i in range(n):
             make_snapshot(self.root, f"base{100 + i}", OLD + i * 60, {"k1": {"q1": f"text {i}"}}, **kw)
 
-    def publish_all(self):
-        (self.root / ".published").write_text("\n".join(p.name for p in self.root.iterdir() if p.is_dir()), encoding="utf-8")
+    def publish_all(self, cls="temp_output", orphan_delete=True):
+        names = [p.name for p in self.root.iterdir() if p.is_dir() and not p.name.startswith("_")]
+        (self.root / ".published").write_text("\n".join(names), encoding="utf-8")
+        reg = {n: {"class": cls} for n in names}
+        reg["_assets"] = {"class": "shared_images", "orphan_delete": orphan_delete}
+        (self.root / ".assets.json").write_text(json.dumps({"assets": reg}), encoding="utf-8")
+
+    def test_unregistered_or_protected_never_deleted(self):
+        self.snaps(5)
+        self.publish_all(cls="frozen_baseline", orphan_delete=False)
+        a = self.root / "_assets" / "ab"
+        a.mkdir(parents=True)
+        (a / "old.jpg").write_bytes(b"x")
+        os.utime(a / "old.jpg", (OLD, OLD))
+        r = quiet(hk.do_prune, self.root, 1, apply=True)
+        self.assertEqual(r["delete"], [])
+        self.assertEqual(len(self.remaining()), 5)
+        self.assertTrue((a / "old.jpg").exists())
+        (self.root / ".assets.json").unlink()
+        r = quiet(hk.do_prune, self.root, 1, apply=True)
+        self.assertEqual(r["delete"], [])
+        self.assertIn("unregistered", " ".join(r["kept"].values()))
 
     def remaining(self):
         return sorted(p.name for p in self.root.iterdir() if p.is_dir() and not p.name.startswith("_"))
@@ -77,6 +97,19 @@ class Base(unittest.TestCase):
 
 
 class PruneTests(Base):
+    def test_deletion_freeze_blocks_apply(self):
+        self.snaps(5)
+        self.publish_all()
+        a = self.root / "_assets" / "ab"
+        a.mkdir(parents=True)
+        (a / "old.jpg").write_bytes(b"x")
+        os.utime(a / "old.jpg", (OLD, OLD))
+        (self.root / ".deletion-frozen").write_text("frozen", encoding="utf-8")
+        r = quiet(hk.do_prune, self.root, 1, apply=True)
+        self.assertFalse(r["applied"])
+        self.assertEqual(len(self.remaining()), 5)
+        self.assertTrue((a / "old.jpg").exists())
+
     def test_keeps_newest_n(self):
         self.snaps(6)
         self.publish_all()
@@ -109,6 +142,7 @@ class PruneTests(Base):
     def test_unpublished_never_deleted(self):
         self.snaps(5)
         (self.root / ".published").write_text("base100\nbase102\n", encoding="utf-8")
+        (self.root / ".assets.json").write_text(json.dumps({"assets": {f"base{100 + i}": {"class": "temp_output"} for i in range(5)}}), encoding="utf-8")
         quiet(hk.do_prune, self.root, 1, apply=True)
         self.assertEqual(self.remaining(), ["base101", "base103", "base104"])
 
@@ -167,6 +201,7 @@ class PublishTests(Base):
         self.assertNotIn("text", bank["questions"][0])  # question text is not published by default
         self.assertTrue((repo / "reports" / "base101.md").exists())
         self.assertIn("*.png", (repo / ".gitignore").read_text(encoding="utf-8"))
+        (self.root / ".assets.json").write_text(json.dumps({"assets": {f"base{100 + i}": {"class": "temp_output"} for i in range(5)}}), encoding="utf-8")
         rc = quiet(hk.main, ["prune", "--apply", "--keep", "1", "--bank-root", str(self.root)])
         self.assertEqual(self.remaining(), ["base101"])
 
