@@ -1,0 +1,22 @@
+{
+ "commit": "6469504",
+ "tier1": {
+  "status": "BLOCKED",
+  "unexpected_missing": [],
+  "cases_run": 161,
+  "cases_passed": 160,
+  "failed": [
+   "MAV/2006 MAV Exam 2.pdf  120 同一行里缺少 \\int_{\\infty }^{\\infty }e^{-(x^{2}/2)}dx"
+  ],
+  "missing_not_run": [
+   "mocksac.pdf",
+   "AURORA2.pdf",
+   "AURORA1.pdf",
+   "mocksac.docx"
+  ],
+  "paper_check_failures": 0,
+  "bank_check_failures": 0,
+  "note": "missing fixtures are neither run nor passed",
+  "log_sha256": "88ae48b604d07e4b03ff345d2f1b086e81f21a2b71a3ca048204cecbd9af0d9c"
+ }
+}

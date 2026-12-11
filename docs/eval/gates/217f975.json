@@ -28,7 +28,7 @@
   "workers": 3,
   "inputs_verified": true,
   "ocr_cache": {
-   "dir": "D:\\workshop\\vce-bank\\ocr-cache",
+   "dir": "ocr-cache",
    "writes": 26,
    "rejected_invalid": 0,
    "existing_same": 0,
@@ -97,7 +97,7 @@
   "workers": 4,
   "inputs_verified": true,
   "ocr_cache": {
-   "dir": "D:\\workshop\\vce-bank\\ocr-cache",
+   "dir": "ocr-cache",
    "writes": 14,
    "rejected_invalid": 0,
    "existing_same": 0,

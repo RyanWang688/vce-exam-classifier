@@ -50,6 +50,13 @@ HIGH = {"severe", "loss", "added", "removed"}
 VERDICTS = {"improved", "neutral", "both_wrong", "regressed"}
 
 
+def _no_path(c):
+    """Gate records are committed: keep counts, drop the local cache path."""
+    if isinstance(c, dict) and c.get("dir"):
+        c = dict(c, dir=c["dir"].replace("\\", "/").rstrip("/").split("/")[-1])
+    return c
+
+
 def sha256(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -136,7 +143,7 @@ def compare(run: Path, ref: Path, review: dict, tier: str) -> tuple[dict, list]:
     rows = [r for r in rows if not r["reference_absent"]]
     high = [r for r in rows if r["severity"] in HIGH]
     low = [r for r in rows if r["severity"] not in HIGH]
-    rng = random.Random(f"p8-{tier}-review|{run.name}")
+    rng = random.Random(f"p8-{tier}-review|{ref.name}")  # same change set -> same sample, whatever the run folder is called
     low_req = low if len(low) <= LOW_RISK_REVIEW else rng.sample(low, LOW_RISK_REVIEW)
     req_ids = {r["id"] for r in high} | {r["id"] for r in low_req}
     for r in rows:
@@ -166,7 +173,7 @@ def compare(run: Path, ref: Path, review: dict, tier: str) -> tuple[dict, list]:
         "status": status, "reasons": reasons, "run_id": rj.get("run_id"), "integrity": rj.get("integrity"),
         "served_commit": rj.get("served_commit"), "papers": len(rj.get("per_paper") or []),
         "wall_seconds": rj.get("wall_seconds"), "workers": rj.get("workers"), "inputs_verified": rj.get("inputs_verified"),
-        "ocr_cache": rj.get("ocr_cache"), "reference": ref.name, "split_sha256": rj.get("split_sha256"),
+        "ocr_cache": _no_path(rj.get("ocr_cache")), "reference": ref.name, "split_sha256": rj.get("split_sha256"),
         "inventory": dict(inv), "changes": dict(sorted(counts.items())),
         "review": {"required_high": len(high), "required_low_sampled": len(low_req), "low_total": len(low),
                    "verdicts": dict(verdicts)},
