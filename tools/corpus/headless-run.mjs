@@ -103,6 +103,24 @@ if (!regression && !argv.includes('--root')) console.log('warning: serving the l
 const split = regression ? { papers: [] } : JSON.parse(fs.readFileSync(splitPath, 'utf8'));
 let items = split.papers.filter((p) => sets.includes(p.set)).map((p) => ({ rel: p.rel, sha: p.sha, base: p.base || 'corpus', ext: path.extname(p.rel).toLowerCase() }));
 if (limit) items = items.slice(0, limit);
+// P8 tier 3 gate: a frozen full run (val included, or 300+ papers) is only for a candidate that passed tier 1
+// (regression) and tier 2 (stratified sample). --gate <docs/eval/gates/<commit>.json> must show both PASS for this
+// commit; --no-gate "<reason>" overrides and the reason is written into _run.json.
+let gateInfo = null;
+if (!regression && argv.includes('--root') && (sets.includes('val') || items.length >= 300)) {
+  if (opt('no-gate')) gateInfo = { overridden: opt('no-gate') };
+  else {
+    const gateFile = opt('gate');
+    let g = null;
+    try { g = JSON.parse(fs.readFileSync(gateFile, 'utf8')); } catch { /* missing or unreadable */ }
+    const ok = g && String(servedCommit || '').startsWith(String(g.commit || '-')) && g.tier1?.status === 'PASS' && g.tier2?.status === 'PASS';
+    if (!ok) {
+      console.error(`tier 3 refused: ${gateFile || '(no --gate)'} does not show tier 1 and tier 2 PASS for ${servedCommit} (python tools/corpus/tier_gate.py status --commit <c>)`);
+      process.exit(2);
+    }
+    gateInfo = { file: gateFile, sha256: sha256File(gateFile), tier1: g.tier1.status, tier2: g.tier2.status };
+  }
+}
 // --shuffle <seed>: process in a seeded random order (determinism tests: results must not depend on order).
 if (opt('shuffle')) {
   let seed = Number(opt('shuffle')) || 1;
@@ -117,6 +135,7 @@ const done = (item) => {
 // ---------- immutable run: id, lock, fingerprints ----------
 let browserVersion = null;
 const runId = `${version}-${new Date().toISOString().replace(/[:.]/g, '')}-${process.pid}`;
+const ocrCacheStats = { writes: 0, rejected_invalid: 0, existing_same: 0, existing_differs: 0 };
 const FINGERPRINT_FILES = ['index.html', 'tools/corpus/corpus-run.js'];
 const fingerprint = () => Object.fromEntries(FINGERPRINT_FILES.map((f) => [f, fs.existsSync(path.join(ROOT, f)) ? sha256File(path.join(ROOT, f)) : null]));
 const startPrint = regression ? null : fingerprint();
@@ -159,7 +178,23 @@ const server = http.createServer((req, res) => {
     if (req.method === 'POST') {
       const chunks = [];
       req.on('data', (c) => chunks.push(c));
-      req.on('end', () => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, Buffer.concat(chunks)); res.end('ok'); });
+      // P8: only well-formed entries, written atomically (tmp + rename), never overwriting an existing entry; an
+      // existing entry that differs from a fresh recognition is counted (reproducibility evidence in _run.json).
+      req.on('end', () => {
+        const buf = Buffer.concat(chunks);
+        let okShape = false;
+        try { const j = JSON.parse(buf.toString('utf8')); okShape = typeof j.text === 'string' && Array.isArray(j.lines); } catch { /* invalid */ }
+        if (!okShape) { ocrCacheStats.rejected_invalid += 1; res.statusCode = 400; return res.end(); }
+        if (fs.existsSync(file)) {
+          ocrCacheStats[fs.readFileSync(file).equals(buf) ? 'existing_same' : 'existing_differs'] += 1;
+          return res.end('exists');
+        }
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        const tmp = `${file}.${process.pid}.tmp`;
+        fs.writeFileSync(tmp, buf);
+        try { fs.renameSync(tmp, file); ocrCacheStats.writes += 1; } catch { fs.rmSync(tmp, { force: true }); }
+        res.end('ok');
+      });
       return;
     }
     if (!fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
@@ -345,6 +380,7 @@ const summary = {
   version, served_root: ROOT, served_commit: servedCommit, split: path.basename(splitPath), sets, workers, recycle, resume, papers: items.length, ran: results.length,
   wall_seconds: Math.round(wall), papers_per_minute: results.length ? +(results.length / wall * 60).toFixed(2) : 0,
   runner_failed: failedRuns,
+  gate: gateInfo, ocr_cache: ocrCacheDir ? { dir: ocrCacheDir, ...ocrCacheStats } : null,
   paper_wall_ms: (() => {
     const xs = results.map((r) => r.wall_ms).sort((a, b) => a - b);
     const q = (p) => (xs.length ? xs[Math.min(xs.length - 1, Math.floor(p * xs.length))] : null);

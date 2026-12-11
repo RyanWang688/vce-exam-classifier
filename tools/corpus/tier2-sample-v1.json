@@ -1,0 +1,1549 @@
+{
+ "frozen": true,
+ "version": "tier2-v1",
+ "created": "2026-12-12",
+ "seed": "p8-tier2-2026-12-12",
+ "note": "P8 tier 2 stratified risk sample (dev only). Pre-registered: do not edit, add a new version instead.",
+ "reference_snapshot": "base104",
+ "rules": {
+  "cap_total": 96,
+  "family_cap": 2,
+  "need": {
+   "publisher": 2,
+   "era": 10,
+   "font": 4,
+   "route": 8,
+   "math": 8,
+   "era_font": 1
+  },
+  "math_patterns": {
+   "matrix": "\\\\begin\\{(?:[pbvBV]?matrix|array)\\}",
+   "piecewise": "\\\\begin\\{cases\\}|\\\\left\\\\\\{",
+   "vector": "\\\\overrightarrow|\\\\vec\\{|\\\\underset\\{\\\\sim\\}|\\\\utilde|\\\\tilde\\{",
+   "integral": "\\\\int",
+   "sqrt": "\\\\sqrt",
+   "sum_lim": "\\\\sum|\\\\lim|\\\\prod",
+   "nested_script": "[\\^_]\\{[^{}]*(?:\\{[^{}]*\\}[^{}]*)*[\\^_]|\\^\\{[^}]*\\\\frac",
+   "frac": "\\\\frac\\{"
+  },
+  "math_min_per_paper": {
+   "frac": 20,
+   "integral": 3,
+   "sqrt": 3,
+   "sum_lim": 2,
+   "matrix": 1,
+   "piecewise": 1,
+   "vector": 2,
+   "nested_script": 2
+  }
+ },
+ "population": {
+  "dev_papers_described": 515,
+  "excluded": {
+   "audit_61": 13,
+   "no_questions": 20
+  }
+ },
+ "counts": {
+  "papers": 69,
+  "questions": 1218
+ },
+ "unmet": {
+  "font=latex_cm": [
+   2,
+   3
+  ],
+  "era=unknown": [
+   7,
+   10
+  ]
+ },
+ "coverage": {
+  "era": {
+   "2006-2015": {
+    "population": 175,
+    "sampled": 22,
+    "required": 10
+   },
+   "2016+": {
+    "population": 253,
+    "sampled": 27,
+    "required": 10
+   },
+   "pre2006": {
+    "population": 77,
+    "sampled": 13,
+    "required": 10
+   },
+   "unknown": {
+    "population": 10,
+    "sampled": 7,
+    "required": 10
+   }
+  },
+  "era_font": {
+   "2006-2015|cambria_math": {
+    "population": 20,
+    "sampled": 4,
+    "required": 1
+   },
+   "2006-2015|no_text_fonts": {
+    "population": 8,
+    "sampled": 4,
+    "required": 1
+   },
+   "2006-2015|other_italic": {
+    "population": 1,
+    "sampled": 1,
+    "required": 1
+   },
+   "2006-2015|symbol_mtextra": {
+    "population": 12,
+    "sampled": 2,
+    "required": 1
+   },
+   "2006-2015|times_italic": {
+    "population": 134,
+    "sampled": 11,
+    "required": 1
+   },
+   "2016+|cambria_math": {
+    "population": 38,
+    "sampled": 5,
+    "required": 1
+   },
+   "2016+|latex_cm": {
+    "population": 3,
+    "sampled": 2,
+    "required": 1
+   },
+   "2016+|no_math_italic": {
+    "population": 3,
+    "sampled": 1,
+    "required": 1
+   },
+   "2016+|no_text_fonts": {
+    "population": 7,
+    "sampled": 1,
+    "required": 1
+   },
+   "2016+|other_italic": {
+    "population": 1,
+    "sampled": 1,
+    "required": 1
+   },
+   "2016+|symbol_mtextra": {
+    "population": 11,
+    "sampled": 1,
+    "required": 1
+   },
+   "2016+|times_italic": {
+    "population": 166,
+    "sampled": 7,
+    "required": 1
+   },
+   "2016+|word": {
+    "population": 24,
+    "sampled": 9,
+    "required": 1
+   },
+   "pre2006|no_math_italic": {
+    "population": 29,
+    "sampled": 6,
+    "required": 1
+   },
+   "pre2006|no_text_fonts": {
+    "population": 1,
+    "sampled": 1,
+    "required": 1
+   },
+   "pre2006|symbol_mtextra": {
+    "population": 11,
+    "sampled": 1,
+    "required": 1
+   },
+   "pre2006|times_italic": {
+    "population": 36,
+    "sampled": 5,
+    "required": 1
+   },
+   "unknown|no_math_italic": {
+    "population": 1,
+    "sampled": 1,
+    "required": 1
+   },
+   "unknown|no_text_fonts": {
+    "population": 5,
+    "sampled": 2,
+    "required": 1
+   },
+   "unknown|times_italic": {
+    "population": 4,
+    "sampled": 4,
+    "required": 1
+   }
+  },
+  "font": {
+   "cambria_math": {
+    "population": 58,
+    "sampled": 9,
+    "required": 4
+   },
+   "latex_cm": {
+    "population": 3,
+    "sampled": 2,
+    "required": 3
+   },
+   "no_math_italic": {
+    "population": 33,
+    "sampled": 8,
+    "required": 4
+   },
+   "no_text_fonts": {
+    "population": 21,
+    "sampled": 8,
+    "required": 4
+   },
+   "other_italic": {
+    "population": 2,
+    "sampled": 2,
+    "required": 2
+   },
+   "symbol_mtextra": {
+    "population": 34,
+    "sampled": 4,
+    "required": 4
+   },
+   "times_italic": {
+    "population": 340,
+    "sampled": 27,
+    "required": 4
+   },
+   "word": {
+    "population": 24,
+    "sampled": 9,
+    "required": 4
+   }
+  },
+  "math": {
+   "frac": {
+    "population": 227,
+    "sampled": 26,
+    "required": 8
+   },
+   "integral": {
+    "population": 168,
+    "sampled": 23,
+    "required": 8
+   },
+   "matrix": {
+    "population": 277,
+    "sampled": 36,
+    "required": 8
+   },
+   "nested_script": {
+    "population": 138,
+    "sampled": 19,
+    "required": 8
+   },
+   "piecewise": {
+    "population": 182,
+    "sampled": 22,
+    "required": 8
+   },
+   "sqrt": {
+    "population": 282,
+    "sampled": 30,
+    "required": 8
+   },
+   "sum_lim": {
+    "population": 43,
+    "sampled": 12,
+    "required": 8
+   },
+   "vector": {
+    "population": 125,
+    "sampled": 21,
+    "required": 8
+   }
+  },
+  "publisher": {
+   "?": {
+    "population": 4,
+    "sampled": 2,
+    "required": 2
+   },
+   "aea": {
+    "population": 1,
+    "sampled": 1,
+    "required": 1
+   },
+   "cse": {
+    "population": 2,
+    "sampled": 2,
+    "required": 2
+   },
+   "elite": {
+    "population": 2,
+    "sampled": 2,
+    "required": 2
+   },
+   "engage": {
+    "population": 22,
+    "sampled": 2,
+    "required": 2
+   },
+   "exampro": {
+    "population": 5,
+    "sampled": 2,
+    "required": 2
+   },
+   "fhs": {
+    "population": 8,
+    "sampled": 2,
+    "required": 2
+   },
+   "girton": {
+    "population": 2,
+    "sampled": 2,
+    "required": 2
+   },
+   "heffernan": {
+    "population": 38,
+    "sampled": 5,
+    "required": 4
+   },
+   "iartv": {
+    "population": 9,
+    "sampled": 2,
+    "required": 2
+   },
+   "insight": {
+    "population": 22,
+    "sampled": 2,
+    "required": 2
+   },
+   "kilbaha": {
+    "population": 30,
+    "sampled": 3,
+    "required": 3
+   },
+   "legac": {
+    "population": 7,
+    "sampled": 2,
+    "required": 2
+   },
+   "mav": {
+    "population": 94,
+    "sampled": 8,
+    "required": 8
+   },
+   "neap": {
+    "population": 55,
+    "sampled": 5,
+    "required": 5
+   },
+   "puffy": {
+    "population": 2,
+    "sampled": 2,
+    "required": 2
+   },
+   "qat": {
+    "population": 12,
+    "sampled": 2,
+    "required": 2
+   },
+   "sace": {
+    "population": 21,
+    "sampled": 3,
+    "required": 2
+   },
+   "triumph": {
+    "population": 3,
+    "sampled": 2,
+    "required": 2
+   },
+   "tsfx": {
+    "population": 17,
+    "sampled": 2,
+    "required": 2
+   },
+   "tssm": {
+    "population": 41,
+    "sampled": 4,
+    "required": 4
+   },
+   "twm": {
+    "population": 3,
+    "sampled": 2,
+    "required": 2
+   },
+   "vcaa": {
+    "population": 115,
+    "sampled": 10,
+    "required": 10
+   }
+  },
+  "route": {
+   "ocr": {
+    "population": 231,
+    "sampled": 28,
+    "required": 8
+   },
+   "vector": {
+    "population": 260,
+    "sampled": 32,
+    "required": 8
+   },
+   "word": {
+    "population": 24,
+    "sampled": 9,
+    "required": 8
+   }
+  }
+ },
+ "papers": [
+  {
+   "rel": "2000/[Specialist] 2000 Heffernan Exam 1.pdf",
+   "sha": "0ca1a43ab87e744a96f0a4744c624103a6733e24f45e1fb586850b59339cd0de",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "heffernan",
+   "year": 2000,
+   "era": "pre2006",
+   "font": "no_text_fonts",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "nested_script",
+    "sqrt",
+    "sum_lim",
+    "vector"
+   ],
+   "questions": 30
+  },
+  {
+   "rel": "2000/[Specialist] 2000 MAV Exam 2.pdf",
+   "sha": "c8f0373d8abe89cc07742cc7ee9ef35c00945bbc27a93f30b1cfc3f4a54bce4f",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "mav",
+   "year": 2000,
+   "era": "pre2006",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [
+    "integral",
+    "matrix",
+    "vector"
+   ],
+   "questions": 5
+  },
+  {
+   "rel": "2004/[Specialist] 2004 MAV Exam 1.pdf",
+   "sha": "81a55e25be4cf72d8efd20d4dc346736525a9a42ab3c3204217ec8f0cf59bb30",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "mav",
+   "year": 2004,
+   "era": "pre2006",
+   "font": "symbol_mtextra",
+   "route": "vector",
+   "math": [
+    "frac",
+    "integral",
+    "piecewise",
+    "sqrt",
+    "vector"
+   ],
+   "questions": 35
+  },
+  {
+   "rel": "2005/[Specialist] 2005 Kilbaha Exam 2.pdf",
+   "sha": "c9cc837062f51eb3b1656aef25bd322e781ced86f4104798fda723af927499ee",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "kilbaha",
+   "year": 2005,
+   "era": "pre2006",
+   "font": "times_italic",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "matrix",
+    "sqrt",
+    "vector"
+   ],
+   "questions": 5
+  },
+  {
+   "rel": "2005/[Specialist] 2005 TSSM Exam 1.pdf",
+   "sha": "5009f41d1e378a2ea5063a36f913a61058f8f46366d1e2fa8cfe7b923b7feaec",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "tssm",
+   "year": 2005,
+   "era": "pre2006",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "nested_script",
+    "sqrt",
+    "vector"
+   ],
+   "questions": 35
+  },
+  {
+   "rel": "2011/Puffy/Puffy Publications 2011 - Specialist Maths Exam 1.pdf",
+   "sha": "228062586106ced5b933c20cd99f3233c86d5c6efd9850fa23ee41192fa4d07c",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "puffy",
+   "year": 2011,
+   "era": "2006-2015",
+   "font": "cambria_math",
+   "route": "vector",
+   "math": [],
+   "questions": 10
+  },
+  {
+   "rel": "2014/NEAP/SM Neap Exam 1 Question Booklet 2014.pdf",
+   "sha": "1eeb36091d957567d146fb710f97c347d510be45007feb8230e7b0f7abbdb84b",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "neap",
+   "year": 2014,
+   "era": "2006-2015",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [],
+   "questions": 9
+  },
+  {
+   "rel": "2017/NEAP/Specialist Maths NEAP Exam 2 Questions Booklet 2017.pdf",
+   "sha": "92bbb648fa575c90aae77827e7e5af03d5d11ca3d653cb5a3e2bddd9d520b327",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "neap",
+   "year": 2017,
+   "era": "2016+",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "nested_script",
+    "piecewise",
+    "sqrt",
+    "vector"
+   ],
+   "questions": 26
+  },
+  {
+   "rel": "2019/TWM/2019-twm-exam-1.pdf",
+   "sha": "ba20eedb31688cebaa8289b33b7a25a7b709971f2cad993fb43e525de80e6e28",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "twm",
+   "year": 2019,
+   "era": "2016+",
+   "font": "no_math_italic",
+   "route": "ocr",
+   "math": [
+    "sqrt",
+    "vector"
+   ],
+   "questions": 10
+  },
+  {
+   "rel": "2019/Triumph/2019-triumph-a-exam-2.pdf",
+   "sha": "a65146e40242bd95e2d33c900766b472abec43647cb825efa1bd4f8ceb0aaa25",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "triumph",
+   "year": 2019,
+   "era": "2016+",
+   "font": "latex_cm",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "sqrt",
+    "vector"
+   ],
+   "questions": 26
+  },
+  {
+   "rel": "2020/Heffernan/2020-heffernan-exam-1.docx",
+   "sha": "091b8b92f5dfd976223b18992033d4e504dde40aebdded924b74301e5ee937a3",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "heffernan",
+   "year": 2020,
+   "era": "2016+",
+   "font": "word",
+   "route": "word",
+   "math": [
+    "matrix"
+   ],
+   "questions": 10
+  },
+  {
+   "rel": "2023 Sample/specmath2-samp-w.pdf",
+   "sha": "257a065628e09bec4f30cb1c23f6360f50aaa1fe4ffa2eca2a1aeec74f5cc214",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "?",
+   "year": 2023,
+   "era": "2016+",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [
+    "matrix",
+    "piecewise",
+    "sqrt",
+    "vector"
+   ],
+   "questions": 13
+  },
+  {
+   "rel": "2023/2023 Heffernan/2023 Specialist Maths Units 3 & 4 Exam 2.pdf",
+   "sha": "3d55133aeb28cbf7f0b379e0840c68478532d9f36b45c1cb7e55e042581bc5cd",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "heffernan",
+   "year": 2023,
+   "era": "2016+",
+   "font": "symbol_mtextra",
+   "route": "vector",
+   "math": [
+    "frac",
+    "integral",
+    "piecewise",
+    "sqrt",
+    "sum_lim",
+    "vector"
+   ],
+   "questions": 26
+  },
+  {
+   "rel": "2024/2024 Insight/2024 TE_Specialist Maths 1_Q&As.pdf",
+   "sha": "89f3fe37a56ee76ac0b9334bd78a96d614fa8a325571a888faf6f37041723aaa",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "insight",
+   "year": 2024,
+   "era": "2016+",
+   "font": "times_italic",
+   "route": "ocr",
+   "math": [
+    "sqrt",
+    "sum_lim",
+    "vector"
+   ],
+   "questions": 10
+  },
+  {
+   "rel": "2024/2024 MAV/2024 MAV Specialist Maths Trial Exam 2 FINAL.pdf",
+   "sha": "a6ec81ad2683f220c0e200fd76761d714a85644ed51a1834fc4d8687801aaa01",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "mav",
+   "year": 2024,
+   "era": "2016+",
+   "font": "cambria_math",
+   "route": "vector",
+   "math": [
+    "frac",
+    "integral",
+    "nested_script",
+    "piecewise",
+    "sqrt",
+    "vector"
+   ],
+   "questions": 26
+  },
+  {
+   "rel": "2025/2025-NHT-specialistmaths2.pdf",
+   "sha": "83e87c492b441b567ddd954fe603cb5aa8cb956be43d329054e003cd146d9d36",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "vcaa",
+   "year": 2025,
+   "era": "2016+",
+   "font": "no_text_fonts",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "nested_script",
+    "sqrt",
+    "sum_lim",
+    "vector"
+   ],
+   "questions": 26
+  },
+  {
+   "rel": "2026 - Methods Exam 1.pdf",
+   "sha": "232190160ad39a5f83b102b03afff08b27d76732798db07567d8d97e102adf0f",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "?",
+   "year": 2026,
+   "era": "2016+",
+   "font": "cambria_math",
+   "route": "vector",
+   "math": [],
+   "questions": 8
+  },
+  {
+   "rel": "AEA/2005 AEA  Exam 2.pdf",
+   "sha": "5a68410349383da97406a96bf492a845e4c4a58f0fbdb79769d1dbe1b3c71b4d",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "aea",
+   "year": 2005,
+   "era": "pre2006",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [],
+   "questions": 4
+  },
+  {
+   "rel": "CSE/2006 CSE Exam 1.pdf",
+   "sha": "a0ac5eaba11a243c5794ae36f0e0c1ef271c4639552545d3ddfdc07df8e9d96b",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "cse",
+   "year": 2006,
+   "era": "2006-2015",
+   "font": "no_text_fonts",
+   "route": "ocr",
+   "math": [
+    "sum_lim"
+   ],
+   "questions": 11
+  },
+  {
+   "rel": "CSE/2006 CSE Exam 2.pdf",
+   "sha": "ccce7ad8023a69950e65560a9ecd8f6f77f862bfc588225cd5294a84eee0dfa9",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "cse",
+   "year": 2006,
+   "era": "2006-2015",
+   "font": "no_text_fonts",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "nested_script",
+    "sum_lim",
+    "vector"
+   ],
+   "questions": 26
+  },
+  {
+   "rel": "Elite/2019 Maths Methods 3 _ 4 (version 1)/2019 Methods 3 & 4 v1 Exam 2.docx",
+   "sha": "71a65a651c7543a4aa0bee8fddcdb22bb98542d32a42484bd8da671ec92e3ad1",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "elite",
+   "year": 2019,
+   "era": "2016+",
+   "font": "word",
+   "route": "word",
+   "math": [
+    "matrix"
+   ],
+   "questions": 24
+  },
+  {
+   "rel": "Elite/2019 Maths Methods 3 _ 4 (version 1)/2019 Methods 3 & 4 v1 Exam 2.pdf",
+   "sha": "83c99953f1e230705dc9ce6e76331d7b542d534c645533dc057b0ada6852f6af",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "elite",
+   "year": 2019,
+   "era": "2016+",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "piecewise",
+    "sqrt"
+   ],
+   "questions": 24
+  },
+  {
+   "rel": "Engage/2006-engage-e-exam-1.pdf",
+   "sha": "dc02b5a9ff667d9ff5f3642612653875d5f55bd51e623652b989b2cdab05270a",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "engage",
+   "year": 2006,
+   "era": "2006-2015",
+   "font": "cambria_math",
+   "route": "ocr",
+   "math": [
+    "nested_script",
+    "piecewise",
+    "sum_lim"
+   ],
+   "questions": 9
+  },
+  {
+   "rel": "Engage/2012-section-engage-exam-1.pdf",
+   "sha": "4c72749246b62f7794ea7268c32751a81105fd1171c91aa3be1b25a94f3ee5a9",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "engage",
+   "year": 2012,
+   "era": "2006-2015",
+   "font": "cambria_math",
+   "route": "vector",
+   "math": [],
+   "questions": 10
+  },
+  {
+   "rel": "FHS/2022/2022 MM Unit 3 Exam 1.docx",
+   "sha": "62e46efac465d587497a909c37904f3d2e9eff393e31ba4b675bb8a982c94e8e",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "fhs",
+   "year": 2022,
+   "era": "2016+",
+   "font": "word",
+   "route": "word",
+   "math": [],
+   "questions": 9
+  },
+  {
+   "rel": "FHS/2023/2023 MM Unit 3 Exam 1.docx",
+   "sha": "fe7aa2c7162980d675772b42b168efffca6423f78413187447cbd764bfa1c5fe",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "fhs",
+   "year": 2023,
+   "era": "2016+",
+   "font": "word",
+   "route": "word",
+   "math": [],
+   "questions": 9
+  },
+  {
+   "rel": "Heffernan/2013 Heffernan Exam 2.pdf",
+   "sha": "f5ab9e38234b311960352a39c3c56670b75acd738ab3140f0753943c8989d26b",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "heffernan",
+   "year": 2013,
+   "era": "2006-2015",
+   "font": "no_text_fonts",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "matrix",
+    "nested_script",
+    "sqrt",
+    "sum_lim",
+    "vector"
+   ],
+   "questions": 27
+  },
+  {
+   "rel": "Heffernan/2021-heffernan-exam-1.docx",
+   "sha": "d8cf936736d1a094b160d431f3cba897f6863fb2c9e1c593d15e26ab57a5aa77",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "heffernan",
+   "year": 2021,
+   "era": "2016+",
+   "font": "word",
+   "route": "word",
+   "math": [
+    "matrix"
+   ],
+   "questions": 9
+  },
+  {
+   "rel": "Insight/2011 Insight Exam 1.pdf",
+   "sha": "aebd18b6e1d4f3b08b1d1a7a0c8e7cf1fe8fd58f9358fd69f2ee881f0eb4335b",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "insight",
+   "year": 2011,
+   "era": "2006-2015",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [
+    "piecewise"
+   ],
+   "questions": 11
+  },
+  {
+   "rel": "Kilbaha/2007 Kilbaha Exam 2.pdf",
+   "sha": "07da80a6c946077412b8ead4a5f1b2446455dced0548a599abb51f5b55fcbb38",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "kilbaha",
+   "year": 2007,
+   "era": "2006-2015",
+   "font": "times_italic",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "piecewise",
+    "sqrt",
+    "sum_lim"
+   ],
+   "questions": 26
+  },
+  {
+   "rel": "Kilbaha/2009 Kilbaha Exam 2.pdf",
+   "sha": "9fc40b0e6d6c6db66ff5fc830252eac31f2de447dc9d7d23281fe50e4651cbc8",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "kilbaha",
+   "year": 2009,
+   "era": "2006-2015",
+   "font": "symbol_mtextra",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "piecewise",
+    "sqrt",
+    "sum_lim"
+   ],
+   "questions": 27
+  },
+  {
+   "rel": "Legac/2017-legac-exam-2.docx",
+   "sha": "6b289a3b81c18e3bbd5f59db0e6f5897e1c796ffae39db97d1b752a9199087fe",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "legac",
+   "year": 2017,
+   "era": "2016+",
+   "font": "word",
+   "route": "word",
+   "math": [],
+   "questions": 26
+  },
+  {
+   "rel": "Legac/2020 MM 3&4 Exam2 paper New.docx",
+   "sha": "d11845f8ea24a478256ce6dfe62216112d85ed909161c1e79bc16bdb54afa22c",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "legac",
+   "year": 2020,
+   "era": "2016+",
+   "font": "word",
+   "route": "word",
+   "math": [
+    "matrix"
+   ],
+   "questions": 26
+  },
+  {
+   "rel": "MAV/1996-mav-exam-2.PDF",
+   "sha": "fd2de0b617a9beb38430477d0dc2104cecf808f5ffdf3f6f853342581368b506",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "mav",
+   "year": 1996,
+   "era": "pre2006",
+   "font": "no_math_italic",
+   "route": "ocr",
+   "math": [
+    "matrix"
+   ],
+   "questions": 4
+  },
+  {
+   "rel": "MAV/1997-mav-exam-1.PDF",
+   "sha": "823cfd50c9a17583d5248f1e9a9d6a6b6cab00efb9aed5e0c4ddf482822bedc0",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "mav",
+   "year": 1997,
+   "era": "pre2006",
+   "font": "no_math_italic",
+   "route": "ocr",
+   "math": [
+    "integral",
+    "nested_script"
+   ],
+   "questions": 33
+  },
+  {
+   "rel": "MAV/1999-mav-exam-2.PDF",
+   "sha": "44fd0caf3d00fd43401b32156137cc52f7a60991dd70e9cd1aac7a7a36ceaecd",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "mav",
+   "year": 1999,
+   "era": "pre2006",
+   "font": "no_math_italic",
+   "route": "ocr",
+   "math": [
+    "nested_script",
+    "vector"
+   ],
+   "questions": 4
+  },
+  {
+   "rel": "MAV/2000 MAV Exam 2.pdf",
+   "sha": "0111391921a4b38501ee103efd765ee49bc32bbb16da2eefd64452f4f305197a",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "mav",
+   "year": 2000,
+   "era": "pre2006",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [],
+   "questions": 4
+  },
+  {
+   "rel": "MAV/2016 MAV Exam 1.pdf",
+   "sha": "ccf0e3e69a6505431c78c292a966c659973ebee70569a1dc540a088d22c794f3",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "mav",
+   "year": 2016,
+   "era": "2016+",
+   "font": "cambria_math",
+   "route": "vector",
+   "math": [
+    "matrix"
+   ],
+   "questions": 9
+  },
+  {
+   "rel": "NEAP/2000-neap-exam-1.PDF",
+   "sha": "9a4b300193498833b6641da9647d5acd440d4c2a9e49b4f56c7083a2019ff701",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "neap",
+   "year": 2000,
+   "era": "pre2006",
+   "font": "no_math_italic",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "integral",
+    "nested_script",
+    "piecewise",
+    "sqrt",
+    "sum_lim",
+    "vector"
+   ],
+   "questions": 31
+  },
+  {
+   "rel": "NEAP/2014 NEAP Exam 1.pdf",
+   "sha": "febbd81cb78501089f7ea29cd5bb9268f7408aedb66a611817bf6d711e4056cd",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "neap",
+   "year": 2014,
+   "era": "2006-2015",
+   "font": "no_text_fonts",
+   "route": "ocr",
+   "math": [
+    "matrix",
+    "nested_script",
+    "vector"
+   ],
+   "questions": 10
+  },
+  {
+   "rel": "NEAP/2015 NEAP Exam 1.pdf",
+   "sha": "86647a25df3671ad5f62bdc0dd9d3eb23243433f98db4ed38f189d4736845abb",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "neap",
+   "year": 2015,
+   "era": "2006-2015",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [
+    "matrix",
+    "piecewise",
+    "sqrt"
+   ],
+   "questions": 10
+  },
+  {
+   "rel": "Puffy/Puffy Publications 2011 - Maths Methods Exam 1 v2.pdf",
+   "sha": "fb152d9a7779eeac7a54a0e04be74bf252bd958811107fca74e4a5e4f1b4793b",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "puffy",
+   "year": 2011,
+   "era": "2006-2015",
+   "font": "cambria_math",
+   "route": "vector",
+   "math": [],
+   "questions": 11
+  },
+  {
+   "rel": "QAT/2025-MME-VIC-U34-NA-EX1-QATS.docx",
+   "sha": "54454120f0221c4f717da50b179b163c4f94d60782bd721b704e4d51e167e841",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "qat",
+   "year": 2025,
+   "era": "2016+",
+   "font": "word",
+   "route": "word",
+   "math": [
+    "piecewise"
+   ],
+   "questions": 9
+  },
+  {
+   "rel": "QAT/2026-MME-VIC-U34-NA-EX2-QATS.docx",
+   "sha": "41f2e2ebb7a5f571accb28e0a2bb187d36fbab5efb780b1f38b6176373c66fb7",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "qat",
+   "year": 2026,
+   "era": "2016+",
+   "font": "word",
+   "route": "word",
+   "math": [
+    "frac",
+    "nested_script",
+    "piecewise",
+    "sqrt"
+   ],
+   "questions": 25
+  },
+  {
+   "rel": "SACE/2007.pdf",
+   "sha": "f1f8a6ea1ca59c651fa038615f6a39a1f4689bef70e35ff69b055e6dbd37e433",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "sace",
+   "year": 2007,
+   "era": "2006-2015",
+   "font": "times_italic",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "nested_script",
+    "sqrt",
+    "sum_lim",
+    "vector"
+   ],
+   "questions": 17
+  },
+  {
+   "rel": "SACE/Mathematical Methods - sample examination questions - 2.pdf",
+   "sha": "067df10695bd6b84599ec6a0d892b8c2eb1f954beb2f7f9f254fcbbf40efbab3",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "sace",
+   "year": null,
+   "era": "unknown",
+   "font": "times_italic",
+   "route": "ocr",
+   "math": [
+    "integral",
+    "matrix"
+   ],
+   "questions": 15
+  },
+  {
+   "rel": "SACE/Sample examination questions.pdf",
+   "sha": "44050a9c3f116c5ba73bbb4b205d7a49b53b1203e112bf8889fd41178b63101b",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "sace",
+   "year": null,
+   "era": "unknown",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [
+    "integral",
+    "matrix"
+   ],
+   "questions": 15
+  },
+  {
+   "rel": "TSFX/2009 TSFX Exam 2.pdf",
+   "sha": "909580cb4eb9a42dd8b20629975f765f8672f8e0ebffd9b1110eea7a9b5bbf19",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "tsfx",
+   "year": 2009,
+   "era": "2006-2015",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "nested_script",
+    "piecewise",
+    "sqrt"
+   ],
+   "questions": 26
+  },
+  {
+   "rel": "TSFX/2017-tsfx-exam-2.pdf",
+   "sha": "dd5f27fdc2ff30632000b125c2aa11373d94c3d886c223c289e5bd1002736741",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "tsfx",
+   "year": 2017,
+   "era": "2016+",
+   "font": "times_italic",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "piecewise",
+    "sqrt"
+   ],
+   "questions": 26
+  },
+  {
+   "rel": "TSSM/2006-tssm-exam-1.pdf",
+   "sha": "06245efed89e51db5229991ca9531fd31ad22b9e1618347192bfb0d7debc82f2",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "tssm",
+   "year": 2006,
+   "era": "2006-2015",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [
+    "piecewise"
+   ],
+   "questions": 11
+  },
+  {
+   "rel": "TSSM/2009 TSSM Exam 2.pdf",
+   "sha": "04140b0e7c3df6fdf4c58d83a395207f413b194b8324432e4f2c72573d7217fb",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "tssm",
+   "year": 2009,
+   "era": "2006-2015",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "piecewise",
+    "sqrt"
+   ],
+   "questions": 27
+  },
+  {
+   "rel": "TSSM/2026 Maths Methods Unit 3 and 4 Trial Examination 1 - Question Book.pdf",
+   "sha": "6718a76597d9e9039a46ec05f5cb5709f451355ca8af11bfb5524d0e7211e530",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "tssm",
+   "year": 2026,
+   "era": "2016+",
+   "font": "cambria_math",
+   "route": "vector",
+   "math": [
+    "sqrt"
+   ],
+   "questions": 7
+  },
+  {
+   "rel": "TWM/TWM Publications Free Mathematical Methods Trial Examination 2.pdf",
+   "sha": "9a319223eec73bd5a3dc6df88c27f1fbe17764eab1fd2356372c114eb664477a",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "twm",
+   "year": null,
+   "era": "unknown",
+   "font": "no_math_italic",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "nested_script",
+    "piecewise",
+    "sqrt"
+   ],
+   "questions": 24
+  },
+  {
+   "rel": "exampro (full tests and exams)/exampro-pp-119-129-set-1-exam-1.pdf",
+   "sha": "fff238d99144533f5f8a0e5c530d9246f28734cb7ff954b8942516be7288d11e",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "exampro",
+   "year": null,
+   "era": "unknown",
+   "font": "no_text_fonts",
+   "route": "ocr",
+   "math": [
+    "nested_script",
+    "sqrt",
+    "vector"
+   ],
+   "questions": 9
+  },
+  {
+   "rel": "exampro (full tests and exams)/exampro-pp-130-150-set-1-exam-2.pdf",
+   "sha": "75b5c305817cebc0127f9ef97084c1b0c0aee86eb18082793a7b9095c751467d",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "exampro",
+   "year": null,
+   "era": "unknown",
+   "font": "no_text_fonts",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "integral",
+    "nested_script",
+    "piecewise",
+    "vector"
+   ],
+   "questions": 26
+  },
+  {
+   "rel": "girton/2016-girton-exam-1.pdf",
+   "sha": "b4d2b956820d4ee799e931af2fa2663bb4121cc88a54ce36fed59c7f64997b13",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "girton",
+   "year": 2016,
+   "era": "2016+",
+   "font": "cambria_math",
+   "route": "vector",
+   "math": [
+    "sqrt"
+   ],
+   "questions": 10
+  },
+  {
+   "rel": "girton/2016-girton-exam-2.pdf",
+   "sha": "ed25691548f2c8780d730d4ef3b463e5bde75e30f92aecd2f09644781fc18a7c",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "girton",
+   "year": 2016,
+   "era": "2016+",
+   "font": "other_italic",
+   "route": "vector",
+   "math": [
+    "frac",
+    "matrix"
+   ],
+   "questions": 25
+  },
+  {
+   "rel": "iartv/1994-iartv-exam-1.PDF",
+   "sha": "37c48e8792153a493d294ac429e2c519085e7ed35bf343b276fbca075677c36e",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "iartv",
+   "year": 1994,
+   "era": "pre2006",
+   "font": "no_math_italic",
+   "route": "ocr",
+   "math": [],
+   "questions": 5
+  },
+  {
+   "rel": "iartv/2000-iartv-exam-2.PDF",
+   "sha": "2c2b336e3fc0021e515d62d0c39b94f0bcd11bcb6212f90c0293be70f5b3e1c4",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "iartv",
+   "year": 2000,
+   "era": "pre2006",
+   "font": "no_math_italic",
+   "route": "vector",
+   "math": [],
+   "questions": 4
+  },
+  {
+   "rel": "triumph/2019-triumph-a-exam-2.pdf",
+   "sha": "7c1e8a2a27686675c474008e526c3f30dc8465e7507a5eeae065b5cca7070f61",
+   "base": "corpus",
+   "set": "dev",
+   "publisher": "triumph",
+   "year": 2019,
+   "era": "2016+",
+   "font": "latex_cm",
+   "route": "vector",
+   "math": [
+    "frac",
+    "matrix"
+   ],
+   "questions": 25
+  },
+  {
+   "rel": "vcaa/2013mmcas2-w.pdf",
+   "sha": "540b2dd18b53f8c881cd60b01292d818173d34890edb70ce023c972ad5ce1f26",
+   "base": "newcorpus",
+   "set": "dev",
+   "publisher": "vcaa",
+   "year": 2013,
+   "era": "2006-2015",
+   "font": "times_italic",
+   "route": "ocr",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "piecewise",
+    "sqrt"
+   ],
+   "questions": 26
+  },
+  {
+   "rel": "vcaa/2014furmath1-w.pdf",
+   "sha": "e54dd1d6bd1fb4e6b93f9da8b234bf56f2ff481c630f98429adb457a2c1f64f0",
+   "base": "newcorpus",
+   "set": "dev",
+   "publisher": "vcaa",
+   "year": 2014,
+   "era": "2006-2015",
+   "font": "times_italic",
+   "route": "ocr",
+   "math": [
+    "matrix",
+    "sqrt"
+   ],
+   "questions": 67
+  },
+  {
+   "rel": "vcaa/2019FM2-nht-w.pdf",
+   "sha": "5eb890ab81468f44d495e06bc177cddbf9ba6683cd71e5ad1d946b07ab82f4cb",
+   "base": "newcorpus",
+   "set": "dev",
+   "publisher": "vcaa",
+   "year": 2019,
+   "era": "2016+",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [
+    "matrix"
+   ],
+   "questions": 22
+  },
+  {
+   "rel": "vcaa/2020furmath2-w.pdf",
+   "sha": "50a07a193de71763be608d1d00efa906ca513a59ff087437952d2058d29bf6f7",
+   "base": "newcorpus",
+   "set": "dev",
+   "publisher": "vcaa",
+   "year": 2020,
+   "era": "2016+",
+   "font": "times_italic",
+   "route": "ocr",
+   "math": [
+    "matrix",
+    "piecewise"
+   ],
+   "questions": 27
+  },
+  {
+   "rel": "vcaa/further1_assessrep_11.pdf",
+   "sha": "11dd82f7923c3f0a809a2bd32fc15e651bd3e16faec715f187dbee96307005fa",
+   "base": "newcorpus",
+   "set": "dev",
+   "publisher": "vcaa",
+   "year": 2012,
+   "era": "2006-2015",
+   "font": "symbol_mtextra",
+   "route": "vector",
+   "math": [
+    "matrix"
+   ],
+   "questions": 4
+  },
+  {
+   "rel": "vcaa/genmath1-sample-w.pdf",
+   "sha": "39e5997546c9d62a00fc8e73208eab9cade2d7a39533b3668e1ed1fe9901648c",
+   "base": "newcorpus",
+   "set": "dev",
+   "publisher": "vcaa",
+   "year": null,
+   "era": "unknown",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [
+    "matrix"
+   ],
+   "questions": 40
+  },
+  {
+   "rel": "vcaa/genmath2-sample-w.pdf",
+   "sha": "6b7fc06ea758a8d64259624df803ccffa7982b1d249521a1aee2ada08d908841",
+   "base": "newcorpus",
+   "set": "dev",
+   "publisher": "vcaa",
+   "year": null,
+   "era": "unknown",
+   "font": "times_italic",
+   "route": "ocr",
+   "math": [
+    "matrix"
+   ],
+   "questions": 18
+  },
+  {
+   "rel": "vcaa/mm1_assessrep12.pdf",
+   "sha": "c3c643147bfbff6cfe40e2aa8bbee295b216e187947fc454018a2e9c1dc1f203",
+   "base": "newcorpus",
+   "set": "dev",
+   "publisher": "vcaa",
+   "year": 2013,
+   "era": "2006-2015",
+   "font": "other_italic",
+   "route": "vector",
+   "math": [
+    "frac",
+    "integral",
+    "matrix",
+    "nested_script",
+    "sqrt"
+   ],
+   "questions": 3
+  },
+  {
+   "rel": "vcaa/specmaths_ex2_assessrep_06.pdf",
+   "sha": "37e3acc05f161feaebb591a73181dd8dbee2fc0b11630768a73dc51e2972055b",
+   "base": "newcorpus",
+   "set": "dev",
+   "publisher": "vcaa",
+   "year": 2007,
+   "era": "2006-2015",
+   "font": "times_italic",
+   "route": "vector",
+   "math": [],
+   "questions": 1
+  }
+ ]
+}
