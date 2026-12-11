@@ -324,7 +324,8 @@
       // TITAN P1（base81 复核）：高括号组装成括号盒子后，(½)^{¼} 的分数指数前面是盒子，也要归到这一行；
       // 指数里的小括号组 e^{-(x²/2)} 按上下标归行，不按高括号的半高。
       { s: '1', n: 17, hasLine: ['D. \\((\\frac{1}{2})^{\\frac{1}{4}}+1+(\\frac{3}{2})^{\\frac{1}{4}}\\)'], lacks: ['\\begin{pmatrix}'] },
-      { s: '1', n: 20, hasLine: ['\\int_{\\infty }^{\\infty }e^{-(x^{2}/2)}dx'] },
+      // ATLAS III P8：原页下限是 −∞。旧期望 \int_{\infty}^{\infty} 把丢了负号的输出钉成了“正确”，按原页改正（负下限的负号现在跟着下限）。
+      { s: '1', n: 20, hasLine: ['\\int_{-\\infty }^{\\infty }e^{-(x^{2}/2)}dx'], lacks: ['\\int_{\\infty }^{\\infty }'] },
     ] },
     { file: 'MAV/2006 MAV Exam 1.pdf', corpus: true, note: 'TITAN P1：同一套 Pi 字体（另一份卷）', checks: [
       { n: 1, has: ['f:R\\setminus \\{3\\}\\to R'], lacks: ['"R'] },
