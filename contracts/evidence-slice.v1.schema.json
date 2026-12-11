@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vce-exam-classifier/evidence-slice/v1",
+  "title": "Evidence slice v1 (TITAN parser evidence -> NEXUS / ATHENA)",
+  "description": "One record per question. A companion to question-record/v1: record_id is the same key, and nothing here changes the meaning of a question-record field. Produced by tools/corpus/p7_slice.py from tools/corpus/p7-evidence-probe.js output on a frozen parser commit. Evidence only: TITAN makes no mathematical-semantic judgement (that is NEXUS) and no exam-design judgement (that is ATHENA). Records contain exam text and are kept outside the repository; only this schema, the tools and a text-free manifest are versioned. Versioned: v1.x only adds optional fields; a change of meaning is v2.",
+  "type": "object",
+  "required": ["contract", "slice", "record_id", "document", "dataset", "sample", "question", "formulas", "source_nodes", "glyph_candidates", "relations", "structures", "dependencies", "uncertainty", "conflicts", "integrity", "verdict", "events"],
+  "properties": {
+    "contract": {"const": "evidence-slice/v1"},
+    "contract_minor": {"type": "integer", "description": "0 = v1.0"},
+    "slice": {
+      "type": "object",
+      "required": ["id", "version", "parser_commit", "parser_sha256", "purpose"],
+      "properties": {
+        "id": {"type": "string"},
+        "version": {"type": "string", "description": "semver of the slice data; a re-export on another parser commit is a new version"},
+        "parser_commit": {"type": "string"},
+        "parser_sha256": {"type": "string", "description": "sha256 of index.html as served for the export"},
+        "purpose": {"type": "string", "description": "always states: interface research sample, not production admission evidence"}
+      }
+    },
+    "record_id": {"type": "string", "description": "<document.sha256[:12]>:<section or ->:<number>, identical to question-record/v1"},
+    "document": {
+      "type": "object",
+      "required": ["sha256", "file_name", "file_type", "page_count"],
+      "properties": {
+        "sha256": {"type": "string"}, "file_name": {"type": "string"}, "file_type": {"enum": ["pdf", "docx"]},
+        "publisher": {"type": ["string", "null"]}, "year": {"type": ["integer", "null"]}, "page_count": {"type": ["integer", "null"]}
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "required": ["set", "tuning_status"],
+      "properties": {
+        "set": {"const": "dev"},
+        "tuning_status": {"type": "string", "description": "how the question was used in development; never relabelled as unseen"},
+        "frozen61_id": {"type": ["integer", "null"]}
+      }
+    },
+    "sample": {
+      "type": "object",
+      "required": ["category", "rule"],
+      "properties": {
+        "category": {"enum": ["success", "partial", "abstain", "conflict"]},
+        "rule": {"type": "string"},
+        "risk_tags": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": ["section", "number", "regions", "stem", "parts"],
+      "properties": {
+        "section": {"type": ["string", "null"]}, "number": {"type": "string"},
+        "type": {"type": ["string", "null"]}, "marks": {"type": ["integer", "null"]},
+        "regions": {"type": "array", "items": {"type": "object", "required": ["page", "top", "bottom", "page_size_pt"],
+          "properties": {"page": {"type": "integer"}, "top": {"type": "number"}, "bottom": {"type": "number"}, "shared_stem": {"type": "boolean"},
+                         "page_size_pt": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "null when the page number the parser used does not exist in the file"}}}},
+        "stem": {"type": "string", "description": "as extracted; formulas as \\( \\) LaTeX; explicit uncertainty is U+FFFD"},
+        "parts": {"type": "array", "items": {"type": "object", "required": ["label", "text"],
+          "properties": {"label": {"type": "string"}, "parent": {"type": ["string", "null"]}, "marks": {"type": ["integer", "null"]}, "text": {"type": "string"}}}}
+      }
+    },
+    "formulas": {
+      "type": "array",
+      "description": "Same identity rules as question-record v1.2: occurrence_id = source anchor (question region) + ordinal; content_fingerprint changes when content changes. The parser does not keep a source box per formula: source_ids is 'unavailable' and the link to evidence goes through structures[].source_ids.",
+      "items": {"type": "object", "required": ["occurrence_id", "in", "ordinal", "latex", "content_fingerprint", "anchor_granularity", "source_ids"],
+        "properties": {
+          "occurrence_id": {"type": "string"}, "in": {"type": "string"}, "ordinal": {"type": "integer"}, "latex": {"type": "string"},
+          "content_fingerprint": {"type": "object", "required": ["value", "scorer_version"], "properties": {"value": {"type": "string"}, "scorer_version": {"type": "string"}}},
+          "anchor_granularity": {"const": "question_region+ordinal"},
+          "source_ids": {"const": "unavailable"},
+          "explicit_uncertainty": {"type": "boolean", "description": "the LaTeX contains U+FFFD"}
+        }}
+    },
+    "source_nodes": {
+      "type": "array",
+      "description": "L0: every primitive the parser saw inside the question regions. id is the run-local ATLAS id (p<page>:<kind><n>, stable for one parser commit); geometry_anchor depends only on the document page geometry (box quantised to 1/1000 page) and is the key to use across parser commits.",
+      "items": {"type": "object", "required": ["id", "geometry_anchor", "page", "kind", "box", "fate"],
+        "properties": {
+          "id": {"type": "string"}, "geometry_anchor": {"type": "string"}, "page": {"type": "integer"},
+          "kind": {"type": "string", "description": "g text-layer glyph, o outline (vector path glyph), s stroke, x OCR or supplementary atom, r rule, b bar, q radical, k bracket, f figure, d diagonal"},
+          "ch": {"type": ["string", "null"]}, "font": {"type": ["string", "null"]}, "wide": {"type": "boolean"},
+          "box": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4, "description": "x0, y0, x1, y1 as page fractions, y down"},
+          "fate": {"enum": ["used", "excluded", "dropped"]}, "reason": {"type": ["string", "null"]}
+        }}
+    },
+    "glyph_candidates": {
+      "type": "array",
+      "description": "L0-2: outline glyph identity evidence. Candidates are evidence only; the parser never rewrites output from them or fills characters from mathematical context.",
+      "items": {"type": "object", "required": ["node_id", "candidates", "decision"],
+        "properties": {
+          "node_id": {"type": "string"}, "box": {"type": "array"}, "candidates": {"type": "array", "items": {"type": "object", "properties": {"ch": {"type": "string"}, "score": {"type": "number"}}}},
+          "candidates_at_script_scale": {"type": "array"}, "margin": {"type": ["number", "null"]},
+          "decision": {"type": ["string", "null"]}, "reason": {"type": ["string", "null"]}, "local": {"type": "object"}, "geometry": {"type": "object"}
+        }}
+    },
+    "relations": {
+      "type": "object",
+      "description": "L1 local scale / baseline roles and L2 script attachment, recorded where the shadow differs from production (agreements are not listed).",
+      "properties": {"l1_role_diffs": {"type": "array"}, "l1_orphans": {"type": "array"}, "l2_diffs": {"type": "array"}}
+    },
+    "structures": {
+      "type": "array",
+      "description": "L3 structure units (shadow; production output is not taken from them). decision accept / abstain / conflict; vs_production compares with what production emitted for the same source ids.",
+      "items": {"type": "object", "required": ["unit_id", "page", "type", "decision", "source_ids", "vs_production"],
+        "properties": {
+          "unit_id": {"type": "string"}, "page": {"type": "integer"}, "type": {"type": "string"},
+          "decision": {"enum": ["accept", "abstain", "conflict"]}, "reason": {"type": ["string", "null"]},
+          "tex": {"type": ["string", "null"]}, "core_tex": {"type": ["string", "null"]},
+          "source_ids": {"type": "array", "items": {"type": "string"}}, "box": {"type": ["array", "null"]},
+          "scripts": {"type": "array"}, "vs_production": {"type": "string"}, "production_tex": {"type": ["string", "null"]}, "tree": {}
+        }}
+    },
+    "dependencies": {
+      "type": "object",
+      "description": "what the question needs besides its text",
+      "properties": {"figures": {"type": "array"}, "tables": {"type": "array"}, "shared_stem": {"type": "boolean"}}
+    },
+    "uncertainty": {
+      "type": "object",
+      "required": ["explicit_markers", "abstain_units", "kept_unknown_glyphs", "dropped_content_nodes", "structure_skipped_scan", "missing_information"],
+      "properties": {
+        "explicit_markers": {"type": "integer"}, "abstain_units": {"type": "integer"}, "kept_unknown_glyphs": {"type": "integer"},
+        "dropped_content_nodes": {"type": "integer", "description": "glyph / outline / stroke / OCR nodes inside the region that reached no output and no exclusion reason: possible silent loss"},
+        "dropped_in_figure": {"type": "integer", "description": "content nodes inside a figure the question keeps as an image (axis labels, annotations): not counted as text loss"},
+        "structure_skipped_scan": {"type": "boolean"},
+        "missing_information": {"enum": ["none_detected", "explicit", "possible_silent_loss", "unassessable"]}
+      }
+    },
+    "conflicts": {"type": "array", "items": {"type": "object", "required": ["kind", "detail"], "properties": {"kind": {"type": "string"}, "unit_id": {"type": ["string", "null"]}, "detail": {"type": "string"}}}},
+    "integrity": {
+      "type": "object",
+      "required": ["document_hash_checked", "routes", "evidence_complete"],
+      "properties": {
+        "document_hash_checked": {"type": "boolean"}, "routes": {"type": "object"},
+        "evidence_complete": {"type": "boolean", "description": "false when a list was truncated or a route kept no ATLAS record"},
+        "notes": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["whole_question", "judged_against", "judge", "parser_commit"],
+      "properties": {
+        "whole_question": {"enum": ["C", "W"]}, "judged_against": {"type": "string"}, "judge": {"type": "string"},
+        "parser_commit": {"type": "string"}, "note": {"type": ["string", "null"]}
+      }
+    },
+    "events": {
+      "type": "array",
+      "description": "content correction / withdrawal events for this question between an earlier parser commit and slice.parser_commit, keyed by occurrence_id (same rules as tools/corpus/contract_events.py)",
+      "items": {"type": "object", "required": ["event", "occurrence_id", "from", "to"],
+        "properties": {"event": {"enum": ["corrected", "withdrawn", "inserted"]}, "occurrence_id": {"type": "string"}, "from": {"type": "object"}, "to": {"type": "object"}}}
+    }
+  }
+}

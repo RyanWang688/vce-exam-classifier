@@ -1,0 +1,460 @@
+{
+ "contract": "evidence-slice/v1",
+ "slice": "p7-dev-slice-2026-12-11",
+ "version": "1.0.0",
+ "parser_commit": "217f975110b5faa4deefbe9b5edb37594ed3b4ca",
+ "parser_sha256": "f3a4c41588c4e5c5ed7360952d9853443c793587420c75abba7b3243832fa54c",
+ "events_from_commit": "2b07c52",
+ "records": 20,
+ "records_sha256": "f8dc40b4c220611b674b397ee1ec0ee5ef1220538613b70d79beaaa7f39a6633",
+ "note": "text-free manifest; the records (exam text) are kept outside the repository",
+ "categories": {
+  "abstain": 5,
+  "conflict": 5,
+  "partial": 5,
+  "success": 5
+ },
+ "verdicts": {
+  "W": 10,
+  "C": 10
+ },
+ "risk_tags_covered": [
+  "dropped-content",
+  "explicit-uncertainty",
+  "figure",
+  "integral",
+  "matrix",
+  "nested-script",
+  "piecewise",
+  "scan",
+  "vector"
+ ],
+ "rows": [
+  {
+   "record_id": "fab27d9eed46:Section 1:6",
+   "frozen61_id": 32,
+   "category": "abstain",
+   "verdict": "W",
+   "risk_tags": [
+    "dropped-content",
+    "explicit-uncertainty",
+    "figure",
+    "nested-script",
+    "piecewise"
+   ],
+   "formulas": 9,
+   "source_nodes": 184,
+   "glyph_candidates": 8,
+   "structures": 4,
+   "abstain_units": 1,
+   "conflicts": 1,
+   "explicit_markers": 2,
+   "dropped_content_nodes": 1,
+   "missing_information": "possible_silent_loss",
+   "events": {
+    "corrected": 6,
+    "withdrawn": 1
+   }
+  },
+  {
+   "record_id": "cf5304a5d30a:Section A:31",
+   "frozen61_id": 60,
+   "category": "abstain",
+   "verdict": "W",
+   "risk_tags": [
+    "figure",
+    "matrix",
+    "nested-script",
+    "scan",
+    "vector"
+   ],
+   "formulas": 623,
+   "source_nodes": 0,
+   "glyph_candidates": 0,
+   "structures": 0,
+   "abstain_units": 0,
+   "conflicts": 0,
+   "explicit_markers": 0,
+   "dropped_content_nodes": 0,
+   "missing_information": "unassessable",
+   "events": {}
+  },
+  {
+   "record_id": "bc1ac1228d6b:Section 1:1",
+   "frozen61_id": 5,
+   "category": "abstain",
+   "verdict": "W",
+   "risk_tags": [
+    "dropped-content",
+    "explicit-uncertainty"
+   ],
+   "formulas": 7,
+   "source_nodes": 182,
+   "glyph_candidates": 12,
+   "structures": 2,
+   "abstain_units": 0,
+   "conflicts": 2,
+   "explicit_markers": 1,
+   "dropped_content_nodes": 2,
+   "missing_information": "possible_silent_loss",
+   "events": {
+    "corrected": 2
+   }
+  },
+  {
+   "record_id": "bc1ac1228d6b:Section 1:17",
+   "frozen61_id": 11,
+   "category": "abstain",
+   "verdict": "W",
+   "risk_tags": [
+    "explicit-uncertainty"
+   ],
+   "formulas": 9,
+   "source_nodes": 243,
+   "glyph_candidates": 5,
+   "structures": 2,
+   "abstain_units": 0,
+   "conflicts": 0,
+   "explicit_markers": 1,
+   "dropped_content_nodes": 0,
+   "missing_information": "explicit",
+   "events": {}
+  },
+  {
+   "record_id": "bc1ac1228d6b:Section 2:5",
+   "frozen61_id": 15,
+   "category": "abstain",
+   "verdict": "W",
+   "risk_tags": [
+    "dropped-content",
+    "figure",
+    "piecewise"
+   ],
+   "formulas": 15,
+   "source_nodes": 1165,
+   "glyph_candidates": 11,
+   "structures": 6,
+   "abstain_units": 1,
+   "conflicts": 0,
+   "explicit_markers": 0,
+   "dropped_content_nodes": 4,
+   "missing_information": "possible_silent_loss",
+   "events": {}
+  },
+  {
+   "record_id": "bc1ac1228d6b:Section 1:14",
+   "frozen61_id": 10,
+   "category": "conflict",
+   "verdict": "C",
+   "risk_tags": [
+    "figure",
+    "integral",
+    "nested-script"
+   ],
+   "formulas": 9,
+   "source_nodes": 339,
+   "glyph_candidates": 26,
+   "structures": 10,
+   "abstain_units": 0,
+   "conflicts": 3,
+   "explicit_markers": 0,
+   "dropped_content_nodes": 0,
+   "missing_information": "none_detected",
+   "events": {
+    "corrected": 6
+   }
+  },
+  {
+   "record_id": "bc1ac1228d6b:Section 2:1",
+   "frozen61_id": 13,
+   "category": "conflict",
+   "verdict": "C",
+   "risk_tags": [
+    "integral"
+   ],
+   "formulas": 9,
+   "source_nodes": 570,
+   "glyph_candidates": 3,
+   "structures": 9,
+   "abstain_units": 0,
+   "conflicts": 1,
+   "explicit_markers": 0,
+   "dropped_content_nodes": 0,
+   "missing_information": "none_detected",
+   "events": {
+    "corrected": 4,
+    "withdrawn": 2
+   }
+  },
+  {
+   "record_id": "87a79d6c0237:Section 1:6",
+   "frozen61_id": 22,
+   "category": "conflict",
+   "verdict": "C",
+   "risk_tags": [],
+   "formulas": 7,
+   "source_nodes": 161,
+   "glyph_candidates": 1,
+   "structures": 2,
+   "abstain_units": 0,
+   "conflicts": 2,
+   "explicit_markers": 0,
+   "dropped_content_nodes": 0,
+   "missing_information": "none_detected",
+   "events": {
+    "corrected": 1
+   }
+  },
+  {
+   "record_id": "87a79d6c0237:Section 1:12",
+   "frozen61_id": 24,
+   "category": "conflict",
+   "verdict": "C",
+   "risk_tags": [
+    "dropped-content",
+    "nested-script"
+   ],
+   "formulas": 6,
+   "source_nodes": 264,
+   "glyph_candidates": 18,
+   "structures": 12,
+   "abstain_units": 0,
+   "conflicts": 1,
+   "explicit_markers": 0,
+   "dropped_content_nodes": 1,
+   "missing_information": "possible_silent_loss",
+   "events": {
+    "corrected": 4,
+    "withdrawn": 3
+   }
+  },
+  {
+   "record_id": "87a79d6c0237:Section 1:17",
+   "frozen61_id": 27,
+   "category": "conflict",
+   "verdict": "C",
+   "risk_tags": [
+    "vector"
+   ],
+   "formulas": 8,
+   "source_nodes": 401,
+   "glyph_candidates": 1,
+   "structures": 12,
+   "abstain_units": 0,
+   "conflicts": 12,
+   "explicit_markers": 0,
+   "dropped_content_nodes": 0,
+   "missing_information": "none_detected",
+   "events": {}
+  },
+  {
+   "record_id": "87a79d6c0237:Section 1:4",
+   "frozen61_id": 21,
+   "category": "partial",
+   "verdict": "W",
+   "risk_tags": [
+    "dropped-content",
+    "explicit-uncertainty"
+   ],
+   "formulas": 6,
+   "source_nodes": 188,
+   "glyph_candidates": 10,
+   "structures": 3,
+   "abstain_units": 0,
+   "conflicts": 0,
+   "explicit_markers": 1,
+   "dropped_content_nodes": 2,
+   "missing_information": "possible_silent_loss",
+   "events": {
+    "corrected": 2
+   }
+  },
+  {
+   "record_id": "87a79d6c0237:Section 1:10",
+   "frozen61_id": 23,
+   "category": "partial",
+   "verdict": "W",
+   "risk_tags": [
+    "dropped-content",
+    "explicit-uncertainty"
+   ],
+   "formulas": 9,
+   "source_nodes": 339,
+   "glyph_candidates": 29,
+   "structures": 16,
+   "abstain_units": 0,
+   "conflicts": 0,
+   "explicit_markers": 1,
+   "dropped_content_nodes": 2,
+   "missing_information": "possible_silent_loss",
+   "events": {
+    "corrected": 7,
+    "withdrawn": 1
+   }
+  },
+  {
+   "record_id": "87a79d6c0237:Section 2:3",
+   "frozen61_id": 29,
+   "category": "partial",
+   "verdict": "W",
+   "risk_tags": [
+    "dropped-content",
+    "explicit-uncertainty",
+    "figure"
+   ],
+   "formulas": 11,
+   "source_nodes": 999,
+   "glyph_candidates": 15,
+   "structures": 6,
+   "abstain_units": 0,
+   "conflicts": 1,
+   "explicit_markers": 3,
+   "dropped_content_nodes": 5,
+   "missing_information": "possible_silent_loss",
+   "events": {
+    "corrected": 9,
+    "withdrawn": 2
+   }
+  },
+  {
+   "record_id": "fab27d9eed46:Section 1:3",
+   "frozen61_id": 31,
+   "category": "partial",
+   "verdict": "W",
+   "risk_tags": [
+    "figure",
+    "matrix"
+   ],
+   "formulas": 9,
+   "source_nodes": 957,
+   "glyph_candidates": 8,
+   "structures": 24,
+   "abstain_units": 0,
+   "conflicts": 2,
+   "explicit_markers": 0,
+   "dropped_content_nodes": 0,
+   "missing_information": "none_detected",
+   "events": {
+    "corrected": 1
+   }
+  },
+  {
+   "record_id": "429c84099a8b:Section 1:6",
+   "frozen61_id": 40,
+   "category": "partial",
+   "verdict": "W",
+   "risk_tags": [
+    "dropped-content",
+    "explicit-uncertainty",
+    "figure",
+    "nested-script",
+    "piecewise"
+   ],
+   "formulas": 9,
+   "source_nodes": 252,
+   "glyph_candidates": 10,
+   "structures": 4,
+   "abstain_units": 1,
+   "conflicts": 1,
+   "explicit_markers": 2,
+   "dropped_content_nodes": 3,
+   "missing_information": "possible_silent_loss",
+   "events": {
+    "corrected": 7,
+    "withdrawn": 1
+   }
+  },
+  {
+   "record_id": "acd1c0fc9105:-:1",
+   "frozen61_id": 0,
+   "category": "success",
+   "verdict": "C",
+   "risk_tags": [
+    "figure"
+   ],
+   "formulas": 1,
+   "source_nodes": 317,
+   "glyph_candidates": 0,
+   "structures": 2,
+   "abstain_units": 0,
+   "conflicts": 0,
+   "explicit_markers": 0,
+   "dropped_content_nodes": 0,
+   "missing_information": "none_detected",
+   "events": {}
+  },
+  {
+   "record_id": "acd1c0fc9105:-:2",
+   "frozen61_id": 1,
+   "category": "success",
+   "verdict": "C",
+   "risk_tags": [],
+   "formulas": 3,
+   "source_nodes": 311,
+   "glyph_candidates": 0,
+   "structures": 6,
+   "abstain_units": 0,
+   "conflicts": 0,
+   "explicit_markers": 0,
+   "dropped_content_nodes": 0,
+   "missing_information": "none_detected",
+   "events": {}
+  },
+  {
+   "record_id": "acd1c0fc9105:-:4",
+   "frozen61_id": 2,
+   "category": "success",
+   "verdict": "C",
+   "risk_tags": [],
+   "formulas": 2,
+   "source_nodes": 135,
+   "glyph_candidates": 6,
+   "structures": 3,
+   "abstain_units": 0,
+   "conflicts": 0,
+   "explicit_markers": 0,
+   "dropped_content_nodes": 0,
+   "missing_information": "none_detected",
+   "events": {}
+  },
+  {
+   "record_id": "acd1c0fc9105:-:5",
+   "frozen61_id": 3,
+   "category": "success",
+   "verdict": "C",
+   "risk_tags": [
+    "dropped-content",
+    "figure"
+   ],
+   "formulas": 5,
+   "source_nodes": 308,
+   "glyph_candidates": 2,
+   "structures": 0,
+   "abstain_units": 0,
+   "conflicts": 0,
+   "explicit_markers": 0,
+   "dropped_content_nodes": 6,
+   "missing_information": "possible_silent_loss",
+   "events": {}
+  },
+  {
+   "record_id": "acd1c0fc9105:-:7",
+   "frozen61_id": 4,
+   "category": "success",
+   "verdict": "C",
+   "risk_tags": [],
+   "formulas": 4,
+   "source_nodes": 137,
+   "glyph_candidates": 1,
+   "structures": 2,
+   "abstain_units": 0,
+   "conflicts": 0,
+   "explicit_markers": 0,
+   "dropped_content_nodes": 0,
+   "missing_information": "none_detected",
+   "events": {
+    "corrected": 4
+   }
+  }
+ ]
+}
