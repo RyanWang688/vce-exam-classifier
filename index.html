@@ -4592,7 +4592,21 @@ function tryFraction(rule, atoms, bars, rules) {
     const scriptBox = (a) => a.box && a.tex && /^\\frac/.test(a.tex) && !(window.__adr2Off || {}).fracOuterDashes;
     const scripted = (a) => (scriptBox(a) || (!a.box && SCRIPT_BODY.test(a.ch || ''))) && group.some((b) => b !== a && !b.box && SCRIPT_HOST.test(b.ch || '') && a.size < b.size * SCRIPT_RATIO + 0.01 &&
       b.x1 <= a.x0 + 0.5 && a.x0 - b.x1 <= b.size * 0.3 && a.y <= b.y - b.size * 0.25 && a.bottom >= b.top - b.size * 0.3);
-    const main = group.filter((a) => !scripted(a));
+    // ATLAS III P8 修复（第三级全量发现）：只有紧挨宿主的第一个字被认成上标，后面同一串上标（e^{1.96} 的 9、6，5^{1−2m} 的 −、2、m）
+    // 仍算主行，成了离分数线最近的字，范围按小字号缩小后宿主 e / 5 被挤出分母（NEAP 2015 E2 Q9、NEAP 2020 E1 Q4）。
+    // 上标串按关系延伸：和一个已认出的上标同一基线、紧挨在它右边、字号不比它大的，也是上标。
+    const set = new Set(group.filter(scripted));
+    if (!(window.__adr2Off || {}).fracScriptChain) {
+      let grew = set.size > 0;
+      while (grew) {
+        grew = false;
+        group.forEach((a) => {
+          if (set.has(a) || a.box) return;
+          if ([...set].some((s) => a.size <= s.size + 0.01 && Math.abs(a.y - s.y) <= s.size * 0.15 && a.x0 >= s.x1 - 0.5 && a.x0 - s.x1 <= s.size * 0.6)) { set.add(a); grew = true; }
+        });
+      }
+    }
+    const main = group.filter((a) => !set.has(a));
     return main.length ? main : group;
   };
   const lowest = Math.max(...mainOf(nearAbove).map((a) => a.bottom));
@@ -4926,6 +4940,23 @@ function applyBigOperators(atoms, pageRules = []) {
       return;
     }
     if (!upper.length && !lower.length) return;
+    // ATLAS III P8 修复（第三级全量发现）：负的上下限（−3π/8、−3π/4）的负号在积分号左下方，pick 只从积分号起往右收，负号被留下、
+    // 单独成一行，下限读成 3π/8（Kilbaha 2005 E1 Q18、FHS / MAV 2022 E2 Q16）。紧挨在这一侧第一个字左边、竖直方向落在它上下范围中间的负号，
+    // 是这个上下限的符号，一起收进来。
+    if (integral && !(window.__adr2Off || {}).limitSign) {
+      const sign = (group) => {
+        if (!group.length) return group;
+        const first = group[0];
+        const mid = first.box && first.ruleY !== undefined ? first.ruleY : (first.top + first.bottom) / 2;
+        const half = (first.bottom - first.top) / 2;
+        const m = list.filter((a) => a !== op && !a.box && /^[−-]$/.test(a.ch || '') && !group.includes(a) && ![...upper, ...lower].includes(a) &&
+          a.x1 <= first.x0 + 0.5 && first.x0 - a.x1 <= op.size * 0.4 && Math.abs((a.top + a.bottom) / 2 - mid) <= Math.max(half * 0.5, 1.5) &&
+          a.x0 >= op.x0 - op.size * 1.2).sort((p, q) => q.x1 - p.x1)[0];
+        return m ? [m, ...group] : group;
+      };
+      lower = sign(lower);
+      upper = sign(upper);
+    }
     const used = [...upper, ...lower];
     const lim = (group, mark) => (group.length ? `${mark}{${atomsToTex(group)}}` : '');
     const name = TEX_SYMBOLS[op.ch].trim();

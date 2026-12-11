@@ -716,6 +716,20 @@
       { n: 1, lacks: ['shownbelow.(metres)'] },
     ] },
     { file: 'Heffernan/1998-heffernan-exam-2.PDF', corpus: true, after: 'iartv/1994-iartv-exam-1.PDF', note: '一纸两页的扫描件：切分结果不能取决于前一份卷子', scan: true, total: [4, 60], checks: [] },
+    // ATLAS III P8 第三级全量（base105）发现的回退：负的积分下限，负号在积分号左下方，不能留下单独成行。
+    { file: '2005/[Specialist] 2005 Kilbaha Exam 1.pdf', corpus: true, note: 'P8：下限 −3π/8 的负号跟着下限', checks: [
+      { s: 'Section A', n: 18, has: ['4\\int_{-\\frac{3\\pi }{8}}^{\\frac{3\\pi }{8}}\\cos (4x)dx', '3\\int_{\\frac{\\pi }{8}}^{\\frac{3\\pi }{8}}\\cos (4x)dx'],
+        lacks: ['\\int_{\\frac{3\\pi }{8}}^{\\frac{3\\pi }{8}}', '\\(-\\)\nB.'] } ] },
+    { file: 'MAV/2022-mav-exam-2.pdf', corpus: true, note: 'P8：下限 / 上限 −3π/4 的负号', checks: [
+      { s: 'Section A', n: 16, has: ['2\\int_{-\\frac{3\\pi }{4}}^{\\frac{\\pi }{4}}(g(x)-f(x))dx', '\\int_{-\\frac{3\\pi }{4}}^{\\frac{5\\pi }{4}}(g(x)-f(x))dx',
+        '\\int_{\\frac{\\pi }{4}}^{-\\frac{3\\pi }{4}}(g(x)-f(x))dx'], lacks: ['\\int_{\\frac{3\\pi }{4}}'] } ] },
+    { file: 'FHS/2022/2022 MM Units 3&4 Exam 2 (MAV).pdf', corpus: true, note: 'P8：同上（同一套题的另一份文件）', checks: [
+      { s: 'Section A', n: 16, has: ['2\\int_{-\\frac{3\\pi }{4}}^{\\frac{\\pi }{4}}(g(x)-f(x))dx'], lacks: ['\\int_{\\frac{3\\pi }{4}}'] } ] },
+    // 分母是带上标的 e^{1.96} / 5^{1−2m}：整串上标都不算分母主行，宿主 e / 5 不能被挤出分母。
+    { file: 'NEAP/2015 NEAP Exam 2.pdf', corpus: true, note: 'P8：分母 e^{1.96} 的 e', checks: [
+      { s: 'Section 1', n: 9, has: ['\\frac{1}{e^{1.96}}'], lacks: ['\\frac{1}{1.96}'] } ] },
+    { file: 'NEAP/2020-neap-exam-1.pdf', corpus: true, note: 'P8：分母 5^{1−2m} 的 5 不能丢（这题仍未修好，只保护不再丢底数）', checks: [
+      { n: 4, lacks: ['\\frac{1}{1-2m}'] } ] },
   ];
 
   async function runFile(path, corpus) {
