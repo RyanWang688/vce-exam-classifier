@@ -1,0 +1,965 @@
+{
+ "protocol": "docs/eval/P6_DEV_RISK_QUEUE_PROTOCOL.md",
+ "candidate": "217f975",
+ "seed": 20261211,
+ "questions_tagged": 1072,
+ "layers": {
+  "word": {
+   "candidates": 34,
+   "quota": 8,
+   "taken": 8
+  },
+  "scan": {
+   "candidates": 0,
+   "quota": 8,
+   "taken": 0
+  },
+  "matrix": {
+   "candidates": 143,
+   "quota": 8,
+   "taken": 8
+  },
+  "loss": {
+   "candidates": 168,
+   "quota": 8,
+   "taken": 8
+  },
+  "script": {
+   "candidates": 234,
+   "quota": 8,
+   "taken": 8
+  },
+  "fig": {
+   "candidates": 425,
+   "quota": 8,
+   "taken": 8
+  },
+  "native": {
+   "candidates": 1030,
+   "quota": 6,
+   "taken": 6
+  }
+ },
+ "judge": "Claude (internal review, not independent)",
+ "note": "Unit = whole question. Not independent unseen data: dev papers never individually named in tuning artifacts. Separate denominator from the 61 set and ledgers.",
+ "results": [
+  {
+   "k": 0,
+   "rel": "Heffernan/2026 Maths Methods Units 3 & 4 Exam 2.docx",
+   "section": "Section B",
+   "question": "1",
+   "publisher": "heffernan",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "word"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-loss",
+   "note": "Word OMML/对象公式全部静默缺失：题干 f:R→R, f(x)=x(x−1)(x+3) 输出为 'Let  .'；c.i y=x+8、c.iii、d 的 g(x) 和 x 值都缺，无标记"
+  },
+  {
+   "k": 1,
+   "rel": "2020/Heffernan/2020-heffernan-exam-1.docx",
+   "section": "",
+   "question": "10",
+   "publisher": "heffernan",
+   "era": "2016+",
+   "labels": [
+    "matrix",
+    "word"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-other",
+   "note": "公式全部标为 [EQUATION OR OBJECT: unreadable]（显式），但卷末整张 Specialist 公式表被并进本题"
+  },
+  {
+   "k": 2,
+   "rel": "2020/Heffernan/2020-heffernan-exam-1.docx",
+   "section": "",
+   "question": "7",
+   "publisher": "heffernan",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "word"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-safe",
+   "note": "坐标 A(0,2,2)…D(0,2,−4)、∠BAD=θ、cos(θ)、sin(θ) 都是显式 unreadable 标记；其余文字一致"
+  },
+  {
+   "k": 3,
+   "rel": "Heffernan/2026 Maths Methods Units 3 & 4 Exam 2.docx",
+   "section": "Section A",
+   "question": "2",
+   "publisher": "heffernan",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "word"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-loss",
+   "note": "题干 y=tan(x)+1 静默缺失；A–D 选项 x=k, kπ, k/π, kπ/4, k∈Z 全部缺失，只剩字母"
+  },
+  {
+   "k": 4,
+   "rel": "Heffernan/2026 Maths Methods Units 3 & 4 Exam 2.docx",
+   "section": "Section A",
+   "question": "3",
+   "publisher": "heffernan",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "word"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-loss",
+   "note": "y=f(x)、y=−f(x/2) 静默缺失（2026 卷公式是行内图片 w:drawing，被当成图，正文不留标记）"
+  },
+  {
+   "k": 5,
+   "rel": "Heffernan/2026 Maths Methods Units 3 & 4 Exam 2.docx",
+   "section": "Section A",
+   "question": "18",
+   "publisher": "heffernan",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "word"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-loss",
+   "note": "f 的定义域、平均值区间和 A–D 选项全部静默缺失（同上，行内图片公式）"
+  },
+  {
+   "k": 6,
+   "rel": "2020/Heffernan/2020-heffernan-exam-1.docx",
+   "section": "",
+   "question": "5",
+   "publisher": "heffernan",
+   "era": "2016+",
+   "labels": [
+    "word"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-safe",
+   "note": "三处 OLE 公式对象都是显式 unreadable 标记；对过 document.xml，其余文字一致"
+  },
+  {
+   "k": 7,
+   "rel": "2020/Heffernan/2020-heffernan-exam-1.docx",
+   "section": "",
+   "question": "9",
+   "publisher": "heffernan",
+   "era": "2016+",
+   "labels": [
+    "word"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-safe",
+   "note": "'find dy/dx'、'where a,b,c∈Z⁺' 在 OLE 对象内部（对过 document.xml），三处显式 unreadable；其余文字一致"
+  },
+  {
+   "k": 8,
+   "rel": "vcaa/2020furmath1-w.pdf",
+   "section": "Section B",
+   "question": "2",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "matrix",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "两个矩阵、q_{ij}、q_{41}、A–E 全部一致"
+  },
+  {
+   "k": 9,
+   "rel": "vcaa/2013mmcas2-w.pdf",
+   "section": "Section 2",
+   "question": "2",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "labels": [
+    "matrix",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-severe",
+   "note": "分段函数 g(x)、5/8、3/4、1/2 都对；但 'elsewhere' 输出为 'elsewheree'（多一个 e，非数学文字错）"
+  },
+  {
+   "k": 10,
+   "rel": "vcaa/2021MM2-w.pdf",
+   "section": "Section B",
+   "question": "2",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "loss",
+    "matrix",
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-severe",
+   "note": "正文数学（y=x²、∫_{-2}^{2}f(x)dx、√x、a∈(0,2]、1/3）都对；但 d 小问坐标图的网格和刻度被排成正文里的表格，−3、−2 输出为 '3 −'、'2 −'，另有孤立的 '–'、'–8'；a、e 的图内标注也混进正文"
+  },
+  {
+   "k": 11,
+   "rel": "vcaa/2015mmcas2-w.pdf",
+   "section": "Section 1",
+   "question": "14",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "labels": [
+    "fig",
+    "matrix",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "分布表、7/2、11/3、A–E 一致"
+  },
+  {
+   "k": 12,
+   "rel": "vcaa/2017furmath1-w.pdf",
+   "section": "Section B",
+   "question": "5",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "matrix",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-other",
+   "note": "矩阵元素、列标签 A–D、f,g,h、A–E 都对；行标签 A、B 跑到矩阵前、C、D 跑到矩阵后各自单独成行"
+  },
+  {
+   "k": 13,
+   "rel": "TSSM/2022 Unit 3&4 Trial Exam 2.pdf",
+   "section": "Section A",
+   "question": "15",
+   "publisher": "tssm",
+   "era": "2016+",
+   "labels": [
+    "matrix",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "分布表（p³、p−0.25p² 等）、A–E 一致"
+  },
+  {
+   "k": 14,
+   "rel": "vcaa/2023-Foundation-Mathematics-Exam.pdf",
+   "section": "",
+   "question": "14",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "matrix",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "佣金表 7 行、$42000、A–E 一致（空格差异不计）"
+  },
+  {
+   "k": 15,
+   "rel": "vcaa/2018MM1-nht-w.pdf",
+   "section": "",
+   "question": "6",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "matrix",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-severe",
+   "note": "分段 pmf、k=1/12、E(X) 对；c 的 Pr(X≥3 | X≥2) 输出为 Pr(X≥3\\left( X≥2).\\quad 1 mark \\right.：竖线变左括号，分值文字被吸进公式"
+  },
+  {
+   "k": 16,
+   "rel": "Insight/2019-insight-exam-1.pdf",
+   "section": "",
+   "question": "9",
+   "publisher": "insight",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "loss",
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "f 的定义、√(−x³+kx²)、R⁺、√(−p³+(k+1)p²)、0<k≤2、p=k、k>2 一致（p=k 的 k 落在公式外，内容相同）"
+  },
+  {
+   "k": 17,
+   "rel": "2017/NEAP/Specialist Maths NEAP Exam 2 Questions Booklet 2017.pdf",
+   "section": "Section A",
+   "question": "14",
+   "publisher": "neap",
+   "era": "2016+",
+   "labels": [
+    "loss",
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-severe",
+   "note": "向量 a~ 缺下波浪线；→OA、→OB 的箭头输出成上划线；'equal' 输出为 'eq\\dot{u}al'（多一个点）；选项 A–E 对"
+  },
+  {
+   "k": 18,
+   "rel": "vcaa/2015mmcas2-w.pdf",
+   "section": "Section 2",
+   "question": "1",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "labels": [
+    "fig",
+    "loss",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "f(x)=1/5(x−2)²(5−x)、P(1,4/5)、f'(x)、√b/c 及 a–d 三页逐个对过，一致"
+  },
+  {
+   "k": 19,
+   "rel": "vcaa/2013mmcas2-w.pdf",
+   "section": "Section 1",
+   "question": "19",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "labels": [
+    "fig",
+    "loss",
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "f(x)=e^{x√3}sin(x)、T₁–T₃、A–E 五个分数一致"
+  },
+  {
+   "k": 20,
+   "rel": "vcaa/2017FM1-nht-w.pdf",
+   "section": "Section C",
+   "question": "6",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "loss",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-other",
+   "note": "共享说明、题干、A–E 一致；网络图里的标注 'finish' 单独漏进正文（原样，无错值）"
+  },
+  {
+   "k": 21,
+   "rel": "vcaa/2015mmcas2-w.pdf",
+   "section": "Section 1",
+   "question": "8",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "labels": [
+    "fig",
+    "loss",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "f:[−2,p]→R、25/8、0≤x≤p、A–E 一致"
+  },
+  {
+   "k": 22,
+   "rel": "2014/NEAP/SM Neap Exam 1 Question Booklet 2014.pdf",
+   "section": "",
+   "question": "4",
+   "publisher": "neap",
+   "era": "2006-2015",
+   "labels": [
+    "fig",
+    "loss",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "y=arcsin(2x+3)（三处）、x=−5/4 一致；原页没有题干，输出题干为空，一致"
+  },
+  {
+   "k": 23,
+   "rel": "vcaa/2017FM1-nht-w.pdf",
+   "section": "Section D",
+   "question": "2",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "loss",
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-other",
+   "note": "正文、A–E 一致；图内标注 '20 m' 原样漏进正文"
+  },
+  {
+   "k": 24,
+   "rel": "2026/2026 TSSM/2026 Specialist Maths Units 3 & 4 Trial Examination 1 - Question Book.pdf",
+   "section": "Section A",
+   "question": "1",
+   "publisher": "tssm",
+   "era": "2016+",
+   "labels": [
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "z₁=2cis(π/3)、z₂=4cis(2π/3)、a–c 两页一致"
+  },
+  {
+   "k": 25,
+   "rel": "vcaa/2017furmath1-w.pdf",
+   "section": "Section D",
+   "question": "5",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "75°、112 mm、A–E 五个表达式（112²、75/360、285/360、75/180、½×112²×sin(75°)）一致"
+  },
+  {
+   "k": 26,
+   "rel": "vcaa/2020furmath1-w.pdf",
+   "section": "",
+   "question": "24",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "B₀=3000, B_{n+1}=1.0048×B_n、A–E 一致"
+  },
+  {
+   "k": 27,
+   "rel": "2026/2026 TSSM/2026 Specialist Maths Units 3 & 4 Trial Examination 2 - Question Book.pdf",
+   "section": "Section B",
+   "question": "2",
+   "publisher": "tssm",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "a–f 两页逐个对过：z₁=1/2+√3/2 i、√z₁、z³=a、z⁵=b+ci、p₁=cis(θ)、θ∈[0,π/2]、pⁿ=d+ei、tan(nθ)、d=1/2 一致"
+  },
+  {
+   "k": 28,
+   "rel": "2023 Sample/specmath2-samp-w.pdf",
+   "section": "Section B",
+   "question": "3",
+   "publisher": "?",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "loss",
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "参数方程、P(1,0,3)、r~=a~+sb~+tc~、a–d 两页一致。观察：平面名在原 PDF 文字层就是西里尔字母 П（U+041F），字形与原页相同，输出照原样保留；语义上应为希腊 Π，留给下游"
+  },
+  {
+   "k": 29,
+   "rel": "vcaa/2017MM2-w.pdf",
+   "section": "Section B",
+   "question": "4",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "loss",
+    "matrix",
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "f(x)=2^{x+1}−2、T 的矩阵式、f^{-1}、g_k(x)=2e^{kx}−2、g_k^{-1}、L₁、L₂、30°、A(k)<b 三页逐个对过，一致"
+  },
+  {
+   "k": 30,
+   "rel": "2017/NEAP/Specialist Maths NEAP Exam 2 Questions Booklet 2017.pdf",
+   "section": "Section A",
+   "question": "11",
+   "publisher": "neap",
+   "era": "2016+",
+   "labels": [
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "dy/dx=(2x²y+y²)/(2x+y)、A–E 一致"
+  },
+  {
+   "k": 31,
+   "rel": "2024/2024 MAV/2024 MAV Specialist Maths Trial Exam 2 FINAL.pdf",
+   "section": "Section A",
+   "question": "13",
+   "publisher": "mav",
+   "era": "2016+",
+   "labels": [
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-severe",
+   "note": "第一行整句被排成上标：'Let there be…'、'and'、'tan'、θ、'='、'where θ is the angle' 都挂成 ^{…}，tan(θ)=1/3 结构错；第二行和 A–D 对"
+  },
+  {
+   "k": 32,
+   "rel": "Heffernan/2010 Heffernan Exam 1.pdf",
+   "section": "",
+   "question": "11",
+   "publisher": "heffernan",
+   "era": "2006-2015",
+   "labels": [
+    "fig",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "O(0,0)、f(x)=2/(x²+1)、x=−a、x=a、a>0、a–b 一致（图内标注未漏进正文）"
+  },
+  {
+   "k": 33,
+   "rel": "TSSM/2022 Unit 3&4 Trial Exam 2.pdf",
+   "section": "Section B",
+   "question": "1",
+   "publisher": "tssm",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-loss",
+   "note": "分段函数 f(x)={x+3,x<0; 3−x²,0≤x≤2; −1,x>2} 和 T:R²→R², T([2 0;0 −1][x;y]+[3;0]) 在输出里静默缺失，只剩 'Consider the function' 与 'The transformation , maps'"
+  },
+  {
+   "k": 34,
+   "rel": "vcaa/2020furmath1-w.pdf",
+   "section": "Section D",
+   "question": "8",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-other",
+   "note": "正文、A–E 一致；图内标注 '6 cm' 原样漏进正文"
+  },
+  {
+   "k": 35,
+   "rel": "vcaa/2020furmath1-w.pdf",
+   "section": "Section C",
+   "question": "9",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "loss",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-other",
+   "note": "正文、A–E 一致；图内标注 'sink'、'source' 原样漏进正文"
+  },
+  {
+   "k": 36,
+   "rel": "vcaa/2013mmcas2-w.pdf",
+   "section": "Section 2",
+   "question": "4",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "labels": [
+    "fig",
+    "loss",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "g(x)=(16−x²)/4、D(0,k)、5≤k≤8、A(k) 及 a–d 三页一致（c 前的共用说明并在 c 里，顺序不变）"
+  },
+  {
+   "k": 37,
+   "rel": "vcaa/2015mmcas2-w.pdf",
+   "section": "Section 1",
+   "question": "9",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "labels": [
+    "fig",
+    "loss",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "a>2、E(X)、A–E 一致；图内 1/6、2、a 未漏进正文"
+  },
+  {
+   "k": 38,
+   "rel": "Insight/2022-insight-exam-2.pdf",
+   "section": "Section A",
+   "question": "7",
+   "publisher": "insight",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "loss",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "y=f(x)、x=1、x=7、f'(x)、A–E 五个区间一致"
+  },
+  {
+   "k": 39,
+   "rel": "vcaa/2017MM2-w.pdf",
+   "section": "Section B",
+   "question": "3",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "matrix",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "分段 pdf、Pr(25≤T≤55)、Pr(T≤25|T≤55)、0.7、8/25 及 a–g 三页一致"
+  },
+  {
+   "k": 40,
+   "rel": "Insight/2011 Insight Exam 1.pdf",
+   "section": "",
+   "question": "1",
+   "publisher": "insight",
+   "era": "2006-2015",
+   "labels": [
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "f(x)=x²−3、g(x)=cos(x)、(g(f(x)) 一致（原页括号本身不配对，照原样）"
+  },
+  {
+   "k": 41,
+   "rel": "vcaa/2018MM1-nht-w.pdf",
+   "section": "",
+   "question": "3",
+   "publisher": "vcaa",
+   "era": "2016+",
+   "labels": [
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "∫_0^1 e^x−e^{−x} dx 一致"
+  },
+  {
+   "k": 42,
+   "rel": "2006/NEAP/2006 NEAP Trial Exam 1.pdf",
+   "section": "",
+   "question": "4",
+   "publisher": "neap",
+   "era": "2006-2015",
+   "labels": [
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "f(x)=arctan(2x)、f''(x) 一致"
+  },
+  {
+   "k": 43,
+   "rel": "vcaa/2008furmath2-w.pdf",
+   "section": "",
+   "question": "5",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "labels": [
+    "fig",
+    "loss",
+    "matrix",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-other",
+   "note": "20 行数据表、正文、a–b 一致；散点图轴标注（'homework hours 25 per week'、'television hours per week'）漏进正文，且下一模块标题 'END OF CORE / Module 1: Number patterns' 被并进本题"
+  },
+  {
+   "k": 44,
+   "rel": "Heffernan/2010 Heffernan Exam 1.pdf",
+   "section": "",
+   "question": "4",
+   "publisher": "heffernan",
+   "era": "2006-2015",
+   "labels": [
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "正文和 a–c 一致（无公式）"
+  },
+  {
+   "k": 45,
+   "rel": "TSSM/2022 Unit 3&4 Trial Exam 2.pdf",
+   "section": "Section A",
+   "question": "13",
+   "publisher": "tssm",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-loss",
+   "note": "题干 sin(x)/x 与 A–E 选项（cos(x)、sin(x)/x²−cos(x)/x、−cos(x)、(sin(x)−x·cos(x))/x²、(x·cos(x)−sin(x))/x²）在原页是位图，输出静默缺失，只剩 'The derivative of'、字母和一个 '-'"
+  },
+  {
+   "k": 46,
+   "rel": "2023 Sample/specmath2-samp-w.pdf",
+   "section": "",
+   "question": "4",
+   "publisher": "?",
+   "era": "2016+",
+   "labels": [
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "(5,−6,4)、(−3,−1,−10)、A–E 五个向量方程（i~ j~ k~）一致"
+  },
+  {
+   "k": 47,
+   "rel": "Engage/2006-engage-e-exam-1.pdf",
+   "section": "",
+   "question": "9",
+   "publisher": "engage",
+   "era": "2006-2015",
+   "labels": [
+    "native",
+    "script"
+   ],
+   "posthoc_scan": true,
+   "verdict": "W-severe",
+   "note": "原页正文是一段段小图片、公式在文字层（Cambria Math）；输出乱码：y=−x/3+c 变成 '−1/3 x+c i^{.}s'，c=37/12 变成 c^{=87/12}，y=(1−x)² 变成 y^{=}(^{1−x})^{?}，另有页脚 OCR 乱码混入"
+  },
+  {
+   "k": 48,
+   "rel": "exampro (full tests and exams)/exampro-pp-119-129-set-1-exam-1.pdf",
+   "section": "",
+   "question": "8",
+   "publisher": "exampro",
+   "era": "unknown",
+   "labels": [
+    "native"
+   ],
+   "posthoc_scan": true,
+   "verdict": "W-severe",
+   "note": "原页是整页扫描、没有文字层；输出：'Tim's' 变成 TM^{| '}s，5π mm³/s 变成 '5^{' r==}/^{s}' 并移到句末，'a thin cylinder' 的 a 被当成数学变量"
+  },
+  {
+   "k": 49,
+   "rel": "Heffernan/2009 (CAS) Heffernan Trial Exam 1.pdf",
+   "section": "",
+   "question": "11",
+   "publisher": "heffernan",
+   "era": "2006-2015",
+   "labels": [
+    "fig",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "2x m、y m、x m、100m、A=100x−x²/2(π+4)、a–d 两页一致（图内标注未漏进正文）"
+  },
+  {
+   "k": 50,
+   "rel": "Insight/2013 Insight Exam 2.pdf",
+   "section": "Section 1",
+   "question": "4",
+   "publisher": "insight",
+   "era": "2006-2015",
+   "labels": [
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "y=tan(ax)、x=1/12、x=1/4、A–E 一致"
+  },
+  {
+   "k": 51,
+   "rel": "2005/[Specialist] 2005 Kilbaha Exam 1.pdf",
+   "section": "Section A",
+   "question": "12",
+   "publisher": "kilbaha",
+   "era": "pre2006",
+   "labels": [
+    "fig",
+    "native",
+    "script"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-other",
+   "note": "共用说明 y=a sin(px)、A–E 五个分数一致；下一页页眉 '2005 Specialist Mathematics Trial Examination 1 Part I Page 7' 被并进本题"
+  },
+  {
+   "k": 52,
+   "rel": "2016/MAV/2016 MAS MAV Trial Exam 1.pdf",
+   "section": "",
+   "question": "1",
+   "publisher": "mav",
+   "era": "2016+",
+   "labels": [
+    "fig",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "70 kg、g/3、g√a/b 一致（图内 'wind' 未漏进正文）"
+  },
+  {
+   "k": 53,
+   "rel": "2017/NEAP/Specialist Maths NEAP Exam 2 Questions Booklet 2017.pdf",
+   "section": "Section A",
+   "question": "7",
+   "publisher": "neap",
+   "era": "2016+",
+   "labels": [
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "x²−4xy+2y²=−2、A–E 一致"
+  },
+  {
+   "k": 54,
+   "rel": "2026/2026 TSSM/2026 Specialist Maths Units 3 & 4 Trial Examination 2 - Question Book.pdf",
+   "section": "Section A",
+   "question": "12",
+   "publisher": "tssm",
+   "era": "2016+",
+   "labels": [
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "y=4−x², 0≤x≤1、A–D 一致"
+  },
+  {
+   "k": 55,
+   "rel": "vcaa/2006mmcas2-w.pdf",
+   "section": "Section 1",
+   "question": "5",
+   "publisher": "vcaa",
+   "era": "2006-2015",
+   "labels": [
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "A–E 五个分数一致"
+  },
+  {
+   "k": 56,
+   "rel": "2023 Sample/specmath2-samp-w.pdf",
+   "section": "",
+   "question": "5",
+   "publisher": "?",
+   "era": "2016+",
+   "labels": [
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "n~=i~−j~+3k~、(3,2,−4)、A–E 一致"
+  },
+  {
+   "k": 57,
+   "rel": "Engage/2012-section-engage-exam-1.pdf",
+   "section": "",
+   "question": "7",
+   "publisher": "engage",
+   "era": "2006-2015",
+   "labels": [
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "W-severe",
+   "note": "原页面积是斜分数 9/2（9 抬高、斜线、2 落低）；输出为题前孤立一行 '9/' 加句末 'is 2.'，题目条件的值被静默改成 2"
+  },
+  {
+   "k": 58,
+   "rel": "exampro (full tests and exams)/exampro-pp-119-129-set-1-exam-1.pdf",
+   "section": "",
+   "question": "5",
+   "publisher": "exampro",
+   "era": "unknown",
+   "labels": [
+    "native",
+    "script"
+   ],
+   "posthoc_scan": true,
+   "verdict": "W-severe",
+   "note": "整页扫描、无文字层；f:R→R, f(x)=5cos(π/2(x−4))+2 与 2sin(2x−π/2)+3=2, x∈[0,2π] 全部变成乱码（'i-.-→R: 5 −τ −4+2'、'sin ^{2}(^{::}…' 等）"
+  },
+  {
+   "k": 59,
+   "rel": "Heffernan/2009 Heffernan Exam 1.pdf",
+   "section": "",
+   "question": "5",
+   "publisher": "heffernan",
+   "era": "2006-2015",
+   "labels": [
+    "fig",
+    "native"
+   ],
+   "posthoc_scan": false,
+   "verdict": "C",
+   "note": "f(x)=|x²−6x+5|、f'、f'(x)>0、a–c 一致"
+  }
+ ]
+}

@@ -1,9 +1,10 @@
-// P6 tag probe (protocol docs/eval/P6_DEV_RISK_QUEUE_PROTOCOL.md §3). Replace __RELS__ with a JSON array of rels; run via order-probe.mjs --eval.
+// P6 tag probe (protocol docs/eval/P6_DEV_RISK_QUEUE_PROTOCOL.md §3). Replace __RELS__ with a JSON array of rels or [rel, path] pairs (newcorpus papers load as ../newcorpus/<rel>); run via order-probe.mjs --eval.
 (async () => {
   const rels = __RELS__;
   const out = {};
-  for (const rel of rels) {
-    try { await __try(rel); } catch (e) { out[rel] = { err: String(e) }; continue; }
+  for (const entry of rels) {
+    const [rel, path] = Array.isArray(entry) ? entry : [entry, entry];
+    try { await __try(path); } catch (e) { out[rel] = { err: String(e) }; continue; }
     const H = {};
     const pages = [];
     try { if (state.pdf) for (let i = 1; i <= state.pdf.numPages; i++) { const v = (await state.pdf.getPage(i)).getViewport({ scale: 1 }); H[i] = v.height; } } catch (e) {}
