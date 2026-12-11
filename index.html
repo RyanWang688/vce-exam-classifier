@@ -3656,7 +3656,26 @@ function outlineTextAtoms(outlines, atoms, inFigure, rules = [], docRefs = () =>
       const refHeight = ref ? ref.top + ref.bottom : 0;
       const scale = refHeight > 0.05 ? h / size / refHeight : 1;
       const ownBaseline = refHeight > 0.05 ? outline.y1 - (ref.bottom * h) / refHeight : baseline;
-      const script = scale < 0.8 && Math.abs(ownBaseline - baseline) > size * 0.15;
+      let script = scale < 0.8 && Math.abs(ownBaseline - baseline) > size * 0.15;
+      // ATLAS III P4（ScriptScope）：公式字号比正文大时（2009 MAV Trial 2 Q1c 的 √(4−x²)：正文 10.8，公式 12），上标 2 按正文字号算缩放比 0.83，
+      // 过不了 0.8，又因离行基线远被当成分子放在自己的基线上，根号里拆成两行（√(2 4−x)）。看空间关系：
+      // 左边紧挨着一个字（间距 ≤0.4 个字号，它的底边比这块低 0.25 个字号以上、顶比这块低、但不低于这块底边下方 0.25 个字号），正下方没有分数线：是这个字的上标。
+      // 抬高按左边的宿主字算（这块轮廓常自成一组，组基线就是它自己的底边）。
+      // 只给字母、数字（撇号、∞ 这类符号各字体离基线的高度不同，不按这条挂成上标）；宿主高 0.3–1.3 个字号（大括号、高括号不算）。
+      if (!script && !(window.__adr2Off || {}).raisedScript && scale < 0.95 && /^[0-9A-Za-z]$/.test(best.normalize('NFKC'))) {
+        const tb = (h) => (h.steps ? [h.y0, h.y1] : [h.top, h.bottom]);
+        const hostLeft = [...atoms, ...added, ...candidates].some((h) => {
+          if (h === outline || (!h.steps && !SCRIPT_HOST.test(h.ch || ''))) return false;
+          const [t, b] = tb(h);
+          // 没认出字的原始轮廓：窄高的（宽不到高的一半，左括号、竖线）不当宿主（MAV 2009 Trial 2 Q12 E 的 “(0.1)”）。
+          if (h.steps && h.x1 - h.x0 < (b - t) * 0.5) return false;
+          return h.x1 <= outline.x0 + 0.5 && outline.x0 - h.x1 <= size * 0.4 && b >= outline.y1 + size * 0.25 && t > outline.y0 && t <= outline.y1 + size * 0.25 && b - t >= size * 0.3 && b - t <= size * 1.3;
+        });
+        // 字形自己的底横（2 的底边）也被读成横线：只算在轮廓底边以下、或比这个字宽一半以上的横线。
+        const barBelow = rules.some((r) => r.y1 - r.y0 < 1.5 && r.x0 <= outline.x1 && r.x1 >= outline.x0 && r.y0 - outline.y1 <= size * 0.6 &&
+          (r.y0 - outline.y1 >= 0.5 || (r.y0 >= outline.y1 - 0.5 && r.x1 - r.x0 > (outline.x1 - outline.x0) * 1.5)));
+        if (hostLeft && !barBelow) script = true;
+      }
       // TITAN P1：正常字号、但按参考字形算出的基线离这一行很远（分子、分母）：放在它自己的基线上，
       // 否则 1/d 的 1 和 d 都被压到行基线上，成了 d1（MAV 2010 Trial 2 Q1 C）。
       const offLine = !script && !(window.__adr2Off || {}).ownBaseline && Math.abs(ownBaseline - baseline) > size * 0.35;
@@ -4013,8 +4032,40 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
     // （MAV 2009 Exam 2：Q15 公式里积分号的上限落到上面标题 Question 15 的基线上，夹进 Qu 和 estion 之间，标题认不出，Q15 并进 Q14）。
     // 只排除正文、标题这种文字层邻居；公式里的轮廓字母（波浪号、积分号下面那种）照旧当邻居
     const below = (a) => !(window.__adr2Off || {}).nearBelow && !a.fromOutline && outline.y0 > a.y + a.size * 0.4;
-    const near = neighbours.filter((a) => Math.abs(a.y - a.size * 0.3 - middle) <= a.size * 1.4 && gapTo(a) <= a.size * 2.2 && !below(a))
+    let near = neighbours.filter((a) => Math.abs(a.y - a.size * 0.3 - middle) <= a.size * 1.4 && gapTo(a) <= a.size * 2.2 && !below(a))
       .sort((a, b) => gapTo(a) + Math.abs(a.y - middle) - gapTo(b) - Math.abs(b.y - middle))[0];
+    // ATLAS III P4（FractionTopology）：积分上限 π/6 的 π 很小，旁边没有同一基线的字，按“没有邻居”丢掉，分数线成了 6 的上划线
+    // （2009 MAV Trial 2 Q10 A、B）。紧贴一条分数线（上方或下方 3 以内、横向落在线内）的轮廓，借分数线另一侧已认出的字
+    // （分母 / 分子，同样紧贴这条线）的字号；之后照常严格认，认不出再走下面“按自身基线读”的分数路线，仍认不出照旧丢。
+    if (!near && !(window.__adr2Off || {}).barNeighbour) {
+      const thin = (r) => r.y1 - r.y0 < 1.5 && r.x0 <= outline.x0 + 1 && r.x1 >= outline.x1 - 1;
+      const bar = rules.find((r) => thin(r) && ((r.y0 - outline.y1 >= -0.5 && r.y0 - outline.y1 <= 3) || (outline.y0 - r.y1 >= -0.5 && outline.y0 - r.y1 <= 3)));
+      if (bar) {
+        const above = bar.y0 >= outline.y1 - 0.5;
+        const across = [...atoms, ...text.added, ...added].filter((a) => !a.box && a.size > 0 && /^[0-9A-Za-z]$/.test(plainMath(a.ch || '')) &&
+          centerX(a) >= bar.x0 - 1 && centerX(a) <= bar.x1 + 1 &&
+          (above ? a.top >= bar.y1 - 0.5 && a.top - bar.y1 <= a.size * 0.6 : bar.y0 - a.bottom >= -0.5 && bar.y0 - a.bottom <= a.size * 0.6));
+        if (across.length === 1) near = across[0];
+      }
+    }
+    // ATLAS III P4（DelimiterScope）：高括号比旁边的字高得多（2009 MAV Trial 2 Q14 D、E 的 (4cos²(2x)−1) 高 16.6，字号 10.8），
+    // “邻居不能比轮廓矮 0.75 倍以上”找不到邻居，整对括号被丢。只认成对的：同一页上另一块轮廓和它等高（上下端相差 ≤1）、在它右边，
+    // 两块之间有已认出的字（字母、数字），字号取括号内最常见的字号；括号高度在这个字号的 1.1–2.2 倍。之后照常按形状认（高括号的放宽档）。
+    if (!near && !(window.__adr2Off || {}).pairedDelim && outline.y1 - outline.y0 >= 8) {
+      const h = outline.y1 - outline.y0;
+      const twin = outlines.find((o) => o !== outline && Math.abs(o.y0 - outline.y0) <= 1 && Math.abs(o.y1 - outline.y1) <= 1 &&
+        Math.abs((o.x1 - o.x0) - (outline.x1 - outline.x0)) <= 1.5 && (o.x0 > outline.x1 || o.x1 < outline.x0));
+      if (twin) {
+        const [l, r] = twin.x0 > outline.x1 ? [outline.x1, twin.x0] : [twin.x1, outline.x0];
+        const inner = [...atoms, ...text.added, ...added].filter((a) => !a.box && a.size > 0 && /^[0-9A-Za-z]$/.test(plainMath(a.ch || '')) &&
+          a.x0 >= l - 0.5 && a.x1 <= r + 0.5 && a.top >= outline.y0 - 0.5 && a.bottom <= outline.y1 + 0.5);
+        const counts = new Map();
+        inner.forEach((a) => { const k = Math.round(a.size * 2) / 2; counts.set(k, (counts.get(k) || 0) + 1); });
+        const best = [...counts.entries()].sort((p, q) => q[1] - p[1] || q[0] - p[0])[0];
+        const pick = best && inner.filter((a) => Math.round(a.size * 2) / 2 === best[0]).sort((p, q) => Math.abs(centerX(p) - centerX(outline)) - Math.abs(centerX(q) - centerX(outline)))[0];
+        if (pick && h >= pick.size * 1.1 && h <= pick.size * 2.2) near = pick;
+      }
+    }
     if (!near) {
       // ATLAS II L1：高轮廓的邻居只认差不多高的字；旁边只有正常大小的轮廓字（π∫(2cos…) 的 π）时找不到邻居。
       // 只为积分号的形状测试，借任意大小的邻居定尺度（正常字号、比它矮 1.3 倍以上）；认不成积分号的照旧丢。
@@ -4132,8 +4183,13 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
       const host = bar || (window.__adr2Off || {}).scriptWords ? null : [...atoms, ...text.added, ...added].filter((a) => !a.box && SCRIPT_HOST.test(a.ch || '') &&
         a.x1 <= outline.x0 + 0.5 && outline.x0 - a.x1 <= a.size * 0.3 && outline.y1 <= a.y - a.size * 0.2 && outline.y1 >= a.top - a.size * 0.3)
         .sort((p, q) => q.x1 - p.x1)[0];
-      const startSize = host ? host.size * 0.7 : near.size;
-      const parts = bar || host ? splitOutlineComponents(outline) : [];
+      // ATLAS III P4（OperatorLimit）：积分号正上方、正下方的上下限（2009 MAV Trial 2 Q14 C、D 的下限 1）不在任何一行的基线上，
+      // 按正文基线和上标基线都比不对。紧贴一个已认出的 ∫（上下 0.8 个字号以内、横向中心落在积分号附近）的轮廓同样按自身基线读，字号按 0.7。
+      const limitOf = bar || host || (window.__adr2Off || {}).limitOwnBaseline ? null : [...atoms, ...text.added, ...added].find((a) => a.ch === '∫' &&
+        (a.tallGlyph || a.stacked) && centerX(outline) >= a.x0 - near.size * 0.3 && centerX(outline) <= a.x1 + near.size * 0.5 &&
+        ((outline.y0 - a.bottom >= -1 && outline.y0 - a.bottom <= near.size * 0.8) || (a.top - outline.y1 >= -1 && a.top - outline.y1 <= near.size * 0.8)));
+      const startSize = host ? host.size * 0.7 : limitOf ? near.size * 0.7 : near.size;
+      const parts = bar || host || limitOf ? splitOutlineComponents(outline) : [];
       // 斜体的 d、v 会稍稍交叠，只要求左边缘依次右移。
       if (parts.length && parts.length <= 4 && parts.every((p, i) => i === 0 || p.x0 > parts[i - 1].x0 + 1)) {
         if (!outlineFullRefs) confirmRelaxed(signature, '?');
@@ -4143,6 +4199,16 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
           if (/^[θϑ]$/.test(c) && sig.midBar === false) c = '0';
           // 通用参考分不开的（斜体 v 和 ν 只差 0.015），再和这份卷文字层里同一套字体的字母、数字严格比（同 readPart 的 docRefs）。
           if (c === UNKNOWN_GLYPH && sig && docRefs().length) c = matchGlyph({ ...sig, left: GLYPH_LEFT_ANY }, docRefs());
+          // 积分上下限是小号字、不在正文基线上：同 full-ref-two-scale 对上下标的处理，用 matchGlyph 为小字设的位图档（≤0.17、领先 ≥0.05）。
+          // 严格档的宽度项按猜的字号算，对不上。小字的 12×12 位图对亚像素位置敏感（2009 MAV Trial 2 Q14 D 的下限 1：按正文基线取样差 1 位，
+          // 按自身底边取样差 47 位，细的钩没落在采样点上），所以在三种取样（自身底边、正文基线 0.7 倍字号、正文基线原字号）各比一次：
+          // 认出的只能是同一个字母或数字，有两种不同的读法就保留不确定。
+          if (c === UNKNOWN_GLYPH && limitOf && part.y1 - part.y0 <= near.size * 0.75 && parts.length === 1) {
+            const reads = new Set([outlineSignature(part, base, size), outlineSignature(outline, near.y, near.size * 0.7), outlineSignature(outline, near.y, near.size)]
+              .filter(Boolean).map((one) => matchGlyph({ ...one, left: GLYPH_LEFT_ANY }, outlineFullRefs, true)).filter((x) => x !== UNKNOWN_GLYPH));
+            const only = reads.size === 1 ? [...reads][0] : UNKNOWN_GLYPH;
+            if (/^[0-9A-Za-z]$/.test(plainMath(only)) && !(LOOKALIKE_GREEK + 'ι').includes(only)) c = only;
+          }
           // 同 outlineTextAtoms 的 ownSize：公式字号可能比正文大，按自身高度推字号再认一次，只认数字。
           if (c === UNKNOWN_GLYPH && !(window.__adr2Off || {}).ownSize) {
             const own = (part.y1 - part.y0) / 0.68;
@@ -4178,7 +4244,7 @@ function outlineAtoms(outlines, atoms, figures, rules = [], radicals = [], docRe
         const word = (hit) => hit.read.map((r) => r.ch).join('');
         if (hits.length && hits.every((hit) => word(hit) === word(hits[0]))) {
           const { base, read, size } = hits.sort((p, q) => q.base - p.base)[0];
-          decide(word(hits[0]), host ? 'script-own-baseline' : 'fraction-own-baseline');
+          decide(word(hits[0]), host ? 'script-own-baseline' : limitOf ? 'limit-own-baseline' : 'fraction-own-baseline');
           parts.forEach((part, i) => added.push({
             ch: read[i].ch, x0: part.x0, x1: part.x1, y: base, size, top: part.y0, bottom: part.y1,
             italic: read[i].italic, bold: false, symbol: false, fromOutline: true, outlinePart: true,
@@ -4959,7 +5025,10 @@ function applyDelimiters(atoms) {
     const right = list.filter((a) => a.delim && close[left.ch].includes(a.ch) && a.x0 > left.x1 &&
       Math.abs(a.top - left.top) <= left.size * 0.8 && Math.abs(a.bottom - left.bottom) <= left.size * 0.8)
       .sort((a, b) => a.x0 - b.x0)[0];
-    const inRange = (a) => a !== left && a !== right && centerX(a) > left.x1 - 0.5 && (right ? centerX(a) < right.x0 + 0.5 : true) &&
+    // ATLAS III P4（DelimiterScope）：原页上和左括号叠印的字（MAV 2010 Trial 1 Q6 的 “(3−√3)”，3 有一大半压在括号里）
+    // 中心落在括号右边界左侧；它右端伸出括号、中心又在括号中线右边，是括号里的字。
+    const overlapIn = (a) => !(window.__adr2Off || {}).delimOverlap && !a.delim && a.x1 > left.x1 + 0.5 && centerX(a) > centerX(left);
+    const inRange = (a) => a !== left && a !== right && (centerX(a) > left.x1 - 0.5 || overlapIn(a)) && (right ? centerX(a) < right.x0 + 0.5 : true) &&
       (a.top + a.bottom) / 2 >= left.top - 1 && (a.top + a.bottom) / 2 <= left.bottom + 1;
     const inner = list.filter(inRange);
     if (!inner.length) return;
@@ -5176,13 +5245,17 @@ function splitLines(atoms) {
       // 横向落在空白里（不压在下一行正常字号的字上）——它是那个字形的指数，被单独成行了。
       // 两种来源：大字号括号不是拼装括号、没有 delim 标记，“高括号后的指数”规则不认（Kilbaha 2017 Exam 2 Q4c.ii 的 (aᵐ+bᵐ)ⁿ）；
       // 斜分数指数抬得比上标归行范围（0.68 个字号）还高（TSFX 2005 Exam 1 Q10 的 e^{(x⁄3)}）。
-      const scriptAbove = (() => {
+      const scriptAboveOf = (a, a0, a1) => {
         if ((window.__adr2Off || {}).scriptLineMerge || !pb) return false;
         const hs = pb.size;
         const hy = pb.y;
         // ATLAS III P2：上下标字号的小分数盒子（指数 −t/10）也可以并回宿主行；其他盒子（根号、大分数、表格）不并。
         const smallFrac = (x) => x.box && !(window.__adr2Off || {}).scriptFracMerge && /^-?\\frac\{/.test(x.tex || '') && !x.display && !x.scanned;
-        if (a.atoms.some((x) => x.fromImage || x.ocrText || (x.box && !smallFrac(x)) || x.size >= hs * SCRIPT_RATIO) || b.atoms.some((x) => x.fromImage)) return false;
+        // ATLAS III P4（ScriptScope）：上下标字号的括号组（指数 −½((2x−3)/6)² 里的 ((2x−3)/6)，MAV 2024 Exam 2 A Q19）也是指数的一部分。
+        const smallGroup = (x) => x.delimBox && !(window.__adr2Off || {}).scriptDelimMerge && x.size < hs * SCRIPT_RATIO && !x.display && !x.scanned;
+        // 上标字号、由画出来的斜线合成的斜分数（TSFX 2005 Exam 1 A Q10 的 e^{(x/3)}）同样是指数的一部分。
+        const smallSlash = (x) => x.slashFraction && !(window.__adr2Off || {}).scriptSlashMerge && x.size < hs * SCRIPT_RATIO;
+        if (a.atoms.some((x) => x.fromImage || x.ocrText || (x.box && !smallFrac(x) && !smallGroup(x) && !smallSlash(x)) || x.size >= hs * SCRIPT_RATIO) || b.atoms.some((x) => x.fromImage)) return false;
         const top = Math.min(...a.atoms.map((x) => x.top));
         const bottom = Math.max(...a.atoms.map((x) => x.bottom));
         if (bottom > hy - hs * 0.1 || top < hy - hs * 2.4 || a1 - a0 > hs * 6) return false;
@@ -5194,11 +5267,32 @@ function splitLines(atoms) {
         const inGroup = raisedSmall.length > 0 && a0 >= Math.min(...raisedSmall.map((x) => x.x0)) - hs * 0.2 &&
           a1 <= Math.max(...raisedSmall.map((x) => x.x1)) + hs * 0.2 && raisedSmall.some((x) => Math.abs(x.y - a.y) <= hs * 0.6);
         return (Boolean(host) || inGroup) && !big.some((x) => x !== host && x.x1 > a0 + hs * 0.15 && x.x0 < a1);
-      })();
-      if (scriptAbove) {
+      };
+      if (scriptAboveOf(a, a0, a1)) {
         b.atoms.push(...a.atoms);
         lines.splice(i - 1, 1);
         continue;
+      }
+      // ATLAS III P4（ScriptScope）：一行小字里有几块横向分开的指数（同一视觉行两个 (…)^{3/2}，TSFX 2020 Exam 2 Q12），
+      // 整行当一块时宽度和中间的正文都不合格。按横向空隙（超过 1.5 个宿主字号）分簇，每簇单独按同一条规则判断；
+      // 合格的簇并回宿主行，不合格的留在原行。
+      if (!(window.__adr2Off || {}).scriptClusterMerge && pb && a.atoms.length > 1) {
+        const sorted = [...a.atoms].sort((p, q) => p.x0 - q.x0);
+        const clusters = [[sorted[0]]];
+        sorted.slice(1).forEach((x) => {
+          const last = clusters[clusters.length - 1];
+          if (x.x0 - Math.max(...last.map((y) => y.x1)) > pb.size * 1.5) clusters.push([x]);
+          else last.push(x);
+        });
+        if (clusters.length > 1) {
+          const ok = clusters.filter((c) => scriptAboveOf({ atoms: c, y: a.y }, Math.min(...c.map((x) => x.x0)), Math.max(...c.map((x) => x.x1))));
+          if (ok.length) {
+            const moved = new Set(ok.flat());
+            b.atoms.push(...moved);
+            a.atoms = a.atoms.filter((x) => !moved.has(x));
+            if (!a.atoms.length) { lines.splice(i - 1, 1); continue; }
+          }
+        }
       }
       if (sameText || (Math.abs(a.size - b.size) <= s * 0.1 && Math.abs(a.y - b.y) <= s * 0.1 && (Math.min(a1, b1) - Math.max(a0, b0) > 0 || beside))) {
         const main = sameText ? (tallSeeded(a, pa) ? b : a) : a.atoms.length >= b.atoms.length ? a : b;
@@ -5369,6 +5463,30 @@ function rawItemsToTex(items) {
 function atomsToTex(atoms) {
   const collapsed = applyDelimiters(atoms);
   const lines = splitLines(collapsed);
+  // ATLAS III P4（ScriptScope：二级上标）：上标里的字常常同字号（MAV 2004 Exam 1 Q14 的 e^{−x²}：−、x、2 都是 8.4），
+  // 抬高的 2 先归行、自成一行，负号离它远另起一行，拼出来成了 e^{2 −x}。只在内层内容里（上标、盒子）处理：
+  // 一行不超过 3 个字、和另一行同字号，整行基线比那一行的字高 0.25 个字号以上、顶不高过它 1 个字号，
+  // 左端紧挨着那一行一个能带上标的字（间距 ≤0.3 个字号）、横向不压在那一行的字上：并回那一行，由 buildItems 按高低挂成上标。
+  if (lines.length > 1 && !(window.__adr2Off || {}).nestedScriptMerge) {
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const a = lines[i];
+      if (a.atoms.length > 3 || a.atoms.some((x) => x.box || x.ocrText || x.fromImage)) continue;
+      const a0 = Math.min(...a.atoms.map((x) => x.x0));
+      const a1 = Math.max(...a.atoms.map((x) => x.x1));
+      const top = Math.min(...a.atoms.map((x) => x.top));
+      const base = Math.max(...a.atoms.map((x) => x.y));
+      // 宿主必须是那一行里紧挨在左边的那个字（buildItems 会把并回来的字挂在它上面；扫描卷 Heffernan 2013 E2 Q1 的 2π² 曾挂错到 π 下面）。
+      const home = lines.find((b) => {
+        if (b === a || b.atoms.some((h) => h.ocrText || h.fromImage) || b.atoms.some((h) => h.x1 > a0 + 0.5 && h.x0 < a1 - 0.5)) return false;
+        const h = b.atoms.filter((x) => x.x1 <= a0 + x.size * 0.15).sort((p, q) => q.x1 - p.x1)[0];
+        return Boolean(h) && !h.box && SCRIPT_HOST.test(h.ch || '') && Math.abs(h.size - a.size) <= a.size * 0.1 &&
+          a0 - h.x1 <= h.size * 0.3 && base <= h.y - h.size * 0.25 && top >= h.top - h.size;
+      });
+      if (!home) continue;
+      home.atoms.push(...a.atoms);
+      lines.splice(i, 1);
+    }
+  }
   return lines.map((line) => itemsToTex(buildItems(line.atoms))).join('\\ ');
 }
 
@@ -5635,6 +5753,42 @@ function assemblePrimitives(layout) {
     }
   });
   return { ...layout, rules, radicals };
+}
+
+// ATLAS III P4（FractionTopology：斜分数）：斜分数 ³⁄₂ 的斜线有时不在文字层，是一条画出来的短斜线（TSFX 2005 Exam 1 Q13 C 的 2a^{3⁄2}）。
+// 只有三者的空间关系都成立才补出 “/”：一条从左下升到右上的短斜线；它左上半边紧挨着一个字（分子，中心在斜线中点以上），
+// 右下半边紧挨着一个同字号的字（分母，中心在斜线中点以下，基线比分子低）；斜线高度在字号的 0.8–2.2 倍之间；
+// 分子、分母都只有一个候选；斜线不在图里，不是根号的钩（上端不接横线），那里也没有文字层的斜线。
+// 补出的斜线带着斜线段自己的 L0 编号。任何一条不成立就不补（保留原样，不凭数学语义补字）。__adr2Off.slashFraction 关掉。
+function slashFractions(layout, atoms, viewport) {
+  if ((window.__adr2Off || {}).slashFraction) return [];
+  const figures = (layout.figures || []).filter((f) => (f.x1 - f.x0) * (f.y1 - f.y0) < viewport.width * viewport.height * 0.45);
+  const out = [];
+  (layout.diagonals || []).forEach((d) => {
+    if (!d.risesRight) return;
+    const h = d.y1 - d.y0;
+    const mid = (d.y0 + d.y1) / 2;
+    if (h < 3 || d.x1 - d.x0 > h) return;
+    if (figures.some((f) => d.x0 >= f.x0 - 2 && d.x1 <= f.x1 + 2 && d.y0 >= f.y0 - 2 && d.y1 <= f.y1 + 2)) return;
+    if ((layout.rules || []).some((r) => Math.abs(r.x0 - d.x1) <= 1.5 && Math.abs(r.y0 - d.y0) <= 1.5)) return;
+    const plainAtom = (a) => !a.box && a.ch && /^[0-9A-Za-z\u{1D434}-\u{1D467}πθ]$/u.test(a.ch) && a.size > 0;
+    if (atoms.some((a) => !a.box && hasChar('/⁄∕', a.ch) && a.x1 > d.x0 - 1 && a.x0 < d.x1 + 1 && a.bottom > d.y0 && a.top < d.y1)) return;
+    const cy = (a) => (a.top + a.bottom) / 2;
+    const nums = atoms.filter((a) => plainAtom(a) && centerX(a) < (d.x0 + d.x1) / 2 && a.x1 >= d.x0 - a.size * 0.15 && a.x1 <= d.x1 + 0.5 &&
+      cy(a) < mid && a.bottom > d.y0 && a.top >= d.y0 - a.size * 0.4);
+    const dens = atoms.filter((a) => plainAtom(a) && centerX(a) > (d.x0 + d.x1) / 2 && a.x0 <= d.x1 + a.size * 0.15 && a.x0 >= d.x0 - 0.5 &&
+      cy(a) > mid && a.top < d.y1 && a.bottom <= d.y1 + a.size * 0.4);
+    if (nums.length !== 1 || dens.length !== 1) return;
+    const [n, m] = [nums[0], dens[0]];
+    if (m.size / n.size < 0.8 || m.size / n.size > 1.25 || m.y - n.y < n.size * 0.15) return;
+    if (h < n.size * 0.8 || h > n.size * 2.2) return;
+    if (out.some((f) => f.parts.includes(n) || f.parts.includes(m))) return;
+    // 分子、斜线、分母合成一个盒子：分子、分母基线不同，留成散字会被当成两行、中间插空格（3\ /2）。
+    const src = ATLAS.current ? [...(n.src || []), atlasId(d), ...(m.src || [])].filter(Boolean) : undefined;
+    out.push({ box: true, tex: `${charTex(n)}/${charTex(m)}`, x0: n.x0, x1: Math.max(m.x1, d.x1), y: (n.y + m.y) / 2, size: Math.max(n.size, m.size),
+      top: Math.min(n.top, d.y0), bottom: Math.max(m.bottom, d.y1), slashFraction: true, parts: [n, m], ...(src ? { src } : {}) });
+  });
+  return out;
 }
 
 // 有的字体把分数线排成一串破折号字形（“1--”“------”）。连成一条候选横线；只有真的组成分数时才用掉这些字形。
@@ -6230,6 +6384,8 @@ function layoutRows(layout, viewport, number) {
     (layout.radicals || []).forEach((m) => atlasNode('q', m, { x0: m.x0, x1: m.x1, y0: m.y0, y1: m.bottom !== undefined ? m.bottom : m.y1 }));
     (layout.brackets || []).forEach((m) => atlasNode('k', m, m));
     (layout.figures || []).forEach((f) => atlasNode('f', f, f));
+    // ATLAS III P4（EvidenceOwnership）：短斜线段也编号（斜分数的斜线、根号的钩），去向照样核对。
+    if (!(window.__adr2Off || {}).diagonalNodes) (layout.diagonals || []).forEach((d) => atlasNode('d', d, d));
   }
   layout = assemblePrimitives(layout);
   if (atlas) layout.radicals.forEach((m) => atlasNode('q', m, { x0: m.x0, x1: m.x1, y0: m.y0, y1: m.bottom !== undefined ? m.bottom : m.y1 }));
@@ -6308,6 +6464,11 @@ function layoutRows(layout, viewport, number) {
     if ((window.__adr2Off || {}).outlineCap) layout.outlines.slice(200).forEach((o) => atlasNote(o, figureOf(o) ? 'outline-cap-200:in-figure' : 'outline-cap-200'));
   }
   atoms.push(...outlined);
+  slashFractions(layout, atoms, viewport).forEach((f) => {
+    f.parts.forEach((a) => atoms.splice(atoms.indexOf(a), 1));
+    delete f.parts;
+    atoms.push(f);
+  });
   // 画成填充轮廓的字（= 的两横、1 的竖笔和底座）同时被读成了横线、竖线。字已经认出来了，这些线属于字本身，不再当分数线、上划线用。
   // TITAN P1：一整块宽轮廓（一串字）自己的边也不当横线、竖线，认没认出都一样（MAV 2009 Exam 1 Q9：≤≤ 的边成了两个 −）。
   // 按子字形算（宽轮廓跨好几个字，字和字之间真正的 − 不属于它）。
@@ -6392,6 +6553,7 @@ function layoutRows(layout, viewport, number) {
   const footers = [];
   const lineList = splitLines(list);
   if (atlas) atlasL1(lineList, layout.figures || []);
+  let prevFlow = null;
   lineList.forEach((line) => {
     const items = buildItems(line.atoms);
     // 右侧单独的分值（如 “2 marks”）要和正文分开。
@@ -6417,13 +6579,33 @@ function layoutRows(layout, viewport, number) {
       const label = /^(?:[A-Ea-h]\.|i{1,3}\.|iv\.|Question\d|\d+marks?$|End|END)/.test(words);
       const wordy = classifyItems(segment.map((a) => ({ ...a }))).filter((word) => word.filter(isRomanLetter).length >= 2).length >= 3;
       const sans = segment.length >= 6 && segment.every((a) => a.prose || a.box); // “End of Section A” 这类提示。
-      const keep = label || wordy || sans || !inFigure(segment);
+      // ATLAS III P4（EvidenceOwnership：图和正文）：图框外留了 22 的余量收图的标注；紧接在正文下面、却落在下一张图余量里的一行
+      // （SM 2013 Trial Exam 2 Q3b 的 “OP = p and OQ = q.”，只有一个英文词）被整行当成图里的字丢掉。
+      // 这一段从行首开始、左端和上一行正文对齐（差 ≤3）、紧接在上一行下面（间距 ≤1.2 个字号），竖直中心又在图框之外：它是正文的下一行。
+      // 上一行要是正文（至少 3 个英文词），这一段自己也要有一个英文词：坐标轴标签（Im(z)、x）不算。
+      // OCR 读出的字（扫描卷）位置不够准，不参与（Heffernan 1998 E2 的纵轴标签 “(metres)”）。
+      const flow = !(window.__adr2Off || {}).figureFlow && prevFlow && prevFlow.prose && segment === segments[0] && !segment.some((a) => a.ocrText || a.fromImage) &&
+        classifyItems(segment.map((a) => ({ ...a }))).some((word) => word.filter(isRomanLetter).length >= 2 && !word.some((a) => a.box)) && (() => {
+        const left = Math.min(...segment.map((a) => a.x0));
+        const top = Math.min(...segment.map((a) => (a.top !== undefined ? a.top : a.y)));
+        const bottom = Math.max(...segment.map((a) => (a.bottom !== undefined ? a.bottom : a.y)));
+        const mid = (top + bottom) / 2;
+        return Math.abs(left - prevFlow.x0) <= 3 && top - prevFlow.bottom <= prevFlow.size * 1.2 && top >= prevFlow.bottom - prevFlow.size * 0.3 &&
+          figures.every((area) => mid < area.y0 || mid > area.y1 || left > area.x1 || Math.max(...segment.map((a) => a.x1)) < area.x0);
+      })();
+      const keep = label || wordy || sans || flow || !inFigure(segment);
       // 贴着图的页脚不进题干，但切图时也要涂掉。
       if (!keep && /page\d+of\d+|^\d{4}VCE|EXAM\d|Examination\d/i.test(words)) footers.push(...segment);
       return keep;
     });
     const hitsBefore = renderLine.labelPunctHits || 0;
     const text = kept.map((segment) => renderLine(segment)).join(' ').replace(/\s+/g, ' ').trim();
+    // 记下这一行正文的左端、底边、字号（只记从行首起保留下来的、不在图里的一段），给下一行的“文字流连续”用。
+    if (kept.length && kept[0] === segments[0] && text) {
+      const first = kept[0];
+      prevFlow = { x0: Math.min(...first.map((a) => a.x0)), bottom: Math.max(...line.atoms.map((a) => (a.bottom !== undefined ? a.bottom : a.y))), size: line.size,
+        prose: classifyItems(first.map((a) => ({ ...a }))).filter((word) => word.filter(isRomanLetter).length >= 2).length >= 3 };
+    }
     const labelPunct = (renderLine.labelPunctHits || 0) !== hitsBefore;
     if (atlas) {
       // 原子按中心落在哪一段判断是否进了输出；整行没有文字时全部算丢。

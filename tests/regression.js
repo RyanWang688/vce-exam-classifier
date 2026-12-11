@@ -387,7 +387,9 @@
     // 按上下限的顶边 / 底边贴着积分号补找。上下限 1 和 I、l 分不开，保留 �，不按数学上合理补成 1。
     { file: '2009/MAV/2009 MAV Trial Exam 2.pdf', corpus: true, note: 'ATLAS II L1：轮廓积分号和上下限', checks: [
       { s: '1', n: 10, has: ['\\int_{a}^{b}f(x)dx', '\\int_{a}^{b}f(x)dx+m', '\\int_{a}^{m}f(x)dx-b'] },
-      { s: '1', n: 14, has: ['\\pi \\int_{0}^{', '\\int_{�}^{2}4'] },
+      // ATLAS III P4：原页 C、D 的下限是 1。旧断言记的是当时保留的 �；紧贴积分号的上下限按自身位置在三种取样下比位图，
+      // 都只认出 1（位图差 0.007，第二名 ι 0.18），改成原页内容。
+      { s: '1', n: 14, has: ['\\pi \\int_{0}^{', '\\int_{1}^{2}4'], lacks: ['\\int_{�}'] },
     ] },
     // ATLAS II L1：指数开头的负号画成一条短横线，抬在 e 的右上方、紧挨着小分数 x/2：按“宿主右上方、上标左边”的关系认成负号，
     // 并进分数盒子；以前横线没人用，负号丢，x/2 隔着一个负号宽挂不上 e，成了单独一行。
@@ -480,7 +482,8 @@
       { s: '1', n: 3, has: ['g\\left( x \\right)=\\frac{2x-1}{x+3}', 'g\\left( x \\right)=2f\\left( x+3 \\right)-1', 'g\\left( x \\right)=f\\left( 2x+3 \\right)-1'] },
       // Q4 的选项紧挨着上面的图，字形轮廓把它们和图连成一片，仍按图里的字丢掉（和 base74 一样，未修好）。
       { s: '1', n: 9, has: ['\\frac{1}{x}-\\frac{3}{2\\sqrt{x}}', '\\frac{2}{x}-\\frac{3\\sqrt{x}}{2}'] },
-      { s: '1', n: 10, has: ["f'\\left( x \\right)\\sin \\ f\\left( x \\right)", "-f'\\left( x \\right)\\cos "] },
+      // ATLAS III P4：原页 A 是 f′(x)sin(f(x))。旧断言记的是当时丢了外层大括号的输出（\sin \ f(x)），成对高括号恢复后改成原页内容。
+      { s: '1', n: 10, has: ["f'\\left( x \\right)\\sin \\left( f\\left( x \\right) \\right)", "-f'\\left( x \\right)\\cos \\left( f\\left( x \\right) \\right)"], lacks: ["\\sin \\ f\\left( x"] },
       // 保护（复核 base76）：积分下限画在加粗题号 “Question 15” 下方，不能借题号的基线，否则题号被打断、Q15 并进 Q14。
       { s: '1', n: 14, lacks: ['estion'] },
       { s: '1', n: 15, has: ['u\\left( x \\right)dx=8'] },
@@ -667,6 +670,47 @@
     ] },
     { file: '2009/MAV/2009 MAV Trial Exam 1.pdf', corpus: true, note: 'ATLAS III P3：分子 dy 按自己的基线认', checks: [
       { n: 7, has: ['\\frac{dy}{dx}'] },
+    ] },
+    // ATLAS III P4：统一局部数学关系（ScriptScope / FractionTopology / OperatorLimit / DelimiterScope）。
+    { file: 'TSFX/2020-tsfx-exam-2.pdf', corpus: true, note: 'ATLAS III P4：同一行两个括号指数 3/2 分簇并回宿主行', checks: [
+      { s: 'A', n: 12, has: ['y=(4x^{2}-2)^{3/2}', 'y=(x^{2}-2)^{3/2}'], lacks: ['3/2 3/2'] },
+    ] },
+    { file: 'MAV/2024-mav-units-3-4-exam-2.pdf', corpus: true, note: 'ATLAS III P4：上标字号的括号组是指数的一部分', checks: [
+      { s: 'A', n: 19, has: ['e^{-\\frac{1}{2}(\\frac{2x-3}{6})^{2}}'] },
+    ] },
+    { file: 'TSFX/2005-tsfx-exam-1.pdf', corpus: true, note: 'ATLAS III P4：画出来的斜线恢复斜分数指数', checks: [
+      { s: 'A', n: 13, has: ['\\frac{2a^{3/2}}{3}'], lacks: ['a^{3\\ 2}'] },
+    ] },
+    { file: '2009/MAV/2009 MAV Trial Exam 2.pdf', corpus: true, note: 'ATLAS III P4：积分上限的小分数、成对高括号、根号里的上标', checks: [
+      { s: '1', n: 14, has: ['\\int_{0}^{\\frac{\\pi}{6}}(2\\ \\cos(2x)-1)dx', '\\int_{1}^{2}(4\\ \\cos^{2}(2x)-1)dx', '\\int_{0}^{\\frac{\\pi}{3}}(4\\cos^{2}(2x)-1)dx'], lacks: ['\\overline{6}', '\\overline{3}'] },
+      { s: '2', n: 1, has: ['curve\\(y=\\sqrt{4-x^{2}}\\)and', 'when\\(y=\\sqrt{4-x^{2}}\\)is'], lacks: ['\\sqrt{2\\ 4-x}'] },
+    ] },
+    { file: '2004/[Specialist] 2004 MAV Exam 1.pdf', corpus: true, note: 'ATLAS III P4：同字号的二级上标 e^{−x²}', checks: [
+      { s: 'A', n: 14, has: ['(e^{x^{2}}+e^{-x^{2}})dx'], lacks: ['e^{2\\ -x}'] },
+    ] },
+    { file: '2010/MAV/2010 MAV Trial Exam 1.pdf', corpus: true, note: 'ATLAS III P4：和左括号叠印的 3 归括号内', checks: [
+      { s: '', n: 6, has: ['=\\frac{2}{3}\\left(3-\\sqrt{3}\\right)'], lacks: ['\\left(-\\sqrt{3}\\right)3'] },
+    ] },
+    { file: 'TSFX/2005-tsfx-exam-1.pdf', corpus: true, note: 'ATLAS III P4：上标里画出来的斜分数 e^{(x/3)} 并回宿主', checks: [
+      { s: 'A', n: 10, has: ['f(x)=-e^{(x/3)}'], lacks: ['(x\\ 3)'] },
+    ] },
+    { file: '2013/MAV/SM-Trial-Exam-2.pdf', corpus: true, note: 'ATLAS III P4：图框余量里、紧接正文的一行归正文', checks: [
+      { s: '2', n: 3, has: ['\\overrightarrow{OP}=p\\)and\\(\\overrightarrow{OQ}=q'] },
+    ] },
+    { file: '2009/MAV/2009 MAV Trial Exam 2.pdf', corpus: true, note: 'ATLAS III P4：上标宿主要和这块在竖直方向上挨着（下一行的字、左括号不算）', checks: [
+      { s: '1', n: 12, lacks: ['{}^{0}.1'] },
+    ] },
+    { file: '2024/2024 QATS/16. QATS Exam 2 - 2024.pdf', corpus: true, note: 'ATLAS III P4：坐标轴标签 Im(z) 不按文字流并进正文', checks: [
+      { s: 'B', n: 2, lacks: ['\\(\\}\\)\\(\\operatorname{Im}(z)\\)'] },
+    ] },
+    { file: 'Kilbaha/2007 Kilbaha Exam 2.pdf', corpus: true, note: 'ATLAS III P4：图框余量里、紧接正文的一行归正文', checks: [
+      { s: '1', n: 13, has: ['\\(x=a,x=b,x=c,x=d\\)and\\(x=e\\).'] },
+    ] },
+    { file: 'Heffernan/2013 Heffernan Exam 2.pdf', corpus: true, scan: true, note: 'ATLAS III P4 保护：二级上标并回只认紧挨在左边的宿主，扫描卷的 OCR 字不参与', checks: [
+      { s: '1', n: 1, lacks: ['\\pi_{2}'] },
+    ] },
+    { file: 'Heffernan/1998-heffernan-exam-2.PDF', corpus: true, scan: true, note: 'ATLAS III P4 保护：OCR 读出的纵轴标签不按文字流并进正文', checks: [
+      { n: 1, lacks: ['shownbelow.(metres)'] },
     ] },
     { file: 'Heffernan/1998-heffernan-exam-2.PDF', corpus: true, after: 'iartv/1994-iartv-exam-1.PDF', note: '一纸两页的扫描件：切分结果不能取决于前一份卷子', scan: true, total: [4, 60], checks: [] },
   ];
