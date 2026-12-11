@@ -5885,7 +5885,7 @@ function splitByRegions(bands, items, mid) {
 // 结构识别各步骤按空间包含关系把来源 ID 传给新生成的盒子（atom.src），最后核对每个原始节点的去向：
 // used（进了输出的行）、excluded（有明确理由排除：页码、页边竖排字、图里的标签……）、dropped（丢了，记下丢在哪一步）。
 // window.__atlasOff = true 时完全不记录（对照用）。
-const ATLAS = { version: 'L0-2+L1s+L2s', pages: new Map(), current: null };
+const ATLAS = { version: 'L0-2+L1s+L2s+L3s', pages: new Map(), current: null };
 const atlasIds = new WeakMap();
 const ATLAS_CONTENT = new Set(['g', 'o', 's', 'x']); // 字形、轮廓、笔画、OCR / 补充字：丢了就是内容丢了。
 function atlasBeginPage(number) {
@@ -6305,6 +6305,539 @@ function atlasL2Compare(page) {
   page.l2units = null;
   page.l2old = null;
 }
+// ATLAS III P5：L3 结构重建（影子模式，只记录，不改变任何输出；__adr2Off.l3Shadow 关掉）。
+// 从原始证据到数学结构树再到 LaTeX 的一条完整通路，和旧引擎并行运行、逐单元对照：
+//   输入：结构识别之前的原子（字形已认出，带 L0 来源 ID）、本区域的横线、根号、斜线段。
+//   建树：根号和分数线按宽度从窄到宽（内层先建）→ 大运算符的上下限 → 括号、矩阵、分段 → 每层内容按局部字号和基线分行、挂上下标（可嵌套）。
+//   每个结构节点记下：页、来源 ID 和字形身份、空间关系、所属作用域（父节点和角色）、候选解释、决定和弃权/冲突原因。
+//   互斥：一个原子只能进一个结构；同一个来源 ID 在树里只能出现在一个叶子上（违反就计数）。
+//   对照：按来源 ID 找旧引擎对应的输出（盒子的 tex、buildItems 记下的上下标挂法），归类为一致、不同、旧引擎拆开、旧引擎多收、旧引擎丢失。
+// 模块消融：__adr2Off.l3Frac / l3Radical / l3BigOp / l3Delim / l3Script 分别关掉一类结构（只影响影子记录）。
+const L3_OPS = '∫∑∏';
+function atlasL3Region(page, input, rules, radicals, diagonals, oldOut) {
+  const off = window.__adr2Off || {};
+  if (!page.l3) page.l3 = { regions: 0, skippedScan: 0, seq: 0, units: [], rulesNotFraction: 0, dupIds: 0, oldDupIds: 0, nodes: {} };
+  const L = page.l3;
+  L.regions += 1;
+  if (!input.length) return;
+  // 扫描件（OCR、整页图）的位置不够准，不建树，只计数。
+  if (input.some((a) => a.ocrText || a.fromImage)) { L.skippedScan += 1; return; }
+  const r2 = (v) => Math.round(v * 100) / 100;
+  const newId = () => `L3:p${page.number}:${L.seq++}`;
+  const count = (t) => { L.nodes[t] = (L.nodes[t] || 0) + 1; };
+  const cx = (n) => (n.x0 + n.x1) / 2;
+  const unionBox = (list) => ({
+    x0: Math.min(...list.map((n) => n.x0)), x1: Math.max(...list.map((n) => n.x1)),
+    top: Math.min(...list.map((n) => n.top)), bottom: Math.max(...list.map((n) => n.bottom)),
+  });
+  const idsOf = (list) => [...new Set(list.flatMap((n) => n.ids))];
+  // 叶子：一个原子。旧引擎更早几步已拼好的盒子（重音、叠放）当不透明叶子；斜分数盒子按它的分子、斜线、分母还原成结构。
+  const leafOf = (a) => {
+    const base = { x0: a.x0, x1: a.x1, top: a.top !== undefined ? a.top : a.y - a.size * 0.72, bottom: a.bottom !== undefined ? a.bottom : a.y, y: a.y, size: a.size, orig: a.orig };
+    if (a.slashFraction && a.parts && a.parts.length === 2 && !off.l3SlashExpand) {
+      const [n, m] = a.parts.map((p) => leafOf({ ...p, orig: p }));
+      count('sfrac');
+      return { ...base, id: newId(), t: 'sfrac', num: [n], den: [m], ids: idsOf([n, m]).concat((a.src || []).filter((id) => /:d\d+$/.test(id))),
+        rel: { kind: 'diagonal', diagonal: (a.src || []).find((id) => /:d\d+$/.test(id)) || null }, decision: 'accept' };
+    }
+    count('leaf');
+    return { ...base, id: newId(), t: 'leaf', ch: a.ch || '', tex: a.box ? a.tex || '' : charTex(a), opaque: Boolean(a.box), delim: Boolean(a.delim),
+      tall: Boolean(a.tallGlyph || a.stacked), ids: [...(a.src || [])] };
+  };
+  let items = input.map(leafOf);
+  // 互斥检查：同一个来源 ID 出现在两个叶子上、而且两个叶子的框重叠（同一处墨迹用了两次）。
+  // 一条路径画几个字（宽轮廓 sin、dx）按字拆开时共用 ID，框不重叠，不算。
+  const overlapping = (p, q) => Math.min(p.x1, q.x1) - Math.max(p.x0, q.x0) > Math.min(p.x1 - p.x0, q.x1 - q.x0) * 0.5 &&
+    Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0;
+  const dupCheck = (list, boxOf, idsOfItem) => {
+    const byId = new Map();
+    list.forEach((n) => idsOfItem(n).filter((id) => /:[gosx]\d+$/.test(id)).forEach((id) => { if (!byId.has(id)) byId.set(id, []); byId.get(id).push(n); }));
+    const bad = [];
+    byId.forEach((ns, id) => { if (ns.length > 1 && ns.some((p, i) => ns.slice(i + 1).some((q) => overlapping(boxOf(p), boxOf(q))))) bad.push([id, ns]); });
+    return bad;
+  };
+  dupCheck(items, (n) => n, (n) => n.ids).forEach(([id, ns]) => {
+    L.dupIds += 1;
+    if (!L.dupExamples) L.dupExamples = [];
+    if (L.dupExamples.length < 30) L.dupExamples.push({ id, leaves: ns.map((n) => `${n.t === 'leaf' ? n.ch || n.tex.slice(0, 12) : n.t}${n.opaque ? '[box]' : ''}`) });
+  });
+  L.oldDupIds += dupCheck(oldOut, (a) => ({ x0: a.x0, x1: a.x1, top: a.top !== undefined ? a.top : a.y - a.size * 0.72, bottom: a.bottom !== undefined ? a.bottom : a.y }), (a) => a.src || []).length;
+  const plainSizes = items.filter((n) => n.t === 'leaf' && !n.opaque && !n.delim && !n.tall && /^[0-9A-Za-zͰ-Ͽ]$/.test(n.ch)).map((n) => n.size);
+  const mode = (xs) => {
+    const c = new Map();
+    xs.forEach((v) => { const k = Math.round(v * 2) / 2; c.set(k, (c.get(k) || 0) + 1); });
+    const best = [...c.entries()].sort((p, q) => q[1] - p[1] || q[0] - p[0])[0];
+    return best ? best[0] : null;
+  };
+  const S = mode(plainSizes) || Math.max(...items.map((n) => n.size), 8);
+  const take = (list) => { const set = new Set(list); items = items.filter((n) => !set.has(n)); };
+  const nodeNear = (kind, b) => {
+    const hit = page.nodes.find((n) => n.kind === kind && n.x0 <= b.x1 + 0.6 && n.x1 >= b.x0 - 0.6 && n.y0 <= b.y1 + 0.6 && n.y1 >= b.y0 - 0.6);
+    return hit ? hit.id : null;
+  };
+
+  // 1. 跨度结构：根号（画出来的钩、√ 字形加横线）和分数线，按宽度从窄到宽，内层先建。
+  const spans = [];
+  if (!off.l3Radical) {
+    (radicals || []).filter((m) => m.ruleX0 !== undefined).forEach((m) => spans.push({ kind: 'drawn-radical', m, width: m.x1 - m.ruleX0 }));
+  }
+  const ruleUsed = new Set();
+  const flatRules = (rules || []).filter((r) => r.y1 - r.y0 <= 1.6 && r.x1 - r.x0 >= 2.5 && r.x1 - r.x0 <= 280);
+  if (!off.l3Radical) {
+    items.filter((n) => n.t === 'leaf' && n.ch === '√').forEach((g) => {
+      const rule = flatRules.find((r) => Math.abs(r.x0 - g.x1) <= 3.5 && (r.y0 + r.y1) / 2 >= g.y - g.size * 2.2 && (r.y0 + r.y1) / 2 <= g.y + g.size * 0.2);
+      if (rule) { ruleUsed.add(rule); spans.push({ kind: 'glyph-radical', g, rule, width: rule.x1 - rule.x0 }); }
+    });
+  }
+  if (!off.l3Frac) flatRules.filter((r) => !ruleUsed.has(r)).forEach((r) => spans.push({ kind: 'bar', rule: r, width: r.x1 - r.x0 }));
+  spans.sort((p, q) => p.width - q.width);
+  const claimBar = (r) => {
+    const ruleY = (r.y0 + r.y1) / 2;
+    const dashSet = new Set(r.dashes || []);
+    // 大号运算符（∫ 竖着跨过分数线所在的高度）不进分子分母：积分上限 π/6 的分数线正下方就是 ∫（2009 Trial 2 S1 Q14）。
+    const pool = items.filter((n) => !(n.orig && dashSet.has(n.orig)) && !(n.t === 'leaf' && hasChar(L3_OPS, n.ch) && (n.tall || n.bottom - n.top > S * 1.6)));
+    const within = (n) => cx(n) >= r.x0 - 1 && cx(n) <= r.x1 + 1 && n.x0 >= r.x0 - n.size * 0.5 && n.x1 <= r.x1 + n.size * 0.5;
+    // 压在线上的东西（另一条短线、和线同高的减号）两边都够得着：不归任何一边。
+    const onLine = (n) => n.bottom <= ruleY + 1.5 && n.top >= ruleY - 1.5;
+    const above = pool.filter((n) => within(n) && !onLine(n) && n.bottom <= ruleY + 1.5 && n.bottom >= ruleY - n.size * 0.95);
+    const below = pool.filter((n) => within(n) && !onLine(n) && n.top >= ruleY - 1.5 && n.top <= ruleY + n.size * 0.95);
+    // 往外长：同一侧、在分数线跨度内、竖直方向和已收的部分相接（上下标、分子里的小分数）。
+    const grow = (group, up) => {
+      let changed = group.length > 0;
+      while (changed) {
+        changed = false;
+        const edge = up ? Math.min(...group.map((n) => n.top)) : Math.max(...group.map((n) => n.bottom));
+        pool.forEach((n) => {
+          if (group.includes(n) || !within(n)) return;
+          const ok = !onLine(n) && (up ? n.bottom <= ruleY + 1.5 && n.bottom >= edge - S * 0.25 && n.top < edge : n.top >= ruleY - 1.5 && n.top <= edge + S * 0.25 && n.bottom > edge);
+          if (ok && !(up ? below : above).includes(n)) { group.push(n); changed = true; }
+        });
+      }
+      return group;
+    };
+    const up = grow(above, true);
+    const down = grow(below, false);
+    // 由破折号串成的线：只有落在分子分母横向范围内的破折号属于分数线；左边多出来的一个是减号（−x/2），留在原处。
+    const content = [...up, ...down];
+    const lo = content.length ? Math.min(...content.map((n) => n.x0)) - S * 0.3 : r.x0;
+    const hi = content.length ? Math.max(...content.map((n) => n.x1)) + S * 0.3 : r.x1;
+    const dashes = items.filter((n) => n.orig && dashSet.has(n.orig) && cx(n) >= lo && cx(n) <= hi);
+    return { ruleY, above: up, below: down, dashes };
+  };
+  // 部分重叠、又都要同一个字的两条分数线：冲突，两条都不建（不替它选）。
+  const conflictRules = new Set();
+  if (!off.l3Frac) {
+    const bars = spans.filter((s) => s.kind === 'bar');
+    bars.forEach((a, i) => bars.slice(i + 1).forEach((b) => {
+      const A = a.rule; const B = b.rule;
+      const overlap = Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0);
+      const contains = (P, Q) => P.x0 <= Q.x0 + 1 && P.x1 >= Q.x1 - 1;
+      if (overlap <= 0 || contains(A, B) || contains(B, A) || Math.abs((A.y0 + A.y1) / 2 - (B.y0 + B.y1) / 2) > S * 2) return;
+      const ca = claimBar(A); const cb = claimBar(B);
+      const shared = [...ca.above, ...ca.below].some((n) => cb.above.includes(n) || cb.below.includes(n));
+      if (shared) { conflictRules.add(A); conflictRules.add(B); }
+    }));
+  }
+  const structures = [];
+  spans.forEach((s) => {
+    if (s.kind === 'drawn-radical') {
+      const m = s.m;
+      const ruleY = m.y0 + 0.4;
+      const body = items.filter((n) => cx(n) > m.ruleX0 - 0.5 && cx(n) < m.x1 + 0.5 && n.top >= ruleY - 2.5 && n.top <= m.bottom + 1 && !(n.t === 'leaf' && n.ch === '√'));
+      if (!body.length) return;
+      const index = items.filter((n) => !body.includes(n) && n.x1 <= m.ruleX0 + 1 && n.x1 >= m.x0 + 1 && n.x0 >= m.x0 - 8 && n.size <= S * 0.8 && n.y <= ruleY + (m.bottom - ruleY) * 0.6 && n.y >= ruleY);
+      const glyph = items.filter((n) => n.t === 'leaf' && n.ch === '√' && n.x1 >= m.x0 - 1 && n.x0 <= m.ruleX0 + 1 && n.top <= m.bottom && n.bottom >= ruleY);
+      const main = body.reduce((a, b) => (b.size > a.size ? b : a));
+      const node = { id: newId(), t: 'sqrt', body, index, ...unionBox([...body, ...index, { x0: m.x0, x1: m.x1, top: ruleY, bottom: m.bottom }]), y: main.y, size: main.size,
+        ids: idsOf([...body, ...index, ...glyph]).concat([nodeNear('q', { x0: m.x0, x1: m.x1, y0: m.y0, y1: m.bottom })].filter(Boolean)),
+        rel: { kind: 'drawn-radical', radical: nodeNear('q', { x0: m.x0, x1: m.x1, y0: m.y0, y1: m.bottom }) }, decision: 'accept' };
+      count('sqrt');
+      take([...body, ...index, ...glyph]);
+      items.push(node);
+      structures.push(node);
+      return;
+    }
+    if (s.kind === 'glyph-radical') {
+      const { g, rule } = s;
+      if (!items.includes(g)) return;
+      const ruleY = (rule.y0 + rule.y1) / 2;
+      const body = items.filter((n) => n !== g && cx(n) > rule.x0 - 0.5 && cx(n) < rule.x1 + 0.5 && n.top >= ruleY - 2 && n.top <= ruleY + n.size * 1.3);
+      if (!body.length) return;
+      const index = items.filter((n) => n !== g && !body.includes(n) && n.size < g.size * 0.8 && n.x1 <= g.x0 + (g.x1 - g.x0) * 0.7 && n.x1 >= g.x0 + 0.5 && n.y < g.y - g.size * 0.1 && n.y > g.y - g.size * 1.4);
+      const main = body.reduce((a, b) => (b.size > a.size ? b : a));
+      const ruleId = nodeNear('r', { x0: rule.x0, x1: rule.x1, y0: rule.y0, y1: rule.y1 });
+      const node = { id: newId(), t: 'sqrt', body, index, ...unionBox([g, ...body, ...index]), top: Math.min(ruleY, ...body.map((n) => n.top)), y: main.y, size: main.size,
+        ids: idsOf([g, ...body, ...index]).concat([ruleId].filter(Boolean)), rel: { kind: 'glyph-radical', glyph: g.ids[0] || null, rule: ruleId }, decision: 'accept' };
+      count('sqrt');
+      take([g, ...body, ...index]);
+      items.push(node);
+      structures.push(node);
+      return;
+    }
+    const r = s.rule;
+    if (ruleUsed.has(r)) return;
+    const ruleId = nodeNear('r', { x0: r.x0, x1: r.x1, y0: r.y0, y1: r.y1 });
+    if (conflictRules.has(r)) { L.units.push({ type: 'frac', decision: 'conflict', reason: 'overlapping-bars-share-glyphs', rule: ruleId, region: L.regions }); count('conflict'); return; }
+    const claimed = claimBar(r);
+    const { ruleY, dashes } = claimed;
+    // 一侧只有画出来的短线（格子线、刻度、答题横线）没有真正的字形：这一侧不算有内容。
+    const real = (side) => side.some((n) => !(n.t === 'leaf' && n.fromRule));
+    const above = real(claimed.above) ? claimed.above : [];
+    const below = real(claimed.below) ? claimed.below : [];
+    // 上划线：线上方没有字，下方的字紧贴着线（顶边离线不到 0.5 个字号），线宽不超过这些字的宽度加 0.6 个字号。
+    if (!above.length && below.length && !off.l3Overline) {
+      const under = below.filter((n) => n.top - ruleY <= n.size * 0.5);
+      const w = under.length ? Math.max(...under.map((n) => n.x1)) - Math.min(...under.map((n) => n.x0)) : 0;
+      // 只认紧凑的一小串（z̄、AB、x+iy）：最多 6 个、相邻间隔不超过 0.4 个字号、不是正文单词。表格线、答题横线压在数字和词上的不算。
+      const seq = [...under].sort((p, q) => p.x0 - q.x0);
+      const compactRun = seq.length <= 6 && seq.every((n, i) => i === 0 || n.x0 - seq[i - 1].x1 <= S * 0.4);
+      const prose = seq.filter((n) => n.t === 'leaf' && /^[A-Za-z]$/.test(n.ch) && n.orig && !n.orig.italic).length >= 3;
+      if (under.length && compactRun && !prose && r.x1 - r.x0 <= w + S * 0.6 && r.x1 - r.x0 >= w * 0.6) {
+        const node = { id: newId(), t: 'overline', body: under, ...unionBox([...under, { x0: r.x0, x1: r.x1, top: ruleY, bottom: ruleY }]),
+          y: Math.max(...under.map((n) => n.y)), size: Math.max(...under.map((n) => n.size)), ids: idsOf(under).concat([ruleId].filter(Boolean)), rel: { kind: 'overline', rule: ruleId }, decision: 'accept' };
+        count('overline');
+        take(under);
+        items.push(node);
+        structures.push(node);
+        return;
+      }
+    }
+    if (!above.length || !below.length) {
+      // 短横线上下都没有字：画出来的减号（u^{-1/2}、−π/2a 里的减号常是一条线段，不是字形）。
+      // 宽 0.25–1.3 个字号、不是由破折号拼成、和已有的减号字形不重叠，才当作 − 叶子；来源 ID 就是这条线。
+      const w = r.x1 - r.x0;
+      const clash = items.some((n) => n.t === 'leaf' && /^[−\-–]$/.test(n.ch) && n.x0 < r.x1 && n.x1 > r.x0 && n.top <= ruleY + 1.5 && n.bottom >= ruleY - 1.5);
+      if (!off.l3RuleMinus && w >= S * 0.25 && w <= S * 1.3 && !(r.dashes && r.dashes.length) && !clash) {
+        // 两条等长平行短线上下相距不到半个字号：等号（= 也常画成两条线），两条线一起成一个叶子。
+        const partner = flatRules.find((o) => o !== r && !ruleUsed.has(o) && Math.abs(o.x0 - r.x0) <= 1 && Math.abs(o.x1 - r.x1) <= 1 &&
+          Math.abs((o.y0 + o.y1) / 2 - ruleY) >= 0.8 && Math.abs((o.y0 + o.y1) / 2 - ruleY) <= S * 0.45);
+        // 字号和基线借自紧挨着的字（上标里的 −1/2 是小字号），没有邻居才用本区域主字号。
+        const mid = partner ? (ruleY + (partner.y0 + partner.y1) / 2) / 2 : ruleY;
+        const near = items.filter((n) => n.top <= mid + 1 && n.bottom >= mid - 1 && (Math.abs(n.x0 - r.x1) <= S * 0.8 || Math.abs(r.x0 - n.x1) <= S * 0.8))
+          .sort((p, q) => Math.min(Math.abs(p.x0 - r.x1), Math.abs(r.x0 - p.x1)) - Math.min(Math.abs(q.x0 - r.x1), Math.abs(r.x0 - q.x1)))[0];
+        const size = near && near.t === 'leaf' ? near.size : S;
+        const ids = [ruleId, partner && nodeNear('r', { x0: partner.x0, x1: partner.x1, y0: partner.y0, y1: partner.y1 })].filter(Boolean);
+        if (partner) ruleUsed.add(partner);
+        const leaf = { id: newId(), t: 'leaf', ch: partner ? '=' : '−', tex: partner ? '=' : '-', x0: r.x0, x1: r.x1,
+          top: partner ? Math.min(ruleY, (partner.y0 + partner.y1) / 2) - 0.5 : ruleY - 0.5, bottom: partner ? Math.max(ruleY, (partner.y0 + partner.y1) / 2) + 0.5 : ruleY + 0.5,
+          y: near && near.t === 'leaf' ? near.y : mid + size * 0.28, size, ids, fromRule: true };
+        count(partner ? 'rule-equals' : 'rule-minus');
+        items.push(leaf);
+        return;
+      }
+      L.rulesNotFraction += 1;
+      return;
+    }
+    // 两侧都是正文单词（表格横线、下划线夹在两行文字之间）：不是分数，弃权。
+    const wordy = (side) => {
+      const letters = side.filter((n) => n.t === 'leaf' && !n.opaque && /^[A-Za-z]$/.test(n.ch) && n.orig && !n.orig.italic).sort((p, q) => p.x0 - q.x0);
+      let run = 1;
+      for (let i = 1; i < letters.length; i++) { run = letters[i].x0 - letters[i - 1].x1 <= letters[i].size * 0.3 && Math.abs(letters[i].y - letters[i - 1].y) < 1 ? run + 1 : 1; if (run >= 3) return true; }
+      return false;
+    };
+    if (wordy(above) && wordy(below)) { L.rulesNotFraction += 1; L.units.push({ type: 'frac', decision: 'abstain', reason: 'words-on-both-sides', rule: ruleId, region: L.regions }); return; }
+    // 候选解释：这条线也可能是减号、上划线；两侧都有字、都在跨度内才是分数线。其他还能收下同一批字的更宽的线是外层，记下来。
+    const alts = spans.filter((o) => o !== s && o.kind === 'bar' && o.width > s.width && cx(o.rule) >= r.x0 - 1 && cx(o.rule) <= r.x1 + 1 && Math.abs((o.rule.y0 + o.rule.y1) / 2 - ruleY) < S * 3)
+      .map((o) => nodeNear('r', { x0: o.rule.x0, x1: o.rule.x1, y0: o.rule.y0, y1: o.rule.y1 }));
+    const node = { id: newId(), t: 'frac', num: above, den: below, ...unionBox([...above, ...below, { x0: r.x0, x1: r.x1, top: ruleY, bottom: ruleY }]),
+      y: ruleY + S * 0.3, size: Math.max(...above.map((n) => n.size), ...below.map((n) => n.size)), ruleY,
+      ids: idsOf([...above, ...below, ...dashes]).concat([ruleId].filter(Boolean)), rel: { kind: 'bar', rule: ruleId, width: r2(r.x1 - r.x0) },
+      cands: alts.length ? [{ kind: 'outer-bars', rules: alts }] : [], decision: 'accept' };
+    count('frac');
+    take([...above, ...below, ...dashes]);
+    items.push(node);
+    structures.push(node);
+  });
+
+  // 2. 大运算符的上下限：在 ∫ 的上方 / 右上（下方 / 右下），小字号，从最靠近 ∫ 的一块向右连成一串。
+  if (!off.l3BigOp) {
+    items.filter((n) => n.t === 'leaf' && hasChar(L3_OPS, n.ch)).sort((p, q) => p.x0 - q.x0).forEach((op) => {
+      const H = op.bottom - op.top;
+      // 上下限里的符号（−2 的减号、−∞）常由横线画出，字号借自旁边的字，不按字号排除。
+      const sign = (n) => n.t === 'leaf' && /^[−+\-–]$/.test(n.ch) && n.size <= S * 1.15;
+      const small = (n) => n !== op && (n.size <= S * 0.9 || sign(n)) && !(n.t === 'leaf' && hasChar(L3_OPS, n.ch));
+      const nearX = (n) => n.x0 >= op.x0 - S * 0.6 && n.x0 <= op.x1 + S * 0.8;
+      // 正文字号的 ∫（字形框只比字母高一点）：下限在基线以下、上限在基线以上半个字号，按相对基线的位置认。
+      const upper = items.filter((n) => small(n) && nearX(n) && n.bottom >= op.top - S * 1.4 && n.y < op.y - S * 0.15 &&
+        (n.bottom <= op.top + H * 0.4 || (!op.tall && n.y <= op.y - S * 0.35)));
+      const lower = items.filter((n) => small(n) && nearX(n) && n.top <= op.bottom + S * 1.4 && !upper.includes(n) &&
+        (n.top >= op.bottom - H * 0.4 || (!op.tall && n.y >= op.y + S * 0.15 && n.top >= op.top + H * 0.3)));
+      const chain = (seeds, skip = []) => {
+        if (!seeds.length) return { list: [], rivals: [] };
+        const sorted = [...seeds].sort((p, q) => p.x0 - q.x0);
+        const first = sorted[0];
+        const rivals = sorted.filter((n) => n !== first && Math.abs(n.x0 - first.x0) < S * 0.3 && Math.abs(n.y - first.y) > S * 0.5);
+        const list = [first];
+        let grew = true;
+        while (grew) {
+          grew = false;
+          const last = list.reduce((p, q) => (q.x1 > p.x1 ? q : p));
+          items.forEach((n) => {
+            if (list.includes(n) || skip.includes(n) || n === op || n.x0 < last.x1 - 0.5 || n.x0 - last.x1 > S * 0.45 || Math.abs(n.y - last.y) > S * 0.35 || !small(n)) return;
+            list.push(n); grew = true;
+          });
+        }
+        return { list, rivals };
+      };
+      const hi = chain(upper);
+      const lo = chain(lower.filter((n) => !hi.list.includes(n)), hi.list);
+      if (!hi.list.length && !lo.list.length) return;
+      const conflict = hi.rivals.length || lo.rivals.length;
+      const node = { id: newId(), t: 'bigop', op, hi: hi.list, lo: lo.list, ...unionBox([op, ...hi.list, ...lo.list]), y: op.y, size: op.size,
+        ids: idsOf([op, ...hi.list, ...lo.list]), rel: { kind: op.tall ? 'tall-operator' : 'operator', op: op.ids[0] || null },
+        cands: conflict ? [{ kind: 'limit-rivals', ids: idsOf([...hi.rivals, ...lo.rivals]) }] : [],
+        decision: conflict ? 'abstain' : 'accept', reason: conflict ? 'two-stacked-limit-candidates' : null };
+      count('bigop');
+      if (conflict) { L.units.push({ type: 'bigop', decision: 'abstain', reason: node.reason, ids: node.ids.slice(0, 8), region: L.regions }); return; }
+      take([op, ...hi.list, ...lo.list]);
+      items.push(node);
+      structures.push(node);
+    });
+  }
+
+  // 3. 括号、矩阵、分段：成对等高的高括号（内层先配）；左花括号没有右括号、里面多行：分段。
+  const rowsOf = (list) => {
+    // 主行按字号定：小分数、小括号组（指数 u^{1/2}）不单独成行。
+    const base = list.filter((n) => n.size >= S * 0.86 || (n.t !== 'leaf' && n.bottom - n.top >= S * 1.2 && n.size >= S * 0.7));
+    const rows = [];
+    [...(base.length ? base : list)].sort((p, q) => p.y - q.y).forEach((n) => {
+      const row = rows.find((rw) => Math.abs(rw.y - n.y) <= Math.max(S, n.size) * 0.45);
+      if (row) row.items.push(n); else rows.push({ y: n.y, items: [n] });
+    });
+    list.forEach((n) => { if (!rows.some((rw) => rw.items.includes(n))) { const rw = rows.reduce((p, q) => (Math.abs(q.y - n.y) < Math.abs(p.y - n.y) ? q : p)); rw.items.push(n); } });
+    return rows.sort((p, q) => p.y - q.y);
+  };
+  if (!off.l3Delim) {
+    const close = { '(': ')', '[': ']', '{': '}' };
+    const tallDelim = (n) => n.t === 'leaf' && (n.delim || (isDelimiterChar(n.ch) && n.bottom - n.top >= S * 1.6));
+    items.filter((n) => tallDelim(n) && '([{'.includes(n.ch)).sort((p, q) => q.x0 - p.x0).forEach((left) => {
+      if (!items.includes(left)) return;
+      const right = items.filter((n) => tallDelim(n) && n.ch === close[left.ch] && n.x0 > left.x1 && Math.abs(n.top - left.top) <= S * 0.8 && Math.abs(n.bottom - left.bottom) <= S * 0.8)
+        .sort((p, q) => p.x0 - q.x0)[0];
+      // 和左括号叠印的字（右端伸出括号、中心在括号中线右边）算括号里的。
+      const inner = items.filter((n) => n !== left && n !== right && (cx(n) > left.x1 - 0.5 || (n.x1 > left.x1 + 0.5 && cx(n) > cx(left) && !n.delim)) && (right ? cx(n) < right.x0 + 0.5 : true) &&
+        (n.top + n.bottom) / 2 >= left.top - 1 && (n.top + n.bottom) / 2 <= left.bottom + 1);
+      if (!inner.length) return;
+      const rows = rowsOf(inner);
+      let t = null;
+      if (rows.length === 1 && right) t = 'group';
+      else if (rows.length >= 2 && right && left.ch !== '{') t = 'matrix';
+      else if (rows.length >= 2 && !right && left.ch === '{') t = 'cases';
+      if (!t) { L.units.push({ type: 'delim', decision: 'abstain', reason: right ? 'multirow-braces' : 'unpaired', ids: left.ids, region: L.regions }); return; }
+      const node = { id: newId(), t, left, right: right || null, rows, inner, ...unionBox([left, ...(right ? [right] : []), ...inner]), y: left.y,
+        size: Math.max(...inner.map((n) => n.size)), ids: idsOf([left, ...(right ? [right] : []), ...inner]),
+        rel: { kind: t === 'group' ? 'paired-delimiters' : t === 'matrix' ? 'delimited-rows' : 'left-brace-rows', rows: rows.length }, decision: 'accept' };
+      count(t);
+      take([left, ...(right ? [right] : []), ...inner]);
+      items.push(node);
+      structures.push(node);
+    });
+  }
+
+  // 4. 上下标（每一层内容各自按局部字号、基线判断；嵌套的上标挂在上标上）。
+  const HOSTABLE = (n) => (n.t === 'leaf' ? SCRIPT_HOST.test(n.ch) : n.t === 'group' || n.t === 'sqrt' || n.t === 'sfrac' || n.t === 'overline');
+  const scriptsOf = (list) => {
+    const rel = new Map(); // child → { host, role, cont, score, rival }
+    if (off.l3Script) return rel;
+    const sorted = [...list].sort((p, q) => p.x0 - q.x0);
+    const local = mode(list.filter((n) => n.t === 'leaf' && /^[0-9A-Za-zͰ-Ͽ]$/.test(n.ch)).map((n) => n.size)) || S;
+    // 正文单词（同字号、同基线、紧挨着的 3 个以上直立字母）里的字不当上下标：小一号的粗体说明文字常排在公式旁边。
+    const wordLetters = new Set();
+    const letters = sorted.filter((n) => n.t === 'leaf' && /^[A-Za-z]$/.test(n.ch) && n.orig && !n.orig.italic);
+    for (let i = 0; i < letters.length;) {
+      let j = i;
+      while (j + 1 < letters.length && letters[j + 1].x0 - letters[j].x1 <= letters[j].size * 0.3 && Math.abs(letters[j + 1].y - letters[j].y) < 1 && Math.abs(letters[j + 1].size - letters[j].size) < 0.5) j += 1;
+      if (j - i >= 2) letters.slice(i, j + 1).forEach((n) => wordLetters.add(n));
+      i = j + 1;
+    }
+    sorted.forEach((c) => {
+      if (c.t === 'leaf' && (c.delim || c.tall || hasChar(L3_OPS, c.ch))) return;
+      if (wordLetters.has(c) && !off.l3WordGuard) return;
+      if (c.t === 'bigop' || c.t === 'matrix' || c.t === 'cases') return;
+      const cands = [];
+      sorted.forEach((h) => {
+        if (h === c || h.x0 >= c.x0) return;
+        const hs = h.size;
+        const gap = c.x0 - h.x1;
+        if (h.x1 > c.x0 + hs * 0.15 || gap > hs * 0.75 || c.bottom < h.top - hs * 0.3 || c.top > h.bottom) return;
+        const hr = rel.get(h);
+        if (!HOSTABLE(h) && !hr) return;
+        const raise = (h.y - c.y) / hs;
+        // 继续同一个上标串：挨着的上一个字已经是上标，字号相近、基线相同。
+        if (hr && Math.abs(c.y - h.y) <= c.size * 0.3 && c.size / h.size > 0.8 && c.size / h.size < 1.25 && gap <= c.size * 0.6) {
+          cands.push({ host: hr.host, role: hr.role, cont: h, score: Math.max(gap, 0) / hs, depth: hr.depth });
+          return;
+        }
+        const smaller = c.size < hs * SCRIPT_RATIO;
+        let role = null;
+        if (smaller && raise >= 0.15 && raise <= 1.2) role = 'sup';
+        else if (smaller && raise <= -0.05 && raise >= -0.8) role = 'sub';
+        else if (!smaller && raise >= 0.3 && raise <= 1.0 && c.bottom <= h.y - hs * 0.2 && c.size >= h.size * 0.9 && c.size <= h.size * 1.1) role = 'sup';
+        // 同字号的下标（有的软件导出时不缩小字号，r₁）：字母或数字紧贴在字母后面，基线低 0.16–0.7 个字号。
+        else if (!smaller && raise <= -0.16 && raise >= -0.7 && c.t === 'leaf' && /^[A-Za-z0-9]$/.test(c.ch) && h.t === 'leaf' && /^[A-Za-z\u0370-\u03ff]$/.test(h.ch) && gap <= hs * 0.2) role = 'sub';
+        if (!role) return;
+        cands.push({ host: h, role, score: Math.max(gap, 0) / hs + Math.abs(role === 'sup' ? raise - 0.45 : raise + 0.25), depth: hr ? hr.depth + 1 : 1 });
+      });
+      // 主行的字（和本层主字号一样大、在本层基线上）不当上下标。
+      if (!cands.length || (c.size >= local * 0.95 && !cands.some((x) => rel.get(x.host)))) return;
+      cands.sort((p, q) => p.score - q.score);
+      const best = cands[0];
+      const rival = cands.slice(1).find((x) => (x.host !== best.host || x.role !== best.role) && x.score - best.score < 0.12);
+      rel.set(c, { ...best, rival: rival ? { host: rival.host.id, role: rival.role } : null });
+    });
+    return rel;
+  };
+  // 5. 渲染：同一套 LaTeX 写法（和旧引擎的约定一致，比较前再做规范化）。
+  const delimTex = (ch, side) => (ch === '{' ? '\\{' : ch === '}' ? '\\}' : ch || (side === 'r' ? '.' : '.'));
+  const seqTex = (list) => {
+    if (!list.length) return '';
+    const rel = scriptsOf(list);
+    const scripted = new Set(rel.keys());
+    const runTex = (host, role) => {
+      const kids = [...rel.entries()].filter(([, v]) => v.host === host && v.role === role).map(([k]) => k).sort((p, q) => p.x0 - q.x0);
+      return kids.map((k) => nodeTex(k) + scriptTex2(k)).join('');
+    };
+    const scriptTex2 = (n) => {
+      const sub = runTex(n, 'sub');
+      const sup = runTex(n, 'sup');
+      return `${sub ? `_{${sub}}` : ''}${sup ? `^{${sup}}` : ''}`;
+    };
+    // 继续上标串的字和串首挂在同一个宿主上（runTex 按宿主收），这里只看哪些字是本层主行。
+    const rows = rowsOf(list.filter((n) => !scripted.has(n)));
+    return rows.map((rw) => rw.items.sort((p, q) => p.x0 - q.x0).map((n) => nodeTex(n) + scriptTex2(n)).join(' ')).join('\\ ');
+  };
+  const nodeTex = (n) => {
+    if (n.t === 'leaf') return n.tex;
+    if (n.t === 'frac') return `\\frac{${seqTex(n.num)}}{${seqTex(n.den)}}`;
+    if (n.t === 'sfrac') return `${seqTex(n.num)}/${seqTex(n.den)}`;
+    if (n.t === 'overline') return `\\overline{${seqTex(n.body)}}`;
+    if (n.t === 'sqrt') return `\\sqrt${n.index.length ? `[${seqTex(n.index)}]` : ''}{${seqTex(n.body)}}`;
+    if (n.t === 'bigop') return `${n.op.tex}${n.lo.length ? `_{${seqTex(n.lo)}}` : ''}${n.hi.length ? `^{${seqTex(n.hi)}}` : ''}`;
+    if (n.t === 'group') return `\\left${delimTex(n.left.ch, 'l')} ${seqTex(n.inner)} \\right${delimTex(n.right.ch, 'r')}`;
+    if (n.t === 'matrix') {
+      const env = n.left.ch === '(' ? 'pmatrix' : 'bmatrix';
+      return `\\begin{${env}} ${n.rows.map((rw) => seqTex(rw.items)).join(' \\\\ ')} \\end{${env}}`;
+    }
+    if (n.t === 'cases') return `\\left\\{ \\begin{cases} ${n.rows.map((rw) => seqTex(rw.items)).join(' \\\\ ')} \\end{cases} \\right.`;
+    return '';
+  };
+  // 树级互斥：每个叶子在整棵树里只出现一次。
+  const visit = new Map();
+  const walk = (n) => {
+    if (!n) return;
+    visit.set(n, (visit.get(n) || 0) + 1);
+    if (visit.get(n) > 1) return;
+    ['num', 'den', 'body', 'index', 'hi', 'lo', 'inner'].forEach((k) => (n[k] || []).forEach(walk));
+    if (n.op) walk(n.op);
+    if (n.left) walk(n.left);
+    if (n.right) walk(n.right);
+  };
+  items.forEach(walk);
+  [...visit.entries()].filter(([, v]) => v > 1).forEach(([n]) => {
+    L.treeDup = (L.treeDup || 0) + 1;
+    if (!L.dupExamples) L.dupExamples = [];
+    if (L.dupExamples.length < 30) L.dupExamples.push({ tree: true, node: n.t === 'leaf' ? n.ch : n.t, ids: n.ids.slice(0, 4) });
+  });
+  // 6. 本区域顶层的结构单元：每个顶层结构（连同挂在它上面的上下标）和每个带上下标的普通字。
+  const topRel = scriptsOf(items);
+  const compact = (n, depth = 0) => {
+    if (!n || depth > 3) return null;
+    const kidsOf = { overline: ['body'], frac: ['num', 'den'], sfrac: ['num', 'den'], sqrt: ['body', 'index'], bigop: ['lo', 'hi'], group: ['inner'], matrix: ['inner'], cases: ['inner'] }[n.t] || [];
+    const out = { id: n.id, t: n.t, ids: n.ids.slice(0, 12), rel: n.rel || null, decision: n.decision || 'accept' };
+    if (n.t === 'leaf') { out.ch = n.ch; out.glyph = (page.glyphs && n.ids.map((id) => page.glyphs.get(id)).find(Boolean)) ? (() => { const g = n.ids.map((id) => page.glyphs.get(id)).find(Boolean); return { decision: g.decision, reason: g.reason, margin: g.margin }; })() : null; }
+    if (n.cands && n.cands.length) out.cands = n.cands;
+    kidsOf.forEach((k) => { if (n[k] && n[k].length) out[k] = n[k].map((c) => compact(c, depth + 1)); });
+    return out;
+  };
+  const unitNodes = new Set([...structures.filter((n) => items.includes(n)), ...[...topRel.values()].map((v) => v.host)]);
+  unitNodes.forEach((n) => {
+    const scripts = [...topRel.entries()].filter(([, v]) => v.host === n).map(([k, v]) => ({ child: k, ...v }));
+    const scriptIds = idsOf(scripts.map((x) => x.child));
+    const coreTex = nodeTex(n);
+    const runOf = (role) => scripts.filter((x) => x.role === role).map((x) => x.child).sort((p, q) => p.x0 - q.x0).map((k) => {
+      const nested = [...topRel.entries()].filter(([, v]) => v.host === k).map(([c]) => nodeTex(c)).join('');
+      return nodeTex(k) + (nested ? `^{${nested}}` : '');
+    }).join('');
+    const sub = runOf('sub');
+    const sup = runOf('sup');
+    const tex = `${coreTex}${sub ? `_{${sub}}` : ''}${sup ? `^{${sup}}` : ''}`;
+    L.units.push({
+      type: n.t === 'leaf' ? 'script' : n.t, region: L.regions, node: n, tex, coreTex, coreIds: n.ids, scriptIds,
+      scripts: scripts.map((x) => ({ child: x.child, role: x.role, rival: x.rival })),
+      decision: scripts.some((x) => x.rival) ? 'conflict' : 'accept', reason: scripts.some((x) => x.rival) ? 'script-host-rival' : null,
+      trace: compact(n), oldOut,
+    });
+  });
+}
+// 页末对照：旧引擎对同一批来源 ID 的输出（盒子的 tex；buildItems 记下的上下标挂法）。
+function atlasL3Compare(page) {
+  if (!page || !page.l3) return;
+  const L = page.l3;
+  // 先把函数名、字体命令还原成字母，再去空白（否则 \sin B 去掉空格后成了 \sinB，认不出函数名）。
+  const norm = (t) => (t || '').replace(/\\(?:operatorname|mathrm|text|textit|mathit|mathbf|boldsymbol)\{([^{}]*)\}/g, '$1')
+    .replace(/\\(sin|cos|tan|sec|csc|cosec|cot|log|ln|exp|lim|arcsin|arccos|arctan|Pr|Var|det)(?![a-zA-Z])/g, '$1')
+    .replace(/\\displaystyle|\\left|\\right|\\[,;!]|\\quad|\\qquad|\\ |\s|&/g, '').replace(/\{\}/g, '')
+    // 分段函数：L3 写成 \left\{ \begin{cases}…\end{cases} \right.，旧引擎只写 cases 环境（环境自带左花括号），比较时去掉外包装。
+    .replace(/\\\{(\\begin\{cases\})/g, '$1').replace(/(\\end\{cases\})\.$/, '$1').replace(/\.$/, '');
+  const old = page.l2old || new Map();
+  const stats = { units: 0, byType: {}, scriptRel: { total: 0, agree: 0, kinds: {} }, diffs: [] };
+  const bump = (type, k) => {
+    const b = stats.byType[type] || (stats.byType[type] = { units: 0 });
+    b.units += k === 'units' ? 1 : 0;
+    if (k !== 'units') b[k] = (b[k] || 0) + 1;
+  };
+  const content = (id) => /:[gosx]\d+$/.test(id);
+  L.units.forEach((u) => {
+    stats.units += 1;
+    bump(u.type, 'units');
+    if (u.node && L.tableIds && u.node.ids.some((id) => L.tableIds.has(id))) { bump(u.type, 'in-table'); return; }
+    if (!u.node) { bump(u.type, u.decision); if (stats.diffs.length < 300) stats.diffs.push({ page: page.number, type: u.type, kind: u.decision, reason: u.reason, ids: u.ids || u.rule }); return; }
+    const record = (kind, extra = {}) => {
+      bump(u.type, kind);
+      if (kind !== 'agree' && stats.diffs.length < 300) stats.diffs.push({ page: page.number, type: u.type, kind, l3: u.tex, ...extra, trace: u.trace });
+    };
+    // 结构本身（不含挂在它上面的上下标）。
+    if (u.type !== 'script') {
+      const core = new Set(u.coreIds);
+      const hits = u.oldOut.filter((a) => (a.src || []).some((id) => core.has(id)));
+      if (!hits.length) record('old-none');
+      else {
+        const oldIds = new Set(hits.flatMap((a) => a.src || []));
+        const missing = u.coreIds.filter((id) => content(id) && !oldIds.has(id));
+        const extra = [...oldIds].filter((id) => content(id) && !core.has(id) && !u.scriptIds.includes(id));
+        if (hits.length > 1 || !hits[0].box) record('old-split', { old: hits.map((a) => (a.box ? a.tex : a.ch)).join(' '), missing: missing.length });
+        else {
+          const oldTex = hits[0].tex;
+          if (extra.length) record('old-wide', { old: oldTex, extra: extra.length });
+          else if (missing.length) record('old-dropped-part', { old: oldTex, missing: missing.length });
+          else if (norm(oldTex) === norm(u.coreTex)) record('agree');
+          else record('differ', { old: oldTex, l3core: u.coreTex });
+        }
+      }
+    }
+    // 上下标关系：L3 挂的宿主、角色和旧引擎 buildItems 的决定逐个比。
+    u.scripts.forEach((x) => {
+      stats.scriptRel.total += 1;
+      const childIds = new Set(x.child.ids);
+      const oldAtom = x.child.orig && old.has(x.child.orig) ? x.child.orig : u.oldOut.find((a) => (a.src || []).some((id) => childIds.has(id)));
+      const rec = oldAtom ? old.get(oldAtom) : null;
+      let kind;
+      if (!oldAtom) kind = 'old-missing';
+      else if (oldAtom.box && !rec && (oldAtom.src || []).some((id) => !childIds.has(id) && content(id))) kind = 'old-boxed';
+      else if (!rec) kind = 'old-base';
+      else {
+        const hostIds = new Set(u.node.ids);
+        const sameHost = rec.host && (rec.host === u.node.orig || (rec.host.src || []).some((id) => hostIds.has(id)));
+        kind = !sameHost ? 'host-diff' : rec.role !== x.role ? 'role-diff' : 'agree';
+      }
+      stats.scriptRel.kinds[kind] = (stats.scriptRel.kinds[kind] || 0) + 1;
+      if (kind === 'agree') stats.scriptRel.agree += 1;
+      else if (stats.diffs.length < 300) stats.diffs.push({ page: page.number, type: 'script-rel', kind, role: x.role, child: x.child.t === 'leaf' ? x.child.ch : x.child.t, host: u.node.t === 'leaf' ? u.node.ch : u.node.t, l3: u.tex, rival: x.rival, ids: x.child.ids.slice(0, 4) });
+    });
+  });
+  page.l3stats = { treeDup: L.treeDup || 0, dupExamples: L.dupExamples || [], regions: L.regions, skippedScan: L.skippedScan, rulesNotFraction: L.rulesNotFraction, dupIds: L.dupIds, oldDupIds: L.oldDupIds, nodes: L.nodes, ...stats };
+  page.l3 = null;
+}
 function atlasFates(page) {
   return page.nodes.map((node) => {
     if (page.used.has(node.id)) return { node, fate: 'used' };
@@ -6367,8 +6900,23 @@ function atlasSummary() {
     Object.entries(page.l2.kinds).forEach(([k, v]) => { l2.kinds[k] = (l2.kinds[k] || 0) + v; });
     page.l2.diffs.forEach((d) => { if (l2.diffs.length < 200) l2.diffs.push({ page: page.number, ...d }); });
   });
+  // L3 影子：结构单元按类型的对照计数、上下标关系对照、互斥检查；差异最多 300 条，每条带结构树和证据。
+  const l3 = { regions: 0, skipped_scan: 0, rules_not_fraction: 0, dup_ids: 0, old_dup_ids: 0, nodes: {}, units: 0, by_type: {}, script_rel: { total: 0, agree: 0, kinds: {} }, diffs: [] };
+  ATLAS.pages.forEach((page) => {
+    const x = page.l3stats;
+    if (!x) return;
+    l3.tree_dup = (l3.tree_dup || 0) + x.treeDup;
+    l3.regions += x.regions; l3.skipped_scan += x.skippedScan; l3.rules_not_fraction += x.rulesNotFraction; l3.dup_ids += x.dupIds; l3.old_dup_ids += x.oldDupIds; l3.units += x.units;
+    Object.entries(x.nodes).forEach(([k, v]) => { l3.nodes[k] = (l3.nodes[k] || 0) + v; });
+    Object.entries(x.byType).forEach(([t, b]) => { const o = l3.by_type[t] || (l3.by_type[t] = {}); Object.entries(b).forEach(([k, v]) => { o[k] = (o[k] || 0) + v; }); });
+    l3.script_rel.total += x.scriptRel.total; l3.script_rel.agree += x.scriptRel.agree;
+    Object.entries(x.scriptRel.kinds).forEach(([k, v]) => { l3.script_rel.kinds[k] = (l3.script_rel.kinds[k] || 0) + v; });
+    x.diffs.forEach((d) => { if (l3.diffs.length < 300) l3.diffs.push(d); });
+    if (!l3.dup_examples) l3.dup_examples = [];
+    (x.dupExamples || []).forEach((d) => { if (l3.dup_examples.length < 30) l3.dup_examples.push({ page: page.number, ...d }); });
+  });
   return { version: ATLAS.version, pages, routes, by_kind: byKind, dropped_content: dropped.length, dropped: dropped.slice(0, 300),
-    glyph_evidence_counts: glyphCounts, glyph_evidence: glyphs.slice(0, 300), l1, l2 };
+    glyph_evidence_counts: glyphCounts, glyph_evidence: glyphs.slice(0, 300), l1, l2, l3 };
 }
 
 function layoutRows(layout, viewport, number) {
@@ -6543,12 +7091,17 @@ function layoutRows(layout, viewport, number) {
     const brackets = bracketAtoms(regionBrackets[k]);
     if (atlas) atlasAttach(brackets, ['k']);
     let region = stage('stacks', [...accented], mergeStacks(accented)).concat(brackets);
+    // ATLAS III P5：L3 影子在旧引擎改动这些原子之前留一份副本（orig 指回原子本身），旧引擎这一区域做完后再建树。
+    const l3in = atlas && !off.l3Shadow ? region.map((a) => ({ ...a, orig: a })) : null;
     region = stage('rules', [...region], applyRules(region, regionRules[k], layout.bars, regionRadicals[k]));
     region = stage('bigOperators', [...region], applyBigOperators(region, layout.rules));
     region = stage('delimiters', [...region], applyDelimiters(region));
+    if (l3in) atlasL3Region(atlas, l3in, regionRules[k], regionRadicals[k], layout.diagonals || [], [...region]);
     list.push(...region);
   });
   list = stage('tables', [...list], applyTables(list, layout.rules, layout.bars, layout.figures));
+  // L3 影子：后面整理成表格的字（公式表、分布表）旧引擎在这一步才排，和区域级的结构不同口径，对照时单列。
+  if (atlas && atlas.l3) atlas.l3.tableIds = new Set(list.filter((a) => a.box && /^\\begin\{array\}/.test(a.tex || '')).flatMap((a) => a.src || []));
   const rows = [];
   const footers = [];
   const lineList = splitLines(list);
@@ -6650,6 +7203,7 @@ function layoutRows(layout, viewport, number) {
       else if ('rbqkf'.includes(node.kind) && !atlas.used.has(node.id)) atlasExclude([node.id], node.kind === 'f' ? 'figure-region' : 'structure-unused');
     });
     atlas.objs = [];
+    atlasL3Compare(atlas);
     atlasL2Compare(atlas);
     atlasEndPage();
   }

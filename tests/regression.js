@@ -637,6 +637,9 @@
     // ATLAS III P2：Word 卷不建 ATLAS 证据图；排在 PDF 后面跑时，不能留着那份 PDF 的 ATLAS 页面。
     { file: 'Legac/2017-legac-exam-1.docx', corpus: true, after: 'Legac/2017-legac-exam-1.pdf', atlasIsolated: true, note: 'ATLAS 证据图按文件隔离', checks: [] },
     { file: 'Legac/2017-legac-exam-1.pdf', corpus: true, after: 'MAV/2008 MAV Exam 1.pdf', atlasIsolated: true, note: 'ATLAS 证据图按文件隔离（PDF 接 PDF）', checks: [] },
+    // ATLAS III P5：L3 影子结构树。原页核对：p16 y²/3（旧引擎排成 2 f）、p6 (y−3)²/6（旧引擎把 y 当下标、括号断开）——L3 结构对；
+    // 字形 y 读成 f 是 L0 的字体编码问题，两套引擎一样，这里只锁结构。
+    { file: '2010/MAV/2010 MAV Trial Exam 2.pdf', corpus: true, note: 'ATLAS III P5：L3 影子互斥与已核结构样本', l3: { units: 200, agree: { frac: 70 }, has: ['\\frac{f^{2}}{3}', '\\frac{( f - 3 )^{2}}{6}'] }, checks: [] },
     // ATLAS III P3：宽轮廓里的函数名。sec( 宽 18.4 也剥括号；一条轮廓里画了几个词（sin…cos、= 和 +）按词读；
     // 函数名在词首、词尾（8log）其余逐块严格认；log 的 e 下标照旧。
     { file: 'MAV/2009 (CAS) MAV Exam 2.pdf', corpus: true, note: 'ATLAS III P3：宽轮廓按词读（log 选项）', checks: [
@@ -761,6 +764,22 @@
     if (item.scoredB !== undefined) {
       const count = list.filter((q) => (q.section || '').endsWith('B')).flatMap((q) => q.sub_parts.filter((p) => p.marks)).length;
       if (count !== item.scoredB) failures.push(`B 区计分小问 ${count}，应为 ${item.scoredB}`);
+    }
+    // l3：ATLAS III P5 的 L3 影子结构树（不改输出）。互斥（同一叶子不进两个结构、同一处墨迹不用两次）、
+    // 结构单元数量下限、某类结构和旧引擎一致的下限、某些 L3 写法要出现在差异记录里（旧引擎拆开或排错、L3 结构对的已核原页样本）。
+    if (item.l3) {
+      const l3 = ((state.meta || {}).atlas_l0 || {}).l3;
+      if (!l3) failures.push('没有 L3 影子记录');
+      else {
+        if (l3.tree_dup) failures.push(`L3 树里有 ${l3.tree_dup} 个节点被两个结构共用`);
+        if (l3.dup_ids > l3.old_dup_ids) failures.push(`L3 同一墨迹用了两次：${l3.dup_ids}（旧引擎 ${l3.old_dup_ids}）`);
+        if (item.l3.units && l3.units < item.l3.units) failures.push(`L3 结构单元 ${l3.units} 少于 ${item.l3.units}`);
+        Object.entries(item.l3.agree || {}).forEach(([type, min]) => {
+          const got = ((l3.by_type || {})[type] || {}).agree || 0;
+          if (got < min) failures.push(`L3 ${type} 和旧引擎一致 ${got} 少于 ${min}`);
+        });
+        (item.l3.has || []).forEach((tex) => { if (!(l3.diffs || []).some((d) => d.l3 === tex)) failures.push(`L3 差异记录里没有 ${tex}`); });
+      }
     }
     // atlasIsolated：ATLAS 证据图只能是这一份卷的（前一份卷的页面不能留下）。全局页面数必须等于这份卷记下的页数，没有记就是 0。
     if (item.atlasIsolated && ATLAS.pages.size !== (((state.meta || {}).atlas_l0 || {}).pages || 0)) failures.push(`ATLAS 留着别的卷的 ${ATLAS.pages.size} 页`);
