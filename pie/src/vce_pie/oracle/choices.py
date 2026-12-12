@@ -157,7 +157,6 @@ def choice(topic, seed, figure=False, parameter=None):
     if len(set(opts)) != 5:
         raise ValueError("Colliding error models")
     order = rng.sample(range(5), 5)
-    reasons = [proof, *errors]
     scale = a if figure and topic != "graph" else None
     channel = topic if scale else "none"
     if scale and topic == "probability":
@@ -173,6 +172,7 @@ def choice(topic, seed, figure=False, parameter=None):
         proof = "Adjacent maxima are one cycle apart. Subtract their horizontal coordinates."
     elif scale:
         stem = "Let a be the positive zero of the graphed function. " + stem
+    reasons = [proof, *errors]
     return Choice(
         stem,
         tuple(opts[i] for i in order),

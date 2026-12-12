@@ -53,7 +53,11 @@ class Daedalus(unittest.TestCase):
         ):
             for graph in (False, True):
                 issue(plan("E1", topic, 3, 7, graph, 15))
+        for topic in ("piecewise", "motion", "density", "optimisation"):
+            for figure in (True, False):
+                for n in (4, 5, 6):
+                    issue(plan("B", topic, n, 2 * n + 1, figure, 12))
         with self.assertRaises(ValueError):
-            plan("B", "piecewise", 5, 12, False, 1)
+            plan("B", "piecewise", 5, 16, False, 1)
         with self.assertRaises(ValueError):
             plan("A", "domain", 2, 1, False, 1)

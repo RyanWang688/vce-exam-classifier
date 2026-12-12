@@ -1,24 +1,36 @@
 """Monochrome vector editions. Each page is also a standalone blind handoff."""
 
+import re
+
 import pymupdf as pdf
 
+from .applications import Diagram
 from .choices import Choice
 from .local_law import Contact
 
 
 def render(items, teacher=False):
     doc = pdf.open()
+    fonts = {
+        name: pdf.Font(fontfile="C:/Windows/Fonts/" + path)
+        for name, path in [("Body", "cambria.ttc"), ("Bold", "cambriab.ttf")]
+    }
     for number, item in enumerate(items, 1):
         page = doc.new_page(width=595, height=842)
 
+        for face, f in fonts.items():
+            page.insert_font(fontname=face, fontbuffer=f.buffer)
+
         def put(x, y, text, size=12, bold=False, page=page):
-            font = "hebo" if bold else "helv"
+            font = "Bold" if bold else "Body"
+            text = (
+                str(text).replace(">=", "≥").replace("<=", "≤").replace("sqrt(", "√(")
+            )
+            text = re.sub(r"(?<![A-Za-z])pi(?![A-Za-z])", "π", text)
+            text = re.sub(r"\^([12345])", lambda match: " ¹²³⁴⁵"[int(match[1])], text)
             line = ""
             for word in str(text).split():
-                if (
-                    pdf.get_text_length(line + word, fontname=font, fontsize=size)
-                    > 540 - x
-                ):
+                if fonts[font].text_length(line + word, fontsize=size) > 540 - x:
                     page.insert_text(
                         (x, y), line.rstrip(), fontsize=size, fontname=font
                     )
@@ -163,8 +175,40 @@ def render(items, teacher=False):
                     9,
                 )
         else:
-            if not teacher:
-                c = item.model.figure
+            c = item.model.figure
+            if isinstance(c, Diagram) and not teacher:
+                y += 148
+                if c.kind == "motion":
+                    axis(135, y - 90, 460, y - 135)
+                    page.draw_line((135, y - 90), (135, y), width=0.65)
+                    curve([(135, y - 10), (405, y - 90)])
+                    put(99, y - 8, -c.level, 11)
+                    put(403, y - 75, c.size, 11)
+                    put(460, y - 85, "t", 11)
+                    put(120, y - 134, "v", 11)
+                elif c.kind == "density":
+                    axis(135, y, 453, y - 135)
+                    pts = [(135 + 2 * i, y - 120 * (i / 140) ** 2) for i in range(141)]
+                    page.draw_polyline(
+                        pts[:71] + [(275, y)], closePath=True, fill=(0.84,), width=0.5
+                    )
+                    curve(pts)
+                    page.draw_line((415, y - 120), (415, y), width=0.8)
+                    put(100, y - 127, "f(x)", 11)
+                    put(126, y + 15, "0", 10)
+                    put(413, y + 15, c.size, 11)
+                    put(452, y + 4, "x", 11)
+                else:
+                    page.draw_line((100, y - 110), (455, y - 110), width=4)
+                    curve(
+                        [(137, y - 110), (137, y - 15), (412, y - 15), (412, y - 110)]
+                    )
+                    put(252, y - 122, "wall", 11)
+                    put(118, y - 60, "x", 11)
+                    put(425, y - 60, "x", 11)
+                    put(190, y + 5, f"Total fence length = {4 * c.size} m", 11)
+                y += 48
+            elif c and not teacher:
                 y += 168
                 axis(135, y, 453, y - 153)
                 put(110, y + 4, "0", 10)
@@ -209,4 +253,5 @@ def render(items, teacher=False):
             + str(number),
             9,
         )
+    doc.subset_fonts()
     return doc.tobytes(deflate=True, garbage=4)

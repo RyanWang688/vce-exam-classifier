@@ -8,7 +8,6 @@ from pathlib import Path
 
 from vce_pie.oracle.choices import TOPICS, choice
 from vce_pie.oracle.daedalus import issue, plan, verify
-from vce_pie.oracle.reservoir import design
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -16,21 +15,34 @@ ROOT = Path(__file__).resolve().parents[2]
 def batch(dest):
     dest.mkdir(parents=True, exist_ok=True)
     longs = [
-        design(
-            120 + i,
-            [4, 5, 6, 5][i % 4],
-            [9, 12, 14, 11][i % 4],
-            goal=["capacity", "excess", "reserve"][i % 3],
-            power=2 + i % 2,
+        plan("B", topic, n, marks, visual, 120 + i, goal=goal)
+        for i, (topic, n, marks, visual, goal) in enumerate(
+            [
+                ("piecewise", 5, 12, True, "capacity"),
+                ("density", 4, 9, True, None),
+                ("motion", 5, 12, True, None),
+                ("optimisation", 6, 14, True, None),
+                ("piecewise", 4, 9, True, "excess"),
+                ("density", 6, 14, False, None),
+                ("motion", 4, 9, False, None),
+                ("optimisation", 5, 11, False, None),
+                ("piecewise", 6, 14, True, "reserve"),
+                ("density", 5, 12, True, None),
+            ]
         )
-        for i in range(10)
     ]
     choices = [
         choice(t, 70 + 2 * i + j, j == 1 or t == "graph")
         for i, t in enumerate(TOPICS)
         for j in (0, 1)
     ]
-    for kind, items in [("A", choices), ("B", longs)]:
+    short = [
+        plan("E1", topic, 3, 7, i % 2 == 0, 20 + i)
+        for i, topic in enumerate(
+            ["rational", "inverse", "periodic", "logarithm", "exponential", "tangent"]
+        )
+    ]
+    for kind, items in [("E1", short), ("A", choices), ("B", longs)]:
         for role, raw in zip(("student", "teacher"), verify(items), strict=True):
             (dest / f"{kind}-{role}.pdf").write_bytes(raw)
     blind = dest / "student-only"

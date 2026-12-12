@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATHENA · 命题工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192d2a;background:#ecefea;font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:17px 4vw;background:#112e2a;color:white}
+strong{font:22px Georgia;letter-spacing:4px}header span{margin-left:auto;color:#cae7da;font-size:12px}
+main{display:grid;grid-template-columns:360px 1fr;max-width:1370px;margin:auto}
+form{padding:28px;background:#fff;min-height:calc(100vh - 68px)}h1{font:26px Georgia,"Microsoft YaHei";margin:0 0 20px}
+label{display:block;margin:0 0 14px;font-size:13px;font-weight:600}select,input,textarea,button,a{font:inherit;border:1px solid #bdcac5;border-radius:5px;background:white;color:inherit;padding:9px 12px}
+input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:5px;font-weight:400;min-width:0}
+textarea{resize:vertical}input[type=checkbox]{accent-color:#125942}
+button,a{cursor:pointer;text-decoration:none}button:hover,a:hover{border-color:#105943}
+button[aria-pressed=true],form button{color:white;background:#155a47;border-color:#155a47}
+form button{width:100%;padding:12px;font-weight:600;margin:6px 0}button:disabled{opacity:.6}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+section{padding:24px clamp(16px,4vw,64px);min-width:0}
+nav{margin-bottom:14px}a{margin-left:auto;font-size:14px}small,p{font-size:13px;color:#49615a}
+#status{color:#175740;min-height:23px}#status.error{color:#9e3215}
+img{width:100%;max-width:790px;display:block;margin:auto;box-shadow:0 2px 12px #15261a18}
+[hidden]{display:none}footer{font-size:12px;color:#815128;margin:10px 0 18px}
+@media(max-width:780px){main{display:block}form{min-height:0}section{padding-top:18px}header span{display:none}}
+</style>
+<header><strong>ATHENA</strong> 命题工作台 <span>METHODS &nbsp; / &nbsp; DEVELOPMENT &nbsp; · &nbsp; HOLD</span></header>
+<main><form id="settings">
+<h1>试题设计</h1>
+<label>课程<select><option>VCE Mathematical Methods</option></select></label>
+<label>考试形式<select name="form" id="mode"><option value="B">Exam 2 · Section B</option><option value="A">Exam 2 · Section A</option><option value="E1">Exam 1</option></select></label>
+<div class="row"><label>知识点<select name="topic" id="subject"></select></label>
+<label>难度估计<select name="difficulty"><option value="auto">自动估计</option><option value="low">低</option><option value="middle">中</option><option value="high">高</option></select></label></div>
+<div class="row"><label>小问数<input required type="number" name="parts" min="1" max="6"></label><label>总分<input type="number" name="marks" required min="1" max="18"></label></div>
+<div class="row"><label><input type="checkbox" name="figure"> 必须有图</label><label><input type="checkbox" name="context"> 要求现实情景</label></div>
+<label>命题要求<textarea name="brief" rows="3" maxlength="250" placeholder="可填知识点、小问数、分值。流量题可指定储备、容量或溢出。"></textarea></label>
+<div class="row"><label>生成种子<input type="number" min="0" max="999999" name="seed" value="791" required></label>
+<label id="param">模型参数<input type="number" name="parameter" placeholder="自动"></label></div>
+<small id="help"></small>
+<button id="generate">生成并复算</button>
+<p>只校验已识别的约束。请核对预览中的情景和教学目标。难度尚未经教师校准。</p>
+</form>
+<section>
+<nav><button id="student">学生版</button><button id="teacher">教师版</button><a id="download" hidden>下载 PDF ↓</a></nav>
+<div role="status" id="status"></div>
+<footer>原创性待审 &nbsp; / &nbsp; NEXUS 整题验证未接通 &nbsp; / &nbsp; 仅限研发</footer>
+<img id="page" alt="当前试题的 PDF 第一页" hidden>
+</section></main>
+<script>
+const [forms,topics]=/*CONFIG*/;
+const $=id=>document.getElementById(id), form=$('settings'),fields=form.elements
+let current,version=0
+function clearPreview(){
+ version++;current=null;$('page').hidden=true;$('download').hidden=true;$('download').removeAttribute('href');$('status').textContent='设置已更改，请重新生成。'
+}
+function help(){
+ const key=$('subject').value, mode=$('mode').value
+ $('help').textContent=mode==='B'?(key==='piecewise'?'切换时流量 H，4–60':'模型尺度，3–10')+' · 4–6 问':mode==='A'?'题设尺度，3–8 · 单选 1 分':'内层斜率，2–6 · 2 或 3 问'
+ fields.parameter.value=''
+ fields.context.checked=mode==='B'
+ fields.figure.checked=mode!=='A'||key==='graph'
+}
+function configure(){
+ const m=$('mode').value
+ $('subject').replaceChildren(...forms[m].split(' ').map(k=>new Option(topics[k],k)))
+ ;[fields.parts.value,fields.marks.value]=({A:[1,1],B:[5,12],E1:[3,7]})[m]
+ fields.brief.value='';fields.difficulty.value='auto';help()
+}
+function show(role){
+ for(const r of ['teacher','student']) $(r).setAttribute('aria-pressed',r===role)
+ if(!current)return
+ $('page').src='data:image/png;base64,'+current[role][0];$('page').hidden=false
+ const link=$('download');link.hidden=false;link.download='Athena-'+role+'.pdf';link.href='data:application/pdf;base64,'+current[role][1]
+}
+form.oninput=clearPreview;$('mode').onchange=configure;$('subject').onchange=help
+$('student').onclick=()=>show('student');$('teacher').onclick=()=>show('teacher')
+form.onsubmit=async e=>{
+ e.preventDefault();clearPreview();const ticket=version, status=$('status')
+ const payload=Object.fromEntries(new FormData(form));for(const key of ['figure','context'])payload[key]=fields[key].checked
+ status.className='';status.textContent='正在生成并回读学生 PDF…';$('generate').disabled=true
+ try{
+ const res=await fetch('/author',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+ const data=await res.json();if(ticket!==version)return
+ if(!res.ok)throw Error(data.error)
+ current=data;status.textContent='本地复算一致 · '+data.level+'  /  '+(data.matched.join(' · ')||'使用表单设置');show('student')
+ }catch(err){if(ticket===version){status.className='error';status.textContent=err.message}}
+ finally{$('generate').disabled=false}
+}
+configure();form.requestSubmit()
+</script></html>

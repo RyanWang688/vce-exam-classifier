@@ -18,7 +18,7 @@ def number(pattern, text):
     return F(found[1])
 
 
-def solve_long(page, text, paths):
+def read_rate_axes(page, text, paths):
     traces = [p for p in paths if len(p) > 10]
     need(len(traces) == 1)
     points = [traces[0][0][1]] + [line[2] for line in traces[0]]
@@ -50,16 +50,34 @@ def solve_long(page, text, paths):
             for t, x, y in labels
         )
     )
+    need(base > points[-1].y)
+    return h, T, points, base, x0
+
+
+def solve_long(page, text, paths):
+    if "Delivery time" in text or "trolley" in text or "rectangular nursery" in text:
+        return solve_applied(text, paths)
+    if "halfway through" in text:
+        h, T = (int(number(k + r" = (\d+)", text)) for k in ("H", "T"))
+        points = []
+    else:
+        h, T, points, base, x0 = read_rate_axes(page, text, paths)
     p = int(number(r"\(t/T\)\^(\d+)", text))
     q = int(number(r"k u\^(\d+)", text))
     L = number(r"next (\d+)", text)
     total = number(r"admits ([\d/]+)", text)
     pump = number(r"removes ([\d/]+)", text)
+    units = re.findall(r"(kilolitres|litres) per (minute|hour|second)", text)
+    need(
+        len(units) == 2
+        and units[0] == units[1]
+        and f"Time t is in {units[0][1]}s" in text
+    )
+    need(f"next {L} {units[0][1]}s" in text and f"admits {total} {units[0][0]}" in text)
     t, k = s.symbols("t k", real=True)
     law = h * (t / T) ** p
     if "H[2 -" in text:
         law = 2 * h - law
-    need(base > points[-1].y)
     for pt in points:
         arg = (pt.x - x0) * T / (points[-1].x - x0)
         need(
@@ -83,7 +101,11 @@ def solve_long(page, text, paths):
     else:
         need("capacity" in text and first + min(values) >= 0)
         answer = first + max(values)
-    results = [f"{T}, {h}", str(first), str(coeff)]
+    results = [
+        f"{T}, {h}" if points else str(law.subs(t, s.Rational(T, 2))),
+        str(first),
+        str(coeff),
+    ]
     if "net rate in stage two" in text:
         results.append(f"{net.subs(t, 0)} + ({coeff})u^{q}")
     if "elapsed time" in text:
@@ -92,6 +114,93 @@ def solve_long(page, text, paths):
     marks = list(map(int, re.findall(r"\[(\d+)\]", text)))
     need(len(results) == len(marks) and sum(marks) == number(r"(\d+) marks", text))
     return results
+
+
+def solve_applied(text, paths):
+    x = s.Symbol("x", real=True)
+    results = []
+    if "Delivery time" in text:
+        if "boundary" in text:
+            b = number(r"f\(x\) 0 (\d+) x", text)
+            (trace,) = [v for v in paths if len(v) > 100]
+            need(trace[0][1].y > trace[-1][2].y)
+        else:
+            b = number(r"Here b = (\d+)", text)
+        k = 1 / s.integrate(x**2, (x, 0, b))
+        cutoff = number(r"X > ([\d/]+)", text)
+        tail = s.integrate(k * x**2, (x, cutoff, b))
+        results.extend([k, tail])
+        if "mean delivery" in text:
+            results.append(s.integrate(k * x**3, (x, 0, b)))
+        w = s.Rational(number(r"probability ([\d/]+)", text))
+        left = w * tail
+        right = (1 - w) * (b - cutoff) / b
+        results.append(left + right)
+        if "Given a late" in text:
+            results.append(left / (left + right))
+        results.append(2 * left * right / (left + right) ** 2)
+    elif "trolley" in text:
+        if "graph" in text:
+            h, T = map(int, re.search(r"motion\. -(\d+) (\d+) t v", text).groups())
+            (line,) = [
+                v[0]
+                for v in paths
+                if len(v) == 1 and v[0][1].x != v[0][2].x and v[0][1].y != v[0][2].y
+            ]
+            need(
+                line[1].y > line[2].y
+                and any(
+                    len(v) == 1 and v[0][1].y == line[2].y == v[0][2].y for v in paths
+                )
+            )
+        else:
+            h, T = (
+                int(number(r"v\(0\) = -(\d+)", text)),
+                int(number(r"T = (\d+)", text)),
+            )
+        end = number(r"t <= (\d+)", text)
+        slope = s.Rational(h, T)
+        velocity = slope * (x - T)
+        position = s.integrate(velocity, x)
+        results.extend([slope, -position.subs(x, T)])
+        if "total distance" in text:
+            results.append(s.integrate(abs(velocity), (x, 0, end)))
+        finish = position.subs(x, end)
+        results.append(finish)
+        if "reversal time" in text:
+            results.append(s.solve(velocity + number(r"when d = ([\d/]+)", text), x)[0])
+        lower, upper = map(
+            int, re.search(r"between (-\d+) and (\d+) metres", text).groups()
+        )
+        limit = (upper - finish) / end
+        need(0 <= limit <= h and position.subs(x, T) >= lower)
+        results.append(limit)
+    else:
+        if "diagram" in text:
+            width = int(number(r"length = (\d+)", text))
+            need(any(len(v) == 3 for v in paths))
+        else:
+            width = int(number(r"are (\d+) metres", text))
+        area = x * (width - 2 * x)
+        top = s.solve(s.diff(area, x), x)[0]
+        results.extend([f"x({width} - 2x), 0 < x < {width // 2}", top])
+        if "area fall" in text:
+            results.append(area.subs(x, top) - area.subs(x, top + 1))
+        margin = number(r"path of width ([\d/]+)", text)
+        revised = (x - margin) * (width - 2 * x)
+        opt = s.solve(s.diff(revised, x), x)[0]
+        results.append(opt)
+        if "that maximum" in text:
+            results.append(revised.subs(x, opt))
+        bound = number(r"at least ([\d/]+)", text)
+        results.append(
+            ", ".join(
+                str(j) for j in range(1, width // 2) if revised.subs(x, j) >= bound
+            )
+        )
+    marks = list(map(int, re.findall(r"\[(\d+)\]", text)))
+    need(len(results) == len(marks) and sum(marks) == number(r"(\d+) marks", text))
+    return list(map(str, results))
 
 
 def solve_choice(page, raw, paths):
@@ -220,14 +329,17 @@ def solve_choice(page, raw, paths):
             for o in opts
         ]
     elif "maximises" in stem:
-        vertex = n(r"n - (\d+)") + F(7, 10)
-        answer = max(range(21), key=lambda z: 100 - (z - vertex) ** 2)
+        vertex = n(r"n - (\d+)") + number(r" - (0\.\d+)\)", stem)
+        lower, upper = map(int, re.search(r"from (\d+) to (\d+)", stem).groups())
+        need(0 <= lower < upper <= 100)
+        objective = {z: -((z - vertex) ** 2) for z in range(lower, upper + 1)}
+        (answer,) = [z for z, v in objective.items() if v == max(objective.values())]
         opts = list(map(F, opts))
     elif "pupils" in stem or "trials" in stem:
         answer = (
             F(n(r"(\d+) study both"), n(r"(\d+) study art"))
             if "pupils" in stem
-            else F(n(r"(\d+) independent"), 3)
+            else n(r"(\d+) independent") * number(r"success probability ([\d/]+)", stem)
         )
         opts = list(map(F, opts))
     else:
@@ -326,7 +438,17 @@ def read(data):
     with pdf.open(stream=data, filetype="pdf") as doc:
         out = []
         for page in doc:
-            raw = page.get_text()
+            raw = (
+                page.get_text()
+                .replace("\xa0", " ")
+                .replace("‑", "-")
+                .replace("≥", ">=")
+                .replace("≤", "<=")
+                .replace("π", "pi")
+                .replace("√(", "sqrt(")
+            )
+            for i, symbol in enumerate("¹²³⁴⁵", 1):
+                raw = raw.replace(symbol, "^" + str(i))
             need("STUDENT" in raw and "TEACHER" not in raw)
             need(
                 all(

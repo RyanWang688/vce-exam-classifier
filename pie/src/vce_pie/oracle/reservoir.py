@@ -29,7 +29,7 @@ class Profile:
         return self.height * (2 - z if self.falling else z)
 
 
-def design(seed, parts=5, marks=12, height=None, goal=None, power=None):
+def design(seed, parts=5, marks=12, height=None, goal=None, power=None, figure=True):
     if parts not in (4, 5, 6) or not 2 * parts - 1 <= marks <= 3 * parts - 2:
         raise ValueError("Choose 4-6 parts with 2n-1 to 3n-2 marks.")
     rng = Random(seed)
@@ -60,7 +60,7 @@ def design(seed, parts=5, marks=12, height=None, goal=None, power=None):
     delta = (h - drain) * root + k * root ** (q + 1) / (q + 1)
     spill = delta if goal == "excess" else 0
     if sign < 0 and a + b - spill < drain * L:
-        return design(seed + 1, parts, marks, h, goal, p)
+        return design(seed + 1, parts, marks, h, goal, p, figure)
     site, unit, time = rng.choice(
         [
             ("A nursery stores rainwater", "litres", "minute"),
@@ -76,6 +76,14 @@ def design(seed, parts=5, marks=12, height=None, goal=None, power=None):
         f"For the next {L} {time}s it is H + k u^{q}, where u = t - T. "
         "There is no loss or outflow during this trial."
     )
+    if not figure:
+        context = context.replace(
+            "The graph shows the first stage of inflow", "Inflow is measured"
+        ).replace(
+            "The right endpoint is (T, H).",
+            f"The initial stage lasts T = {T} {time}s and its final rate is H = {h}.",
+        )
+        chart = None
     rows = []
 
     def add(name, text, result, steps, alt, uses):
@@ -83,10 +91,16 @@ def design(seed, parts=5, marks=12, height=None, goal=None, power=None):
 
     add(
         "calibrate",
-        "Find T and H.",
-        f"{T}, {h}",
-        ["Read the terminal abscissa", "Read its ordinate"],
-        "Project the endpoint onto both scales.",
+        "Find T and H." if figure else "Find the rate halfway through stage one.",
+        f"{T}, {h}"
+        if figure
+        else str(F(h * (2 ** (p + 1) - 1 if falling else 1), 2**p)),
+        ["Read the terminal abscissa", "Read its ordinate"]
+        if figure
+        else ["Set t = T/2", "Evaluate the rate"],
+        "Project the endpoint onto both scales."
+        if figure
+        else "Use the fraction of elapsed stage time.",
         (),
     )
     add(
@@ -99,7 +113,7 @@ def design(seed, parts=5, marks=12, height=None, goal=None, power=None):
             "Evaluate with units",
         ],
         "Scale time to [0,1] and multiply the mean rate by T.",
-        (0,),
+        (0,) if figure else (),
     )
     add(
         "inverse",

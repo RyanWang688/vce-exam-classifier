@@ -1,0 +1,184 @@
+"""Local Methods authoring. No persistent student data or outbound services."""
+
+import base64
+import json
+import re
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+import pymupdf
+from vce_pie.oracle.daedalus import issue, plan
+
+TOPICS = {
+    "piecewise": "分段",
+    "density": "密度",
+    "motion": "运动",
+    "optimisation": "优化",
+    "inverse": "反函数",
+    "rational": "有理函数",
+    "logarithm": "对数",
+    "tangent": "切线",
+    "chain-rule": "链式",
+    "polynomial": "多项式",
+    "exponential": "指数",
+    "periodic": "周期",
+    "probability": "条件概率",
+    "binomial": "二项",
+    "range": "值域",
+    "domain": "定义域",
+    "graph": "图像选择",
+    "logic": "逻辑",
+    "derivative": "导数",
+    "parameter": "参数范围",
+}
+FORMS = {
+    "B": "piecewise density motion optimisation",
+    "E1": "inverse rational logarithm tangent chain-rule polynomial exponential periodic",
+    "A": "range parameter derivative graph probability logic domain optimisation binomial periodic",
+}
+CONTEXT = {"probability", "binomial", "density", "motion", "piecewise", "optimisation"}
+
+
+def author(payload):
+    text = payload.get("brief", "").strip().lower()
+    form = payload["form"]
+    topic = payload["topic"]
+    if topic not in FORMS[form].split():
+        raise ValueError("当前卷式不支持这个主题。")
+    parts, marks, seed = (int(payload[k]) for k in ("parts", "marks", "seed"))
+    height = int(payload["parameter"]) if payload.get("parameter") else None
+    figure = payload["figure"]
+    if type(figure) is not bool or not 0 <= seed < 1000000:
+        raise ValueError("请检查图像开关和版本号。")
+    if payload["context"] and (
+        topic not in CONTEXT or form == "A" and topic == "optimisation"
+    ):
+        raise ValueError("该模型未提供现实情景，请取消情景要求或更换模型。")
+    matched = []
+    if text:
+        for name, word in TOPICS.items():
+            if name in text or word in text:
+                if name != topic:
+                    raise ValueError("要求与知识点冲突，请核对 " + word)
+                matched.append(name)
+        for pattern, value in [
+            (r"(\d+)\s*(?:个?小问|parts?)", parts),
+            (r"(\d+)\s*(?:分|marks?)", marks),
+        ]:
+            if match := re.search(pattern, text):
+                if int(match[1]) != value:
+                    raise ValueError("文字中的分值或小问数与设置冲突。")
+                matched.append(match[0])
+        if re.search(r"图像|graph|图表", text):
+            if bool(re.search("不要图|无图|no graph", text)) == figure:
+                raise ValueError("文字与图像设置冲突。")
+            matched.append("图像设置")
+        if re.search("积分|integral", text):
+            if topic not in ("piecewise", "density", "motion"):
+                raise ValueError("当前路线不支持积分。")
+            matched.append("积分")
+        for regex, f in [
+            (r"section\s*a", "A"),
+            (r"section\s*b", "B"),
+            (r"exam\s*1", "E1"),
+        ]:
+            if re.search(regex, text) and f != form:
+                raise ValueError("卷式要求冲突。")
+    goal = next(
+        (
+            k
+            for k, r in [
+                ("reserve", "储备|reserve"),
+                ("capacity", "容量|capacity"),
+                ("excess", "溢出|spill"),
+            ]
+            if re.search(r, text)
+        ),
+        None,
+    )
+    if goal:
+        if topic != "piecewise":
+            raise ValueError("储备、容量及溢出决策仅用于分段流量模型。")
+        matched.append(goal)
+    if text and not matched:
+        raise ValueError("未识别命题约束。请使用界面列出的主题或目标。")
+    difficulty = payload["difficulty"]
+    if (
+        difficulty == "low"
+        and form != "A"
+        or difficulty == "high"
+        and form != "B"
+        or difficulty == "middle"
+        and form != "E1"
+    ):
+        raise ValueError(
+            "当前研究样例仅覆盖基础选择、中阶短答和高阶建模。可选自动估计。"
+        )
+    q = plan(form, topic, parts, marks, figure, seed, parameter=height, goal=goal)
+    result = {
+        "matched": matched,
+        "level": {"A": "单步判别", "E1": "复合与迁移", "B": "更新模型与决策"}[form],
+    }
+    for label, data in zip(("student", "teacher"), issue(q), strict=True):
+        with pymupdf.open(stream=data, filetype="pdf") as doc:
+            image = doc[0].get_pixmap(matrix=pymupdf.Matrix(1.55, 1.55)).tobytes("png")
+        result[label] = [base64.b64encode(s).decode("ascii") for s in (image, data)]
+    return result
+
+
+class Studio(BaseHTTPRequestHandler):
+    def reply(self, status, kind, data):
+        self.send_response(status)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        if (
+            self.path != "/"
+            or self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}"
+        ):
+            return self.send_error(404)
+        page = Path(__file__).with_suffix(".html").read_text(encoding="utf8")
+        self.reply(
+            200,
+            "text/html; charset=utf-8",
+            page.replace("/*CONFIG*/", json.dumps([FORMS, TOPICS])).encode(),
+        )
+
+    def do_POST(self):
+        host = f"127.0.0.1:{self.server.server_port}"
+        if (
+            self.path != "/author"
+            or self.headers.get("Host") != host
+            or self.headers.get("Origin") != "http://" + host
+            or self.headers.get_content_type() != "application/json"
+        ):
+            return self.send_error(403)
+        try:
+            n = int(self.headers.get("Content-Length", "0"))
+            if not 0 < n < 4096:
+                raise ValueError("请求过长。")
+            result = author(json.loads(self.rfile.read(n)))
+        except (
+            TypeError,
+            ValueError,
+            KeyError,
+            ArithmeticError,
+            AssertionError,
+            IndexError,
+            AttributeError,
+        ) as e:
+            return self.reply(
+                422, "application/json", json.dumps({"error": str(e)}).encode()
+            )
+        self.reply(200, "application/json", json.dumps(result).encode())
+
+
+if __name__ == "__main__":
+    with HTTPServer(("127.0.0.1", 8765), Studio) as server:
+        print("ATHENA   http://127.0.0.1:8765", flush=True)
+        server.serve_forever()

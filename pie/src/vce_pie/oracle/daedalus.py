@@ -3,6 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .applications import applied
 from .booklet import render
 from .choices import Choice, choice
 from .examiner_author import Edition
@@ -24,10 +25,10 @@ def plan(
         return choice(topic, seed, figure, parameter)
     if form == "E1" and topic not in ("binomial", "conditional"):
         return contact(topic, seed, parts, marks, figure, parameter)
+    if form == "B" and topic in ("motion", "density", "optimisation"):
+        return applied(topic, seed, parts, marks, figure, parameter)
     if form == "B" and topic == "piecewise":
-        if not figure:
-            raise ValueError("The rate model needs a graph.")
-        return design(seed, parts, marks, parameter, goal)
+        return design(seed, parts, marks, parameter, goal, figure=figure)
     if parameter is not None or goal is not None:
         raise ValueError("No editable coefficient for this family.")
     mode = {"E1": "Exam 1", "B": "Exam 2 / B"}[form]

@@ -202,7 +202,7 @@ def publish(edition, output, teacher=False, axes_only=False):
                             y, f"Correct choice: {item.assessment.key}.", 10.3, True
                         )
                 else:
-                    dense = item.model.figure and len(item.assessment.parts) >= 5
+                    dense = item.model.figure and len(item.assessment.parts) >= 4
                     lines = (
                         (3 if part.marks >= 3 else 2)
                         if dense
