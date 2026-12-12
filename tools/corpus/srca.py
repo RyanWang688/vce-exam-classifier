@@ -182,6 +182,17 @@ def source_chars(pdf, q: dict, repeats: set, spans=None, figs_by_page=None):
         glyphish = [cv for cv in pg.curves if cv["top"] >= y0 and cv["bottom"] <= y1 and (cv["x1"] - cv["x0"]) < 2 * med and (cv["bottom"] - cv["top"]) < 2 * med]
         if len(glyphish) >= 5:
             routing["outline_glyphs"] += len(glyphish)
+        # tall drawn marks: integral signs, brackets and bars drawn as paths (identity unknown: weak evidence)
+        for cv in list(pg.curves) + [l for l in pg.lines if (l["bottom"] - l["top"]) > (l["x1"] - l["x0"])]:
+            h, w = cv["bottom"] - cv["top"], cv["x1"] - cv["x0"]
+            if not (cv["top"] >= y0 and cv["bottom"] <= y1 and 1.2 * med <= h <= 6 * med and w <= 0.8 * h):
+                continue
+            cx = (cv["x0"] + cv["x1"]) / 2 / W * 1000
+            cyy = (cv["top"] + cv["bottom"]) / 2 / H * 1000
+            if any(b[0] <= cyy <= b[2] and b[1] <= cx <= b[3] for b in fig_boxes):
+                continue
+            chars.append({"ch": "⟨tall⟩", "raw": "", "drawn": True, "infig": False, "font": "", "x0": cv["x0"], "x1": cv["x1"], "top": cv["top"],
+                          "bottom": cv["bottom"], "base": cv["bottom"], "size": med, "page": pno})
         # minus signs drawn as short rules: visual evidence of '-' (fraction bars have glyphs both above and below)
         cand = [rl for rl in list(pg.rects) + list(pg.lines) if rl["bottom"] - rl["top"] <= 1.5]
         col = collections.Counter((round(rl["x0"]), round(rl["x1"] - rl["x0"])) for rl in cand)
@@ -206,7 +217,7 @@ def source_chars(pdf, q: dict, repeats: set, spans=None, figs_by_page=None):
             below = any(mid - 0.5 <= c["top"] < mid + 1.2 * med for c in over)
             if above and below:
                 continue
-            chars.append({"ch": "-", "raw": "-", "drawn": True, "infig": False, "x0": rl["x0"], "x1": rl["x1"], "top": mid - 0.35 * med, "bottom": mid + 0.1 * med,
+            chars.append({"ch": "-", "raw": "-", "drawn": True, "infig": False, "font": "", "x0": rl["x0"], "x1": rl["x1"], "top": mid - 0.35 * med, "bottom": mid + 0.1 * med,
                           "base": mid + 0.25 * med, "size": med, "page": pno})
         # bitmaps that sit inside a text line: formulas set as pictures (Q2 class)
         for im in pg.images:
@@ -244,13 +255,34 @@ def source_chars(pdf, q: dict, repeats: set, spans=None, figs_by_page=None):
                 continue
             t = symbol_char(c["text"], c.get("fontname"))
             for ch in (unicodedata.normalize("NFKC", t) if t in ("ﬁ", "ﬂ", "ﬀ", "ﬃ", "ﬄ") else t):
-                chars.append({"ch": norm(ch), "raw": ch, "drawn": False, "infig": infig, "x0": c["x0"], "x1": c["x1"], "top": c["top"], "bottom": c["bottom"],
+                chars.append({"ch": norm(ch), "raw": ch, "drawn": False, "infig": infig, "font": (c.get("fontname") or "").split("+")[-1], "x0": c["x0"], "x1": c["x1"], "top": c["top"], "bottom": c["bottom"],
                               "base": base, "size": float(c.get("size") or (c["bottom"] - c["top"])), "page": pno})
     return chars, routing
 
 
 def drop_marks_words(chars):
-    """'2 marks' / '(3 marks)' margin notes are not part of the question text the pipeline keeps."""
+    """'2 marks' / '(3 marks)' margin notes are not part of the question text the pipeline keeps.
+    Matched per visual line in x order: in reading order the margin note interleaves with the body text."""
+    kill_ids = set()
+    lines = []
+    for c in sorted((c for c in chars if not c.get("drawn")), key=lambda c: (c["page"], c["base"])):
+        if lines and lines[-1][-1]["page"] == c["page"] and abs(c["base"] - lines[-1][-1]["base"]) <= 0.4 * c["size"]:
+            lines[-1].append(c)
+        else:
+            lines.append([c])
+    for ln in lines:
+        ln.sort(key=lambda c: c["x0"])
+        t = "".join(c["raw"] for c in ln)
+        for m in re.finditer(r"\(?\d+[\s\ufffd\u00a0]*marks?\)?|Total[\s\ufffd\u00a0]*\d+[\s\ufffd\u00a0]*marks?|\bmarks?\b", t, re.I):
+            kill_ids.update(id(ln[i]) for i in range(m.start(), m.end()))
+        # boxed mark counts (VCAA style): a lone 1-2 digit token closing the line, far from the text before it
+        tail = [c for c in ln if c["raw"].strip() and c["raw"].isprintable() and c["ch"] != "\ufffd" and id(c) not in kill_ids]
+        k = len(tail)
+        while k > 0 and tail[k - 1]["raw"].isdigit() and len(tail) - k < 2:
+            k -= 1
+        if 0 < k < len(tail) and tail[k]["x0"] - tail[k - 1]["x1"] >= 4 * tail[k]["size"]:
+            kill_ids.update(id(c) for c in tail[k:])
+    chars = [c for c in chars if id(c) not in kill_ids]
     s = "".join(c["raw"] for c in chars)
     kill = set()
     for m in re.finditer(r"\(?\d+\s*marks?\)?|Total\s*\d+\s*marks?", s, re.I):
@@ -354,10 +386,21 @@ def output_chars(text: str, rendered: dict, key: str):
                 for ch in wqd.CMD.sub(" ", seg[1]):
                     seq.append({"ch": norm(ch), "seg": i, "line": line, "r": None, "texfail": True})
                 continue
-            for ch, x0, y0, x1, y1, size in got["chars"]:
-                if ch in ZERO_WIDTH or (ch == "√" and y1 - y0 < 1):
-                    continue
+            NEG = {"=": "≠", "∈": "∉", "<": "≮", ">": "≯", "≤": "≰", "≥": "≱", "⊂": "⊄", "≡": "≢"}
+            chars = [c for c in got["chars"] if c[0] not in ZERO_WIDTH and not (c[0] == "√" and c[4] - c[2] < 1)]
+            k = 0
+            while k < len(chars):
+                ch, x0, y0, x1, y1, size = chars[k]
+                nxt = chars[k + 1] if k + 1 < len(chars) else None
+                # KaTeX draws \not as a separate glyph laid over the relation: compose it back
+                if ch == "\ue020" and nxt and nxt[0] in NEG and abs(nxt[1] - x0) < 0.5 * size:
+                    ch, x0, y0, x1, y1, size = (NEG[nxt[0]],) + tuple(nxt[1:])
+                    k += 1
+                elif ch in NEG and nxt and nxt[0] == "/" and nxt[1] < x1:
+                    ch = NEG[ch]
+                    k += 1
                 seq.append({"ch": norm(ch), "seg": i, "line": line, "r": (x0, y0, x1, y1, size, got["em"])})
+                k += 1
     return seq
 
 
@@ -383,7 +426,7 @@ def source_order(chars):
     return out
 
 
-def audit_question(rec, rendered):
+def audit_question(rec, rendered, bad_fonts=None):
     res = {"key": rec["key"], "routing": rec["routing"], "missing": [], "extra": [], "relation": [], "split": [], "texfail": 0}
     seq = output_chars(rec["text"], rendered, rec["key"])
     res["texfail"] = sum(1 for o in seq if o.get("texfail"))
@@ -391,7 +434,9 @@ def audit_question(rec, rendered):
         res["status"] = "unmeasured"
         return res
     src = source_order(rec["source"])
-    S = [c for c in src if content(c["ch"])]
+    S = [c for c in src if content(c["ch"]) and c["ch"] != "⟨tall⟩" and c.get("font", "") not in (bad_fonts or ())]
+    res["unjudged_font_chars"] = sum(1 for c in src if content(c["ch"]) and c.get("font", "") in (bad_fonts or ()))
+    unknown_glyphs = sum(1 for c in src if c["ch"] == "\ufffd" and not c.get("infig"))
     O = [o for o in seq if content(o["ch"])]
     # alignment (identity-preserving, order-preserving): difflib on the two sequences
     sm = difflib.SequenceMatcher(a=[c["ch"] for c in S], b=[o["ch"] for o in O], autojunk=False)
@@ -418,17 +463,26 @@ def audit_question(rec, rendered):
     res["missing"] = sorted((iS - uO).elements())
     extra = iO - uS
     # large operators are often drawn as vector paths: if the character layer has none at all, it cannot judge them
+    tall = sum(1 for c in src if c["ch"] == "⟨tall⟩")
     for op in ("∫", "∑", "∏", "∮"):
-        if op in extra and not any(c["ch"] == op for c in S):
+        if op in extra and (not any(c["ch"] == op for c in S) or tall):
             res.setdefault("unjudged_ops", 0)
             res["unjudged_ops"] += extra.pop(op)
     # operators and symbols are often drawn as vector paths, so their absence from the character layer is weak
     # evidence; only letters and digits (always in the character layer when the page has one) prove an extra
     weak = collections.Counter({k: v for k, v in extra.items() if not k.isalnum()})
+    # unmapped source glyphs (mostly ligatures fi / ff / fl) may stand for up to two output letters each
+    budget = 2 * unknown_glyphs
+    for k in sorted((extra - weak), key=lambda k: -extra[k]):
+        take = min(budget, (extra - weak)[k])
+        if take:
+            weak[k] += take
+            budget -= take
     res["extra_unjudged_symbols"] = sum(weak.values())
     res["extra"] = sorted((extra - weak).elements())
     res["moved"] = sum((uS & uO).values())
     res["aligned"] = len(pairs)
+    res["font_aligned"] = dict(collections.Counter(sc.get("font", "") for sc, _ in pairs))
     res["n_source"], res["n_output"] = len(S), len(O)
     # C3 relation: consecutive aligned pairs inside one rendered math segment
     for (s1, o1), (s2, o2) in zip(pairs, pairs[1:]):
@@ -460,7 +514,7 @@ def audit_question(rec, rendered):
         if s1["page"] == s2["page"] and s1.get("sline") == s2.get("sline") and 0 <= s2["x0"] - s1["x1"] < s1["size"] and o1["line"] != o2["line"]:
             res["split"].append(s1["raw"] + s2["raw"])
     unmeasured = {k for k in res["routing"] if k in ("no_text_layer_page", "unmeasured_format", "bad_region", "scan_ocr_layer")}
-    if res["routing"].get("outline_glyphs") or res["routing"].get("small_image"):  # part of the text is invisible to the character layer: 'extra' is not evidence
+    if res["routing"].get("outline_glyphs") or res["routing"].get("small_image") or res.get("unjudged_font_chars"):  # part of the text is invisible to the character layer: 'extra' is not evidence
         res["extra_unjudged"] = len(res["extra"])
         res["extra"] = []
     res["status"] = "unmeasured" if unmeasured or not S else "measured"
@@ -478,7 +532,24 @@ def cmd_audit(a):
     d = Path(a.dir)
     recs = json.load(open(d / "records.json", encoding="utf8"))
     rendered = {r["key"]: r for r in json.load(open(d / "render-out.json", encoding="utf8"))}
-    out = [audit_question(r, rendered) for r in recs]
+    # font reliability: a font whose glyphs almost never align with the output, across the whole paper, has a
+    # character layer that cannot be trusted (custom encodings): its glyphs are not judged, and this is reported
+    first = [audit_question(r, rendered) for r in recs]
+    tot, hit = collections.Counter(), collections.Counter()
+    for r, a in zip(recs, first):
+        if not r["source"]:
+            continue
+        for f, n in (a.get("font_aligned") or {}).items():
+            hit[(r["rel"], f)] += n
+        for c in r["source"]:
+            if content(c["ch"]) and c.get("font"):
+                tot[(r["rel"], c["font"])] += 1
+    bad = collections.defaultdict(set)
+    for (rel, f), n in tot.items():
+        if n >= 30 and hit[(rel, f)] / n < 0.4:
+            bad[rel].add(f)
+    out = [audit_question(r, rendered, bad.get(r["rel"])) for r in recs]
+    json.dump({rel: sorted(v) for rel, v in bad.items()}, open(d / "unreliable-fonts.json", "w", encoding="utf8"), ensure_ascii=False)
     json.dump(out, open(d / "audit.json", "w", encoding="utf8"), ensure_ascii=False)
     st = collections.Counter(o["status"] for o in out)
     fl = collections.Counter(k for o in out if o["status"] == "measured" for k, v in o["flags"].items() if v)
@@ -548,16 +619,19 @@ def register_segment(R, src_by_ch, rng, tries=80):
     return best
 
 
-def c4_question(rec, rendered, seed=0):
+def c4_question(rec, rendered, seed=0, bad_fonts=None):
     import random
     rng = random.Random(f"c4|{rec['key']}|{seed}")
     out = {"segments": 0, "registered": 0, "unclaimed": [], "unplaced": []}
     if rec["source"] is None:
         return out
-    src = [dict(c, cx=(c["x0"] + c["x1"]) / 2, cy=(c["top"] + c["bottom"]) / 2) for c in rec["source"] if content(c["ch"]) and not c.get("infig")]
+    src = [dict(c, cx=(c["x0"] + c["x1"]) / 2, cy=(c["top"] + c["bottom"]) / 2) for c in rec["source"]
+           if (content(c["ch"]) or c["ch"] == "⟨tall⟩") and not c.get("infig") and c.get("font", "") not in (bad_fonts or ())]
     by = collections.defaultdict(list)
     for c in src:
         by[c["ch"]].append(c)
+    for op in ("∫", "∑", "∏"):
+        by[op] = by[op] + by["⟨tall⟩"]
     claimed = set()
     regs = []
     for i, seg in enumerate(segments(rec["text"])):
@@ -588,7 +662,10 @@ def c4_question(rec, rendered, seed=0):
         for c in src:
             if c["page"] == page and id(c) not in claimed and x0 - pad <= c["cx"] <= x1 + pad and y0 - pad <= c["cy"] <= y1 + pad:
                 claimed.add(id(c))  # report each page glyph once
-                out["unclaimed"].append(c["ch"])
+                if c.get("drawn"):  # weak evidence: reported, never flags
+                    out.setdefault("unclaimed_weak", []).append(c["ch"])
+                else:
+                    out["unclaimed"].append(c["ch"])
     return out
 
 
@@ -596,7 +673,8 @@ def cmd_c4(a):
     d = Path(a.dir)
     recs = json.load(open(d / "records.json", encoding="utf8"))
     rendered = {r["key"]: r for r in json.load(open(d / "render-out.json", encoding="utf8"))}
-    out = {r["key"]: c4_question(r, rendered) for r in recs}
+    bad = json.load(open(d / "unreliable-fonts.json", encoding="utf8")) if (d / "unreliable-fonts.json").exists() else {}
+    out = {r["key"]: c4_question(r, rendered, bad_fonts=set(bad.get(r["rel"], []))) for r in recs}
     json.dump(out, open(d / "c4.json", "w", encoding="utf8"), ensure_ascii=False)
     M = [v for v in out.values() if v["segments"]]
     print(json.dumps({"questions_with_math": len(M), "segments": sum(v["segments"] for v in M), "registered": sum(v["registered"] for v in M),
