@@ -90,3 +90,46 @@ class Sampling(unittest.TestCase):
         q["mode"] = q["mode"] * 2
         with self.assertRaises(ArithmeticError):
             verify(q)
+
+
+class Transfer(unittest.TestCase):
+    def test_patch(self):
+        from fractions import Fraction as F
+
+        from vce_pie.oracle.jets import density, synthesize, verify
+
+        samples = [F(i, 101) for i in range(102)]
+        width, p = synthesize(F(1, 2), samples, moments=5)
+        self.assertEqual(width, F(1, 202))
+        self.assertEqual(len(p), 10)
+        self.assertTrue(density(p, width)[1])
+        with self.assertRaises(ValueError):
+            synthesize(F(1, 2), samples + [F(1, 2)])
+        p[1] += 1
+        with self.assertRaises(ArithmeticError):
+            verify(p, F(1, 2), width, samples, 1, 1, 5)
+
+    def test_opposite_plots(self):
+        from fractions import Fraction as F
+
+        try:
+            import pymupdf
+        except ModuleNotFoundError:
+            self.skipTest("Requires PDF")
+        from vce_pie.oracle.density_page import problem, student
+        from vce_pie.oracle.density_read import challenge
+
+        c, r, g, k = problem(2, [F(1, 2)])
+        pages = [student(c, r, g, v) for v in (k, -k)]
+        first, second = map(challenge, pages)
+        self.assertEqual(first["cdf"], second["alternative"])
+        self.assertNotEqual(first["cdf"], second["cdf"])
+        with (
+            pymupdf.open(stream=pages[0], filetype="pdf") as a,
+            pymupdf.open(stream=pages[1], filetype="pdf") as b,
+        ):
+            self.assertEqual(a[0].get_text(), b[0].get_text())
+            curve = max(a[0].get_contents(), key=lambda obj: len(a.xref_stream(obj)))
+            a.update_stream(curve, b"")
+            with self.assertRaises(ValueError):
+                challenge(a.tobytes())

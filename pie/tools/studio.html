@@ -70,7 +70,7 @@ function help(){
  const key=$('subject').value, mode=$('mode').value
  $('specific').disabled=$('specific').hidden=$('param').hidden=mode==='G'
  if(mode==='G'){
-   $('help').textContent='可输入“研究半秒速度能否唯一确定，保留半秒位置和首秒平均位置”“用函数值确定原点斜率”或“判断概率是否唯一”。当前支持上述句式及有限变换。'
+   $('help').textContent='可输入“研究半秒速度能否唯一确定，保留半秒位置和首秒平均位置”“用相同的均值和方差构造不同的累计概率”“用函数值确定原点斜率”或“判断概率是否唯一”。当前支持上述句式及有限变换。'
    fields.parameter.value='';return
  }
  if(mode==='X'){

@@ -3,12 +3,20 @@
 import base64
 import json
 import re
+from fractions import Fraction
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pymupdf
 from daedalus_run import visible_budget
-from vce_pie.oracle import draw_page, genesis, harmonics, sampling_page, trace_space
+from vce_pie.oracle import (
+    density_page,
+    draw_page,
+    genesis,
+    harmonics,
+    sampling_page,
+    trace_space,
+)
 from vce_pie.oracle.daedalus import issue, plan
 from vce_pie.oracle.sampling_lab import invisible
 
@@ -162,7 +170,23 @@ def from_intent(brief, seed):
     if type(seed) is not int or not 0 <= seed < 1000000:
         raise ValueError("种子超出范围。")
     text = brief.strip().removesuffix("。")
-    if text.startswith("用") and "确定原点" in text or "确定对称区间积分" in text:
+    request = re.fullmatch(
+        r"(?:用|保持)?相同的均值和方差构造不同的累计概率(?:，保留采样点(\d{1,2}/[1-9]\d?(?:、\d{1,2}/[1-9]\d?){0,7}))?",
+        text,
+    )
+    if request:
+        sites = tuple(map(Fraction, request[1].split("、"))) if request[1] else ()
+        student, teacher, record = density_page.publish(seed, sites)
+        if record["cdf"] == record["alternative"]:
+            raise ArithmeticError("图形信息不充分。")
+        return preview(
+            {
+                "level": "概率密度 · 5 问 12 分",
+                "matched": ["均值和方差不变", "已复算两条曲线", *map(str, sites)],
+            },
+            (student, teacher),
+        )
+    if text.startswith("用") and ("确定原点" in text or "确定对称区间积分" in text):
         return investigate(text, 3, seed)
     if text.endswith("概率是否唯一"):
         return author(
