@@ -32,6 +32,7 @@ import argparse
 import collections
 import difflib
 import json
+import os
 import re
 import sys
 import unicodedata
@@ -426,6 +427,9 @@ def source_order(chars):
     return out
 
 
+EVIDENCE_GAP_MAX = float(os.environ.get("SRCA_GAP_MAX", "0.2"))  # v3: > 20% of compared characters unjudged -> unmeasured; 1.0 = rule off (v2)
+
+
 def audit_question(rec, rendered, bad_fonts=None):
     res = {"key": rec["key"], "routing": rec["routing"], "missing": [], "extra": [], "relation": [], "split": [], "texfail": 0}
     seq = output_chars(rec["text"], rendered, rec["key"])
@@ -478,6 +482,7 @@ def audit_question(rec, rendered, bad_fonts=None):
         if take:
             weak[k] += take
             budget -= take
+    res["ligature_absorbed"] = 2 * unknown_glyphs - budget
     res["extra_unjudged_symbols"] = sum(weak.values())
     res["extra"] = sorted((extra - weak).elements())
     res["moved"] = sum((uS & uO).values())
@@ -516,7 +521,15 @@ def audit_question(rec, rendered, bad_fonts=None):
     unmeasured = {k for k in res["routing"] if k in ("no_text_layer_page", "unmeasured_format", "bad_region", "scan_ocr_layer")}
     if res["routing"].get("outline_glyphs") or res["routing"].get("small_image") or res.get("unjudged_font_chars"):  # part of the text is invisible to the character layer: 'extra' is not evidence
         res["extra_unjudged"] = len(res["extra"])
+        res["extra_unjudged_chars"] = list(res["extra"])
         res["extra"] = []
+    # v3: evidence that was set aside is not evidence of correctness. When the characters left unjudged (unreliable
+    # fonts, unmapped glyphs used to excuse output letters, letters 'extra' could not judge) are a large share of what
+    # was compared, the question is unmeasured, never clean.
+    gap = res.get("unjudged_font_chars", 0) + res["ligature_absorbed"] + sum(1 for ch in (res.get("extra_unjudged_chars") or []) if ch.isalnum())
+    res["evidence_gap"] = round(gap / max(1, len(pairs) + gap), 3)
+    if res["evidence_gap"] > EVIDENCE_GAP_MAX:
+        unmeasured.add("insufficient_evidence")
     res["status"] = "unmeasured" if unmeasured or not S else "measured"
     res["flags"] = {
         "loss": len(res["missing"]) >= 1,
