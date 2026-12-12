@@ -180,8 +180,18 @@ def publish(n, k, replace, goal, seed, parts=4, visual=True):
             "Do not infer a misconception solely from a correct or incorrect final number.",
         ]
     )
+    if extension := evidence["extension"]:
+        scale = extension["scale"]
+        enlarged = tuple(scale * z for z in s.worlds[i])
+        lines.extend(
+            [
+                f"Follow-up   /   Keep only the first two observations. Change the bag size to {n * scale}.",
+                f"Is {ev(t)} still forced? Compare {enlarged} with {extension['counts']}.",
+                f"Both fit, yet the respective probabilities are {prob(t)} and {extension['answer']}.",
+            ]
+        )
     for j, line in enumerate(lines):
-        put(44, 94 + 34 * j, line, 10.5, j in (0, 6))
+        put(44, 94 + 31 * j, line, 10.5, j in (0, 6))
     teacher = notes.tobytes(no_new_id=True)
     notes.close()
     return data, teacher, evidence

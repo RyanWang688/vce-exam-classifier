@@ -29,6 +29,36 @@ def enumerate_bags(n, k, replace):
     return result
 
 
+def larger_bag(n, k, facts, target, current):
+    """A bounded search for a printable counterexample. Failure proves nothing."""
+    paths = {}
+    for word in product(range(3), repeat=k):
+        for name, val in (
+            ("S", sum(word) + k),
+            ("P", prod(i + 1 for i in word)),
+            ("R", max(word) - min(word)),
+        ):
+            paths.setdefault(f"{name} = {val}", []).append(word)
+
+    def mass(w, event):
+        return sum(prod(w[i] for i in word) for word in paths[event])
+
+    for scale in (2, 3, 4):
+        total = n * scale
+        den = total**k
+        for a in range(1, total - 1):
+            for b in range(1, total - a):
+                w = (a, b, total - a - b)
+                if all(
+                    mass(w, event) * v.denominator == den * v.numerator
+                    for event, v in facts
+                ):
+                    v = F(mass(w, target), den)
+                    if v != current:
+                        return {"counts": w, "answer": str(v), "scale": scale}
+    return None
+
+
 def require(condition):
     if not condition:
         raise ValueError("Incomplete or inconsistent printed evidence")
@@ -234,6 +264,9 @@ def read(data):
             )
     return {
         "other_cell": alternative_cell,
+        "extension": larger_bag(n, int(k), facts, t, universe[after[0]][t])
+        if rule == "with"
+        else None,
         "initial": before,
         "updated": after[0],
         "answers": tuple(str(universe[after[0]].get(key, 0)) for key in (t, u)),

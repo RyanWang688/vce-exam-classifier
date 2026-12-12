@@ -39,6 +39,8 @@ class Publication(unittest.TestCase):
 
         data, notes, result = publish(10, 2, True, "R", 13)
         self.assertEqual(result["other_cell"]["value"], "12/25")
+        self.assertEqual(result["extension"]["answer"], "112/225")
+        self.assertEqual(sum(result["extension"]["counts"]), 30)
         with self.assertRaises(ValueError):
             read(notes)
         with pymupdf.open(stream=data, filetype="pdf") as doc:
