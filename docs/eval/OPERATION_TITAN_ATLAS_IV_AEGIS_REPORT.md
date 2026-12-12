@@ -1446,3 +1446,120 @@ python tools/decipher/pa_review.py --out <o> --keys <keys.json> --dest <images>
 ```
 
 **回滚**：只新增离线工具和文档。回到 `a3a915c` 即可。
+
+---
+
+## 检查点 13：TRANSCENDENCE W1，把已证实的字形接进 TITAN 引擎（端到端）
+
+预登记：`docs/eval/AEGIS_W1_ENGINE_PROTOCOL.md`，与候选代码同一个提交 `8728113`，在运行之前推送。
+
+生产状态 HOLD。判定人是开发 Agent，**不是独立人工评价**。
+
+### 1. 做了什么
+
+**语料核对**：新的 `Exam Training.zip`（SHA-256 `d7190edc…4b6e`）一共 1,686 项。
+
+- 其中 1,424 份真实文件与已登记语料逐份一致（大小加 CRC-32，没有解压）；
+- 另外 262 项是 macOS 的 `__MACOSX` 元数据；
+- **没有新材料**，所以不需要准入流程，Split v4 不变，也没有复制出重复语料。
+
+**候选引擎**：
+
+- `witness_sidecar.py` 为 333 份 Dev 卷生成旁路文件（36,613 条字形坐标）；
+- `index.html` 的 `witnessForPage` 只在引擎原本拒识（U+FFFD）或宽松形状匹配的字形上，改用证人字符；
+- 开关默认关闭。
+
+**实验**：
+
+- 范围是 123 份目标 Dev 卷，2,114 道题；
+- 对照组和候选组都从冻结工作树 `8728113` 运行，两次运行的完整性都是 ok；
+- 每次约 7 分钟，4 个进程，峰值系统内存 19.7 GB，付费 API 0。
+
+### 2. 结果
+
+| 编号 | 结果 | 判定 |
+|---|---|---|
+| E3 确定性 | 开关关闭时 2,114/2,114 题与 base106 逐字相同 | **通过** |
+| E1 零回退 | 52 道变化题中 1 道 REGRESS | **失败** |
+| E2 实际收益 | 整题由错变对 **0** 道；变化处修对（FIX）41 道 | **失败**（按预登记规则，只有整题由错变对才算收益） |
+
+**变化概况**：
+
+- 52 道题文字有变化，来自 14 份卷；没有结构变化（题数和题号都不变）；
+- 一共去掉 266 个 U+FFFD；
+- 证人旁路 123/123 份加载，22,066 条记录中 100% 对上本页字形（y 向下约定）。
+
+**回退**：VCAA 2009 MM CAS 2 第 12 题（选择题，5 个矩阵选项）。
+
+- 这道题在两组里都是错的；
+- 但候选组把选项 B、D、E 里原本读对的 `π/2` 变成了 `-`，选项 C 的方括号也丢了；
+- 按"已经错的题里出现新的数学错误也算回退"，判为 REGRESS；
+- 机制**没有追踪**。推测是证人补上了被拒识的 MathType 括号延长段，改变了引擎对高括号和矩阵的分组，把分式拆散了。
+
+**FIX 的性质**：
+
+- 主要是 SACE 的 EuclidSymbol `=`（第 50-B 轮因为没有可靠证据一直拒识，这次有了跨家族、经原页证实的证人）；
+- 还有 VCAA 的 `Question 8`、`Module 3:`；
+- SACE 2006 第 9 题的 `0.ε → 0.8`；
+- 页码 `28` 被认出后从题目里去掉（原本是 `2ε` 混进正文）。
+
+**为什么修对了却没有整题变对**：这些题的其他地方还有错，例如：
+
+- `n∈Z` 缺 ∈、`ln` 读成 `1n`、加号缺失；
+- 矩阵括号乱码；
+- 公式表内容混进了题目；
+- 续写页的提示文字并进了题目。
+
+**NEUTRAL 10 道**：变化发生在本来就不属于这道题的内容里（混进来的公式表、图的标注乱码）。
+
+**判定方式的偏离（如实写明）**：
+
+- 预登记写的是每道变化题都看原页；
+- 实际看了 7 页：2009 CAS2 p5、SACE 2006 p16/p26、SACE 2015 p35、SACE 2004 p6/p26，以及冒烟检查用过的卷；
+- 其余 FIX 是按"同一字体对象的同一种替换"成类判定的，没有逐题看页。
+
+### 3. 冻结分母的历史指标（同口径）
+
+| 集合 | base106 | W1 候选 | 说明 |
+|---|---|---|---|
+| 高风险 61 题（轮廓字形） | 36/61 | 36/61 | 61 题所在的 13 份卷**一份都不在** 123 份里。W1 处理文字层损坏，而这 61 题是矢量轮廓问题，**W1 对它没有作用** |
+| 196 项账本 | 133/196 | 133/196 | 有 68 项在 123 份卷里，但没有一道题的文字发生变化 |
+| P6 风险队列 | 34/60 | 34/60 | 有 10 项在 123 份卷里，同样没有变化 |
+
+- 123 份以外的 Dev 卷没有重新运行。
+- 理由是候选只改"有旁路文件、并且被拒识或宽松匹配"的字形，而这 123 份就是全部满足条件的卷。所以其他卷不受影响是**由构造推出的，不是实测**。
+
+### 4. 结论与止损
+
+- W1 **不进入主线**：开关保持默认关闭，主线行为就是 base106。
+- **被否定的假设**："字形级可靠（260/260）就能带来整题收益"。
+  - 实际情况：字形错误很少单独出现，同一道题里通常还有结构、归属、混入内容等其他错误。
+  - 另外，补上一个原本缺失的字形，可能改变下游的结构分组，这正是 E1 的回退。
+- **新原则**：字形证据只能逐级升级。"字符已证实"不能直接写进结构敏感的位置（括号延长段、分式、矩阵）。只有结构也被验证过，才能替换。
+  - 这已经写进 `glyph-evidence/v2` 的状态定义（`docs/handoff/glyph-evidence-v2-spec.md`）。
+- **只适合离线使用的部分**：证人旁路文件可以作为风险分诊和审计证据（哪个字是谁证明的），但目前不能改写引擎输出。
+- **下一项研究（W2，尚未运行，需要新的预登记）**：
+  - 证人只用于不参与二维布局的字形：普通运算符、字母、数字，排除括号片段和伸缩符号；
+  - 先在 2009 CAS2 第 12 题这类卷上复现回退，把它写进回归检查；
+  - 判定改为逐题看原页。
+
+### 5. 复现
+
+```
+python -I -X utf8 tools/decipher/witness_sidecar.py --dump D:/workshop/vce-evidence/objkey-2026-12-13 --out tmp-fixtures/witness-sidecar
+git worktree add --detach D:/workshop/vce-frozen-8728113 8728113   # 再把 tmp-fixtures 的语料链接和 witness-sidecar 复制进去
+node tools/corpus/headless-run.mjs --root D:/workshop/vce-frozen-8728113 --version 8728113 --out D:/workshop/vce-bank/w1-control --split <evidence>/split-w1.json --set dev --workers 4 --no-resume --no-housekeeping --ocr-cache D:/workshop/vce-bank/ocr-cache
+# 候选：同上，换 --out D:/workshop/vce-bank/w1-candidate，加 --witness-url /tmp-fixtures/witness-sidecar/（Git Bash 下需要 MSYS_NO_PATHCONV=1）
+python -I -X utf8 tools/decipher/w1_compare.py --split <evidence>/split-w1.json --base D:/workshop/vce-bank/base106 --control D:/workshop/vce-bank/w1-control --candidate D:/workshop/vce-bank/w1-candidate --sets <ledger196>,docs/eval/P6_DEV_RISK_QUEUE_RESULTS.json,<audit61> --out <evidence>/compare.json
+```
+
+**证据**：`D:\workshop\vce-evidence\w1-2026-12-13`，已登记并备份到研究资产金库。内容包括：
+
+- `compare.json`、`verdicts.json`；
+- 原页渲染图；
+- `corpus-identity.json`；
+- 运行日志。
+
+金库和镜像目前仍在同一块物理磁盘上，**不具备独立物理灾难恢复能力**。
+
+**回滚**：开关默认关闭，主线不受影响。要撤掉代码，可以执行 `git revert 8728113` 和本检查点的提交。
