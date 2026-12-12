@@ -1,0 +1,5445 @@
+{
+  "summary": {
+    "minimal": {
+      "collision": 6,
+      "survives": 21,
+      "affine": 13,
+      "abstain": 8
+    },
+    "contrast": {
+      "survives": 24,
+      "affine": 16,
+      "abstain": 8
+    },
+    "inverse": {
+      "survives": 40,
+      "abstain": 8
+    }
+  },
+  "rows": [
+    {
+      "n": 8,
+      "k": 2,
+      "replace": true,
+      "goal": "S",
+      "minimal": {
+        "state": "collision",
+        "affine": true,
+        "actions": [
+          "R = 1",
+          "S = 3",
+          "S = 5",
+          "P = 9",
+          "P = 4"
+        ],
+        "values": [
+          24,
+          12,
+          12,
+          1,
+          36
+        ],
+        "den": 64,
+        "models": [
+          [
+            1,
+            6,
+            1
+          ],
+          [
+            3,
+            2,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            5
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 3",
+          "R = 0",
+          "S = 6",
+          "P = 6",
+          "P = 4"
+        ],
+        "values": [
+          12,
+          38,
+          1,
+          12,
+          36
+        ],
+        "den": 64,
+        "models": [
+          [
+            1,
+            6,
+            1
+          ],
+          [
+            6,
+            1,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 3",
+          "R = 0",
+          "S = 6",
+          "P = 6",
+          "P = 4"
+        ],
+        "values": [
+          12,
+          38,
+          1,
+          12,
+          36
+        ],
+        "den": 64,
+        "models": [
+          [
+            1,
+            6,
+            1
+          ],
+          [
+            6,
+            1,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 8,
+      "k": 2,
+      "replace": true,
+      "goal": "P",
+      "minimal": {
+        "state": "collision",
+        "affine": true,
+        "actions": [
+          "R = 1",
+          "S = 3",
+          "P = 6",
+          "P = 9",
+          "P = 4"
+        ],
+        "values": [
+          24,
+          12,
+          12,
+          1,
+          36
+        ],
+        "den": 64,
+        "models": [
+          [
+            1,
+            6,
+            1
+          ],
+          [
+            3,
+            2,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            5
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 3",
+          "R = 0",
+          "P = 9",
+          "P = 6",
+          "P = 4"
+        ],
+        "values": [
+          12,
+          38,
+          1,
+          12,
+          36
+        ],
+        "den": 64,
+        "models": [
+          [
+            1,
+            6,
+            1
+          ],
+          [
+            6,
+            1,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 3",
+          "R = 0",
+          "P = 9",
+          "P = 6",
+          "P = 4"
+        ],
+        "values": [
+          12,
+          38,
+          1,
+          12,
+          36
+        ],
+        "den": 64,
+        "models": [
+          [
+            1,
+            6,
+            1
+          ],
+          [
+            6,
+            1,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 8,
+      "k": 2,
+      "replace": true,
+      "goal": "R",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 2",
+          "P = 6",
+          "R = 0",
+          "R = 1",
+          "P = 4"
+        ],
+        "values": [
+          1,
+          12,
+          38,
+          24,
+          36
+        ],
+        "den": 64,
+        "models": [
+          [
+            1,
+            1,
+            6
+          ],
+          [
+            1,
+            6,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 2",
+          "P = 6",
+          "R = 0",
+          "R = 1",
+          "P = 4"
+        ],
+        "values": [
+          1,
+          12,
+          38,
+          24,
+          36
+        ],
+        "den": 64,
+        "models": [
+          [
+            1,
+            1,
+            6
+          ],
+          [
+            1,
+            6,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 2",
+          "P = 6",
+          "R = 0",
+          "R = 1",
+          "P = 4"
+        ],
+        "values": [
+          1,
+          12,
+          38,
+          24,
+          36
+        ],
+        "den": 64,
+        "models": [
+          [
+            1,
+            1,
+            6
+          ],
+          [
+            1,
+            6,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "k": 2,
+      "replace": true,
+      "goal": "S",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "S = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          44,
+          28,
+          24,
+          36
+        ],
+        "den": 100,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "S = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          44,
+          28,
+          24,
+          36
+        ],
+        "den": 100,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "S = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          44,
+          28,
+          24,
+          36
+        ],
+        "den": 100,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "k": 2,
+      "replace": true,
+      "goal": "P",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "P = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          44,
+          4,
+          24,
+          36
+        ],
+        "den": 100,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "P = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          44,
+          4,
+          24,
+          36
+        ],
+        "den": 100,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "P = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          44,
+          4,
+          24,
+          36
+        ],
+        "den": 100,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "k": 2,
+      "replace": true,
+      "goal": "R",
+      "minimal": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "R = 1",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          44,
+          32,
+          24,
+          36
+        ],
+        "den": 100,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "R = 1",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          44,
+          32,
+          24,
+          36
+        ],
+        "den": 100,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 4",
+          "R = 0",
+          "R = 1",
+          "S = 2",
+          "S = 3"
+        ],
+        "values": [
+          34,
+          38,
+          32,
+          9,
+          12
+        ],
+        "den": 100,
+        "models": [
+          [
+            3,
+            2,
+            5
+          ],
+          [
+            5,
+            2,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "k": 2,
+      "replace": true,
+      "goal": "S",
+      "minimal": {
+        "state": "collision",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 1",
+          "S = 4",
+          "P = 6",
+          "S = 2"
+        ],
+        "values": [
+          36,
+          54,
+          45,
+          18,
+          36
+        ],
+        "den": 144,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            5,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 1",
+          "S = 4",
+          "P = 6",
+          "P = 9"
+        ],
+        "values": [
+          36,
+          54,
+          45,
+          18,
+          9
+        ],
+        "den": 144,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            5,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 1",
+          "S = 4",
+          "P = 6",
+          "P = 9"
+        ],
+        "values": [
+          36,
+          54,
+          45,
+          18,
+          9
+        ],
+        "den": 144,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            5,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "k": 2,
+      "replace": true,
+      "goal": "P",
+      "minimal": {
+        "state": "collision",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 1",
+          "P = 4",
+          "P = 6",
+          "S = 2"
+        ],
+        "values": [
+          36,
+          54,
+          9,
+          18,
+          36
+        ],
+        "den": 144,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "R = 1",
+          "P = 6",
+          "P = 2",
+          "P = 3",
+          "P = 9"
+        ],
+        "values": [
+          54,
+          18,
+          36,
+          36,
+          9
+        ],
+        "den": 144,
+        "models": [
+          [
+            2,
+            9,
+            1
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            8
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "P = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          36,
+          86,
+          1,
+          18,
+          81
+        ],
+        "den": 144,
+        "models": [
+          [
+            2,
+            1,
+            9
+          ],
+          [
+            9,
+            1,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "k": 2,
+      "replace": true,
+      "goal": "R",
+      "minimal": {
+        "state": "collision",
+        "affine": true,
+        "actions": [
+          "P = 3",
+          "R = 1",
+          "R = 0",
+          "P = 6",
+          "S = 2"
+        ],
+        "values": [
+          36,
+          54,
+          54,
+          18,
+          36
+        ],
+        "den": 144,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            5,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "R = 1",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          36,
+          86,
+          22,
+          18,
+          81
+        ],
+        "den": 144,
+        "models": [
+          [
+            2,
+            1,
+            9
+          ],
+          [
+            9,
+            1,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 2",
+          "P = 6",
+          "R = 0",
+          "R = 1",
+          "P = 4"
+        ],
+        "values": [
+          4,
+          48,
+          56,
+          64,
+          16
+        ],
+        "den": 144,
+        "models": [
+          [
+            2,
+            4,
+            6
+          ],
+          [
+            2,
+            6,
+            4
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "k": 2,
+      "replace": true,
+      "goal": "S",
+      "minimal": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "S = 2",
+          "R = 0",
+          "S = 5",
+          "R = 1",
+          "S = 3"
+        ],
+        "values": [
+          1,
+          86,
+          84,
+          96,
+          12
+        ],
+        "den": 196,
+        "models": [
+          [
+            1,
+            6,
+            7
+          ],
+          [
+            1,
+            7,
+            6
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            6
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "S = 2",
+          "R = 0",
+          "S = 5",
+          "R = 1",
+          "S = 3"
+        ],
+        "values": [
+          1,
+          86,
+          84,
+          96,
+          12
+        ],
+        "den": 196,
+        "models": [
+          [
+            1,
+            6,
+            7
+          ],
+          [
+            1,
+            7,
+            6
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            6
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 2",
+          "R = 0",
+          "S = 5",
+          "R = 1",
+          "P = 9"
+        ],
+        "values": [
+          1,
+          86,
+          84,
+          96,
+          49
+        ],
+        "den": 196,
+        "models": [
+          [
+            1,
+            6,
+            7
+          ],
+          [
+            1,
+            7,
+            6
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            6
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "k": 2,
+      "replace": true,
+      "goal": "P",
+      "minimal": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "S = 2",
+          "R = 0",
+          "P = 6",
+          "R = 1",
+          "S = 3"
+        ],
+        "values": [
+          1,
+          86,
+          84,
+          96,
+          12
+        ],
+        "den": 196,
+        "models": [
+          [
+            1,
+            6,
+            7
+          ],
+          [
+            1,
+            7,
+            6
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            6
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "S = 2",
+          "R = 0",
+          "P = 6",
+          "R = 1",
+          "S = 3"
+        ],
+        "values": [
+          1,
+          86,
+          84,
+          96,
+          12
+        ],
+        "den": 196,
+        "models": [
+          [
+            1,
+            6,
+            7
+          ],
+          [
+            1,
+            7,
+            6
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            6
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 2",
+          "R = 0",
+          "P = 6",
+          "R = 1",
+          "P = 9"
+        ],
+        "values": [
+          1,
+          86,
+          84,
+          96,
+          49
+        ],
+        "den": 196,
+        "models": [
+          [
+            1,
+            6,
+            7
+          ],
+          [
+            1,
+            7,
+            6
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            6
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "k": 2,
+      "replace": true,
+      "goal": "R",
+      "minimal": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "R = 2",
+          "S = 2",
+          "S = 3"
+        ],
+        "values": [
+          96,
+          86,
+          14,
+          1,
+          12
+        ],
+        "den": 196,
+        "models": [
+          [
+            1,
+            6,
+            7
+          ],
+          [
+            7,
+            6,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            7
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "R = 2",
+          "S = 2",
+          "S = 3"
+        ],
+        "values": [
+          96,
+          86,
+          14,
+          1,
+          12
+        ],
+        "den": 196,
+        "models": [
+          [
+            1,
+            6,
+            7
+          ],
+          [
+            7,
+            6,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            7
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "S = 4",
+          "R = 0",
+          "S = 2",
+          "S = 3"
+        ],
+        "values": [
+          80,
+          58,
+          74,
+          9,
+          24
+        ],
+        "den": 196,
+        "models": [
+          [
+            3,
+            4,
+            7
+          ],
+          [
+            7,
+            4,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 8,
+      "k": 2,
+      "replace": false,
+      "goal": "S",
+      "minimal": {
+        "state": "collision",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "P = 9",
+          "S = 3",
+          "S = 4",
+          "S = 2"
+        ],
+        "values": [
+          16,
+          2,
+          16,
+          18,
+          12
+        ],
+        "den": 56,
+        "models": [
+          [
+            2,
+            4,
+            2
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "S = 2",
+          "R = 0",
+          "S = 5",
+          "R = 1",
+          "S = 3"
+        ],
+        "values": [
+          2,
+          22,
+          10,
+          30,
+          20
+        ],
+        "den": 56,
+        "models": [
+          [
+            2,
+            1,
+            5
+          ],
+          [
+            2,
+            5,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "S = 4",
+          "S = 2",
+          "S = 3"
+        ],
+        "values": [
+          30,
+          22,
+          24,
+          2,
+          20
+        ],
+        "den": 56,
+        "models": [
+          [
+            1,
+            5,
+            2
+          ],
+          [
+            2,
+            5,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 8,
+      "k": 2,
+      "replace": false,
+      "goal": "P",
+      "minimal": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "S = 4",
+          "R = 0",
+          "P = 4",
+          "P = 9",
+          "S = 2"
+        ],
+        "values": [
+          18,
+          16,
+          2,
+          2,
+          12
+        ],
+        "den": 56,
+        "models": [
+          [
+            2,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "S = 4",
+          "R = 0",
+          "P = 4",
+          "P = 9",
+          "S = 2"
+        ],
+        "values": [
+          18,
+          16,
+          2,
+          2,
+          12
+        ],
+        "den": 56,
+        "models": [
+          [
+            2,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 4",
+          "R = 0",
+          "P = 4",
+          "P = 9",
+          "P = 6"
+        ],
+        "values": [
+          18,
+          16,
+          2,
+          2,
+          8
+        ],
+        "den": 56,
+        "models": [
+          [
+            2,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 8,
+      "k": 2,
+      "replace": false,
+      "goal": "R",
+      "minimal": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "S = 4",
+          "R = 0",
+          "R = 1",
+          "P = 9",
+          "S = 2"
+        ],
+        "values": [
+          18,
+          16,
+          24,
+          2,
+          12
+        ],
+        "den": 56,
+        "models": [
+          [
+            2,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "S = 4",
+          "R = 0",
+          "R = 1",
+          "P = 9",
+          "S = 2"
+        ],
+        "values": [
+          18,
+          16,
+          24,
+          2,
+          12
+        ],
+        "den": 56,
+        "models": [
+          [
+            2,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 4",
+          "R = 0",
+          "R = 1",
+          "P = 9",
+          "P = 6"
+        ],
+        "values": [
+          18,
+          16,
+          24,
+          2,
+          8
+        ],
+        "den": 56,
+        "models": [
+          [
+            2,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "k": 2,
+      "replace": false,
+      "goal": "S",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "S = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          34,
+          26,
+          24,
+          30
+        ],
+        "den": 90,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "S = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          34,
+          26,
+          24,
+          30
+        ],
+        "den": 90,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "S = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          34,
+          26,
+          24,
+          30
+        ],
+        "den": 90,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "k": 2,
+      "replace": false,
+      "goal": "P",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "P = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          34,
+          2,
+          24,
+          30
+        ],
+        "den": 90,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "P = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          34,
+          2,
+          24,
+          30
+        ],
+        "den": 90,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "P = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          34,
+          2,
+          24,
+          30
+        ],
+        "den": 90,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "k": 2,
+      "replace": false,
+      "goal": "R",
+      "minimal": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "R = 1",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          34,
+          32,
+          24,
+          30
+        ],
+        "den": 90,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "R = 1",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          24,
+          34,
+          32,
+          24,
+          30
+        ],
+        "den": 90,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 4",
+          "R = 0",
+          "R = 1",
+          "P = 9",
+          "P = 6"
+        ],
+        "values": [
+          26,
+          34,
+          32,
+          2,
+          8
+        ],
+        "den": 90,
+        "models": [
+          [
+            2,
+            2,
+            6
+          ],
+          [
+            6,
+            2,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "k": 2,
+      "replace": false,
+      "goal": "S",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 1",
+          "S = 4",
+          "P = 6",
+          "S = 2"
+        ],
+        "values": [
+          36,
+          54,
+          42,
+          18,
+          30
+        ],
+        "den": 132,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            5,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 1",
+          "S = 4",
+          "P = 6",
+          "S = 2"
+        ],
+        "values": [
+          36,
+          54,
+          42,
+          18,
+          30
+        ],
+        "den": 132,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            5,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 1",
+          "S = 4",
+          "P = 6",
+          "S = 2"
+        ],
+        "values": [
+          36,
+          54,
+          42,
+          18,
+          30
+        ],
+        "den": 132,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            5,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "k": 2,
+      "replace": false,
+      "goal": "P",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 1",
+          "P = 4",
+          "P = 6",
+          "S = 2"
+        ],
+        "values": [
+          36,
+          54,
+          6,
+          18,
+          30
+        ],
+        "den": 132,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 1",
+          "P = 4",
+          "P = 6",
+          "S = 2"
+        ],
+        "values": [
+          36,
+          54,
+          6,
+          18,
+          30
+        ],
+        "den": 132,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 1",
+          "P = 4",
+          "P = 6",
+          "S = 2"
+        ],
+        "values": [
+          36,
+          54,
+          6,
+          18,
+          30
+        ],
+        "den": 132,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "k": 2,
+      "replace": false,
+      "goal": "R",
+      "minimal": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "P = 3",
+          "R = 1",
+          "R = 0",
+          "P = 6",
+          "S = 2"
+        ],
+        "values": [
+          36,
+          54,
+          42,
+          18,
+          30
+        ],
+        "den": 132,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            5,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "P = 3",
+          "R = 1",
+          "R = 0",
+          "P = 6",
+          "S = 2"
+        ],
+        "values": [
+          36,
+          54,
+          42,
+          18,
+          30
+        ],
+        "den": 132,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            5,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 4",
+          "R = 0",
+          "R = 1",
+          "P = 9",
+          "P = 6"
+        ],
+        "values": [
+          42,
+          42,
+          54,
+          6,
+          18
+        ],
+        "den": 132,
+        "models": [
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            4,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "k": 2,
+      "replace": false,
+      "goal": "S",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "S = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          48,
+          68,
+          54,
+          48,
+          56
+        ],
+        "den": 182,
+        "models": [
+          [
+            3,
+            3,
+            8
+          ],
+          [
+            8,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "S = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          48,
+          68,
+          54,
+          48,
+          56
+        ],
+        "den": 182,
+        "models": [
+          [
+            3,
+            3,
+            8
+          ],
+          [
+            8,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "S = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          48,
+          68,
+          54,
+          48,
+          56
+        ],
+        "den": 182,
+        "models": [
+          [
+            3,
+            3,
+            8
+          ],
+          [
+            8,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "k": 2,
+      "replace": false,
+      "goal": "P",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "P = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          48,
+          68,
+          6,
+          48,
+          56
+        ],
+        "den": 182,
+        "models": [
+          [
+            3,
+            3,
+            8
+          ],
+          [
+            8,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "P = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          48,
+          68,
+          6,
+          48,
+          56
+        ],
+        "den": 182,
+        "models": [
+          [
+            3,
+            3,
+            8
+          ],
+          [
+            8,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "P = 4",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          48,
+          68,
+          6,
+          48,
+          56
+        ],
+        "den": 182,
+        "models": [
+          [
+            3,
+            3,
+            8
+          ],
+          [
+            8,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "k": 2,
+      "replace": false,
+      "goal": "R",
+      "minimal": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "R = 1",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          48,
+          68,
+          66,
+          48,
+          56
+        ],
+        "den": 182,
+        "models": [
+          [
+            3,
+            3,
+            8
+          ],
+          [
+            8,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "P = 3",
+          "R = 0",
+          "R = 1",
+          "S = 3",
+          "S = 2"
+        ],
+        "values": [
+          48,
+          68,
+          66,
+          48,
+          56
+        ],
+        "den": 182,
+        "models": [
+          [
+            3,
+            3,
+            8
+          ],
+          [
+            8,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "S = 4",
+          "R = 0",
+          "R = 1",
+          "P = 9",
+          "P = 6"
+        ],
+        "values": [
+          54,
+          68,
+          66,
+          6,
+          18
+        ],
+        "den": 182,
+        "models": [
+          [
+            3,
+            3,
+            8
+          ],
+          [
+            8,
+            3,
+            3
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "replace": true,
+      "goal": "S",
+      "minimal": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "contrast": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "inverse": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      }
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "replace": true,
+      "goal": "P",
+      "minimal": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "contrast": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "inverse": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      }
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "replace": true,
+      "goal": "R",
+      "minimal": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "contrast": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "inverse": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      }
+    },
+    {
+      "n": 10,
+      "k": 3,
+      "replace": true,
+      "goal": "S",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "P = 8",
+          "S = 6",
+          "S = 5",
+          "S = 9"
+        ],
+        "values": [
+          190,
+          1,
+          121,
+          315,
+          64
+        ],
+        "den": 1000,
+        "models": [
+          [
+            4,
+            1,
+            5
+          ],
+          [
+            5,
+            1,
+            4
+          ]
+        ],
+        "drops": [
+          [
+            4,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "P = 8",
+          "S = 6",
+          "S = 5",
+          "S = 9"
+        ],
+        "values": [
+          190,
+          1,
+          121,
+          315,
+          64
+        ],
+        "den": 1000,
+        "models": [
+          [
+            4,
+            1,
+            5
+          ],
+          [
+            5,
+            1,
+            4
+          ]
+        ],
+        "drops": [
+          [
+            4,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "P = 8",
+          "S = 6",
+          "S = 5",
+          "S = 9"
+        ],
+        "values": [
+          190,
+          1,
+          121,
+          315,
+          64
+        ],
+        "den": 1000,
+        "models": [
+          [
+            4,
+            1,
+            5
+          ],
+          [
+            5,
+            1,
+            4
+          ]
+        ],
+        "drops": [
+          [
+            4,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "k": 3,
+      "replace": true,
+      "goal": "P",
+      "minimal": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "R = 0",
+          "S = 5",
+          "P = 1",
+          "P = 8",
+          "S = 9"
+        ],
+        "values": [
+          190,
+          315,
+          125,
+          1,
+          64
+        ],
+        "den": 1000,
+        "models": [
+          [
+            5,
+            1,
+            4
+          ],
+          [
+            5,
+            4,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "R = 0",
+          "S = 5",
+          "P = 1",
+          "P = 8",
+          "S = 9"
+        ],
+        "values": [
+          190,
+          315,
+          125,
+          1,
+          64
+        ],
+        "den": 1000,
+        "models": [
+          [
+            5,
+            1,
+            4
+          ],
+          [
+            5,
+            4,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 5",
+          "P = 1",
+          "P = 8",
+          "P = 18"
+        ],
+        "values": [
+          190,
+          315,
+          125,
+          1,
+          48
+        ],
+        "den": 1000,
+        "models": [
+          [
+            5,
+            1,
+            4
+          ],
+          [
+            5,
+            4,
+            1
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "k": 3,
+      "replace": true,
+      "goal": "R",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "P = 8",
+          "R = 2",
+          "S = 5",
+          "S = 9"
+        ],
+        "values": [
+          190,
+          1,
+          660,
+          315,
+          64
+        ],
+        "den": 1000,
+        "models": [
+          [
+            4,
+            1,
+            5
+          ],
+          [
+            5,
+            1,
+            4
+          ]
+        ],
+        "drops": [
+          [
+            4,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "P = 8",
+          "R = 2",
+          "S = 5",
+          "S = 9"
+        ],
+        "values": [
+          190,
+          1,
+          660,
+          315,
+          64
+        ],
+        "den": 1000,
+        "models": [
+          [
+            4,
+            1,
+            5
+          ],
+          [
+            5,
+            1,
+            4
+          ]
+        ],
+        "drops": [
+          [
+            4,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "P = 8",
+          "R = 2",
+          "S = 5",
+          "S = 9"
+        ],
+        "values": [
+          190,
+          1,
+          660,
+          315,
+          64
+        ],
+        "den": 1000,
+        "models": [
+          [
+            4,
+            1,
+            5
+          ],
+          [
+            5,
+            1,
+            4
+          ]
+        ],
+        "drops": [
+          [
+            4,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "k": 3,
+      "replace": true,
+      "goal": "S",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "S = 6",
+          "S = 3",
+          "S = 9"
+        ],
+        "values": [
+          1008,
+          288,
+          504,
+          8,
+          64
+        ],
+        "den": 1728,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "S = 6",
+          "S = 3",
+          "S = 9"
+        ],
+        "values": [
+          1008,
+          288,
+          504,
+          8,
+          64
+        ],
+        "den": 1728,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "S = 6",
+          "S = 3",
+          "S = 9"
+        ],
+        "values": [
+          1008,
+          288,
+          504,
+          8,
+          64
+        ],
+        "den": 1728,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "k": 3,
+      "replace": true,
+      "goal": "P",
+      "minimal": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "P = 8",
+          "S = 3",
+          "S = 9"
+        ],
+        "values": [
+          1008,
+          288,
+          216,
+          8,
+          64
+        ],
+        "den": 1728,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "P = 8",
+          "S = 3",
+          "S = 9"
+        ],
+        "values": [
+          1008,
+          288,
+          216,
+          8,
+          64
+        ],
+        "den": 1728,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "P = 8",
+          "S = 3",
+          "P = 12"
+        ],
+        "values": [
+          1008,
+          288,
+          216,
+          8,
+          432
+        ],
+        "den": 1728,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "k": 3,
+      "replace": true,
+      "goal": "R",
+      "minimal": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "R = 2",
+          "S = 3",
+          "S = 9"
+        ],
+        "values": [
+          1008,
+          288,
+          432,
+          8,
+          64
+        ],
+        "den": 1728,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "R = 2",
+          "S = 3",
+          "S = 9"
+        ],
+        "values": [
+          1008,
+          288,
+          432,
+          8,
+          64
+        ],
+        "den": 1728,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "P = 6",
+          "R = 2",
+          "S = 3",
+          "S = 9"
+        ],
+        "values": [
+          1008,
+          288,
+          432,
+          8,
+          64
+        ],
+        "den": 1728,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "k": 3,
+      "replace": true,
+      "goal": "S",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 7",
+          "S = 4",
+          "S = 3",
+          "R = 2"
+        ],
+        "values": [
+          584,
+          864,
+          96,
+          8,
+          528
+        ],
+        "den": 2744,
+        "models": [
+          [
+            2,
+            8,
+            4
+          ],
+          [
+            4,
+            2,
+            8
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 7",
+          "S = 4",
+          "S = 3",
+          "R = 2"
+        ],
+        "values": [
+          584,
+          864,
+          96,
+          8,
+          528
+        ],
+        "den": 2744,
+        "models": [
+          [
+            2,
+            8,
+            4
+          ],
+          [
+            4,
+            2,
+            8
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 7",
+          "S = 4",
+          "S = 3",
+          "R = 2"
+        ],
+        "values": [
+          584,
+          864,
+          96,
+          8,
+          528
+        ],
+        "den": 2744,
+        "models": [
+          [
+            2,
+            8,
+            4
+          ],
+          [
+            4,
+            2,
+            8
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "k": 3,
+      "replace": true,
+      "goal": "P",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 7",
+          "P = 18",
+          "S = 3",
+          "R = 2"
+        ],
+        "values": [
+          584,
+          864,
+          384,
+          8,
+          528
+        ],
+        "den": 2744,
+        "models": [
+          [
+            2,
+            8,
+            4
+          ],
+          [
+            4,
+            2,
+            8
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 7",
+          "P = 18",
+          "S = 3",
+          "R = 2"
+        ],
+        "values": [
+          584,
+          864,
+          384,
+          8,
+          528
+        ],
+        "den": 2744,
+        "models": [
+          [
+            2,
+            8,
+            4
+          ],
+          [
+            4,
+            2,
+            8
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 7",
+          "P = 18",
+          "S = 3",
+          "R = 2"
+        ],
+        "values": [
+          584,
+          864,
+          384,
+          8,
+          528
+        ],
+        "den": 2744,
+        "models": [
+          [
+            2,
+            8,
+            4
+          ],
+          [
+            4,
+            2,
+            8
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "k": 3,
+      "replace": true,
+      "goal": "R",
+      "minimal": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "contrast": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "inverse": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      }
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "replace": false,
+      "goal": "S",
+      "minimal": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "contrast": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "inverse": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      }
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "replace": false,
+      "goal": "P",
+      "minimal": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "contrast": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "inverse": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      }
+    },
+    {
+      "n": 8,
+      "k": 3,
+      "replace": false,
+      "goal": "R",
+      "minimal": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "contrast": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "inverse": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      }
+    },
+    {
+      "n": 10,
+      "k": 3,
+      "replace": false,
+      "goal": "S",
+      "minimal": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "contrast": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      },
+      "inverse": {
+        "state": "abstain",
+        "reason": "No irreducible plan"
+      }
+    },
+    {
+      "n": 10,
+      "k": 3,
+      "replace": false,
+      "goal": "P",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 6",
+          "P = 8",
+          "S = 9",
+          "P = 18"
+        ],
+        "values": [
+          66,
+          240,
+          60,
+          6,
+          90
+        ],
+        "den": 720,
+        "models": [
+          [
+            2,
+            5,
+            3
+          ],
+          [
+            3,
+            5,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 6",
+          "P = 8",
+          "S = 9",
+          "P = 18"
+        ],
+        "values": [
+          66,
+          240,
+          60,
+          6,
+          90
+        ],
+        "den": 720,
+        "models": [
+          [
+            2,
+            5,
+            3
+          ],
+          [
+            3,
+            5,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 6",
+          "P = 8",
+          "S = 9",
+          "P = 18"
+        ],
+        "values": [
+          66,
+          240,
+          60,
+          6,
+          90
+        ],
+        "den": 720,
+        "models": [
+          [
+            2,
+            5,
+            3
+          ],
+          [
+            3,
+            5,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "k": 3,
+      "replace": false,
+      "goal": "R",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 6",
+          "R = 2",
+          "S = 9",
+          "P = 18"
+        ],
+        "values": [
+          66,
+          240,
+          234,
+          6,
+          90
+        ],
+        "den": 720,
+        "models": [
+          [
+            2,
+            5,
+            3
+          ],
+          [
+            3,
+            5,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 6",
+          "R = 2",
+          "S = 9",
+          "P = 18"
+        ],
+        "values": [
+          66,
+          240,
+          234,
+          6,
+          90
+        ],
+        "den": 720,
+        "models": [
+          [
+            2,
+            5,
+            3
+          ],
+          [
+            3,
+            5,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 6",
+          "R = 2",
+          "S = 9",
+          "P = 18"
+        ],
+        "values": [
+          66,
+          240,
+          234,
+          6,
+          90
+        ],
+        "den": 720,
+        "models": [
+          [
+            2,
+            5,
+            3
+          ],
+          [
+            3,
+            5,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "k": 3,
+      "replace": false,
+      "goal": "S",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 18",
+          "R = 0",
+          "S = 5",
+          "S = 3",
+          "R = 2"
+        ],
+        "values": [
+          180,
+          90,
+          252,
+          24,
+          780
+        ],
+        "den": 1320,
+        "models": [
+          [
+            3,
+            5,
+            4
+          ],
+          [
+            4,
+            3,
+            5
+          ]
+        ],
+        "drops": [
+          [
+            5,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 18",
+          "R = 0",
+          "S = 5",
+          "S = 3",
+          "R = 2"
+        ],
+        "values": [
+          180,
+          90,
+          252,
+          24,
+          780
+        ],
+        "den": 1320,
+        "models": [
+          [
+            3,
+            5,
+            4
+          ],
+          [
+            4,
+            3,
+            5
+          ]
+        ],
+        "drops": [
+          [
+            5,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "P = 18",
+          "R = 0",
+          "S = 5",
+          "S = 3",
+          "R = 2"
+        ],
+        "values": [
+          180,
+          90,
+          252,
+          24,
+          780
+        ],
+        "den": 1320,
+        "models": [
+          [
+            3,
+            5,
+            4
+          ],
+          [
+            4,
+            3,
+            5
+          ]
+        ],
+        "drops": [
+          [
+            5,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "k": 3,
+      "replace": false,
+      "goal": "P",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 6",
+          "P = 8",
+          "S = 9",
+          "P = 18"
+        ],
+        "values": [
+          144,
+          408,
+          120,
+          24,
+          216
+        ],
+        "den": 1320,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 6",
+          "P = 8",
+          "S = 9",
+          "P = 18"
+        ],
+        "values": [
+          144,
+          408,
+          120,
+          24,
+          216
+        ],
+        "den": 1320,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 6",
+          "P = 8",
+          "S = 9",
+          "P = 18"
+        ],
+        "values": [
+          144,
+          408,
+          120,
+          24,
+          216
+        ],
+        "den": 1320,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "k": 3,
+      "replace": false,
+      "goal": "R",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 6",
+          "R = 2",
+          "S = 9",
+          "P = 18"
+        ],
+        "values": [
+          144,
+          408,
+          384,
+          24,
+          216
+        ],
+        "den": 1320,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 6",
+          "R = 2",
+          "S = 9",
+          "P = 18"
+        ],
+        "values": [
+          144,
+          408,
+          384,
+          24,
+          216
+        ],
+        "den": 1320,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 0",
+          "S = 6",
+          "R = 2",
+          "S = 9",
+          "P = 18"
+        ],
+        "values": [
+          144,
+          408,
+          384,
+          24,
+          216
+        ],
+        "den": 1320,
+        "models": [
+          [
+            2,
+            6,
+            4
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "k": 3,
+      "replace": false,
+      "goal": "S",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "S = 6",
+          "S = 3",
+          "P = 18"
+        ],
+        "values": [
+          1296,
+          510,
+          828,
+          6,
+          54
+        ],
+        "den": 2184,
+        "models": [
+          [
+            2,
+            9,
+            3
+          ],
+          [
+            3,
+            9,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "S = 6",
+          "S = 3",
+          "P = 18"
+        ],
+        "values": [
+          1296,
+          510,
+          828,
+          6,
+          54
+        ],
+        "den": 2184,
+        "models": [
+          [
+            2,
+            9,
+            3
+          ],
+          [
+            3,
+            9,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "S = 6",
+          "S = 3",
+          "P = 18"
+        ],
+        "values": [
+          1296,
+          510,
+          828,
+          6,
+          54
+        ],
+        "den": 2184,
+        "models": [
+          [
+            2,
+            9,
+            3
+          ],
+          [
+            3,
+            9,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "k": 3,
+      "replace": false,
+      "goal": "P",
+      "minimal": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "P = 8",
+          "S = 3",
+          "P = 18"
+        ],
+        "values": [
+          1296,
+          510,
+          504,
+          6,
+          54
+        ],
+        "den": 2184,
+        "models": [
+          [
+            2,
+            9,
+            3
+          ],
+          [
+            3,
+            9,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "P = 8",
+          "S = 3",
+          "P = 18"
+        ],
+        "values": [
+          1296,
+          510,
+          504,
+          6,
+          54
+        ],
+        "den": 2184,
+        "models": [
+          [
+            2,
+            9,
+            3
+          ],
+          [
+            3,
+            9,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "P = 8",
+          "S = 3",
+          "P = 18"
+        ],
+        "values": [
+          1296,
+          510,
+          504,
+          6,
+          54
+        ],
+        "den": 2184,
+        "models": [
+          [
+            2,
+            9,
+            3
+          ],
+          [
+            3,
+            9,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "k": 3,
+      "replace": false,
+      "goal": "R",
+      "minimal": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "R = 2",
+          "S = 3",
+          "P = 18"
+        ],
+        "values": [
+          1296,
+          510,
+          378,
+          6,
+          54
+        ],
+        "den": 2184,
+        "models": [
+          [
+            2,
+            9,
+            3
+          ],
+          [
+            3,
+            9,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "contrast": {
+        "state": "affine",
+        "affine": true,
+        "actions": [
+          "R = 1",
+          "R = 0",
+          "R = 2",
+          "S = 3",
+          "P = 18"
+        ],
+        "values": [
+          1296,
+          510,
+          378,
+          6,
+          54
+        ],
+        "den": 2184,
+        "models": [
+          [
+            2,
+            9,
+            3
+          ],
+          [
+            3,
+            9,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "inverse": {
+        "state": "survives",
+        "affine": false,
+        "actions": [
+          "R = 1",
+          "P = 8",
+          "R = 2",
+          "P = 3",
+          "P = 18"
+        ],
+        "values": [
+          1296,
+          504,
+          378,
+          36,
+          54
+        ],
+        "den": 2184,
+        "models": [
+          [
+            2,
+            9,
+            3
+          ],
+          [
+            3,
+            9,
+            2
+          ]
+        ],
+        "drops": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    }
+  ]
+}
