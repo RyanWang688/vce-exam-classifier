@@ -9,6 +9,8 @@ Rules (one per competing hypothesis):
      decoded character has a trusted reference in the same document within delta of the best reference and <= dmax);
   K  B, plus 'tier K': the decoded character has no reference glyph in the document and no other reference is
      within gap of it (pixels do not contradict, but do not confirm either). Reported apart from the primary rule B;
+  B1 v1.1, fixed after the real broken-font review (checkpoint 7): rule B, but glyphs of symbol/math fonts always
+     abstain. Thin-stroke operators (= - + arrows) and bracket extension pieces were mis-verified there;
   C  pixels only (nearest trusted reference, the shape-matching route of round 50-B): accept the best reference when
      it is <= dmax and at least gap closer than the second one.
 """
@@ -17,11 +19,17 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 from collections import defaultdict
+
+
+SYMBOL_FONT = re.compile(r'symbol|euclid|mt-extra|wingding|dingbat|math|mtsy|mtex|cmsy|cmex|msbm|msam', re.I)
 
 
 def decide(r, rule, tau, delta, dmax, gap):
     sh = r.get('shape') or {}
+    if rule == 'B1':  # v1.1 (post hoc, after the real-font review): B restricted to text fonts; symbol fonts abstain
+        return None if SYMBOL_FONT.search(r['font']) else decide(r, 'B', tau, delta, dmax, gap)
     if rule == 'A':
         return r['pred'] if r['margin'] >= tau else None
     if rule == 'C':
