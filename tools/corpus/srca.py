@@ -496,8 +496,111 @@ def main(argv=None):
     e.add_argument("--papers")
     u = sub.add_parser("audit")
     u.add_argument("--dir", required=True)
+    c = sub.add_parser("c4")
+    c.add_argument("--dir", required=True)
     a = p.parse_args(argv)
-    {"extract": cmd_extract, "audit": cmd_audit}[a.cmd](a)
+    {"extract": cmd_extract, "audit": cmd_audit, "c4": lambda a: cmd_c4(a)}[a.cmd](a)
+
+
+
+# ---------------------------------------------------------------- C4: 2-D registration (hypothesis H2, added after
+# the frozen C1-C3 test). Linear alignment loses the second dimension, so attachment errors (a limit's minus on its
+# own line, a base pushed out of a denominator) keep every character and pass C1-C3. C4 registers each rendered
+# formula onto the page glyphs with a uniform scale + translation found by RANSAC over same-identity glyphs, then
+# asks which page glyphs inside the formula's footprint no rendered glyph claims.
+def register_segment(R, src_by_ch, rng, tries=80):
+    """R: [(ch, cx, cy, size)] rendered; src_by_ch: ch -> [source glyph dicts]. Returns (scale, tx, ty, matches)."""
+    import math
+    cands = [i for i, r in enumerate(R) if src_by_ch.get(r[0])]
+    if len(cands) < 3:
+        return None
+    best = None
+    for _ in range(tries):
+        i, j = rng.sample(cands, 2)
+        ri, rj = R[i], R[j]
+        dr = math.hypot(rj[1] - ri[1], rj[2] - ri[2])
+        if dr < 1e-3:
+            continue
+        for si in src_by_ch[ri[0]][:12]:
+            for sj in src_by_ch[rj[0]][:12]:
+                if si is sj or si["page"] != sj["page"]:
+                    continue
+                ds = math.hypot(sj["cx"] - si["cx"], sj["cy"] - si["cy"])
+                s = ds / dr
+                if not (0.15 <= s <= 2.5):
+                    continue
+                tx, ty = si["cx"] - s * ri[1], si["cy"] - s * ri[2]
+                used, m = set(), {}
+                for k, r in enumerate(R):
+                    x, y = s * r[1] + tx, s * r[2] + ty
+                    bestd, pick = None, None
+                    for c in src_by_ch.get(r[0], ()):
+                        if c["page"] != si["page"] or id(c) in used:
+                            continue
+                        d = math.hypot(c["cx"] - x, c["cy"] - y)
+                        if d <= 0.45 * c["size"] and (bestd is None or d < bestd):
+                            bestd, pick = d, c
+                    if pick is not None:
+                        used.add(id(pick))
+                        m[k] = pick
+                if best is None or len(m) > len(best[3]):
+                    best = (s, tx, ty, m, si["page"])
+    return best
+
+
+def c4_question(rec, rendered, seed=0):
+    import random
+    rng = random.Random(f"c4|{rec['key']}|{seed}")
+    out = {"segments": 0, "registered": 0, "unclaimed": [], "unplaced": []}
+    if rec["source"] is None:
+        return out
+    src = [dict(c, cx=(c["x0"] + c["x1"]) / 2, cy=(c["top"] + c["bottom"]) / 2) for c in rec["source"] if content(c["ch"]) and not c.get("infig")]
+    by = collections.defaultdict(list)
+    for c in src:
+        by[c["ch"]].append(c)
+    claimed = set()
+    regs = []
+    for i, seg in enumerate(segments(rec["text"])):
+        if seg[0] != "math":
+            continue
+        got = rendered.get(f"{rec['key']}#{i}")
+        if not got or not got["ok"]:
+            continue
+        R = [(norm(ch), (x0 + x1) / 2, (y0 + y1) / 2 + 0.2 * size, size) for ch, x0, y0, x1, y1, size in got["chars"]
+             if ch not in ZERO_WIDTH and content(norm(ch)) and not (ch == "√")]
+        if len(R) < 3:
+            continue
+        out["segments"] += 1
+        best = register_segment(R, by, rng)
+        if not best or len(best[3]) < max(3, 0.6 * len(R)):
+            continue
+        out["registered"] += 1
+        s, tx, ty, m, page = best
+        claimed.update(id(c) for c in m.values())
+        xs = [s * r[1] + tx for r in R]
+        ys = [s * r[2] + ty for r in R]
+        regs.append((page, min(xs), max(xs), min(ys), max(ys), s * max(r[3] for r in R)))
+        for k, r in enumerate(R):
+            if k not in m:
+                out["unplaced"].append(r[0])
+    for page, x0, x1, y0, y1, sz in regs:
+        pad = 0.3 * sz
+        for c in src:
+            if c["page"] == page and id(c) not in claimed and x0 - pad <= c["cx"] <= x1 + pad and y0 - pad <= c["cy"] <= y1 + pad:
+                claimed.add(id(c))  # report each page glyph once
+                out["unclaimed"].append(c["ch"])
+    return out
+
+
+def cmd_c4(a):
+    d = Path(a.dir)
+    recs = json.load(open(d / "records.json", encoding="utf8"))
+    rendered = {r["key"]: r for r in json.load(open(d / "render-out.json", encoding="utf8"))}
+    out = {r["key"]: c4_question(r, rendered) for r in recs}
+    json.dump(out, open(d / "c4.json", "w", encoding="utf8"), ensure_ascii=False)
+    M = [v for v in out.values() if v["segments"]]
+    print(json.dumps({"questions_with_math": len(M), "segments": sum(v["segments"] for v in M), "registered": sum(v["registered"] for v in M),
+                      "q_unclaimed": sum(1 for v in M if v["unclaimed"]), "q_unplaced": sum(1 for v in M if v["unplaced"])}))
 
 
 if __name__ == "__main__":
