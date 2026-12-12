@@ -156,3 +156,44 @@ class DevelopmentCAS(unittest.TestCase):
         self.assertEqual(s.solve(s.diff(intercept, x), x), [0, 2])
         self.assertEqual(s.limit(intercept, x, s.oo), 0)
         self.assertEqual(s.simplify(intercept.subs(x, 2) - 4 / s.E**2), 0)
+
+
+class GlyphProposal(unittest.TestCase):
+    def test_library_revocation_and_missing_render_page(self):
+        sha = "a" * 64
+        rid = sha[:12] + ":A:1"
+        r = {
+            "record_id": rid,
+            "document": {"sha256": sha},
+            "contract": "question-record/v1",
+            "contract_minor": 2,
+            "dataset": {"set": "dev"},
+            "parser": {"commit": "pin"},
+            "formulas": [],
+        }
+        g = {
+            "schema": "glyph-evidence/v2",
+            "paper_sha256": sha,
+            "producer": {"engine": "TITAN"},
+            "page": 2,
+            "coord": "pdf-user-space-y-up",
+            "drawing_key": {"cid": 2, "font_object": "test#1"},
+            "render": {"dpi": 216, "dist": 0.13},
+            "witness": {"library": "witness-lib@" + "b" * 64},
+            "status": "char_identity_confirmed",
+        }
+        self.assertEqual(Dependencies([r]).review_glyph(g, []), "insufficient_evidence")
+        g["render"]["page"] = 2
+        d = Dependencies([r])
+        d.bind("proof", {rid})
+        self.assertEqual(d.review_glyph(g, []), "visual_review_only")
+        self.assertEqual(
+            d.review_glyph(
+                g,
+                [{"library_sha": "b" * 64, "reason": "fixture", "date": "2026-12-13"}],
+            ),
+            "revoked",
+        )
+        self.assertIn("proof", d.stale)
+        self.assertEqual(d.review_glyph(g, []), "revoked")
+        self.assertIn("proof", d.stale)

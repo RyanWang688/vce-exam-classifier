@@ -7,6 +7,7 @@ class Dependencies:
     def __init__(self, records):
         self.parents = {}
         self.stale = set()
+        self.revoked_libraries = set()
         self.anchors = {}
         self.commits = {}
         for r in records:
@@ -69,6 +70,65 @@ class Dependencies:
             for node, parents in self.parents.items():
                 if parents & self.stale:
                     self.stale.add(node)
+        except Exception:
+            self.stale.update(self.parents)
+            raise
+
+    def review_glyph(self, record, revocations):
+        """Proposal probe only. A positive result never authorises substitution."""
+        try:
+            sha = record["paper_sha256"]
+            affected = {rid for rid, (doc, _) in self.commits.items() if doc == sha}
+            if (
+                record["schema"] != "glyph-evidence/v2"
+                or not affected
+                or record["producer"]["engine"] != "TITAN"
+            ):
+                raise ValueError("glyph scope")
+            if (
+                record["coord"] != "pdf-user-space-y-up"
+                or type(record["page"]) is not int
+                or record["page"] < 1
+            ):
+                raise ValueError("glyph coordinates")
+            revoked = self.revoked_libraries
+            for item in revocations:
+                if (
+                    not re.fullmatch("[a-f0-9]{64}", item["library_sha"])
+                    or not item["reason"]
+                    or not item["date"]
+                ):
+                    raise ValueError("revocation")
+                revoked.add("witness-lib@" + item["library_sha"])
+            status = record["status"]
+            library = (record.get("witness") or {}).get("library")
+            if status == "revoked" or record.get("revoked") or library in revoked:
+                state = "revoked"
+            elif status == "conflict" or record.get("conflict"):
+                state = "conflict"
+            elif status in {
+                "char_identity_confirmed",
+                "structure_confirmed",
+                "question_confirmed",
+                "page_visual_confirmed",
+            }:
+                ink = record["render"]
+                # The prose requires render.page but the example only supplies page.
+                if (
+                    ink.get("page") != record["page"]
+                    or ink["dpi"] != 216
+                    or not 0 <= ink["dist"] <= 0.30
+                    or not record["drawing_key"]
+                ):
+                    state = "insufficient_evidence"
+                else:
+                    state = "visual_review_only"
+            else:
+                state = "insufficient_evidence"
+            if state != "visual_review_only":
+                self.stale.update(affected)
+                self.apply([])
+            return state
         except Exception:
             self.stale.update(self.parents)
             raise

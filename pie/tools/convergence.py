@@ -33,6 +33,11 @@ def write(path, obj):
 def run(banks):
     if os.environ.get("ATHENA_STRICT_MIE") != "1":
         raise RuntimeError("use verify.py")
+    from mie.data import claude_contract
+
+    actual = Path(claude_contract.__file__).resolve()
+    if not actual.is_relative_to(Path(os.environ["ATHENA_MIE_SOURCE"]).resolve()):
+        raise RuntimeError("MIE import drift")
     work = Path(tempfile.mkdtemp(prefix="methods-audit-"))
     print(work)
 
