@@ -13192,10 +13192,33 @@ function sourceLabel(q) {
 }
 
 // 数据库用的稳定 ID：含 section，因为不同 section 的题号会重复。
-function sourceId(q) {
+function sourceBaseId(q) {
   const p = state.paper;
   const parts = [p.publisher, p.year || 'unknown-year', p.paper_title, p.paper_type, q.section, `q${q.question_number}`];
   return parts.map(slug).filter(Boolean).join('-');
+}
+
+// 同一份卷里同号的题（Further 各模块都有 Q1，没认出 Section 的同号题）是不同的题，ID 不能相同：source_id 是题库主键，
+// 重复会互相覆盖（ID1，base106 的 Dev 里有 113 条）。第一次出现的 ID 不变，之后加 --2、--3（slug 里没有连续两个连字符）。
+// 同一份考试的不同文件（PDF 和 Word）仍是同一个 source_id；要区分来源文件用 record_id。
+function sourceId(q) {
+  const base = sourceBaseId(q);
+  const index = state.questions.indexOf(q);
+  if (index < 0) return base;
+  const occurrence = state.questions.slice(0, index).filter((other) => sourceBaseId(other) === base).length + 1;
+  return occurrence === 1 ? base : `${base}--${occurrence}`;
+}
+
+// 来源出现身份，与 tools/corpus/export_contract.py 的 record_id 同一规则：文件 SHA-256 前 12 位 + section + 题号，
+// 同号题第 2 次起加 #2、#3。没有文件哈希时是 null（不编造）。
+function recordId(q) {
+  const sha = state.meta && state.meta.file_sha256;
+  if (!sha) return null;
+  const key = (other) => `${other.section || '-'}:${other.question_number}`;
+  const base = `${sha.slice(0, 12)}:${key(q)}`;
+  const index = state.questions.indexOf(q);
+  const occurrence = index < 0 ? 1 : state.questions.slice(0, index).filter((other) => key(other) === key(q)).length + 1;
+  return occurrence === 1 ? base : `${base}#${occurrence}`;
 }
 
 function refreshSources() {
@@ -15113,6 +15136,7 @@ function exportFigures(q, embed) {
 function exportRows(embed = true) {
   return state.questions.map((q) => ({
     source_id: sourceId(q),
+    record_id: recordId(q),
     source: {
       label: sourceLabel(q),
       publisher: state.paper.publisher,
