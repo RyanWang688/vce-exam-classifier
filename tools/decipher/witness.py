@@ -66,8 +66,27 @@ def broken(t):
     return any(is_bad(s) for s in t['texts'])
 
 
+VERIFY = {'on': False, 'tau': 0.30}
+UNTRUSTED_FONTS = set()   # (rel, font) whose text layer disagrees with the other families' consensus (WITNESS-V)
+
+
+def verified(t):
+    rb = t.get('rb')
+    if rb is None:
+        return False
+    return rb['status'] == 'blank' or (rb['status'] == 'ink' and rb['dist'] <= VERIFY['tau'])
+
+
 def usable(t):
-    return t.get('key', 'NOFONT') not in ('NOFONT',)
+    if t.get('key', 'NOFONT') == 'NOFONT':
+        return False
+    return verified(t) if VERIFY['on'] else True
+
+
+def ink_lie(t):
+    """Text layer says whitespace while the page-confirmed drawing has ink: a proven text-layer lie."""
+    c = trusted_char(t)
+    return c is not None and c.strip() == '' and t.get('rb', {}).get('status') == 'ink' and t['key'] != 'EMPTY'
 
 
 def build_library(docs, folds):
@@ -77,6 +96,8 @@ def build_library(docs, folds):
             continue
         for (font, cid), t in d['types'].items():
             if not usable(t) or broken(t):
+                continue
+            if VERIFY['on'] and (ink_lie(t) or (d['rel'], font) in UNTRUSTED_FONTS):
                 continue
             c = trusted_char(t)
             if c is None:
@@ -99,6 +120,40 @@ def rule_L(lib, key, exclude_family=None):
         return None, 'conflict'
     (c, n), = fams.items()
     return (c, 'ok') if n >= 2 else (None, 'single')
+
+
+def flag_fonts(docs, folds, min_bad=3, share=0.20):
+    """WITNESS-V: a font is untrusted as a witness when its glyphs disagree with the consensus of the *other*
+    families for >= share of its witnessed glyphs (and >= min_bad glyphs). Uses a first-pass library."""
+    lib = build_library(docs, folds)
+    bad = set()
+    for d in docs:
+        if d['fold'] not in folds:
+            continue
+        per = defaultdict(lambda: [0, 0])
+        for (font, cid), t in d['types'].items():
+            if not usable(t) or broken(t) or t['key'] == 'EMPTY':
+                continue
+            c = trusted_char(t)
+            if c is None:
+                continue
+            got, why = rule_L(lib, t['key'], exclude_family=d['family'])
+            if got is None:
+                continue
+            per[font][0] += 1
+            per[font][1] += got != c
+        for font, (n, k) in per.items():
+            if k >= min_bad and k >= share * n:
+                bad.add((d['rel'], font))
+    return bad
+
+
+def setup_v(docs, a):
+    if getattr(a, 'verified', False):
+        VERIFY['on'] = True
+        UNTRUSTED_FONTS.clear()
+        UNTRUSTED_FONTS.update(flag_fonts(docs, set(a.lib_folds)))
+        print(json.dumps({'witness_v': True, 'tau': VERIFY['tau'], 'untrusted_fonts_in_library_folds': len(UNTRUSTED_FONTS)}))
 
 
 def cluster_ci(units, reps=2000, seed=1):
@@ -129,6 +184,7 @@ def wilson(k, n, z=1.96):
 
 def cmd_audit(a):
     docs = load(a.dump)
+    setup_v(docs, a)
     lib = build_library(docs, set(a.lib_folds))
     keys = [k for k in lib if k != 'EMPTY']
     conf = [k for k in keys if len(lib[k]) > 1]
@@ -172,6 +228,7 @@ def cmd_audit(a):
 
 def cmd_heldout(a):
     docs = load(a.dump)
+    setup_v(docs, a)
     lib = build_library(docs, {0, 1})
     by_fam_types = defaultdict(list)
     by_fam_occ = defaultdict(list)
@@ -228,6 +285,7 @@ def real_rows(docs, lib, folds):
 
 def cmd_real(a):
     docs = load(a.dump)
+    setup_v(docs, a)
     lib = build_library(docs, {0, 1})
     st = defaultdict(Counter)
     fonts_any = defaultdict(set)
@@ -282,6 +340,7 @@ def cmd_real(a):
 
 def cmd_sample(a):
     docs = load(a.dump)
+    setup_v(docs, a)
     lib = build_library(docs, {0, 1})
     rows = [(d['rel'], d['base'], font, cid, got, t['n'], t['texts'].most_common(1)[0][0])
             for d, font, cid, t, got, why in real_rows(docs, lib, set(a.eval_folds)) if got is not None]
@@ -302,9 +361,34 @@ def cmd_sample(a):
     print('sampled', len(pick), 'types from', len(per_font), 'fonts,', len({r[0] for r in pick}), 'papers')
 
 
+def cmd_lies(a):
+    """Descriptive census of text-layer lies the page itself proves (WITNESS-V dump required):
+    whitespace text over a page-confirmed inked drawing. Counted per glyph type, font, paper and family."""
+    docs = load(a.dump)
+    VERIFY['on'] = True
+    st = Counter()
+    fams, paps, fonts = set(), set(), set()
+    by_font_family = Counter()
+    for d in docs:
+        for (font, cid), t in d['types'].items():
+            if not usable(t) or broken(t):
+                continue
+            st['verified_types'] += 1
+            st['verified_occ'] += t['n']
+            if ink_lie(t):
+                st['lie_types'] += 1
+                st['lie_occ'] += t['n']
+                fams.add(d['family'])
+                paps.add(d['rel'])
+                fonts.add((d['rel'], font))
+                by_font_family[family(font)] += t['n']
+    print(json.dumps({'all_dev_folds': True, **st, 'papers': len(paps), 'families': len(fams), 'fonts': len(fonts),
+                      'papers_total': len(docs), 'by_font_family_occ': by_font_family.most_common(12)}, ensure_ascii=False, indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['audit', 'heldout', 'real', 'sample'])
+    ap.add_argument('cmd', choices=['audit', 'heldout', 'real', 'sample', 'lies'])
     ap.add_argument('--dump', required=True)
     ap.add_argument('--lib-folds', type=int, nargs='+', default=[0, 1])
     ap.add_argument('--eval-folds', type=int, nargs='+', default=[2, 3])
@@ -312,10 +396,11 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--n', type=int, default=120)
     ap.add_argument('--seed', type=int, default=21)
+    ap.add_argument('--verified', action='store_true', help='WITNESS-V: page-confirmed drawings, no ink lies, trusted fonts only')
     a = ap.parse_args()
     if a.out and os.path.abspath(a.out).lower().startswith(REPO.lower()):
         sys.exit('--out must be outside the repository')
-    {'audit': cmd_audit, 'heldout': cmd_heldout, 'real': cmd_real, 'sample': cmd_sample}[a.cmd](a)
+    {'audit': cmd_audit, 'heldout': cmd_heldout, 'real': cmd_real, 'sample': cmd_sample, 'lies': cmd_lies}[a.cmd](a)
 
 
 if __name__ == '__main__':
