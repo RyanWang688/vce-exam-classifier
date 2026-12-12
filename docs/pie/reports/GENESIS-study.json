@@ -1,0 +1,2534 @@
+{
+  "scope": "internal synthetic",
+  "controls": [
+    {
+      "d": 2,
+      "h": 1,
+      "kind": "minimal",
+      "key": "2",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 2,
+      "h": 1,
+      "kind": "redundant",
+      "key": "2",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 2,
+      "h": 1,
+      "kind": "missing",
+      "key": "ambiguous",
+      "full": "abstain",
+      "fill": "0",
+      "dual": "ambiguous"
+    },
+    {
+      "d": 2,
+      "h": 1,
+      "kind": "complete",
+      "key": "2",
+      "full": "2",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 2,
+      "h": 1,
+      "kind": "inconsistent",
+      "key": "conflict",
+      "full": "conflict",
+      "fill": "conflict",
+      "dual": "conflict"
+    },
+    {
+      "d": 3,
+      "h": 1,
+      "kind": "minimal",
+      "key": "8/3",
+      "full": "abstain",
+      "fill": "8/3",
+      "dual": "8/3"
+    },
+    {
+      "d": 3,
+      "h": 1,
+      "kind": "redundant",
+      "key": "8/3",
+      "full": "abstain",
+      "fill": "8/3",
+      "dual": "8/3"
+    },
+    {
+      "d": 3,
+      "h": 1,
+      "kind": "missing",
+      "key": "ambiguous",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "ambiguous"
+    },
+    {
+      "d": 3,
+      "h": 1,
+      "kind": "complete",
+      "key": "8/3",
+      "full": "8/3",
+      "fill": "8/3",
+      "dual": "8/3"
+    },
+    {
+      "d": 3,
+      "h": 1,
+      "kind": "inconsistent",
+      "key": "conflict",
+      "full": "conflict",
+      "fill": "conflict",
+      "dual": "conflict"
+    },
+    {
+      "d": 4,
+      "h": 1,
+      "kind": "minimal",
+      "key": "2",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 4,
+      "h": 1,
+      "kind": "redundant",
+      "key": "2",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 4,
+      "h": 1,
+      "kind": "missing",
+      "key": "ambiguous",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "ambiguous"
+    },
+    {
+      "d": 4,
+      "h": 1,
+      "kind": "complete",
+      "key": "2",
+      "full": "2",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 4,
+      "h": 1,
+      "kind": "inconsistent",
+      "key": "conflict",
+      "full": "conflict",
+      "fill": "conflict",
+      "dual": "conflict"
+    },
+    {
+      "d": 2,
+      "h": 2,
+      "kind": "minimal",
+      "key": "2",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 2,
+      "h": 2,
+      "kind": "redundant",
+      "key": "2",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 2,
+      "h": 2,
+      "kind": "missing",
+      "key": "ambiguous",
+      "full": "abstain",
+      "fill": "0",
+      "dual": "ambiguous"
+    },
+    {
+      "d": 2,
+      "h": 2,
+      "kind": "complete",
+      "key": "2",
+      "full": "2",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 2,
+      "h": 2,
+      "kind": "inconsistent",
+      "key": "conflict",
+      "full": "conflict",
+      "fill": "conflict",
+      "dual": "conflict"
+    },
+    {
+      "d": 3,
+      "h": 2,
+      "kind": "minimal",
+      "key": "28/3",
+      "full": "abstain",
+      "fill": "28/3",
+      "dual": "28/3"
+    },
+    {
+      "d": 3,
+      "h": 2,
+      "kind": "redundant",
+      "key": "28/3",
+      "full": "abstain",
+      "fill": "28/3",
+      "dual": "28/3"
+    },
+    {
+      "d": 3,
+      "h": 2,
+      "kind": "missing",
+      "key": "ambiguous",
+      "full": "abstain",
+      "fill": "4",
+      "dual": "ambiguous"
+    },
+    {
+      "d": 3,
+      "h": 2,
+      "kind": "complete",
+      "key": "28/3",
+      "full": "28/3",
+      "fill": "28/3",
+      "dual": "28/3"
+    },
+    {
+      "d": 3,
+      "h": 2,
+      "kind": "inconsistent",
+      "key": "conflict",
+      "full": "conflict",
+      "fill": "conflict",
+      "dual": "conflict"
+    },
+    {
+      "d": 4,
+      "h": 2,
+      "kind": "minimal",
+      "key": "2",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 4,
+      "h": 2,
+      "kind": "redundant",
+      "key": "2",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 4,
+      "h": 2,
+      "kind": "missing",
+      "key": "ambiguous",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "ambiguous"
+    },
+    {
+      "d": 4,
+      "h": 2,
+      "kind": "complete",
+      "key": "2",
+      "full": "2",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 4,
+      "h": 2,
+      "kind": "inconsistent",
+      "key": "conflict",
+      "full": "conflict",
+      "fill": "conflict",
+      "dual": "conflict"
+    },
+    {
+      "d": 2,
+      "h": 3,
+      "kind": "minimal",
+      "key": "2",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 2,
+      "h": 3,
+      "kind": "redundant",
+      "key": "2",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 2,
+      "h": 3,
+      "kind": "missing",
+      "key": "ambiguous",
+      "full": "abstain",
+      "fill": "0",
+      "dual": "ambiguous"
+    },
+    {
+      "d": 2,
+      "h": 3,
+      "kind": "complete",
+      "key": "2",
+      "full": "2",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 2,
+      "h": 3,
+      "kind": "inconsistent",
+      "key": "conflict",
+      "full": "conflict",
+      "fill": "conflict",
+      "dual": "conflict"
+    },
+    {
+      "d": 3,
+      "h": 3,
+      "kind": "minimal",
+      "key": "24",
+      "full": "abstain",
+      "fill": "24",
+      "dual": "24"
+    },
+    {
+      "d": 3,
+      "h": 3,
+      "kind": "redundant",
+      "key": "24",
+      "full": "abstain",
+      "fill": "24",
+      "dual": "24"
+    },
+    {
+      "d": 3,
+      "h": 3,
+      "kind": "missing",
+      "key": "ambiguous",
+      "full": "abstain",
+      "fill": "6",
+      "dual": "ambiguous"
+    },
+    {
+      "d": 3,
+      "h": 3,
+      "kind": "complete",
+      "key": "24",
+      "full": "24",
+      "fill": "24",
+      "dual": "24"
+    },
+    {
+      "d": 3,
+      "h": 3,
+      "kind": "inconsistent",
+      "key": "conflict",
+      "full": "conflict",
+      "fill": "conflict",
+      "dual": "conflict"
+    },
+    {
+      "d": 4,
+      "h": 3,
+      "kind": "minimal",
+      "key": "2",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 4,
+      "h": 3,
+      "kind": "redundant",
+      "key": "2",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 4,
+      "h": 3,
+      "kind": "missing",
+      "key": "ambiguous",
+      "full": "abstain",
+      "fill": "2",
+      "dual": "ambiguous"
+    },
+    {
+      "d": 4,
+      "h": 3,
+      "kind": "complete",
+      "key": "2",
+      "full": "2",
+      "fill": "2",
+      "dual": "2"
+    },
+    {
+      "d": 4,
+      "h": 3,
+      "kind": "inconsistent",
+      "key": "conflict",
+      "full": "conflict",
+      "fill": "conflict",
+      "dual": "conflict"
+    }
+  ],
+  "scores": {
+    "full": {
+      "abstain": 27,
+      "correct": 18
+    },
+    "fill": {
+      "correct": 36,
+      "unsafe": 9
+    },
+    "dual": {
+      "correct": 45
+    }
+  },
+  "summary": {
+    "unfiltered": {
+      "abstain": 16,
+      "verified locally": 24,
+      "redundant": 5
+    },
+    "minimal": {
+      "abstain": 16,
+      "verified locally": 29
+    }
+  },
+  "jobs": [
+    {
+      "degree": 2,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 62.59
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 1.1
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "Constant shifts leave every observation unchanged",
+        "ms": 3.68
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "Constant shifts leave every observation unchanged",
+        "ms": 0.04
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "f",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 2.54
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 2.38
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "I",
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f(0)",
+          "I(-1, 1)"
+        ],
+        "trials": 55,
+        "weights": [
+          "-12",
+          "8"
+        ],
+        "extra": "f'(-2)",
+        "last": "f(-1)",
+        "answers": [
+          "44/3",
+          "4"
+        ],
+        "drops": 2,
+        "sha256": "16515830004388115ba4022d8871ae00e5fe28fff7b6517c43ed60a9b1952918",
+        "ms": 99.41
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f(0)",
+          "I(-1, 1)"
+        ],
+        "trials": 55,
+        "weights": [
+          "-12",
+          "8"
+        ],
+        "extra": "f'(-2)",
+        "last": "f(-1)",
+        "answers": [
+          "44/3",
+          "4"
+        ],
+        "drops": 2,
+        "sha256": "16515830004388115ba4022d8871ae00e5fe28fff7b6517c43ed60a9b1952918",
+        "ms": 34.26
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "I",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "I(-1, 0)",
+          "f'(1)"
+        ],
+        "trials": 30,
+        "weights": [
+          "4",
+          "2"
+        ],
+        "extra": "f(2)",
+        "last": "f(-1)",
+        "answers": [
+          "44/3",
+          "4"
+        ],
+        "drops": 2,
+        "sha256": "f7e89d49399368058bbdccd75c821a6eab99fd8ce77bf3e733426d26c3879b63",
+        "ms": 35.74
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "I(-1, 0)",
+          "f'(1)"
+        ],
+        "trials": 30,
+        "weights": [
+          "4",
+          "2"
+        ],
+        "extra": "f(2)",
+        "last": "f(-1)",
+        "answers": [
+          "44/3",
+          "4"
+        ],
+        "drops": 2,
+        "sha256": "f7e89d49399368058bbdccd75c821a6eab99fd8ce77bf3e733426d26c3879b63",
+        "ms": 33.29
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f(1)",
+          "f(-1)"
+        ],
+        "trials": 2,
+        "weights": [
+          "1/2",
+          "-1/2"
+        ],
+        "extra": "f'(2)",
+        "last": "f(0)",
+        "answers": [
+          "2",
+          "-2"
+        ],
+        "drops": 2,
+        "sha256": "e6dc3770019a168ade187c0209087e6d977b5fd2839422b29ca230ae87c01c32",
+        "ms": 28.1
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f(1)",
+          "f(-1)"
+        ],
+        "trials": 2,
+        "weights": [
+          "1/2",
+          "-1/2"
+        ],
+        "extra": "f'(2)",
+        "last": "f(0)",
+        "answers": [
+          "2",
+          "-2"
+        ],
+        "drops": 2,
+        "sha256": "e6dc3770019a168ade187c0209087e6d977b5fd2839422b29ca230ae87c01c32",
+        "ms": 25.96
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f'(2)",
+          "f'(1)"
+        ],
+        "trials": 1,
+        "weights": [
+          "-1",
+          "2"
+        ],
+        "extra": "I(-2, 0)",
+        "last": "f(-1)",
+        "answers": [
+          "2",
+          "-5"
+        ],
+        "drops": 2,
+        "sha256": "70b24dad2163975c39c96c7617903762868649aab6dd7f0a629913920fbe1c8a",
+        "ms": 27.06
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(2)",
+          "f'(1)"
+        ],
+        "trials": 1,
+        "weights": [
+          "-1",
+          "2"
+        ],
+        "extra": "I(-2, 0)",
+        "last": "f(-1)",
+        "answers": [
+          "2",
+          "-5"
+        ],
+        "drops": 2,
+        "sha256": "70b24dad2163975c39c96c7617903762868649aab6dd7f0a629913920fbe1c8a",
+        "ms": 27.89
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "f",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 1.64
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 1.55
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "I",
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f(-1)",
+          "I(-1, 2)"
+        ],
+        "trials": 43,
+        "weights": [
+          "-2/3",
+          "2/9"
+        ],
+        "extra": "I(-2, 2)",
+        "last": "I(-1, 0)",
+        "answers": [
+          "-1",
+          "17/6"
+        ],
+        "drops": 2,
+        "sha256": "3112f819c0a9c9ac2d670249238e99e8731e7e34a297237b161e1eb3b8e66385",
+        "ms": 29.64
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f(-1)",
+          "I(-1, 2)"
+        ],
+        "trials": 43,
+        "weights": [
+          "-2/3",
+          "2/9"
+        ],
+        "extra": "I(-2, 2)",
+        "last": "I(-1, 0)",
+        "answers": [
+          "-1",
+          "17/6"
+        ],
+        "drops": 2,
+        "sha256": "3112f819c0a9c9ac2d670249238e99e8731e7e34a297237b161e1eb3b8e66385",
+        "ms": 28.91
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "I",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 4.29
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 4.17
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 0.51
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 0.46
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "Constant shifts leave every observation unchanged",
+        "ms": 0.03
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "Constant shifts leave every observation unchanged",
+        "ms": 0.03
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "f",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-1)",
+          "f(-2)"
+        ],
+        "trials": 8,
+        "weights": [
+          "2",
+          "1"
+        ],
+        "extra": "f'(0)",
+        "last": "f'(-2)",
+        "answers": [
+          "1",
+          "-6"
+        ],
+        "drops": 2,
+        "sha256": "ad44f2efcdf0dc706e5e9219b027c887e86c6ee02bdff177634fcfc6e381f4cd",
+        "ms": 27.99
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-1)",
+          "f(-2)"
+        ],
+        "trials": 8,
+        "weights": [
+          "2",
+          "1"
+        ],
+        "extra": "f'(0)",
+        "last": "f'(-2)",
+        "answers": [
+          "1",
+          "-6"
+        ],
+        "drops": 2,
+        "sha256": "ad44f2efcdf0dc706e5e9219b027c887e86c6ee02bdff177634fcfc6e381f4cd",
+        "ms": 26.29
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "I",
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "I(-1, 2)",
+          "f(2)"
+        ],
+        "trials": 64,
+        "weights": [
+          "4/9",
+          "-1/3"
+        ],
+        "extra": "I(-2, -1)",
+        "last": "I(1, 2)",
+        "answers": [
+          "1",
+          "1/6"
+        ],
+        "drops": 2,
+        "sha256": "82bfb84b8ed0b9ad8eb6ecd052ca02b84cb3d6c836fa380dc71de7d08e6dc3b7",
+        "ms": 31.23
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "I(-1, 2)",
+          "f(2)"
+        ],
+        "trials": 64,
+        "weights": [
+          "4/9",
+          "-1/3"
+        ],
+        "extra": "I(-2, -1)",
+        "last": "I(1, 2)",
+        "answers": [
+          "1",
+          "1/6"
+        ],
+        "drops": 2,
+        "sha256": "82bfb84b8ed0b9ad8eb6ecd052ca02b84cb3d6c836fa380dc71de7d08e6dc3b7",
+        "ms": 30.83
+      }
+    },
+    {
+      "degree": 2,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "I",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-1)",
+          "I(-2, 1)"
+        ],
+        "trials": 47,
+        "weights": [
+          "1/2",
+          "1/3"
+        ],
+        "extra": "I(-2, -1)",
+        "last": "I(1, 2)",
+        "answers": [
+          "1",
+          "1/6"
+        ],
+        "drops": 2,
+        "sha256": "7c3ad584003767949d5e815f9dfd1674cfdba7002afbb9c5ce6c4f59e64f92df",
+        "ms": 30.75
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-1)",
+          "I(-2, 1)"
+        ],
+        "trials": 47,
+        "weights": [
+          "1/2",
+          "1/3"
+        ],
+        "extra": "I(-2, -1)",
+        "last": "I(1, 2)",
+        "answers": [
+          "1",
+          "1/6"
+        ],
+        "drops": 2,
+        "sha256": "7c3ad584003767949d5e815f9dfd1674cfdba7002afbb9c5ce6c4f59e64f92df",
+        "ms": 31.0
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f(1)",
+          "f(0)",
+          "f(-1)"
+        ],
+        "trials": 1,
+        "weights": [
+          "8/3",
+          "-4/3",
+          "8/3"
+        ],
+        "extra": "f'(2)",
+        "last": "f(2)",
+        "answers": [
+          "-40/3",
+          "6"
+        ],
+        "drops": 3,
+        "sha256": "a66426c7b5720408f4d77dabfc2bfb93884ea4b7dab7d0174e2e34ad18eb0f59",
+        "ms": 123.32
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f(1)",
+          "f(0)",
+          "f(-1)"
+        ],
+        "trials": 1,
+        "weights": [
+          "8/3",
+          "-4/3",
+          "8/3"
+        ],
+        "extra": "f'(2)",
+        "last": "f(2)",
+        "answers": [
+          "-40/3",
+          "6"
+        ],
+        "drops": 3,
+        "sha256": "a66426c7b5720408f4d77dabfc2bfb93884ea4b7dab7d0174e2e34ad18eb0f59",
+        "ms": 30.08
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "Constant shifts leave every observation unchanged",
+        "ms": 0.06
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "Constant shifts leave every observation unchanged",
+        "ms": 0.03
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "f",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-2)",
+          "f(0)",
+          "f'(2)"
+        ],
+        "trials": 8,
+        "weights": [
+          "-2/3",
+          "4",
+          "2/3"
+        ],
+        "extra": "I(1, 2)",
+        "last": "f(2)",
+        "answers": [
+          "44/3",
+          "21"
+        ],
+        "drops": 3,
+        "sha256": "bbaefba2466d7afba22e1275f1d2e1230d76a3d76d56498a5c1af008063d93ee",
+        "ms": 35.37
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-2)",
+          "f(0)",
+          "f'(2)"
+        ],
+        "trials": 8,
+        "weights": [
+          "-2/3",
+          "4",
+          "2/3"
+        ],
+        "extra": "I(1, 2)",
+        "last": "f(2)",
+        "answers": [
+          "44/3",
+          "21"
+        ],
+        "drops": 3,
+        "sha256": "bbaefba2466d7afba22e1275f1d2e1230d76a3d76d56498a5c1af008063d93ee",
+        "student_only_evidence": {
+          "initial": {
+            "rank": 3,
+            "base": {
+              "shifted": [
+                "17",
+                "18",
+                "2",
+                "0"
+              ],
+              "target": "44/3"
+            },
+            "state": "unique",
+            "other": {
+              "shifted": [
+                "6",
+                "9",
+                "5",
+                "1"
+              ],
+              "target": "44/3"
+            }
+          },
+          "prior": {
+            "rank": 3,
+            "base": {
+              "shifted": [
+                "17",
+                "18",
+                "2",
+                "0"
+              ],
+              "target": "37"
+            },
+            "state": "ambiguous",
+            "other": {
+              "shifted": [
+                "6",
+                "9",
+                "5",
+                "1"
+              ],
+              "target": "21"
+            }
+          },
+          "updated": {
+            "rank": 4,
+            "base": {
+              "shifted": [
+                "6",
+                "9",
+                "5",
+                "1"
+              ],
+              "target": "21"
+            },
+            "state": "unique"
+          },
+          "deletions": [
+            {
+              "rank": 2,
+              "base": {
+                "shifted": [
+                  "23",
+                  "22",
+                  "0",
+                  "0"
+                ],
+                "target": "4"
+              },
+              "state": "ambiguous",
+              "other": {
+                "shifted": [
+                  "20",
+                  "20",
+                  "1",
+                  "0"
+                ],
+                "target": "28/3"
+              }
+            },
+            {
+              "rank": 2,
+              "base": {
+                "shifted": [
+                  "0",
+                  "18",
+                  "2",
+                  "0"
+                ],
+                "target": "-160/3"
+              },
+              "state": "ambiguous",
+              "other": {
+                "shifted": [
+                  "1",
+                  "18",
+                  "2",
+                  "0"
+                ],
+                "target": "-148/3"
+              }
+            },
+            {
+              "rank": 2,
+              "base": {
+                "shifted": [
+                  "7",
+                  "6",
+                  "0",
+                  "0"
+                ],
+                "target": "4"
+              },
+              "state": "ambiguous",
+              "other": {
+                "shifted": [
+                  "12",
+                  "12",
+                  "1",
+                  "0"
+                ],
+                "target": "28/3"
+              }
+            }
+          ]
+        },
+        "ms": 37.42
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "I",
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "redundant",
+        "weights": [
+          "0",
+          "1",
+          "1"
+        ],
+        "ms": 7.21
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f(2)",
+          "f(-2)",
+          "I(-1, 1)"
+        ],
+        "trials": 78,
+        "weights": [
+          "6/11",
+          "6/11",
+          "16/11"
+        ],
+        "extra": "I(-2, 1)",
+        "last": "I(-1, 0)",
+        "answers": [
+          "40/3",
+          "31/12"
+        ],
+        "drops": 3,
+        "sha256": "47eb06d0bb9e5c02e4dde3e5ad89f5c7351ee1b0aefe8454e4e4b3f0a38233b2",
+        "ms": 89.07
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "I",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "redundant",
+        "weights": [
+          "0",
+          "1",
+          "1"
+        ],
+        "ms": 6.76
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(2)",
+          "f'(-2)",
+          "I(-1, 1)"
+        ],
+        "trials": 78,
+        "weights": [
+          "1/2",
+          "-1/2",
+          "2"
+        ],
+        "extra": "I(-2, 1)",
+        "last": "I(-1, 0)",
+        "answers": [
+          "40/3",
+          "31/12"
+        ],
+        "drops": 3,
+        "sha256": "e100a23ccc9e716c473c148870e0ddd267acf9536d839f3ed6acc4cfc5ff595c",
+        "ms": 83.72
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 5.79
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 5.47
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f'(2)",
+          "f'(1)",
+          "f'(-1)"
+        ],
+        "trials": 1,
+        "weights": [
+          "-1/3",
+          "1",
+          "1/3"
+        ],
+        "extra": "I(-2, 0)",
+        "last": "f(-1)",
+        "answers": [
+          "2",
+          "-6"
+        ],
+        "drops": 3,
+        "sha256": "039c8b73eea8c57d6fab825f3727b0d659d236cd2befee334810b6c463f8496a",
+        "ms": 29.01
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(2)",
+          "f'(1)",
+          "f'(-1)"
+        ],
+        "trials": 1,
+        "weights": [
+          "-1/3",
+          "1",
+          "1/3"
+        ],
+        "extra": "I(-2, 0)",
+        "last": "f(-1)",
+        "answers": [
+          "2",
+          "-6"
+        ],
+        "drops": 3,
+        "sha256": "039c8b73eea8c57d6fab825f3727b0d659d236cd2befee334810b6c463f8496a",
+        "ms": 28.85
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "f",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-2)",
+          "f(1)",
+          "f(-2)"
+        ],
+        "trials": 27,
+        "weights": [
+          "-1/3",
+          "4/9",
+          "-4/9"
+        ],
+        "extra": "I(1, 2)",
+        "last": "f'(-1)",
+        "answers": [
+          "2",
+          "1"
+        ],
+        "drops": 3,
+        "sha256": "ee0ab20b5f5bf749c692953a9b2ab64902d12ca2504c15198de6883740f3e0ba",
+        "ms": 46.03
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-2)",
+          "f(1)",
+          "f(-2)"
+        ],
+        "trials": 27,
+        "weights": [
+          "-1/3",
+          "4/9",
+          "-4/9"
+        ],
+        "extra": "I(1, 2)",
+        "last": "f'(-1)",
+        "answers": [
+          "2",
+          "1"
+        ],
+        "drops": 3,
+        "sha256": "ee0ab20b5f5bf749c692953a9b2ab64902d12ca2504c15198de6883740f3e0ba",
+        "ms": 44.66
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "I",
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f(2)",
+          "f(-1)",
+          "I(-2, 2)"
+        ],
+        "trials": 27,
+        "weights": [
+          "-1/6",
+          "-4/3",
+          "3/8"
+        ],
+        "extra": "I(-1, 0)",
+        "last": "I(-1, 1)",
+        "answers": [
+          "-1",
+          "14/3"
+        ],
+        "drops": 3,
+        "sha256": "e6bd428325c122e2ae3dca8bb76251f5fa0b65bd946f4ffa9b4f973fece5ab02",
+        "ms": 50.19
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f(2)",
+          "f(-1)",
+          "I(-2, 2)"
+        ],
+        "trials": 27,
+        "weights": [
+          "-1/6",
+          "-4/3",
+          "3/8"
+        ],
+        "extra": "I(-1, 0)",
+        "last": "I(-1, 1)",
+        "answers": [
+          "-1",
+          "14/3"
+        ],
+        "drops": 3,
+        "sha256": "e6bd428325c122e2ae3dca8bb76251f5fa0b65bd946f4ffa9b4f973fece5ab02",
+        "ms": 47.28
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "I",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "I(-1, 0)",
+          "f'(-1)",
+          "I(-2, 1)"
+        ],
+        "trials": 152,
+        "weights": [
+          "-3",
+          "1",
+          "1"
+        ],
+        "extra": "f'(2)",
+        "last": "I(1, 2)",
+        "answers": [
+          "1",
+          "23/3"
+        ],
+        "drops": 3,
+        "sha256": "176f3d2fcd0ba0042033070374155108936ab08d6ab74b6b71755c5eaf2de753",
+        "ms": 83.17
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "I(-1, 0)",
+          "f'(-1)",
+          "I(-2, 1)"
+        ],
+        "trials": 152,
+        "weights": [
+          "-3",
+          "1",
+          "1"
+        ],
+        "extra": "f'(2)",
+        "last": "I(1, 2)",
+        "answers": [
+          "1",
+          "23/3"
+        ],
+        "drops": 3,
+        "sha256": "176f3d2fcd0ba0042033070374155108936ab08d6ab74b6b71755c5eaf2de753",
+        "ms": 87.59
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 2.7
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 2.38
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "Constant shifts leave every observation unchanged",
+        "ms": 0.04
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "Constant shifts leave every observation unchanged",
+        "ms": 0.03
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "f",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 40.28
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 42.67
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "I",
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "I(-2, 0)",
+          "f(-1)",
+          "f(-2)"
+        ],
+        "trials": 98,
+        "weights": [
+          "3",
+          "-4",
+          "-1"
+        ],
+        "extra": "I(-2, -1)",
+        "last": "I(1, 2)",
+        "answers": [
+          "1",
+          "23/3"
+        ],
+        "drops": 3,
+        "sha256": "e1686ac75ee2f81361cd0599324416b2a0014fa439af9912ab0a2182e8e8b358",
+        "ms": 64.08
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "I(-2, 0)",
+          "f(-1)",
+          "f(-2)"
+        ],
+        "trials": 98,
+        "weights": [
+          "3",
+          "-4",
+          "-1"
+        ],
+        "extra": "I(-2, -1)",
+        "last": "I(1, 2)",
+        "answers": [
+          "1",
+          "23/3"
+        ],
+        "drops": 3,
+        "sha256": "e1686ac75ee2f81361cd0599324416b2a0014fa439af9912ab0a2182e8e8b358",
+        "ms": 62.54
+      }
+    },
+    {
+      "degree": 3,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "I",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "redundant",
+        "weights": [
+          "0",
+          "2/3",
+          "-1/12"
+        ],
+        "ms": 13.15
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(2)",
+          "I(-1, 1)",
+          "f'(-2)"
+        ],
+        "trials": 24,
+        "weights": [
+          "-1/24",
+          "1/2",
+          "1/24"
+        ],
+        "extra": "I(-2, 1)",
+        "last": "I(-1, 0)",
+        "answers": [
+          "2",
+          "31/12"
+        ],
+        "drops": 3,
+        "sha256": "bc0bfbe2af298ebabe3b61b81ce3916737dd184e9f18820a90d529f664397f4c",
+        "ms": 43.86
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 16.05
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 4.66
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "Constant shifts leave every observation unchanged",
+        "ms": 3.51
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "Constant shifts leave every observation unchanged",
+        "ms": 0.03
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "f",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-2)",
+          "f(0)",
+          "f'(1)",
+          "f(-2)"
+        ],
+        "trials": 17,
+        "weights": [
+          "8/45",
+          "16/5",
+          "64/45",
+          "4/5"
+        ],
+        "extra": "f'(-1)",
+        "last": "I(0, 2)",
+        "answers": [
+          "292/15",
+          "296/15"
+        ],
+        "drops": 4,
+        "sha256": "17cbea626d0dcbbf57d05e8db0caee61a3816e662ba4ecb710db271a4ef6f22d",
+        "ms": 137.65
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-2)",
+          "f(0)",
+          "f'(1)",
+          "f(-2)"
+        ],
+        "trials": 17,
+        "weights": [
+          "8/45",
+          "16/5",
+          "64/45",
+          "4/5"
+        ],
+        "extra": "f'(-1)",
+        "last": "I(0, 2)",
+        "answers": [
+          "292/15",
+          "296/15"
+        ],
+        "drops": 4,
+        "sha256": "17cbea626d0dcbbf57d05e8db0caee61a3816e662ba4ecb710db271a4ef6f22d",
+        "ms": 45.87
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "I",
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "redundant",
+        "weights": [
+          "0",
+          "1",
+          "0",
+          "1"
+        ],
+        "ms": 7.92
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f(2)",
+          "f(0)",
+          "f(-2)",
+          "I(-1, 1)"
+        ],
+        "trials": 202,
+        "weights": [
+          "6/17",
+          "-72/17",
+          "6/17",
+          "64/17"
+        ],
+        "extra": "I(-2, 1)",
+        "last": "I(-1, 0)",
+        "answers": [
+          "8/15",
+          "143/60"
+        ],
+        "drops": 4,
+        "sha256": "1549c28bcd1520105587d4ff86c3ce65f80556a44494b6e6ba684a7419ea5174",
+        "ms": 277.26
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "I",
+        -2,
+        2
+      ],
+      "channels": [
+        "I",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "redundant",
+        "weights": [
+          "0",
+          "1",
+          "0",
+          "1"
+        ],
+        "ms": 7.58
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(2)",
+          "f'(-1)",
+          "I(0, 2)",
+          "I(-1, 1)"
+        ],
+        "trials": 156,
+        "weights": [
+          "4/33",
+          "-40/33",
+          "6/11",
+          "16/11"
+        ],
+        "extra": "I(-2, 1)",
+        "last": "I(-1, 0)",
+        "answers": [
+          "8/15",
+          "143/60"
+        ],
+        "drops": 4,
+        "sha256": "786a780893f1c3bd7a2a5e0b58365970cc92f4ce6eb6adc0b749d4ae71bf7b36",
+        "ms": 223.46
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f(1)",
+          "f(-1)",
+          "f(-2)",
+          "f(2)"
+        ],
+        "trials": 4,
+        "weights": [
+          "2/3",
+          "-2/3",
+          "1/12",
+          "-1/12"
+        ],
+        "extra": "I(-2, 0)",
+        "last": "f'(-2)",
+        "answers": [
+          "2",
+          "-46"
+        ],
+        "drops": 4,
+        "sha256": "342ec2e987ec1d8da1667ba81ed1ab31ea64a1228e7c1e2af8e5f5ec64bb8537",
+        "ms": 38.16
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f(1)",
+          "f(-1)",
+          "f(-2)",
+          "f(2)"
+        ],
+        "trials": 4,
+        "weights": [
+          "2/3",
+          "-2/3",
+          "1/12",
+          "-1/12"
+        ],
+        "extra": "I(-2, 0)",
+        "last": "f'(-2)",
+        "answers": [
+          "2",
+          "-46"
+        ],
+        "drops": 4,
+        "sha256": "342ec2e987ec1d8da1667ba81ed1ab31ea64a1228e7c1e2af8e5f5ec64bb8537",
+        "ms": 32.09
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f'(2)",
+          "f'(1)",
+          "f'(-1)",
+          "f'(-2)"
+        ],
+        "trials": 1,
+        "weights": [
+          "-1/6",
+          "2/3",
+          "2/3",
+          "-1/6"
+        ],
+        "extra": "I(-2, 0)",
+        "last": "f(-1)",
+        "answers": [
+          "2",
+          "-4"
+        ],
+        "drops": 4,
+        "sha256": "589cd99f8376c7d377b4119962ecf4ead63b7f832cecc813322a74430e3abf87",
+        "ms": 29.15
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(2)",
+          "f'(1)",
+          "f'(-1)",
+          "f'(-2)"
+        ],
+        "trials": 1,
+        "weights": [
+          "-1/6",
+          "2/3",
+          "2/3",
+          "-1/6"
+        ],
+        "extra": "I(-2, 0)",
+        "last": "f(-1)",
+        "answers": [
+          "2",
+          "-4"
+        ],
+        "drops": 4,
+        "sha256": "589cd99f8376c7d377b4119962ecf4ead63b7f832cecc813322a74430e3abf87",
+        "ms": 28.77
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "f",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-2)",
+          "f(0)",
+          "f'(-1)",
+          "f(-2)"
+        ],
+        "trials": 21,
+        "weights": [
+          "-1",
+          "3",
+          "-4",
+          "-3"
+        ],
+        "extra": "I(1, 2)",
+        "last": "f'(1)",
+        "answers": [
+          "2",
+          "13"
+        ],
+        "drops": 4,
+        "sha256": "f166d9e75d7196d0bc152082470ee2cfa940b41d0e0056c1be8d6ce055642048",
+        "ms": 49.61
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-2)",
+          "f(0)",
+          "f'(-1)",
+          "f(-2)"
+        ],
+        "trials": 21,
+        "weights": [
+          "-1",
+          "3",
+          "-4",
+          "-3"
+        ],
+        "extra": "I(1, 2)",
+        "last": "f'(1)",
+        "answers": [
+          "2",
+          "13"
+        ],
+        "drops": 4,
+        "sha256": "f166d9e75d7196d0bc152082470ee2cfa940b41d0e0056c1be8d6ce055642048",
+        "ms": 49.5
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "I",
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f(2)",
+          "I(-2, -1)",
+          "I(1, 2)",
+          "f(-2)"
+        ],
+        "trials": 71,
+        "weights": [
+          "-5/12",
+          "-8/9",
+          "8/9",
+          "5/12"
+        ],
+        "extra": "I(-2, 2)",
+        "last": "I(-1, 0)",
+        "answers": [
+          "-1",
+          "143/60"
+        ],
+        "drops": 4,
+        "sha256": "f03a87a870b4963ec4959ebeaa49d87f837590c110433ab4fae1f0a7022490bd",
+        "ms": 163.04
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f(2)",
+          "I(-2, -1)",
+          "I(1, 2)",
+          "f(-2)"
+        ],
+        "trials": 71,
+        "weights": [
+          "-5/12",
+          "-8/9",
+          "8/9",
+          "5/12"
+        ],
+        "extra": "I(-2, 2)",
+        "last": "I(-1, 0)",
+        "answers": [
+          "-1",
+          "143/60"
+        ],
+        "drops": 4,
+        "sha256": "f03a87a870b4963ec4959ebeaa49d87f837590c110433ab4fae1f0a7022490bd",
+        "ms": 111.4
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "f'",
+        0
+      ],
+      "channels": [
+        "I",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "I(-2, -1)",
+          "I(-2, 0)",
+          "f'(-1)",
+          "f'(-2)"
+        ],
+        "trials": 20,
+        "weights": [
+          "-24",
+          "12",
+          "-10",
+          "-1"
+        ],
+        "extra": "I(-1, 1)",
+        "last": "I(-1, 2)",
+        "answers": [
+          "-1",
+          "93/20"
+        ],
+        "drops": 4,
+        "sha256": "f8f4b2aa90e3183e6385f5d57d64eb6705bf6883d2b74603a80c466432daf502",
+        "ms": 64.61
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "I(-2, -1)",
+          "I(-2, 0)",
+          "f'(-1)",
+          "f'(-2)"
+        ],
+        "trials": 20,
+        "weights": [
+          "-24",
+          "12",
+          "-10",
+          "-1"
+        ],
+        "extra": "I(-1, 1)",
+        "last": "I(-1, 2)",
+        "answers": [
+          "-1",
+          "93/20"
+        ],
+        "drops": 4,
+        "sha256": "f8f4b2aa90e3183e6385f5d57d64eb6705bf6883d2b74603a80c466432daf502",
+        "ms": 80.93
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 2.33
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "No solution on this grid",
+        "ms": 2.05
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "abstain",
+        "reason": "Constant shifts leave every observation unchanged",
+        "ms": 0.07
+      },
+      "minimal": {
+        "state": "abstain",
+        "reason": "Constant shifts leave every observation unchanged",
+        "ms": 0.05
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "f",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-1)",
+          "f'(-2)",
+          "f'(0)",
+          "f(-2)"
+        ],
+        "trials": 55,
+        "weights": [
+          "4/3",
+          "1/3",
+          "1/3",
+          "1"
+        ],
+        "extra": "I(1, 2)",
+        "last": "f'(1)",
+        "answers": [
+          "1",
+          "13"
+        ],
+        "drops": 4,
+        "sha256": "7c19a38da65bfe228fe57ed7b9402bfaa4055779005bd132cc0a8f0d770af891",
+        "ms": 79.24
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(-1)",
+          "f'(-2)",
+          "f'(0)",
+          "f(-2)"
+        ],
+        "trials": 55,
+        "weights": [
+          "4/3",
+          "1/3",
+          "1/3",
+          "1"
+        ],
+        "extra": "I(1, 2)",
+        "last": "f'(1)",
+        "answers": [
+          "1",
+          "13"
+        ],
+        "drops": 4,
+        "sha256": "7c19a38da65bfe228fe57ed7b9402bfaa4055779005bd132cc0a8f0d770af891",
+        "ms": 80.94
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "I",
+        "f"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "I(-2, -1)",
+          "f(1)",
+          "I(-2, 1)",
+          "f(-2)"
+        ],
+        "trials": 200,
+        "weights": [
+          "-1",
+          "-2/9",
+          "19/27",
+          "1/9"
+        ],
+        "extra": "I(-1, 0)",
+        "last": "I(-1, 2)",
+        "answers": [
+          "2",
+          "93/20"
+        ],
+        "drops": 4,
+        "sha256": "bf7379626c5f263c824dd67258e1beea7b8dce722bfdd5611f2f9052ae946a70",
+        "ms": 288.65
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "I(-2, -1)",
+          "f(1)",
+          "I(-2, 1)",
+          "f(-2)"
+        ],
+        "trials": 200,
+        "weights": [
+          "-1",
+          "-2/9",
+          "19/27",
+          "1/9"
+        ],
+        "extra": "I(-1, 0)",
+        "last": "I(-1, 2)",
+        "answers": [
+          "2",
+          "93/20"
+        ],
+        "drops": 4,
+        "sha256": "bf7379626c5f263c824dd67258e1beea7b8dce722bfdd5611f2f9052ae946a70",
+        "ms": 302.94
+      }
+    },
+    {
+      "degree": 4,
+      "target": [
+        "f",
+        0
+      ],
+      "channels": [
+        "I",
+        "f'"
+      ],
+      "seed": 10,
+      "unfiltered": {
+        "state": "verified locally",
+        "ops": [
+          "f'(2)",
+          "I(-2, -1)",
+          "f'(-1)",
+          "I(-2, 2)"
+        ],
+        "trials": 14,
+        "weights": [
+          "-2/45",
+          "8/15",
+          "38/45",
+          "7/60"
+        ],
+        "extra": "I(-1, 0)",
+        "last": "I(0, 1)",
+        "answers": [
+          "1",
+          "127/60"
+        ],
+        "drops": 4,
+        "sha256": "536345f19a699be8f670432caccb591aa55b951b9c3fe7ba8f2e94fc2ca035ac",
+        "ms": 79.04
+      },
+      "minimal": {
+        "state": "verified locally",
+        "ops": [
+          "f'(2)",
+          "I(-2, -1)",
+          "f'(-1)",
+          "I(-2, 2)"
+        ],
+        "trials": 14,
+        "weights": [
+          "-2/45",
+          "8/15",
+          "38/45",
+          "7/60"
+        ],
+        "extra": "I(-1, 0)",
+        "last": "I(0, 1)",
+        "answers": [
+          "1",
+          "127/60"
+        ],
+        "drops": 4,
+        "sha256": "536345f19a699be8f670432caccb591aa55b951b9c3fe7ba8f2e94fc2ca035ac",
+        "ms": 79.48
+      }
+    }
+  ]
+}
