@@ -51,7 +51,9 @@ def occurrences(path):
 
 def find(occ, page, font, x0, top):
     """(font, cid) of the pdfminer glyph at this position; any font when the SRCA record has no font name."""
-    fonts = [font] if font else list(occ.get(page, {}))
+    names = list(occ.get(page, {}))
+    # SRCA records may hold the font name without its subset tag (ABCDEF+)
+    fonts = [f for f in names if f == font or f.split('+', 1)[-1] == font] if font else names
     for f in fonts:
         lst = occ.get(page, {}).get(f)
         if not lst:
