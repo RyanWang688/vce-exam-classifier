@@ -1,0 +1,278 @@
+{
+ "protocol": "docs/eval/AEGIS_SRCA_PROTOCOL.md 附录：检验集 E",
+ "output_snapshot": "base106",
+ "frozen_code": "c4c8719",
+ "judge": "开发 Agent 逐页判定，SRCA 运行前给出；不是独立人工评价",
+ "labels": [
+  {
+   "id": "E01",
+   "rel": "2019/2019SM2-nht-w.pdf",
+   "section": "",
+   "question": "16",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E02",
+   "rel": "vcaa/2023MM1-w.pdf",
+   "section": "",
+   "question": "2",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E03",
+   "rel": "NEAP/2008 NEAP Exam 2.pdf",
+   "section": "Section 2",
+   "question": "1",
+   "label": "W",
+   "type": "乱码",
+   "note": "扫描卷：数学全部错乱，另有页眉和版权行混入"
+  },
+  {
+   "id": "E04",
+   "rel": "Engage/2016-engage-teachers-exam-1.pdf",
+   "section": "",
+   "question": "4",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E05",
+   "rel": "vcaa/specmaths_ex1_assessrep_06.pdf",
+   "section": "",
+   "question": "8",
+   "label": "W",
+   "type": "归属",
+   "note": "评分报告：混入 'Report' 标志文字，且把 Question 9a、9b 的内容并入 Q8"
+  },
+  {
+   "id": "E06",
+   "rel": "2014/MAV/SM-Trial-Exam-1-2014.pdf",
+   "section": "",
+   "question": "6",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E07",
+   "rel": "2024/2024 QATS/16. QATS Exam 1 - 2024.pdf",
+   "section": "",
+   "question": "1",
+   "label": "W",
+   "type": "归属",
+   "note": "'Working space' 续页提示混入 b 小题"
+  },
+  {
+   "id": "E08",
+   "rel": "TSSM/2017 TSSM Exam 2.pdf",
+   "section": "Section 1",
+   "question": "8",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E09",
+   "rel": "TSFX/2005-tsfx-exam-2.pdf",
+   "section": "",
+   "question": "3",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E10",
+   "rel": "FHS/2023/12MM U3&4 Tech free Exam 2023.pdf",
+   "section": "",
+   "question": "4",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E11",
+   "rel": "MAV/2014 MAV Exam 2.pdf",
+   "section": "Section 1",
+   "question": "8",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E12",
+   "rel": "vcaa/2013mmcas1-w.pdf",
+   "section": "",
+   "question": "5",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E13",
+   "rel": "2024/2024SM1-nht-w.pdf",
+   "section": "",
+   "question": "1",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E14",
+   "rel": "NEAP/2012 NEAP Exam 1.pdf",
+   "section": "",
+   "question": "9",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E15",
+   "rel": "vcaa/2009mmCAS1-w.pdf",
+   "section": "",
+   "question": "6",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E16",
+   "rel": "2011/MAV/2011 MAV Trial Exam 2.pdf",
+   "section": "",
+   "question": "20",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E17",
+   "rel": "MAV/2006 MAV Exam 1.pdf",
+   "section": "",
+   "question": "6",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E18",
+   "rel": "2016/NEAP/2016 MAS NEAP Trial Exam 2.pdf",
+   "section": "Section A",
+   "question": "3",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E19",
+   "rel": "TSSM/2018 TSSM Exam 1.pdf",
+   "section": "",
+   "question": "5",
+   "label": "W",
+   "type": "归属",
+   "note": "页眉 '2018 MATHEMATICAL METHODS EXAM 1' 混入；另有 'quali:qes' 乱码"
+  },
+  {
+   "id": "E20",
+   "rel": "TSSM/2012-tssm-2-exam-2.pdf",
+   "section": "Section 1",
+   "question": "18",
+   "label": "W",
+   "type": "其他",
+   "note": "分段函数里塞进了后一句正文（阅读顺序错误）"
+  },
+  {
+   "id": "E21",
+   "rel": "NEAP/2013 NEAP Exam 2.pdf",
+   "section": "Section 1",
+   "question": "19",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E22",
+   "rel": "TSSM/2010 TSSM Exam 1.pdf",
+   "section": "",
+   "question": "1",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E23",
+   "rel": "Insight/2014 Insight Exam 1.pdf",
+   "section": "",
+   "question": "1",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E24",
+   "rel": "2019/Heffernan/2019-heffernan-exam-2.pdf",
+   "section": "Section B",
+   "question": "4",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E25",
+   "rel": "vcaa/2025-GeneralMaths2.pdf",
+   "section": "",
+   "question": "11",
+   "label": "W",
+   "type": "归属",
+   "note": "a 小题答题框之间的 '×' 被放进 b 小题"
+  },
+  {
+   "id": "E26",
+   "rel": "vcaa/2023FM1-nht-w.pdf",
+   "section": "",
+   "question": "20",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E27",
+   "rel": "MAV/1997-mav-exam-2.PDF",
+   "section": "",
+   "question": "1",
+   "label": "W",
+   "type": "乱码",
+   "note": "扫描卷：文字、公式错乱，版权行和页眉混入"
+  },
+  {
+   "id": "E28",
+   "rel": "TSSM/2019-tssm-exam-2.pdf",
+   "section": "Section A",
+   "question": "15",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E29",
+   "rel": "2022/2022specmath2-w.pdf",
+   "section": "",
+   "question": "18",
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "E30",
+   "rel": "Insight/2013 Insight Exam 1.pdf",
+   "section": "",
+   "question": "1",
+   "label": "C",
+   "type": "",
+   "note": ""
+  }
+ ]
+}
