@@ -30,7 +30,7 @@ img{display:block;width:min(97%,790px);margin:24px auto;box-shadow:0 5px 16px #1
 <p id="state" role="status"></p>
 <p>版本号改变二次函数参数与选择题选项顺序。水箱容量改变排水决策的临界时间。其他题目保持不变。</p>
 <p>内部校样。已生成的材料仍需教师审阅、独立求解与原创性核验。请仅向学生发放学生卷和附页。</p>
-</aside>
+<a id="jump" href="#design" onclick="setTimeout(()=>location.reload(),0)">按目标自主设计</a></aside>
 <article>
 <nav><select id="book" aria-label="文档">
 <option value="exam-1">学生 · 第一卷</option><option value="exam-2">学生 · 第二卷</option>
@@ -42,6 +42,29 @@ img{display:block;width:min(97%,790px);margin:24px auto;box-shadow:0 5px 16px #1
 </article></main>
 <script>
 const el=id=>document.getElementById(id), form=el('controls'),book=el('book');
+const design=location.hash==='#design';
+if(design){el("jump").href="#original";el("jump").textContent="返回常规校样";
+ document.querySelector('h1+p').textContent='按推理目标设计运动问题，或生成一套混合练习卷。';
+ form.innerHTML=`<label>材料<select name="mode"><option value="task">第二卷 B · 自主综合题</option><option value="level">整卷 · 到达次数与混合反转</option><option value="offset">整卷 · 位置约束与混合平局</option></select></label>
+ <label>考试条件<select name="year"><option value="2027">2027 · 受限 CAS</option><option value="2026">2026 · 常规 CAS</option></select></label>
+ <div id="constraints">
+ <label>主要目标<select name="goal"><option value="level">反推传感器位置</option><option value="offset">限制初始位置</option><option value="balance">改变速度并返回起点</option><option value="return">计算返回次数</option><option value="peak">最右位置</option></select></label>
+ <label>组合目标<select name="secondary"><option value="sample">随机摄影与条件概率</option><option value="">自动规划</option><option value="distance">总路程</option><option value="turns">辨别折返点</option></select></label>
+ <label>额外约束<select name="conditions"><option value="">不限</option><option value="closed">回到起点</option><option value="touch">有停下但未折返的时刻</option><option value="repeat_peak">重复到达最右位置</option><option value="both_sides">经过原点两侧</option></select></label>
+ <div style="display:flex;gap:6px"><label>分值<input type="number" name="marks" value="12" min="3" max="14" required></label><label>小问<input name="parts" type="number" value="5" min="2" max="5" required></label><label>折返<input name="turns" type="number" min="1" max="3" value="2" required></label></div>
+ <label>速度条件<select name="graph"><option value="yes">从图像获取</option><option value="no">多项式表达</option></select></label></div>
+ <button>搜索并生成</button>`;
+ const original=book.innerHTML;
+ const sync=()=>{
+ const task=form.elements.mode.value==='task';
+ el('constraints').hidden=!task;
+ book.innerHTML=task?'<option value="student">学生题面</option><option value="teacher">教师评分</option>':original;
+ if(!task)book.value='exam-2';
+ }
+ form.elements.mode.onchange=sync;sync();
+ el('state').nextElementSibling.textContent='单题按约束搜索。整卷保留既有题目，每套重新构造或适配 4 个题位。';
+}
+
 let docs=null,i=0;
 function view(index){
  if(!docs)return;
@@ -63,14 +86,14 @@ form.oninput=reset;
 book.onchange=()=>view(0);el('prev').onclick=()=>view(i-1);el('next').onclick=()=>view(i+1);
 form.onsubmit=async e=>{
  e.preventDefault();reset();
- const data=Object.fromEntries(new FormData(form));
+ let data=Object.fromEntries(new FormData(form));if(design&&data.mode!=="task")data={mode:data.mode,year:data.year};
  for(const item of form.elements)item.disabled=true;
  el('state').textContent='正在排版并逐页回读…';
  try{
  const r=await fetch('/methods',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
  const result=await r.json();if(!r.ok)throw Error(result.error);
- docs=result;view(book.value==='exam-1'?2:0);
- el('state').textContent='版本 '+data.seed+' 已完成版面预检。'
+ docs=result;view(design&&book.value==='exam-2'?12:book.value==='exam-1'?2:0);
+ el('state').textContent=(design?data.year+' 年练习材料':'版本 '+data.seed)+' 已完成版面预检。'
  }catch(err){reset();el('state').textContent='未能生成　'+err.message}
  finally{for(const item of form.elements)item.disabled=false}
 };

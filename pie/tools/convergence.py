@@ -30,7 +30,19 @@ def write(path, obj):
     return path
 
 
-def run(banks):
+def run(banks, architect=False):
+    pin, documents, directory = (
+        (
+            "b1e98fe59432bd58dba5eeb45d33742c68f44d91",
+            [
+                "d5530e4be9cf7721ac117eb05a96531a7609574b0e473b3d1228f54156f419b0",
+                "df6c4dfe21f6b71922045e247a796a84da8df0d8bd26471bec0155fc9c00488f",
+            ],
+            "output/pdf/architect-release/level/student",
+        )
+        if architect
+        else (PIN, PAPERS, "output/pdf/virtuoso-press/student")
+    )
     if os.environ.get("ATHENA_STRICT_MIE") != "1":
         raise RuntimeError("use verify.py")
     from mie.data import claude_contract
@@ -47,7 +59,7 @@ def run(banks):
         if not path.exists():
             path.write_bytes(
                 subprocess.check_output(
-                    ["git", "show", PIN + ":tools/corpus/" + name], cwd=ROOT
+                    ["git", "show", pin + ":tools/corpus/" + name], cwd=ROOT
                 )
             )
         return json.loads(
@@ -58,18 +70,13 @@ def run(banks):
         work / "synthetic.json",
         {
             "papers": [
-                {"sha": s, "set": "dev", "input_type": "synthetic"} for s in PAPERS
+                {"sha": s, "set": "dev", "input_type": "synthetic"} for s in documents
             ]
         },
     )
-    for j, s in enumerate(PAPERS, 1):
+    for j, s in enumerate(documents, 1):
         filename = f"exam-{j}.pdf"
-        if (
-            hashlib.sha256(
-                (ROOT / "output/pdf/virtuoso-press/student" / filename).read_bytes()
-            ).hexdigest()
-            != s
-        ):
+        if hashlib.sha256((ROOT / directory / filename).read_bytes()).hexdigest() != s:
             raise ValueError("edition drift")
         name = s[:12] + ".bank.json"
         bank = json.loads((banks / name).read_bytes())
@@ -84,7 +91,7 @@ def run(banks):
             "--minor",
             "2",
             "--commit",
-            PIN,
+            pin,
             "--split",
             split,
             "--results",
@@ -120,7 +127,7 @@ def run(banks):
     # Controlled corruption in a separate parser snapshot, never a correction of the real book.
     scratch = work / "fault"
     scratch.mkdir()
-    for j, s in enumerate(PAPERS):
+    for j, s in enumerate(documents):
         name = s[:12] + ".bank.json"
         bank = json.loads((work / name).read_bytes())
         if not j:
@@ -140,13 +147,13 @@ def run(banks):
     )
     events = [json.loads(l) for l in (work / "delta.jsonl").read_bytes().splitlines()]
     deps = Dependencies(records)
-    for s in PAPERS:
+    for s in documents:
         deps.bind(
             "proof:" + s,
             {r["record_id"] for r in records if r["document"]["sha256"] == s},
         )
         deps.bind("edition:" + s, {"proof:" + s})
-    deps.bind("bundle", {"edition:" + s for s in PAPERS})
+    deps.bind("bundle", {"edition:" + s for s in documents})
     deps.apply(events)
     result = apply_contract_v12_events(
         events, repo=repo, target_splits=(DatasetSplit.DEV,)
@@ -157,7 +164,7 @@ def run(banks):
         or (result.corrected_count, result.withdrawn_count) != (3, 2)
         or result.events_applied != len(events)
         or "bundle" not in deps.stale
-        or "edition:" + PAPERS[1] in deps.stale
+        or "edition:" + documents[1] in deps.stale
     ):
         raise ValueError("incomplete replay")
     for ev in events:
@@ -171,4 +178,4 @@ def run(banks):
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]))
+    run(Path(sys.argv[1]), sys.argv[2:] == ["architect"])

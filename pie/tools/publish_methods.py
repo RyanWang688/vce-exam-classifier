@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 import pymupdf as pdf
-from vce_pie.oracle.print_review import preflight, require
+from vce_pie.oracle.print_review import check_book, preflight, require
 from vce_pie.oracle.virtuoso import assemble, render
 
 
@@ -23,39 +23,7 @@ def compose(focus, capacity, seed):
             require(curves == [[1, -4, 3]], "derivative diagram")
         if name == "exam-2":
             require(curves == ["sine period four", [-0.25, 0, 4]], "model diagrams")
-        with pdf.open(stream=data, filetype="pdf") as d:
-            text = "\n".join(p.get_text() for p in d)
-            if name.startswith("exam"):
-                numbers = [int(n) for n in re.findall(r"Question (\d+)\n", text)]
-                require(
-                    numbers
-                    == (
-                        list(range(1, 9))
-                        if name == "exam-1"
-                        else list(range(1, 21)) + list(range(1, 6))
-                    ),
-                    "question sequence",
-                )
-                if name == "exam-2":
-                    for letter in "ABCDE":
-                        require(
-                            text.split("Section B")[-2].count("\n" + letter + ".\n")
-                            == 20,
-                            "option labels",
-                        )
-            if name.startswith("marking"):
-                require(
-                    text.count("\n1 mark\n") == (40 if name == "marking-1" else 60),
-                    "mark rows",
-                )
-            for p in d:
-                require(
-                    not any(
-                        48.5 < r["rect"].y0 < 793 and r["rect"].y1 > 784
-                        for r in p.get_drawings()
-                    ),
-                    "footer collision",
-                )
+        check_book(name, data)
         digest = hashlib.sha256(data).hexdigest()
         manifest["edition"][name] = {
             "pdf": digest,
@@ -72,8 +40,7 @@ def compose(focus, capacity, seed):
     return files, manifest
 
 
-def preview_edition(payload):
-    import base64
+def original_files(payload):
 
     if (
         set(payload) != {"focus", "capacity", "seed"}
@@ -82,7 +49,71 @@ def preview_edition(payload):
         or not re.fullmatch("2[789]|3[01]", payload["capacity"])
     ):
         raise ValueError("请检查教学目标、版本号和水箱容量。")
-    files, _ = compose(payload["focus"], int(payload["capacity"]), int(payload["seed"]))
+    return compose(payload["focus"], int(payload["capacity"]), int(payload["seed"]))[0]
+
+
+def synthesize(payload):
+    from vce_pie.oracle.architect import Brief, edition, search
+    from vce_pie.oracle.architect_books import full
+
+    if payload.get("year") not in ("2026", "2027"):
+        raise ValueError("请选择已登记年份。")
+    year = int(payload["year"])
+    if set(payload) == {"mode", "year"} and payload["mode"] in ("level", "offset"):
+        books = full(payload["mode"], year)[0]
+    else:
+        fields = {
+            "mode",
+            "year",
+            "goal",
+            "secondary",
+            "conditions",
+            "marks",
+            "parts",
+            "turns",
+            "graph",
+        }
+        if (
+            set(payload) != fields
+            or payload["mode"] != "task"
+            or payload["graph"] not in ("yes", "no")
+        ):
+            raise ValueError("请核对教学约束。")
+        if not all(
+            re.fullmatch("[0-9]{1,2}", payload[k]) for k in ("marks", "parts", "turns")
+        ):
+            raise ValueError("请检查数字。")
+        goals = tuple(filter(None, (payload["secondary"], payload["goal"])))
+        if len(set(goals)) != len(goals) or not payload["goal"]:
+            raise ValueError("请选择不同的目标。")
+        marks, parts, turns = (int(payload[k]) for k in ("marks", "parts", "turns"))
+        if not (2 <= parts <= 5 and 3 <= marks <= 14 and 1 <= turns <= 3):
+            raise ValueError("超出支持范围。")
+        b = Brief(
+            "B",
+            goals,
+            marks,
+            parts,
+            payload["graph"] == "yes",
+            turns,
+            year,
+            (payload["conditions"],) if payload["conditions"] else (),
+        )
+        plan, _ = search(b)
+        if not plan:
+            raise ValueError("在当前搜索范围内无解。请调整分值、小问数或条件。")
+        books = edition(plan)
+    files = {}
+    for key, (source, data, _) in books.items():
+        files[key + ".pdf"] = data
+        files["editable/" + key + ".typ"] = source.encode()
+    return files
+
+
+def preview_edition(payload):
+    import base64
+
+    files = synthesize(payload) if "mode" in payload else original_files(payload)
 
     def enc(raw):
         return base64.b64encode(raw).decode("ascii")

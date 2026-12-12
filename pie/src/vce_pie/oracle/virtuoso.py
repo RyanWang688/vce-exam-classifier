@@ -98,7 +98,20 @@ def block(q, i, guide=False):
 
 
 def plot(
-    fn, xmin, xmax, ymin, ymax, xt, yt, *, shade=None, points=(), x="x", y="y", unit=36
+    fn,
+    xmin,
+    xmax,
+    ymin,
+    ymax,
+    xt,
+    yt,
+    *,
+    shade=None,
+    points=(),
+    x="x",
+    y="y",
+    unit=36,
+    vertices=None,
 ):
     # Physical scale in points. Labels remain native mathematical text.
     W, H = (xmax - xmin) * unit, (ymax - ymin) * unit
@@ -139,7 +152,18 @@ def plot(
         line(s, ymax - 0.19, 0, ymax)
     for t in xt:
         line(t, -0.07, t, 0.07)
-        label(t, 0, t, -6, 5)
+        dx, dy = -6, 5
+        if vertices:
+            v = dict(vertices)
+            if v[t] == 0:
+                left, right = v[t - 1], v.get(t + 1, 0)
+                if max(left, right) <= 0:
+                    dy = -16
+                elif left < 0:
+                    dx = 5
+                elif right < 0:
+                    dx = -8
+        label(t, 0, t, dx, dy)
     for t in yt:
         line(-0.07, t, 0.07, t)
         label(0, t, t, -18, -6)
@@ -151,6 +175,8 @@ def plot(
         raise ValueError("curve outside window")
     if pts:
         path(pts + pts[-2:0:-1], "stroke:1.35pt,fill:none")
+    if vertices:
+        path(vertices + vertices[-2:0:-1], "stroke:1.35pt,fill:none")
     for a, b, t in points[1:]:
         rows.append(
             f"#label({(a - xmin) * unit - 2.4}pt,{(ymax - b) * unit - 2.4}pt,circle(radius:2.4pt,fill:black))"
@@ -688,7 +714,7 @@ def extended(capacity):
     ]
 
 
-def choice(rng):
+def choice(rng, final_item=None):
     # Each row starts with its key. Shuffle only after binding the rationale.
     rows = [
         (
@@ -804,6 +830,8 @@ def choice(rng):
             "The graph crosses the level twice per cycle. The input $2x$ spans two cycles. Neither endpoint is a solution.",
         ),
     ]
+    if final_item is not None:
+        rows[-1] = final_item
     pages = []
     keys = []
     for i, (stem, opts, reason) in enumerate(rows, 1):
@@ -868,11 +896,14 @@ Independent practice paper   ·   {40 * exam} marks
 """
 
 
-def assemble(seed=17, focus="area", capacity=30):
+def assemble(seed=17, focus="area", capacity=30, *, revision=None):
     rng = random.Random(seed)
     a = short(rng, focus)
     b = extended(capacity)
-    mc, key = choice(rng)
+    final_item = None
+    if revision is not None:
+        a, b, final_item = revision(a, b)
+    mc, key = choice(rng, final_item)
     if [sum(q.total for q in qs) for qs in (a, b)] != [40, 60]:
         raise ValueError("marks")
 

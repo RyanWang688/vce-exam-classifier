@@ -155,6 +155,41 @@ def preflight(data):
         return [inspect_page(p) for p in doc]
 
 
+def check_book(name, data):
+    with pdf.open(stream=data, filetype="pdf") as d:
+        text = "\n".join(p.get_text() for p in d)
+        if name.startswith("exam"):
+            numbers = [int(n) for n in re.findall(r"Question (\d+)\n", text)]
+            require(
+                numbers
+                == (
+                    list(range(1, 9))
+                    if name == "exam-1"
+                    else list(range(1, 21)) + list(range(1, 6))
+                ),
+                "question sequence",
+            )
+            if name == "exam-2":
+                for letter in "ABCDE":
+                    require(
+                        text.split("Section B")[-2].count("\n" + letter + ".\n") == 20,
+                        "option labels",
+                    )
+        if name.startswith("marking"):
+            require(
+                text.count("\n1 mark\n") == (40 if name == "marking-1" else 60),
+                "mark rows",
+            )
+        for p in d:
+            require(
+                not any(
+                    48.5 < r["rect"].y0 < 793 and r["rect"].y1 > 784
+                    for r in p.get_drawings()
+                ),
+                "footer collision",
+            )
+
+
 def solve_area(data):
     """Recover the printed quadratic and integrate between its roots using Simpson's rule."""
     with pdf.open(stream=data, filetype="pdf") as d:
