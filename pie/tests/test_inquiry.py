@@ -1,16 +1,22 @@
 import unittest
 
 try:
-    import pymupdf as pymupdf
-    import sympy as sympy
+    from vce_pie.oracle.genesis import design, issue, student
 except ModuleNotFoundError as exc:
     raise unittest.SkipTest("Needs PDF and algebra runtime") from exc
 
-from vce_pie.oracle.genesis import design, issue, student
 from vce_pie.oracle.inquiry import challenge, solve
 
 
 class Investigation(unittest.TestCase):
+    def test_inverse(self):
+        args = (3, ("f'", 0), ["f"], 10)
+        with self.assertRaises(ValueError):
+            design(*args)
+        q = design(*args, inverse=True)
+        self.assertTrue(any("/" in str(x) for _, x in q["ops"]))
+        issue(q)
+
     def test_unique(self):
         q = design(3, ("I", -2, 2), ["f", "f'"], 10)
         _page, notes, result = issue(q)

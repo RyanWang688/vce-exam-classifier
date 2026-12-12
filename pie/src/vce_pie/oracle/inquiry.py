@@ -9,11 +9,11 @@ import pymupdf
 
 
 def functional(label, d):
-    match = re.fullmatch(r"(f'?|I)\((-?\d+)(?:, (-?\d+))?\)", label)
+    match = re.fullmatch(r"(f'?|I)\((-?\d+(?:/\d+)?)(?:, (-?\d+))?\)", label)
     if not match:
         raise ValueError(label)
     kind, x, y = match.groups()
-    x = int(x) - 1
+    x = F(x) - 1
     if kind == "I" and y is not None and int(y) - 1 > x:
         return [F((int(y) - 1) ** k - x**k, k) for k in range(1, d + 2)]
     if kind == "f" and y is None:

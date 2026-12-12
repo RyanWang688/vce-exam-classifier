@@ -65,10 +65,17 @@ def experiment(out):
         for target in [("I", -2, 2), ("f'", 0), ("f", 0)]:
             for channels in [("f",), ("f'",), ("f", "f'"), ("I", "f"), ("I", "f'")]:
                 job = {"degree": d, "target": target, "channels": channels, "seed": 10}
-                for mode in ("unfiltered", "minimal"):
+                for mode in ("unfiltered", "minimal", "inverse"):
                     start = perf_counter()
                     try:
-                        q = design(d, target, channels, 10, minimal=mode == "minimal")
+                        q = design(
+                            d,
+                            target,
+                            channels,
+                            10,
+                            minimal=mode != "unfiltered",
+                            inverse=mode == "inverse",
+                        )
                         if not all(q["weights"]):
                             result = {
                                 "state": "redundant",
@@ -107,7 +114,8 @@ def experiment(out):
                     job[mode] = result
                 jobs.append(job)
     summary = {
-        k: Counter(j[k]["state"] for j in jobs) for k in ("unfiltered", "minimal")
+        k: Counter(j[k]["state"] for j in jobs)
+        for k in ("unfiltered", "minimal", "inverse")
     }
     return {
         "scope": "internal synthetic",

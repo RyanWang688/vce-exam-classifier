@@ -29,7 +29,32 @@ def row(d, op):
     return s.ImmutableMatrix([[apply(X**k) for k in range(d + 1)]])
 
 
-def design(d, target, channels, seed, *, minimal=True):
+def candidates(pool, d, t, target, channels, inverse):
+    yield from combinations(pool, d)
+    if not inverse:
+        return
+    # Solve the missing measurement location in the annihilator of the
+    # other d-1 measurements and the target. Restrict print complexity.
+    for fixed in combinations(pool, d - 1):
+        kinds = {p[0] for p in fixed}
+        for kind in ("f", "f'"):
+            if kinds | {kind} != set(channels):
+                continue
+            basis = s.Matrix.vstack(t, *(row(d, p) for p in fixed)).nullspace()
+            if len(basis) != 1:
+                continue
+            polynomial = sum(v * X**i for i, v in enumerate(basis[0]))
+            if kind == "f'":
+                polynomial = polynomial.diff(X)
+            if not polynomial:
+                continue
+            for x in sorted(s.Poly(polynomial, X).ground_roots()):
+                if x.q == 1 or x.q > 12 or abs(x) > 2 or (kind, x) == target:
+                    continue
+                yield (*fixed, (kind, x))
+
+
+def design(d, target, channels, seed, *, minimal=True, inverse=False):
     if (
         d not in (2, 3, 4)
         or target not in POOL
@@ -43,7 +68,7 @@ def design(d, target, channels, seed, *, minimal=True):
     t = row(d, target)
     if not any(row(d, p)[0] for p in pool) and t[0]:
         raise ValueError("Constant shifts leave every observation unchanged")
-    for n, ops in enumerate(combinations(pool, d), 1):
+    for n, ops in enumerate(candidates(pool, d, t, target, channels, inverse), 1):
         if n > 900:
             raise ValueError("Search budget reached")
         if set(channels) != {p[0] for p in ops}:
@@ -74,7 +99,11 @@ def design(d, target, channels, seed, *, minimal=True):
             "trials": n,
             "degree": d,
         }
-    raise ValueError("No solution on this grid")
+    raise ValueError(
+        "No solution in bounded inverse search"
+        if inverse
+        else "No solution on this grid"
+    )
 
 
 def page(lines):

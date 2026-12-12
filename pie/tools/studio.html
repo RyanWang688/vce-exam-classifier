@@ -24,7 +24,7 @@ img{width:100%;max-width:790px;display:block;margin:auto;box-shadow:0 2px 12px #
 <main><form id="settings">
 <h1>试题设计</h1>
 <label>课程<select><option>VCE Mathematical Methods</option></select></label>
-<label>考试形式<select name="form" id="mode"><option value="B">Exam 2 · Section B</option><option value="A">Exam 2 · Section A</option><option value="E1">Exam 1</option></select></label>
+<label>考试形式<select name="form" id="mode"><option value="B">Exam 2 · Section B</option><option value="A">Exam 2 · Section A</option><option value="E1">Exam 1</option><option value="R">GENESIS · 信息充分性研究</option></select></label>
 <div class="row"><label>知识点<select name="topic" id="subject"></select></label>
 <label>难度估计<select name="difficulty"><option value="auto">自动估计</option><option value="low">低</option><option value="middle">中</option><option value="high">高</option></select></label></div>
 <div class="row"><label>小问数<input required type="number" name="parts" min="1" max="6"></label><label>总分<input type="number" name="marks" required min="1" max="18"></label></div>
@@ -51,6 +51,10 @@ function clearPreview(){
 }
 function help(){
  const key=$('subject').value, mode=$('mode').value
+ if(mode==='R'){
+   $('help').textContent='参数为次数上限 2–4。初始信息可选函数值、斜率、积分，目标可选原点斜率、原点函数值、对称区间积分。'
+   fields.parameter.value='3';fields.figure.checked=false;fields.context.checked=false;return
+ }
  $('help').textContent=key==='binomial'&&mode!=='A'?'每批消息数，3–8':mode==='B'?(key==='auto'?'按目标选模型，建议留空参数':key==='piecewise'?'切换时流量 H，4–60':'模型尺度，3–10')+' · 4–6 问':mode==='A'?'题设尺度，3–8 · 单选 1 分':'内层斜率，2–6 · 2 或 3 问'
  fields.parameter.value=''
  fields.context.checked=mode==='B'
@@ -60,8 +64,8 @@ function configure(){
  const m=$('mode').value
  $('subject').replaceChildren(...forms[m].split(' ').map(k=>new Option(topics[k],k)))
  if(m==='B')$('subject').append(new Option('自动组合','auto'))
- ;[fields.parts.value,fields.marks.value]=({A:[1,1],B:[5,12],E1:[3,7]})[m]
- fields.brief.value='';fields.difficulty.value='auto';help()
+ ;[fields.parts.value,fields.marks.value]=({A:[1,1],B:[5,12],E1:[3,7],R:[3,9]})[m]
+ fields.brief.value=m==='R'?'用函数值确定原点斜率':'';fields.difficulty.value='auto';help()
 }
 function show(role){
  for(const r of ['teacher','student']) $(r).setAttribute('aria-pressed',r===role)

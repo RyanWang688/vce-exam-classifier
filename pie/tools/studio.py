@@ -8,9 +8,11 @@ from pathlib import Path
 
 import pymupdf
 from daedalus_run import visible_budget
+from vce_pie.oracle import genesis
 from vce_pie.oracle.daedalus import issue, plan
 
 TOPICS = {
+    "inquiry": "信息充分性",
     "piecewise": "分段",
     "composition": "复合函数",
     "density": "密度",
@@ -34,6 +36,7 @@ TOPICS = {
     "parameter": "参数范围",
 }
 FORMS = {
+    "R": "inquiry",
     "B": "piecewise density motion optimisation inverse polynomial periodic composition binomial",
     "E1": "inverse rational logarithm tangent chain-rule polynomial exponential periodic binomial",
     "A": "range parameter derivative graph probability logic domain optimisation binomial periodic",
@@ -119,6 +122,33 @@ def check_brief(text, form, topic, figure):
         text = text[match.end() :]
 
 
+def investigate(text, degree, seed):
+    match = re.fullmatch(
+        r"用(函数值|斜率|积分)(?:和(函数值|斜率|积分))?确定(原点斜率|原点函数值|对称区间积分)",
+        text,
+    )
+    if not match or match[1] == match[2]:
+        raise ValueError(
+            "用一或两类初始信息（函数值、斜率、积分）确定原点斜率、原点函数值或对称区间积分。"
+        )
+    kinds = {"函数值": "f", "斜率": "f'", "积分": "I"}
+    targets = {
+        "原点斜率": ("f'", 0),
+        "原点函数值": ("f", 0),
+        "对称区间积分": ("I", -2, 2),
+    }
+    channels = [kinds[v] for v in (match[1], match[2]) if v]
+    q = genesis.design(degree, targets[match[3]], channels, seed, inverse=True)
+    student, teacher, report = genesis.issue(q)
+    return preview(
+        {
+            "matched": [text, f"逐条删去 {len(report['deletions'])} 项均有反例"],
+            "level": "信息充分性研究",
+        },
+        (student, teacher),
+    )
+
+
 def author(payload):
     text = payload.get("brief", "").strip().lower()
     form = payload["form"]
@@ -130,6 +160,17 @@ def author(payload):
     figure = payload["figure"]
     if type(figure) is not bool or not 0 <= seed < 1000000:
         raise ValueError("请检查图像开关和版本号。")
+    if form == "R":
+        if (topic, parts, marks, figure, payload["context"], payload["difficulty"]) != (
+            "inquiry",
+            3,
+            9,
+            False,
+            False,
+            "auto",
+        ):
+            raise ValueError("信息充分性研究限 3 问 9 分，纯数学，无图，难度未校准。")
+        return investigate(text, 3 if height is None else height, seed)
     if topic == "auto" and form != "B":
         raise ValueError("自动组合当前仅开放综合题。")
     if payload["context"] and (
@@ -216,6 +257,10 @@ def author(payload):
         pages[0], {"form": form, "parts": parts, "marks": marks, "figure": figure}
     ):
         raise ValueError("印刷稿与要求不符。")
+    return preview(result, pages)
+
+
+def preview(result, pages):
     for label, data in zip(("student", "teacher"), pages, strict=True):
         with pymupdf.open(stream=data, filetype="pdf") as doc:
             image = doc[0].get_pixmap(matrix=pymupdf.Matrix(1.55, 1.55)).tobytes("png")
