@@ -1,0 +1,1165 @@
+{
+  "base106": "10e42b34d1525b8ec62eea451d6813fbab41f3dc",
+  "matched": 617,
+  "unavailable": 0,
+  "coverage": {
+    "law": 407,
+    "constraint": 320,
+    "scenario": 252,
+    "visual": 128,
+    "goal": 363,
+    "marks": 617,
+    "figures": 176,
+    "dependencies": 7,
+    "polynomial": 51
+  },
+  "pairs": 21595,
+  "cases": [
+    {
+      "code": "E01",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [
+          "rate",
+          "time"
+        ],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          1,
+          2,
+          2,
+          2
+        ],
+        "figures": 1,
+        "dependencies": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "figures": 118,
+        "scenario": 3,
+        "marks": 2
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E02",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [
+          "time"
+        ],
+        "visual": [
+          "intersect"
+        ],
+        "goal": [
+          "average",
+          "gradient"
+        ],
+        "marks": [
+          2,
+          1,
+          2,
+          1
+        ],
+        "figures": 1,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "figures": 118,
+        "scenario": 12,
+        "visual": 9
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E03",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [
+          "rate"
+        ],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          1,
+          2,
+          2,
+          2
+        ],
+        "figures": 1,
+        "dependencies": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "figures": 118,
+        "scenario": 8,
+        "marks": 2
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E04",
+      "signals": {
+        "law": [],
+        "constraint": [
+          ">"
+        ],
+        "scenario": [
+          "time"
+        ],
+        "visual": [],
+        "goal": [
+          "expected"
+        ],
+        "marks": [
+          2,
+          3,
+          2
+        ],
+        "figures": 1,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "figures": 118,
+        "scenario": 12,
+        "constraint": 14,
+        "goal": 1
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E05",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [
+          "area"
+        ],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          2,
+          2,
+          1,
+          2
+        ],
+        "figures": 0,
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "scenario": 52
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E06",
+      "signals": {
+        "law": [],
+        "constraint": [
+          "<"
+        ],
+        "scenario": [
+          "mass",
+          "time"
+        ],
+        "visual": [],
+        "goal": [
+          "average",
+          "gradient"
+        ],
+        "marks": [
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "figures": 0,
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "constraint": 15
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E07",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [
+          "cost",
+          "trial",
+          "volume"
+        ],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          2,
+          2,
+          1
+        ],
+        "figures": 0,
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "polynomial": []
+      },
+      "nonempty_equalities": {},
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E08",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [
+          "time"
+        ],
+        "visual": [],
+        "goal": [
+          "gradient"
+        ],
+        "marks": [
+          2,
+          2,
+          2,
+          3
+        ],
+        "figures": 0,
+        "dependencies": [
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "polynomial": [
+          [
+            "3",
+            "1",
+            "0",
+            "-9"
+          ]
+        ]
+      },
+      "nonempty_equalities": {
+        "scenario": 12,
+        "goal": 13
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E09",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [
+          "probability",
+          "random",
+          "sample"
+        ],
+        "visual": [],
+        "goal": [
+          "probability"
+        ],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "goal": 79,
+        "scenario": 4
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E10",
+      "signals": {
+        "law": [
+          "ln"
+        ],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [
+          "gradient"
+        ],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "goal": 13
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E11",
+      "signals": {
+        "law": [],
+        "constraint": [
+          "positive"
+        ],
+        "scenario": [
+          "area"
+        ],
+        "visual": [
+          "intercept",
+          "tangent"
+        ],
+        "goal": [
+          "equation"
+        ],
+        "marks": [
+          2,
+          3,
+          2,
+          1
+        ],
+        "figures": 0,
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "polynomial": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ]
+      },
+      "nonempty_equalities": {
+        "polynomial": 4,
+        "goal": 43,
+        "scenario": 52,
+        "constraint": 17,
+        "visual": 4
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E12",
+      "signals": {
+        "law": [],
+        "constraint": [
+          ">"
+        ],
+        "scenario": [
+          "time"
+        ],
+        "visual": [],
+        "goal": [
+          "expected"
+        ],
+        "marks": [
+          2,
+          3,
+          2,
+          1
+        ],
+        "figures": 0,
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ]
+      },
+      "nonempty_equalities": {
+        "scenario": 12,
+        "polynomial": 16,
+        "constraint": 14,
+        "goal": 1
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E13",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          2,
+          2
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ]
+      },
+      "nonempty_equalities": {
+        "marks": 19,
+        "polynomial": 16
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E14",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [
+          "probability",
+          "trial"
+        ],
+        "visual": [],
+        "goal": [
+          "expected",
+          "probability"
+        ],
+        "marks": [
+          2,
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 6,
+        "goal": 3
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E15",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [
+          "tangent"
+        ],
+        "goal": [
+          "average",
+          "equation",
+          "gradient"
+        ],
+        "marks": [
+          2,
+          1,
+          2,
+          1
+        ],
+        "figures": 0,
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "polynomial": [
+          [
+            "3",
+            "1",
+            "0",
+            "-3"
+          ]
+        ]
+      },
+      "nonempty_equalities": {
+        "polynomial": 4,
+        "visual": 17,
+        "goal": 1
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E16",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [
+          "gradient"
+        ],
+        "marks": [
+          1,
+          2,
+          2,
+          2
+        ],
+        "figures": 0,
+        "dependencies": [
+          [
+            3,
+            0
+          ]
+        ],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "goal": 13,
+        "marks": 2
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E17",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [
+          "expected"
+        ],
+        "marks": [
+          2,
+          3,
+          2
+        ],
+        "figures": 0,
+        "dependencies": [
+          [
+            1,
+            0
+          ]
+        ],
+        "polynomial": [
+          [
+            "1",
+            "1"
+          ]
+        ]
+      },
+      "nonempty_equalities": {
+        "polynomial": 5,
+        "goal": 1
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E18",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": [
+          [
+            "3",
+            "1",
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "polynomial": 3
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E19",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ]
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "polynomial": 16
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E20",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ]
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "polynomial": 16
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E21",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [
+          "average"
+        ],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ]
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "goal": 15,
+        "polynomial": 16,
+        "review": 2
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E22",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [
+          "area"
+        ],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "scenario": 52
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E23",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [
+          "gradient"
+        ],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "goal": 13
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E24",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ]
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "polynomial": 16
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E25",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [
+          "probability",
+          "trial"
+        ],
+        "visual": [],
+        "goal": [
+          "probability"
+        ],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "goal": 79
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E26",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [
+          "probability",
+          "trial"
+        ],
+        "visual": [],
+        "goal": [
+          "probability"
+        ],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "goal": 79
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E27",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [
+          "probability",
+          "trial"
+        ],
+        "visual": [],
+        "goal": [
+          "probability"
+        ],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "goal": 79
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E28",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [
+          "probability",
+          "trial"
+        ],
+        "visual": [],
+        "goal": [
+          "expected",
+          "probability"
+        ],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "goal": 3
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E29",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ]
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "polynomial": 16
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E30",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 373
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E31",
+      "signals": {
+        "law": [
+          "ln"
+        ],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 373
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E32",
+      "signals": {
+        "law": [
+          "sin"
+        ],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [
+          "gradient"
+        ],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "law": 23,
+        "goal": 13
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E33",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [
+          "gradient"
+        ],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "goal": 13
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E34",
+      "signals": {
+        "law": [],
+        "constraint": [],
+        "scenario": [],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": []
+      },
+      "nonempty_equalities": {
+        "marks": 373
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    },
+    {
+      "code": "E35",
+      "signals": {
+        "law": [],
+        "constraint": [
+          "positive"
+        ],
+        "scenario": [],
+        "visual": [],
+        "goal": [],
+        "marks": [
+          1
+        ],
+        "figures": 0,
+        "dependencies": [],
+        "polynomial": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ]
+      },
+      "nonempty_equalities": {
+        "marks": 373,
+        "polynomial": 4,
+        "constraint": 17
+      },
+      "stage": "DEVELOPMENT",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph"
+    }
+  ]
+}

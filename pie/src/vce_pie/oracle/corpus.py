@@ -31,6 +31,8 @@ class DevPaper:
 
 
 class DevCorpus:
+    expected_commit = TITAN_COMMIT
+
     def __init__(self, split: Path, root: Path):
         raw = split.read_bytes()
         if sha256(raw).hexdigest() != SPLIT_SHA:
@@ -40,7 +42,7 @@ class DevCorpus:
         run = load_json(self.root / "_run.json")
         self.parser = run["served_commit"]
         if (run["integrity"] != "ok" or run["split_sha256"] != SPLIT_SHA
-                or self.parser != TITAN_COMMIT):
+                or self.parser != self.expected_commit):
             raise ValueError("Expected the pinned TITAN run and Split v4 provenance.")
         # Only this allowlist reaches per-paper I/O. In particular, no mixed JSONL scan.
         self.entries = tuple(
@@ -86,3 +88,15 @@ class DevCorpus:
         except ValueError:
             return None
         return path if path.is_file() and path.stat().st_size>0 else None
+
+
+class Atlas106(DevCorpus):
+    """Separate version for new research. Never used as a base74 fallback."""
+    expected_commit = "10e42b34d1525b8ec62eea451d6813fbab41f3dc"
+
+    def __init__(self, split, root):
+        super().__init__(split, root)
+        if sha256((self.root / "_run.json").read_bytes()).hexdigest() != (
+            "872224980c676e152716c53e7b7cacffe956665e246610d97cd4d289a845a6c1"
+        ):
+            raise ValueError("Expected authenticated base106 run metadata.")

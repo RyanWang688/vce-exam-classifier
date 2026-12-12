@@ -17,6 +17,33 @@ class Mechanism:
 # Anonymised Dev review observations. No source text or unpublished locator is stored.
 INDEX = (
     Mechanism(
+        "L03",
+        "Exam 1",
+        "current",
+        ("composition", "logarithm"),
+        ("equation",),
+        ("domain", "range"),
+        "Check image inclusion before using an open boundary.",
+    ),
+    Mechanism(
+        "L04",
+        "Exam 2 / A",
+        "current",
+        ("periodic",),
+        ("equation", "choices"),
+        ("scale", "period"),
+        "Test the half-cycle error independently of phase.",
+    ),
+    Mechanism(
+        "L08",
+        "Exam 2 / B",
+        "current",
+        ("piecewise",),
+        ("figure", "equation"),
+        ("calibration", "accumulation", "reset"),
+        "Identify the elapsed interval before changing the operating regime.",
+    ),
+    Mechanism(
         "K01",
         "Exam 1",
         "current",
