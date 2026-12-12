@@ -123,7 +123,7 @@ def solve_long(page, text, paths):
     else:
         h, T, points, base, x0 = read_rate_axes(page, text, paths)
     p = int(number(r"\(t/T\)\^(\d+)", text))
-    q = int(number(r"k u\^(\d+)", text))
+    q = 1 if "k u, where" in text else int(number(r"k u\^(\d+)", text))
     L = number(r"next (\d+)", text)
     total = number(r"admits ([\d/]+)", text)
     pump = number(r"removes ([\d/]+)", text)

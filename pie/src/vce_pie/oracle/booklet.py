@@ -28,6 +28,7 @@ def render(items, teacher=False):
                 str(text).replace(">=", "≥").replace("<=", "≤").replace("sqrt(", "√(")
             )
             text = re.sub(r"(?<![A-Za-z])pi(?![A-Za-z])", "π", text)
+            text = text.replace("u^1", "u")
             text = re.sub(r"\^([12345])", lambda match: " ¹²³⁴⁵"[int(match[1])], text)
             line = ""
             for word in str(text).split():
@@ -75,7 +76,7 @@ def render(items, teacher=False):
                 for X, Y in ((0, c), (5, 5 * m + c)):
                     x, level = 145 + 50 * X, y - scale * Y
                     page.draw_circle((x, level), 2, fill=(0,))
-                    put(x + 9, level - 9, f"({X}, {Y})", 10)
+                    put(x + 9 if X else x - 52, level + 4, f"({X}, {Y})", 10)
                 put(449, y + 4, "x", 10)
                 put(130, y - hi * scale, "y", 10)
                 y += 62 - lo * scale

@@ -1,0 +1,29 @@
+{
+  "counts": {
+    "records": 20,
+    "figure_records": 9,
+    "table_records": 0,
+    "glyph_candidates": 166,
+    "structures": 125,
+    "conflicted": 10,
+    "parsed": 262,
+    "formulas": 761,
+    "all_parsed": 9,
+    "all_parsed_but_W": 0,
+    "unflagged_W": 0,
+    "excluded_from_mechanism_learning": 16
+  },
+  "events": {
+    "corrected": 53,
+    "withdrawn": 10
+  },
+  "risk": {
+    "possible_silent_loss": 9,
+    "unassessable": 1,
+    "explicit": 1,
+    "none_detected": 9
+  },
+  "unique_inputs": 521,
+  "digest": "f8dc40b4c220611b674b397ee1ec0ee5ef1220538613b70d79beaaa7f39a6633",
+  "whole_question_validation": "BLOCKED"
+}

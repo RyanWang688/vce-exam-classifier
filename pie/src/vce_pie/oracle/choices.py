@@ -92,7 +92,7 @@ def choice(topic, seed, figure=False, parameter=None):
             "drop both factors",
         ]
     elif topic == "graph":
-        stem = f"Which graph represents y = |x - {a}| - {b}?"
+        stem = f"Which graph shows part of y = |x - {a}| - {b}?"
         opts = [(a, -b), (-a, -b), (a, b), (-a, b), (0, -b)]
         proof = f"The minimum occurs at ({a}, {-b}) where the absolute value vanishes."
         errors = [

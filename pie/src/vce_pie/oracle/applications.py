@@ -109,7 +109,6 @@ def calibration(topic, a, h, figure, parts, add):
                 "Evaluate f(T)",
             ],
             "Map the endpoint through both operations.",
-            "inverse",
         )
         change = ""
     add(

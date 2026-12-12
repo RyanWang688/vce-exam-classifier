@@ -14,8 +14,7 @@ from vce_pie.oracle.daedalus import issue, plan, verify
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def batch(dest):
-    dest.mkdir(parents=True, exist_ok=True)
+def drafts():
     longs = [
         plan("B", topic, n, marks, visual, 120 + i, goal=goal)
         for i, (topic, n, marks, visual, goal) in enumerate(
@@ -44,12 +43,18 @@ def batch(dest):
             ["rational", "inverse", "periodic", "logarithm", "exponential", "tangent"]
         )
     ]
-    for kind, items in [("E1", short), ("A", choices), ("B", longs)]:
+    return {"E1": short, "A": choices, "B": longs}
+
+
+def batch(dest):
+    dest.mkdir(parents=True, exist_ok=True)
+    items_by_form = drafts()
+    for kind, items in items_by_form.items():
         for role, raw in zip(("student", "teacher"), verify(items), strict=True):
             (dest / f"{kind}-{role}.pdf").write_bytes(raw)
     blind = dest / "student-only"
     blind.mkdir(exist_ok=True)
-    for i, q in enumerate(longs):
+    for i, q in enumerate(items_by_form["B"]):
         (blind / f"{i + 1:02}.pdf").write_bytes(issue(q)[0])
 
 

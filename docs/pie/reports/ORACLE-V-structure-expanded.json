@@ -1,0 +1,2437 @@
+{
+  "base106": "10e42b34d1525b8ec62eea451d6813fbab41f3dc",
+  "cases": [
+    {
+      "code": "E01",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "figures": 118,
+        "marks": 2,
+        "scenario": 3
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "figures": 1,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1,
+          2,
+          2,
+          2
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [
+          "rate",
+          "time"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E02",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "figures": 118,
+        "mean_type": 18,
+        "scenario": 12,
+        "visual": 9
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [
+          "average",
+          "gradient"
+        ],
+        "law": [],
+        "marks": [
+          2,
+          1,
+          2,
+          1
+        ],
+        "mean_type": [
+          "average value"
+        ],
+        "polynomial": [],
+        "scenario": [
+          "time"
+        ],
+        "visual": [
+          "intersect"
+        ]
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E03",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "figures": 118,
+        "marks": 2,
+        "scenario": 8
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "figures": 1,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1,
+          2,
+          2,
+          2
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [
+          "rate"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E04",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "constraint": 14,
+        "figures": 118,
+        "goal": 1,
+        "scenario": 12
+      },
+      "signals": {
+        "constraint": [
+          ">"
+        ],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [
+          "expected"
+        ],
+        "law": [],
+        "marks": [
+          2,
+          3,
+          2
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [
+          "time"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E05",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "scenario": 52
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "figures": 0,
+        "goal": [],
+        "law": [],
+        "marks": [
+          2,
+          2,
+          1,
+          2
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [
+          "area"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E06",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "constraint": 15,
+        "mean_type": 18
+      },
+      "signals": {
+        "constraint": [
+          "<"
+        ],
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "figures": 0,
+        "goal": [
+          "average",
+          "gradient"
+        ],
+        "law": [],
+        "marks": [
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "mean_type": [
+          "average value"
+        ],
+        "polynomial": [],
+        "scenario": [
+          "mass",
+          "time"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E07",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {},
+      "signals": {
+        "constraint": [],
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "figures": 0,
+        "goal": [],
+        "law": [],
+        "marks": [
+          2,
+          2,
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [
+          "cost",
+          "trial",
+          "volume"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E08",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 13,
+        "scenario": 12
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "figures": 0,
+        "goal": [
+          "gradient"
+        ],
+        "law": [],
+        "marks": [
+          2,
+          2,
+          2,
+          3
+        ],
+        "mean_type": [],
+        "polynomial": [
+          [
+            "3",
+            "1",
+            "0",
+            "-9"
+          ]
+        ],
+        "scenario": [
+          "time"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E09",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 79,
+        "marks": 373,
+        "scenario": 4
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "probability"
+        ],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [
+          "probability",
+          "random",
+          "sample"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E10",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 13,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "gradient"
+        ],
+        "law": [
+          "ln"
+        ],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E11",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "constraint": 17,
+        "goal": 43,
+        "polynomial": 4,
+        "scenario": 52,
+        "visual": 4
+      },
+      "signals": {
+        "constraint": [
+          "positive"
+        ],
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "figures": 0,
+        "goal": [
+          "equation"
+        ],
+        "law": [],
+        "marks": [
+          2,
+          3,
+          2,
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ],
+        "scenario": [
+          "area"
+        ],
+        "visual": [
+          "intercept",
+          "tangent"
+        ]
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E12",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "constraint": 14,
+        "goal": 1,
+        "polynomial": 16,
+        "scenario": 12
+      },
+      "signals": {
+        "constraint": [
+          ">"
+        ],
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "figures": 0,
+        "goal": [
+          "expected"
+        ],
+        "law": [],
+        "marks": [
+          2,
+          3,
+          2,
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ],
+        "scenario": [
+          "time"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E13",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "marks": 19,
+        "polynomial": 16
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [],
+        "marks": [
+          2,
+          2
+        ],
+        "mean_type": [],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E14",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 3,
+        "marks": 6
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "expected",
+          "probability"
+        ],
+        "law": [],
+        "marks": [
+          2,
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [
+          "probability",
+          "trial"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E15",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 1,
+        "mean_type": 18,
+        "polynomial": 4,
+        "visual": 17
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "figures": 0,
+        "goal": [
+          "average",
+          "equation",
+          "gradient"
+        ],
+        "law": [],
+        "marks": [
+          2,
+          1,
+          2,
+          1
+        ],
+        "mean_type": [
+          "average value"
+        ],
+        "polynomial": [
+          [
+            "3",
+            "1",
+            "0",
+            "-3"
+          ]
+        ],
+        "scenario": [],
+        "visual": [
+          "tangent"
+        ]
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E16",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 13,
+        "marks": 2
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [
+          [
+            3,
+            0
+          ]
+        ],
+        "figures": 0,
+        "goal": [
+          "gradient"
+        ],
+        "law": [],
+        "marks": [
+          1,
+          2,
+          2,
+          2
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E17",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 1,
+        "polynomial": 5
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [
+          [
+            1,
+            0
+          ]
+        ],
+        "figures": 0,
+        "goal": [
+          "expected"
+        ],
+        "law": [],
+        "marks": [
+          2,
+          3,
+          2
+        ],
+        "mean_type": [],
+        "polynomial": [
+          [
+            "1",
+            "1"
+          ]
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E18",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "marks": 373,
+        "polynomial": 3
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [
+          [
+            "3",
+            "1",
+            "0",
+            "0"
+          ]
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E19",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "marks": 373,
+        "polynomial": 16
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E20",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "marks": 373,
+        "polynomial": 16
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E21",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "different_mean_type": 1,
+        "goal": 15,
+        "marks": 373,
+        "mean_type": 18,
+        "polynomial": 16,
+        "review": 2,
+        "same_mean_type": 1
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "average"
+        ],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [
+          "average value"
+        ],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E22",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "marks": 373,
+        "scenario": 52
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [
+          "area"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E23",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 13,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "gradient"
+        ],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E24",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "marks": 373,
+        "polynomial": 16
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E25",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 79,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "probability"
+        ],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [
+          "probability",
+          "trial"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E26",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 79,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "probability"
+        ],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [
+          "probability",
+          "trial"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E27",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 79,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "probability"
+        ],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [
+          "probability",
+          "trial"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E28",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 3,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "expected",
+          "probability"
+        ],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [
+          "probability",
+          "trial"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E29",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "marks": 373,
+        "polynomial": 16
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E30",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E31",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [
+          "ln"
+        ],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E32",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 13,
+        "law": 23,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "gradient"
+        ],
+        "law": [
+          "sin"
+        ],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E33",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "goal": 13,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "gradient"
+        ],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E34",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E35",
+      "missing": "complete historical constraints, topology, reasoning and scenario graph",
+      "nonempty_equalities": {
+        "constraint": 17,
+        "marks": 373,
+        "polynomial": 4
+      },
+      "signals": {
+        "constraint": [
+          "positive"
+        ],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "mean_type": [],
+        "polynomial": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1",
+            "0"
+          ]
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    }
+  ],
+  "coverage": {
+    "constraint": 320,
+    "dependencies": 7,
+    "figures": 176,
+    "goal": 363,
+    "law": 407,
+    "marks": 617,
+    "mean_type": 29,
+    "polynomial": 51,
+    "scenario": 252,
+    "visual": 128
+  },
+  "development_pairs": 22212,
+  "matched": 617,
+  "new_editions": [
+    {
+      "code": "E1-01",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "constraint": 14,
+        "figures": 118,
+        "goal": 13,
+        "marks": 1
+      },
+      "signals": {
+        "constraint": [
+          ">"
+        ],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [
+          "gradient"
+        ],
+        "law": [],
+        "marks": [
+          2,
+          2,
+          3
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E1-02",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "constraint": 14,
+        "goal": 13,
+        "marks": 1
+      },
+      "signals": {
+        "constraint": [
+          ">"
+        ],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "gradient"
+        ],
+        "law": [
+          "^3"
+        ],
+        "marks": [
+          2,
+          2,
+          3
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E1-03",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "constraint": 2,
+        "figures": 118,
+        "goal": 1,
+        "law": 23,
+        "marks": 1
+      },
+      "signals": {
+        "constraint": [
+          "<",
+          "positive"
+        ],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [
+          "domain",
+          "gradient"
+        ],
+        "law": [
+          "sin"
+        ],
+        "marks": [
+          2,
+          2,
+          3
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E1-04",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "constraint": 14,
+        "goal": 13,
+        "marks": 1
+      },
+      "signals": {
+        "constraint": [
+          ">"
+        ],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "gradient"
+        ],
+        "law": [
+          "ln"
+        ],
+        "marks": [
+          2,
+          2,
+          3
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E1-05",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "goal": 13,
+        "marks": 1
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [
+          "gradient"
+        ],
+        "law": [
+          "exp"
+        ],
+        "marks": [
+          2,
+          2,
+          3
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "E1-06",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "constraint": 14,
+        "goal": 13,
+        "marks": 1,
+        "visual": 4
+      },
+      "signals": {
+        "constraint": [
+          ">"
+        ],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "gradient"
+        ],
+        "law": [
+          "^3"
+        ],
+        "marks": [
+          2,
+          2,
+          3
+        ],
+        "scenario": [],
+        "visual": [
+          "intercept",
+          "tangent"
+        ]
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-01",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "goal": 17,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "range"
+        ],
+        "law": [
+          "^2"
+        ],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-02",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "constraint": 17,
+        "figures": 118,
+        "goal": 17,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [
+          "positive"
+        ],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [
+          "range"
+        ],
+        "law": [
+          "^2"
+        ],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-03",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [
+          "positive",
+          "strictly"
+        ],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [
+          "^2"
+        ],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-04",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [
+          "positive",
+          "strictly"
+        ],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [],
+        "law": [
+          "^2"
+        ],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-05",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "goal": 14,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "derivative"
+        ],
+        "law": [
+          "^2"
+        ],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-06",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "goal": 14,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [
+          "derivative"
+        ],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-07",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-08",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-09",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-10",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "marks": 373,
+        "scenario": 10
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "scenario": [
+          "random"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-11",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "constraint": 14,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [
+          ">"
+        ],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [
+          "^2"
+        ],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-12",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "constraint": 3,
+        "figures": 118,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [
+          ">",
+          "positive"
+        ],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [],
+        "law": [
+          "^2"
+        ],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-13",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "goal": 24,
+        "law": 21,
+        "marks": 373,
+        "review": 1
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "domain"
+        ],
+        "law": [
+          "sqrt"
+        ],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-14",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "constraint": 17,
+        "figures": 118,
+        "goal": 24,
+        "law": 21,
+        "marks": 373,
+        "review": 1
+      },
+      "signals": {
+        "constraint": [
+          "positive"
+        ],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [
+          "domain"
+        ],
+        "law": [
+          "sqrt"
+        ],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-15",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [
+          "^2"
+        ],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-16",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "constraint": 17,
+        "figures": 118,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [
+          "positive"
+        ],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [],
+        "law": [
+          "^2"
+        ],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-17",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "goal": 3,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [
+          "expected",
+          "probability"
+        ],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "scenario": [
+          "probability",
+          "trial"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-18",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "goal": 1,
+        "marks": 373,
+        "visual": 12
+      },
+      "signals": {
+        "constraint": [],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [
+          "expected"
+        ],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": [
+          "shaded"
+        ]
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-19",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "constraint": 17,
+        "law": 23,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [
+          "positive"
+        ],
+        "dependencies": [],
+        "figures": 0,
+        "goal": [],
+        "law": [
+          "sin"
+        ],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "A-20",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "constraint": 17,
+        "figures": 118,
+        "marks": 373
+      },
+      "signals": {
+        "constraint": [
+          "positive"
+        ],
+        "dependencies": [],
+        "figures": 1,
+        "goal": [],
+        "law": [],
+        "marks": [
+          1
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "B-01",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "goal": 8
+      },
+      "signals": {
+        "constraint": [
+          "<=",
+          "minimum",
+          "strictly"
+        ],
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "figures": 1,
+        "goal": [
+          "minimum"
+        ],
+        "law": [
+          "^2"
+        ],
+        "marks": [
+          1,
+          2,
+          3,
+          3,
+          3
+        ],
+        "scenario": [
+          "rate",
+          "time",
+          "trial",
+          "volume"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "B-02",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "constraint": 14,
+        "figures": 118,
+        "goal": 79,
+        "scenario": 10
+      },
+      "signals": {
+        "constraint": [
+          ">"
+        ],
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "figures": 1,
+        "goal": [
+          "probability"
+        ],
+        "law": [
+          "^2"
+        ],
+        "marks": [
+          2,
+          2,
+          2,
+          3
+        ],
+        "scenario": [
+          "probability",
+          "time"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "B-03",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "goal": 17,
+        "scenario": 12
+      },
+      "signals": {
+        "constraint": [
+          "<=",
+          "at most"
+        ],
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "figures": 1,
+        "goal": [
+          "range"
+        ],
+        "law": [],
+        "marks": [
+          2,
+          2,
+          2,
+          3,
+          3
+        ],
+        "scenario": [
+          "time"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "B-04",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "goal": 13,
+        "scenario": 1
+      },
+      "signals": {
+        "constraint": [
+          "at least",
+          "maximum"
+        ],
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "figures": 1,
+        "goal": [
+          "maximum"
+        ],
+        "law": [],
+        "marks": [
+          2,
+          2,
+          2,
+          2,
+          3,
+          3
+        ],
+        "scenario": [
+          "area",
+          "rate"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "B-05",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118
+      },
+      "signals": {
+        "constraint": [
+          "<="
+        ],
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "figures": 1,
+        "goal": [],
+        "law": [
+          "^3"
+        ],
+        "marks": [
+          1,
+          2,
+          3,
+          3
+        ],
+        "scenario": [
+          "rate",
+          "time",
+          "trial"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "B-06",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "goal": 3,
+        "scenario": 14
+      },
+      "signals": {
+        "constraint": [
+          "<",
+          "at least",
+          "at most",
+          "positive"
+        ],
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            4
+          ]
+        ],
+        "figures": 1,
+        "goal": [
+          "expected",
+          "probability"
+        ],
+        "law": [],
+        "marks": [
+          2,
+          2,
+          2,
+          2,
+          3,
+          3
+        ],
+        "scenario": [
+          "probability"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "B-07",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "law": 23
+      },
+      "signals": {
+        "constraint": [
+          "<=",
+          "at least",
+          "nonnegative",
+          "positive"
+        ],
+        "dependencies": [
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "figures": 1,
+        "goal": [],
+        "law": [
+          "sin"
+        ],
+        "marks": [
+          2,
+          2,
+          2,
+          3
+        ],
+        "scenario": [],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "B-08",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "goal": 1,
+        "law": 21,
+        "scenario": 8
+      },
+      "signals": {
+        "constraint": [
+          "<=",
+          "at least",
+          "maximum",
+          "nonnegative",
+          "positive"
+        ],
+        "dependencies": [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "figures": 0,
+        "goal": [
+          "derivative",
+          "maximum"
+        ],
+        "law": [
+          "sqrt"
+        ],
+        "marks": [
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "scenario": [
+          "rate"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "B-09",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "goal": 8
+      },
+      "signals": {
+        "constraint": [
+          "<=",
+          "minimum",
+          "strictly"
+        ],
+        "dependencies": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            4
+          ]
+        ],
+        "figures": 1,
+        "goal": [
+          "minimum"
+        ],
+        "law": [
+          "^2"
+        ],
+        "marks": [
+          1,
+          2,
+          2,
+          3,
+          3,
+          3
+        ],
+        "scenario": [
+          "rate",
+          "time",
+          "trial",
+          "volume"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    },
+    {
+      "code": "B-10",
+      "full_history": "BLOCKED",
+      "nonempty_equalities": {
+        "figures": 118,
+        "goal": 1,
+        "scenario": 8
+      },
+      "signals": {
+        "constraint": [
+          "<=",
+          "at least",
+          "maximum",
+          "nonnegative",
+          "positive"
+        ],
+        "dependencies": [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "figures": 1,
+        "goal": [
+          "derivative",
+          "maximum"
+        ],
+        "law": [
+          "^2",
+          "^3"
+        ],
+        "marks": [
+          2,
+          2,
+          2,
+          3,
+          3
+        ],
+        "scenario": [
+          "rate"
+        ],
+        "visual": []
+      },
+      "stage": "DEVELOPMENT"
+    }
+  ],
+  "pairs": 21595,
+  "unavailable": 0
+}

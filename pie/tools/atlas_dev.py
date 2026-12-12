@@ -1,9 +1,10 @@
 """Consume the immutable P7 release through the pinned MIE launcher. Aggregate output only."""
+
+import json
+import sys
 from collections import Counter
 from hashlib import sha256
-import json
 from pathlib import Path
-import sys
 
 from mie.math_semantic import parse_to_canonical_ir
 from vce_pie.oracle.corpus import SPLIT_SHA
@@ -30,15 +31,24 @@ def replay(index, event):
 
 
 def run(path):
-    manifest = json.loads(checked(Path(__file__).resolve().parents[2] /
-                          "tools/corpus/split-2026-12-01-v4.json", SPLIT_SHA))
+    manifest = json.loads(
+        checked(
+            Path(__file__).resolve().parents[2]
+            / "tools/corpus/split-2026-12-01-v4.json",
+            SPLIT_SHA,
+        )
+    )
     dev = {p["sha"] for p in manifest["papers"] if p["set"] == "dev"}
     records = list(map(json.loads, checked(path, DIGEST).splitlines()))
     counts, events, risks, cache = Counter(), Counter(), Counter(), {}
     for r in records:
-        if (r["contract"] != "evidence-slice/v1" or r["slice"]["version"] != "1.0.0"
-                or r["slice"]["parser_commit"] != PARSER or r["dataset"]["set"] != "dev"
-                or r["document"]["sha256"] not in dev):
+        if (
+            r["contract"] != "evidence-slice/v1"
+            or r["slice"]["version"] != "1.0.0"
+            or r["slice"]["parser_commit"] != PARSER
+            or r["dataset"]["set"] != "dev"
+            or r["document"]["sha256"] not in dev
+        ):
             raise ValueError("Provenance mismatch")
         expected = {f["occurrence_id"]: f["content_fingerprint"] for f in r["formulas"]}
         # Reconstruct only the affected predecessor slots from published deltas.
@@ -74,9 +84,16 @@ def run(path):
         counts["all_parsed_but_W"] += all_ok and r["verdict"]["whole_question"] == "W"
         counts["unflagged_W"] += eligible and r["verdict"]["whole_question"] == "W"
         counts["excluded_from_mechanism_learning"] += (
-            not eligible or not all_ok or r["verdict"]["whole_question"] != "C")
-    return dict(counts=counts, events=events, risk=risks, unique_inputs=len(cache),
-                digest=DIGEST, whole_question_validation="BLOCKED")
+            not eligible or not all_ok or r["verdict"]["whole_question"] != "C"
+        )
+    return {
+        "counts": counts,
+        "events": events,
+        "risk": risks,
+        "unique_inputs": len(cache),
+        "digest": DIGEST,
+        "whole_question_validation": "BLOCKED",
+    }
 
 
 if __name__ == "__main__":
