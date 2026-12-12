@@ -393,6 +393,210 @@ def c5_question(rec):
     return hits
 
 
+# ---------------------------------------------------------------- C6: structured graphics (v5)
+# A separate pass over the same page lines: C5 (v4) roles are left exactly as frozen.
+PART_LABEL = re.compile(r"^\(?([a-h]|i{1,3}|iv|vi{0,3}|ix|x)[.)](\s|$)")
+ROMAN = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"}
+PIECES = set("⎡⎢⎣⎤⎥⎦⎛⎜⎝⎞⎟⎠")
+
+
+def strokes(pg):
+    """Straight strokes on a page: lines plus the thin rectangles some producers use for rules."""
+    out = [(float(l["x0"]), float(l["top"]), float(l["x1"]), float(l["bottom"])) for l in pg.lines]
+    out += [(float(r["x0"]), float(r["top"]), float(r["x1"]), float(r["bottom"])) for r in pg.rects if min(r["width"], r["height"]) <= 1.5]
+    return out
+
+
+def answer_box_rows(pg):
+    """Rows of two or more small boxes on one line (answer boxes such as [ ] x [ ]): (x0, top, x1, bottom)."""
+    sq = sorted(((float(r["x0"]), float(r["top"]), float(r["x1"]), float(r["bottom"])) for r in pg.rects
+                 if 12 <= r["width"] <= 90 and 12 <= r["height"] <= 60 and 0.6 <= r["width"] / r["height"] <= 3.5),
+                key=lambda b: (round(b[1]), b[0]))
+    rows = []
+    for b in sq:
+        for row in rows:
+            last = row[-1]
+            if abs(b[1] - last[1]) < 3 and abs(b[3] - last[3]) < 3 and 0 < b[0] - last[2] < 60:
+                row.append(b)
+                break
+        else:
+            rows.append([b])
+    return [(r[0][0], min(b[1] for b in r), r[-1][2], max(b[3] for b in r)) for r in rows if len(r) >= 2]
+
+
+def is_piece(c):
+    """A glyph that is a piece of a tall bracket: Symbol-font extension pieces (often unmapped cids) or bracket chars."""
+    t, f = c["text"], (c.get("fontname") or "").lower()
+    if t.startswith("(cid:") and "symbol" in f:
+        return True
+    return symbol_char(t, c.get("fontname")) == "(" and t not in "(" or t in PIECES
+
+
+def matrices(pg):
+    """Boxes of matrices: pairs of tall brackets, drawn either as strokes (a vertical stroke with short ticks at both
+    ends) or as a vertical stack of bracket-piece glyphs spanning two or more text rows."""
+    cols = []
+    S = strokes(pg)
+    hori = [s for s in S if s[3] - s[1] <= 1.5 and 1.5 <= s[2] - s[0] <= 12]
+    for v in S:
+        if v[2] - v[0] <= 1.5 and v[3] - v[1] >= 18:
+            x = (v[0] + v[2]) / 2
+            ends = [h for h in hori if (abs(h[0] - x) <= 2 or abs(h[2] - x) <= 2)
+                    and min(abs((h[1] + h[3]) / 2 - v[1]), abs((h[1] + h[3]) / 2 - v[3])) <= 2]
+            if len(ends) >= 2:
+                cols.append([x - 1, v[1], x + 1, v[3]])
+    pcs = sorted((c for c in pg.chars if is_piece(c)), key=lambda c: (round(float(c["x0"])), float(c["top"])))
+    for c in pcs:
+        size = float(c.get("size") or 10)
+        for col in cols:
+            if abs(col[0] - float(c["x0"])) <= 1.5 and -0.5 * size <= float(c["top"]) - col[3] <= 0.5 * size:
+                col[3] = max(col[3], float(c["bottom"]))
+                col[2] = max(col[2], float(c["x1"]))
+                col.append(size)
+                break
+        else:
+            cols.append([float(c["x0"]), float(c["top"]), float(c["x1"]), float(c["bottom"]), size])
+    cols = [c[:4] for c in cols if c[3] - c[1] >= 1.8 * (c[4] if len(c) > 4 else 10)]
+    cols.sort(key=lambda c: c[0])
+    out, used = [], set()
+    for i, l in enumerate(cols):
+        if i in used:
+            continue
+        for j in range(i + 1, len(cols)):
+            r = cols[j]
+            if j not in used and r[0] > l[2] + 4 and abs(r[1] - l[1]) <= 4 and abs(r[3] - l[3]) <= 4:
+                out.append((l[0], l[1], r[2], r[3]))
+                used |= {i, j}
+                break
+    return out
+
+
+def struct_lines(pdf, spans):
+    """Runs of the question window that belong to answer boxes or label a matrix, with the part (a, a.i, ...) they sit in."""
+    out = []
+    part = [None, None]
+    for g in spans or []:
+        pno = g.get("page")
+        if not pno or pno > len(pdf.pages):
+            continue
+        pg = pdf.pages[pno - 1]
+        W, H = float(pg.width), float(pg.height)
+        y0, y1 = (g.get("topRatio") or 0) * H, (g.get("cutBottom") or 1) * H
+        bands, mats = answer_box_rows(pg), matrices(pg)
+        cs = sorted((c for c in pg.chars if c["top"] >= y0 - 1 and c["bottom"] <= y1 + 1 and c.get("upright", True)),
+                    key=lambda c: (c["bottom"], c["x0"]))
+        lines = []
+        for c in cs:
+            if lines and abs(c["bottom"] - lines[-1][-1]["bottom"]) <= 0.4 * float(c.get("size") or 10):
+                lines[-1].append(c)
+            else:
+                lines.append([c])
+        for ln in lines:
+            ln.sort(key=lambda c: c["x0"])
+            runs, cur = [], []
+            for c in ln:
+                if is_piece(c) and any(m[0] - 2 <= float(c["x0"]) <= m[2] + 2 and m[1] - 2 <= float(c["top"]) <= m[3] + 2 for m in mats):
+                    if cur:
+                        runs.append(cur)
+                    cur = []
+                    continue
+                if cur and c["x0"] - cur[-1]["x1"] > 3 * float(cur[-1].get("size") or 10):
+                    runs.append(cur)
+                    cur = []
+                cur.append(c)
+            if cur:
+                runs.append(cur)
+            if not runs:
+                continue
+            lab = PART_LABEL.match("".join(c["text"] for c in runs[0]).strip())
+            if lab and runs[0][0]["x0"] < 0.3 * W:
+                tag = lab.group(1)
+                if tag in ROMAN and part[0] and not (tag == "i" and part[1] is None and part[0] == "h"):
+                    part[1] = tag
+                else:
+                    part[0], part[1] = tag, None
+            for run in runs:
+                text, prev = "", None
+                for c in run:
+                    if prev is not None and c["x0"] - prev["x1"] > 0.2 * float(c.get("size") or 10):
+                        text += " "
+                    text += symbol_char(c["text"], c.get("fontname"))
+                    prev = c
+                text = re.sub(r"[\ufffd\u00a0]+", " ", text).strip()
+                if not text:
+                    continue
+                x0, x1 = run[0]["x0"], run[-1]["x1"]
+                top, bot = min(c["top"] for c in run), max(c["bottom"] for c in run)
+                size = float(run[0].get("size") or 10)
+                cx, cy = (x0 + x1) / 2, (top + bot) / 2
+                role = None
+                if any(b[0] - 2 <= cx <= b[2] + 2 and b[1] - 2 <= cy <= b[3] + 2 for b in bands) and not re.search(r"[A-Za-z]{3}", text):
+                    role = "box"
+                elif matrix_label_like(text) and any((m[2] - 2 <= x0 <= m[2] + 4 * size and m[1] - size <= cy <= m[3] + size)   # row labels
+                                              or (m[0] - size <= cx <= m[2] + size and m[1] - 2.5 * size <= cy < m[1])  # column labels
+                                              for m in mats):
+                    role = "matrix-label"
+                if role:
+                    out.append({"text": text, "role": role, "page": pno, "part": ".".join(x for x in part if x) or None})
+    return out
+
+
+def matrix_label_like(text):
+    """Row / column labels of a matrix: at most three short words or letters. Not multiple-choice option letters
+    (A. B. C.), not equations or limits next to an evaluation bracket."""
+    if re.fullmatch(r"(\s*[A-E][.)])+\s*", text) or re.search(r"[=+<>≤≥∫]|\d", text):
+        return False
+    return 1 <= len(text.split()) <= 3
+
+
+def out_parts(text):
+    """Output lines with the part each sits in ([a], [a.i] labels; unlabelled lines inherit the last label)."""
+    part = None
+    for raw in (text or "").split("\n"):
+        m = re.match(r"^\s*\[([a-z0-9.]+)\]", raw)
+        if m:
+            part = m.group(1)
+        yield raw, part
+
+
+def same_part(p, q):
+    return p == q or bool(p and q and (p.startswith(q + ".") or q.startswith(p + ".")))
+
+
+BOX_TEX = {r"\times": "×", r"\div": "÷", r"\cdot": "·", r"\pm": "±"}
+
+
+def c6_question(rec):
+    """Structured graphics. (1) Symbols printed between answer boxes must stay in the part whose boxes they sit in.
+    (2) Labels written beside a drawn matrix must come out attached to a matrix, not as stray text lines."""
+    st = rec.get("struct") or []
+    hits = []
+    box_part = collections.defaultdict(set)
+    for ln in st:
+        if ln["role"] == "box":
+            for ch in re.sub(r"\s", "", ln["text"]):
+                box_part[ch].add(ln["part"])
+    if box_part:
+        for raw, part in out_parts(rec["text"]):
+            t = re.sub(r"^\s*\[[a-z0-9.]+\]\s*", "", raw)
+            for k, v in BOX_TEX.items():
+                t = t.replace(k, v)
+            t = re.sub(r"\\[()\[\]]|\\(quad|qquad|,|;)|[{}\s]", "", t)
+            if t and all(ch in box_part for ch in t):
+                pages = set().union(*(box_part[ch] for ch in t))
+                if part and None not in pages and not any(same_part(part, p) for p in pages):
+                    hits.append({"line": raw.strip()[:80], "kind": "box-part", "page_parts": sorted(pages), "out_part": part})
+    labels = {tk for ln in st if ln["role"] == "matrix-label" for tk in TOKEN.findall(ln["text"])}
+    if labels:
+        for raw, t in plain_lines(rec["text"]):
+            tks = TOKEN.findall(t)
+            # short row/column labels (letters, codes) printed again on their own line, detached from the matrix;
+            # axis titles such as "this month" above a matrix are a legitimate line of their own and are not flagged
+            if tks and len(tks) <= 4 and all(tk in labels and len(tk) <= 2 for tk in tks) and not re.search(r"matrix|array", raw):
+                hits.append({"line": raw.strip()[:80], "kind": "matrix-label"})
+    return hits
+
+
 def drop_marks_words(chars):
     """'2 marks' / '(3 marks)' margin notes are not part of the question text the pipeline keeps.
     Matched per visual line in x order: in reading order the margin note interleaves with the body text."""
@@ -476,6 +680,7 @@ def cmd_extract(a):
                 rec["routing"] = dict(routing)
                 rec["source"] = drop_marks_words(chars)
                 rec["roles"] = role_lines(pdf, win.get(qi), repeats)
+                rec["struct"] = struct_lines(pdf, win.get(qi))
             for i, seg in enumerate(segments(text)):
                 if seg[0] == "math":
                     render.append({"key": f"{key}#{i}", "tex": seg[1], "display": bool(seg[2])})
@@ -666,9 +871,11 @@ def audit_question(rec, rendered, bad_fonts=None):
         unmeasured.add("insufficient_evidence")
     res["status"] = "unmeasured" if unmeasured or not S else "measured"
     res["ownership"] = c5_question(rec) if rec.get("roles") is not None else []
+    res["structure"] = c6_question(rec) if rec.get("struct") is not None else []
     res["empty_output"] = empty
     res["flags"] = {
         "ownership": len(res["ownership"]) >= 1,
+        "structure": len(res["structure"]) >= 1,
         "loss": len(res["missing"]) >= 1 or res["empty_output"],
         "extra": len(res["extra"]) >= 1,
         "relation": len(res["relation"]) >= 1,
