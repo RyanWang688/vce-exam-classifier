@@ -1563,3 +1563,44 @@ python -I -X utf8 tools/decipher/w1_compare.py --split <evidence>/split-w1.json 
 金库和镜像目前仍在同一块物理磁盘上，**不具备独立物理灾难恢复能力**。
 
 **回滚**：开关默认关闭，主线不受影响。要撤掉代码，可以执行 `git revert 8728113` 和本检查点的提交。
+
+---
+
+## 检查点 14：ID1，题目身份唯一（CONVERGENCE 任务 T-C4）
+
+- 预登记：`docs/eval/TITAN_ID1_QUESTION_IDENTITY_PROTOCOL.md`（`16b37d5`，在改引擎之前提交）。
+- 修复：`b1e98fe`。
+- 门禁记录：`docs/eval/gates/b1e98fe.json`（第一级、第二级都是 PASS）。
+- 生产状态 HOLD。
+
+| 编号 | 结果 | 判定 |
+|---|---|---|
+| I1 复现 | 两个新用例在旧代码上都失败（`source_id` 重复 2 个，`record_id` 缺失） | 通过 |
+| I2 修复 | 新代码回归 163/163，旧代码 161/161；paper-check、bank-check 都是 0；4 份本机没有的测试卷两边都没跑 | 通过 |
+| I3 唯一性 | Dev 冻结全量（548 份文档、9,439 题，完整性 ok）：卷内重复 113 → 0；`record_id` 缺失 0、全局重复 0，与 `export_contract.py` 逐卷相同 | 通过 |
+| I4 不变性 | 题目内容变化 0；第一次出现的 ID 变化 0；改了 ID 的题正好 113 道，全部是预期的 `--k` 后缀。19 份文档两边都没有题库输出，结果和报错与 base106 相同 | 通过 |
+| I5 消费方 | 见下 | 记录 |
+
+**I5 消费方的情况**：
+
+- **NEXUS**（`44367ad`）在 123 份卷上接收 2,114/2,114 题，警告 0，和 base106 一样。
+  - `template_families_count` 从 13 变成 16，与"原来被合并的同号题现在分开了"一致（base106 三次接收都是 13）；
+  - `structural_links_count` 从 987 变成 994，但这个数在相同输入上本来就会变（发现 C3），**不能归因**于本次修改。
+- **ATHENA**（`f62cdbc`）拒绝新运行，这是预期行为：它钉在 base106。
+
+**跨文件同一份考试的问题**：同一份考试的 PDF 和 Word 仍共用 `source_id`（26 组）。
+
+- 需要按文件区分的消费方应改用 `record_id`；
+- App 题库要不要分开保存，是产品决定，本项不改。
+
+**复现**：
+
+```
+node tools/corpus/headless-run.mjs --regression --root <frozen b1e98fe>
+node tools/corpus/headless-run.mjs --root <frozen b1e98fe> --version b1e98fe --out <dir> --split tools/corpus/split-2026-12-01-v4.json --set dev --workers 4 --no-resume --no-housekeeping --gate docs/eval/gates/b1e98fe.json --ocr-cache <cache> --assets <assets>
+python -I -X utf8 tools/corpus/export_contract.py --results <dir> --split tools/corpus/split-2026-12-01-v4.json --set dev --commit b1e98fe --out <records.jsonl>
+python -I -X utf8 tools/corpus/id_check.py --run <dir> --ref D:/workshop/vce-bank/base106 --split tools/corpus/split-2026-12-01-v4.json --contract <records.jsonl>
+```
+
+- 证据：`D:\workshop\vce-evidence\id1-2026-12-13`，已登记到金库并备份。
+- 回滚：`git revert b1e98fe`（检查点和测试可以保留）。

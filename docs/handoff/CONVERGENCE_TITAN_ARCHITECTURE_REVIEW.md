@@ -148,6 +148,6 @@
 |---|---|---|
 | T-C1 | NEXUS | TITAN 文字含 U+FFFD 的题仍然可检索，请评估是否改为不可检索 |
 | T-C3 | NEXUS | 同一输入两次接收，`structural_links_count` 是 985 和 981，请确认是否非确定 |
-| T-C4 | TITAN | `source_id` 不唯一（491/9,439），引入 `occurrence_id`，下一轮预登记 |
+| T-C4 | TITAN | **已完成（2026-12-13，`b1e98fe`）**。卷内重复 113 → 0；新增 `record_id`，规则同 `export_contract.py`，所以没有另起 `occurrence_id` 这个名字。跨文件的同号仍共用 `source_id`，需要按文件区分的消费方改用 `record_id`（接口变化，待 NEXUS 确认）。见 AEGIS 检查点 14 |
 | T-C2/C5 | TITAN 牵头，三方 | 证据状态和撤回清单的字段与投递方式（见第 6 节第 2、3 项） |
 | T-A1 | ATHENA | 进程内导入的 `mie` 没有钉版本，请确认实际版本和来源 |
