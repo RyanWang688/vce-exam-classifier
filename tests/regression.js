@@ -199,6 +199,9 @@
     { file: 'Heffernan/2021-heffernan-exam-2.pdf', corpus: true, note: 'G088：b 小问的 [[a,0],[0,b]] 不能拆列', checks: [
       { s: 'B', n: 3, has: ['\\begin{bmatrix} a & 0 \\\\ 0 & b \\end{bmatrix}'] },
     ] },
+    // ID1：同一份卷里同号的不同题（Further 各模块的 Q1、SACE 的同号题）ID 不能相同。
+    { file: '../newcorpus/vcaa/2010furmath2-w.pdf', corpus: true, note: 'ID1：各模块的 Q1 不能共用一个 source_id', checks: [] },
+    { file: 'SACE/2010.pdf', corpus: true, note: 'ID1：同号题不能共用一个 source_id（Q16 公式解析失败是已有问题，另有待办）', knownParse: ['16'], checks: [] },
     { file: '../newcorpus/vcaa/2019furmath1-w.pdf', corpus: true, note: 'G005：4×4 系数矩阵的最后一列不能拆出去', checks: [
       { s: 'B', n: 5, has: ['2 & 2 & 0 & -2 \\\\'] },
     ] },
@@ -758,6 +761,12 @@
     const failures = [];
     if (item.after) await runFile(item.after, item.corpus);
     const list = await runFile(item.file, item.corpus);
+    // TITAN 身份（ID1）：source_id 是题库主键，同一份卷里重复会互相覆盖；record_id 与 tools/corpus/export_contract.py 同一规则。
+    const rows = exportRows(false);
+    const ids = rows.map((row) => row.source_id);
+    if (new Set(ids).size !== ids.length) failures.push(`source_id 重复 ${ids.length - new Set(ids).size} 个`);
+    const records = rows.map((row) => row.record_id);
+    if (records.some((id) => !/^[0-9a-f]{12}:/.test(id || '')) || new Set(records).size !== records.length) failures.push('record_id 缺失、格式不对或重复');
     const marks = list.reduce((sum, q) => sum + (q.marks || 0), 0);
     if (item.total && (list.length !== item.total[0] || marks !== item.total[1])) failures.push(`总数：${list.length} 题 ${marks} 分，应为 ${item.total.join(' 题 ')} 分`);
     // 切题截图：PDF 的每道题都要有。Word 没有页面，继续用文字。
