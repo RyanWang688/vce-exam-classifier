@@ -1,0 +1,488 @@
+{
+ "protocol": "docs/eval/AEGIS_SRCA_PROTOCOL.md 附录：检验集 G",
+ "output_snapshot": "base106",
+ "frozen_code": "9913be7",
+ "sampling": "多小题题目抽样：只按原页特征（窗口内读到 ≥2 个不同小题标号）筛选，每卷 1 题，30 卷，种子 aegis-g-2026-12-12",
+ "judge": "开发 Agent 逐页判定，SRCA 运行前给出；不是独立人工评价",
+ "rule": "图中标签、页眉页脚或其他题内容混入记为归属错；纯粹的单词粘连不计错",
+ "labels": [
+  {
+   "id": "G01",
+   "rel": "MAV/2021-mav-exam-1.pdf",
+   "section": "",
+   "question": "4",
+   "page_parts": [
+    "a",
+    "b"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G02",
+   "rel": "iartv/1994-iartv-exam-2.PDF",
+   "section": "",
+   "question": "3",
+   "page_parts": [
+    "a",
+    "b",
+    "b.i",
+    "b.ii"
+   ],
+   "label": "W",
+   "type": "乱码",
+   "note": "扫描件文字粘连乱码；并入了 Question 4 的全部内容"
+  },
+  {
+   "id": "G03",
+   "rel": "vcaa/mathmethods2-samp-w.pdf",
+   "section": "Section B",
+   "question": "1",
+   "page_parts": [
+    "a",
+    "b",
+    "b.ii",
+    "c",
+    "d",
+    "e",
+    "e.ii"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G04",
+   "rel": "Kilbaha/2024-kilbaha-units-3-4-exam-2.pdf",
+   "section": "Section B",
+   "question": "2",
+   "page_parts": [
+    "a",
+    "a.i",
+    "a.ii",
+    "a.iii",
+    "b",
+    "b.i",
+    "b.ii",
+    "c"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G05",
+   "rel": "Legac/2016 Legac Exam 2.pdf",
+   "section": "Section 2",
+   "question": "3",
+   "page_parts": [
+    "a",
+    "b",
+    "b.ii",
+    "c",
+    "d",
+    "e",
+    "e.ii"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G06",
+   "rel": "2024/2024 QATS/16. QATS Exam 2 - 2024.pdf",
+   "section": "Section B",
+   "question": "6",
+   "page_parts": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "label": "W",
+   "type": "乱码",
+   "note": "字间空格全部变成 %"
+  },
+  {
+   "id": "G07",
+   "rel": "Insight/2007 Insight Exam 1.pdf",
+   "section": "",
+   "question": "2",
+   "page_parts": [
+    "a",
+    "b"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G08",
+   "rel": "Engage/2014-engage-exam-2.pdf",
+   "section": "Section B",
+   "question": "2",
+   "page_parts": [
+    "a",
+    "a.i",
+    "a.ii",
+    "b",
+    "c",
+    "d",
+    "e",
+    "e.i",
+    "e.ii",
+    "f"
+   ],
+   "label": "W",
+   "type": "归属",
+   "note": "图中尺寸标注 \"20 m\" 混入题干"
+  },
+  {
+   "id": "G09",
+   "rel": "TSFX/2017-tsfx-exam-1.pdf",
+   "section": "",
+   "question": "2",
+   "page_parts": [
+    "a",
+    "b"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G10",
+   "rel": "MAV/MAV 2026 MM Trial Exam 1 FINAL (1) 1.pdf",
+   "section": "",
+   "question": "8",
+   "page_parts": [
+    "a",
+    "b",
+    "c"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G11",
+   "rel": "TSSM/2016 TSSM Exam 2.pdf",
+   "section": "Section 2",
+   "question": "3",
+   "page_parts": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G12",
+   "rel": "MAV/2024-mav-units-3-4-exam-2.pdf",
+   "section": "Section B",
+   "question": "3",
+   "page_parts": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G13",
+   "rel": "vcaa/2024MM2-nht-w.pdf",
+   "section": "Section B",
+   "question": "1",
+   "page_parts": [
+    "a",
+    "b",
+    "c",
+    "c.ii",
+    "d",
+    "d.i",
+    "d.ii",
+    "d.iii"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G14",
+   "rel": "vcaa/2026-NHT-MathMethods2.pdf",
+   "section": "Section B",
+   "question": "1",
+   "page_parts": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "e.i",
+    "e.ii",
+    "f",
+    "f.i",
+    "f.ii"
+   ],
+   "label": "W",
+   "type": "小题错位",
+   "note": "f.i 答题栏的 \"1. 2.\" 被放到 f.ii 开头"
+  },
+  {
+   "id": "G15",
+   "rel": "vcaa/2026-NHT-GeneralMaths2.pdf",
+   "section": "",
+   "question": "12",
+   "page_parts": [
+    "a",
+    "b"
+   ],
+   "label": "W",
+   "type": "结构",
+   "note": "矩阵旁的 \"next year\" 被拆开插进矩阵行标签"
+  },
+  {
+   "id": "G16",
+   "rel": "Kilbaha/2018 Kilbaha Exam 1.pdf",
+   "section": "",
+   "question": "3",
+   "page_parts": [
+    "a",
+    "b",
+    "b.i",
+    "b.ii"
+   ],
+   "label": "W",
+   "type": "乱码",
+   "note": "根号公式乱码；页眉页脚和版权行混入 b"
+  },
+  {
+   "id": "G17",
+   "rel": "2004/[Specialist] 2004 Heffernan Exam 2.pdf",
+   "section": "",
+   "question": "5",
+   "page_parts": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+   ],
+   "label": "W",
+   "type": "归属",
+   "note": "并入整份公式表；c 的指数 1/2 被单独放在 c 开头"
+  },
+  {
+   "id": "G18",
+   "rel": "MAV/2014 MAV Exam 1.pdf",
+   "section": "",
+   "question": "8",
+   "page_parts": [
+    "a",
+    "b"
+   ],
+   "label": "W",
+   "type": "小题错位",
+   "note": "a 的 \"Working Space\" 被放到 b 开头"
+  },
+  {
+   "id": "G19",
+   "rel": "2022/2022specmath1-NH-w.pdf",
+   "section": "",
+   "question": "10",
+   "page_parts": [
+    "a",
+    "b"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G20",
+   "rel": "2020/MAV/2020-mav-exam-1.pdf",
+   "section": "",
+   "question": "3",
+   "page_parts": [
+    "a",
+    "b"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G21",
+   "rel": "vcaa/2023specmath1-w.pdf",
+   "section": "",
+   "question": "10",
+   "page_parts": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G22",
+   "rel": "Insight/2021-insight-exam-1.pdf",
+   "section": "",
+   "question": "7",
+   "page_parts": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "label": "W",
+   "type": "乱码",
+   "note": "\"a ∈ R+\" 中的 ∈ 丢失"
+  },
+  {
+   "id": "G23",
+   "rel": "TSFX/2008 TSFX Exam 1.pdf",
+   "section": "",
+   "question": "2",
+   "page_parts": [
+    "a",
+    "b",
+    "c"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G24",
+   "rel": "FHS/2021/2021 Methods Trial Exam 2.pdf",
+   "section": "Section B",
+   "question": "1",
+   "page_parts": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g"
+   ],
+   "label": "W",
+   "type": "结构",
+   "note": "题干和 a 中的 -1/18 系数被拆散，括号成为孤立行"
+  },
+  {
+   "id": "G25",
+   "rel": "MAV/2011 MAV Exam 2.pdf",
+   "section": "Section 2",
+   "question": "2",
+   "page_parts": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "h.ii"
+   ],
+   "label": "W",
+   "type": "归属",
+   "note": "两幅示意图的标签混入 d 和 h"
+  },
+  {
+   "id": "G26",
+   "rel": "vcaa/2022MM1-w.pdf",
+   "section": "",
+   "question": "8",
+   "page_parts": [
+    "a",
+    "b",
+    "c"
+   ],
+   "label": "W",
+   "type": "归属",
+   "note": "图中坐标和标签混入题干"
+  },
+  {
+   "id": "G27",
+   "rel": "TSSM/2024-tssm-units-3-4-exam-2.pdf",
+   "section": "Section 2",
+   "question": "2",
+   "page_parts": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G28",
+   "rel": "2008/MAV/2008 MAV Trial Exam 2.pdf",
+   "section": "Section 2",
+   "question": "1",
+   "page_parts": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i"
+   ],
+   "label": "W",
+   "type": "乱码",
+   "note": "速度向量的点号变成乱码 r�(t)"
+  },
+  {
+   "id": "G29",
+   "rel": "Engage/2012-section-engage-exam-2.pdf",
+   "section": "Section B",
+   "question": "3",
+   "page_parts": [
+    "a",
+    "b",
+    "c"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "G30",
+   "rel": "Engage/2013 Engage Exam 1.pdf",
+   "section": "",
+   "question": "3",
+   "page_parts": [
+    "a",
+    "b"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  }
+ ]
+}
