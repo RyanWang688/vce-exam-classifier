@@ -24,12 +24,12 @@ img{width:100%;max-width:790px;display:block;margin:auto;box-shadow:0 2px 12px #
 <main><form id="settings">
 <h1>试题设计</h1>
 <label>课程<select><option>VCE Mathematical Methods</option></select></label>
-<label>考试形式<select name="form" id="mode"><option value="B">Exam 2 · Section B</option><option value="A">Exam 2 · Section A</option><option value="E1">Exam 1</option><option value="R">GENESIS · 信息充分性研究</option><option value="X">PROMETHEUS X · 概率探究</option></select></label>
-<div class="row"><label>知识点<select name="topic" id="subject"></select></label>
+<label>设计方式<select name="form" id="mode"><option value="G">按教学目标设计</option><option value="B">Exam 2 · Section B</option><option value="A">Exam 2 · Section A</option><option value="E1">Exam 1</option><option value="R">信息充分性研究</option><option value="X">概率探究</option></select></label>
+<fieldset id="specific" style="padding:0;margin:0;border:0"><div class="row"><label>知识点<select name="topic" id="subject"></select></label>
 <label>难度估计<select name="difficulty"><option value="auto">自动估计</option><option value="low">低</option><option value="middle">中</option><option value="high">高</option></select></label></div>
 <div class="row"><label>小问数<input required type="number" name="parts" min="1" max="6"></label><label>总分<input type="number" name="marks" required min="1" max="18"></label></div>
 <div class="row"><label><input type="checkbox" name="figure"> 必须有图</label><label><input type="checkbox" name="context"> 要求现实情景</label></div>
-<label>命题要求<textarea name="brief" rows="3" maxlength="250" placeholder="可填知识点、小问数、分值。流量题可指定储备、容量或溢出。"></textarea></label>
+</fieldset><label>教学要求<textarea name="brief" rows="3" maxlength="250" placeholder="可填知识点、小问数、分值。流量题可指定储备、容量或溢出。"></textarea></label>
 <div class="row"><label>生成种子<input type="number" min="0" max="999999" name="seed" value="791" required></label>
 <label id="param">模型参数<input type="number" name="parameter" placeholder="自动"></label></div>
 <small id="help"></small>
@@ -40,6 +40,13 @@ img{width:100%;max-width:790px;display:block;margin:auto;box-shadow:0 2px 12px #
 <nav><button id="student">学生版</button><button id="teacher">教师版</button><a id="download" hidden>下载 PDF ↓</a></nav>
 <div role="status" id="status"></div>
 <footer>原创性待审 &nbsp; / &nbsp; NEXUS 整题验证未接通 &nbsp; / &nbsp; 仅限研发</footer>
+<details id="challenge" hidden style="background:white;padding:16px;margin-bottom:18px">
+<summary style="cursor:pointer;font-weight:600">检验另一个运动模型</summary>
+<p>在多项式解上叠加 h(t)。输入整数频率三角式，可用 + − * / ^，例如 sin(2*pi*t)。</p>
+<label>试算 h(t)<input id="harmonic" autocomplete="off" maxlength="150" placeholder="输入要验证的函数"></label>
+<button id="assess">检验条件与结论</button>
+<p role="status" id="response"></p><small>仅核对数学条件，不评价学生能力。请勿录入个人资料。</small>
+</details>
 <details id="trace" hidden style="max-width:790px;background:white;padding:16px;margin:0 auto 18px">
 <summary style="cursor:pointer;font-weight:600">从试算过程设计追问</summary>
 <p id="evidence"></p><div class="row">
@@ -55,11 +62,17 @@ const [forms,topics]=/*CONFIG*/;
 const $=id=>document.getElementById(id), form=$('settings'),fields=form.elements
 let current,version=0
 function clearPreview(){
+ $('challenge').hidden=true;$('challenge').open=false;$('harmonic').value='';$('response').textContent=''
  $('trace').hidden=true;$('trace').open=false;$('steps').value='';$('answer').value='';$('finding').textContent=''
  version++;current=null;$('page').hidden=true;$('download').hidden=true;$('download').removeAttribute('href');$('status').textContent='设置已更改，请重新生成。'
 }
 function help(){
  const key=$('subject').value, mode=$('mode').value
+ $('specific').disabled=$('specific').hidden=$('param').hidden=mode==='G'
+ if(mode==='G'){
+   $('help').textContent='可输入“研究半秒速度能否唯一确定，保留半秒位置和首秒平均位置”“用函数值确定原点斜率”或“判断概率是否唯一”。当前支持上述句式及有限变换。'
+   fields.parameter.value='';return
+ }
  if(mode==='X'){
    $('help').textContent='卡片 7–15 张，2–4 问，每问 3 分。可改为“判断概率是否唯一”，也可指定抽样方式和目标。'
    fields.parameter.value='10';fields.figure.checked=true;fields.context.checked=true;return
@@ -77,8 +90,8 @@ function configure(){
  const m=$('mode').value
  $('subject').replaceChildren(...forms[m].split(' ').map(k=>new Option(topics[k],k)))
  if(m==='B')$('subject').append(new Option('自动组合','auto'))
- ;[fields.parts.value,fields.marks.value]=({A:[1,1],B:[5,12],E1:[3,7],R:[3,9],X:[4,12]})[m]
- fields.brief.value=m==='X'?'让学生用有放回抽样判断极差概率是否唯一':m==='R'?'用函数值确定原点斜率':'';fields.difficulty.value='auto';help()
+ ;[fields.parts.value,fields.marks.value]=({A:[1,1],B:[5,12],E1:[3,7],R:[3,9],X:[4,12],G:[4,13]})[m]
+ fields.brief.value=m==='G'?'让学生区分离散观测和连续运动':m==='X'?'让学生用有放回抽样判断极差概率是否唯一':m==='R'?'用函数值确定原点斜率':'';fields.difficulty.value='auto';help()
 }
 function show(role){
  for(const r of ['teacher','student']) $(r).setAttribute('aria-pressed',r===role)
@@ -93,10 +106,12 @@ form.onsubmit=async e=>{
  const payload=Object.fromEntries(new FormData(form));for(const key of ['figure','context'])payload[key]=fields[key].checked
  status.className='';status.textContent='正在生成并回读学生 PDF…';$('generate').disabled=true
  try{
- const res=await fetch('/author',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+ const auto=payload.form==='G'
+ const res=await fetch(auto?'/intent':'/author',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(auto?{brief:payload.brief,seed:Number(payload.seed)}:payload)})
  const data=await res.json();if(ticket!==version)return
  if(!res.ok)throw Error(data.error)
  current=data
+ if(data.claim)$('challenge').hidden=false
  if(data.experiment){
    const ex=data.experiment
    $('trace').hidden=false
@@ -107,6 +122,17 @@ form.onsubmit=async e=>{
  status.textContent='本地复算一致 · '+data.level+'  /  '+(data.matched.join(' · ')||'使用表单设置');show('student')
  }catch(err){if(ticket===version){status.className='error';status.textContent=err.message}}
  finally{$('generate').disabled=false}
+}
+let attempt=0
+$('harmonic').oninput=()=>{attempt++;$('response').textContent=''}
+$('assess').onclick=async()=>{
+ const ticket=++attempt, data=current
+ if(!data?.claim)return
+ try{
+ const resp=await fetch('/critique',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data.claim,expression:$('harmonic').value})})
+ const result=await resp.json()
+ if(attempt===ticket&&current===data)$('response').textContent=result.message||result.error
+ }catch{if(attempt===ticket&&current===data)$('response').textContent='无法连接本地工作台。'}
 }
 let check=0
 $('trace').oninput=()=>{check++;$('finding').textContent=''}

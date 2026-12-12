@@ -8,10 +8,12 @@ from pathlib import Path
 
 import pymupdf
 from daedalus_run import visible_budget
-from vce_pie.oracle import draw_page, genesis, trace_space
+from vce_pie.oracle import draw_page, genesis, harmonics, sampling_page, trace_space
 from vce_pie.oracle.daedalus import issue, plan
+from vce_pie.oracle.sampling_lab import invisible
 
 TOPICS = {
+    "intention": "从目标推导",
     "evidence": "概率与信息充分性",
     "inquiry": "信息充分性",
     "piecewise": "分段",
@@ -37,6 +39,7 @@ TOPICS = {
     "parameter": "参数范围",
 }
 FORMS = {
+    "G": "intention",
     "X": "evidence",
     "R": "inquiry",
     "B": "piecewise density motion optimisation inverse polynomial periodic composition binomial",
@@ -149,6 +152,86 @@ def investigate(text, degree, seed):
         },
         (student, teacher),
     )
+
+
+READINGS = {"半秒速度": "velocity", "半秒位置": "position", "首秒平均位置": "mean"}
+
+
+def from_intent(brief, seed):
+    """Only accept fully consumed goals. No inference of unsupported modifiers."""
+    if type(seed) is not int or not 0 <= seed < 1000000:
+        raise ValueError("种子超出范围。")
+    text = brief.strip().removesuffix("。")
+    if text.startswith("用") and "确定原点" in text or "确定对称区间积分" in text:
+        return investigate(text, 3, seed)
+    if text.endswith("概率是否唯一"):
+        return author(
+            {
+                "form": "X",
+                "topic": "evidence",
+                "brief": text,
+                "seed": seed,
+                "parts": 4,
+                "marks": 12,
+                "figure": True,
+                "context": True,
+                "difficulty": "auto",
+            }
+        )
+    labels = "|".join(READINGS)
+    match = re.fullmatch(
+        rf"(?:让学生)?(?:用运动图)?(?:研究|判断)({labels})能否唯一确定(?:[，,]保留({labels})(?:和({labels}))?)?",
+        text,
+    )
+    if match:
+        keys = [k for k in match.groups() if k]
+        if len(set(keys)) != len(keys):
+            raise ValueError("目标量不能同时作为保留条件，条件也不能重复。")
+        label = keys[0]
+        extra = tuple(READINGS[k] for k in keys[1:])
+    elif text in (
+        "研究采样能否确定运动",
+        "用运动图设计反例",
+        "让学生区分离散观测和连续运动",
+    ):
+        # Prefer an objective requiring multiple frequencies even before added constraints.
+        label = max(READINGS, key=lambda k: invisible(READINGS[k])[1])
+        extra = tuple(v for k, v in READINGS.items() if k != label)
+    else:
+        raise ValueError(
+            "目标未完整解析。请按示例描述运动、函数或抽样目标，暂不支持额外限定。"
+        )
+    goal = READINGS[label]
+    student, teacher, report = sampling_page.publish(seed, goal, extra)
+    retained = [k for k, v in READINGS.items() if v in extra]
+    return preview(
+        {
+            "level": "运动探究 · 4 问 13 分",
+            "matched": [
+                label,
+                "保留整秒速度",
+                *retained,
+                f"{len(report['deletions'])} 个图中观测均影响答案",
+            ],
+            "claim": {"goal": goal, "extra": extra},
+        },
+        (student, teacher),
+    )
+
+
+def critique(payload):
+    goal, extra = payload["goal"], payload["extra"]
+    if (
+        goal not in READINGS.values()
+        or not isinstance(extra, list)
+        or len(extra) > 2
+        or any(g not in READINGS.values() or g == goal for g in extra)
+    ):
+        raise ValueError("请重新生成。")
+    state, message = harmonics.check_mode(payload["expression"], goal, extra)
+    if state == "witness":
+        message = f"反例成立。保留全部要求，目标变化量为 {message}。"
+    return {"state": state, "message": message}
 
 
 def author(payload):
@@ -381,7 +464,7 @@ class Studio(BaseHTTPRequestHandler):
     def do_POST(self):
         host = f"127.0.0.1:{self.server.server_port}"
         if (
-            self.path not in ("/author", "/probe")
+            self.path not in ("/author", "/probe", "/intent", "/critique")
             or self.headers.get("Host") != host
             or self.headers.get("Origin") != "http://" + host
             or self.headers.get_content_type() != "application/json"
@@ -391,9 +474,15 @@ class Studio(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length", "0"))
             if not 0 < n < 4096:
                 raise ValueError("请求过长。")
-            result = (author if self.path == "/author" else probe)(
-                json.loads(self.rfile.read(n))
-            )
+            payload = json.loads(self.rfile.read(n))
+            if self.path == "/intent":
+                if set(payload) != {"brief", "seed"}:
+                    raise ValueError("请仅输入教学目标和种子。")
+                result = from_intent(**payload)
+            else:
+                result = {"/author": author, "/probe": probe, "/critique": critique}[
+                    self.path
+                ](payload)
         except (
             TypeError,
             ValueError,
