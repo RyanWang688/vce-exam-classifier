@@ -1,0 +1,1537 @@
+{
+  "seed": 7,
+  "elapsed": 24.887,
+  "sources": {
+    "sources": {
+      "ORACLE-III-first": "2f22e36a6b22957103fb3c3c106caa315cdbb733db8edec7fcb052efb145202e",
+      "ORACLE-III-second": "c8b62d4d6259bb7eef9fe3800c893e9a4239e42d5bcd4e924ec9065267570a28",
+      "ORACLE-IV": "176991a372ebec8d42b16391bc9a2fa0ba8a4936781df349176938f03c9322e0",
+      "ORACLE-IV-resumed": "435efa3469dc52f1483fc448030bcbd7cfe5c9f8ad5f618ef638c6339292f8ad"
+    },
+    "all": {
+      "single": {
+        "n": 11,
+        "separable": 3,
+        "shared": []
+      },
+      "multi": {
+        "n": 24,
+        "separable": 23,
+        "shared": [
+          "G01",
+          "H02",
+          "J01",
+          "J06",
+          "K01",
+          "K03"
+        ]
+      }
+    },
+    "reliable_fields": {
+      "single": {
+        "n": 8,
+        "separable": 2,
+        "shared": []
+      },
+      "multi": {
+        "n": 16,
+        "separable": 15,
+        "shared": [
+          "G01",
+          "H02",
+          "J01",
+          "J06",
+          "K01"
+        ]
+      }
+    },
+    "rows": [
+      {
+        "id": "G01",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": true
+      },
+      {
+        "id": "G02",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 2,
+        "shared": false
+      },
+      {
+        "id": "G03",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 1,
+        "shared": false
+      },
+      {
+        "id": "G04",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks"
+        ],
+        "multi": false,
+        "units": 2,
+        "shared": false
+      },
+      {
+        "id": "G05",
+        "checked": [
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": false,
+        "units": 1,
+        "shared": false
+      },
+      {
+        "id": "G06",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks"
+        ],
+        "multi": false,
+        "units": 1,
+        "shared": false
+      },
+      {
+        "id": "G07",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": false
+      },
+      {
+        "id": "G08",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 2,
+        "shared": false
+      },
+      {
+        "id": "G09",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": false
+      },
+      {
+        "id": "H01",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 2,
+        "shared": false
+      },
+      {
+        "id": "H02",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 2,
+        "shared": true
+      },
+      {
+        "id": "H03",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": false
+      },
+      {
+        "id": "H04",
+        "checked": [
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": false,
+        "units": 1,
+        "shared": false
+      },
+      {
+        "id": "H05",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks"
+        ],
+        "multi": false,
+        "units": 1,
+        "shared": false
+      },
+      {
+        "id": "H06",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": false,
+        "units": 1,
+        "shared": false
+      },
+      {
+        "id": "H07",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": false
+      },
+      {
+        "id": "H08",
+        "checked": [
+          "statement",
+          "formula",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": false
+      },
+      {
+        "id": "H09",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 2,
+        "shared": false
+      },
+      {
+        "id": "J01",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": true
+      },
+      {
+        "id": "J02",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 2,
+        "shared": false
+      },
+      {
+        "id": "J03",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 2,
+        "shared": false
+      },
+      {
+        "id": "J04",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": false,
+        "units": 1,
+        "shared": false
+      },
+      {
+        "id": "J05",
+        "checked": [
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": false,
+        "units": 2,
+        "shared": false
+      },
+      {
+        "id": "J06",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 2,
+        "shared": true
+      },
+      {
+        "id": "J07",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 2,
+        "shared": false
+      },
+      {
+        "id": "J08",
+        "checked": [
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": false
+      },
+      {
+        "id": "K01",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "figure",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": true
+      },
+      {
+        "id": "K02",
+        "checked": [
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": false
+      },
+      {
+        "id": "K03",
+        "checked": [
+          "figure",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": true
+      },
+      {
+        "id": "K04",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "figure",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": false
+      },
+      {
+        "id": "K05",
+        "checked": [
+          "statement",
+          "figure",
+          "marks",
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": false
+      },
+      {
+        "id": "K06",
+        "checked": [
+          "figure",
+          "label"
+        ],
+        "multi": true,
+        "units": 3,
+        "shared": false
+      },
+      {
+        "id": "K07",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": false,
+        "units": 2,
+        "shared": false
+      },
+      {
+        "id": "K08",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks"
+        ],
+        "multi": false,
+        "units": 1,
+        "shared": false
+      },
+      {
+        "id": "K09",
+        "checked": [
+          "statement",
+          "formula",
+          "conditions",
+          "parts",
+          "marks",
+          "label"
+        ],
+        "multi": false,
+        "units": 1,
+        "shared": false
+      }
+    ]
+  },
+  "distribution": {
+    "open": 18,
+    "law": 19,
+    "exception": 4
+  },
+  "decisions": 10,
+  "guarantees": 6,
+  "labels": 29,
+  "rows": [
+    {
+      "domain": "cards",
+      "pair": "AC",
+      "status": "open",
+      "snapshot": "47a7b2180d717afb4c670fb02f99cdff5bd703823ea3c21c97d7104942724a37",
+      "sufficient": [
+        "AB",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "cards",
+      "pair": "BC",
+      "status": "open",
+      "snapshot": "f3a25f26ebb28cda429a8e6870ea44ff8ee190d809b0fd0bdc70ee2fe8a6fb94",
+      "sufficient": [
+        "AB",
+        "AC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "cards",
+      "pair": "AC",
+      "status": "open",
+      "snapshot": "fd5e955918fbccfdfdf234a2d0a2b31be2fc94f891b74a709da331abb84cf021",
+      "sufficient": [
+        "AB",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "cards",
+      "pair": "BC",
+      "status": "open",
+      "snapshot": "cea65d2f519986f776a239f05ed24ed783bdf82cc43b3e0e537d097ed53b2bf9",
+      "sufficient": [
+        "AB",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "cards",
+      "pair": "AB",
+      "status": "law",
+      "snapshot": "1f5421bcbffac31ae13722ff6dd6ea5c1c601346209b18c3f6ecd5a4faf20a62",
+      "sufficient": [
+        "AB",
+        "AC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        5
+      ],
+      "answer": "16/49"
+    },
+    {
+      "domain": "cards",
+      "pair": "AB",
+      "status": "open",
+      "snapshot": "e1b9bfb37a9c68fcfa026587c69b32a3c86e989e16ff1874959124ce3d9067df",
+      "sufficient": [
+        "AC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "cards",
+      "pair": "AC",
+      "status": "law",
+      "snapshot": "e7a1e3b9fe5a90547ee10f45bfa25ed42eda130935d4dd4eb91157fc164c96a5",
+      "sufficient": [
+        "AB",
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "27/49"
+    },
+    {
+      "domain": "cards",
+      "pair": "BC",
+      "status": "law",
+      "snapshot": "40b4567ec013f81c4156b706d4a325d7f6e8d015ce9ee51aefe074f3fc1523af",
+      "sufficient": [
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        6
+      ],
+      "answer": "1/49"
+    },
+    {
+      "domain": "cards",
+      "pair": "AB",
+      "status": "open",
+      "snapshot": "cdded0d52f1dd7a8705ffc92a796196c7b068eea02e1e6edea3c90cfbd78f8cb",
+      "sufficient": [
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "cards",
+      "pair": "AB",
+      "status": "law",
+      "snapshot": "48541dee46083f5202b0c19e097a78402086a464949b1d5bf5ea6a182a9579e3",
+      "sufficient": [
+        "AB",
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "11/49"
+    },
+    {
+      "domain": "cards",
+      "pair": "BC",
+      "status": "law",
+      "snapshot": "f0b6f234ffe8539c9f50cc51e71f4cdee896517efd69c30c71c6620c8be4c27d",
+      "sufficient": [
+        "AB",
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "11/49"
+    },
+    {
+      "domain": "cards",
+      "pair": "AB",
+      "status": "open",
+      "snapshot": "8dc87697c1218a648c86d1afdf84eaf8e96d02d6988e5656dc82b740d7471215",
+      "sufficient": [
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "cards",
+      "pair": "AC",
+      "status": "open",
+      "snapshot": "081edc778542cc1399aa4e8cbe1c3bc1bcf0b0fd7abab0a0d3adb2097ca081fa",
+      "sufficient": [
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "cards",
+      "pair": "BC",
+      "status": "open",
+      "snapshot": "6c7252a217c4341f78bdbf2d056f9c8e9ea26041436d6637b45ee91dfea8dd63",
+      "sufficient": [
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "cards",
+      "pair": "AC",
+      "status": "exception",
+      "snapshot": "cabe1585927bb4899a893a320fd355b156e797d9d2bfb053cebeb575a8567c22",
+      "sufficient": [
+        "AB",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "20/49"
+    },
+    {
+      "domain": "cards",
+      "pair": "BC",
+      "status": "law",
+      "snapshot": "2023db947d5705849a3cb271915d884003c8a3f4c01ea74bb6dffe07952486a5",
+      "sufficient": [
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        5
+      ],
+      "answer": "11/49"
+    },
+    {
+      "domain": "cards",
+      "pair": "AB",
+      "status": "exception",
+      "snapshot": "6a930877b6b0554773a1229294cd38b3f477eb9e8fa96a484c96dd4e156cd128",
+      "sufficient": [
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "3/7"
+    },
+    {
+      "domain": "cards",
+      "pair": "AC",
+      "status": "law",
+      "snapshot": "cadb6fa2a9f8e2c08d71fd7fc621a9df19d09867fa196a6ee1abbb45b0df1fb9",
+      "sufficient": [
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        5
+      ],
+      "answer": "27/49"
+    },
+    {
+      "domain": "cards",
+      "pair": "BC",
+      "status": "exception",
+      "snapshot": "b3ebe0bd8b8d8fc0a6cc028b2e034aa2893d5e71e91d12a80a97e5c0bc771c2a",
+      "sufficient": [
+        "AC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "20/49"
+    },
+    {
+      "domain": "cards",
+      "pair": "BC",
+      "status": "exception",
+      "snapshot": "c5b2bfbeda8ea762c9f446c582256cfde55c0979ac682e0991af57992aec6504",
+      "sufficient": [
+        "AB",
+        "AC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "3/7"
+    },
+    {
+      "domain": "cards",
+      "pair": "AB",
+      "status": "open",
+      "snapshot": "e1889dee1ea09a56d6c6958110bbcccaa77e360df662d65aad4fdcc17f83e685",
+      "sufficient": [
+        "C",
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "cards",
+      "pair": "AC",
+      "status": "law",
+      "snapshot": "b8755b813b4ad17bd710308203fde027d7b94a53df1e416a99a26accebbee9ff",
+      "sufficient": [
+        "C",
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        5
+      ],
+      "answer": "12/49"
+    },
+    {
+      "domain": "cards",
+      "pair": "AB",
+      "status": "law",
+      "snapshot": "16f8ef41ab246ac61d28d7e2b21773d2de6386f40860e5f77df5da2cc6a80c17",
+      "sufficient": [
+        "A",
+        "AB",
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        5
+      ],
+      "answer": "12/49"
+    },
+    {
+      "domain": "cards",
+      "pair": "BC",
+      "status": "law",
+      "snapshot": "231c83fc5f578218c470f2a2bb0ed2c9c0968d5d905a60797631da7c4d925213",
+      "sufficient": [
+        "C",
+        "AB",
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        5
+      ],
+      "answer": "12/49"
+    },
+    {
+      "domain": "cards",
+      "pair": "AC",
+      "status": "law",
+      "snapshot": "9867fe8a43039dd8b810075de0d91c24fbb2ece83056f2363eb3b49a6d1cf388",
+      "sufficient": [
+        "AC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        6
+      ],
+      "answer": "4/49"
+    },
+    {
+      "domain": "cards",
+      "pair": "AC",
+      "status": "law",
+      "snapshot": "013b2cb285569d657c6260cd64cdec98f3e0c1795f13539ca3b0d0b42015c33c",
+      "sufficient": [
+        "B",
+        "AB",
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "7/32"
+    },
+    {
+      "domain": "cards",
+      "pair": "BC",
+      "status": "law",
+      "snapshot": "bbd7709ffbeae2f6c8aedf4f71e52bc9199c3db91f6b6b3725b51ba7a7dbe574",
+      "sufficient": [
+        "C",
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        5
+      ],
+      "answer": "7/32"
+    },
+    {
+      "domain": "cards",
+      "pair": "AB",
+      "status": "law",
+      "snapshot": "19e764cc78996e4e061afe45fa9ba2723035bc81b4d342ac210a92a6d8780ad7",
+      "sufficient": [
+        "AB",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        6
+      ],
+      "answer": "1/16"
+    },
+    {
+      "domain": "cards",
+      "pair": "AC",
+      "status": "law",
+      "snapshot": "cf05a9138557e80da55d399973a8c01da6d44569b37d8b3c1c7a928d98117803",
+      "sufficient": [
+        "A",
+        "AB",
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        5
+      ],
+      "answer": "7/32"
+    },
+    {
+      "domain": "cards",
+      "pair": "AB",
+      "status": "law",
+      "snapshot": "31190b06ff9aa8c557c38a498b14f26d036ebf412c6a30aad26aad99c40b073a",
+      "sufficient": [
+        "B",
+        "AB",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        5
+      ],
+      "answer": "7/32"
+    },
+    {
+      "domain": "cards",
+      "pair": "AC",
+      "status": "open",
+      "snapshot": "965f0b235a26f47d44ddbbaa08dd51e93b10067e86ade3e67a99cf620dcb0e91",
+      "sufficient": [
+        "B",
+        "AB",
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "cards",
+      "pair": "BC",
+      "status": "open",
+      "snapshot": "885dcdab83bd92b01321519f1df812ba72dae2815d5b75061a716badf8ed960b",
+      "sufficient": [
+        "A",
+        "AB",
+        "AC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "curve",
+      "pair": "AB",
+      "status": "open",
+      "snapshot": "1e220f8f6db7e7632803a911c3d704e28f8baceeaf7dd6ca218dcceb7f2b5da1",
+      "sufficient": [
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "curve",
+      "pair": "AC",
+      "status": "open",
+      "snapshot": "7aebbfe8ccc1bfdafc1c90fed0d7d96cb05a0a24f8a759b697521a0509521b65",
+      "sufficient": [
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "curve",
+      "pair": "BC",
+      "status": "open",
+      "snapshot": "7f2e11326a15de3033a3818001f7d2bece7cfd013eeaad285cdefe7fddcb3def",
+      "sufficient": [
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "curve",
+      "pair": "AB",
+      "status": "open",
+      "snapshot": "ff4e21c8d6e5b7e0b5fc5c2e29f68101696d14ee4c6cfe0e3cb6429688a920da",
+      "sufficient": [
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "curve",
+      "pair": "AC",
+      "status": "open",
+      "snapshot": "cff85aad71040af31a2df9b9d00fdb002d2a4a9f2e1e62d2fad10a48a3516b84",
+      "sufficient": [
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "curve",
+      "pair": "BC",
+      "status": "law",
+      "snapshot": "751d4661646b4d11c91417ae7f376dcaad6235e432d53de8ba2ef72f759584ab",
+      "sufficient": [
+        "BC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        6
+      ],
+      "answer": "-14"
+    },
+    {
+      "domain": "curve",
+      "pair": "AC",
+      "status": "law",
+      "snapshot": "2d6e3e9aeb6bb904129e2f334fd795eb24a4da41f6602036193bc706bf9e8037",
+      "sufficient": [
+        "AC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        6
+      ],
+      "answer": "10"
+    },
+    {
+      "domain": "curve",
+      "pair": "BC",
+      "status": "open",
+      "snapshot": "122bb715825d5fc004fd99d472a78f7b4479ff564d8386657f1b47d6f1fc8f6b",
+      "sufficient": [
+        "AC",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        3
+      ],
+      "answer": "?"
+    },
+    {
+      "domain": "curve",
+      "pair": "AB",
+      "status": "law",
+      "snapshot": "dc5dfeed67269e41727e396edd169c9337fbd28d712a164aebb6d4f676f2bc25",
+      "sufficient": [
+        "AB",
+        "ABC"
+      ],
+      "structure": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        6
+      ],
+      "answer": "-3"
+    }
+  ]
+}
