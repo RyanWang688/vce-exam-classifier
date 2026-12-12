@@ -1,0 +1,247 @@
+{
+ "protocol": "docs/eval/AEGIS_SRCA_PROTOCOL.md 附录：检验集 D",
+ "output_snapshot": "base106",
+ "judge": "开发 Agent 逐页判定，SRCA 运行前给出；不是独立人工评价",
+ "labels": [
+  {
+   "id": "D01",
+   "rel": "MAV/2013 MAV Exam 1.pdf",
+   "section": "",
+   "question": "4",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D02",
+   "rel": "MAV/2020-mav-exam-2.pdf",
+   "section": "Section A",
+   "question": "15",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D03",
+   "rel": "MAV/1994-mav-exam-2.PDF",
+   "section": "",
+   "question": "4",
+   "label": "W",
+   "note": "扫描卷：文字错乱，页脚和页码混入"
+  },
+  {
+   "id": "D04",
+   "rel": "Engage/2012 Engage Exam 1.pdf",
+   "section": "",
+   "question": "3",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D05",
+   "rel": "vcaa/2010furmath2-w.pdf",
+   "section": "",
+   "question": "3",
+   "label": "W",
+   "note": "坐标轴标注混入正文；下一模块标题 Module 1 并入"
+  },
+  {
+   "id": "D06",
+   "rel": "vcaa/2022MM2-w.pdf",
+   "section": "",
+   "question": "12",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D07",
+   "rel": "iartv/1995-iartv-exam-1.PDF",
+   "section": "",
+   "question": "8",
+   "label": "W",
+   "note": "扫描卷：表格和选项乱码"
+  },
+  {
+   "id": "D08",
+   "rel": "Engage/2013 Engage Exam 2.pdf",
+   "section": "Section A",
+   "question": "15",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D09",
+   "rel": "SACE/2011.pdf",
+   "section": "",
+   "question": "2",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D10",
+   "rel": "MAV/2023-mav-units-3-4-exam-2.pdf",
+   "section": "Section A",
+   "question": "4",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D11",
+   "rel": "NEAP/2007 NEAP Exam 2.pdf",
+   "section": "Section 1",
+   "question": "20",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D12",
+   "rel": "MAV/2001 MAV Exam 1.pdf",
+   "section": "Section A",
+   "question": "14",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D13",
+   "rel": "MAV/2021-mav-exam-2.pdf",
+   "section": "Section A",
+   "question": "10",
+   "label": "W",
+   "note": "积分上下限 log_e 被拆成 lo / 2lo 散落行"
+  },
+  {
+   "id": "D14",
+   "rel": "MAV/2015 MAV Exam 2.pdf",
+   "section": "Section A",
+   "question": "16",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D15",
+   "rel": "MAV/2005 MAV Exam 2.pdf",
+   "section": "",
+   "question": "2",
+   "label": "W",
+   "note": "页面标题 Working Space 并入题目"
+  },
+  {
+   "id": "D16",
+   "rel": "TSSM/2007 TSSM Exam 2.pdf",
+   "section": "Section 2",
+   "question": "1",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D17",
+   "rel": "NEAP/2007 NEAP Exam 1.pdf",
+   "section": "",
+   "question": "4",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D18",
+   "rel": "Kilbaha/2015 KILBAHA Exam 2.pdf",
+   "section": "Section 1",
+   "question": "11",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D19",
+   "rel": "2023/MAV/2023-mav-exam-1.pdf",
+   "section": "",
+   "question": "9",
+   "label": "W",
+   "note": "页眉 Question 9 cont’d 被当成 b 小题内容"
+  },
+  {
+   "id": "D20",
+   "rel": "2021/MAV/2021-mav-exam-2.pdf",
+   "section": "Section B",
+   "question": "5",
+   "label": "W",
+   "note": "坐标轴标注 2 Re(z) 混入 b 小题"
+  },
+  {
+   "id": "D21",
+   "rel": "vcaa/2023MM2-nht-w.pdf",
+   "section": "",
+   "question": "7",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D22",
+   "rel": "MAV/2019 MAV MathsMethods Trial Exam 1.pdf",
+   "section": "",
+   "question": "2",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D23",
+   "rel": "TSFX/2009 TSFX Exam 1.pdf",
+   "section": "",
+   "question": "9",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D24",
+   "rel": "vcaa/2025-Foundation-Mathematics-Exam.pdf",
+   "section": "Section A",
+   "question": "3",
+   "label": "W",
+   "note": "图中坐标刻度和轴名混入正文"
+  },
+  {
+   "id": "D25",
+   "rel": "SACE/2005.pdf",
+   "section": "",
+   "question": "8",
+   "label": "W",
+   "note": "整题乱码（字体编码），函数和区间都错"
+  },
+  {
+   "id": "D26",
+   "rel": "Heffernan/2009 (CAS) Heffernan Trial Exam 2.pdf",
+   "section": "Section 2",
+   "question": "2",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D27",
+   "rel": "Exam Factor/2016 Exam Factor Maths Methods Exam 1 Questions.pdf",
+   "section": "",
+   "question": "3",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "D28",
+   "rel": "SACE/2016.pdf",
+   "section": "",
+   "question": "15",
+   "label": "W",
+   "note": "矩阵示意图的行列标签和括号残片混入正文"
+  },
+  {
+   "id": "D29",
+   "rel": "FHS/2023/2023 MM Unit 3 Exam 1.pdf",
+   "section": "",
+   "question": "9",
+   "label": "W",
+   "note": "输出为空，整题内容丢失（无提示）"
+  },
+  {
+   "id": "D30",
+   "rel": "vcaa/mmcas1_assessrep_11.pdf",
+   "section": "",
+   "question": "9",
+   "label": "W",
+   "note": "积分算式乱码、错位"
+  }
+ ]
+}
