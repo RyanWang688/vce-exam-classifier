@@ -261,6 +261,138 @@ def source_chars(pdf, q: dict, repeats: set, spans=None, figs_by_page=None):
     return chars, routing
 
 
+# ---------------------------------------------------------------- C5: layout roles (v4)
+# Conservation cannot see text that is really on the page but is not part of the question (axis labels, diagram
+# labels, running headers, 'continued' markers). C5 gives every page line a role from page evidence alone - never
+# from the pipeline's own figure boxes - and asks whether an output line is made only of non-body text.
+FURNITURE = re.compile(r"\b(cont(inued|['’]?d)|turn\s*over|working\s*space|end\s*of\s*(section|question|booklet|core|paper)|"
+                       r"do\s*not\s*write|extra\s*space|this\s*page\s*is\s*blank)\b", re.I)
+
+
+def graphic_regions(pg):
+    """Boxes of drawn graphics on a page: connected clusters of drawing objects that contain curves, diagonal lines or
+    a picture, and are big enough to be a figure (not a drawn integral sign or bracket)."""
+    W, H = float(pg.width), float(pg.height)
+    objs = []
+    for cv in pg.curves:
+        objs.append((cv["x0"], cv["top"], cv["x1"], cv["bottom"], True))
+    for l in pg.lines:
+        diag = abs(l["x1"] - l["x0"]) > 2 and abs(l["bottom"] - l["top"]) > 2
+        objs.append((l["x0"], l["top"], l["x1"], l["bottom"], diag))
+    for r in pg.rects:
+        objs.append((r["x0"], r["top"], r["x1"], r["bottom"], False))
+    for im in pg.images:
+        if (im["x1"] - im["x0"]) * (im["bottom"] - im["top"]) < 0.6 * W * H and im["bottom"] - im["top"] >= 40:
+            objs.append((im["x0"], im["top"], im["x1"], im["bottom"], True))
+    pad = 12
+    boxes = []  # union-find by repeated merging of padded boxes
+    for o in objs:
+        b = [o[0], o[1], o[2], o[3], o[4], 1]
+        merged = True
+        while merged:
+            merged = False
+            for k, c in enumerate(boxes):
+                if b[0] - pad <= c[2] and c[0] - pad <= b[2] and b[1] - pad <= c[3] and c[1] - pad <= b[3]:
+                    b = [min(b[0], c[0]), min(b[1], c[1]), max(b[2], c[2]), max(b[3], c[3]), b[4] or c[4], b[5] + c[5]]
+                    boxes.pop(k)
+                    merged = True
+                    break
+        boxes.append(b)
+    return [b[:4] for b in boxes if b[4] and b[2] - b[0] >= 80 and b[3] - b[1] >= 60 and b[3] - b[1] < 0.9 * H]
+
+
+def role_lines(pdf, spans, repeats):
+    """Every visual line in the question's reading window, with a role: body / figure / header / furniture."""
+    out = []
+    for g in spans or []:
+        pno = g.get("page")
+        if not pno or pno > len(pdf.pages):
+            continue
+        pg = pdf.pages[pno - 1]
+        W, H = float(pg.width), float(pg.height)
+        y0, y1 = (g.get("topRatio") or 0) * H, (g.get("cutBottom") or 1) * H
+        regions = graphic_regions(pg)
+        cs = sorted((c for c in pg.chars if c["top"] >= y0 - 1 and c["bottom"] <= y1 + 1 and c.get("upright", True)), key=lambda c: (c["bottom"], c["x0"]))
+        lines = []
+        for c in cs:
+            if lines and abs(c["bottom"] - lines[-1][-1]["bottom"]) <= 0.4 * float(c.get("size") or 10):
+                lines[-1].append(c)
+            else:
+                lines.append([c])
+        for ln in lines:
+            ln.sort(key=lambda c: c["x0"])
+            # split a visual line into runs at wide gaps: a label beside a graph shares the baseline of body text
+            runs, cur = [], [ln[0]]
+            for a, b in zip(ln, ln[1:]):
+                if b["x0"] - a["x1"] > 3 * float(a.get("size") or 10):
+                    runs.append(cur)
+                    cur = []
+                cur.append(b)
+            runs.append(cur)
+            key_text = "".join(c["text"] for c in ln)
+            header = (round(ln[0]["top"] / 4), re.sub(r"\d+", "#", key_text.strip())) in repeats
+            for run in runs:
+                text, prev = "", None
+                for c in run:
+                    if prev is not None and c["x0"] - prev["x1"] > 0.2 * float(c.get("size") or 10):
+                        text += " "
+                    text += symbol_char(c["text"], c.get("fontname"))
+                    prev = c
+                text = re.sub(r"[\ufffd\u00a0]+", " ", text)  # placeholder glyphs used as word spaces
+                x0, x1 = run[0]["x0"], run[-1]["x1"]
+                top, bot = min(c["top"] for c in run), max(c["bottom"] for c in run)
+                size = float(run[0].get("size") or 10)
+                cx, cy = (x0 + x1) / 2, (top + bot) / 2
+                if header:
+                    role = "header"
+                elif FURNITURE.search(text):
+                    role = "furniture"
+                elif label_like(text) and any(r[0] - 1.5 * size <= cx <= r[2] + 1.5 * size and r[1] - 1.5 * size <= cy <= r[3] + 1.5 * size for r in regions):
+                    role = "figure"
+                else:
+                    role = "body"
+                out.append({"text": text.strip(), "role": role, "page": pno})
+    return out
+
+
+def label_like(text):
+    """Figure labels are short (a few words) or mostly numbers (tick rows); sentences are body text even beside a graph."""
+    words = text.split()
+    nums = sum(1 for w in words if re.fullmatch(r"[-−(]?\d+([.:]\d+)?[)%]?", w))
+    return len(words) <= 4 or nums >= 0.6 * len(words)
+
+
+TOKEN = re.compile(r"[A-Za-z]+|\d+(?:\.\d+)?")
+
+
+def plain_lines(text):
+    for raw in (text or "").split("\n"):
+        t = re.sub(r"^\s*\[[a-z0-9.]+\]\s*", "", raw)
+        t = re.sub(r"\\(operatorname|mathrm|text|textbf|mathbf|displaystyle|left|right|quad|qquad)\b", " ", t)
+        t = re.sub(r"\\[a-zA-Z]+", " ", t)
+        t = re.sub(r"\\[()\[\]]", " ", t)
+        t = re.sub(r"[(\[]?\s*\d+\s*marks?\s*[\])]?|\(?\[?\d+\s*marks?\]?\)?|Total\s*\d+\s*marks?", " ", t, flags=re.I)  # mark counts are kept by convention
+        if t.strip():
+            yield raw, t
+
+
+def c5_question(rec):
+    roles = rec.get("roles") or []
+    body, other = set(), collections.defaultdict(set)
+    for ln in roles:
+        for tk in TOKEN.findall(ln["text"]):
+            (body.add(tk) if ln["role"] == "body" else other[tk].add(ln["role"]))
+    hits = []
+    for raw, t in plain_lines(rec["text"]):
+        tks = TOKEN.findall(t)
+        if not tks or not all(tk in other for tk in tks):
+            continue
+        foreign = [tk for tk in tks if tk not in body and (len(tk) >= 2 or tk[0].isdigit())]
+        if foreign:
+            hits.append({"line": raw.strip()[:80], "roles": sorted({r for tk in tks for r in other[tk]})})
+    return hits
+
+
 def drop_marks_words(chars):
     """'2 marks' / '(3 marks)' margin notes are not part of the question text the pipeline keeps.
     Matched per visual line in x order: in reading order the margin note interleaves with the body text."""
@@ -343,6 +475,7 @@ def cmd_extract(a):
                 chars, routing = source_chars(pdf, q, repeats, win.get(qi), figs_by_page)
                 rec["routing"] = dict(routing)
                 rec["source"] = drop_marks_words(chars)
+                rec["roles"] = role_lines(pdf, win.get(qi), repeats)
             for i, seg in enumerate(segments(text)):
                 if seg[0] == "math":
                     render.append({"key": f"{key}#{i}", "tex": seg[1], "display": bool(seg[2])})
@@ -528,11 +661,15 @@ def audit_question(rec, rendered, bad_fonts=None):
     # was compared, the question is unmeasured, never clean.
     gap = res.get("unjudged_font_chars", 0) + res["ligature_absorbed"] + sum(1 for ch in (res.get("extra_unjudged_chars") or []) if ch.isalnum())
     res["evidence_gap"] = round(gap / max(1, len(pairs) + gap), 3)
-    if res["evidence_gap"] > EVIDENCE_GAP_MAX:
+    empty = len(S) >= 20 and not any(content(o["ch"]) for o in O)  # page has text, output has none: a loss, not a gap
+    if res["evidence_gap"] > EVIDENCE_GAP_MAX and not empty:
         unmeasured.add("insufficient_evidence")
     res["status"] = "unmeasured" if unmeasured or not S else "measured"
+    res["ownership"] = c5_question(rec) if rec.get("roles") is not None else []
+    res["empty_output"] = empty
     res["flags"] = {
-        "loss": len(res["missing"]) >= 1,
+        "ownership": len(res["ownership"]) >= 1,
+        "loss": len(res["missing"]) >= 1 or res["empty_output"],
         "extra": len(res["extra"]) >= 1,
         "relation": len(res["relation"]) >= 1,
         "split": len(res["split"]) >= 1,
