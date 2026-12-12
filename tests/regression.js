@@ -200,6 +200,22 @@
       { s: 'B', n: 3, has: ['\\begin{bmatrix} a & 0 \\\\ 0 & b \\end{bmatrix}'] },
     ] },
     // ID1：同一份卷里同号的不同题（Further 各模块的 Q1、SACE 的同号题）ID 不能相同。
+    // APEX（ATHENA ARCHITECT 学生卷，Typst + Libertinus Serif；合成卷、已参与开发，不是盲测）。
+    // 1) 函数名识别跨过了词间空格：remains inside 里的 "s in" 被当成 sin、height and 里的 "t an" 被当成 tan，两个词粘成一个。
+    // 2) 分值印在小问第一行右侧时，小问的续行被当成"下一问的共同背景"，挪进了下一问。
+    { file: '../athena/architect/exam-1.pdf', corpus: true, note: 'APEX：分值在首行的小问，续行不能挪到下一问', checks: [
+      { n: 3, partHas: { a: ['their coordinates'] }, partLacks: { b: ['their coordinates'] } },
+      { n: 5, partHas: { b: ['each resulting interval'] }, partLacks: { c: ['each resulting interval'] } },
+      { n: 6, partHas: { c: ['Justify your answer'] } },
+      { n: 7, has: ['\\begin{cases}'], known: true },
+    ] },
+    { file: '../athena/architect/exam-2.pdf', corpus: true, note: 'APEX：sin/tan 不能跨词识别；小问续行归属', checks: [
+      { s: 'A', n: 20, words: ['has integer'], noWords: ['hasinteger'] },
+      { s: 'B', n: 1, words: ['remains inside'], noWords: ['remainsinside'], partHas: { b: ['sign of positive area'] }, partLacks: { c: ['sign of positive area'] } },
+      { s: 'B', n: 2, words: ['probabilities in'], noWords: ['probabilitiesin'] },
+      { s: 'B', n: 4, words: ['height and', 'seat and'], noWords: ['heightand', 'seatand'] },
+      { s: 'B', n: 5, words: ['point and', 'its intersection'], noWords: ['pointand', 'itsintersection'], partHas: { b: ['answer.'] }, partLacks: { c: ['answer.'] } },
+    ] },
     { file: '../newcorpus/vcaa/2010furmath2-w.pdf', corpus: true, note: 'ID1：各模块的 Q1 不能共用一个 source_id', checks: [] },
     { file: 'SACE/2010.pdf', corpus: true, note: 'ID1：同号题不能共用一个 source_id（Q16 公式解析失败是已有问题，另有待办）', knownParse: ['16'], checks: [] },
     { file: '../newcorpus/vcaa/2019furmath1-w.pdf', corpus: true, note: 'G005：4×4 系数矩阵的最后一列不能拆出去', checks: [
@@ -767,6 +783,13 @@
     if (new Set(ids).size !== ids.length) failures.push(`source_id 重复 ${ids.length - new Set(ids).size} 个`);
     const records = rows.map((row) => row.record_id);
     if (records.some((id) => !/^[0-9a-f]{12}:/.test(id || '')) || new Set(records).size !== records.length) failures.push('record_id 缺失、格式不对或重复');
+    // 证据状态（APEX，titan-evidence/v1）：每题都有；文字层有 U+FFFD 的题不能报成 not_verified；引擎永远不报 confirmed。
+    rows.forEach((row) => {
+      const e = row.evidence || {};
+      const text = [row.text || '', ...(row.sub_parts || []).map((p) => p.text || '')].join(' ');
+      if (e.schema !== 'titan-evidence/v1' || !['known_defect', 'insufficient_evidence', 'not_verified'].includes(e.question)) failures.push(`Q${row.question_number} 证据状态缺失或取值不对`);
+      else if (text.includes('\ufffd') && e.question !== 'known_defect') failures.push(`Q${row.question_number} 有 U+FFFD 却没标 known_defect`);
+    });
     const marks = list.reduce((sum, q) => sum + (q.marks || 0), 0);
     if (item.total && (list.length !== item.total[0] || marks !== item.total[1])) failures.push(`总数：${list.length} 题 ${marks} 分，应为 ${item.total.join(' 题 ')} 分`);
     // 切题截图：PDF 的每道题都要有。Word 没有页面，继续用文字。
@@ -823,6 +846,13 @@
       const text = allText(q);
       (check.has || []).forEach((piece) => { if (!text.includes(norm(piece))) sink.push(`${label} 缺少 ${piece}`); });
       (check.lacks || []).forEach((piece) => { if (text.includes(norm(piece))) sink.push(`${label} 不该有 ${piece}`); });
+      // words / noWords：保留词间空格比较（norm 会去掉空白，看不出两个词粘在一起）。partHas / partLacks：按小问编号检查文字归属。
+      const spaced = [q.text || '', ...q.sub_parts.map((p) => p.text || '')].join(' ').replace(/\s+/g, ' ');
+      (check.words || []).forEach((piece) => { if (!spaced.includes(piece)) sink.push(`${label} 缺少词组 ${piece}`); });
+      (check.noWords || []).forEach((piece) => { if (spaced.includes(piece)) sink.push(`${label} 不该有粘连词 ${piece}`); });
+      const partText = (l) => { const p = q.sub_parts.find((x) => x.label === l); return p ? norm(p.text || '') : null; };
+      Object.entries(check.partHas || {}).forEach(([l, pieces]) => pieces.forEach((piece) => { const t = partText(l); if (t === null || !t.includes(norm(piece))) sink.push(`${label}${l} 缺少 ${piece}`); }));
+      Object.entries(check.partLacks || {}).forEach(([l, pieces]) => pieces.forEach((piece) => { const t = partText(l); if (t !== null && t.includes(norm(piece))) sink.push(`${label}${l} 不该有 ${piece}`); }));
       // hasLine：必须在同一行里出现（allText 把各行用空格连起来，看不出断行）。
       const rawLines = [q.text || '', ...q.sub_parts.map((p) => p.text || '')].join('\n').split('\n').map((line) => norm(line));
       (check.hasLine || []).forEach((piece) => { if (!rawLines.some((line) => line.includes(norm(piece)))) sink.push(`${label} 同一行里缺少 ${piece}`); });
