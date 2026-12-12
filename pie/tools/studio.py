@@ -3,7 +3,10 @@
 import base64
 import json
 import re
+import subprocess
+from collections import OrderedDict
 from fractions import Fraction
+from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -165,11 +168,48 @@ def investigate(text, degree, seed):
 READINGS = {"半秒速度": "velocity", "半秒位置": "position", "首秒平均位置": "mean"}
 
 
+proof_pages = OrderedDict()
+
+
+def review_proof(token, method, working, answer, pair):
+    from vce_pie.oracle.logos_verify import assess
+
+    if token not in proof_pages:
+        raise ValueError("此题已过期，请重新生成。")
+    return assess(proof_pages[token], method, working, answer, pair)
+
+
 def from_intent(brief, seed):
     """Only accept fully consumed goals. No inference of unsupported modifiers."""
     if type(seed) is not int or not 0 <= seed < 1000000:
         raise ValueError("种子超出范围。")
     text = brief.strip().removesuffix("。")
+    if re.match(r"让学生(?:判断|解释)导数相同", text):
+        from vce_pie.oracle.logos import acquire
+        from vce_pie.oracle.logos_design import parse, publish
+
+        k = parse(text)
+        try:
+            student, teacher, _ = publish(acquire(), seed, k)
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise ValueError("CC1 验证未通过，已停止。") from exc
+        token = sha256(student).hexdigest()
+        proof_pages[token] = student
+        proof_pages.move_to_end(token)
+        if len(proof_pages) > 8:
+            proof_pages.popitem(last=False)
+        return preview(
+            {
+                "proof": token,
+                "level": "比较函数 · 4 问 11 分",
+                "matched": [
+                    "公式页规则组合",
+                    "学生卷独立展开复算",
+                    "研究评分建议 · 待教师复核",
+                ],
+            },
+            (student, teacher),
+        )
     if text.startswith("让学生判断哪些观测足以确定总路程"):
         from vce_pie.oracle.motion_transfer import parse, publish
 
@@ -536,7 +576,7 @@ class Studio(BaseHTTPRequestHandler):
     def do_POST(self):
         host = f"127.0.0.1:{self.server.server_port}"
         if (
-            self.path not in ("/author", "/probe", "/intent", "/critique")
+            self.path not in ("/author", "/probe", "/intent", "/critique", "/proof")
             or self.headers.get("Host") != host
             or self.headers.get("Origin") != "http://" + host
             or self.headers.get_content_type() != "application/json"
@@ -547,7 +587,9 @@ class Studio(BaseHTTPRequestHandler):
             if not 0 < n < 4096:
                 raise ValueError("请求过长。")
             payload = json.loads(self.rfile.read(n))
-            if self.path == "/intent":
+            if self.path == "/proof":
+                result = review_proof(**payload)
+            elif self.path == "/intent":
                 if set(payload) != {"brief", "seed"}:
                     raise ValueError("请仅输入教学目标和种子。")
                 result = from_intent(**payload)

@@ -41,6 +41,15 @@ img{width:100%;max-width:790px;display:block;margin:auto;box-shadow:0 2px 12px #
 <nav><button id="student">学生版</button><button id="teacher">教师版</button><a id="download" hidden>下载 PDF ↓</a></nav>
 <div role="status" id="status"></div>
 <footer>原创性待审 &nbsp; / &nbsp; NEXUS 整题验证未接通 &nbsp; / &nbsp; 仅限研发</footer>
+<details hidden id="proof" style="max-width:790px;padding:18px;margin:0 auto 18px;background:white">
+<summary>核查推理过程 · 第 (a)、(b) 问</summary>
+<p>只核查匿名数学系数，不输入姓名或作业原文。按题中频率 k，令 s = sin(kx)，c = cos(kx)。</p>
+<label>学生的路径<select id="route"><option value="expand">先展开 UV</option><option value="product">先用乘积法则</option><option value="other">其他方法或只有结论</option></select></label>
+<label id="workingLabel"><span id="workPrompt">UV 的 s²、sc、c² 系数</span><input id="work" placeholder="三个系数，用逗号分隔"></label>
+<div class="row"><label>导数系数 R, S<input id="slope" placeholder="整数或分数"></label><label>参数 p, q（可选）<input id="params" placeholder="例如 2, -3/2"></label></div>
+<button id="review">核查数学证据</button><p id="verdict" aria-live="polite"></p>
+<small>不自动给分。其他解法、唯一性论证和后续步骤请由教师审阅。</small>
+</details>
 <details id="challenge" hidden style="background:white;padding:16px;margin-bottom:18px">
 <summary style="cursor:pointer;font-weight:600">检验另一个运动模型</summary>
 <p>在多项式解上叠加 h(t)。输入整数频率三角式，可用 + − * / ^，例如 sin(2*pi*t)。</p>
@@ -68,6 +77,9 @@ const [forms,topics]=/*CONFIG*/;
 const $=id=>document.getElementById(id), form=$('settings'),fields=form.elements
 let current,version=0
 function clearPreview(){
+ $('proof').hidden=true;$('proof').open=false;proofTicket++
+ for(const name of ['work','slope','params'])$(name).value=''
+ $('verdict').textContent=''
  $('pager').hidden=$('feedback').hidden=true;$('feedback').open=false
  $('challenge').hidden=true;$('challenge').open=false;$('harmonic').value='';$('response').textContent=''
  $('trace').hidden=true;$('trace').open=false;$('steps').value='';$('answer').value='';$('finding').textContent=''
@@ -77,7 +89,7 @@ function help(){
  const key=$('subject').value, mode=$('mode').value
  $('specific').disabled=$('specific').hidden=$('param').hidden=mode==='G'
  if(mode==='G'){
-   $('help').textContent='读图探究“让学生判断哪些观测足以确定总路程，5段运动，11分”。支持 4 或 5 段、10 至 12 分。组卷示例“让学生区分个例和普遍规律，跨主题，两题读图，46分，75分钟”。简短示例“设计一份信息充分性测验，无图，1道判断题”。单题可输入“研究半秒速度能否唯一确定，保留半秒位置和首秒平均位置”“用相同的均值和方差构造不同的累计概率”“用函数值确定原点斜率”或“判断概率是否唯一”。当前支持上述句式及有限变换。'
+   $('help').textContent='推理核查“让学生判断导数相同的函数是否一定相同，频率2”。读图探究“让学生判断哪些观测足以确定总路程，5段运动，11分”。支持 4 或 5 段、10 至 12 分。组卷示例“让学生区分个例和普遍规律，跨主题，两题读图，46分，75分钟”。简短示例“设计一份信息充分性测验，无图，1道判断题”。单题可输入“研究半秒速度能否唯一确定，保留半秒位置和首秒平均位置”“用相同的均值和方差构造不同的累计概率”“用函数值确定原点斜率”或“判断概率是否唯一”。当前支持上述句式及有限变换。'
    fields.parameter.value='';return
  }
  if(mode==='X'){
@@ -112,6 +124,7 @@ function show(role,index=sheet){
  active=role;sheet=Math.max(0,Math.min(index,pages.length-1))
  $('pager').hidden=pages.length===1;$('number').textContent=(sheet===0?'封面':'第 '+sheet+' 题')+' · '+(sheet+1)+' / '+pages.length
  $('prev').disabled=sheet===0;$('next').disabled=sheet===pages.length-1
+ $('proof').hidden=role!=='teacher'||!current.proof
  const choices=current.challenges?.[sheet-1]
  $('feedback').hidden=role!=='teacher'||!choices;$('reply').textContent=''
  $('subset').replaceChildren(...Object.keys(choices||{}).map(k=>new Option(k||'空集',k)))
@@ -141,6 +154,24 @@ form.onsubmit=async e=>{
  status.textContent='本地复算一致 · '+data.level+'  /  '+(data.matched.join(' · ')||'使用表单设置');show('student')
  }catch(err){if(ticket===version){status.className='error';status.textContent=err.message}}
  finally{$('generate').disabled=false}
+}
+let proofTicket=0
+$('proof').oninput=()=>{proofTicket++;$('verdict').textContent=''}
+$('route').onchange=()=>{
+ const mode=$('route').value
+ $('workingLabel').hidden=mode==='other'
+ $('work').value=''
+ $('workPrompt').textContent=mode==='product'?"分别输入 U′V 与 UV′ 各自的 s²、sc、c² 系数":'UV 的 s²、sc、c² 系数'
+ $('work').placeholder=(mode==='product'?'六':'三')+'个系数，用逗号分隔'
+}
+$('review').onclick=async()=>{
+ const ticket=++proofTicket
+ if(!current?.proof)return
+ try{
+ const resp=await fetch('/proof',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:current.proof,method:$('route').value,working:$('work').value,answer:$('slope').value,pair:$('params').value})})
+ const r=await resp.json()
+ if(ticket===proofTicket)$('verdict').textContent=r.message||r.error
+ }catch{if(ticket===proofTicket)$('verdict').textContent='无法连接工作台。'}
 }
 let attempt=0
 $('harmonic').oninput=()=>{attempt++;$('response').textContent=''}

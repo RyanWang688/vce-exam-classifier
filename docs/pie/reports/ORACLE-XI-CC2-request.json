@@ -1,0 +1,63 @@
+{
+  "purpose": "ATHENA_LOCAL_RESEARCH",
+  "state": "REQUEST_ONLY",
+  "read": false,
+  "baseline": "cc1-d7190edc0269-40731c7fc171",
+  "split_sha256": "40731c7fc1717bee89ad5d9f81d05b3d20e4a29597b6e1aadccb89c8925efc38",
+  "release_authority": "independent corpus custodian",
+  "allow_independent_solver": false,
+  "requests": [
+    {
+      "kind": "curriculum",
+      "title": "VCE Mathematics Study Design, Mathematical Methods",
+      "effective_from": 2023,
+      "expiry": null,
+      "source_url": "https://www.vcaa.vic.edu.au/curriculum/vce-curriculum/vce-study-designs/mathematical-methods/vce-mathematical-methods",
+      "rights_url": "https://vcaa.vic.edu.au/footer/copyright",
+      "missing": [
+        "edition hash",
+        "scope of permitted use",
+        "applicable revisions and dates",
+        "custodian grant"
+      ]
+    },
+    {
+      "kind": "rubric",
+      "scope": "first seek material on equivalent derivative arguments for a verified Dev sitting",
+      "missing": [
+        "all covered family IDs including attachments",
+        "Dev-only links",
+        "rights evidence",
+        "near-duplicate audit",
+        "version review",
+        "visual review",
+        "privacy review",
+        "custodian grant"
+      ]
+    },
+    {
+      "kind": "examiner",
+      "scope": "aggregate evidence on method credit and errors for same approved sitting",
+      "missing": [
+        "independent family closure and all rubric gates",
+        "evidence boundaries",
+        "custodian grant"
+      ]
+    }
+  ],
+  "response_required": [
+    "new immutable version",
+    "signed purpose and role",
+    "explicit allowed objects",
+    "revision chain",
+    "withdrawal status",
+    "independent isolation attestation"
+  ],
+  "forbid": [
+    "CC1 changes",
+    "fallback paths",
+    "sealed overlap",
+    "answer access by solver",
+    "self-issuance"
+  ]
+}
