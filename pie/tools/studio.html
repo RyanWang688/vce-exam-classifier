@@ -1,6 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATHENA · 命题工作台</title>
 <style>
+[hidden]{display:none!important}
 *{box-sizing:border-box}body{margin:0;color:#192d2a;background:#ecefea;font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
 header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:17px 4vw;background:#112e2a;color:white}
 strong{font:22px Georgia;letter-spacing:4px}header span{margin-left:auto;color:#cae7da;font-size:12px}
@@ -55,13 +56,19 @@ img{width:100%;max-width:790px;display:block;margin:auto;box-shadow:0 2px 12px #
 <label>明确计入或排除的标签顺序<input id="steps" autocomplete="off" placeholder="可留空。例如 +12 -21"></label>
 <button id="probe">分析计数证据</button><p role="status" id="finding"></p>
 <small>仅用于合成试算，不要输入真实学生资料。结果仅保留在当前页面。</small></details>
-<img id="page" alt="当前试题的 PDF 第一页" hidden>
+<nav id="pager" hidden style="margin-bottom:16px"><button id="prev">上一页</button><span id="number"></span><button id="next">下一页</button></nav>
+<details hidden id="feedback" style="padding:16px;background:white;margin-bottom:16px">
+<summary>根据第 (b) 问的选择追问</summary>
+<p>选择学生提出的一个测量集合。这里只检查数学保证，证明过程仍需教师判断。</p>
+<select id="subset" aria-label="测量集合"></select> <button id="ask">检验选择</button><p id="reply" aria-live="polite"></p></details>
+<img id="page" alt="试卷当前页" hidden>
 </section></main>
 <script>
 const [forms,topics]=/*CONFIG*/;
 const $=id=>document.getElementById(id), form=$('settings'),fields=form.elements
 let current,version=0
 function clearPreview(){
+ $('pager').hidden=$('feedback').hidden=true;$('feedback').open=false
  $('challenge').hidden=true;$('challenge').open=false;$('harmonic').value='';$('response').textContent=''
  $('trace').hidden=true;$('trace').open=false;$('steps').value='';$('answer').value='';$('finding').textContent=''
  version++;current=null;$('page').hidden=true;$('download').hidden=true;$('download').removeAttribute('href');$('status').textContent='设置已更改，请重新生成。'
@@ -70,7 +77,7 @@ function help(){
  const key=$('subject').value, mode=$('mode').value
  $('specific').disabled=$('specific').hidden=$('param').hidden=mode==='G'
  if(mode==='G'){
-   $('help').textContent='可输入“研究半秒速度能否唯一确定，保留半秒位置和首秒平均位置”“用相同的均值和方差构造不同的累计概率”“用函数值确定原点斜率”或“判断概率是否唯一”。当前支持上述句式及有限变换。'
+   $('help').textContent='组卷示例“让学生区分个例和普遍规律，跨主题，两题读图，46分，75分钟”。简短示例“设计一份信息充分性测验，无图，1道判断题”。单题可输入“研究半秒速度能否唯一确定，保留半秒位置和首秒平均位置”“用相同的均值和方差构造不同的累计概率”“用函数值确定原点斜率”或“判断概率是否唯一”。当前支持上述句式及有限变换。'
    fields.parameter.value='';return
  }
  if(mode==='X'){
@@ -93,10 +100,22 @@ function configure(){
  ;[fields.parts.value,fields.marks.value]=({A:[1,1],B:[5,12],E1:[3,7],R:[3,9],X:[4,12],G:[4,13]})[m]
  fields.brief.value=m==='G'?'让学生区分离散观测和连续运动':m==='X'?'让学生用有放回抽样判断极差概率是否唯一':m==='R'?'用函数值确定原点斜率':'';fields.difficulty.value='auto';help()
 }
-function show(role){
+let sheet=0,active='student'
+$('prev').onclick=()=>show(active,sheet-1)
+$('next').onclick=()=>show(active,sheet+1)
+$('ask').onclick=()=>{$('reply').textContent=current.challenges[sheet-1][$('subset').value]}
+$('subset').onchange=()=>{$('reply').textContent=''}
+function show(role,index=sheet){
  for(const r of ['teacher','student']) $(r).setAttribute('aria-pressed',r===role)
  if(!current)return
- $('page').src='data:image/png;base64,'+current[role][0];$('page').hidden=false
+ const pages=[current[role][0],...(current[role+'Pages']||[])]
+ active=role;sheet=Math.max(0,Math.min(index,pages.length-1))
+ $('pager').hidden=pages.length===1;$('number').textContent=(sheet===0?'封面':'第 '+sheet+' 题')+' · '+(sheet+1)+' / '+pages.length
+ $('prev').disabled=sheet===0;$('next').disabled=sheet===pages.length-1
+ const choices=current.challenges?.[sheet-1]
+ $('feedback').hidden=role!=='teacher'||!choices;$('reply').textContent=''
+ $('subset').replaceChildren(...Object.keys(choices||{}).map(k=>new Option(k||'空集',k)))
+ $('page').src='data:image/png;base64,'+pages[sheet];$('page').hidden=false
  const link=$('download');link.hidden=false;link.download='Athena-'+role+'.pdf';link.href='data:application/pdf;base64,'+current[role][1]
 }
 form.oninput=clearPreview;$('mode').onchange=configure;$('subject').onchange=help
@@ -110,7 +129,7 @@ form.onsubmit=async e=>{
  const res=await fetch(auto?'/intent':'/author',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(auto?{brief:payload.brief,seed:Number(payload.seed)}:payload)})
  const data=await res.json();if(ticket!==version)return
  if(!res.ok)throw Error(data.error)
- current=data
+ current=data;sheet=0
  if(data.claim)$('challenge').hidden=false
  if(data.experiment){
    const ex=data.experiment

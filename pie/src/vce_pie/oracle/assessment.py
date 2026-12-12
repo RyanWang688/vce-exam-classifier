@@ -53,22 +53,25 @@ class Case:
         return frontier(self.universal)
 
     def identity(self, pointed=True):
-        # Canonicalise the entire sufficient-subset lattice, not observed answers.
-        forms = []
-        for p in permutations(range(3)):
+        return canonical(self.universal, self.pair if pointed else 0)
 
-            def reorder(mask, p=p):
-                return sum(1 << p[j] for j in sets(mask))
 
-            forms.append(
-                (
-                    tuple(self.universal[reorder(i)] for i in range(8)),
-                    next(i for i in range(8) if reorder(i) == self.pair)
-                    if pointed
-                    else 0,
-                )
+@lru_cache(maxsize=1024)
+def canonical(universal, pair):
+    # Canonicalise the entire sufficient-subset lattice, not observed answers.
+    forms = []
+    for p in permutations(range(3)):
+
+        def reorder(mask, p=p):
+            return sum(1 << p[j] for j in sets(mask))
+
+        forms.append(
+            (
+                tuple(universal[reorder(i)] for i in range(8)),
+                next(i for i in range(8) if reorder(i) == pair) if pair else 0,
             )
-        return min(forms)
+        )
+    return min(forms)
 
 
 def conflicts(columns):

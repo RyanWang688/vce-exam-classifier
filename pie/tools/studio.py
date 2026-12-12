@@ -170,6 +170,22 @@ def from_intent(brief, seed):
     if type(seed) is not int or not 0 <= seed < 1000000:
         raise ValueError("种子超出范围。")
     text = brief.strip().removesuffix("。")
+    if text.startswith(
+        ("设计一份信息", "让学生区分个例", "考查哪些条件", "让学生找出最少")
+    ):
+        from vce_pie.oracle.portfolio import feedback, interpret
+        from vce_pie.oracle.portfolio_pdf import build
+
+        student, teacher, reports, total, minutes = build(interpret(text), seed)
+        choices = ("", "A", "B", "C", "AB", "AC", "BC", "ABC")
+        return preview(
+            {
+                "level": f"课堂测验 · {total} 分 · 预计 {minutes} 分钟",
+                "matched": ["整卷逐页复算", "难度与时长待试测", "原创性待审"],
+                "challenges": [{k: feedback(r, k) for k in choices} for r in reports],
+            },
+            (student, teacher),
+        )
     request = re.fullmatch(
         r"(?:用|保持)?相同的均值和方差构造不同的累计概率(?:，保留采样点(\d{1,2}/[1-9]\d?(?:、\d{1,2}/[1-9]\d?){0,7}))?",
         text,
@@ -433,6 +449,15 @@ def author(payload):
 def preview(result, pages):
     for label, data in zip(("student", "teacher"), pages, strict=True):
         with pymupdf.open(stream=data, filetype="pdf") as doc:
+            if len(doc) > 1:
+                result[label + "Pages"] = [
+                    base64.b64encode(
+                        doc[i]
+                        .get_pixmap(matrix=pymupdf.Matrix(1.4, 1.4))
+                        .tobytes("png")
+                    ).decode("ascii")
+                    for i in range(1, len(doc))
+                ]
             image = doc[0].get_pixmap(matrix=pymupdf.Matrix(1.55, 1.55)).tobytes("png")
         result[label] = [base64.b64encode(s).decode("ascii") for s in (image, data)]
     return result

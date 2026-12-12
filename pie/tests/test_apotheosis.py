@@ -33,6 +33,57 @@ class Decisions(unittest.TestCase):
         with self.assertRaises(ValueError):
             read(render(replace(q, data=("3", "5"))))
 
+    def test_teacher_constraints(self):
+        from vce_pie.oracle.portfolio import interpret, visual_options
+
+        for bad in ("无图，两题读图", "预估学生成绩", "45分", "两题读图，72分钟"):
+            with self.assertRaises(ValueError):
+                visual_options(interpret("设计一份信息充分性测验，" + bad))
+
+    def test_assessment(self):
+        from vce_pie.oracle.portfolio import (
+            controls,
+            feedback,
+            gaps,
+            interpret,
+            plan,
+            twin,
+        )
+        from vce_pie.oracle.portfolio_pdf import audit, bind, build, join, split
+
+        intent = interpret("让学生区分个例和普遍规律，跨主题，两题读图，46分，75分钟")
+        cases, *_ = plan(intent, 7)
+        self.assertFalse(gaps(cases, intent))
+        q = next(c for c in cases if c.status == "exception")
+        other = next(c for c in cases if c.status == "open")
+        self.assertIn(other, controls(q))
+        self.assertEqual(q.data, other.data)
+        self.assertEqual(q.identity(), twin(q).identity())
+        with self.assertRaises(ArithmeticError):
+            compare(q, read(render(twin(q))))
+        student, teacher, reports, total, minutes = build(intent, 7)
+        self.assertEqual((total, minutes), (46, 73))
+        self.assertEqual(len(list(split(student))), 6)
+        pages = list(split(teacher))
+        with self.assertRaises(ArithmeticError):
+            bind(teacher, [pages[0], pages[2], pages[1], *pages[3:]])
+        with self.assertRaises(ArithmeticError):
+            audit(join(list(split(student))[:-1]))
+        for report in reports:
+            self.assertIn("分别为", feedback(report, ""))
+            self.assertIn("最小充分", feedback(report, next(iter(report["minimal"]))))
+            self.assertIn("删去", feedback(report, "ABC"))
+            with self.assertRaises(ValueError):
+                feedback(report, "AA")
+
+    def test_log_domain(self):
+        from vce_pie.oracle.cofactor import allowed, extend, x, y
+
+        _, guards = next(extend(("flow", x * (1 - y), y * (x - 1))))
+        self.assertTrue(allowed(guards, (1, 1)))
+        self.assertFalse(allowed(guards, (0, 1)))
+        self.assertFalse(allowed(guards, (1, -1)))
+
     def test_normalisation(self):
         positions = [("f", -1), ("f", 1), ("f", 0), ("f'", 0)]
         bits = rank_profile([row(2, p) for p in positions])
