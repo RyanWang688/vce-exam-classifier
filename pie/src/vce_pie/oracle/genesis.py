@@ -8,6 +8,7 @@ import pymupdf
 import sympy as s
 
 from .inquiry import challenge
+from .probes import propose, reduce_evidence
 
 X = s.Symbol("x")
 POOL = [(kind, i) for kind in ("f", "f'") for i in range(-2, 3)] + [
@@ -148,6 +149,31 @@ def student(q):
     )
 
 
+def followup(q):
+    facts = [
+        (label(op), str(v)) for op, v in zip(q["ops"], q["values"][:-1], strict=True)
+    ]
+    probe = propose(q["degree"], facts, label(q["target"]), q["answers"][0])
+    if "selected" not in probe:
+        return ["Ask for the working. No discriminating follow-up found."]
+    reduced = reduce_evidence(q["degree"], facts, probe)
+    omit = reduced["removed"]
+    cert = reduced.get("certificate", probe["certificate"])
+    if cert["state"] != "ambiguous":
+        raise ArithmeticError("Missing counterexample")
+    return [
+        "Exploratory follow-up after a correct (b). Simulated strategies only.",
+        "Use only the initial facts"
+        + (f", dropping {omit[0]} = {omit[1]}." if omit else "."),
+        f"Is {probe['selected']['goal']} determined? Ask for two examples before inferring a strategy.",
+        "Counterexamples in ascending powers of (x - 1), starting with the constant:",
+        *[
+            ", ".join(cert[k]["shifted"]) + "     gives     " + cert[k]["target"]
+            for k in ("base", "other")
+        ],
+    ]
+
+
 def teacher(q):
     def poly(c):
         return (
@@ -182,6 +208,8 @@ def teacher(q):
             f"(c) Before the update {label(q['last'])} = {q['answers'][1]} + ({step(q['last'])})t, so it varies.   [1]",
             f"The new condition gives ({step(q['extra'])})t = 0, hence t = 0.   [1]",
             f"Therefore {label(q['last'])} = {q['answers'][1]}.   [1]",
+            "",
+            *followup(q),
         ]
     )
 

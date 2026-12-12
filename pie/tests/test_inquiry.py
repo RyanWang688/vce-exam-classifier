@@ -6,9 +6,18 @@ except ModuleNotFoundError as exc:
     raise unittest.SkipTest("Needs PDF and algebra runtime") from exc
 
 from vce_pie.oracle.inquiry import challenge, solve
+from vce_pie.oracle.probes import propose
 
 
 class Investigation(unittest.TestCase):
+    def test_policy_ambiguity(self):
+        facts = [("f(-1)", 0), ("f(1)", 4)]
+        self.assertEqual(propose(2, facts, "f'(0)", "17")["compatible"], [])
+        r = propose(2, facts, "f'(0)", "2")
+        self.assertEqual(len(r["compatible"]), 4)
+        self.assertEqual(r["certificate"]["state"], "ambiguous")
+        self.assertLess(r["selected"]["worst"], 4)
+
     def test_inverse(self):
         args = (3, ("f'", 0), ["f"], 10)
         with self.assertRaises(ValueError):
