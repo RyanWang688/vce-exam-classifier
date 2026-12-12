@@ -562,10 +562,12 @@ class Studio(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if (
-            self.path != "/"
+            self.path not in ("/", "/methods")
             or self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}"
         ):
             return self.send_error(404)
+        if self.path == "/methods":
+            return self.reply(200, "text/html; charset=utf-8", Path(__file__).with_name("methods.html").read_bytes())
         page = Path(__file__).with_suffix(".html").read_text(encoding="utf8")
         self.reply(
             200,
@@ -576,7 +578,7 @@ class Studio(BaseHTTPRequestHandler):
     def do_POST(self):
         host = f"127.0.0.1:{self.server.server_port}"
         if (
-            self.path not in ("/author", "/probe", "/intent", "/critique", "/proof")
+            self.path not in ("/methods", "/author", "/probe", "/intent", "/critique", "/proof")
             or self.headers.get("Host") != host
             or self.headers.get("Origin") != "http://" + host
             or self.headers.get_content_type() != "application/json"
@@ -587,7 +589,13 @@ class Studio(BaseHTTPRequestHandler):
             if not 0 < n < 4096:
                 raise ValueError("请求过长。")
             payload = json.loads(self.rfile.read(n))
-            if self.path == "/proof":
+            if self.path == "/methods":
+                try:
+                    from publish_methods import preview_edition
+                except ImportError as exc:
+                    raise ValueError("请安装本地排版依赖。") from exc
+                result = preview_edition(payload)
+            elif self.path == "/proof":
                 result = review_proof(**payload)
             elif self.path == "/intent":
                 if set(payload) != {"brief", "seed"}:

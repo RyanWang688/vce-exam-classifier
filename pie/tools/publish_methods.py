@@ -11,7 +11,7 @@ from vce_pie.oracle.print_review import preflight, require
 from vce_pie.oracle.virtuoso import assemble, render
 
 
-def build(folder, focus, capacity, seed):
+def compose(focus, capacity, seed):
     books = assemble(seed, focus, capacity)
     manifest = {"state": "HOLD", "review": "internal", "edition": {}}
     files = {}
@@ -69,6 +69,42 @@ def build(folder, focus, capacity, seed):
             + ".pdf"
         ] = data
         files["editable/" + name + ".typ"] = source.encode()
+    return files, manifest
+
+
+def preview_edition(payload):
+    import base64
+
+    if (
+        set(payload) != {"focus", "capacity", "seed"}
+        or payload["focus"] not in ("area", "inverse", "level")
+        or not re.fullmatch("[0-9]{1,5}", payload["seed"])
+        or not re.fullmatch("2[789]|3[01]", payload["capacity"])
+    ):
+        raise ValueError("请检查教学目标、版本号和水箱容量。")
+    files, _ = compose(payload["focus"], int(payload["capacity"]), int(payload["seed"]))
+
+    def enc(raw):
+        return base64.b64encode(raw).decode("ascii")
+
+    result = {}
+    for path, data in files.items():
+        if path.endswith(".pdf"):
+            name = Path(path).stem
+            with pdf.open(stream=data, filetype="pdf") as d:
+                result[name] = {
+                    "pdf": enc(data),
+                    "typ": enc(files["editable/" + name + ".typ"]),
+                    "images": [
+                        enc(page.get_pixmap(matrix=pdf.Matrix(1.7, 1.7)).tobytes("png"))
+                        for page in d
+                    ],
+                }
+    return result
+
+
+def build(folder, focus, capacity, seed):
+    files, manifest = compose(focus, capacity, seed)
     folder.mkdir(parents=True, exist_ok=False)
     for rel, data in files.items():
         path = folder / rel

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mathematical Methods · 教师校样台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163632;background:#e6ebe8;font:15px/1.6 system-ui,'Microsoft YaHei',sans-serif}
+main{display:grid;grid-template-columns:320px 1fr;min-height:100dvh}aside{background:#fffefb;border-right:1px solid #cad4cf;padding:32px 26px}
+small{font-weight:650;letter-spacing:1.8px;font-size:11px;color:#537269}h1{font:36px/1.06 Georgia,serif;letter-spacing:-1px;margin:16px 0}p{font-size:13px;color:#536660;margin:10px 0 20px}
+label{display:block;font-size:14px;font-weight:600;margin-top:18px}form{border-block:1px solid #d6dfdb;padding:6px 0 22px}
+input,select,a,button{font:inherit;border-radius:5px;border:1px solid #b5c4bd;padding:9px 11px;background:white;color:inherit;min-height:42px}
+form :is(input,select,button){width:100%;margin-top:6px;font-weight:400}
+button,a{cursor:pointer;text-decoration:none;text-align:center}button:disabled{opacity:.45;cursor:default}
+button:hover:enabled,a:hover{border-color:#156753}form button{background:#135243;color:white;border:none;margin-top:22px}form button:hover:enabled{background:#083f32}
+nav{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px;background:#f8faf8;border-bottom:1px solid #ccd5ce;font-size:14px;position:sticky;top:0}
+nav span{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}article{min-width:0}
+img{display:block;width:min(97%,790px);margin:24px auto;box-shadow:0 5px 16px #122d2719}
+[hidden]{display:none}#state{color:#834316}a:not([href]){pointer-events:none;opacity:.45}
+@media(max-width:800px){main{display:block}aside{padding:18px}h1{font-size:28px}form{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{margin-top:0}nav{gap:6px;padding:8px}form button{align-self:end}input,select,a,button{min-width:0;max-width:100%;padding:7px;font-size:13px}nav select{width:145px}img{margin:12px auto}}
+</style>
+<main>
+<aside><small>UNITS 3 &amp; 4　/　教师校样台</small>
+<h1>Mathematical Methods</h1>
+<p>第一卷 40 分　·　第二卷 80 分<br>英文练习卷与逐分评分稿</p>
+<form id="controls">
+<label>第一卷第 2 题<select name="focus"><option value="area">函数零点与面积</option><option value="inverse">限制定义域与反函数</option><option value="level">参数与交点个数</option></select></label>
+<label>第二卷 B2 水箱容量（升）<input type="number" name="capacity" min="27" max="31" value="30" required></label>
+<label>版本号<input type="number" name="seed" min="0" max="99999" value="17" required></label>
+<button>生成并检查整卷</button></form>
+<p id="state" role="status"></p>
+<p>版本号改变二次函数参数与选择题选项顺序。水箱容量改变排水决策的临界时间。其他题目保持不变。</p>
+<p>内部校样。已生成的材料仍需教师审阅、独立求解与原创性核验。请仅向学生发放学生卷和附页。</p>
+</aside>
+<article>
+<nav><select id="book" aria-label="文档">
+<option value="exam-1">学生 · 第一卷</option><option value="exam-2">学生 · 第二卷</option>
+<option value="response">学生 · 答题卡</option><option value="reference">学生 · 公式页</option>
+<option value="marking-1">教师 · 第一卷评分</option><option value="marking-2">教师 · 第二卷评分</option></select>
+<button id="prev" aria-label="上一页">←</button><span id="num"></span><button id="next" aria-label="下一页">→</button>
+<a id="save">下载 PDF</a><a id="edit">可编辑源稿</a></nav>
+<img id="page" alt="试卷预览" hidden>
+</article></main>
+<script>
+const el=id=>document.getElementById(id), form=el('controls'),book=el('book');
+let docs=null,i=0;
+function view(index){
+ if(!docs)return;
+ const d=docs[book.value];
+ i=Math.min(Math.max(0,index),d.images.length-1);
+ el('num').textContent=(i+1)+' / '+d.images.length;
+ el('page').src='data:image/png;base64,'+d.images[i];el('page').hidden=false;
+ el('prev').disabled=i===0;el('next').disabled=i===d.images.length-1;
+ for(const [id,ext,mime] of [['save','pdf','application/pdf'],['edit','typ','text/plain']]){
+ el(id).download=book.value+'.'+ext;el(id).href='data:'+mime+';base64,'+d[ext]}
+}
+function reset(){
+ docs=null;el('page').hidden=true;el('num').textContent='';
+ for(const id of ['save','edit'])el(id).removeAttribute('href');
+ el('next').disabled=el('prev').disabled=true;
+ el('state').textContent='设置已变更，请重新生成。'
+}
+form.oninput=reset;
+book.onchange=()=>view(0);el('prev').onclick=()=>view(i-1);el('next').onclick=()=>view(i+1);
+form.onsubmit=async e=>{
+ e.preventDefault();reset();
+ const data=Object.fromEntries(new FormData(form));
+ for(const item of form.elements)item.disabled=true;
+ el('state').textContent='正在排版并逐页回读…';
+ try{
+ const r=await fetch('/methods',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const result=await r.json();if(!r.ok)throw Error(result.error);
+ docs=result;view(book.value==='exam-1'?2:0);
+ el('state').textContent='版本 '+data.seed+' 已完成版面预检。'
+ }catch(err){reset();el('state').textContent='未能生成　'+err.message}
+ finally{for(const item of form.elements)item.disabled=false}
+};
+form.requestSubmit();
+</script></html>
