@@ -1,0 +1,247 @@
+{
+ "protocol": "docs/eval/AEGIS_SRCA_PROTOCOL.md 附录：检验集 C",
+ "output_snapshot": "base106",
+ "judge": "开发 Agent 逐页判定，SRCA 运行前给出；不是独立人工评价",
+ "labels": [
+  {
+   "id": "C01",
+   "rel": "vcaa/2022mm2-nht-w.pdf",
+   "section": "",
+   "question": "13",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C02",
+   "rel": "NEAP/2019-neap-exam-1.pdf",
+   "section": "",
+   "question": "8",
+   "label": "W",
+   "note": "变换矩阵和 b 小题的根式表达式乱码并错位"
+  },
+  {
+   "id": "C03",
+   "rel": "TSSM/2023-tssm-units-3-4-exam-1.pdf",
+   "section": "",
+   "question": "7",
+   "label": "W",
+   "note": "积分上限 b 变成替换符"
+  },
+  {
+   "id": "C04",
+   "rel": "MAV/2018 MAV Exam 1.pdf",
+   "section": "",
+   "question": "1",
+   "label": "W",
+   "note": "扫描卷：e^{x²} 等公式丢失，混入 TURN OVER"
+  },
+  {
+   "id": "C05",
+   "rel": "SACE/2015.pdf",
+   "section": "",
+   "question": "6",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C06",
+   "rel": "vcaa/2006mmcas1-w.pdf",
+   "section": "",
+   "question": "4",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C07",
+   "rel": "2022/2022specmath1-w.pdf",
+   "section": "",
+   "question": "1",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C08",
+   "rel": "2004/[Specialist] 2004 Heffernan Exam 1.pdf",
+   "section": "Section A",
+   "question": "6",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C09",
+   "rel": "Insight/2023-insight-units-3-4-exam-1.pdf",
+   "section": "",
+   "question": "1",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C10",
+   "rel": "TSFX/2006 TSFX Exam 1.pdf",
+   "section": "",
+   "question": "3",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C11",
+   "rel": "TSSM/2014 TSSM Exam 1.pdf",
+   "section": "",
+   "question": "2",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C12",
+   "rel": "2006/NEAP/2006 NEAP Trial Exam 2.pdf",
+   "section": "Section 1",
+   "question": "5",
+   "label": "W",
+   "note": "选项 D 的共轭横线丢失（1/z̄ 变成 1/z）"
+  },
+  {
+   "id": "C13",
+   "rel": "2022/2022specmath2-NHT-w.pdf",
+   "section": "",
+   "question": "20",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C14",
+   "rel": "NEAP/2018 NEAP Exam 2.pdf",
+   "section": "Section A",
+   "question": "11",
+   "label": "W",
+   "note": "扫描卷：选项乱码，并把 Q12 整题并入"
+  },
+  {
+   "id": "C15",
+   "rel": "2001/[Specialist] 2001 MAV Exam 1.pdf",
+   "section": "Section A",
+   "question": "29",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C16",
+   "rel": "Heffernan/2004 Heffernan Exam 1.pdf",
+   "section": "Section A",
+   "question": "2",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C17",
+   "rel": "2017/MAV/Trial Exam 1 - 2017 Specialist Mathematics - Exam.pdf",
+   "section": "",
+   "question": "10",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C18",
+   "rel": "TSFX/2018-unit-34-trial-exam-schools-SM-Paper-2-FINAL-SAMPLE.pdf",
+   "section": "",
+   "question": "6",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C19",
+   "rel": "2020/MAV/2020-mav-exam-2.pdf",
+   "section": "Section A",
+   "question": "7",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C20",
+   "rel": "SACE/2014.pdf",
+   "section": "",
+   "question": "4",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C21",
+   "rel": "SACE/2019.pdf",
+   "section": "",
+   "question": "4",
+   "label": "W",
+   "note": "积分的 dx 变成 G x，11 变成乱码，积分前多出 μ"
+  },
+  {
+   "id": "C22",
+   "rel": "SACE/Mathematical Methods - 2020 November sample paper - Book 1.pdf",
+   "section": "",
+   "question": "5",
+   "label": "W",
+   "note": "图片来源说明混入正文句中"
+  },
+  {
+   "id": "C23",
+   "rel": "Kilbaha/2016 Kilbaha Exam 2.pdf",
+   "section": "Section A",
+   "question": "16",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C24",
+   "rel": "vcaa/further1_assessrep_09.pdf",
+   "section": "Section B",
+   "question": "9",
+   "label": "W",
+   "note": "页眉残字 Report 混入正文"
+  },
+  {
+   "id": "C25",
+   "rel": "MAV/2008 MAV Exam 1.pdf",
+   "section": "",
+   "question": "6",
+   "label": "C",
+   "note": ""
+  },
+  {
+   "id": "C26",
+   "rel": "SACE/2017.pdf",
+   "section": "",
+   "question": "8",
+   "label": "W",
+   "note": "下一册封面整页并入；坐标标注混入正文"
+  },
+  {
+   "id": "C27",
+   "rel": "SACE/Mathematical Methods - 2020 November sample paper - Book 2.pdf",
+   "section": "",
+   "question": "7",
+   "label": "W",
+   "note": "样本均值 X̄ 的横线丢失；坐标刻度混入正文"
+  },
+  {
+   "id": "C28",
+   "rel": "iartv/2000-iartv-exam-1.PDF",
+   "section": "",
+   "question": "12",
+   "label": "W",
+   "note": "扫描卷：整题乱码，后续十几道题并入"
+  },
+  {
+   "id": "C29",
+   "rel": "2003/[Specialist] 2003 Heffernan Exam 2.pdf",
+   "section": "",
+   "question": "4",
+   "label": "W",
+   "note": "ÿ（y 两点）变成乱码字符"
+  },
+  {
+   "id": "C30",
+   "rel": "vcaa/2011mmcas2-w.pdf",
+   "section": "Section 1",
+   "question": "12",
+   "label": "W",
+   "note": "字体编码错位，整题成为移位字母"
+  }
+ ]
+}
