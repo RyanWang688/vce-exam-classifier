@@ -597,6 +597,107 @@ def c6_question(rec):
     return hits
 
 
+# ---------------------------------------------------------------- C7: line-level part placement (v6)
+def part_lines(pdf, spans):
+    """Every visual line of the question window with the part it sits in on the page, the next part label that
+    follows it, and whether it holds answer boxes. Same line grouping and part tracking as C6; C6 is untouched."""
+    out = []
+    part = [None, None]
+    closed = False  # the current part's mark count or answer lines have been printed
+    for g in spans or []:
+        pno = g.get("page")
+        if not pno or pno > len(pdf.pages):
+            continue
+        pg = pdf.pages[pno - 1]
+        W, H = float(pg.width), float(pg.height)
+        y0, y1 = (g.get("topRatio") or 0) * H, (g.get("cutBottom") or 1) * H
+        bands = answer_box_rows(pg)
+        cs = sorted((c for c in pg.chars if c["top"] >= y0 - 1 and c["bottom"] <= y1 + 1 and c.get("upright", True)),
+                    key=lambda c: (c["bottom"], c["x0"]))
+        lines = []
+        for c in cs:
+            if lines and abs(c["bottom"] - lines[-1][-1]["bottom"]) <= 0.4 * float(c.get("size") or 10):
+                lines[-1].append(c)
+            else:
+                lines.append([c])
+        for ln in lines:
+            ln.sort(key=lambda c: c["x0"])
+            first = []
+            for c in ln:  # the first run, for the part label
+                if first and c["x0"] - first[-1]["x1"] > 3 * float(first[-1].get("size") or 10):
+                    break
+                first.append(c)
+            labelled = False
+            before = closed
+            lab = PART_LABEL.match("".join(c["text"] for c in first).strip())
+            if lab and first[0]["x0"] < 0.3 * W:
+                labelled = True
+                tag = lab.group(1)
+                if tag in ROMAN and part[0] and not (tag == "i" and part[1] is None and part[0] == "h"):
+                    part[1] = tag
+                elif tag in ROMAN and not part[0]:
+                    part[0], part[1] = None, None  # a sub-part with no letter part seen: the page's labels are not readable
+                    labelled = False
+                else:
+                    part[0], part[1] = tag, None
+                closed = before = False
+            text, prev = "", None
+            for c in ln:
+                if prev is not None and c["x0"] - prev["x1"] > 0.2 * float(c.get("size") or 10):
+                    text += " "
+                text += symbol_char(c["text"], c.get("fontname"))
+                prev = c
+            text = re.sub(r"[\ufffd\u00a0]+", " ", text).strip()
+            top, bot = min(float(c["top"]) for c in ln), max(float(c["bottom"]) for c in ln)
+            boxed = any(b[1] - 2 <= (top + bot) / 2 <= b[3] + 2 for b in bands)
+            out.append({"text": text, "part": ".".join(x for x in part if x) or None, "labelled": labelled, "boxed": boxed,
+                        "closed": before})
+            if re.search(r"\b\d+\s*marks?\b|_{5,}", text, re.I):
+                closed = True
+    nxt = None
+    for ln in reversed(out):  # the next part label after each line
+        ln["next"] = nxt
+        if ln["labelled"]:
+            nxt = ln["part"]
+    return out
+
+
+def c7_question(rec, min_tokens=4, cover=0.6, margin=0.2):
+    """An output line is matched to the one source line that carries most of its words. Lines that start a part on
+    the page, or hold answer boxes, must come out in that same part. A line printed after its part was closed (the
+    mark count or answer lines) may also come out under the part that follows it: shared context printed between parts
+    belongs to the next part."""
+    src = [(ln, set(TOKEN.findall(ln["text"]))) for ln in rec.get("plines") or []]
+    src = [(ln, t) for ln, t in src if t]
+    if not src:
+        return []
+    hits = []
+    seen = {ln["part"] for ln, _ in src if ln["labelled"]}  # part labels actually read on the page
+    for raw, out_part in out_parts(rec["text"]):
+        t = next((pt for _, pt in plain_lines(raw)), "")
+        tks = set(TOKEN.findall(t))
+        if out_part is None or len(tks) < min_tokens or out_part not in seen:
+            continue  # a part the page labels were not read for cannot be checked
+        scored = sorted(((len(tks & st) / len(tks), len(tks & st) / len(st), ln) for ln, st in src), key=lambda x: -x[0])
+        best = scored[0]
+        if best[0] < cover or best[1] < 0.5 or best[2]["part"] is None:
+            continue
+        rival = next((s for s in scored[1:] if not same_part(s[2]["part"], best[2]["part"])), None)
+        if rival and rival[0] > best[0] - margin:
+            continue  # the words occur in more than one part: no unique source line
+        ln = best[2]
+        ok = same_part(out_part, ln["part"]) or (not ln["labelled"] and not ln["boxed"] and ln["closed"] and ln["next"] and same_part(out_part, ln["next"]))
+        # words of a formula can be spread over several page lines: if the output part itself carries most of the
+        # line's words on the page, the line is where it belongs
+        own = set().union(*(st for l2, st in src if same_part(out_part, l2["part"])
+                            or (not l2["labelled"] and not l2["boxed"] and l2["closed"] and l2["next"] and same_part(out_part, l2["next"]))))
+        # words found in most parts of the page ("Find", "the", "value") say nothing about where a line belongs
+        dist = {tk for tk in tks if len({l2["part"] for l2, st in src if tk in st}) < max(2, len(seen) / 2)}
+        if not ok and dist and len(dist & own) / len(dist) < cover:
+            hits.append({"line": raw.strip()[:80], "out_part": out_part, "page_part": ln["part"], "next": ln["next"]})
+    return hits
+
+
 def drop_marks_words(chars):
     """'2 marks' / '(3 marks)' margin notes are not part of the question text the pipeline keeps.
     Matched per visual line in x order: in reading order the margin note interleaves with the body text."""
@@ -681,6 +782,7 @@ def cmd_extract(a):
                 rec["source"] = drop_marks_words(chars)
                 rec["roles"] = role_lines(pdf, win.get(qi), repeats)
                 rec["struct"] = struct_lines(pdf, win.get(qi))
+                rec["plines"] = part_lines(pdf, win.get(qi))
             for i, seg in enumerate(segments(text)):
                 if seg[0] == "math":
                     render.append({"key": f"{key}#{i}", "tex": seg[1], "display": bool(seg[2])})
@@ -872,10 +974,12 @@ def audit_question(rec, rendered, bad_fonts=None):
     res["status"] = "unmeasured" if unmeasured or not S else "measured"
     res["ownership"] = c5_question(rec) if rec.get("roles") is not None else []
     res["structure"] = c6_question(rec) if rec.get("struct") is not None else []
+    res["placement"] = c7_question(rec) if rec.get("plines") is not None else []
     res["empty_output"] = empty
     res["flags"] = {
         "ownership": len(res["ownership"]) >= 1,
         "structure": len(res["structure"]) >= 1,
+        "placement": len(res["placement"]) >= 1,
         "loss": len(res["missing"]) >= 1 or res["empty_output"],
         "extra": len(res["extra"]) >= 1,
         "relation": len(res["relation"]) >= 1,
