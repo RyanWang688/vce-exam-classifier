@@ -26,3 +26,32 @@ class Discovery(unittest.TestCase):
         )
         self.assertTrue(affine(s, (0, 1), 3))
         self.assertFalse(affine(s, (0, 1), 2))
+
+
+class Publication(unittest.TestCase):
+    def test_erase(self):
+        try:
+            import pymupdf
+        except ModuleNotFoundError:
+            self.skipTest("Needs PDF runtime")
+        from vce_pie.oracle.draw_page import publish
+        from vce_pie.oracle.witness import read
+
+        data, notes, result = publish(10, 2, True, "R", 13)
+        self.assertEqual(result["other_cell"]["value"], "12/25")
+        with self.assertRaises(ValueError):
+            read(notes)
+        with pymupdf.open(stream=data, filetype="pdf") as doc:
+            p = doc[0]
+            doc.update_stream(p.get_contents()[-5], b"")
+            with self.assertRaises(ValueError):
+                read(doc.tobytes())
+
+    def test_text(self):
+        try:
+            from vce_pie.oracle.draw_page import publish
+        except ModuleNotFoundError:
+            self.skipTest("Needs PDF runtime")
+        result = publish(10, 3, False, "R", 13, 2, False)[2]
+        self.assertEqual(len(result["deletions"]), 5)
+        self.assertFalse(result["visual"])

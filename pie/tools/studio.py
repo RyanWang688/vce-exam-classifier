@@ -8,10 +8,11 @@ from pathlib import Path
 
 import pymupdf
 from daedalus_run import visible_budget
-from vce_pie.oracle import genesis
+from vce_pie.oracle import draw_page, genesis
 from vce_pie.oracle.daedalus import issue, plan
 
 TOPICS = {
+    "evidence": "概率与信息充分性",
     "inquiry": "信息充分性",
     "piecewise": "分段",
     "composition": "复合函数",
@@ -36,6 +37,7 @@ TOPICS = {
     "parameter": "参数范围",
 }
 FORMS = {
+    "X": "evidence",
     "R": "inquiry",
     "B": "piecewise density motion optimisation inverse polynomial periodic composition binomial",
     "E1": "inverse rational logarithm tangent chain-rule polynomial exponential periodic binomial",
@@ -160,6 +162,61 @@ def author(payload):
     figure = payload["figure"]
     if type(figure) is not bool or not 0 <= seed < 1000000:
         raise ValueError("请检查图像开关和版本号。")
+    if form == "X":
+        if (
+            topic != "evidence"
+            or parts not in (2, 3, 4)
+            or marks != parts * 3
+            or payload["difficulty"] != "auto"
+        ):
+            raise ValueError("研究模式支持 2 至 4 问，每问 3 分，难度待校准。")
+        request = re.fullmatch(
+            r"(?:让学生)?(?:用(有放回|无放回)抽样)?(?:抽([23])张)?判断(和|积|极差)?概率是否唯一",
+            text,
+        )
+        if not request:
+            raise ValueError(
+                "可输入“判断概率是否唯一”，也可指定有放回或无放回抽样及和、积、极差。"
+            )
+        goal = {None: None, "和": "S", "积": "P", "极差": "R"}[request[3]]
+        if height is not None and height not in range(7, 16):
+            raise ValueError("卡片总数限 7–15。")
+        for k in (int(request[2]),) if request[2] else (2, 3):
+            for replace in (True, False):
+                if request[1] and (request[1] == "有放回") != replace:
+                    continue
+                try:
+                    student, teacher, proof = draw_page.publish(
+                        10 if height is None else height,
+                        k,
+                        replace,
+                        goal,
+                        seed,
+                        parts,
+                        figure,
+                    )
+                except ValueError as exc:
+                    if str(exc) not in (
+                        "No irreducible plan",
+                        "No visual countermodel",
+                        "Sparse axis",
+                    ):
+                        raise
+                    continue
+                return preview(
+                    {
+                        "matched": [
+                            text,
+                            f"抽取 {k} 张",
+                            "有放回" if replace else "无放回",
+                            f"{len(proof['deletions'])} 个删条件反例",
+                            "已核对选点必要性" if figure else "文字条件",
+                        ],
+                        "level": "抽卡实验",
+                    },
+                    (student, teacher),
+                )
+        raise ValueError("当前卡片总数下没有找到通过必要性检查的方案。")
     if form == "R":
         if (topic, parts, marks, figure, payload["context"], payload["difficulty"]) != (
             "inquiry",

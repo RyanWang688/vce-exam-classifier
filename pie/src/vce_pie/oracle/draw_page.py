@@ -66,13 +66,38 @@ def publish(n, k, replace, goal, seed, parts=4, visual=True):
             44, 178, f"The disc selects the row for {ev(a)} and the column for {ev(b)}."
         )
 
+        # A second cell must change the first answer even after the later evidence.
+        choices = []
+        for j in range(len(s.worlds)):
+            if s.values[t][j] == s.values[t][i] or s.values[e][j] != s.values[e][i]:
+                continue
+            group = [
+                h
+                for h in range(len(s.worlds))
+                if all(s.values[f][j] == s.values[f][h] for f in (a, b))
+            ]
+            if len({s.values[t][h] for h in group}) != 1:
+                continue
+            if (
+                len({s.values[u][h] for h in group if s.values[e][h] == s.values[e][j]})
+                != 1
+            ):
+                continue
+            choices.append((len({s.values[u][h] for h in group}) > 1, j))
+        if not choices:
+            raise ValueError("No visual countermodel")
+        _, other = max(choices)
+
         def axis(f):
             values = sorted(set(s.values[f]))
             if len(values) < 3:
                 raise ValueError("Sparse axis")
-            j = values.index(s.values[f][i])
-            begin = min(max(j - 1, 0), len(values) - 3)
-            return [str(F(z, s.denominator)) for z in values[begin : begin + 3]]
+            selected = {s.values[f][i], s.values[f][other]}
+            while len(selected) < 3:
+                selected.add(
+                    max(values, key=lambda x: min(abs(x - y) for y in selected))
+                )
+            return [str(F(z, s.denominator)) for z in sorted(selected)]
 
         rows, cols = axis(a), axis(b)
         for h in range(4):

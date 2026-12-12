@@ -48,8 +48,10 @@ def table(p, lines):
     # Measure the actual raster. No stored drawing IDs, answer or generator layout.
     pix = p.get_pixmap(colorspace=pymupdf.csGRAY)
 
+    pixels, stride = pix.samples, pix.stride
+
     def black(x, y):
-        return pix.pixel(x, y)[0] < 205
+        return pixels[y * stride + x] < 205
 
     vertical = [
         x
@@ -93,7 +95,7 @@ def table(p, lines):
             marks.append((r, c))
     require(len(marks) == 1)
     r, c = marks[0]
-    return [(a, rows[r]), (b, cols[c])]
+    return [(a, rows[r]), (b, cols[c])], list(product(rows.values(), cols.values()))
 
 
 def read(data):
@@ -134,7 +136,7 @@ def read(data):
         )
         visual = lines[5].startswith("The disc")
         if visual:
-            facts = table(p, lines[1:])
+            facts, cells = table(p, lines[1:])
             require(len(p.get_drawings()) == 9)
             tasks = lines[12:]
         else:
@@ -189,6 +191,26 @@ def read(data):
         and len(values(before, t)) == 1
         and len(values(before, u)) > 1
     )
+    alternative_cell = None
+    if visual:
+        for x, y in cells:
+            proposal = [(facts[0][0], x), (facts[1][0], y)]
+            original = possible(proposal)
+            later = possible(proposal + [updated[-1]])
+            if (
+                len(values(original, t)) == 1
+                and values(original, t) != values(before, t)
+                and len(values(later, u)) == 1
+            ):
+                alternative_cell = {
+                    "row": str(x),
+                    "column": str(y),
+                    "world": later[0],
+                    "value": str(universe[later[0]].get(t, 0)),
+                }
+                if len(values(original, u)) > 1:
+                    break
+        require(alternative_cell)
     proof = []
     for constraints, key in ((facts, t), (updated, u)):
         for i in range(len(constraints)):
@@ -211,6 +233,7 @@ def read(data):
                 )
             )
     return {
+        "other_cell": alternative_cell,
         "initial": before,
         "updated": after[0],
         "answers": tuple(str(universe[after[0]].get(key, 0)) for key in (t, u)),
