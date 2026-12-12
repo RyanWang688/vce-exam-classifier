@@ -67,6 +67,48 @@
     },
     "only_target_changed": 2
   },
+  "identity": {
+    "cards": 43,
+    "pairs": {
+      "same_profile/no_table_match": 102,
+      "distinct_profile/no_table_match": 536,
+      "distinct_profile/domain_changed": 244,
+      "same_profile/data_variant": 4,
+      "same_profile/domain_changed": 8,
+      "same_profile/data_flip": 4,
+      "same_profile/same_table_and_facts": 5
+    },
+    "example_indices": {
+      "same_profile/no_table_match": [
+        0,
+        1
+      ],
+      "distinct_profile/no_table_match": [
+        0,
+        2
+      ],
+      "distinct_profile/domain_changed": [
+        0,
+        25
+      ],
+      "same_profile/data_variant": [
+        1,
+        8
+      ],
+      "same_profile/domain_changed": [
+        7,
+        27
+      ],
+      "same_profile/data_flip": [
+        14,
+        49
+      ],
+      "same_profile/same_table_and_facts": [
+        26,
+        29
+      ]
+    }
+  },
   "selected": [
     48,
     14,
@@ -2069,6 +2111,6 @@
       "answer": "?"
     }
   ],
-  "seconds": 6.982,
-  "cpu_seconds": 6.766
+  "seconds": 7.363,
+  "cpu_seconds": 7.172
 }

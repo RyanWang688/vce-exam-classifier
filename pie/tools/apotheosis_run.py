@@ -42,6 +42,24 @@ def cue(rows):
     return counts
 
 
+def identity_audit(rows):
+    from vce_pie.oracle.task_identity import relation, signature
+
+    signatures = {
+        i: signature(render(q)) for i, q in enumerate(rows) if q.family == "cards"
+    }
+    pairs = Counter()
+    examples = {}
+    for i, j in combinations(signatures, 2):
+        same = rows[i].identity() == rows[j].identity()
+        tag = ("same_profile/" if same else "distinct_profile/") + relation(
+            signatures[i], signatures[j]
+        )
+        pairs[tag] += 1
+        examples.setdefault(tag, [i, j])
+    return {"cards": len(signatures), "pairs": pairs, "example_indices": examples}
+
+
 def run():
     start = perf_counter()
     cpu = process_time()
@@ -55,7 +73,8 @@ def run():
     folder = ROOT / "output/pdf/apotheosis"
     folder.mkdir(exist_ok=True, parents=True)
     records = []
-    for q in dict.fromkeys([*full, *changed]):
+    items = list(dict.fromkeys([*full, *changed]))
+    for q in items:
         data = render(q)
         r = read(data)
         compare(q, r)
@@ -108,6 +127,7 @@ def run():
                 for q, v in zip(special, foils, strict=True)
             ),
         },
+        "identity": identity_audit(items),
         "selected": [full.index(q) for q in cases],
         "responses": reports,
         "rows": records,
