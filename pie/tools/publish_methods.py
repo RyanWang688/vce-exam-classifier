@@ -59,7 +59,15 @@ def synthesize(payload):
     if payload.get("year") not in ("2026", "2027"):
         raise ValueError("请选择已登记年份。")
     year = int(payload["year"])
-    if set(payload) == {"mode", "year"} and payload["mode"] in ("level", "offset"):
+    if payload.get("mode") == "olympus":
+        from vce_pie.oracle.olympus_books import edition as build_olympus
+        if (set(payload) != {"mode", "year", "seed", "transfer", "depth"}
+            or payload["transfer"] not in ("auto", "value", "slope", "integral")
+            or payload["depth"] not in ("2", "3")
+            or not re.fullmatch("[0-9]{1,5}", payload["seed"])):
+            raise ValueError("请检查版本、条件数和目标。")
+        books = build_olympus(int(payload["seed"]), payload["transfer"], year, int(payload["depth"]))[0]
+    elif set(payload) == {"mode", "year"} and payload["mode"] in ("level", "offset"):
         books = full(payload["mode"], year)[0]
     else:
         fields = {

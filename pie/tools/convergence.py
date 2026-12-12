@@ -43,6 +43,9 @@ def run(banks, architect=False):
         if architect
         else (PIN, PAPERS, "output/pdf/virtuoso-press/student")
     )
+    if architect == "olympus":
+        documents = ["9a4f249f1f9b8e898bb7f55e4f5d48463682df1dde5a865675eb0441b76478b6","9aaf0b7e07b216b4c01dbd25a954c4430ddf94663b6ed4e40ca5990a3e29bfe9"]
+        directory = "output/pdf/olympus-press/student"
     if os.environ.get("ATHENA_STRICT_MIE") != "1":
         raise RuntimeError("use verify.py")
     from mie.data import claude_contract
@@ -178,4 +181,4 @@ def run(banks, architect=False):
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]), sys.argv[2:] == ["architect"])
+    run(Path(sys.argv[1]), "olympus" if sys.argv[2:] == ["olympus"] else sys.argv[2:] == ["architect"])

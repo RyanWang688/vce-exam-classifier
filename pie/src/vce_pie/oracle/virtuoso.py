@@ -714,7 +714,7 @@ def extended(capacity):
     ]
 
 
-def choice(rng, final_item=None):
+def choice(rng, final_item=None, replacements=None):
     # Each row starts with its key. Shuffle only after binding the rationale.
     rows = [
         (
@@ -830,6 +830,10 @@ def choice(rng, final_item=None):
             "The graph crosses the level twice per cycle. The input $2x$ spans two cycles. Neither endpoint is a solution.",
         ),
     ]
+    for index, row in (replacements or {}).items():
+        if not 1 <= index < len(rows):
+            raise ValueError("unsupported MC position")
+        rows[index - 1] = row
     if final_item is not None:
         rows[-1] = final_item
     pages = []
@@ -896,14 +900,14 @@ Independent practice paper   ·   {40 * exam} marks
 """
 
 
-def assemble(seed=17, focus="area", capacity=30, *, revision=None):
+def assemble(seed=17, focus="area", capacity=30, *, revision=None, replacements=None):
     rng = random.Random(seed)
     a = short(rng, focus)
     b = extended(capacity)
     final_item = None
     if revision is not None:
         a, b, final_item = revision(a, b)
-    mc, key = choice(rng, final_item)
+    mc, key = choice(rng, final_item, replacements)
     if [sum(q.total for q in qs) for qs in (a, b)] != [40, 60]:
         raise ValueError("marks")
 

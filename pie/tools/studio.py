@@ -621,6 +621,11 @@ class Studio(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    with HTTPServer(("127.0.0.1", 8765), Studio) as server:
-        print("ATHENA   http://127.0.0.1:8765", flush=True)
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=8765)
+    port = parser.parse_args().port
+    with HTTPServer(("127.0.0.1", port), Studio) as server:
+        print(f"ATHENA   http://127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()
