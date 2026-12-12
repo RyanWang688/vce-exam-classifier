@@ -3108,6 +3108,49 @@ const CAMBRIA_REFS_ALL = [...CAMBRIA_REFS, ...CAMBRIA_MATH_EXTRA];
 const VISIBLE_LABEL = /^[\u0021-\u007e\u0080-\ud7ff\u{1D400}-\u{1D7FF}]/u;
 const PRIVATE_OR_REPLACEMENT = /^[\ue000-\uf8ff\ufffd]/u;
 
+// AEGIS 候选：跨文档字形证人（tools/decipher/witness_sidecar.py 离线生成，window.__witness 为空时完全不起作用）。
+// 证人是别的考试家族里同一个经原页证实的字形画像所标的字，只给本卷文字层损坏（私有区、无编码）的字形；
+// 按字形原点的页面坐标对应到本页的字体 + 编码。同一个字体 + 编码对应到两个不同的字就不用。
+function witnessForPage(glyphs, page) {
+  const out = new Map();
+  const data = window.__witness && window.__witness.pages && window.__witness.pages[page];
+  if (!data || !data.glyphs || !data.glyphs.length) return out;
+  const [left, bottom, right, top] = data.box;
+  const cell = (x, y) => `${Math.round(x)}:${Math.round(y)}`;
+  // 页面坐标有两种约定：y 向下（视口，原点在左上）和 y 向上（PDF）。分别对一遍，用对上字形多的那一种，不混用。
+  const attempt = (toPage) => {
+    const grid = new Map();
+    data.glyphs.forEach(([ox, oy, ch]) => {
+      const [x, y] = toPage(ox, oy);
+      for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) {
+        const k = cell(x + dx, y + dy);
+        if (!grid.has(k)) grid.set(k, []);
+        grid.get(k).push([x, y, ch]);
+      }
+    });
+    const map = new Map();
+    const conflict = new Set();
+    let hits = 0;
+    glyphs.forEach((glyph) => {
+      const hit = (grid.get(cell(glyph.x0, glyph.y)) || []).find(([x, y]) => Math.abs(x - glyph.x0) <= 0.6 && Math.abs(y - glyph.y) <= 0.6);
+      if (!hit) return;
+      hits += 1;
+      const key = `${glyph.font}\n${glyph.fontChar}`;
+      if (map.has(key) && map.get(key) !== hit[2]) conflict.add(key);
+      else map.set(key, hit[2]);
+    });
+    conflict.forEach((key) => map.delete(key)); // 同一个字体 + 编码对上两个不同的字：不用。
+    return { map, hits };
+  };
+  const down = attempt((x, y) => [x - left, top - y]);
+  const up = attempt((x, y) => [x, y]);
+  const best = down.hits >= up.hits ? down : up;
+  const stats = window.__witnessStats || (window.__witnessStats = { pages: 0, rows: 0, hits_down: 0, hits_up: 0, keys: 0, sample: null });
+  stats.pages += 1; stats.rows += data.glyphs.length; stats.hits_down += down.hits; stats.hits_up += up.hits; stats.keys += best.map.size;
+  if (!stats.sample && glyphs.length) stats.sample = { page, witness: data.glyphs[0].slice(0, 2), box: data.box, glyph: [glyphs[0].x0, glyphs[0].y] };
+  return best.map;
+}
+
 async function resolveGlyphs(glyphs, context = {}) {
   const isCambria = (glyph) => /Cambria/i.test(glyph.fontName);
   const unknown = new Map();
@@ -3177,6 +3220,7 @@ async function resolveGlyphs(glyphs, context = {}) {
   });
   const found = new Map();
   const off = window.__glyphEngineOff || {}; // 调试：关掉第 50-B 轮的某一部分，比较前后结果。
+  const witness = witnessForPage(glyphs, context.page); // AEGIS 候选（默认关闭）：跨文档字形证人，只用于引擎认不出或只能宽松匹配的字形。
   for (const [key, glyph] of unknown) {
     try { await document.fonts.load(`96px "${glyph.font}"`, glyph.fontChar); } catch (e) { /* 下面按无法识别处理 */ }
     const signature = glyphSignature(glyph.font, glyph.fontChar);
@@ -3245,6 +3289,12 @@ async function resolveGlyphs(glyphs, context = {}) {
     // 空格的字形有时会画成缺字方框。但 Cambria 公式字体里有墨迹、又不是方框的字形不能当空格丢掉（第 49 轮 G030：log 的小号 l、e 被吞掉）；
     // 正文字体的空格有时也带墨迹（VCAA 2023 General），不在此列。
     if (ch === UNKNOWN_GLYPH && (glyph.isSpace || (!glyph.clean.trim() && (!signature || !isCambria(glyph) || isBoxGlyph(signature))))) { ch = ' '; source = 'space'; }
+    const witnessed = witness.get(key);
+    if (witnessed && (ch === UNKNOWN_GLYPH || source === 'shape-relaxed')) {
+      if (ch !== UNKNOWN_GLYPH && ch !== witnessed) info.alternatives = [ch, ...(info.alternatives || [])].slice(0, 4);
+      ch = witnessed;
+      source = 'witness';
+    }
     if (ch === UNKNOWN_GLYPH) source = 'rejected';
     const twin = settleBarTwin(ch, signature);
     if (twin !== ch) { ch = twin; source = `${source}+bar`; }

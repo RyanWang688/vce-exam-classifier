@@ -32,6 +32,12 @@ window.__corpusRun = async ({ from = 0, to = Infinity, only = null, out = 'http:
       } catch (e) { /* 读不到就重跑 */ }
     }
     try {
+      // AEGIS 候选：跨文档字形证人旁路文件（只在设置了 window.__witnessUrl 时加载；没有对应文件就不起作用）。
+      window.__witness = null;
+      window.__witnessStats = null;
+      if (window.__witnessUrl && item.sha) {
+        try { const w = await fetch(`${window.__witnessUrl}${item.sha.slice(0, 12)}.json`); if (w.ok) window.__witness = await w.json(); } catch (e) { /* 没有证人 */ }
+      }
       const blob = await (await fetch(`/tmp-fixtures/${item.base || 'corpus'}/` + item.rel.split('/').map(encodeURIComponent).join('/'))).blob();
       const type = item.ext === '.pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       const name = item.rel.split('/').pop();
@@ -47,6 +53,7 @@ window.__corpusRun = async ({ from = 0, to = Infinity, only = null, out = 'http:
       entry.warning = $('warning').hidden ? '' : $('warning').textContent.slice(0, 300);
       entry.cover = state.meta.cover_check || '';
       entry.paper = state.paper || null;
+      if (window.__witnessUrl) entry.witness = { loaded: !!window.__witness, version: window.__witness ? window.__witness.version : null, ...(window.__witnessStats || {}) };
       const qs = state.questions || [];
       entry.n = qs.length;
       entry.marks = qs.reduce((s, q) => s + (q.marks || 0), 0);

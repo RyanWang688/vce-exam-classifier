@@ -280,6 +280,8 @@ async function loadPage(client) {
   }
   await evaluate(client, `new Promise((r, j) => { const s = document.createElement('script'); s.src = '/tools/corpus/corpus-run.js?' + Date.now(); s.onload = r; s.onerror = j; document.head.append(s); })`);
   if (ocrCacheDir) await evaluate(client, `window.__ocrCacheUrl = '/__ocr/'`);
+  // --witness-url /tmp-fixtures/<dir>/: AEGIS candidate, per-paper glyph witness sidecars (tools/decipher/witness_sidecar.py)
+  if (opt('witness-url', null)) await evaluate(client, `window.__witnessUrl = ${JSON.stringify(opt('witness-url'))}`);
 }
 
 if (regression) {
