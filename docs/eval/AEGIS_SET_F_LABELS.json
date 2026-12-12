@@ -1,0 +1,370 @@
+{
+ "protocol": "docs/eval/AEGIS_SRCA_PROTOCOL.md 附录：检验集 F",
+ "output_snapshot": "base106",
+ "frozen_code": "8af082e",
+ "sampling": "富集抽样：只按原页特征（答题框行或矩阵标签）筛选，种子 aegis-f-2026-12-12",
+ "judge": "开发 Agent 逐页判定，SRCA 运行前给出；不是独立人工评价",
+ "labels": [
+  {
+   "id": "F01",
+   "rel": "vcaa/2017MM1-w.pdf",
+   "section": "",
+   "question": "9",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F02",
+   "rel": "2018/2018 Specialist Mathematics NHT Exam 2.pdf",
+   "section": "",
+   "question": "8",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F03",
+   "rel": "vcaa/2017furmath2-w.pdf",
+   "section": "Section B",
+   "question": "1",
+   "source_kinds": [
+    "box"
+   ],
+   "label": "W",
+   "type": "归属",
+   "note": "网络图的顶点和边权标签混入正文"
+  },
+  {
+   "id": "F04",
+   "rel": "vcaa/further2_assessrep_10.pdf",
+   "section": "",
+   "question": "2",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "W",
+   "type": "归属",
+   "note": "评分报告：并入了后面多道题和其他模块的内容，另混入 'Report' 字样"
+  },
+  {
+   "id": "F05",
+   "rel": "NEAP/2016 NEAP Exam 1.pdf",
+   "section": "",
+   "question": "1",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "W",
+   "type": "乱码",
+   "note": "b 小题的自变量 2√3/3 乱码"
+  },
+  {
+   "id": "F06",
+   "rel": "MAV/2019 MAV MathsMethods Trial Exam 2.pdf",
+   "section": "Section A",
+   "question": "1",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F07",
+   "rel": "MAV/2008 MAV Exam 2.pdf",
+   "section": "Section 1",
+   "question": "9",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F08",
+   "rel": "TSSM/2008 TSSM Exam 1.pdf",
+   "section": "",
+   "question": "7",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "W",
+   "type": "其他",
+   "note": "b 小题公式被拆散、顺序错乱"
+  },
+  {
+   "id": "F09",
+   "rel": "2019/Heffernan/2019-heffernan-exam-1.pdf",
+   "section": "",
+   "question": "10",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "W",
+   "type": "归属",
+   "note": "公式表整页并入本题"
+  },
+  {
+   "id": "F10",
+   "rel": "SACE/2013.pdf",
+   "section": "",
+   "question": "7",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F11",
+   "rel": "TSFX/2008 TSFX Exam 2.pdf",
+   "section": "Section 2",
+   "question": "3",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F12",
+   "rel": "MAV/2019 MAV MathsMethods Trial Exam 1_Solns.pdf",
+   "section": "",
+   "question": "1",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F13",
+   "rel": "SACE/2009.pdf",
+   "section": "",
+   "question": "16",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "W",
+   "type": "归属",
+   "note": "公式表整页并入本题，且大量乱码"
+  },
+  {
+   "id": "F14",
+   "rel": "Kilbaha/2017 Kilhaba Exam 2.pdf",
+   "section": "Section B",
+   "question": "2",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": "d、e 小题在截图范围外，仅核对了 a–c"
+  },
+  {
+   "id": "F15",
+   "rel": "2005/[Specialist] 2005 MAV Exam 2.pdf",
+   "section": "",
+   "question": "5",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "W",
+   "type": "其他",
+   "note": "小题标号与内容错位（i/ii 落到别的小题），页眉混入"
+  },
+  {
+   "id": "F16",
+   "rel": "2000/[Specialist] 2000 MAV Exam 1.pdf",
+   "section": "Section A",
+   "question": "2",
+   "source_kinds": [
+    "box"
+   ],
+   "label": "W",
+   "type": "乱码",
+   "note": "选项 B 乱码"
+  },
+  {
+   "id": "F17",
+   "rel": "vcaa/2017FM2-nht-w.pdf",
+   "section": "",
+   "question": "3",
+   "source_kinds": [
+    "box"
+   ],
+   "label": "W",
+   "type": "结构",
+   "note": "答题框一行（= □ + □ × month number）被放进 c 小题，实属 b；轴标题混入"
+  },
+  {
+   "id": "F18",
+   "rel": "vcaa/2023FM2-nht-w.pdf",
+   "section": "Section B",
+   "question": "3",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "W",
+   "type": "归属",
+   "note": "下一模块标题混入；表中叉号丢失为 U+FFFD"
+  },
+  {
+   "id": "F19",
+   "rel": "2005/[Specialist] 2005 Heffernan Exam 2.pdf",
+   "section": "",
+   "question": "1",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F20",
+   "rel": "SACE/2018.pdf",
+   "section": "",
+   "question": "3",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "W",
+   "type": "乱码",
+   "note": "函数式字体编码错乱（2VLQ 等）"
+  },
+  {
+   "id": "F21",
+   "rel": "2013/NEAP/MAS34 Exam 2.pdf",
+   "section": "Section 1",
+   "question": "9",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F22",
+   "rel": "FHS/2021/2021 Methods Trial Exam 1.pdf",
+   "section": "",
+   "question": "3",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F23",
+   "rel": "TSSM/2009 TSSM Exam 1.pdf",
+   "section": "",
+   "question": "2",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F24",
+   "rel": "TSSM/2008 TSSM Exam 2.pdf",
+   "section": "Section 2",
+   "question": "2",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "W",
+   "type": "归属",
+   "note": "坐标轴刻度数字混入"
+  },
+  {
+   "id": "F25",
+   "rel": "2013/MAV/SM-Trial-Exam-2.pdf",
+   "section": "Section 1",
+   "question": "17",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F26",
+   "rel": "MAV/2022-mav-exam-1.pdf",
+   "section": "",
+   "question": "2",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "W",
+   "type": "乱码",
+   "note": "被积函数乱码"
+  },
+  {
+   "id": "F27",
+   "rel": "vcaa/further2_assessrep_07.pdf",
+   "section": "",
+   "question": "4",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "W",
+   "type": "归属",
+   "note": "评分报告：并入了其他题和其他模块的内容"
+  },
+  {
+   "id": "F28",
+   "rel": "Insight/2017 Insight Exam 2.pdf",
+   "section": "Section A",
+   "question": "14",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F29",
+   "rel": "2019/Insight/2019-insight-exam-1.pdf",
+   "section": "",
+   "question": "5",
+   "source_kinds": [
+    "matrix-label"
+   ],
+   "label": "C",
+   "type": "",
+   "note": ""
+  },
+  {
+   "id": "F30",
+   "rel": "vcaa/mmcas2_assessrep_11.pdf",
+   "section": "Section 2",
+   "question": "4",
+   "source_kinds": [
+    "box",
+    "matrix-label"
+   ],
+   "label": "W",
+   "type": "其他",
+   "note": "评分报告的分数表被拆散成表头与数字分离"
+  }
+ ]
+}
