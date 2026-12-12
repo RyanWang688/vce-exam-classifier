@@ -65,11 +65,13 @@ def visible_budget(data, req):
             marks = (
                 [int(v) for v in re.findall(r"\[(\d+)\]", text)]
                 if req["form"] != "A"
-                else [int(re.search(r"(\d+) mark", text)[1])]
+                else list(map(int, re.findall(r"(\d+) mark", text)))
             )
             graph = any(len(p.get_drawings()) > 2 for p in doc)
             name = {"A": "SECTION A", "B": "SECTION B", "E1": "EXAM 1"}[req["form"]]
         else:
+            if req["form"] == "A":
+                return False
             marks = list(map(int, re.findall(r"\[(\d+) marks?\]", text)))
             graph = "Figure 1" in text
             name = {"B": "Exam 2 / B", "E1": "Exam 1"}[req["form"]]
@@ -107,14 +109,15 @@ def challenge():
                 for page in d:
                     pixels.update(page.get_pixmap(colorspace=pymupdf.csGRAY).samples)
                 entry["grey_sha256"] = pixels.hexdigest()
+            budget_ok = visible_budget(student, req)
             entry["requirement"] = (
-                "FORM / PARTS / MARKS / FIGURE"
-                if visible_budget(student, req)
-                else "MISMATCH"
+                "FORM / PARTS / MARKS / FIGURE" if budget_ok else "MISMATCH"
             )
             entry["teaching_intent"] = "UNREVIEWED"
             entry.update(
-                local_math="LOCAL MATCH", pdf="LOCAL MATCH", status="LOCAL MATCH"
+                local_math="LOCAL MATCH",
+                pdf="LOCAL MATCH",
+                status="LOCAL MATCH" if budget_ok else "FAILED",
             )
         except (
             ValueError,
@@ -133,7 +136,7 @@ def challenge():
         for form in ("E1", "A", "B")
     }
     return {
-        "protocol": "internal development",
+        "protocol": "internal development / printed keys and budget only",
         "digest": digest,
         "forms": counts,
         "distinct_grey_editions": len(

@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pymupdf
+from daedalus_run import visible_budget
 from vce_pie.oracle.daedalus import issue, plan
 
 TOPICS = {
@@ -91,6 +92,33 @@ def resolve(form, topic, text, goal, seed):
     return selected, sorted(operations)
 
 
+def check_brief(text, form, topic, figure):
+    # Consume the entire controlled language. No unmatched modifiers or negations.
+    tokens = [
+        re.escape(TOPICS[topic]),
+        re.escape(topic),
+        r"\d+\s*(?:个?小问|parts?|分|marks?)",
+        r"section\s*[ab]",
+        r"exam\s*1",
+        r"[\s，,。；;、]+",
+        "结合",
+        "和",
+        "需要",
+        "请生成",
+    ]
+    if form == "B":
+        tokens.extend(OPERATIONS[k] for k in sorted(CAPABILITIES[topic]))
+    if topic == "piecewise":
+        tokens.extend(["储备|reserve", "容量|capacity", "溢出|spill"])
+    tokens.append(r"图像|图表|graph" if figure else r"不要图像|无图像|无图|no graph")
+    pattern = re.compile("|".join(sorted(tokens, key=len, reverse=True)))
+    while text:
+        match = pattern.match(text)
+        if not match:
+            raise ValueError("无法确认全部约束，未解析的内容从这里开始 " + text[:48])
+        text = text[match.end() :]
+
+
 def author(payload):
     text = payload.get("brief", "").strip().lower()
     form = payload["form"]
@@ -116,7 +144,7 @@ def author(payload):
             (r"(\d+)\s*(?:个?小问|parts?)", parts),
             (r"(\d+)\s*(?:分|marks?)", marks),
         ]:
-            if match := re.search(pattern, text):
+            for match in re.finditer(pattern, text):
                 if int(match[1]) != value:
                     raise ValueError("文字中的分值或小问数与设置冲突。")
                 matched.append(match[0])
@@ -147,7 +175,16 @@ def author(payload):
         ),
         None,
     )
+    if (
+        sum(
+            bool(re.search(p, text))
+            for p in ("储备|reserve", "容量|capacity", "溢出|spill")
+        )
+        > 1
+    ):
+        raise ValueError("多个后续目标尚无法联合验证。")
     topic, operations = resolve(form, topic, text, goal, seed)
+    check_brief(text, form, topic, figure)
     matched.extend(operations)
     if operations or goal or TOPICS[topic] in text:
         matched.append(topic)
@@ -174,7 +211,12 @@ def author(payload):
         "matched": list(dict.fromkeys([topic, *matched])),
         "level": {"A": "单步判别", "E1": "复合与迁移", "B": "更新模型与决策"}[form],
     }
-    for label, data in zip(("student", "teacher"), issue(q), strict=True):
+    pages = issue(q)
+    if not visible_budget(
+        pages[0], {"form": form, "parts": parts, "marks": marks, "figure": figure}
+    ):
+        raise ValueError("印刷稿与要求不符。")
+    for label, data in zip(("student", "teacher"), pages, strict=True):
         with pymupdf.open(stream=data, filetype="pdf") as doc:
             image = doc[0].get_pixmap(matrix=pymupdf.Matrix(1.55, 1.55)).tobytes("png")
         result[label] = [base64.b64encode(s).decode("ascii") for s in (image, data)]
