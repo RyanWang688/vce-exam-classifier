@@ -264,6 +264,9 @@ def solve_applied(text, paths):
 
 
 def solve_choice(page, raw, paths):
+    from .denotation import decide
+
+    need(re.findall(r"\n([A-E])\n", raw.split("ATHENA")[0]) == list("ABCDE"))
     head, *opts = re.split(r"\n[A-E]\n", raw.split("ATHENA")[0])
     need(len(opts) == 5)
     stem = " ".join(head.split())
@@ -348,31 +351,26 @@ def solve_choice(page, raw, paths):
                 and abs(v.x - origin - 8 * x) < 0.1
                 and abs(line[1].y - v.y - 6 * y) < 0.1
             )
-    elif "derivative" in stem:
-        if "linear function" in stem:
-            a = n(r"\(1, (\d+)\)") - n(r"\(0, (\d+)\)")
-            (diag,) = [
-                l[0]
-                for l in paths
-                if len(l) == 1 and l[0][1].x != l[0][2].x and l[0][1].y != l[0][2].y
-            ]
-            (base,) = [
-                l[0][1].y
-                for l in paths
-                if len(l) == 1 and l[0][1].x == diag[1].x and l[0][2].x > diag[2].x
-            ]
-            need(abs(diag[1].y - diag[2].y - a * (base - diag[1].y)) < 0.01)
-        else:
-            a = n(r"\((\d+) x")
-        b = n(r"\)\^(\d+)")
-        x = s.Symbol("x")
-        answer = s.expand(s.diff((a * x + 1) ** b, x))
-
-        def expression(o):
-            c, d, e = map(int, re.fullmatch(r"(\d+)\((\d+)x \+ 1\)\^(\d+)", o).groups())
-            return s.expand(c * (d * x + 1) ** e)
-
-        opts = list(map(expression, opts))
+    elif "derivative" in stem and "linear function" in stem:
+        m = re.fullmatch(
+            r".+?1 mark The graph shows the linear function g\. Find the derivative of g\(x\)\^(\d)\. \(0, (-?\d+)\) \(1, (-?\d+)\) x",
+            stem,
+        )
+        need(m)
+        power, offset, other = map(int, m.groups())
+        a = other - offset
+        (diag,) = [
+            l[0]
+            for l in paths
+            if len(l) == 1 and l[0][1].x != l[0][2].x and l[0][1].y != l[0][2].y
+        ]
+        (base,) = [
+            l[0][1].y
+            for l in paths
+            if len(l) == 1 and l[0][1].x == diag[1].x and l[0][2].x > diag[2].x
+        ]
+        need(abs(offset * (diag[1].y - diag[2].y) - a * (base - diag[1].y)) < 0.01)
+        return decide(f"Find the derivative of ({a}x + {offset})^{power}.", opts)
     elif "period" in stem:
         if "sinusoidal" in stem:
             (trace,) = [p for p in paths if len(p) > 100]
@@ -403,34 +401,20 @@ def solve_choice(page, raw, paths):
         )
         opts = list(map(F, opts))
     else:
-        if "domain" in stem:
-            a = n(r"sqrt\(x - (\d+)")
-            fn = lambda z: z > a
-        elif "range" in stem:
-            a = n(r"\^2 - (\d+)")
-            fn = lambda z: z >= -a
-        elif "strictly positive" in stem:
-            a = n(r"k - (\d+)")
-            fn = lambda z: z - a > 0
-        else:
-            a = n(r"x\^2 > (\d+)")
-            fn = lambda z: z * z > a * a
-
-        # One representative per open interval and every included boundary.
-        def test(o, z):
-            var, op, b = o.split()
-            v = abs(z) if var == "|x|" else z
-            return {
-                ">": v > int(b),
-                ">=": v >= int(b),
-                "<": v < int(b),
-                "<=": v <= int(b),
-            }[op]
-
-        need(all(abs(int(o.split()[-1])) == a for o in opts))
-        probes = (-a - 1, -a, 0, a, a + 1)
-        answer = tuple(map(fn, probes))
-        opts = [tuple(test(o, z) for z in probes) for o in opts]
+        clause = re.fullmatch(
+            r"MATHEMATICAL METHODS / EXAM 2 / SECTION A STUDENT Question \d+ 1 mark (.+)",
+            stem,
+        )
+        need(clause)
+        body = clause[1]
+        if "positive zero" in body:
+            graph = re.fullmatch(
+                r"Let \d+ be the positive zero of the graphed function\. (.+) 0 1 2 3 4 5 6 7 8 9 x",
+                body,
+            )
+            need(graph)
+            body = graph[1]
+        return decide(body, opts)
     need(len(set(opts)) == 5 and opts.count(answer) == 1)
     return opts.index(answer)
 
