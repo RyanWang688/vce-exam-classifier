@@ -88,7 +88,7 @@ def draw_cells(doc, font, codes):
     return out
 
 
-def check_types(pdf_path, wanted, samples, positions):
+def check_types(pdf_path, wanted, samples, positions, canon=None):
     """wanted/samples as outline.canonical; positions: {(font, cid): (page, x0, y0, x1, y1, size)}.
 
     Returns {(font, cid): {'key': ..., 'rb': compare-result or {'status': 'nopos'}}}.
@@ -98,7 +98,7 @@ def check_types(pdf_path, wanted, samples, positions):
     outline._draw = lambda doc, font, codes: {c: {'key': k, 'feat': None, 'ink': 0, 'cell': cell}
                                               for c, (k, cell) in draw_cells(doc, font, codes).items()}
     try:
-        got = outline.canonical(pdf_path, wanted, samples)
+        got = (canon or outline.canonical)(pdf_path, wanted, samples)
     finally:
         outline._draw = orig
     out = {}

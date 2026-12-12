@@ -35,6 +35,14 @@ SPLIT = os.path.join(REPO, 'tools', 'corpus', 'split-2026-12-01-v4.json')
 SYMBOL_FONT = re.compile(r'symbol|euclid|mt-extra|wingding|dingbat|math|mtsy|mtex|cmsy|cmex|msbm|msam', re.I)
 
 
+_OBJ = re.compile(r'#(\d+|\?)$')
+
+
+def fname(font):
+    """Font name of a type's font: OBJKEY dumps key fonts as '<name>#<objid>'; older dumps use the name itself."""
+    return _OBJ.sub('', font)
+
+
 def fold_of(fam):
     return int(hashlib.sha1(fam.encode('utf8')).hexdigest(), 16) % 4
 
@@ -97,7 +105,7 @@ def build_library(docs, folds):
         for (font, cid), t in d['types'].items():
             if not usable(t) or broken(t):
                 continue
-            if VERIFY['on'] and (ink_lie(t) or (d['rel'], font) in UNTRUSTED_FONTS):
+            if VERIFY['on'] and (ink_lie(t) or (d['rel'], fname(font)) in UNTRUSTED_FONTS):
                 continue
             c = trusted_char(t)
             if c is None:
@@ -140,8 +148,8 @@ def flag_fonts(docs, folds, min_bad=3, share=0.20):
             got, why = rule_L(lib, t['key'], exclude_family=d['family'])
             if got is None:
                 continue
-            per[font][0] += 1
-            per[font][1] += got != c
+            per[fname(font)][0] += 1
+            per[fname(font)][1] += got != c
         for font, (n, k) in per.items():
             if k >= min_bad and k >= share * n:
                 bad.add((d['rel'], font))
@@ -305,11 +313,11 @@ def cmd_real(a):
         s['types'] += 1
         s['occ'] += t['n']
         s['why_' + why] += 1
-        fonts_any[cls].add((d['rel'], font))
+        fonts_any[cls].add((d['rel'], fname(font)))
         if got is not None:
             s['acc_types'] += 1
             s['acc_occ'] += t['n']
-            fonts_any[cls + '_acc'].add((d['rel'], font))
+            fonts_any[cls + '_acc'].add((d['rel'], fname(font)))
         k = (d['rel'], font, cid)
         if k in fk:
             f = fk[k]
@@ -342,7 +350,7 @@ def cmd_sample(a):
     docs = load(a.dump)
     setup_v(docs, a)
     lib = build_library(docs, {0, 1})
-    rows = [(d['rel'], d['base'], font, cid, got, t['n'], t['texts'].most_common(1)[0][0])
+    rows = [(d['rel'], d['base'], font, cid, got, t['n'], t['texts'].most_common(1)[0][0], t.get('pos'))
             for d, font, cid, t, got, why in real_rows(docs, lib, set(a.eval_folds)) if got is not None]
     rng = random.Random(a.seed)
     # one unit = one glyph type; cap 4 per font so no single font dominates the sample
@@ -350,13 +358,13 @@ def cmd_sample(a):
     per_font = Counter()
     pick = []
     for r in rows:
-        if per_font[(r[0], r[2])] < 4:
-            per_font[(r[0], r[2])] += 1
+        if per_font[(r[0], fname(r[2]))] < 4:
+            per_font[(r[0], fname(r[2]))] += 1
             pick.append(r)
         if len(pick) >= a.n:
             break
     os.makedirs(a.out, exist_ok=True)
-    json.dump([{'rel': r[0], 'base': r[1], 'font': r[2], 'cid': r[3], 'witness': r[4], 'occ': r[5], 'text': r[6]} for r in pick],
+    json.dump([{'rel': r[0], 'base': r[1], 'font': r[2], 'cid': r[3], 'witness': r[4], 'occ': r[5], 'text': r[6], 'pos': r[7]} for r in pick],
               open(os.path.join(a.out, 'sample.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
     print('sampled', len(pick), 'types from', len(per_font), 'fonts,', len({r[0] for r in pick}), 'papers')
 
@@ -380,7 +388,7 @@ def cmd_lies(a):
                 st['lie_occ'] += t['n']
                 fams.add(d['family'])
                 paps.add(d['rel'])
-                fonts.add((d['rel'], font))
+                fonts.add((d['rel'], fname(font)))
                 by_font_family[family(font)] += t['n']
     print(json.dumps({'all_dev_folds': True, **st, 'papers': len(paps), 'families': len(fams), 'fonts': len(fonts),
                       'papers_total': len(docs), 'by_font_family_occ': by_font_family.most_common(12)}, ensure_ascii=False, indent=1))
