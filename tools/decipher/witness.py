@@ -25,6 +25,7 @@ import pickle
 import random
 import re
 import sys
+import unicodedata
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -74,7 +75,7 @@ def broken(t):
     return any(is_bad(s) for s in t['texts'])
 
 
-VERIFY = {'on': False, 'tau': 0.30}
+VERIFY = {'on': False, 'tau': 0.30, 'selfcheck': False}
 UNTRUSTED_FONTS = set()   # (rel, font) whose text layer disagrees with the other families' consensus (WITNESS-V)
 
 
@@ -95,6 +96,31 @@ def ink_lie(t):
     """Text layer says whitespace while the page-confirmed drawing has ink: a proven text-layer lie."""
     c = trusted_char(t)
     return c is not None and c.strip() == '' and t.get('rb', {}).get('status') == 'ink' and t['key'] != 'EMPTY'
+
+
+_DASH = str.maketrans({'\u2212': '-', '\u2010': '-'})
+
+
+def _canon(x):
+    return unicodedata.normalize('NFKC', x).translate(_DASH)
+
+
+def readable_parts(t):
+    """Rule X: the readable part of each text string (private use, U+FFFD, controls removed; '(cid:' strings empty),
+    keeping non-empty, non-whitespace parts."""
+    out = set()
+    for s in t['texts']:
+        if s.startswith('(cid:'):
+            continue
+        v = ''.join(ch for ch in s if not (0xE000 <= ord(ch) <= 0xF8FF or ord(ch) == 0xFFFD or (ord(ch) < 0x20 and ch != '\t')))
+        if v.strip():
+            out.add(_canon(v))
+    return out
+
+
+def self_conflict(t, c):
+    V = readable_parts(t)
+    return bool(V) and _canon(c) not in V
 
 
 def build_library(docs, folds):
@@ -157,6 +183,7 @@ def flag_fonts(docs, folds, min_bad=3, share=0.20):
 
 
 def setup_v(docs, a):
+    VERIFY['selfcheck'] = bool(getattr(a, 'selfcheck', False))
     if getattr(a, 'verified', False):
         VERIFY['on'] = True
         UNTRUSTED_FONTS.clear()
@@ -288,6 +315,8 @@ def real_rows(docs, lib, folds):
             if not broken(t) or not usable(t):
                 continue
             got, why = rule_L(lib, t['key'])
+            if got is not None and VERIFY['selfcheck'] and self_conflict(t, got):
+                got, why = None, 'self_conflict'
             yield d, font, cid, t, got, why
 
 
@@ -354,6 +383,11 @@ def cmd_sample(a):
             for d, font, cid, t, got, why in real_rows(docs, lib, set(a.eval_folds)) if got is not None]
     rng = random.Random(a.seed)
     # one unit = one glyph type; cap 4 per font so no single font dominates the sample
+    seen = set()
+    for f in (a.exclude or []):
+        for r in json.load(open(f, encoding='utf8')):
+            seen.add((r['rel'], fname(r['font']), r['cid']))
+    rows = [r for r in rows if (r[0], fname(r[2]), r[3]) not in seen]
     rng.shuffle(rows)
     per_font = Counter()
     pick = []
@@ -404,6 +438,8 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--n', type=int, default=120)
     ap.add_argument('--seed', type=int, default=21)
+    ap.add_argument('--selfcheck', action='store_true', help='rule X: abstain when the witness contradicts the readable part of the glyph text')
+    ap.add_argument('--exclude', nargs='*', help='sample.json files whose (rel, font name, cid) are excluded from sampling')
     ap.add_argument('--verified', action='store_true', help='WITNESS-V: page-confirmed drawings, no ink lies, trusted fonts only')
     a = ap.parse_args()
     if a.out and os.path.abspath(a.out).lower().startswith(REPO.lower()):
