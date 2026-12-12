@@ -1,0 +1,845 @@
+{
+  "seconds": 6.691,
+  "grammar_size": 785,
+  "counts": {
+    "local": 12
+  },
+  "first": 4,
+  "bounded": 10,
+  "rows": [
+    {
+      "goal": "position",
+      "extra": [],
+      "seed": 0,
+      "first_harmonic": true,
+      "small_patch": true,
+      "status": "local",
+      "student_sha256": "f10df97b888b9db355d7b248ea21c2569cdd272243a3b3590bcb3ef89bc2a639",
+      "name": "01.pdf",
+      "invariant": "2*x**3 - 9*x**2 + 10*x + 3*y",
+      "mode": "cos(2*pi*x) - 1",
+      "proof": {
+        "heights": [
+          -1,
+          1,
+          -1
+        ],
+        "coeffs": [
+          "0",
+          "-10/3",
+          "3",
+          "-2/3"
+        ],
+        "goal": "position",
+        "extra": [],
+        "answer": "-1",
+        "countermodel": {
+          "coefficients": [
+            "0",
+            "0",
+            "1/2240",
+            "-1/336",
+            "3/448",
+            "-1/160",
+            "1/480"
+          ],
+          "change": "-1/215040"
+        },
+        "deletions": [
+          [
+            [
+              0,
+              1,
+              -1
+            ],
+            "-5/16"
+          ],
+          [
+            [
+              -1,
+              2,
+              -1
+            ],
+            "-5/4"
+          ],
+          [
+            [
+              -1,
+              1,
+              0
+            ],
+            "-15/16"
+          ]
+        ]
+      }
+    },
+    {
+      "goal": "position",
+      "extra": [
+        "velocity"
+      ],
+      "seed": 1,
+      "first_harmonic": true,
+      "small_patch": true,
+      "status": "local",
+      "student_sha256": "e551c21e88ba9aad6c892f36db80129391c6a901242e1a3ebce756a6ca2ce764",
+      "name": "02.pdf",
+      "invariant": "4*x**3 - 21*x**2 + 23*x + 6*y",
+      "mode": "cos(2*pi*x) - 1",
+      "proof": {
+        "heights": [
+          -1,
+          2,
+          1
+        ],
+        "coeffs": [
+          "0",
+          "-23/6",
+          "7/2",
+          "-2/3"
+        ],
+        "goal": "position",
+        "extra": [
+          "velocity"
+        ],
+        "answer": "-9/8",
+        "countermodel": {
+          "coefficients": [
+            "0",
+            "0",
+            "1/2240",
+            "-1/336",
+            "3/448",
+            "-1/160",
+            "1/480"
+          ],
+          "change": "-1/215040"
+        },
+        "deletions": [
+          [
+            [
+              0,
+              2,
+              1
+            ],
+            "-7/16"
+          ],
+          [
+            [
+              -1,
+              3,
+              1
+            ],
+            "-11/8"
+          ],
+          [
+            [
+              -1,
+              2,
+              2
+            ],
+            "-17/16"
+          ]
+        ]
+      }
+    },
+    {
+      "goal": "position",
+      "extra": [
+        "mean"
+      ],
+      "seed": 2,
+      "first_harmonic": false,
+      "small_patch": false,
+      "status": "local",
+      "student_sha256": "69528f2dbbbcdf9fe4437714353b2c8a5cdb68dd11bade457a3befeecbc3e546",
+      "name": "03.pdf",
+      "invariant": "4*x**3 - 21*x**2 + 23*x - 6*y",
+      "mode": "-cos(2*pi*x) + cos(4*pi*x)",
+      "proof": {
+        "heights": [
+          1,
+          -2,
+          -1
+        ],
+        "coeffs": [
+          "0",
+          "23/6",
+          "-7/2",
+          "2/3"
+        ],
+        "goal": "position",
+        "extra": [
+          "mean"
+        ],
+        "answer": "9/8",
+        "countermodel": {
+          "coefficients": [
+            "0",
+            "0",
+            "1/2240",
+            "-1/336",
+            "3/448",
+            "-1/160",
+            "1/480"
+          ],
+          "change": "-1/215040"
+        },
+        "deletions": [
+          [
+            [
+              2,
+              -2,
+              -1
+            ],
+            "29/16"
+          ],
+          [
+            [
+              1,
+              -1,
+              -1
+            ],
+            "7/8"
+          ],
+          [
+            [
+              1,
+              -2,
+              0
+            ],
+            "19/16"
+          ]
+        ]
+      }
+    },
+    {
+      "goal": "position",
+      "extra": [
+        "velocity",
+        "mean"
+      ],
+      "seed": 3,
+      "first_harmonic": false,
+      "small_patch": false,
+      "status": "local",
+      "student_sha256": "a7da83b955bd965fc2c1fbde058febc58659ff9fd7addd2f3a8821265cb47ac1",
+      "name": "04.pdf",
+      "invariant": "4*x**3 - 15*x**2 + 5*x - 6*y",
+      "mode": "-cos(2*pi*x) + cos(4*pi*x)",
+      "proof": {
+        "heights": [
+          -1,
+          -2,
+          1
+        ],
+        "coeffs": [
+          "0",
+          "5/6",
+          "-5/2",
+          "2/3"
+        ],
+        "goal": "position",
+        "extra": [
+          "velocity",
+          "mean"
+        ],
+        "answer": "-1/8",
+        "countermodel": {
+          "coefficients": [
+            "0",
+            "0",
+            "1/2240",
+            "-1/336",
+            "3/448",
+            "-1/160",
+            "1/480"
+          ],
+          "change": "-1/215040"
+        },
+        "deletions": [
+          [
+            [
+              0,
+              -2,
+              1
+            ],
+            "9/16"
+          ],
+          [
+            [
+              -1,
+              -1,
+              1
+            ],
+            "-3/8"
+          ],
+          [
+            [
+              -1,
+              -2,
+              2
+            ],
+            "-1/16"
+          ]
+        ]
+      }
+    },
+    {
+      "goal": "velocity",
+      "extra": [],
+      "seed": 4,
+      "first_harmonic": false,
+      "small_patch": true,
+      "status": "local",
+      "student_sha256": "916a1e4d71db943235994ab157c3b9fa5f2882c53b69953fb3e710e789548c3e",
+      "name": "05.pdf",
+      "invariant": "4*x**3 - 15*x**2 + 5*x + 6*y",
+      "mode": "-2*sin(2*pi*x) + sin(4*pi*x)",
+      "proof": {
+        "heights": [
+          1,
+          2,
+          -1
+        ],
+        "coeffs": [
+          "0",
+          "-5/6",
+          "5/2",
+          "-2/3"
+        ],
+        "goal": "velocity",
+        "extra": [],
+        "answer": "7/6",
+        "countermodel": {
+          "coefficients": [
+            "0",
+            "0",
+            "-1/26880",
+            "1/6720",
+            "-1/5376",
+            "1/13440",
+            "0"
+          ],
+          "change": "1/215040"
+        },
+        "deletions": [
+          [
+            [
+              2,
+              2,
+              -1
+            ],
+            "17/8"
+          ],
+          [
+            [
+              1,
+              3,
+              -1
+            ],
+            "5/4"
+          ],
+          [
+            [
+              1,
+              2,
+              0
+            ],
+            "9/8"
+          ]
+        ]
+      }
+    },
+    {
+      "goal": "velocity",
+      "extra": [
+        "position"
+      ],
+      "seed": 5,
+      "first_harmonic": false,
+      "small_patch": true,
+      "status": "local",
+      "student_sha256": "4517bc9487989ccdc33788730f6fe473d1c343fd731841951f319956fb11ed78",
+      "name": "06.pdf",
+      "invariant": "2*x**3 - 9*x**2 + 10*x + 3*y",
+      "mode": "-2*sin(2*pi*x) + sin(4*pi*x)",
+      "proof": {
+        "heights": [
+          -1,
+          1,
+          -1
+        ],
+        "coeffs": [
+          "0",
+          "-10/3",
+          "3",
+          "-2/3"
+        ],
+        "goal": "velocity",
+        "extra": [
+          "position"
+        ],
+        "answer": "-5/6",
+        "countermodel": {
+          "coefficients": [
+            "0",
+            "0",
+            "-1/26880",
+            "1/6720",
+            "-1/5376",
+            "1/13440",
+            "0"
+          ],
+          "change": "1/215040"
+        },
+        "deletions": [
+          [
+            [
+              0,
+              1,
+              -1
+            ],
+            "1/8"
+          ],
+          [
+            [
+              -1,
+              2,
+              -1
+            ],
+            "-3/4"
+          ],
+          [
+            [
+              -1,
+              1,
+              0
+            ],
+            "-7/8"
+          ]
+        ]
+      }
+    },
+    {
+      "goal": "velocity",
+      "extra": [
+        "mean"
+      ],
+      "seed": 6,
+      "first_harmonic": false,
+      "small_patch": true,
+      "status": "local",
+      "student_sha256": "3c520973ee103c7095d8f7f2ccc63bab84420b990acf66fcddf86e0728beb700",
+      "name": "07.pdf",
+      "invariant": "4*x**3 - 21*x**2 + 23*x - 6*y",
+      "mode": "-2*sin(2*pi*x) + sin(4*pi*x)",
+      "proof": {
+        "heights": [
+          1,
+          -2,
+          -1
+        ],
+        "coeffs": [
+          "0",
+          "23/6",
+          "-7/2",
+          "2/3"
+        ],
+        "goal": "velocity",
+        "extra": [
+          "mean"
+        ],
+        "answer": "5/6",
+        "countermodel": {
+          "coefficients": [
+            "0",
+            "0",
+            "-1/26880",
+            "1/6720",
+            "-1/5376",
+            "1/13440",
+            "0"
+          ],
+          "change": "1/215040"
+        },
+        "deletions": [
+          [
+            [
+              2,
+              -2,
+              -1
+            ],
+            "43/24"
+          ],
+          [
+            [
+              1,
+              -1,
+              -1
+            ],
+            "11/12"
+          ],
+          [
+            [
+              1,
+              -2,
+              0
+            ],
+            "19/24"
+          ]
+        ]
+      }
+    },
+    {
+      "goal": "velocity",
+      "extra": [
+        "position",
+        "mean"
+      ],
+      "seed": 7,
+      "first_harmonic": false,
+      "small_patch": true,
+      "status": "local",
+      "student_sha256": "39b88f7ca9f69144cb35aea0dd69ddcbfa1a5c5fdb238b8105bf5f0467e9f175",
+      "name": "08.pdf",
+      "invariant": "4*x**3 - 21*x**2 + 23*x - 6*y",
+      "mode": "-2*sin(2*pi*x) + sin(4*pi*x)",
+      "proof": {
+        "heights": [
+          1,
+          -2,
+          -1
+        ],
+        "coeffs": [
+          "0",
+          "23/6",
+          "-7/2",
+          "2/3"
+        ],
+        "goal": "velocity",
+        "extra": [
+          "position",
+          "mean"
+        ],
+        "answer": "5/6",
+        "countermodel": {
+          "coefficients": [
+            "0",
+            "0",
+            "-1/26880",
+            "1/6720",
+            "-1/5376",
+            "1/13440",
+            "0"
+          ],
+          "change": "1/215040"
+        },
+        "deletions": [
+          [
+            [
+              2,
+              -2,
+              -1
+            ],
+            "43/24"
+          ],
+          [
+            [
+              1,
+              -1,
+              -1
+            ],
+            "11/12"
+          ],
+          [
+            [
+              1,
+              -2,
+              0
+            ],
+            "19/24"
+          ]
+        ]
+      }
+    },
+    {
+      "goal": "mean",
+      "extra": [],
+      "seed": 8,
+      "first_harmonic": true,
+      "small_patch": true,
+      "status": "local",
+      "student_sha256": "0af620dfa2666a550a21a2d169c88a6fc6cb5507f99526709e790908db18d366",
+      "name": "09.pdf",
+      "invariant": "2*x**3 - 9*x**2 + 10*x + 3*y",
+      "mode": "cos(2*pi*x) - 1",
+      "proof": {
+        "heights": [
+          -1,
+          1,
+          -1
+        ],
+        "coeffs": [
+          "0",
+          "-10/3",
+          "3",
+          "-2/3"
+        ],
+        "goal": "mean",
+        "extra": [],
+        "answer": "-5/6",
+        "countermodel": {
+          "coefficients": [
+            "0",
+            "0",
+            "1/1024",
+            "-3/512",
+            "13/1024",
+            "-3/256",
+            "1/256"
+          ],
+          "change": "1/215040"
+        },
+        "deletions": [
+          [
+            [
+              0,
+              1,
+              -1
+            ],
+            "-5/24"
+          ],
+          [
+            [
+              -1,
+              2,
+              -1
+            ],
+            "-1"
+          ],
+          [
+            [
+              -1,
+              1,
+              0
+            ],
+            "-19/24"
+          ]
+        ]
+      }
+    },
+    {
+      "goal": "mean",
+      "extra": [
+        "position"
+      ],
+      "seed": 9,
+      "first_harmonic": false,
+      "small_patch": true,
+      "status": "local",
+      "student_sha256": "db0624735f89fe706458965518cccc967907d906b29d8e1c1d7955aa957bdc04",
+      "name": "10.pdf",
+      "invariant": "2*x**3 - 9*x**2 + 10*x - 3*y",
+      "mode": "cos(4*pi*x) - 1",
+      "proof": {
+        "heights": [
+          1,
+          -1,
+          1
+        ],
+        "coeffs": [
+          "0",
+          "10/3",
+          "-3",
+          "2/3"
+        ],
+        "goal": "mean",
+        "extra": [
+          "position"
+        ],
+        "answer": "5/6",
+        "countermodel": {
+          "coefficients": [
+            "0",
+            "0",
+            "1/1024",
+            "-3/512",
+            "13/1024",
+            "-3/256",
+            "1/256"
+          ],
+          "change": "1/215040"
+        },
+        "deletions": [
+          [
+            [
+              2,
+              -1,
+              1
+            ],
+            "35/24"
+          ],
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            "2/3"
+          ],
+          [
+            [
+              1,
+              -1,
+              2
+            ],
+            "7/8"
+          ]
+        ]
+      }
+    },
+    {
+      "goal": "mean",
+      "extra": [
+        "velocity"
+      ],
+      "seed": 10,
+      "first_harmonic": true,
+      "small_patch": true,
+      "status": "local",
+      "student_sha256": "2398a4985cc9a87b977f1d713bb684ae10b461c90383894a94aea2678b4e389f",
+      "name": "11.pdf",
+      "invariant": "4*x**3 - 15*x**2 + 5*x + 6*y",
+      "mode": "cos(2*pi*x) - 1",
+      "proof": {
+        "heights": [
+          1,
+          2,
+          -1
+        ],
+        "coeffs": [
+          "0",
+          "-5/6",
+          "5/2",
+          "-2/3"
+        ],
+        "goal": "mean",
+        "extra": [
+          "velocity"
+        ],
+        "answer": "1/4",
+        "countermodel": {
+          "coefficients": [
+            "0",
+            "0",
+            "1/1024",
+            "-3/512",
+            "13/1024",
+            "-3/256",
+            "1/256"
+          ],
+          "change": "1/215040"
+        },
+        "deletions": [
+          [
+            [
+              2,
+              2,
+              -1
+            ],
+            "7/8"
+          ],
+          [
+            [
+              1,
+              3,
+              -1
+            ],
+            "1/12"
+          ],
+          [
+            [
+              1,
+              2,
+              0
+            ],
+            "7/24"
+          ]
+        ]
+      }
+    },
+    {
+      "goal": "mean",
+      "extra": [
+        "position",
+        "velocity"
+      ],
+      "seed": 11,
+      "first_harmonic": false,
+      "small_patch": true,
+      "status": "local",
+      "student_sha256": "1974822b25b4200ed16ba3361bbd9e629c9fb540df9f075539ebd1cd04519337",
+      "name": "12.pdf",
+      "invariant": "4*x**3 - 15*x**2 + 5*x + 6*y",
+      "mode": "cos(4*pi*x) - 1",
+      "proof": {
+        "heights": [
+          1,
+          2,
+          -1
+        ],
+        "coeffs": [
+          "0",
+          "-5/6",
+          "5/2",
+          "-2/3"
+        ],
+        "goal": "mean",
+        "extra": [
+          "position",
+          "velocity"
+        ],
+        "answer": "1/4",
+        "countermodel": {
+          "coefficients": [
+            "0",
+            "0",
+            "1/1024",
+            "-3/512",
+            "13/1024",
+            "-3/256",
+            "1/256"
+          ],
+          "change": "1/215040"
+        },
+        "deletions": [
+          [
+            [
+              2,
+              2,
+              -1
+            ],
+            "7/8"
+          ],
+          [
+            [
+              1,
+              3,
+              -1
+            ],
+            "1/12"
+          ],
+          [
+            [
+              1,
+              2,
+              0
+            ],
+            "7/24"
+          ]
+        ]
+      }
+    }
+  ]
+}

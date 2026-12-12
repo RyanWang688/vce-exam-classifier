@@ -41,3 +41,52 @@ class Invariants(unittest.TestCase):
         with self.assertRaises(ValueError):
             exact_shift(h, 1)
         self.assertEqual(exact_shift(x**2 - y, 1)[2], 2 * x + y + 1)
+
+
+class Sampling(unittest.TestCase):
+    def test_claims(self):
+        from vce_pie.oracle.harmonics import check_mode
+
+        for expression, expected in [
+            ("sin(pi*t)^3", "shift"),
+            ("cos(2*pi*t)", "origin"),
+            ("sin(2*pi*t)", "slope"),
+            ("1-cos(2*pi*t)", "unchanged"),
+            ("sin(4*pi*t)-2*sin(2*pi*t)", "witness"),
+        ]:
+            self.assertEqual(check_mode(expression, "velocity")[0], expected)
+        self.assertEqual(check_mode("sin(pi*t)^2", "position")[0], "witness")
+        self.assertEqual(
+            check_mode("sin(pi*t)^2", "position", ("mean",))[0], "evidence"
+        )
+        for expr in ["1/t", "cos(t)", "tan(pi*t)", "1/0", "sin(pi*t)**4", "1.0"]:
+            with self.assertRaises(ValueError):
+                check_mode(expr, "mean")
+
+    def test_visible(self):
+        try:
+            import pymupdf
+        except ModuleNotFoundError:
+            self.skipTest("Requires PDF")
+        from vce_pie.oracle.sampling_page import design, verify
+        from vce_pie.oracle.sampling_reader import solve
+
+        q = design(7, "velocity", ("position", "mean"))
+        data, _, r = verify(q)
+        self.assertEqual(r["answer"], "5/6")
+        with pymupdf.open(stream=data, filetype="pdf") as d:
+            page = d[0]
+            dot = next(
+                k
+                for k in page.get_contents()
+                if b" c" in d.xref_stream(k) and b"BT" not in d.xref_stream(k)
+            )
+            raw = d.xref_stream(dot)
+            d.update_stream(dot, b"")
+            with self.assertRaises(ValueError):
+                solve(d.tobytes())
+            d.update_stream(dot, b"q 1 0 0 1 0 19 cm " + raw + b" Q")
+            self.assertNotEqual(solve(d.tobytes())["answer"], "5/6")
+        q["mode"] = q["mode"] * 2
+        with self.assertRaises(ArithmeticError):
+            verify(q)
