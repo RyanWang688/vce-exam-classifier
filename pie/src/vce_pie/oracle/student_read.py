@@ -54,7 +54,67 @@ def read_rate_axes(page, text, paths):
     return h, T, points, base, x0
 
 
+def solve_light(text, paths):
+    x = s.Symbol("x", nonnegative=True)
+    if "marked point" in text:
+        T, H = map(int, re.search(r"\((\d+), (\d+)\)", text).groups())
+        (trace,) = [v for v in paths if len(v) > 100]
+    else:
+        T, H = (int(number(k + r" = (\d+)", text)) for k in ("T", "H"))
+        trace = []
+    if "sin(" in text:
+        f = H * s.sin(s.pi * x / (2 * T))
+        first = s.periodicity(f, x)
+    else:
+        power = (
+            s.Rational(1, 2) if "sqrt" in text else int(number(r"\(x/T\)\^(\d+)", text))
+        )
+        f = H * (x / T) ** power
+        first = s.diff(f, x).subs(x, T)
+    if trace:
+        start, end = trace[0][1], trace[-1][2]
+        need(end.x > start.x and end.y < start.y)
+        import math
+
+        measure = s.lambdify(x, f, "math")
+        for _, _, pt in trace:
+            z = T * (pt.x - start.x) / (end.x - start.x)
+            need(
+                math.isclose(
+                    measure(z), H * (start.y - pt.y) / (start.y - end.y), abs_tol=0.004
+                )
+            )
+    results = [first]
+    if "mean rate" in text:
+        results.append((f.subs(x, T) - f.subs(x, 0)) / T)
+    minimum = s.Rational(number(r"at least ([\d/]+) lumens", text))
+    (threshold,) = [r for r in s.solve(f - minimum, x) if r.is_real and 0 <= r <= T]
+    results.append(threshold)
+    controller = x**2 / T if "n^2/T" in text else x
+    if "order of composition" in text:
+        setting = number(r"and n = (\d+)", text)
+        results.append(f.subs(x, controller.subs(x, setting)))
+    low, high = map(
+        s.Rational, re.search(r"anywhere in \[([\d/]+), ([\d/]+)\]", text).groups()
+    )
+    (bound,) = s.solve(controller * low - threshold, x)
+    if bound.is_rational:
+        results.append(bound)
+    else:
+        need(bound**2 == s.Rational(2 * T * T, 3))
+        results.append(f"{T} sqrt(2/3)")
+    (ceiling,) = s.solve(controller * high - T, x)
+    results.append(
+        ", ".join(map(str, range(s.ceiling(bound), s.floor(ceiling) + 1))) or "None"
+    )
+    marks = list(map(int, re.findall(r"\[(\d+)\]", text)))
+    need(len(results) == len(marks) and sum(marks) == number(r"(\d+) marks", text))
+    return list(map(str, results))
+
+
 def solve_long(page, text, paths):
+    if "dimmer" in text:
+        return solve_light(text, paths)
     if "Delivery time" in text or "trolley" in text or "rectangular nursery" in text:
         return solve_applied(text, paths)
     if "halfway through" in text:
@@ -434,6 +494,44 @@ def solve_contact(text, paths):
     return results
 
 
+def solve_retry(text, paths):
+    from math import comb
+
+    n = int(number(r"contains (\d+) messages", text))
+    need(3 <= n <= 8)
+    if "bars" in text:
+        a, b = map(int, re.search(r"Relative mass (\d+) 0 (\d+) 1 X", text).groups())
+        bars = [v[0][1] for v in paths if len(v) == 1 and v[0][0] == "re"]
+        need(len(bars) == 2 and abs(bars[0].height * b - bars[1].height * a) < 0.1)
+    else:
+        a, b = map(int, re.search(r"is (\d+) : (\d+)", text).groups())
+    x = s.Symbol("x")
+    (p,) = [
+        r
+        for r in s.solve(a * n * x * (1 - x) ** (n - 1) - b * (1 - x) ** n, x)
+        if 0 < r < 1
+    ]
+    masses = [comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(n + 1)]
+    results = [p]
+    if "at least one" in text:
+        results.append(sum(masses[1:]))
+    if "expected value" in text:
+        results.append(sum(i * v for i, v in enumerate(masses)))
+    if "Given X" in text:
+        results.append(masses[1] / sum(masses[1:]))
+    if "retries" in text:
+        results.append(sum((i + (n - i) * p) * v for i, v in enumerate(masses)))
+        if "Under this policy" in text:
+            results.append(sum(v * p ** (n - i) for i, v in enumerate(masses)))
+        limit = s.Rational(number(r"probability at least ([\d/]+)", text))
+        k = s.ceiling(s.log(1 - limit ** (s.S.One / n)) / s.log(1 - p))
+        need((1 - (1 - p) ** (k - 1)) ** n < limit <= (1 - (1 - p) ** k) ** n)
+        results.append(k)
+    marks = list(map(int, re.findall(r"\[(\d+)\]", text)))
+    need(len(results) == len(marks) and sum(marks) == number(r"(\d+) marks", text))
+    return list(map(str, results))
+
+
 def read(data):
     with pdf.open(stream=data, filetype="pdf") as doc:
         out = []
@@ -460,7 +558,9 @@ def read(data):
             need(min(pix.samples) < 40)
             paths = [v["items"] for v in page.get_drawings()]
             out.append(
-                solve_contact(" ".join(raw.split()), paths)
+                solve_retry(" ".join(raw.split()), paths)
+                if "batch contains" in raw
+                else solve_contact(" ".join(raw.split()), paths)
                 if "EXAM 1" in raw
                 else solve_long(page, " ".join(raw.split()), paths)
                 if "SECTION B" in raw

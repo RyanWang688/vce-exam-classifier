@@ -1,6 +1,7 @@
 """Monochrome vector editions. Each page is also a standalone blind handoff."""
 
 import re
+from math import cos, pi, sin
 
 import pymupdf as pdf
 
@@ -50,7 +51,11 @@ def render(items, teacher=False):
         mc = isinstance(item, Choice)
         section = "A" if mc else "B"
         exam1 = isinstance(item, Contact)
-        title = "EXAM 1" if exam1 else "EXAM 2     /     SECTION " + section
+        title = (
+            "EXAM 1"
+            if exam1 or (not mc and item.intent.category == "short-retry")
+            else "EXAM 2     /     SECTION " + section
+        )
         put(48, 42, "MATHEMATICAL METHODS     /     " + title, 9, True)
         put(470, 42, "TEACHER" if teacher else "STUDENT", 9, True)
         page.draw_line((48, 54), (540, 54))
@@ -83,8 +88,6 @@ def render(items, teacher=False):
                     y = put(68, y, "  ".join("[1] " + s for s in item.scheme[i]), 10)
                 y += 34
         elif mc:
-            from math import cos, pi, sin
-
             a = item.scale
             if item.channel == "probability":
                 y += 92
@@ -178,7 +181,36 @@ def render(items, teacher=False):
             c = item.model.figure
             if isinstance(c, Diagram) and not teacher:
                 y += 148
-                if c.kind == "motion":
+                if c.kind == "masses":
+                    axis(155, y, 425, y - 136)
+                    put(116, y - 138, "Relative mass", 10)
+                    for j, v in enumerate((c.size, c.level)):
+                        pos = 220 + 128 * j
+                        h = 106 * v / c.level
+                        page.draw_rect((pos - 32, y - h, pos + 32, y), fill=(0.82,))
+                        put(pos - 3, y - h - 6, v, 11)
+                        put(pos - 3, y + 16, j, 10)
+                    put(429, y + 4, "X", 10)
+                elif c.kind in ("polynomial", "periodic", "inverse", "composition"):
+                    axis(135, y, 454, y - 135)
+
+                    def point(t, kind=c.kind, y=y):
+                        z = t * t if kind == "inverse" else t
+                        height = {
+                            "periodic": sin(pi * z / 2),
+                            "polynomial": z * z,
+                            "inverse": t,
+                            "composition": z**3,
+                        }[kind]
+                        return 135 + 270 * z, y - 108 * height
+
+                    curve([point(j / 160) for j in range(161)])
+                    page.draw_circle((405, y - 108), 2, fill=(0,))
+                    put(410, y - 112, f"({c.size}, {c.level})", 11)
+                    put(110, y - 128, "f(x)", 10)
+                    put(457, y + 4, "x", 10)
+                    put(124, y + 12, "0", 10)
+                elif c.kind == "motion":
                     axis(135, y - 90, 460, y - 135)
                     page.draw_line((135, y - 90), (135, y), width=0.65)
                     curve([(135, y - 10), (405, y - 90)])

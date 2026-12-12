@@ -3,7 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .applications import applied
+from .applications import CALIBRATION, applied
 from .booklet import render
 from .choices import Choice, choice
 from .examiner_author import Edition
@@ -11,6 +11,7 @@ from .examiner_pdf import check, publish
 from .examiner_planner import Demand, construct
 from .local_law import Contact, contact
 from .reservoir import design
+from .retries import retries
 from .student_read import read
 
 
@@ -23,9 +24,11 @@ def plan(
                 "Section A requires one mark and graph options require figures."
             )
         return choice(topic, seed, figure, parameter)
-    if form == "E1" and topic not in ("binomial", "conditional"):
+    if form in ("E1", "B") and topic in ("binomial", "conditional"):
+        return retries(form, topic, seed, parts, marks, figure, parameter)
+    if form == "E1":
         return contact(topic, seed, parts, marks, figure, parameter)
-    if form == "B" and topic in ("motion", "density", "optimisation"):
+    if form == "B" and topic in ("motion", "density", "optimisation", *CALIBRATION):
         return applied(topic, seed, parts, marks, figure, parameter)
     if form == "B" and topic == "piecewise":
         return design(seed, parts, marks, parameter, goal, figure=figure)

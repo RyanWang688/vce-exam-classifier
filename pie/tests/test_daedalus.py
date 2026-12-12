@@ -42,6 +42,13 @@ class Daedalus(unittest.TestCase):
                     with self.assertRaises((IndexError, ValueError)):
                         read(doc.tobytes())
 
+    def test_updated_policy(self):
+        for topic in ("periodic", "composition", "inverse", "polynomial", "binomial"):
+            for visual in (True, False):
+                issue(plan("B", topic, 5, 12, visual, 28))
+        for name in ("conditional", "binomial"):
+            issue(plan("E1", name, 3, 7, True, 52))
+
     def test_compose(self):
         for topic in (
             "inverse",

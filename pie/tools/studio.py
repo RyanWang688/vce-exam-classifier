@@ -11,6 +11,7 @@ from vce_pie.oracle.daedalus import issue, plan
 
 TOPICS = {
     "piecewise": "分段",
+    "composition": "复合函数",
     "density": "密度",
     "motion": "运动",
     "optimisation": "优化",
@@ -32,35 +33,85 @@ TOPICS = {
     "parameter": "参数范围",
 }
 FORMS = {
-    "B": "piecewise density motion optimisation",
-    "E1": "inverse rational logarithm tangent chain-rule polynomial exponential periodic",
+    "B": "piecewise density motion optimisation inverse polynomial periodic composition binomial",
+    "E1": "inverse rational logarithm tangent chain-rule polynomial exponential periodic binomial",
     "A": "range parameter derivative graph probability logic domain optimisation binomial periodic",
 }
 CONTEXT = {"probability", "binomial", "density", "motion", "piecewise", "optimisation"}
+
+
+# Required operations filter admissible structures before diagram and number choices.
+CAPABILITIES = {
+    "binomial": {"probability", "decision", "parameter"},
+    "piecewise": {"integral", "parameter", "decision", "rate"},
+    "density": {"integral", "parameter", "probability"},
+    "motion": {"integral", "rate", "decision", "parameter"},
+    "optimisation": {"decision", "gradient", "area"},
+    "inverse": {"inverse", "gradient", "decision"},
+    "polynomial": {"gradient", "decision"},
+    "periodic": {"period", "decision"},
+    "composition": {"gradient", "decision", "composition"},
+}
+OPERATIONS = {
+    "integral": "积分|integral",
+    "parameter": "参数求解|求参数|solve for",
+    "decision": "决策|最坏|worst case",
+    "rate": "变化率|速率|rate of change",
+    "probability": "概率|probability",
+    "gradient": "导数|gradient|derivative",
+    "area": "面积|area",
+    "inverse": "反函数|inverse",
+    "period": "周期|period",
+    "composition": "复合|composition",
+}
+
+
+def resolve(form, topic, text, goal, seed):
+    available = FORMS[form].split()
+    wanted = {
+        t
+        for t in available
+        if TOPICS[t] in text
+        or re.search(r"\b" + re.escape(t) + r"\b", text)
+        and (t != "graph" or "graph choice" in text)
+    }
+    if goal:
+        wanted.add("piecewise")
+    if form == "B":
+        operations = {k for k, p in OPERATIONS.items() if re.search(p, text)}
+        feasible = [t for t in available if operations <= CAPABILITIES[t]]
+    else:
+        feasible = available
+        operations = set()
+    if topic != "auto":
+        wanted.add(topic)
+    if len(wanted) > 1 or wanted and not wanted.issubset(feasible) or not feasible:
+        raise ValueError("没有同时满足所选模型和已识别约束的路径。")
+    selected = next(iter(wanted)) if wanted else feasible[seed % len(feasible)]
+    return selected, sorted(operations)
 
 
 def author(payload):
     text = payload.get("brief", "").strip().lower()
     form = payload["form"]
     topic = payload["topic"]
-    if topic not in FORMS[form].split():
+    if topic != "auto" and topic not in FORMS[form].split():
         raise ValueError("当前卷式不支持这个主题。")
     parts, marks, seed = (int(payload[k]) for k in ("parts", "marks", "seed"))
     height = int(payload["parameter"]) if payload.get("parameter") else None
     figure = payload["figure"]
     if type(figure) is not bool or not 0 <= seed < 1000000:
         raise ValueError("请检查图像开关和版本号。")
+    if topic == "auto" and form != "B":
+        raise ValueError("自动组合当前仅开放综合题。")
     if payload["context"] and (
-        topic not in CONTEXT or form == "A" and topic == "optimisation"
+        form != "B" and topic not in CONTEXT or form == "A" and topic == "optimisation"
     ):
         raise ValueError("该模型未提供现实情景，请取消情景要求或更换模型。")
     matched = []
     if text:
-        for name, word in TOPICS.items():
-            if name in text or word in text:
-                if name != topic:
-                    raise ValueError("要求与知识点冲突，请核对 " + word)
-                matched.append(name)
+        if topic != "auto" and (TOPICS[topic] in text or topic in text):
+            matched.append(topic)
         for pattern, value in [
             (r"(\d+)\s*(?:个?小问|parts?)", parts),
             (r"(\d+)\s*(?:分|marks?)", marks),
@@ -74,7 +125,7 @@ def author(payload):
                 raise ValueError("文字与图像设置冲突。")
             matched.append("图像设置")
         if re.search("积分|integral", text):
-            if topic not in ("piecewise", "density", "motion"):
+            if topic not in ("auto", "piecewise", "density", "motion"):
                 raise ValueError("当前路线不支持积分。")
             matched.append("积分")
         for regex, f in [
@@ -96,6 +147,10 @@ def author(payload):
         ),
         None,
     )
+    topic, operations = resolve(form, topic, text, goal, seed)
+    matched.extend(operations)
+    if operations or goal or TOPICS[topic] in text:
+        matched.append(topic)
     if goal:
         if topic != "piecewise":
             raise ValueError("储备、容量及溢出决策仅用于分段流量模型。")
@@ -116,7 +171,7 @@ def author(payload):
         )
     q = plan(form, topic, parts, marks, figure, seed, parameter=height, goal=goal)
     result = {
-        "matched": matched,
+        "matched": list(dict.fromkeys([topic, *matched])),
         "level": {"A": "单步判别", "E1": "复合与迁移", "B": "更新模型与决策"}[form],
     }
     for label, data in zip(("student", "teacher"), issue(q), strict=True):

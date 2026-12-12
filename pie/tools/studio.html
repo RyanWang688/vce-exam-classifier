@@ -51,7 +51,7 @@ function clearPreview(){
 }
 function help(){
  const key=$('subject').value, mode=$('mode').value
- $('help').textContent=mode==='B'?(key==='piecewise'?'切换时流量 H，4–60':'模型尺度，3–10')+' · 4–6 问':mode==='A'?'题设尺度，3–8 · 单选 1 分':'内层斜率，2–6 · 2 或 3 问'
+ $('help').textContent=key==='binomial'&&mode!=='A'?'每批消息数，3–8':mode==='B'?(key==='auto'?'按目标选模型，建议留空参数':key==='piecewise'?'切换时流量 H，4–60':'模型尺度，3–10')+' · 4–6 问':mode==='A'?'题设尺度，3–8 · 单选 1 分':'内层斜率，2–6 · 2 或 3 问'
  fields.parameter.value=''
  fields.context.checked=mode==='B'
  fields.figure.checked=mode!=='A'||key==='graph'
@@ -59,6 +59,7 @@ function help(){
 function configure(){
  const m=$('mode').value
  $('subject').replaceChildren(...forms[m].split(' ').map(k=>new Option(topics[k],k)))
+ if(m==='B')$('subject').append(new Option('自动组合','auto'))
  ;[fields.parts.value,fields.marks.value]=({A:[1,1],B:[5,12],E1:[3,7]})[m]
  fields.brief.value='';fields.difficulty.value='auto';help()
 }

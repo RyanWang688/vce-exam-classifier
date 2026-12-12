@@ -14,6 +14,7 @@ from .examiner_author import (
     Question,
     validate_design,
 )
+from .examiner_mechanisms import query
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,128 @@ class Diagram:
     kind: str
     size: int
     level: int
+
+
+CALIBRATION = ("polynomial", "periodic", "inverse", "composition")
+
+
+def calibration(topic, a, h, figure, parts, add):
+    # The measured response is monotone only on the calibrated input interval.
+    rule = query("Exam 2 / B", "composition", "inverse", figure)[0]
+    law, frac, minimum, order = {
+        "polynomial": ("H(x/T)^2", F(1, 2), F(h, 4), 2),
+        "inverse": ("H sqrt(x/T)", F(1, 4), F(h, 2), F(1, 2)),
+        "composition": ("H(x/T)^3", F(1, 2), F(h, 8), 3),
+        "periodic": ("H sin(pi x/(2T))", F(1, 3), F(h, 2), None),
+    }[topic]
+    context = (
+        f"A dimmer delivers light output f(x) = {law} lumens for input x volts, 0 <= x <= T. "
+        "Both constants are positive. "
+        + (
+            "The measured response ends at the marked point."
+            if figure
+            else f"Here T = {a} and H = {h}."
+        )
+    )
+    if order is None:
+        add(
+            "period",
+            "If extended without restriction, what is the least positive period in volts?",
+            4 * a,
+            [
+                f"Use T = {a}",
+                "Set the change in angle to two pi",
+                "Solve for the full repeat interval",
+            ],
+            "The calibrated interval is a quarter wave.",
+        )
+    else:
+        add(
+            "gradient",
+            "Find the left derivative at the maximum calibrated input, in lumens per volt.",
+            F(h, a) * order,
+            [
+                f"Use H = {h} and T = {a}",
+                f"Apply the power rule with exponent {order}",
+                "Include the inner factor 1/T",
+            ],
+            "Evaluate the limiting slope of chords to the right endpoint.",
+        )
+    if parts == 6:
+        add(
+            "average",
+            "Find the mean rate of change across the entire calibration interval.",
+            F(h, a),
+            [
+                "Use both endpoint values",
+                "Divide the net rise by T",
+                "Report lumens per volt",
+            ],
+            "Integrate the derivative and divide by interval length.",
+        )
+    target = frac * a
+    add(
+        "inverse",
+        f"Find the least voltage for an output of at least {minimum} lumens. Explain uniqueness of the threshold.",
+        target,
+        [
+            f"Divide by H = {h}",
+            f"Obtain x/T = {frac}",
+            "The response increases strictly over the calibrated interval",
+        ],
+        "Substitute the proposed voltage and prove monotonicity on the restricted domain.",
+    )
+    # Reuse the reviewed delayed-composition mechanism without copying a source model.
+    degree = 2 if topic == "composition" else 1
+    expression = "n^2/T" if degree == 2 else "n"
+    change = f"A controller now maps a nonnegative setting n to voltage x = r({expression}), where r is a gain. "
+    if parts >= 5:
+        add(
+            "map",
+            change
+            + f"For r = 1 and n = {a}, find the output. Explain the order of composition.",
+            h,
+            [
+                "Apply the controller before f",
+                "This gives the maximum calibrated input",
+                "Evaluate f(T)",
+            ],
+            "Map the endpoint through both operations.",
+            "inverse",
+        )
+        change = ""
+    add(
+        "bound",
+        change
+        + "For r = 3/4, find the least real setting meeting the light threshold.",
+        F(target * 4, 3) if degree == 1 else f"{a} sqrt(2/3)",
+        [
+            f"Require input at least {target}",
+            "Undo the gain",
+            "Keep the least nonnegative solution",
+        ],
+        "Locate the controller preimage of the admissible voltage interval.",
+        "inverse",
+    )
+    legal = [
+        n
+        for n in range(a + 1)
+        if F(3, 4) * n**degree / a ** (degree - 1) >= target
+        and F(5, 4) * n**degree / a ** (degree - 1) <= a
+    ]
+    add(
+        "robust",
+        "The gain can vary anywhere in [3/4, 5/4]. List all whole-number settings that always meet the light threshold and stay within calibration. Justify your conclusion.",
+        ", ".join(map(str, legal)) or "None",
+        [
+            "Lowest gain gives the output constraint",
+            f"At highest gain require (5/4)({expression}) <= {a}",
+            "Intersect both bounds with the nonnegative integers",
+        ],
+        "Test the two extreme gains at each setting from zero to T. Higher settings exceed calibration.",
+        "bound",
+    )
+    return context, rule
 
 
 def applied(topic, seed, parts, marks, figure, parameter=None):
@@ -36,7 +159,11 @@ def applied(topic, seed, parts, marks, figure, parameter=None):
     def add(name, text, value, steps, alt, *deps):
         rows.append((name, text, str(value), steps, alt, deps))
 
-    if topic == "density":
+    evidence = ()
+    if topic in CALIBRATION:
+        context, rule = calibration(topic, a, h, figure, parts, add)
+        evidence = (rule.code,)
+    elif topic == "density":
         context = (
             "Delivery time X in minutes has density f(x) = k x^2 on [0, b] and zero elsewhere. "
             + (
@@ -297,6 +424,18 @@ def applied(topic, seed, parts, marks, figure, parameter=None):
             "Check neighbouring integers outwards until both sides fail by monotonicity.",
             "path",
         )
+    return assemble(
+        topic,
+        context,
+        rows,
+        parts,
+        marks,
+        Diagram(topic, a, h) if figure else None,
+        evidence,
+    )
+
+
+def assemble(topic, context, rows, parts, marks, chart, evidence):
     weights = [2] * parts
     for j in range(marks - 2 * parts):
         weights[-1 - j] += 1
@@ -313,9 +452,8 @@ def applied(topic, seed, parts, marks, figure, parameter=None):
                 "Check the revised constraint.",
             )
         )
-    chart = Diagram(topic, a, h) if figure else None
     question = Question(
-        Intent(topic, tuple(names), "High", ()),
+        Intent(topic, tuple(names), "Middle" if parts < 4 else "High", evidence),
         context,
         MathematicalModel((Condition(context, "printed model"),), chart),
         Assessment(tuple(prompts), tuple(keys)),

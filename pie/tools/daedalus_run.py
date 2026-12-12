@@ -1,11 +1,13 @@
 """Run the internal development protocol. No external or historical admission implied."""
 
 import json
+import re
 import sys
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 
+import pymupdf
 from vce_pie.oracle.choices import TOPICS, choice
 from vce_pie.oracle.daedalus import issue, plan, verify
 
@@ -23,11 +25,11 @@ def batch(dest):
                 ("motion", 5, 12, True, None),
                 ("optimisation", 6, 14, True, None),
                 ("piecewise", 4, 9, True, "excess"),
-                ("density", 6, 14, False, None),
-                ("motion", 4, 9, False, None),
-                ("optimisation", 5, 11, False, None),
+                ("binomial", 6, 14, True, None),
+                ("periodic", 4, 9, True, None),
+                ("inverse", 5, 11, False, None),
                 ("piecewise", 6, 14, True, "reserve"),
-                ("density", 5, 12, True, None),
+                ("composition", 5, 12, True, None),
             ]
         )
     ]
@@ -51,6 +53,29 @@ def batch(dest):
         (blind / f"{i + 1:02}.pdf").write_bytes(issue(q)[0])
 
 
+def visible_budget(data, req):
+    with pymupdf.open(stream=data, filetype="pdf") as doc:
+        text = " ".join(" ".join(p.get_text().split()) for p in doc)
+        if "DEVELOPMENT DRAFT" in text:
+            marks = (
+                [int(v) for v in re.findall(r"\[(\d+)\]", text)]
+                if req["form"] != "A"
+                else [int(re.search(r"(\d+) mark", text)[1])]
+            )
+            graph = any(len(p.get_drawings()) > 2 for p in doc)
+            name = {"A": "SECTION A", "B": "SECTION B", "E1": "EXAM 1"}[req["form"]]
+        else:
+            marks = list(map(int, re.findall(r"\[(\d+) marks?\]", text)))
+            graph = "Figure 1" in text
+            name = {"B": "Exam 2 / B", "E1": "Exam 1"}[req["form"]]
+        return (
+            name in text
+            and len(marks) == req["parts"]
+            and sum(marks) == req["marks"]
+            and graph == req["figure"]
+        )
+
+
 def challenge():
     raw = (ROOT / "docs/pie/reports/ORACLE-V-internal.json").read_bytes()
     digest = sha256(raw).hexdigest()
@@ -71,7 +96,18 @@ def challenge():
         try:
             item = plan(**req)
             entry.update(generated=True, requirement="PLANNED")
-            issue(item)
+            student, _ = issue(item)
+            with pymupdf.open(stream=student, filetype="pdf") as d:
+                pixels = sha256()
+                for page in d:
+                    pixels.update(page.get_pixmap(colorspace=pymupdf.csGRAY).samples)
+                entry["grey_sha256"] = pixels.hexdigest()
+            entry["requirement"] = (
+                "FORM / PARTS / MARKS / FIGURE"
+                if visible_budget(student, req)
+                else "MISMATCH"
+            )
+            entry["teaching_intent"] = "UNREVIEWED"
             entry.update(
                 local_math="LOCAL MATCH", pdf="LOCAL MATCH", status="LOCAL MATCH"
             )
@@ -95,6 +131,9 @@ def challenge():
         "protocol": "internal development",
         "digest": digest,
         "forms": counts,
+        "distinct_grey_editions": len(
+            {r["grey_sha256"] for r in results if "grey_sha256" in r}
+        ),
         "external": "NOT RUN",
         "rows": results,
     }
