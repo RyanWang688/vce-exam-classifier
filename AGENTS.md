@@ -99,3 +99,10 @@
 - git 不在 PATH 上，用 GitHub Desktop 自带的：`$env:LOCALAPPDATA\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`。
 - Python 用 `-I` 运行；读取语料的脚本不要放在语料目录里运行。
 - `index.html` 和 `README.md` 是 LF 换行，`tests/regression.js` 是 CRLF，改文件时保持原样。
+
+
+## VCE shared corpus · CC1 · ATHENA
+
+Only for RyanWang688/vce-exam-classifier on feature/pedagogical-intelligence-engine. For VCE corpus tasks read D:\workshop\vce-central\bin\CONTRACT.md first. From the project run D:\workshop\vce-central\bin\corpus.cmd ATHENA status and use that role only. The tracked fallback instructions are tools/central_corpus/CONTRACT.md. Use only verified authorised Dev objects. Never bypass the gateway, open sealed material or answer keys, upload protected content, or change frozen assets. Independent evaluation must be isolated from all corpus retrieval. If unavailable or mismatched, fail closed. Production HOLD.
+
+Automation must use D:\workshop\vce-corpus.cmd for reliable exit codes, with the same assigned role and arguments. The original bin\corpus.cmd status is for interactive discovery only. Require valid JSON with the expected role and version. On any failure stop.
