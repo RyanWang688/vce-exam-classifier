@@ -1,0 +1,20 @@
+{
+  "pages": 92,
+  "last_exact": 61,
+  "joint_exact": 57,
+  "joint_right_slots": 86,
+  "joint_rescued": 15,
+  "joint_lost": 19,
+  "sequence_exact": 61,
+  "sequence_right_slots": 89,
+  "sequence_rescued": 0,
+  "sequence_lost": 0,
+  "lexical_exact": 57,
+  "lexical_right_slots": 86,
+  "lexical_rescued": 16,
+  "lexical_lost": 20,
+  "shuffle_exact": 42,
+  "shuffle_right_slots": 70,
+  "shuffle_rescued": 12,
+  "shuffle_lost": 31
+}

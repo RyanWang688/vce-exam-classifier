@@ -1,0 +1,164 @@
+{
+  "version": "cc1-d7190edc0269-40731c7fc171",
+  "training": {
+    "papers": 20,
+    "digest": "c273f4d69863486ef61b35f71e37ffb54ddc132fb390787bd6c07c43d213743d",
+    "zero": 1,
+    "tasks": 400
+  },
+  "evaluation": {
+    "papers": 16,
+    "digest": "325c265a94ab2dc295549a0dfdae064905d015435a74b7a25abcab9237b16425",
+    "zero": 2,
+    "tasks": 407
+  },
+  "metrics": {
+    "form": {
+      "all": {
+        "n": 407,
+        "multi": 214,
+        "brier": 0.26562570207557135,
+        "correct": 214
+      },
+      "1": {
+        "n": 144,
+        "multi": 87,
+        "brier": 0.24045672365544477,
+        "correct": 87
+      },
+      "2": {
+        "n": 263,
+        "multi": 127,
+        "brier": 0.27940643550712363,
+        "correct": 127
+      }
+    },
+    "position": {
+      "all": {
+        "n": 407,
+        "multi": 214,
+        "brier": 0.26063982403111535,
+        "correct": 214
+      },
+      "1": {
+        "n": 144,
+        "multi": 87,
+        "brier": 0.2306496478785912,
+        "correct": 87
+      },
+      "2": {
+        "n": 263,
+        "multi": 127,
+        "brier": 0.2770603007077826,
+        "correct": 127
+      }
+    },
+    "words": {
+      "all": {
+        "n": 407,
+        "multi": 214,
+        "brier": 0.2212391622266505,
+        "correct": 264
+      },
+      "1": {
+        "n": 144,
+        "multi": 87,
+        "brier": 0.19738585479198156,
+        "correct": 96
+      },
+      "2": {
+        "n": 263,
+        "multi": 127,
+        "brier": 0.23429952827453002,
+        "correct": 168
+      }
+    },
+    "full": {
+      "all": {
+        "n": 407,
+        "multi": 214,
+        "brier": 0.2284246596981399,
+        "correct": 261
+      },
+      "1": {
+        "n": 144,
+        "multi": 87,
+        "brier": 0.20067397574782964,
+        "correct": 95
+      },
+      "2": {
+        "n": 263,
+        "multi": 127,
+        "brier": 0.24361895053024898,
+        "correct": 166
+      }
+    },
+    "shuffled": {
+      "all": {
+        "n": 407,
+        "multi": 214,
+        "brier": 0.2778120318766173,
+        "correct": 214
+      },
+      "1": {
+        "n": 144,
+        "multi": 87,
+        "brier": 0.26703953334356156,
+        "correct": 78
+      },
+      "2": {
+        "n": 263,
+        "multi": 127,
+        "brier": 0.2837102820239938,
+        "correct": 136
+      }
+    },
+    "nearest": {
+      "all": {
+        "n": 407,
+        "multi": 214,
+        "brier": 0.2652027027027027,
+        "correct": 242
+      },
+      "1": {
+        "n": 144,
+        "multi": 87,
+        "brier": 0.2465277777777778,
+        "correct": 91
+      },
+      "2": {
+        "n": 263,
+        "multi": 127,
+        "brier": 0.2754277566539924,
+        "correct": 151
+      }
+    },
+    "neutral": {
+      "all": {
+        "n": 407,
+        "multi": 214,
+        "brier": 0.25,
+        "correct": 214
+      },
+      "1": {
+        "n": 144,
+        "multi": 87,
+        "brier": 0.25,
+        "correct": 87
+      },
+      "2": {
+        "n": 263,
+        "multi": 127,
+        "brier": 0.25,
+        "correct": 127
+      }
+    }
+  },
+  "winning_papers": 13,
+  "eligible_papers": 14,
+  "worst_gain": -0.013823921676548723,
+  "mean_paper_gain": 0.03130872014277009,
+  "primary_pass": true,
+  "seconds": 7.104,
+  "cpu": 6.547
+}

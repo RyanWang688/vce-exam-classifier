@@ -245,6 +245,21 @@ def fingerprint(ids):
 
 
 @lru_cache(maxsize=1)
-def trained():
+def _fit_release():
     train, ids = dataset(authorised(), False)
-    return fit(train), fingerprint(ids)
+    key = fingerprint(ids)
+    if (
+        key != "c273f4d69863486ef61b35f71e37ffb54ddc132fb390787bd6c07c43d213743d"
+        or len(train) != 400
+    ):
+        raise ValueError("Unexpected training population")
+    return fit(train), key
+
+
+def trained():
+    try:
+        if _fit_release.cache_info().currsize:
+            authorised()
+        return _fit_release()
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        raise ValueError("CC1 版本、权限或学习样本校验未通过，已停止生成。") from exc

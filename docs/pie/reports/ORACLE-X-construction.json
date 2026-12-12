@@ -1,0 +1,288 @@
+{
+  "screen": {
+    "pages": 804,
+    "pages_with_paths": 731,
+    "pages_with_raster": 42,
+    "continuous_8_or_10": 700,
+    "historical_profiles": 0
+  },
+  "records": [
+    {
+      "seed": 7,
+      "stages": 4,
+      "budget": 10,
+      "plans": {
+        "full": [
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            false,
+            true,
+            false
+          ]
+        ],
+        "position": [
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            false,
+            false,
+            false
+          ]
+        ],
+        "no_learning": [
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            false,
+            false,
+            false
+          ]
+        ],
+        "shuffled": [
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            false,
+            false,
+            true
+          ]
+        ]
+      },
+      "answer_change": [
+        [
+          "-4",
+          "-4/3",
+          "20"
+        ],
+        [
+          "-4",
+          "-1",
+          "16"
+        ]
+      ],
+      "sufficient": 2,
+      "historical_contour_matches": 0
+    },
+    {
+      "seed": 19,
+      "stages": 5,
+      "budget": 11,
+      "plans": {
+        "full": [
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            false,
+            true,
+            true
+          ]
+        ],
+        "position": [
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            false,
+            false,
+            false
+          ]
+        ],
+        "no_learning": [
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            false,
+            false,
+            false
+          ]
+        ],
+        "shuffled": [
+          [
+            2,
+            1,
+            2
+          ],
+          [
+            false,
+            false,
+            true
+          ]
+        ]
+      },
+      "answer_change": [
+        [
+          "10",
+          "2/7",
+          "15/7"
+        ],
+        [
+          "10",
+          "1/7",
+          "2"
+        ]
+      ],
+      "sufficient": 2,
+      "historical_contour_matches": 0
+    },
+    {
+      "seed": 105,
+      "stages": 5,
+      "budget": 12,
+      "plans": {
+        "full": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "position": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            false,
+            false,
+            false
+          ]
+        ],
+        "no_learning": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            false,
+            false,
+            false
+          ]
+        ],
+        "shuffled": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            false,
+            false,
+            true
+          ]
+        ]
+      },
+      "answer_change": [
+        [
+          "-7/6",
+          "-5/8",
+          "13/8"
+        ],
+        [
+          "-1",
+          "-1/2",
+          "3/2"
+        ]
+      ],
+      "sufficient": 1,
+      "historical_contour_matches": 0
+    },
+    {
+      "seed": 791,
+      "stages": 5,
+      "budget": 11,
+      "plans": {
+        "full": [
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            false,
+            true,
+            true
+          ]
+        ],
+        "position": [
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            false,
+            false,
+            false
+          ]
+        ],
+        "no_learning": [
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            false,
+            false,
+            false
+          ]
+        ],
+        "shuffled": [
+          [
+            2,
+            1,
+            2
+          ],
+          [
+            false,
+            false,
+            true
+          ]
+        ]
+      },
+      "answer_change": [
+        [
+          "2",
+          "11/10",
+          "17/10"
+        ],
+        [
+          "2",
+          "1",
+          "8/5"
+        ]
+      ],
+      "sufficient": 2,
+      "historical_contour_matches": 0
+    }
+  ],
+  "elapsed": 8.026
+}

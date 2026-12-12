@@ -170,6 +170,29 @@ def from_intent(brief, seed):
     if type(seed) is not int or not 0 <= seed < 1000000:
         raise ValueError("种子超出范围。")
     text = brief.strip().removesuffix("。")
+    if text.startswith("让学生判断哪些观测足以确定总路程"):
+        from vce_pie.oracle.motion_transfer import parse, publish
+
+        stages, total = parse(text)
+        student, teacher, result = publish(seed, stages, total)
+        priority = tuple(sorted(result["marks"]))
+        review = (
+            "分值与后问优先顺序一致，仍待教师评审"
+            if result["marks"] == priority
+            else "分值与后问优先规则有分歧，请复核平均速度与路程的过程分"
+        )
+        return preview(
+            {
+                "level": f"运动与观测 · {stages} 段 · 5 问 {total} 分",
+                "matched": [
+                    "早期 Dev 卷估计分值倾向",
+                    review,
+                    "图像及三项测量逐项复算",
+                    "课堂研究稿 · 原创性待审",
+                ],
+            },
+            (student, teacher),
+        )
     if text.startswith(
         ("设计一份信息", "让学生区分个例", "考查哪些条件", "让学生找出最少")
     ):

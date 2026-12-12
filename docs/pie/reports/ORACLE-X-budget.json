@@ -1,0 +1,41 @@
+{
+  "all_pages": {
+    "pages": 92,
+    "tasks": 271,
+    "slots": 122,
+    "expected_random_exact": 32.83333333333333,
+    "last_exact": 61,
+    "last_right_slots": 89,
+    "first_exact": 10,
+    "first_right_slots": 34,
+    "full_exact": 55,
+    "full_right_slots": 84,
+    "position_exact": 46,
+    "position_right_slots": 74,
+    "words_exact": 58,
+    "words_right_slots": 86,
+    "shuffled_exact": 41,
+    "shuffled_right_slots": 68,
+    "no_choice_pages": 70
+  },
+  "no_exact_prompt_match": {
+    "pages": 66,
+    "tasks": 197,
+    "slots": 89,
+    "expected_random_exact": 23.316666666666663,
+    "last_exact": 43,
+    "last_right_slots": 65,
+    "first_exact": 7,
+    "first_right_slots": 25,
+    "full_exact": 39,
+    "full_right_slots": 61,
+    "position_exact": 31,
+    "position_right_slots": 52,
+    "words_exact": 40,
+    "words_right_slots": 61,
+    "shuffled_exact": 31,
+    "shuffled_right_slots": 52,
+    "no_choice_pages": 66,
+    "exact_word_sequence_overlap_pages": 30
+  }
+}
