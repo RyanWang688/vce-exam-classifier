@@ -40,6 +40,14 @@ img{width:100%;max-width:790px;display:block;margin:auto;box-shadow:0 2px 12px #
 <nav><button id="student">学生版</button><button id="teacher">教师版</button><a id="download" hidden>下载 PDF ↓</a></nav>
 <div role="status" id="status"></div>
 <footer>原创性待审 &nbsp; / &nbsp; NEXUS 整题验证未接通 &nbsp; / &nbsp; 仅限研发</footer>
+<details id="trace" hidden style="max-width:790px;background:white;padding:16px;margin:0 auto 18px">
+<summary style="cursor:pointer;font-weight:600">从试算过程设计追问</summary>
+<p id="evidence"></p><div class="row">
+<label>假设的卡片数量<select id="bag"></select></label>
+<label>试算概率<input id="answer" autocomplete="off" placeholder="输入精确分数"></label></div>
+<label>明确计入或排除的标签顺序<input id="steps" autocomplete="off" placeholder="可留空。例如 +12 -21"></label>
+<button id="probe">分析计数证据</button><p role="status" id="finding"></p>
+<small>仅用于合成试算，不要输入真实学生资料。结果仅保留在当前页面。</small></details>
 <img id="page" alt="当前试题的 PDF 第一页" hidden>
 </section></main>
 <script>
@@ -47,6 +55,7 @@ const [forms,topics]=/*CONFIG*/;
 const $=id=>document.getElementById(id), form=$('settings'),fields=form.elements
 let current,version=0
 function clearPreview(){
+ $('trace').hidden=true;$('trace').open=false;$('steps').value='';$('answer').value='';$('finding').textContent=''
  version++;current=null;$('page').hidden=true;$('download').hidden=true;$('download').removeAttribute('href');$('status').textContent='设置已更改，请重新生成。'
 }
 function help(){
@@ -87,9 +96,29 @@ form.onsubmit=async e=>{
  const res=await fetch('/author',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
  const data=await res.json();if(ticket!==version)return
  if(!res.ok)throw Error(data.error)
- current=data;status.textContent='本地复算一致 · '+data.level+'  /  '+(data.matched.join(' · ')||'使用表单设置');show('student')
+ current=data
+ if(data.experiment){
+   const ex=data.experiment
+   $('trace').hidden=false
+   $('evidence').textContent='对事件 '+ex.event+'，选择一个可行的数量组合，输入该组合下的试算结果。'
+   $('bag').replaceChildren(...ex.counts.map((v,i)=>new Option('('+v.join(', ')+')',i)))
+   $('steps').placeholder=ex.k===2?'可留空。例如 +12 -21':'可留空。例如 +123 -321'
+ }
+ status.textContent='本地复算一致 · '+data.level+'  /  '+(data.matched.join(' · ')||'使用表单设置');show('student')
  }catch(err){if(ticket===version){status.className='error';status.textContent=err.message}}
  finally{$('generate').disabled=false}
+}
+let check=0
+$('trace').oninput=()=>{check++;$('finding').textContent=''}
+$('probe').onclick=async()=>{
+ const ticket=++check, data=current
+ if(!data?.experiment)return
+ const ex=data.experiment
+ try{
+ const response=await fetch('/probe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({counts:ex.counts[Number($('bag').value)],k:ex.k,replace:ex.replace,answer:$('answer').value,steps:$('steps').value})})
+ const result=await response.json()
+ if(check===ticket&&data===current)$('finding').textContent=result.message||result.error
+ }catch{if(check===ticket&&data===current)$('finding').textContent='无法连接本地工作台。'}
 }
 configure();form.requestSubmit()
 </script></html>

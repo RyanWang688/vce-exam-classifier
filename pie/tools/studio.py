@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pymupdf
 from daedalus_run import visible_budget
-from vce_pie.oracle import draw_page, genesis
+from vce_pie.oracle import draw_page, genesis, trace_space
 from vce_pie.oracle.daedalus import issue, plan
 
 TOPICS = {
@@ -213,6 +213,12 @@ def author(payload):
                             "已核对选点必要性" if figure else "文字条件",
                         ],
                         "level": "抽卡实验",
+                        "experiment": {
+                            "counts": proof["initial"],
+                            "k": k,
+                            "replace": replace,
+                            "event": proof["events"][2],
+                        },
                     },
                     (student, teacher),
                 )
@@ -325,6 +331,30 @@ def preview(result, pages):
     return result
 
 
+def probe(payload):
+    counts, k, replace = (payload[x] for x in ("counts", "k", "replace"))
+    answer = payload["answer"].strip()
+    if not re.fullmatch(r"\d{1,5}(?:/[1-9]\d{0,4})?", answer):
+        raise ValueError("请输入整数或精确分数。")
+    working = []
+    for token in payload["steps"].split():
+        if not re.fullmatch(r"[+-][123]{2,3}", token):
+            raise ValueError("只接受带正负号的标签序列，用空格分隔。")
+        working.append((token[1:], token[0] == "+"))
+    r = trace_space.infer(counts, k, replace, answer, working)
+    if not r["candidates"]:
+        return {"message": "记录彼此冲突或超出当前计数模型。请核对算式，无法据此诊断。"}
+    msg = f"相容的计数方式有 {r['candidates']:,} 种。"
+    if "ask" in r:
+        msg += f"建议追问是否计入了顺序 {r['ask']}。未计入和计入分别剩 {r['split'][0]:,} 和 {r['split'][1]:,} 种。"
+    if r["unobservable"]:
+        msg += f"另有 {len(r['unobservable'])} 种顺序不可能发生。"
+    return {
+        "message": msg
+        + " 仅限可发生的顺序，每种顺序按全计或不计处理。无法判断真实理解程度。"
+    }
+
+
 class Studio(BaseHTTPRequestHandler):
     def reply(self, status, kind, data):
         self.send_response(status)
@@ -351,7 +381,7 @@ class Studio(BaseHTTPRequestHandler):
     def do_POST(self):
         host = f"127.0.0.1:{self.server.server_port}"
         if (
-            self.path != "/author"
+            self.path not in ("/author", "/probe")
             or self.headers.get("Host") != host
             or self.headers.get("Origin") != "http://" + host
             or self.headers.get_content_type() != "application/json"
@@ -361,7 +391,9 @@ class Studio(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length", "0"))
             if not 0 < n < 4096:
                 raise ValueError("请求过长。")
-            result = author(json.loads(self.rfile.read(n)))
+            result = (author if self.path == "/author" else probe)(
+                json.loads(self.rfile.read(n))
+            )
         except (
             TypeError,
             ValueError,

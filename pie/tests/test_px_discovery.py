@@ -55,3 +55,44 @@ class Publication(unittest.TestCase):
         result = publish(10, 3, False, "R", 13, 2, False)[2]
         self.assertEqual(len(result["deletions"]), 5)
         self.assertFalse(result["visual"])
+
+
+class TraceSpace(unittest.TestCase):
+    def test_all_subsets(self):
+        from collections import Counter
+        from itertools import product
+
+        from vce_pie.oracle.trace_space import infer, subtotal
+
+        # Enumerate all 512 events using independent labelled-card weights.
+        labels = [1, 2, 2, 3, 3, 3, 3]
+        frequencies = Counter(product(labels, repeat=2))
+        by_mass = Counter()
+        for bits in product([0, 1], repeat=9):
+            v = sum(a * b for a, b in zip(frequencies.values(), bits, strict=True))
+            by_mass[v] += 1
+        for numerator in range(50):
+            args = ((1, 2, 4), 2, True, Fraction(numerator, 49))
+            self.assertEqual(infer(*args)["candidates"], by_mass[numerator])
+            self.assertEqual(sum(subtotal(*args, "1").values()), by_mass[numerator])
+
+    def test_evidence(self):
+        from vce_pie.oracle.trace_space import infer
+
+        args = ((1, 6, 7), 2, True, "3/7")
+        self.assertEqual(infer(*args)["candidates"], 5)
+        self.assertEqual(infer(*args, [("12", False)])["candidates"], 3)
+        self.assertEqual(infer(*args, [("12", False), ("21", False)])["candidates"], 1)
+        self.assertEqual(
+            infer(*args, [("12", False), ("12", True)])["state"], "conflict"
+        )
+        self.assertEqual(infer((1, 6, 7), 2, False, "1/100")["state"], "outside")
+
+    def test_identity(self):
+        from vce_pie.oracle.trace_space import orbit
+
+        x = ["S = 2", "R = 0", "S = 4", "P = 9", "S = 3"]
+        y = ["R = 0", "P = 1", "S = 4", "S = 6", "P = 2"]
+        self.assertEqual(orbit(2, x), orbit(2, y))
+        y[2], y[4] = y[4], y[2]
+        self.assertNotEqual(orbit(2, x), orbit(2, y))
