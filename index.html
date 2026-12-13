@@ -3277,6 +3277,7 @@ async function resolveGlyphs(glyphs, context = {}) {
       chain.forEach((c, k) => {
         const ch = k === 0 ? set[0] : k === chain.length - 1 ? set[2] : c === middle ? set[1] : set[3];
         settle(c.glyph, ch); note(c.glyph, ch, 'ink-stack'); usedInk.add(c);
+        c.glyph.inkTop = c.top; c.glyph.inkBottom = c.bottom;
       });
     });
     // 横向同理：同一数学字体、同一基线、首尾相接的一串（至少 3 个、合计宽过 1.2 个字号）细墨迹字形（墨迹高不到 0.45 em、
@@ -4515,7 +4516,7 @@ function makeAtom(glyph) {
   return {
     // MT Extra 里的这个字形是写在字母下面的波浪号，不是箭头。
     ch: glyph.ch === ARROW_PIECE && /MT-?Extra/i.test(glyph.fontName) ? '˜' : glyph.ch,
-    ocrText: Boolean(glyph.ocrText), inkArrow: Boolean(glyph.inkArrow), x0: glyph.x0, x1: glyph.x1, y: glyph.y, size: glyph.size,
+    ocrText: Boolean(glyph.ocrText), inkArrow: Boolean(glyph.inkArrow), inkTop: glyph.inkTop, inkBottom: glyph.inkBottom, x0: glyph.x0, x1: glyph.x1, y: glyph.y, size: glyph.size,
     top: glyph.y - glyph.size * 0.72, bottom: glyph.y + glyph.size * 0.22,
     italic: Boolean(glyph.mathItalic) || Boolean(glyph.sheared) || /Italic|Oblique/i.test(glyph.fontName),
     bold: /Bold/i.test(glyph.fontName),
@@ -4549,8 +4550,11 @@ function mergeStacks(atoms) {
     const family = STACK_PIECES[(ends[0] || group[0]).ch];
     const first = group[0];
     const last = group[group.length - 1];
-    const top = first.y - first.size * 0.75;
-    const bottom = last.y + last.size * 0.25;
+    // HYPERION H1：墨迹拼装认出的段，括号的上下范围就是墨迹的上下沿（Cambria 的拼装段墨迹高出基线，按基线估算会把
+    // 顶行切到括号外面：QAT 2015 列向量的 7）。别的路径照旧估算。
+    const inked = first.inkTop !== undefined && last.inkBottom !== undefined && !(window.__adr2Off || {}).inkExtent;
+    const top = inked ? Math.min(first.inkTop, first.y - first.size * 0.75) : first.y - first.size * 0.75;
+    const bottom = inked ? Math.max(last.inkBottom, last.y + last.size * 0.25) : last.y + last.size * 0.25;
     rest.push({
       ch: family || '(', delim: family !== '∫', stacked: true, bold: false, italic: false,
       x0: Math.min(...group.map((a) => a.x0)), x1: Math.max(...group.map((a) => a.x1)),

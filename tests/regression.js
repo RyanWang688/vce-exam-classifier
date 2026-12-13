@@ -362,6 +362,9 @@
     // knownParse：Q11 的公式乱码在 base65 就已存在（同一字体的函数名、竖线未认出，另一问题）。
     // TITAN P1：MAV 2006 的 Mathematical Pi 字体（MMVariableA/B、MMRelation、MMArrow、MMaGreek）把括号、→、≤、∈、θ 排在 ASCII 码位上，
     // PDF 标注是 ] g ^ h 6 @ " # ! i r。按字形认；斜体 π 认不出时是 �（安全拒识），不能是 r。
+    { file: 'QAT/2015 QAT Exam 2.pdf', corpus: true, note: 'HYPERION H1：墨迹拼装的括号按墨迹上下沿定范围，顶行不被切掉', checks: [
+      { s: '2', n: 1, has: ['\\begin{bmatrix} 7 \\\\ 6 \\\\ 4 \\\\ \\frac{17}{2} \\end{bmatrix}'] },
+    ] },
     { file: 'TSSM/2006-tssm-exam-2.pdf', corpus: true, note: 'HYPERION H2：分段函数的列边界不落在表达式内部（不紧挨运算符）', checks: [
       { s: 'A', n: 7, lacks: ['(x-2)^{2} & +1'] },
     ] },
