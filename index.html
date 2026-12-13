@@ -3221,17 +3221,69 @@ async function resolveGlyphs(glyphs, context = {}) {
   });
   // APEX A3：标注可信的括号也可能是一个字形画成的高括号（Typst、新版 LaTeX 的数学字体尺寸变体：分段函数的 { 高 2.4 em，
   // 标注仍是普通的 {）。按墨迹的上下范围判断：超过 1.5 em 的才算，普通括号约 1 em。记下 tallInk，排版时当高括号（见 makeAtom）。
-  if (!(window.__adr2Off || {}).tallTrusted) {
-    const inked = new Map();
+  // HYPERION H1（墨迹证据）：标注只是声明，墨迹才是证据，而且对每个数学字形一视同仁，不管它之后走哪条识别路线。
+  // A3 只量了“直接按标注定下来”的括号，Cambria Math 的字形走另一条路线（unknown），同样 2.4 em 高的 { 没被量到（HB1）；
+  // Typst 的三行花括号由几段拼成，几段的标注是字母 B、C、D，引擎照标注输出了字母（虚构内容，HB1）。
+  // 所以：(1) 括号的墨迹高度用标注或最终结果判断，覆盖两条路线；(2) 数学字体里标注是字母、数字的字形，若形状最像括号的某一段，
+  // 改认作那一段，交给 mergeStacks 拼成高括号。每种（字体，字形）只量一次。
+  const inkOff = (window.__adr2Off || {}).inkEvidence;
+  const inked = new Map();
+  const inkOf = async (glyph) => {
+    const key = `${glyph.font}\n${glyph.fontChar}`;
+    if (!inked.has(key)) {
+      try { await document.fonts.load(`96px "${glyph.font}"`, glyph.fontChar); } catch (e) { /* 量不到就不算 */ }
+      inked.set(key, glyphSignature(glyph.font, glyph.fontChar));
+    }
+    return inked.get(key);
+  };
+  if (!inkOff) {
+    const PIECES = '⎧⎨⎩⎪⎫⎬⎭⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦';
     for (const glyph of glyphs) {
-      if (glyph.tallInk || !hasChar('()[]{}', glyph.ch || '') || [...(glyph.ch || '')].length !== 1 || /MathExtension|CMEX/i.test(glyph.fontName || '')) continue;
-      const key = `${glyph.font}\n${glyph.fontChar}`;
-      if (!inked.has(key)) {
-        try { await document.fonts.load(`96px "${glyph.font}"`, glyph.fontChar); } catch (e) { /* 量不到就不算高括号 */ }
-        const s = glyphSignature(glyph.font, glyph.fontChar);
-        inked.set(key, s && s.top + s.bottom > 1.5 ? { top: s.top, bottom: s.bottom } : null);
+      if (glyph.ch === undefined || !/^[0-9A-Za-z]$/.test(glyph.ch) || !/Math/i.test(glyph.fontName || '') || /MathExtension|CMEX/i.test(glyph.fontName || '')) continue;
+      const s = await inkOf(glyph);
+      if (!s) continue;
+      const seen = matchGlyph(s, GLYPH_REFS, false, '', {});
+      if (PIECES.includes(seen)) { settle(glyph, seen); note(glyph, seen, 'ink-piece'); }
+    }
+    // 拼装的高括号按几何认：同一数学字体、左右位置和宽度相同、墨迹上下相接或交叠的一列字形（至少 3 个、合计高过 2 个字号）
+    // 是一个括号的几段，不管标注是什么。种类看形状：有一段像 ⎨ / ⎬ 是花括号，否则看顶段像 ⎛ ⎡ 还是 ⎞ ⎤。
+    const column = [];
+    for (const glyph of glyphs) {
+      if (glyph.ch === undefined || !/^[0-9A-Za-z{}()[\]]$/.test(glyph.ch) || !/Math/i.test(glyph.fontName || '') || /MathExtension|CMEX/i.test(glyph.fontName || '')) continue;
+      const s = await inkOf(glyph);
+      if (s) column.push({ glyph, top: glyph.y - s.top * glyph.size, bottom: glyph.y + s.bottom * glyph.size, s });
+    }
+    const usedInk = new Set();
+    column.sort((a, b) => a.top - b.top).forEach((first) => {
+      if (usedInk.has(first)) return;
+      const chain = [first];
+      for (;;) {
+        const last = chain[chain.length - 1];
+        const next = column.find((c) => !usedInk.has(c) && !chain.includes(c) && c.glyph.font === first.glyph.font &&
+          Math.abs(c.glyph.x0 - first.glyph.x0) <= 0.6 && Math.abs((c.glyph.x1 - c.glyph.x0) - (first.glyph.x1 - first.glyph.x0)) <= 1 &&
+          c.top > last.top + 0.5 && c.top <= last.bottom + 1.5 && c.bottom > last.bottom);
+        if (!next) break;
+        chain.push(next);
       }
-      if (inked.get(key)) glyph.tallInk = inked.get(key);
+      if (chain.length < 3 || chain[chain.length - 1].bottom - first.top < first.glyph.size * 2) return;
+      const relaxed = (c) => matchGlyph(c.s, GLYPH_REFS, true, '', {});
+      const middle = chain.slice(1, -1).find((c) => '⎨⎬'.includes(relaxed(c)));
+      const topShape = relaxed(first);
+      const kind = middle ? (relaxed(middle) === '⎨' ? '{' : '}') : '⎛('.includes(topShape) ? '(' : '⎞)'.includes(topShape) ? ')' : '⎡['.includes(topShape) ? '[' : '⎤]'.includes(topShape) ? ']' : null;
+      if (!kind) return;
+      const set = { '{': '⎧⎨⎩⎪', '}': '⎫⎬⎭⎪', '(': '⎛⎜⎝⎜', ')': '⎞⎟⎠⎟', '[': '⎡⎢⎣⎢', ']': '⎤⎥⎦⎥' }[kind];
+      chain.forEach((c, k) => {
+        const ch = k === 0 ? set[0] : k === chain.length - 1 ? set[2] : c === middle ? set[1] : set[3];
+        settle(c.glyph, ch); note(c.glyph, ch, 'ink-stack'); usedInk.add(c);
+      });
+    });
+  }
+  if (!(window.__adr2Off || {}).tallTrusted) {
+    for (const glyph of glyphs) {
+      const label = inkOff ? (glyph.ch || '') : (glyph.ch !== undefined ? glyph.ch : glyph.clean || '');
+      if (glyph.tallInk || !hasChar('()[]{}', label) || [...label].length !== 1 || /MathExtension|CMEX/i.test(glyph.fontName || '')) continue;
+      const s = await inkOf(glyph);
+      if (s && s.top + s.bottom > 1.5) glyph.tallInk = { top: s.top, bottom: s.bottom };
     }
   }
   const found = new Map();
@@ -5158,7 +5210,15 @@ function applyDelimiters(atoms) {
         extra = labels.used;
       }
     } else if (!right && left.ch === '{') {
-      const body = rows.map((row) => renderRow(row.atoms)).join(' \\\\ ');
+      // 第二列左端：能自己分列的各行（最宽空白超过 0.7 个字号）里，空白后第一个字的左端，取中位数。
+      const starts = rows.map((row) => {
+        const items = buildItems(applyDelimiters([...row.atoms]));
+        let at = null; let widest = items.length ? items[0].size * 0.7 : 0;
+        items.forEach((item, i) => { if (i && item.x0 - items[i - 1].x1 > widest) { widest = item.x0 - items[i - 1].x1; at = item.x0; } });
+        return at;
+      }).filter((x) => x !== null).sort((a, b) => a - b);
+      const columnX = starts.length ? starts[Math.floor(starts.length / 2)] : null;
+      const body = rows.map((row) => renderRow(row.atoms, columnX)).join(' \\\\ ');
       tex = `\\begin{cases} ${body} \\end{cases}`;
     }
     if (!tex) return;
@@ -5593,13 +5653,18 @@ function atomsToTex(atoms) {
 }
 
 // 分段函数的一行：表达式和条件之间用 & 对齐。
-function renderRow(atoms) {
+function renderRow(atoms, columnX = null) {
   const items = buildItems(applyDelimiters(atoms));
   let split = -1;
   let widest = items.length ? items[0].size * 0.7 : 0;
   items.forEach((item, i) => {
     if (i && item.x0 - items[i - 1].x1 > widest) { widest = item.x0 - items[i - 1].x1; split = i; }
   });
+  // HYPERION H2：分段函数的第二列（条件）在各行左端对齐，列是整个分段的属性，不是每行各自的。别的行已经定出第二列的左端时，
+  // 本行在那里有词间空白就在那里分列（“3x+2  if x<4”：式子长，离 if 的空白不到 0.7 个字号，原来不分列）。
+  if (split < 0 && columnX !== null && !(window.__adr2Off || {}).casesColumn) {
+    split = items.findIndex((item, i) => i && Math.abs(item.x0 - columnX) <= item.size * 0.5 && item.x0 - items[i - 1].x1 >= item.size * WORD_GAP);
+  }
   const piece = (list) => {
     const words = [];
     list.forEach((item, i) => {

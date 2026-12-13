@@ -1,4 +1,6 @@
-r"""Score engine runs on HYPERION HB1 (see make_bench.py). Fixed before any engine version was run on the bench.
+r"""Score engine runs on HYPERION HB1 (see make_bench.py). v1 fixed before any engine version was run on the bench;
+v2 (2026-12-14) fixes three scorer misjudgments found by reading raw output, applied to every version alike
+(see docs/eval/OPERATION_TITAN_HYPERION_REPORT.md).
 
 Per question:
   structure  every has / has_any / lacks / rows / words / part / lacks_part check passes
@@ -33,12 +35,15 @@ def canon(t, delimiters=True):
     t = re.sub(r'\\(?:leq)(?![A-Za-z])', r'\\le', t); t = re.sub(r'\\(?:geq)(?![A-Za-z])', r'\\ge', t)
     t = re.sub(r'\\[dt]frac', r'\\frac', t)
     t = re.sub(r'\\(?:displaystyle|left|right)(?![A-Za-z])', '', t)
-    t = re.sub(r'\\(?:quad|qquad)(?![A-Za-z])|\\[,;! ]', '', t)
+    # v2: (?<!\\) so the row separator \\ followed by a space is not read as a control space
+    t = re.sub(r'\\(?:quad|qquad)(?![A-Za-z])|(?<!\\)\\[,;! ]', '', t)
     t = unwrap(t)
     if not delimiters:
         t = re.sub(r'\\[()\[\]]', '', t)
     t = re.sub(r'\s+', '', t)
-    t = re.sub(r'([\^_])\{([^{}\\])\}', r'\1\2', t)
+    t = re.sub(r'(?<!\\)\{([A-Za-z0-9])\}', r'\1', t)  # v2: {x}^{2} and x^2 are the same
+    # v2: Word writes a piecewise brace as \left\{ \begin{aligned} ... \right.
+    t = re.sub(r'\\\{\\begin\{aligned\}(.*?)\\end\{aligned\}\.?', r'\\begin{cases}\1\\end{cases}', t)
     return t
 
 
@@ -47,6 +52,7 @@ def prose(t):
 
 
 def alnum(t):
+    t = re.sub(r'\(?\b\d+\s*marks?\b\)?', '', t)  # v2: a marks annotation left in the text is page content, not invention
     t = t.replace('ℝ', 'R')
     t = re.sub(r'\\(' + OPS + r')(?![A-Za-z])', r' \1 ', t)
     t = re.sub(r'\\(?:begin|end)\{[A-Za-z*]+\}', '', t)
