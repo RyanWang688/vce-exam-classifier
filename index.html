@@ -1661,9 +1661,10 @@ function parseResult(data) {
 const QUESTION_LINE = /^Question\s+(\d+)\b(?![,;:])(?!.*\bcont(?:in|['’]?d\b))\s*(.*)$/i; // OCR 常把 continued 读成 continuec；有的卷子写 Cont’d。
 const PART_HEADING = /^Part\s+([A-Z])\s*[:|]\s*(.*)$/;
 // 页脚 “SECTION 2 – Question 1” 不是新的 Section。Section 的编号要单独成词（数字可以紧贴），正文 “Sections of the slide” 不是标题。
+// 续页标题 “Question 3 (continued)”“Question 1 continued”“Question 2 cont’d” 是页面附属文字（APEX A2：Kilbaha、MAV、ATHENA）。
 const SECTION_LINE = /^SECTION(?:\s+|(?=\d))([A-Z0-9])\b(?!.*\bcont(?:in|['’]?d\b))(?!\s*[–—-]\s*Question\b)/i;
 const END_LINE = /^End of (?:examination|question|multiple|section|paper|book)/i;
-const NOISE_LINE = /(?:do not write|^\d{4}\s+VCE\b|\b\d{4}\s+VCE\b.*\bExamination\b|^\d{4}\s+[A-Z]+\s+EXAM\b|continues on the next page|^continues? (?:over|on) (?:the )?(?:next )?page\.?$|^Part\s+[A-Z]:?\s*contin|^SECTION\b.*\bcont(?:in|['’]?d\b)|^SECTION\s*[A-Z0-9]\s*[–—-]\s*Question\s*\d+\s*$|[–—-]\s*contin\w*\s*$|\bpage \d+ of \d+\b|^page\s+\d+\s+of\b|^copyright|^©|^\d+$|turn over|^end$|^this page (?:is )?(?:intentionally )?(?:left )?blank\.?$)/i;
+const NOISE_LINE = /(?:^Question\s*\d+\s*\(?\s*(?:continued|cont['’]?d)\s*\)?\.?$|do not write|^\d{4}\s+VCE\b|\b\d{4}\s+VCE\b.*\bExamination\b|^\d{4}\s+[A-Z]+\s+EXAM\b|continues on the next page|^continues? (?:over|on) (?:the )?(?:next )?page\.?$|^Part\s+[A-Z]:?\s*contin|^SECTION\b.*\bcont(?:in|['’]?d\b)|^SECTION\s*[A-Z0-9]\s*[–—-]\s*Question\s*\d+\s*$|[–—-]\s*contin\w*\s*$|\bpage \d+ of \d+\b|^page\s+\d+\s+of\b|^copyright|^©|^\d+$|turn over|^end$|^this page (?:is )?(?:intentionally )?(?:left )?blank\.?$)/i;
 // 多道题共用一段材料：“Use the following information to answer Questions 1 and 2.”
 const SHARED_LINE = /^(?:Use the|The) following\b.*\bQuestions?\s+(\S+?)(?:\s*(?:and|to|,|[-–—])\s*(\S+?))?[.\s]*$/i;
 const MARKS_ONLY = /^(\d+)\s*marks?\.?$/i; // 有的卷子写成 “3marks”。
