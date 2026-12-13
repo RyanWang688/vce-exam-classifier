@@ -3294,7 +3294,7 @@ async function resolveGlyphs(glyphs, context = {}) {
         run.push(next);
       }
       if (run.length < 3 || run[run.length - 1].glyph.x1 - first.glyph.x0 < first.glyph.size * 1.2) return;
-      run.forEach((c) => { settle(c.glyph, ARROW_PIECE); note(c.glyph, ARROW_PIECE, 'ink-arrow'); inRun.add(c); });
+      run.forEach((c) => { settle(c.glyph, ARROW_PIECE); c.glyph.inkArrow = true; note(c.glyph, ARROW_PIECE, 'ink-arrow'); inRun.add(c); });
     });
   }
   if (!(window.__adr2Off || {}).tallTrusted) {
@@ -4502,7 +4502,7 @@ function makeAtom(glyph) {
   return {
     // MT Extra 里的这个字形是写在字母下面的波浪号，不是箭头。
     ch: glyph.ch === ARROW_PIECE && /MT-?Extra/i.test(glyph.fontName) ? '˜' : glyph.ch,
-    ocrText: Boolean(glyph.ocrText), x0: glyph.x0, x1: glyph.x1, y: glyph.y, size: glyph.size,
+    ocrText: Boolean(glyph.ocrText), inkArrow: Boolean(glyph.inkArrow), x0: glyph.x0, x1: glyph.x1, y: glyph.y, size: glyph.size,
     top: glyph.y - glyph.size * 0.72, bottom: glyph.y + glyph.size * 0.22,
     italic: Boolean(glyph.mathItalic) || Boolean(glyph.sheared) || /Italic|Oblique/i.test(glyph.fontName),
     bold: /Bold/i.test(glyph.fontName),
@@ -4649,7 +4649,8 @@ function applyArrows(atoms) {
       tex: `\\overrightarrow{${atomsToTex(letters)}}`, x0: Math.min(x0, ...letters.map((a) => a.x0)), x1: Math.max(x1, ...letters.map((a) => a.x1)),
       // HYPERION H1：箭头盒子放在被修饰字母的基线上。Word 的箭头几段与字母同基线；Typst 的箭头有自己抬高的基线，
       // 按箭头基线会让 \overrightarrow{AB} 单独成一行，句子里只剩 =3i−2j（HB1）。
-      ...((window.__adr2Off || {}).inkEvidence ? { y: piece.y, size: piece.size, top: piece.y - piece.size, bottom: piece.y + piece.size * 0.22 }
+      // 只用于墨迹拼出的箭头（tier2：Word / MathType 旧箭头一并改到字母基线，在真实向量题里好坏参半，未采用）。
+      ...((window.__adr2Off || {}).inkEvidence || !group.every((a) => a.inkArrow) ? { y: piece.y, size: piece.size, top: piece.y - piece.size, bottom: piece.y + piece.size * 0.22 }
         : { y: letters[0].y, size: letters[0].size, top: Math.min(piece.y - piece.size, ...letters.map((a) => a.top)), bottom: Math.max(piece.y + piece.size * 0.22, ...letters.map((a) => a.bottom)) }),
     }));
   });
