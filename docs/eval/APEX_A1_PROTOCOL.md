@@ -47,3 +47,16 @@
 ## 5. 回滚
 
 候选是一个独立提交；`git revert <候选提交>` 即可恢复。
+
+## 6. A2 增补（预登记，2026-12-13，在 A2 的 Dev 运行之前提交）
+
+- 发现：A1 之后，ATHENA exam-2 的 B1、B3、B4、B5 还有一处错误，都是续页标题 "Question N continued" 混进了小问。
+  - 同类混入在 base106 的 Dev 输出里有 23 道题，主要是 Kilbaha，也有 MAV、iARTV、SACE。
+- 修复：把整行只有 "Question N (continued)" / "Question N cont’d" 的续页标题算作页面附属文字。
+- 回归：Kilbaha 2005 Exam 2 Q3、ATHENA exam-2 B1/B5 在 A1 代码上失败（已记录），在 A2 代码上通过。
+- 门禁同第 4 节，在 A2 冻结提交上重跑：
+  - 全套回归；
+  - 第二级门禁；
+  - 一次有完整性证明的 Dev 全量运行（A1 的 Dev 主运行被中途停止，没有 `_run.json`）；
+  - 与 `b1e98fe` 逐题比较，新增类别 N（只删除了续页标题行）；
+  - 冻结分母核对。

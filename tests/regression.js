@@ -203,6 +203,14 @@
     // APEX（ATHENA ARCHITECT 学生卷，Typst + Libertinus Serif；合成卷、已参与开发，不是盲测）。
     // 1) 函数名识别跨过了词间空格：remains inside 里的 "s in" 被当成 sin、height and 里的 "t an" 被当成 tan，两个词粘成一个。
     // 2) 分值印在小问第一行右侧时，小问的续行被当成"下一问的共同背景"，挪进了下一问。
+    // APEX A2：续页标题 "Question 3 (continued)"、"Question 1 continued" 是页面附属文字，不能混进小问（Kilbaha、MAV、ATHENA）。
+    { file: '2005/[Specialist] 2005 Kilbaha Exam 2.pdf', corpus: true, note: 'APEX A2：续页标题不能混进小问', checks: [
+      { n: 3, lacks: ['Question3(continued)'] },
+    ] },
+    { file: '../athena/architect/exam-2.pdf', corpus: true, note: 'APEX A2：ATHENA 续页标题', checks: [
+      { s: 'B', n: 1, lacks: ['Question1continued'], partHas: { c: ['The sign remains inside'] } },
+      { s: 'B', n: 5, lacks: ['Question5continued'] },
+    ] },
     { file: '../athena/architect/exam-1.pdf', corpus: true, note: 'APEX：分值在首行的小问，续行不能挪到下一问', checks: [
       { n: 3, partHas: { a: ['their coordinates'] }, partLacks: { b: ['their coordinates'] } },
       { n: 5, partHas: { b: ['each resulting interval'] }, partLacks: { c: ['each resulting interval'] } },
