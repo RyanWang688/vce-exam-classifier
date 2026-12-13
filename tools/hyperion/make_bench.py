@@ -130,7 +130,8 @@ def items(rng):
         typ='The vector $arrow(A B) = 3 i - 2 j$ is given, i.e. its length is known. Find $|arrow(A B)|$.',
         doc=[('mixed', ['The vector ', r('AB=3i-2j'), ' is given, i.e. its length is known. Find ', r('|AB|'), '.'])],
         ref='The vector AB=3i-2j is given i e its length is known Find AB',
-        words=['its length is known']))
+        # v2 (before seeds 7-10): the arrow must survive; alnum alone cannot see invented dots or a lost accent
+        words=['its length is known'], has=[r'\overrightarrow{AB}=3i-2j']))
 
     out.append(dict(tag='words', marks=1,
         typ='The ball remains inside the basin while its height and speed vary; a cosine model of the login times is used.',
