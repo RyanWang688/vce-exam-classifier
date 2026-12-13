@@ -362,11 +362,19 @@
     // knownParse：Q11 的公式乱码在 base65 就已存在（同一字体的函数名、竖线未认出，另一问题）。
     // TITAN P1：MAV 2006 的 Mathematical Pi 字体（MMVariableA/B、MMRelation、MMArrow、MMaGreek）把括号、→、≤、∈、θ 排在 ASCII 码位上，
     // PDF 标注是 ] g ^ h 6 @ " # ! i r。按字形认；斜体 π 认不出时是 �（安全拒识），不能是 r。
+    { file: 'TSSM/2006-tssm-exam-2.pdf', corpus: true, note: 'HYPERION H2：分段函数的列边界不落在表达式内部（不紧挨运算符）', checks: [
+      { s: 'A', n: 7, lacks: ['(x-2)^{2} & +1'] },
+    ] },
+    { file: 'TSSM/2024-tssm-units-3-4-exam-2.pdf', corpus: true, note: 'HYPERION H1/H2：Word 拼装花括号认成分段函数；列边界不紧挨关系符', checks: [
+      { s: '1', n: 17, has: ['\\begin{cases} x^{3}-27,x\\le 2 \\\\ bx^{2}-15x-1, & x>2 \\end{cases}'], lacks: ['x\\le & 2'] },
+    ] },
     { file: 'MAV/2006 MAV Exam 2.pdf', corpus: true, note: 'TITAN P1：自定义编码数学字体按字形恢复', checks: [
       { s: '2', n: 2, has: ['f:[-5,5]\\to R', 'g(f(x))', '\\log _{e}(21)', 'r:[0,20]\\to R'], lacks: [']x', 'f]x', '6-5'] },
       { s: '1', n: 16, has: ['x\\in R\\setminus \\{\\frac{1}{2}\\}'], lacks: ['\\subset', 'x!R'] },
       { s: '1', n: 9, has: ['\\tan (2\\theta )'], lacks: ['2i)', '{4r}'] },
       { s: '1', n: 11, has: ["f'"], lacks: ['\\mathrm{l}'] },
+      // HYPERION：MathType 重编码字体的标注已被形状推翻，花括号不能按标注 ) 认（原样保留 �）。
+      { s: '2', n: 4, lacks: ['f(t)=)'] },
       // TITAN P1（base81 复核）：高括号组装成括号盒子后，(½)^{¼} 的分数指数前面是盒子，也要归到这一行；
       // 指数里的小括号组 e^{-(x²/2)} 按上下标归行，不按高括号的半高。
       { s: '1', n: 17, hasLine: ['D. \\((\\frac{1}{2})^{\\frac{1}{4}}+1+(\\frac{3}{2})^{\\frac{1}{4}}\\)'], lacks: ['\\begin{pmatrix}'] },

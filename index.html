@@ -3384,15 +3384,26 @@ async function resolveGlyphs(glyphs, context = {}) {
     }
     // HYPERION H1：形状认不出、但标注是括号且墨迹高过 1.5 em（上面量过，tallInk）的字形：标注和墨迹两项证据一致，认作这个括号
     // （Cambria Math 的三行花括号尺寸变体，HB1 种子 3）。
-    if (ch === UNKNOWN_GLYPH && glyph.tallInk && hasChar('()[]{}', glyph.clean || '') && [...(glyph.clean || '')].length === 1 && !(window.__adr2Off || {}).inkEvidence) { ch = glyph.clean; source = 'label+ink'; }
+    // 只是候选：同一字体里有标注被形状推翻（MathType 重编码字体，MAV 2006 的 ] 实为 (、g 实为 )），这个字体的标注就不可信，循环后再定。
+    const labelInk = ch === UNKNOWN_GLYPH && glyph.tallInk && hasChar('()[]{}', glyph.clean || '') && [...(glyph.clean || '')].length === 1 && !(window.__adr2Off || {}).inkEvidence;
     if (ch === UNKNOWN_GLYPH) source = 'rejected';
     const twin = settleBarTwin(ch, signature);
     if (twin !== ch) { ch = twin; source = `${source}+bar`; }
     // 按形状认成括号的高字形（标注被否决，或标注本来就不可信：埃塞俄比亚文、空白）：记下墨迹的上下范围，排版时当高括号（见 makeAtom）。
     // 同一行普通括号被拉到另一行的问题由 splitLines 的同基线合并处理（lineMerge）。
     const tall = (tallLabel || (!(window.__adr2Off || {}).tallUntrusted && !trusted && signature && signature.top - -signature.bottom > 1.05)) && hasChar('()[]{}', ch) ? { top: signature.top, bottom: signature.bottom } : null;
-    found.set(key, { ch, source, alternatives: info.alternatives || null, tall });
+    found.set(key, { ch, source, alternatives: info.alternatives || null, tall, font: glyph.font, label: glyph.clean || '', labelInk });
   }
+  // 标注是声明：同一字体里只要有一个标注被形状证据推翻（单个可见字符，形状认出的是别的字），这个字体的标注都不再作为证据。
+  const lyingFonts = new Set();
+  found.forEach((hit) => {
+    const label = (hit.label || '').normalize('NFKC');
+    if (/^shape/.test(hit.source) && [...label].length === 1 && /\S/.test(label) && hit.ch !== UNKNOWN_GLYPH
+      && hit.ch.normalize('NFKC').toLowerCase() !== label.toLowerCase()) lyingFonts.add(hit.font);
+  });
+  found.forEach((hit) => {
+    if (hit.labelInk && (!lyingFonts.has(hit.font) || (window.__adr2Off || {}).fontCredibility)) { hit.ch = hit.label; hit.source = 'label+ink'; hit.tall = hit.tall || null; }
+  });
   glyphs.forEach((glyph) => {
     if (glyph.ch !== undefined) return;
     const hit = found.get(`${glyph.font}\n${glyph.fontChar}`) || { ch: UNKNOWN_GLYPH, source: 'rejected', alternatives: null };
@@ -5679,6 +5690,9 @@ function atomsToTex(atoms) {
 }
 
 // 分段函数的一行：表达式和条件之间用 & 对齐。
+// H2 的语法约束：列的边界不会落在表达式内部，即不紧挨二元运算符或关系符（Dev：“(x-2)^2 & +1”“x\le & 2”）。
+const OPERATOR_START = /^\s*(?:[+\-=<>×÷±−]|\\(?:le|ge|leq|geq|ne|neq|times|div|pm|mp|cdot)(?![A-Za-z]))/;
+const OPERATOR_END = /(?:[+\-=<>×÷±−]|\\(?:le|ge|leq|geq|ne|neq|times|div|pm|mp|cdot))\s*$/;
 function renderRow(atoms, columnX = null) {
   const items = buildItems(applyDelimiters(atoms));
   let split = -1;
@@ -5689,7 +5703,8 @@ function renderRow(atoms, columnX = null) {
   // HYPERION H2：分段函数的第二列（条件）在各行左端对齐，列是整个分段的属性，不是每行各自的。别的行已经定出第二列的左端时，
   // 本行在那里有词间空白就在那里分列（“3x+2  if x<4”：式子长，离 if 的空白不到 0.7 个字号，原来不分列）。
   if (split < 0 && columnX !== null && !(window.__adr2Off || {}).casesColumn) {
-    split = items.findIndex((item, i) => i && Math.abs(item.x0 - columnX) <= item.size * 0.5 && item.x0 - items[i - 1].x1 >= item.size * WORD_GAP);
+    split = items.findIndex((item, i) => i && Math.abs(item.x0 - columnX) <= item.size * 0.5 && item.x0 - items[i - 1].x1 >= item.size * WORD_GAP
+      && ((window.__adr2Off || {}).columnGrammar || !(OPERATOR_START.test(itemsToTex([item])) || OPERATOR_END.test(itemsToTex([items[i - 1]])))));
   }
   const piece = (list) => {
     const words = [];
