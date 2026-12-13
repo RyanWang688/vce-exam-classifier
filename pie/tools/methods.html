@@ -30,7 +30,8 @@ img{display:block;width:min(97%,790px);margin:24px auto;box-shadow:0 5px 16px #1
 <p id="state" role="status"></p>
 <p>版本号改变二次函数参数与选择题选项顺序。水箱容量改变排水决策的临界时间。其他题目保持不变。</p>
 <p>内部校样。已生成的材料仍需教师审阅、独立求解与原创性核验。请仅向学生发放学生卷和附页。</p>
-<a id="jump" href="#design" onclick="setTimeout(()=>location.reload(),0)">按目标自主设计</a></aside>
+<a id="jump" href="#design" onclick="setTimeout(()=>location.reload(),0)">按目标自主设计</a>
+<p><a href="#assessment" id="unit" onclick="setTimeout(()=>location.reload(),0)">规划课堂测验</a></p></aside>
 <article>
 <nav><select id="book" aria-label="文档">
 <option value="exam-1">学生 · 第一卷</option><option value="exam-2">学生 · 第二卷</option>
@@ -74,6 +75,21 @@ if(design){el("jump").href="#original";el("jump").textContent="返回常规校�
  el('state').nextElementSibling.textContent='整卷保留既有题目。运动专题卷重新构造或适配 4 个题位。独立验证待完成。';
 }
 
+const assessment=location.hash==='#assessment';
+if(assessment){
+ el('unit').hidden=true;
+ document.querySelector('h1+p').textContent='生成英文专题测验和教师评分稿。题目按分值与学习目标组合，允许使用 CAS。';
+ form.innerHTML=`<input type="hidden" name="mode" value="assessment">
+ <label>希望辨别哪种理解？<select name="topic"><option value="gradient">乘积求导 · 算对了是否就懂了</option><option value="conditional">条件概率 · 分母为什么会改变</option><option value="none">常规练习 · 不加诊断题</option></select></label>
+ <label>侧重点<select name="focus"><option value="balanced">均衡安排</option><option value="calculus">函数与微积分</option><option value="probability">概率建模</option></select></label>
+ <div style="display:flex;gap:12px"><label>总分<input min="20" max="40" value="40" name="marks" type="number" required></label><label>版本<input min="0" max="9999" value="10" name="seed" type="number" required></label></div>
+ <label>读图题数<select name="visuals"><option>2</option><option>1</option></select></label>
+ <label>分组概率长题<select name="frame"><option value="no">不采用</option><option value="yes">允许采用人工设计框架</option></select></label>
+ <button>生成测验并检查</button>`;
+ book.innerHTML='<option value="student">学生测验</option><option value="teacher">教师评分稿</option>';
+ el('state').nextElementSibling.textContent='诊断题从多个解法得出相同答案的例子出发，改变一个条件，检验推理。部分组合可能无解。';
+ el('state').textContent='设置好要求后点击生成。首次读取授权规则需要一些时间。';
+}
 let docs=null,i=0;
 function view(index){
  if(!docs)return;
@@ -105,8 +121,12 @@ form.onsubmit=async e=>{
  const result=await r.json();if(!r.ok)throw Error(result.error);
  docs=result;view(data.mode==="olympus"&&book.value==="exam-1"?5:design&&book.value==='exam-2'?12:book.value==='exam-1'?2:0);
  el('state').textContent=(design?data.year+' 年练习材料':'版本 '+data.seed)+' 已完成版面预检。'
+ if(assessment){
+ const frame=result.plan.items.filter(r=>r[1]==='frame').reduce((n,r)=>n+r[2],0);
+ el('state').textContent=result.plan.items.length+' 题 · '+data.marks+' 分 · '+(result.plan.cases?result.plan.cases+' 组诊断数据':'常规练习')+'。分组概率长题 '+frame+' 分。采用预设教学与评分框架，版面预检通过，需教师复核。';
+ }
  }catch(err){reset();el('state').textContent='未能生成　'+err.message}
  finally{for(const item of form.elements)item.disabled=false}
 };
-form.requestSubmit();
+if(!assessment)form.requestSubmit();
 </script></html>

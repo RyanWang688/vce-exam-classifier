@@ -23,9 +23,24 @@ class Budget:
     seed: int = 1
     allow_frame: bool = True
     focus: str = "balanced"
+    excluded_curves: tuple = ()
 
 
-def designs(b):
+def curve_key(knots):
+    """Order of heights, including zero, modulo reflection and time reversal."""
+
+    def code(values):
+        levels = sorted(set(values) | {0})
+        return (levels.index(0), *(levels.index(x) for x in values))
+
+    return min(
+        code(tuple(sign * z for z in row))
+        for row in (knots, knots[::-1])
+        for sign in (-1, 1)
+    )
+
+
+def designs(b, reserved=0):
     if (
         b.focus not in ("balanced", "calculus", "probability")
         or b.visuals not in (1, 2)
@@ -37,7 +52,7 @@ def designs(b):
         (0, 1), (0, 1), (0, 6), (0, 6, 7, 8, 9, 10, 11, 12), (0, 13), (8, 9), (7, 0)
     ):
         if (
-            early + paired + poly + points + mixture + n + game != b.marks
+            reserved + early + paired + poly + points + mixture + n + game != b.marks
             or mixture
             and not b.allow_frame
         ):
@@ -69,17 +84,21 @@ def designs(b):
     return sorted(pool, reverse=True)
 
 
-def build(b, rules):
+def build(b, rules, *, additions=()):
+    # Only trusted internal renderers may supply blocks. Never accept raw client markup.
+    if len(additions) > 3 or len({name for name, _, _ in additions}) != len(additions):
+        raise ValueError("invalid contribution")
+    reserved = sum(q.total for _, _, q in additions)
     if not rules:
         raise ValueError("no authorised derivative evidence")
     attempts = []
     exhausted = False
-    for score, plan in designs(b):
+    for score, plan in designs(b, reserved):
         if exhausted and plan[-1]:
             attempts.append((plan, "same exhausted reward pool"))
             continue
         try:
-            books, log = realise(b, plan, rules)
+            books, log = realise(b, plan, rules, additions)
             return books, dict(
                 request=asdict(b), plan=plan, score=score, rejected=attempts, **log
             )
@@ -89,11 +108,11 @@ def build(b, rules):
     raise ValueError(f"abstain {attempts}")
 
 
-def realise(b, plan, rules):
+def realise(b, plan, rules, additions=()):
     early, paired, poly, points, mixture, n, game = plan
     rng = Random(b.seed)
     evidence = {}
-    items = []
+    items = list(additions)
     mc = []
     if early:
         mc.append(("diagnostic", diagnostic(b.seed, "slope", 3)[0]))
@@ -142,7 +161,12 @@ def realise(b, plan, rules):
             for shape in ((0, 1, 2, 1, 2), (1, 2, 0, 2, 0), (1, 2, 0, 2, 1))
         }
         counts, pool = representatives(True, request.turns, "B", (), False)
-        fresh = {key: w for key, w in pool.items() if w.shape not in prior}
+        fresh = {
+            key: w
+            for key, w in pool.items()
+            if w.shape not in prior
+            and (not b.excluded_curves or curve_key(w.knots) not in b.excluded_curves)
+        }
         evidence["excluded_graphs"] = len(pool) - len(fresh)
         selected, _ = rank(request, True, False, (), counts.copy(), fresh)
         if not selected:

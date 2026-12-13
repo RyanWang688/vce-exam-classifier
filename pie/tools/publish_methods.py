@@ -121,7 +121,16 @@ def synthesize(payload):
 def preview_edition(payload):
     import base64
 
-    files = synthesize(payload) if "mode" in payload else original_files(payload)
+    trace = None
+    if payload.get("mode") == "assessment":
+        from vce_pie.oracle.assessment_author import teacher
+        books, trace = teacher(payload)
+        files = {}
+        for name, (source, data, _) in books.items():
+            files[name + ".pdf"] = data
+            files["editable/" + name + ".typ"] = source.encode()
+    else:
+        files = synthesize(payload) if "mode" in payload else original_files(payload)
 
     def enc(raw):
         return base64.b64encode(raw).decode("ascii")
@@ -139,6 +148,8 @@ def preview_edition(payload):
                         for page in d
                     ],
                 }
+    if trace is not None:
+        result["plan"] = {"items": trace["provenance"], "cases": len(trace.get("contrast", {}).get("cases", []))}
     return result
 
 
