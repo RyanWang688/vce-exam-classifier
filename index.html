@@ -3219,6 +3219,21 @@ async function resolveGlyphs(glyphs, context = {}) {
     else if (blank || /^[\u0000-\u001f\ue000-\uf8ff\ufffd]/u.test(ch)) unknown.set(`${glyph.font}\n${glyph.fontChar}`, glyph);
     else settle(glyph, ch);
   });
+  // APEX A3：标注可信的括号也可能是一个字形画成的高括号（Typst、新版 LaTeX 的数学字体尺寸变体：分段函数的 { 高 2.4 em，
+  // 标注仍是普通的 {）。按墨迹的上下范围判断：超过 1.5 em 的才算，普通括号约 1 em。记下 tallInk，排版时当高括号（见 makeAtom）。
+  if (!(window.__adr2Off || {}).tallTrusted) {
+    const inked = new Map();
+    for (const glyph of glyphs) {
+      if (glyph.tallInk || !hasChar('()[]{}', glyph.ch || '') || [...(glyph.ch || '')].length !== 1 || /MathExtension|CMEX/i.test(glyph.fontName || '')) continue;
+      const key = `${glyph.font}\n${glyph.fontChar}`;
+      if (!inked.has(key)) {
+        try { await document.fonts.load(`96px "${glyph.font}"`, glyph.fontChar); } catch (e) { /* 量不到就不算高括号 */ }
+        const s = glyphSignature(glyph.font, glyph.fontChar);
+        inked.set(key, s && s.top + s.bottom > 1.5 ? { top: s.top, bottom: s.bottom } : null);
+      }
+      if (inked.get(key)) glyph.tallInk = inked.get(key);
+    }
+  }
   const found = new Map();
   const off = window.__glyphEngineOff || {}; // 调试：关掉第 50-B 轮的某一部分，比较前后结果。
   const witness = witnessForPage(glyphs, context.page); // AEGIS 候选（默认关闭）：跨文档字形证人，只用于引擎认不出或只能宽松匹配的字形。
@@ -4564,10 +4579,15 @@ function applyArrows(atoms) {
   return atoms.filter((a) => !used.has(a)).concat(boxes);
 }
 
-function tryRadical(rule, atoms) {
+function tryRadical(rule, atoms, rules = []) {
   const ruleY = (rule.y0 + rule.y1) / 2;
-  const root = atoms.find((a) => a.ch === '√' && Math.abs(a.x1 - rule.x0) <= 3.5 && ruleY >= a.y - a.size * 2.2 && ruleY <= a.y + a.size * 0.2);
+  const attaches = (r, a) => Math.abs(a.x1 - r.x0) <= 3.5 && (r.y0 + r.y1) / 2 >= a.y - a.size * 2.2 && (r.y0 + r.y1) / 2 <= a.y + a.size * 0.2;
+  const root = atoms.find((a) => a.ch === '√' && attaches(rule, a));
   if (!root) return null;
+  // APEX A3：根号里的分数（√(0.24/100)）的分数线比根号横线窄、先处理，左端也紧挨着 √ 字形，会被当成根号横线：
+  // 根号只收下分母，分子散成单独一行。同一个 √ 上方还有一条盖住这条线、左端更贴近 √ 的横线时，上面那条才是根号横线。
+  if (!(window.__adr2Off || {}).radicalTop && rules.some((r) => r !== rule && !r.used && !r.dashes && (r.y0 + r.y1) / 2 < ruleY - 1 &&
+    r.x1 >= rule.x1 - 0.5 && attaches(r, root) && Math.abs(root.x1 - r.x0) <= Math.abs(root.x1 - rule.x0) - 0.5)) return null;
   const inside = atoms.filter((a) => a !== root && centerX(a) > rule.x0 - 0.5 && centerX(a) < rule.x1 + 0.5 &&
     a.top >= ruleY - 2 && a.top <= ruleY + a.size * 1.3);
   if (!inside.length) return null;
@@ -4770,7 +4790,7 @@ function applyRules(atoms, rules, bars, radicals) {
     // 破折号字形串成的横线只能当分数线；组成分数时这些破折号字形一起用掉，否则原样保留。
     let hit = rule.radical ? tryDrawnRadical(rule, list)
       : rule.dashes ? tryFraction(rule, list.filter((a) => !rule.dashes.includes(a)), bars, rules)
-        : tryRadical(rule, list) || tryFraction(rule, list, bars, rules) || tryOverline(rule, list);
+        : tryRadical(rule, list, rules) || tryFraction(rule, list, bars, rules) || tryOverline(rule, list);
     // 破折号串证据弱：分子分母里出现括号、积分号这类结构符号，说明抓到了相邻结构（NEAP 2013 Q4：
     // 积分下限 π/2 的破折号把上一行的 “(”、上限 k 和 ∫ 当成分子，丢了 “(4 marks)”），不采用。
     if (hit && rule.dashes) {
@@ -5768,8 +5788,13 @@ function renderLine(items) {
     tail.forEach((item, i) => parts.push({ text: item.ch, spaced: i === 0 ? false : false }));
     math = [];
   };
+  // APEX A3：句号后面有真实的空格字形、下一个词以大写字母开头，是句子边界：前后两段公式不能连成一个（ATHENA ARCHITECT
+  // exam-2 B2e 的 “now q. B retains” 曾排成 \(q.\mathrm{B}\)）。小数点后面没有空格，不受影响。
+  const sentenceEnd = (prev, item) => !(window.__adr2Off || {}).sentenceBreak && prev && prev.ch === '.' && !prev.box && !hasScript(prev) &&
+    !item.box && /^[A-Z]$/.test(item.ch || '') && pageBlanks.some((b) => b.x0 >= prev.x1 - 1 && b.x1 <= item.x0 + 1 && Math.abs(b.y - item.y) < 2);
   flat.forEach(({ item, spaced }) => {
     if (item.kind === 'M' || item.box || hasScript(item) || item.accent) {
+      if (spaced && sentenceEnd(math[math.length - 1], item)) flushMath();
       item.spacedBefore = spaced;
       math.push(item);
     } else {
@@ -5918,7 +5943,12 @@ function mathRegions(atoms, layout, viewport) {
   });
   const ink = [
     ...atoms.map((a) => [a.top, a.bottom, a.x0, a.x1]),
-    ...layout.rules.map((r) => [r.y0, r.y1, r.x0, r.x1]),
+    // APEX A3：根号横线和它左端的 √ 字形是一个整体，横线的墨迹算到 √ 的底边：横线与根号里的内容之间的空白（√(0.24/100) 横线下
+    // 不到 1 pt 的缝）不能当选项之间的分界，否则横线被分进上一个选项，根号只剩分母（ATHENA ARCHITECT exam-2 A16 C）。
+    ...layout.rules.map((r) => {
+      const root = (window.__adr2Off || {}).radicalBand ? null : atoms.find((a) => a.ch === '√' && Math.abs(a.x1 - r.x0) <= 3.5 && r.y0 >= a.y - a.size * 2.2 && r.y0 <= a.y + a.size * 0.2);
+      return [r.y0, root ? Math.max(r.y1, root.bottom) : r.y1, r.x0, r.x1];
+    }),
     ...layout.radicals.map((r) => [r.y0, r.bottom, r.x0, r.x1]),
     ...(layout.brackets || []).map((r) => [r.y0, r.y1, r.x0, r.x1]),
     ...(layout.strokes || []).map((r) => [r.top, r.bottom, r.x0, r.x1]),
