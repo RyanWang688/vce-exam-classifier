@@ -3,7 +3,8 @@
 F  whitespace-only change, and every inserted space splits a function name (sin, tan, ...)
    that had glued two words together;
 C  the question's full text is unchanged but text moved between adjacent parts;
-FC both; OTHER anything else (must be reviewed against the page).
+FC both; N (A2) only "Question N (continued)" heading lines were removed, alone or with F/C (N+F, N+C, N+FC);
+OTHER anything else (must be reviewed against the page).
 
 Only aggregate counts and question keys are written; no exam text leaves the run directories.
 Usage: python -I -X utf8 tools/corpus/a1_compare.py --ref DIR --cand DIR [--split JSON --set dev] [--sets a.json,b.json] --out OUT.json
@@ -46,7 +47,24 @@ def splits_name(old, p):
     return any(old[p - k:p - k + len(f)] == f for f in NAMES for k in range(1, len(f)))
 
 
+CONTINUED = re.compile(r"^\s*Question\s*\d+\s*\(?\s*(?:continued|cont['’]?d)\s*\)?\.?\s*$", re.I)
+
+
+def drop_continued(q):
+    def keep(t):
+        return '\n'.join(l for l in (t or '').split('\n') if not CONTINUED.match(l))
+    return {**q, 'text': keep(q.get('text')), 'sub_parts': [{**p, 'text': keep(p.get('text'))} for p in q.get('sub_parts') or []]}
+
+
 def classify(a, b):
+    stripped = drop_continued(a)
+    if pieces(stripped) != pieces(a):
+        c = classify_core(stripped, b)
+        return 'N' if c == 'SAME' else 'OTHER' if c == 'OTHER' else 'N+' + c
+    return classify_core(a, b)
+
+
+def classify_core(a, b):
     pa, pb = pieces(a), pieces(b)
     full_a = squash(' '.join(t for _, t in pa))
     full_b = squash(' '.join(t for _, t in pb))

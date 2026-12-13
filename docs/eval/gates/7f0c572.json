@@ -1,0 +1,122 @@
+{
+ "commit": "7f0c572",
+ "tier1": {
+  "status": "PASS",
+  "unexpected_missing": [],
+  "cases_run": 165,
+  "cases_passed": 165,
+  "failed": [],
+  "missing_not_run": [
+   "mocksac.pdf",
+   "AURORA2.pdf",
+   "AURORA1.pdf",
+   "mocksac.docx"
+  ],
+  "paper_check_failures": 0,
+  "bank_check_failures": 0,
+  "note": "missing fixtures are neither run nor passed",
+  "log_sha256": "217a106c7dbde6513edd84990676c324668c2a719e302916fd1b1d9672073e43"
+ },
+ "tier2": {
+  "status": "PASS",
+  "reasons": [],
+  "run_id": "7f0c572-2026-12-12T233905465Z-10252",
+  "integrity": "ok",
+  "served_commit": "7f0c5722a1a540cc925eada5bf2e43157a29aacd",
+  "papers": 69,
+  "wall_seconds": 246,
+  "workers": 3,
+  "inputs_verified": true,
+  "ocr_cache": {
+   "dir": "ocr-cache",
+   "writes": 0,
+   "rejected_invalid": 0,
+   "existing_same": 0,
+   "existing_differs": 0
+  },
+  "reference": "base106",
+  "split_sha256": "7781b93239c2aaa421a8c6e8811961df7040bdae2252aad5588ef76a2bfbdc8a",
+  "inventory": {
+   "same_numbers": 69,
+   "marks_changed": 0,
+   "errors": 0,
+   "errors_new": 0,
+   "errors_fixed": 0
+  },
+  "changes": {
+   "dev:loss": 1,
+   "dev:order": 234,
+   "dev:structure": 1
+  },
+  "review": {
+   "required_high": 1,
+   "required_low_sampled": 30,
+   "low_total": 235,
+   "verdicts": {
+    "not_required": 205,
+    "improved": 31
+   }
+  },
+  "changed_dev_papers": [
+   "2000/[Specialist] 2000 Heffernan Exam 1.pdf",
+   "2004/[Specialist] 2004 MAV Exam 1.pdf",
+   "2005/[Specialist] 2005 Kilbaha Exam 2.pdf",
+   "2005/[Specialist] 2005 TSSM Exam 1.pdf",
+   "2011/Puffy/Puffy Publications 2011 - Specialist Maths Exam 1.pdf",
+   "2014/NEAP/SM Neap Exam 1 Question Booklet 2014.pdf",
+   "2017/NEAP/Specialist Maths NEAP Exam 2 Questions Booklet 2017.pdf",
+   "2019/TWM/2019-twm-exam-1.pdf",
+   "2019/Triumph/2019-triumph-a-exam-2.pdf",
+   "2023 Sample/specmath2-samp-w.pdf",
+   "2023/2023 Heffernan/2023 Specialist Maths Units 3 & 4 Exam 2.pdf",
+   "2024/2024 Insight/2024 TE_Specialist Maths 1_Q&As.pdf",
+   "2024/2024 MAV/2024 MAV Specialist Maths Trial Exam 2 FINAL.pdf",
+   "2025/2025-NHT-specialistmaths2.pdf",
+   "2026 - Methods Exam 1.pdf",
+   "AEA/2005 AEA  Exam 2.pdf",
+   "CSE/2006 CSE Exam 1.pdf",
+   "CSE/2006 CSE Exam 2.pdf",
+   "Elite/2019 Maths Methods 3 _ 4 (version 1)/2019 Methods 3 & 4 v1 Exam 2.pdf",
+   "Heffernan/2013 Heffernan Exam 2.pdf",
+   "Insight/2011 Insight Exam 1.pdf",
+   "Kilbaha/2007 Kilbaha Exam 2.pdf",
+   "Kilbaha/2009 Kilbaha Exam 2.pdf",
+   "MAV/1996-mav-exam-2.PDF",
+   "MAV/1997-mav-exam-1.PDF",
+   "MAV/1999-mav-exam-2.PDF",
+   "MAV/2000 MAV Exam 2.pdf",
+   "MAV/2016 MAV Exam 1.pdf",
+   "NEAP/2000-neap-exam-1.PDF",
+   "NEAP/2014 NEAP Exam 1.pdf",
+   "Puffy/Puffy Publications 2011 - Maths Methods Exam 1 v2.pdf",
+   "SACE/2007.pdf",
+   "SACE/Mathematical Methods - sample examination questions - 2.pdf",
+   "SACE/Sample examination questions.pdf",
+   "TSFX/2009 TSFX Exam 2.pdf",
+   "TSFX/2017-tsfx-exam-2.pdf",
+   "TSSM/2006-tssm-exam-1.pdf",
+   "TSSM/2009 TSSM Exam 2.pdf",
+   "TWM/TWM Publications Free Mathematical Methods Trial Examination 2.pdf",
+   "exampro (full tests and exams)/exampro-pp-119-129-set-1-exam-1.pdf",
+   "exampro (full tests and exams)/exampro-pp-130-150-set-1-exam-2.pdf",
+   "girton/2016-girton-exam-1.pdf",
+   "girton/2016-girton-exam-2.pdf",
+   "triumph/2019-triumph-a-exam-2.pdf",
+   "vcaa/2013mmcas2-w.pdf",
+   "vcaa/2014furmath1-w.pdf",
+   "vcaa/2019FM2-nht-w.pdf",
+   "vcaa/2020furmath2-w.pdf",
+   "vcaa/further1_assessrep_11.pdf",
+   "vcaa/genmath1-sample-w.pdf",
+   "vcaa/genmath2-sample-w.pdf",
+   "vcaa/mm1_assessrep12.pdf",
+   "vcaa/specmaths_ex2_assessrep_06.pdf"
+  ],
+  "reference_absent": {
+   "papers": [],
+   "dev_questions": 0
+  },
+  "detail_sha256": "68a057b2ce7dc7d4f8576d289a6a6377b5ca57a7142a3ea6d464fd5bdf2f0ed9",
+  "review_sha256": "72a2b3946651b79b17038dd9c4c42680f5161265bd3c899007ced23ffef85b03"
+ }
+}
