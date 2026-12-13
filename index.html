@@ -3392,17 +3392,19 @@ async function resolveGlyphs(glyphs, context = {}) {
     // 按形状认成括号的高字形（标注被否决，或标注本来就不可信：埃塞俄比亚文、空白）：记下墨迹的上下范围，排版时当高括号（见 makeAtom）。
     // 同一行普通括号被拉到另一行的问题由 splitLines 的同基线合并处理（lineMerge）。
     const tall = (tallLabel || (!(window.__adr2Off || {}).tallUntrusted && !trusted && signature && signature.top - -signature.bottom > 1.05)) && hasChar('()[]{}', ch) ? { top: signature.top, bottom: signature.bottom } : null;
-    found.set(key, { ch, source, alternatives: info.alternatives || null, tall, font: glyph.font, label: glyph.clean || '', labelInk });
+    found.set(key, { ch, source, alternatives: info.alternatives || null, tall, font: glyph.font, label: glyph.clean || '', labelInk,
+      inkBox: labelInk && signature ? { top: signature.top, bottom: signature.bottom } : null });
   }
-  // 标注是声明：同一字体里只要有一个标注被形状证据推翻（单个可见字符，形状认出的是别的字），这个字体的标注都不再作为证据。
+  // 标注是声明，声明的可信度按类别算：同一字体里有括号标注被形状证据推翻（MAV 2006 MathType：标注 ] 的字形其实是 (），
+  // 这个字体的括号标注就不再作为证据。别的类别被推翻不算（Typst 给没有码位的箭头头部随手标了 5，括号标注仍然可信）。
   const lyingFonts = new Set();
   found.forEach((hit) => {
     const label = (hit.label || '').normalize('NFKC');
-    if (/^shape/.test(hit.source) && [...label].length === 1 && /\S/.test(label) && hit.ch !== UNKNOWN_GLYPH
-      && hit.ch.normalize('NFKC').toLowerCase() !== label.toLowerCase()) lyingFonts.add(hit.font);
+    if (/^shape/.test(hit.source) && [...label].length === 1 && hasChar('()[]{}', label) && hit.ch !== UNKNOWN_GLYPH
+      && hit.ch.normalize('NFKC') !== label) lyingFonts.add(hit.font);
   });
   found.forEach((hit) => {
-    if (hit.labelInk && (!lyingFonts.has(hit.font) || (window.__adr2Off || {}).fontCredibility)) { hit.ch = hit.label; hit.source = 'label+ink'; hit.tall = hit.tall || null; }
+    if (hit.labelInk && (!lyingFonts.has(hit.font) || (window.__adr2Off || {}).fontCredibility)) { hit.ch = hit.label; hit.source = 'label+ink'; hit.tall = hit.tall || hit.inkBox; }
   });
   glyphs.forEach((glyph) => {
     if (glyph.ch !== undefined) return;
