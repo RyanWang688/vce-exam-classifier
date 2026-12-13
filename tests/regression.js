@@ -217,6 +217,15 @@
       { n: 6, partHas: { c: ['Justify your answer'] } },
       { n: 7, has: ['\\begin{cases} kx(2-x) & \\text{if}'] },
     ] },
+    { file: '../hyperion/hb1-s1-T-ncm-libertinus.pdf', corpus: true, note: 'HYPERION H1/H2：拼装的三行花括号（几段的标注是字母）；分段各行第二列对齐', checks: [
+      { n: 14, has: ['\\begin{cases} 6x & \\text{if}', '3-x & \\text{if}'], lacks: ['\\mathrm{D}_{\\mathrm{B}}'] },
+      { n: 9, has: ['3x+2 & \\text{if}'] },
+    ] },
+    { file: '../hyperion/hb1-s1-T-cambria.pdf', corpus: true, note: 'HYPERION H1：Cambria Math 的尺寸变体括号走另一条识别路线，也要量墨迹', checks: [
+      { n: 9, has: ['\\begin{cases} 3x+2 & \\text{if}'] },
+      { n: 3, has: ['\\begin{pmatrix} 3 & 8 \\\\ 7 & 3 \\end{pmatrix}'] },
+      { n: 11, has: ['\\left( 1+\\frac{1}{n} \\right)^{n}'] },
+    ] },
     { file: '../athena/architect/exam-2.pdf', corpus: true, note: 'APEX A3：根号里的分数；句号加空格是句子边界', checks: [
       { s: 'A', n: 16, has: ['\\sqrt{\\frac{0.24}{100}}'], lacks: ['{}_{\\sqrt{100}}'] },
       { s: 'B', n: 2, partHas: { e: ['\\(q\\). \\(\\mathrm{B}\\) retains'] }, partLacks: { e: ['q.\\mathrm{B}'] } },
