@@ -232,6 +232,9 @@
       { n: 3, has: ['\\begin{pmatrix} 3 & 8 \\\\ 7 & 3 \\end{pmatrix}'] },
       { n: 11, has: ['\\left( 1+\\frac{1}{n} \\right)^{n}'] },
     ] },
+    { file: '../athena/architect/exam-2.pdf', corpus: true, note: 'HYPERION H1：相邻几行各自的高括号不能拼成一个括号（拼装段必须相互重叠）', checks: [
+      { s: 'A', n: 1, has: ['C. \\(\\displaystyle [\\frac{3}{2},\\infty )\\)', 'D. \\(\\displaystyle (-\\infty ,\\frac{3}{2})\\)', 'E. \\(\\displaystyle [0,\\frac{3}{2}]\\)'] },
+    ] },
     { file: '../athena/architect/exam-2.pdf', corpus: true, note: 'APEX A3：根号里的分数；句号加空格是句子边界', checks: [
       { s: 'A', n: 16, has: ['\\sqrt{\\frac{0.24}{100}}'], lacks: ['{}_{\\sqrt{100}}'] },
       { s: 'B', n: 2, partHas: { e: ['\\(q\\). \\(\\mathrm{B}\\) retains'] }, partLacks: { e: ['q.\\mathrm{B}'] } },

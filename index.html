@@ -3263,7 +3263,8 @@ async function resolveGlyphs(glyphs, context = {}) {
         const last = chain[chain.length - 1];
         const next = column.find((c) => !usedInk.has(c) && !chain.includes(c) && c.glyph.font === first.glyph.font &&
           Math.abs(c.glyph.x0 - first.glyph.x0) <= 0.6 && Math.abs((c.glyph.x1 - c.glyph.x0) - (first.glyph.x1 - first.glyph.x0)) <= 1 &&
-          c.top > last.top + 0.5 && c.top <= last.bottom + 1.5 && c.bottom > last.bottom);
+          // 拼装段按设计相互重叠（实测 HB1、QAT：-1.2 到 -4.1pt）；相邻两行各自的括号之间有正的空隙（ATHENA A1 选项：+0.55 到 +0.82pt）。
+          c.top > last.top + 0.5 && c.top <= last.bottom + 0.25 && c.bottom > last.bottom);
         if (!next) break;
         chain.push(next);
       }
