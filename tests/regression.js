@@ -221,6 +221,12 @@
       { n: 14, has: ['\\begin{cases} 6x & \\text{if}', '3-x & \\text{if}'], lacks: ['\\mathrm{D}_{\\mathrm{B}}'] },
       { n: 9, has: ['3x+2 & \\text{if}'] },
     ] },
+    { file: '../hyperion/hb1-s1-T-ncm-libertinus.pdf', corpus: true, note: 'HYPERION H1：Typst 的拉长箭头由几段拼成（标注是 . / 数字），按几何认，放在字母基线上', checks: [
+      { n: 10, has: ['\\overrightarrow{AB}=3i-2j', '|\\overrightarrow{AB}|'], lacks: ['\\overrightarrow{.}'] },
+    ] },
+    { file: '../hyperion-fresh/hb1-s3-T-cambria.pdf', corpus: true, note: 'HYPERION H1：Cambria Math 三行花括号尺寸变体，形状认不出时标注与墨迹一致即可', checks: [
+      { n: 14, has: ['\\begin{cases} 7x & \\text{if}', '8-x & \\text{if}'] },
+    ] },
     { file: '../hyperion/hb1-s1-T-cambria.pdf', corpus: true, note: 'HYPERION H1：Cambria Math 的尺寸变体括号走另一条识别路线，也要量墨迹', checks: [
       { n: 9, has: ['\\begin{cases} 3x+2 & \\text{if}'] },
       { n: 3, has: ['\\begin{pmatrix} 3 & 8 \\\\ 7 & 3 \\end{pmatrix}'] },
