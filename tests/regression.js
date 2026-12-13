@@ -215,7 +215,11 @@
       { n: 3, partHas: { a: ['their coordinates'] }, partLacks: { b: ['their coordinates'] } },
       { n: 5, partHas: { b: ['each resulting interval'] }, partLacks: { c: ['each resulting interval'] } },
       { n: 6, partHas: { c: ['Justify your answer'] } },
-      { n: 7, has: ['\\begin{cases}'], known: true },
+      { n: 7, has: ['\\begin{cases} kx(2-x) & \\text{if}'] },
+    ] },
+    { file: '../athena/architect/exam-2.pdf', corpus: true, note: 'APEX A3：根号里的分数；句号加空格是句子边界', checks: [
+      { s: 'A', n: 16, has: ['\\sqrt{\\frac{0.24}{100}}'], lacks: ['{}_{\\sqrt{100}}'] },
+      { s: 'B', n: 2, partHas: { e: ['\\(q\\). \\(\\mathrm{B}\\) retains'] }, partLacks: { e: ['q.\\mathrm{B}'] } },
     ] },
     { file: '../athena/architect/exam-2.pdf', corpus: true, note: 'APEX：sin/tan 不能跨词识别；小问续行归属', checks: [
       { s: 'A', n: 20, words: ['has integer'], noWords: ['hasinteger'] },
