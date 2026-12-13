@@ -1,9 +1,12 @@
-"""APEX A1: classify every question whose text changed between a reference and a candidate bank run.
+r"""APEX A1: classify every question whose text changed between a reference and a candidate bank run.
 
 F  whitespace-only change, and every inserted space splits a function name (sin, tan, ...)
    that had glued two words together;
 C  the question's full text is unchanged but text moved between adjacent parts;
 FC both; N (A2) only "Question N (continued)" heading lines were removed, alone or with F/C (N+F, N+C, N+FC);
+A3 (formula structure), only when no letter or digit is gained or lost (TeX command names ignored):
+K  a piecewise brace newly forms \begin{cases}; R  a fraction newly sits inside a radical (\sqrt{\frac);
+S  only math delimiters and spaces changed (a math run split at a sentence boundary);
 OTHER anything else (must be reviewed against the page).
 
 Only aggregate counts and question keys are written; no exam text leaves the run directories.
@@ -56,7 +59,33 @@ def drop_continued(q):
     return {**q, 'text': keep(q.get('text')), 'sub_parts': [{**p, 'text': keep(p.get('text'))} for p in q.get('sub_parts') or []]}
 
 
+def alnum(q):
+    t = ' '.join(x for _, x in pieces(q))
+    t = re.sub(r'\\(?:begin|end)\{[A-Za-z*]+\}', '', t)
+    return sorted(re.sub(r'[^0-9A-Za-z]', '', re.sub(r'\\[A-Za-z]+', '', t)))
+
+
+def structural(a, b):
+    """A3 classes; None when the change gains or loses a letter/digit or matches no class."""
+    if alnum(a) != alnum(b):
+        return None
+    ta = ' '.join(x for _, x in pieces(a)); tb = ' '.join(x for _, x in pieces(b))
+    if tb.count('begin{cases}') > ta.count('begin{cases}'):
+        return 'K'
+    if tb.count('\\sqrt{\\frac') > ta.count('\\sqrt{\\frac'):
+        return 'R'
+    plain = lambda t: re.sub(r'\\[()]|\s+', '', t)
+    if plain(ta) == plain(tb):
+        return 'S'
+    return None
+
+
 def classify(a, b):
+    c = classify_a2(a, b)
+    return (structural(a, b) or c) if c == 'OTHER' else c
+
+
+def classify_a2(a, b):
     stripped = drop_continued(a)
     if pieces(stripped) != pieces(a):
         c = classify_core(stripped, b)
