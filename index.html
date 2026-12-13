@@ -3249,7 +3249,9 @@ async function resolveGlyphs(glyphs, context = {}) {
     // 是一个括号的几段，不管标注是什么。种类看形状：有一段像 ⎨ / ⎬ 是花括号，否则看顶段像 ⎛ ⎡ 还是 ⎞ ⎤。
     const column = [];
     for (const glyph of glyphs) {
-      if (glyph.ch === undefined || !/^[0-9A-Za-z{}()[\]]$/.test(glyph.ch) || !/Math/i.test(glyph.fontName || '') || /MathExtension|CMEX/i.test(glyph.fontName || '')) continue;
+      // 不看标注（同一种几段，在不同的字体子集里可能标成字母、� 或括号，HB1 种子 3–6），也不管它走哪条识别路线。
+      const label = glyph.ch !== undefined ? glyph.ch : glyph.clean || '';
+      if ([...label].length > 1 || !/Math/i.test(glyph.fontName || '') || /MathExtension|CMEX/i.test(glyph.fontName || '')) continue;
       const s = await inkOf(glyph);
       if (s) column.push({ glyph, top: glyph.y - s.top * glyph.size, bottom: glyph.y + s.bottom * glyph.size, s });
     }
@@ -3276,6 +3278,23 @@ async function resolveGlyphs(glyphs, context = {}) {
         const ch = k === 0 ? set[0] : k === chain.length - 1 ? set[2] : c === middle ? set[1] : set[3];
         settle(c.glyph, ch); note(c.glyph, ch, 'ink-stack'); usedInk.add(c);
       });
+    });
+    // 横向同理：同一数学字体、同一基线、首尾相接的一串（至少 3 个、合计宽过 1.2 个字号）细墨迹字形（墨迹高不到 0.45 em、
+    // 整个在基线以上）是拉长的箭头，几段交给 applyArrows 拼（Typst 的 \overrightarrow{AB}，几段标成 I、J、2、3、.，HB1）。
+    const thin = column.filter((c) => !usedInk.has(c) && c.s.top + c.s.bottom < 0.45 && c.s.bottom < -0.05).sort((a, b) => a.glyph.x0 - b.glyph.x0);
+    const inRun = new Set();
+    thin.forEach((first) => {
+      if (inRun.has(first)) return;
+      const run = [first];
+      for (;;) {
+        const last = run[run.length - 1];
+        const next = thin.find((c) => !inRun.has(c) && !run.includes(c) && c.glyph.font === first.glyph.font && Math.abs(c.glyph.y - first.glyph.y) < 0.5 &&
+          c.glyph.x0 > last.glyph.x0 + 0.1 && c.glyph.x0 <= last.glyph.x1 + 0.5);
+        if (!next) break;
+        run.push(next);
+      }
+      if (run.length < 3 || run[run.length - 1].glyph.x1 - first.glyph.x0 < first.glyph.size * 1.2) return;
+      run.forEach((c) => { settle(c.glyph, ARROW_PIECE); note(c.glyph, ARROW_PIECE, 'ink-arrow'); inRun.add(c); });
     });
   }
   if (!(window.__adr2Off || {}).tallTrusted) {
@@ -3363,6 +3382,9 @@ async function resolveGlyphs(glyphs, context = {}) {
       ch = witnessed;
       source = 'witness';
     }
+    // HYPERION H1：形状认不出、但标注是括号且墨迹高过 1.5 em（上面量过，tallInk）的字形：标注和墨迹两项证据一致，认作这个括号
+    // （Cambria Math 的三行花括号尺寸变体，HB1 种子 3）。
+    if (ch === UNKNOWN_GLYPH && glyph.tallInk && hasChar('()[]{}', glyph.clean || '') && [...(glyph.clean || '')].length === 1 && !(window.__adr2Off || {}).inkEvidence) { ch = glyph.clean; source = 'label+ink'; }
     if (ch === UNKNOWN_GLYPH) source = 'rejected';
     const twin = settleBarTwin(ch, signature);
     if (twin !== ch) { ch = twin; source = `${source}+bar`; }
@@ -4625,7 +4647,10 @@ function applyArrows(atoms) {
     letters.forEach((a) => used.add(a));
     boxes.push(makeBox({
       tex: `\\overrightarrow{${atomsToTex(letters)}}`, x0: Math.min(x0, ...letters.map((a) => a.x0)), x1: Math.max(x1, ...letters.map((a) => a.x1)),
-      y: piece.y, size: piece.size, top: piece.y - piece.size, bottom: piece.y + piece.size * 0.22,
+      // HYPERION H1：箭头盒子放在被修饰字母的基线上。Word 的箭头几段与字母同基线；Typst 的箭头有自己抬高的基线，
+      // 按箭头基线会让 \overrightarrow{AB} 单独成一行，句子里只剩 =3i−2j（HB1）。
+      ...((window.__adr2Off || {}).inkEvidence ? { y: piece.y, size: piece.size, top: piece.y - piece.size, bottom: piece.y + piece.size * 0.22 }
+        : { y: letters[0].y, size: letters[0].size, top: Math.min(piece.y - piece.size, ...letters.map((a) => a.top)), bottom: Math.max(piece.y + piece.size * 0.22, ...letters.map((a) => a.bottom)) }),
     }));
   });
   return atoms.filter((a) => !used.has(a)).concat(boxes);
