@@ -44,7 +44,40 @@ def canon(t, delimiters=True):
     t = re.sub(r'(?<!\\)\{([A-Za-z0-9])\}', r'\1', t)  # v2: {x}^{2} and x^2 are the same
     # v2: Word writes a piecewise brace as \left\{ \begin{aligned} ... \right.
     t = re.sub(r'\\\{\\begin\{aligned\}(.*?)\\end\{aligned\}\.?', r'\\begin{cases}\1\\end{cases}', t)
+    # v3: \vec{AB} and \overrightarrow{AB} are the same vector notation (Word's accent U+20D7 converts to \vec)
+    t = t.replace('\\vec{', '\\overrightarrow{')
+    # v3: a brace group around a whole parenthesised group, {(1+\frac{1}{n})}^{n}, is the same as (1+\frac{1}{n})^{n}
+    t = unbrace_groups(t)
     return t
+
+
+def unbrace_groups(t):
+    out, i = [], 0
+    while i < len(t):
+        if t.startswith('{(', i) and (i == 0 or t[i - 1] != '\\'):
+            depth, j = 0, i
+            while j < len(t):
+                depth += t[j] == '{'
+                depth -= t[j] == '}'
+                if depth == 0:
+                    break
+                j += 1
+            inner = t[i + 1:j]
+            if j < len(t) and inner.endswith(')') and balanced_paren(inner):
+                out.append(inner); i = j + 1; continue
+        out.append(t[i]); i += 1
+    return ''.join(out)
+
+
+def balanced_paren(s):
+    # s = '(' ... ')' and the first '(' closes at the very end
+    depth = 0
+    for k, ch in enumerate(s):
+        depth += ch == '('
+        depth -= ch == ')'
+        if depth == 0:
+            return k == len(s) - 1
+    return False
 
 
 def prose(t):

@@ -60,6 +60,11 @@ def delim(x, beg='(', end=')'):
     return f'<m:d><m:dPr><m:begChr m:val="{beg}"/><m:endChr m:val="{end}"/></m:dPr>{e(x)}</m:d>'
 
 
+def acc_vec(x):
+    # v3 (before seeds 31-34): Word's vector arrow is an accent with U+20D7 over the letters
+    return f'<m:acc><m:accPr><m:chr m:val="\u20d7"/></m:accPr>{e(x)}</m:acc>'
+
+
 def cases(rows):
     arr = '<m:eqArr>' + ''.join(e(a, r('&'), b) for a, b in rows) + '</m:eqArr>'
     return f'<m:d><m:dPr><m:begChr m:val="{{"/><m:endChr m:val=""/></m:dPr>{e(arr)}</m:d>'
@@ -128,7 +133,7 @@ def items(rng):
 
     out.append(dict(tag='sentence_counter', marks=1, counter=True,
         typ='The vector $arrow(A B) = 3 i - 2 j$ is given, i.e. its length is known. Find $|arrow(A B)|$.',
-        doc=[('mixed', ['The vector ', r('AB=3i-2j'), ' is given, i.e. its length is known. Find ', r('|AB|'), '.'])],
+        doc=[('mixed', ['The vector ', acc_vec(r('AB')) + r('=3i-2j'), ' is given, i.e. its length is known. Find ', r('|') + acc_vec(r('AB')) + r('|'), '.'])],
         ref='The vector AB=3i-2j is given i e its length is known Find AB',
         # v2 (before seeds 7-10): the arrow must survive; alnum alone cannot see invented dots or a lost accent
         words=['its length is known'], has=[r'\overrightarrow{AB}=3i-2j']))
