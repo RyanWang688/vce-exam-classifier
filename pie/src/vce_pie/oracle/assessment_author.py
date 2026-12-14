@@ -100,6 +100,30 @@ def generate(budget, topic, rules):
 
 
 def teacher(payload):
+    if payload.get("mode") == "written":
+        from .written_exam import written_exam
+
+        if (
+            set(payload) != {"mode", "seed", "domain", "answer", "decision"}
+            or not re.fullmatch("[0-9]{1,4}", payload["seed"])
+            or payload["domain"] not in ("rates", "proportions")
+            or any(payload[k] not in ("0", "1") for k in ("answer", "decision"))
+        ):
+            raise ValueError("请提供两个评分示例。")
+        try:
+            rules = rules_for_author()
+        except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as exc:
+            raise ValueError("教学证据未获确认，已停止。") from exc
+        try:
+            return written_exam(
+                rules,
+                int(payload["seed"]),
+                payload["domain"],
+                int(payload["answer"]),
+                int(payload["decision"]),
+            )
+        except ValueError as exc:
+            raise ValueError("此版本没有通过数学或出版检查，请更换版本。") from exc
     if (
         set(payload) != {"marks", "seed", "topic", "focus", "frame", "visuals", "mode"}
         or payload["mode"] != "assessment"

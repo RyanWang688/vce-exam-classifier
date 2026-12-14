@@ -122,7 +122,7 @@ def preview_edition(payload):
     import base64
 
     trace = None
-    if payload.get("mode") == "assessment":
+    if payload.get("mode") in ("assessment", "written"):
         from vce_pie.oracle.assessment_author import teacher
         books, trace = teacher(payload)
         files = {}

@@ -75,7 +75,13 @@ if(design){el("jump").href="#original";el("jump").textContent="返回常规校�
  el('state').nextElementSibling.textContent='整卷保留既有题目。运动专题卷重新构造或适配 4 个题位。独立验证待完成。';
 }
 
-const assessment=location.hash==='#assessment';
+const written=location.hash==='#written';
+const assessment=location.hash==='#assessment'||written;
+const navLink=document.createElement('a');
+navLink.href=written?'#assessment':'#written';
+navLink.textContent=written?'返回专题测验':'无技术工具练习卷';
+navLink.onclick=()=>setTimeout(()=>location.reload(),0);
+el('unit').parentNode.after(navLink);
 if(assessment){
  el('unit').hidden=true;
  document.querySelector('h1+p').textContent='生成英文专题测验和教师评分稿。题目按分值与学习目标组合，允许使用 CAS。';
@@ -89,6 +95,16 @@ if(assessment){
  book.innerHTML='<option value="student">学生测验</option><option value="teacher">教师评分稿</option>';
  el('state').nextElementSibling.textContent='诊断题从多个解法得出相同答案的例子出发，改变一个条件，检验推理。部分组合可能无解。';
  el('state').textContent='设置好要求后点击生成。首次读取授权规则需要一些时间。';
+}
+if(written){
+ document.querySelector('h1+p').textContent='第一卷练习 · 40 分 · 60 分钟。用两个评分示例确定解释题的给分条件。';
+ form.innerHTML=`<input type="hidden" name="mode" value="written">
+ <label>比较情境<select name="domain"><option value="rates">流量与时间</option><option value="proportions">人数与抽样概率</option></select></label>
+ <label>数值正确，没写计算。给结果分吗？<select name="answer" required><option value="">请选择</option><option value="1">给 1 分</option><option value="0">不给分</option></select></label>
+ <label>判断明确且正确，没有理由。给结论分吗？<select name="decision" required><option value="">请选择</option><option value="0">不给分</option><option value="1">给 1 分</option></select></label>
+ <label>版本<input type="number" name="seed" min="0" max="9999" value="7" required></label>
+ <button>生成练习卷和评分稿</button>`;
+ el('state').nextElementSibling.textContent='示例只影响比较题中的过程和结论要求。等价方法同分。学生版与教师版可分别下载。';
 }
 let docs=null,i=0;
 function view(index){
@@ -122,6 +138,10 @@ form.onsubmit=async e=>{
  docs=result;view(data.mode==="olympus"&&book.value==="exam-1"?5:design&&book.value==='exam-2'?12:book.value==='exam-1'?2:0);
  el('state').textContent=(design?data.year+' 年练习材料':'版本 '+data.seed)+' 已完成版面预检。'
  if(assessment){
+ if(written){
+ el('state').textContent=result.plan.items.length+' 题 · 40 分 · 已通过版面和局部数学回读，需教师复核。';
+ return;
+ }
  const frame=result.plan.items.filter(r=>r[1]==='frame').reduce((n,r)=>n+r[2],0);
  el('state').textContent=result.plan.items.length+' 题 · '+data.marks+' 分 · '+(result.plan.cases?result.plan.cases+' 组诊断数据':'常规练习')+'。分组概率长题 '+frame+' 分。采用预设教学与评分框架，版面预检通过，需教师复核。';
  }
