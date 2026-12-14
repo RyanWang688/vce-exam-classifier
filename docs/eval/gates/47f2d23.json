@@ -1,0 +1,20 @@
+{
+ "commit": "47f2d23",
+ "tier1": {
+  "status": "PASS",
+  "unexpected_missing": [],
+  "cases_run": 172,
+  "cases_passed": 172,
+  "failed": [],
+  "missing_not_run": [
+   "mocksac.pdf",
+   "AURORA2.pdf",
+   "AURORA1.pdf",
+   "mocksac.docx"
+  ],
+  "paper_check_failures": 0,
+  "bank_check_failures": 0,
+  "note": "missing fixtures are neither run nor passed",
+  "log_sha256": "68c4122bc1574fd607b9827539269e9877c1bc50aa97ea28255f8799bd325814"
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "commit": "1c66043",
+ "tier1": {
+  "status": "PASS",
+  "unexpected_missing": [],
+  "cases_run": 172,
+  "cases_passed": 172,
+  "failed": [],
+  "missing_not_run": [
+   "mocksac.pdf",
+   "AURORA2.pdf",
+   "AURORA1.pdf",
+   "mocksac.docx"
+  ],
+  "paper_check_failures": 0,
+  "bank_check_failures": 0,
+  "note": "missing fixtures are neither run nor passed",
+  "log_sha256": "125992ceff009b6c0a413c840516751dd37a54c0c12a082dd62e65f53e183591"
+ },
+ "tier2": {
+  "status": "PASS",
+  "reasons": [],
+  "run_id": "1c66043-2026-12-13T200447066Z-51700",
+  "integrity": "ok",
+  "served_commit": "1c660438a1fcf7dfb73cc49ff764722bf590f298",
+  "papers": 69,
+  "wall_seconds": 244,
+  "workers": 3,
+  "inputs_verified": true,
+  "ocr_cache": {
+   "dir": "ocr-cache",
+   "writes": 26,
+   "rejected_invalid": 0,
+   "existing_same": 0,
+   "existing_differs": 0
+  },
+  "reference": "apex3-tier2",
+  "split_sha256": "7781b93239c2aaa421a8c6e8811961df7040bdae2252aad5588ef76a2bfbdc8a",
+  "inventory": {
+   "same_numbers": 69,
+   "marks_changed": 0,
+   "errors": 0,
+   "errors_new": 0,
+   "errors_fixed": 0
+  },
+  "changes": {
+   "dev:structure": 6
+  },
+  "review": {
+   "required_high": 0,
+   "required_low_sampled": 6,
+   "low_total": 6,
+   "verdicts": {
+    "neutral": 4,
+    "improved": 2
+   }
+  },
+  "changed_dev_papers": [
+   "2011/Puffy/Puffy Publications 2011 - Specialist Maths Exam 1.pdf",
+   "Engage/2006-engage-e-exam-1.pdf",
+   "Puffy/Puffy Publications 2011 - Maths Methods Exam 1 v2.pdf",
+   "TSSM/2026 Maths Methods Unit 3 and 4 Trial Examination 1 - Question Book.pdf"
+  ],
+  "reference_absent": {
+   "papers": [],
+   "dev_questions": 0
+  },
+  "detail_sha256": "a1955c91067a092bcd2d2ba3814614fb950832b44f036e05db61cb1fe4a15d0c",
+  "review_sha256": "ec50da827256c41313a7a4572841b1769f0eacc6e3de2ad86f55ef13542fe777"
+ }
+}
