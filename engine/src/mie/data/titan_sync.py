@@ -117,7 +117,7 @@ def adapt_titan_bank_dir_to_v12_records(
         for q_idx, q in enumerate(qs):
             sec = str(q.get("section") or "-")
             qnum = str(q.get("question_number") or (q_idx + 1))
-            rec_id = f"{sha12}:{sec}:{qnum}"
+            rec_id = str(q.get("record_id") or f"{sha12}:{sec}:{qnum}")
             page = int(q.get("page") or 1)
             stem_txt = str(q.get("text") or "")
             raw_parts = q.get("sub_parts") or []
@@ -202,6 +202,7 @@ def adapt_titan_bank_dir_to_v12_records(
                     },
                     "assets": {},
                     "quality": {"flags": crop_flags, "kb_eligible": not has_flags and in_type == "vce"},
+                    "evidence": q.get("evidence"),
                     "verification": {
                         "warning_free": not has_flags,
                         "latex_syntax_ok": True,
@@ -389,3 +390,62 @@ class TitanContractSyncEngine:
             audit_chain_seq=audit_entry.seq,
             upstream_blockers=blockers,
         )
+
+
+def load_titan_evidence_slice_v1(
+    slice_path: str | Path,
+    *,
+    allowed_splits: tuple[str, ...] = ("dev",),
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Load & validate TITAN `evidence-slice/v1` JSONL without fabricating missing `source_ids`."""
+    sealed_names = {s.value for s in SEALED_SPLITS} | {"holdout", "blind", "blind_vcaa", "blind_itute"}
+    if any(sp in sealed_names for sp in allowed_splits):
+        raise DatasetLeakageError(f"Refusing sealed split in load_titan_evidence_slice_v1: {allowed_splits}")
+
+    p = Path(slice_path)
+    records: list[dict[str, Any]] = []
+    by_category: dict[str, int] = {}
+    verdict_counts: dict[str, int] = {}
+    structure_decisions: dict[str, int] = {}
+    uncertainty_total = 0
+    conflicts_total = 0
+    events_total = 0
+
+    for line in p.read_text(encoding="utf-8").splitlines():
+        line_s = line.strip()
+        if not line_s:
+            continue
+        rec = json.loads(line_s)
+        if rec.get("contract") != "evidence-slice/v1":
+            raise ValueError(f"Unsupported evidence slice contract: {rec.get('contract')}")
+        ds_set = str((rec.get("dataset") or {}).get("set") or "").strip().lower()
+        if ds_set not in allowed_splits:
+            raise DatasetLeakageError(f"Refusing evidence slice record with dataset.set={ds_set!r}")
+        records.append(rec)
+        cat = str((rec.get("sample") or {}).get("category") or "unknown")
+        by_category[cat] = by_category.get(cat, 0) + 1
+        verd = rec.get("verdict")
+        v_key = str(verd.get("status") if isinstance(verd, dict) else (verd or "unknown"))
+        verdict_counts[v_key] = verdict_counts.get(v_key, 0) + 1
+        for st in rec.get("structures") or []:
+            dec = str(st.get("decision") or "unknown")
+            structure_decisions[dec] = structure_decisions.get(dec, 0) + 1
+        unc = rec.get("uncertainty")
+        if isinstance(unc, dict) and any(bool(v) for v in unc.values()):
+            uncertainty_total += 1
+        elif isinstance(unc, list) and unc:
+            uncertainty_total += 1
+        confl = rec.get("conflicts") or []
+        conflicts_total += len(confl) if isinstance(confl, list) else 1
+        events_total += len(rec.get("events") or [])
+
+    summary = {
+        "records": len(records),
+        "sample_categories": by_category,
+        "verdicts": verdict_counts,
+        "structure_decisions": structure_decisions,
+        "records_with_uncertainty": uncertainty_total,
+        "total_conflicts": conflicts_total,
+        "total_events": events_total,
+    }
+    return records, summary

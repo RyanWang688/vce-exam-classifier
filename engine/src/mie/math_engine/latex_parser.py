@@ -775,6 +775,10 @@ def _latex_to_sympy_str(raw: str) -> str:
     s = s.replace(r"\pi", "pi").replace(r"\infty", "oo").replace("∞", "oo")
     for tex_g, py_g in _GREEK_REPLACEMENTS:
         s = s.replace(tex_g, py_g)
+    # Unwrap Word OMML braced bases (`{W}_{2}(t)` -> `W_{2}(t)`) & insert implicit product (`b{x}^{3}` -> `b*(x)^{3}`)
+    s = re.sub(r"(?<=\d)\{([A-Za-z][A-Za-z0-9]*)\}(?=\s*[_^])", r"*\1", s)
+    s = re.sub(r"(?<![\\A-Za-z0-9_^])\{([A-Za-z0-9]+)\}(?=\s*[_^])", r"\1", s)
+    s = re.sub(r"(?<![A-Za-z_])([A-Za-z0-9])\{([^{}]+)\}", r"\1*(\2)", s)
     # Normalize Greek, Latin & vector subscript identifiers cleanly (including `vec_r_{C}` / `P_{N}` / `\mu _{x}`)
     s = re.sub(r"\b([A-Za-z][A-Za-z0-9_]{0,12})\s*_\s*\{([A-Za-z0-9]{1,6})\}", r"\1_\2", s)
     s = re.sub(r"\b([A-Za-z][A-Za-z0-9_]{0,12})\s*_\s*([A-Za-z0-9])\b", r"\1_\2", s)

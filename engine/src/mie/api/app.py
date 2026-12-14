@@ -18,7 +18,7 @@ from mie.math_engine import MathVerificationEngine, SandboxedMathVerifier
 from mie.memory import MemoryRule, PersistentMemoryEngine
 from mie.reasoning import SolverInputQuestion
 from mie.retrieval import HybridMathRetrievalEngine, RetrievalQuery, RetrievalUsageContext
-from mie.service import PedagogicalMathService
+from mie.service import BlindSolveRequest, PedagogicalMathService
 
 
 @dataclass(frozen=True)
@@ -370,5 +370,12 @@ def create_app(
             payload.reasoning_steps,
             payload.final_answer,
         ).model_dump(mode="json")
+
+    @app.post("/v1/pedagogical/blind-solve")
+    def pedagogical_blind_solve(
+        payload: BlindSolveRequest,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        return pedagogical_service.blind_solve_student_document(payload).model_dump(mode="json")
 
     return app

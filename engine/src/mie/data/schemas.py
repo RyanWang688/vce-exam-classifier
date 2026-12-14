@@ -119,6 +119,8 @@ class VerificationEvidenceBundle(StrictModel):
     answers_status: Literal["not_assessed", "verified", "failed"] = "not_assessed"
     teacher_review_status: Literal["not_assessed", "approved", "rejected"] = "not_assessed"
     uncertainty_flags: list[str] = Field(default_factory=list)
+    titan_evidence_status: Literal["known_defect", "insufficient_evidence", "not_verified", "unprovided"] = "unprovided"
+    titan_defects: list[str] = Field(default_factory=list)
     contract_version: str = "legacy-bank/v2"
     policy_version: str = "admission-v1.0"
     kb_eligible_legacy_hint: bool | None = None

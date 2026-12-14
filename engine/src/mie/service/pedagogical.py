@@ -34,6 +34,12 @@ from mie.math_semantic.scientific import verify_dimensional_consistency
 from mie.reasoning.ir import QuestionSolveResult, SolverInputQuestion
 from mie.reasoning.solver import WholeQuestionSolverOrchestrator
 from mie.retrieval.engine import HybridMathRetrievalEngine, RetrievalQuery, RetrievalUsageContext
+from mie.service.blind_coordinator import (
+    ATHENA_STUDENT_DOCUMENT_VERSION,
+    BlindSolveRequest,
+    FrozenBlindSolveRecord,
+    IsolatedBlindSolveCoordinator,
+)
 
 PEDAGOGICAL_SERVICE_CONTRACT_VERSION = "pedagogical-math-service/v1.0"
 
@@ -215,6 +221,45 @@ class PedagogicalMathService:
         sr: QuestionSolveResult = self.solver.solve(question)
         return self._envelope_from_solve_result(question, sr)
 
+    def blind_solve_student_document(self, request: BlindSolveRequest | dict[str, Any]) -> MathServiceEnvelope:
+        """Endpoint 9 (`BlindSolve`): Isolated SAPIENCE blind-solve for student-visible documents."""
+        if isinstance(request, BlindSolveRequest):
+            req = request
+        elif isinstance(request, dict) and request.get("version") == ATHENA_STUDENT_DOCUMENT_VERSION:
+            req = BlindSolveRequest.from_student_document_v1(request)
+        else:
+            req = BlindSolveRequest.model_validate(request)
+
+        coordinator = IsolatedBlindSolveCoordinator()
+        record: FrozenBlindSolveRecord = coordinator.solve_one(req)
+        sr = record.solve_result
+        if sr.overall_status == "solved_verified":
+            level: ConfidenceOrProofLevel = "constraint_verified_derivation"
+            reason: str | None = None
+            c_ok = sr.constraint_fidelity_verified
+        elif sr.overall_status == "failed_verification":
+            level = "refused_unverifiable"
+            reason = sr.abstention_reason or sr.overall_status
+            c_ok = False
+        else:
+            level = "abstained_fail_closed"
+            reason = sr.abstention_reason or sr.overall_status
+            c_ok = False
+        lineage = [
+            record.problem_id,
+            *(f"{pr.label}:{pr.answer_latex}" for pr in sr.part_results),
+            *(f"theorem:{t}" for t in sr.theorems_used),
+        ]
+        return MathServiceEnvelope(
+            epistemic_status=record.epistemic_status,
+            confidence_or_proof_level=level,
+            constraints_preserved=c_ok,
+            assumptions=list(sr.reasoning_ir.domain_constraints),
+            evidence_lineage=lineage,
+            failure_or_abstention_reason=reason,
+            payload={"blind_solve_record": record.model_dump(mode="json")},
+        )
+
     def verify_solution(
         self,
         question: SolverInputQuestion,
@@ -368,7 +413,7 @@ class PedagogicalMathService:
                 top_k=top_k,
                 splits=safe_splits,
                 usage_context=RetrievalUsageContext.CURATED_SEARCH,
-                include_dev_diagnostic=True,
+                include_dev_diagnostic=False,
                 enable_mri3_reasoning=enable_mri3_reasoning,
             )
         )

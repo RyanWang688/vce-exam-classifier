@@ -92,6 +92,8 @@ class EvidenceDrivenAdmissionPolicy:
         answers_status: Literal["not_assessed", "verified", "failed"] = "not_assessed",
         teacher_review_status: Literal["not_assessed", "approved", "rejected"] = "not_assessed",
         uncertainty_flags: list[str] | None = None,
+        titan_evidence_status: Literal["known_defect", "insufficient_evidence", "not_verified", "unprovided"] = "unprovided",
+        titan_defects: list[str] | None = None,
         contract_version: str = "question-record/v1.1",
         kb_eligible_legacy_hint: bool | None = None,
     ) -> VerificationEvidenceBundle:
@@ -105,6 +107,8 @@ class EvidenceDrivenAdmissionPolicy:
             answers_status=answers_status,
             teacher_review_status=teacher_review_status,
             uncertainty_flags=list(uncertainty_flags or []),
+            titan_evidence_status=titan_evidence_status,
+            titan_defects=list(titan_defects or []),
             contract_version=contract_version,
             policy_version=POLICY_VERSION,
             kb_eligible_legacy_hint=kb_eligible_legacy_hint,
@@ -232,6 +236,26 @@ class EvidenceDrivenAdmissionPolicy:
                 decision_rationale="Failed source fidelity or mathematical semantics isolated to dev_diagnostic.",
             )
 
+        # 3b. TITAN evidence contract `known_defect` fail-closed isolation (trusted search blocked; dev diagnostic preserved)
+        if ev.titan_evidence_status == "known_defect":
+            if "titan_evidence_known_defect" not in reasons:
+                reasons.append("titan_evidence_known_defect")
+            for td in ev.titan_defects:
+                tag = f"titan_defect:{td}"
+                if tag not in reasons:
+                    reasons.append(tag)
+            return AdmissionDecision(
+                policy_version=self.policy_version,
+                contract_valid=True,
+                quality_tier=QualityTier.RAW_PARSED,
+                usage_tier=UsagePermissionTier.DEV_DIAGNOSTIC,
+                retrievable=False,
+                admitted_for_generation=False,
+                quarantined=True,
+                quarantine_reasons=reasons,
+                decision_rationale="Blocked from trusted retrieval and generation due to upstream titan-evidence/v1 known_defect.",
+            )
+
         # 4. Strict fail-closed check on source_fidelity (high confidence or attached answers CANNOT promote without this!)
         sf_verified = (
             ev.source_fidelity.status == "verified"
@@ -242,19 +266,23 @@ class EvidenceDrivenAdmissionPolicy:
         if not sf_verified:
             if "source_fidelity_not_verified" not in reasons:
                 reasons.append("source_fidelity_not_verified")
-            diag_flag = (not syntax_verified) or (not ev.warning_free) or any(
-                f.startswith(("formula-unparsed", "ocr-text", "crop-flagged", "damaged_latex:"))
-                for f in reasons
+            diag_flag = (
+                (not syntax_verified)
+                or (ev.structure_valid is False)
+                or any(
+                    f.startswith(("formula-unparsed", "ocr-text", "crop-flagged", "damaged_latex:", "text_layer_replacement_char"))
+                    for f in reasons
+                )
             )
             usage = UsagePermissionTier.DEV_DIAGNOSTIC if diag_flag else UsagePermissionTier.PENDING_HUMAN_REVIEW
-            # Warning-free VCE DEV questions remain searchable in CURATED_SEARCH/DEV_DIAGNOSTIC
-            # while strictly BLOCKED from generation RAG (admitted_for_generation=False)
+            # Warning-free VCE DEV questions awaiting source fidelity stay searchable in CURATED_SEARCH (`retrievable=True`)
+            # while damaged/unparsed items are quarantined to `DEV_DIAGNOSTIC` (`retrievable=False`, `admitted_for_generation=False`).
             return AdmissionDecision(
                 policy_version=self.policy_version,
                 contract_valid=True,
                 quality_tier=QualityTier.RAW_PARSED,
                 usage_tier=usage,
-                retrievable=True,
+                retrievable=(not diag_flag),
                 admitted_for_generation=False,
                 quarantined=True,
                 quarantine_reasons=reasons,

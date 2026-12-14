@@ -158,8 +158,17 @@ def _convert_contract_v1_record(
 
     doc = rec.get("document") or {}
     ds = rec.get("dataset") or {}
-    raw_set = str(ds.get("set") or default_split.value).strip().lower()
-    split = SPLIT_NAME_MAP.get(raw_set, default_split)
+    raw_set_opt = ds.get("set")
+    if raw_set_opt is not None and str(raw_set_opt).strip():
+        raw_set = str(raw_set_opt).strip().lower()
+        if raw_set not in SPLIT_NAME_MAP:
+            raise DatasetLeakageError(
+                f"Refusing unknown dataset split '{raw_set}' on record '{rec.get('record_id')}' (fail-closed)"
+            )
+        split = SPLIT_NAME_MAP[raw_set]
+    else:
+        raw_set = default_split.value
+        split = default_split
     if split in SEALED_SPLITS and not allow_sealed:
         raise DatasetLeakageError(
             f"Refusing sealed split record '{rec.get('record_id')}' ({raw_set}) during contract import"
@@ -215,6 +224,17 @@ def _convert_contract_v1_record(
     adm_blk = rec.get("admission") if isinstance(rec.get("admission"), dict) else {}
     q_flags = [str(f) for f in (qual.get("flags") or [])]
 
+    titan_ev_raw = rec.get("evidence")
+    titan_status: Any = "unprovided"
+    titan_defects: list[str] = []
+    if isinstance(titan_ev_raw, dict) and titan_ev_raw.get("schema") == "titan-evidence/v1":
+        raw_tstat = str(titan_ev_raw.get("question") or "not_verified").strip()
+        titan_status = raw_tstat if raw_tstat in ("known_defect", "insufficient_evidence", "not_verified") else "not_verified"
+        titan_defects = [str(d) for d in (titan_ev_raw.get("defects") or [])]
+        for td in titan_defects:
+            if td not in q_flags:
+                q_flags.append(td)
+
     try:
         conf_val: float | None = float(content["confidence"]) if content.get("confidence") is not None else None
         if conf_val is not None:
@@ -245,6 +265,8 @@ def _convert_contract_v1_record(
             answers_status=str(ver_blk.get("answers") or "not_assessed"),  # type: ignore[arg-type]
             teacher_review_status=str(ver_blk.get("teacher_review") or "not_assessed"),  # type: ignore[arg-type]
             uncertainty_flags=unc_flags,
+            titan_evidence_status=titan_status,
+            titan_defects=titan_defects,
             contract_version=f"{c_name or 'unknown'}.{c_minor or 0}",
             kb_eligible_legacy_hint=qual.get("kb_eligible"),
         )
@@ -260,6 +282,8 @@ def _convert_contract_v1_record(
             answers_status="not_assessed",
             teacher_review_status="not_assessed",
             uncertainty_flags=list(dict.fromkeys([*q_flags, "missing_v1_1_verification_evidence"])),
+            titan_evidence_status=titan_status,
+            titan_defects=titan_defects,
             contract_version=f"{c_name or 'question-record/v1'}.{c_minor or 0}",
             kb_eligible_legacy_hint=qual.get("kb_eligible"),
         )

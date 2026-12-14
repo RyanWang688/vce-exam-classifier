@@ -273,7 +273,7 @@ class WholeQuestionSolverOrchestrator:
     def _match_one_pair(self, cand_s: str, opt_s: str) -> bool:
         """Strictly compare a candidate math answer against an MC option string."""
         c_clean = cand_s.strip()
-        o_clean = opt_s.strip()
+        o_clean = re.sub(r"^[A-E]\s*[\.\):]\s*", "", opt_s.strip()).strip()
         if not c_clean or not o_clean:
             return False
         eq = self.verifier.verify_equivalence(c_clean, o_clean)
@@ -283,8 +283,11 @@ class WholeQuestionSolverOrchestrator:
         s_o = _domain_string_to_set(o_clean)
         if s_c is not None and s_o is not None and s_c == s_o:
             return True
-        pm_c = parse_math_expression(c_clean)
-        pm_o = parse_math_expression(o_clean)
+        try:
+            pm_c = parse_math_expression(c_clean)
+            pm_o = parse_math_expression(o_clean)
+        except Exception:
+            return False
         if pm_c.parse_ok and pm_o.parse_ok:
             obj_c, obj_o = pm_c.sympy_obj, pm_o.sympy_obj
             if isinstance(obj_c, sp.Equality) and not isinstance(obj_o, sp.Equality):

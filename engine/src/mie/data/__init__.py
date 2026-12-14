@@ -78,6 +78,7 @@ from mie.data.titan_sync import (
     TitanContractSyncEngine,
     adapt_titan_bank_dir_to_v12_records,
     load_split_v4_manifest,
+    load_titan_evidence_slice_v1,
 )
 
 __all__ = [
@@ -140,6 +141,7 @@ __all__ = [
     "ingest_claude_bank_export",
     "is_valid_topic",
     "load_split_v4_manifest",
+    "load_titan_evidence_slice_v1",
     "normalize_subject",
     "normalize_unit",
     "reevaluate_question_admission",

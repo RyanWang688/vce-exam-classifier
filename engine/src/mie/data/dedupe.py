@@ -690,6 +690,9 @@ class CorpusRelationshipAnalyzer:
                             )
                         )
 
+        structural_total = sum(
+            1 for e in edges if e.relationship_type == QuestionRelationshipType.STRUCTURAL_SIMILARITY
+        )
         return CorpusRelationshipGraph(
             algo_version=self.algo_version,
             identities=identities,
@@ -699,7 +702,7 @@ class CorpusRelationshipAnalyzer:
             exact_duplicate_groups=exact_groups,
             near_duplicate_links=near_dup_links,
             template_family_count=len(set(template_families.values())),
-            structural_links=struct_links,
+            structural_links=structural_total,
         )
 
 
