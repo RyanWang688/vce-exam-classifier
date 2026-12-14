@@ -1,0 +1,680 @@
+{
+ "note": "ABSOLUTE E3b: 40 Dev native-PDF questions drawn uniformly from 3ee363a output with seed absolute-real-1 before any Paddle run on them. Ids only.",
+ "pool": 9008,
+ "sample": [
+  {
+   "rel": "2008/MAV/2008 MAV Trial Exam 2.pdf",
+   "sha": "a3127005b2bb8dd4c44809db7731f9dda67f05fd71058a3431b6b8080bddde29",
+   "section": "Section 2",
+   "question_number": "5",
+   "regions": [
+    {
+     "page": 24,
+     "topRatio": 0.06122023067146536,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 25,
+     "topRatio": 0.04843946358787969,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 26,
+     "topRatio": 0.04844065139151196,
+     "cutBottom": 0.9410869591039209,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "NEAP/2006 NEAP Exam 2.pdf",
+   "sha": "d0fd3e3f29619f4b27d4bb9738b3c762b47ab40333d056a4523ab2733bc6abd3",
+   "section": "Section 2",
+   "question_number": "3",
+   "regions": [
+    {
+     "page": 18,
+     "topRatio": 0.07640629453681708,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 19,
+     "topRatio": 0.055154038004750584,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "TSSM/2009 TSSM Exam 2.pdf",
+   "sha": "04140b0e7c3df6fdf4c58d83a395207f413b194b8324432e4f2c72573d7217fb",
+   "section": "Section 2",
+   "question_number": "2",
+   "regions": [
+    {
+     "page": 13,
+     "topRatio": 0.5554545454545454,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 14,
+     "topRatio": 0.06583633333333333,
+     "cutBottom": 0.5468686868686868,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "MAV/2019 MAV MathsMethods Trial Exam 1.pdf",
+   "sha": "5a1ead939ea7f88127b328043267ab4c2be4be29b13e5b5da96bb8a47489fd3d",
+   "section": null,
+   "question_number": "5",
+   "regions": [
+    {
+     "page": 6,
+     "topRatio": 0.06537836682342882,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "Kilbaha/2015 KILBAHA Exam 2.pdf",
+   "sha": "48032eb654ec56e30e174ac169ec9aab16088d3e214855e4e2534b35e14862f6",
+   "section": "Section 1",
+   "question_number": "1",
+   "regions": [
+    {
+     "page": 4,
+     "topRatio": 0.2589646464646465,
+     "cutBottom": 0.50375,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "SACE/2009.pdf",
+   "sha": "68cb394cf392aa2035f84d0c97233fa0f0236800b14d57ef035526652d5c8d78",
+   "section": null,
+   "question_number": "12",
+   "regions": [
+    {
+     "page": 20,
+     "topRatio": 0.07643326325291908,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 21,
+     "topRatio": 0.0035634108969105228,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 22,
+     "topRatio": 0.0035634108969105228,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 23,
+     "topRatio": 0.0035634108969105228,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "2006/NEAP/2006 NEAP Trial Exam 2.pdf",
+   "sha": "2432e6cdc0d74affafec7c079668e413b3ce91b9050a5cf80323a68ab78cdb54",
+   "section": "Section 2",
+   "question_number": "5",
+   "regions": [
+    {
+     "page": 24,
+     "topRatio": 0.6085675011876487,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 25,
+     "topRatio": 0.055154038004750584,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 26,
+     "topRatio": 0.055154038004750584,
+     "cutBottom": 0.47956618052256555,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "2021/2021SM2-nht-w.pdf",
+   "sha": "9fc7ef94dae48e1ba90680703a9b0729ee889777f6eeb923e0a4138fb8564abf",
+   "section": null,
+   "question_number": "4",
+   "regions": [
+    {
+     "page": 4,
+     "topRatio": 0.518091080782525,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "vcaa/2024specmaths2-w.pdf",
+   "sha": "585deac9d6bcd6ea6bfdcf50eb3fa675c21572fcadbc1f3885a3b94134edc645",
+   "section": "Section B",
+   "question_number": "5",
+   "regions": [
+    {
+     "page": 20,
+     "topRatio": 0.06330762822454715,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 21,
+     "topRatio": 0.05251409139354706,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "Heffernan/2008 Heffernan Exam 2.pdf",
+   "sha": "2b8bbb4a2aa3631259a1f3b5f55a5e217be5dc96c979d52b87f3f7a0b79e559f",
+   "section": "Section 2",
+   "question_number": "5",
+   "regions": [
+    {
+     "page": 21,
+     "topRatio": 0.07984595073883763,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 22,
+     "topRatio": 0.06177804363040297,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 23,
+     "topRatio": 0.06177804363040297,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 24,
+     "topRatio": 0.06177804363040297,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 25,
+     "topRatio": 0.06177804363040297,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "Engage/2012 Engage Exam 2.pdf",
+   "sha": "7c3748be94e6ab01b1589e7c762507c66e1f149cb25d75dbdc05bfa588280d57",
+   "section": "Section A",
+   "question_number": "19",
+   "regions": [
+    {
+     "page": 5,
+     "topRatio": 0.7229024465558195,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "vcaa/2014furmath1-w.pdf",
+   "sha": "e54dd1d6bd1fb4e6b93f9da8b234bf56f2ff481c630f98429adb457a2c1f64f0",
+   "section": "Section E",
+   "question_number": "9",
+   "regions": [
+    {
+     "page": 27,
+     "topRatio": 0.059655106888361134,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 28,
+     "topRatio": 0.04590653206650826,
+     "cutBottom": 0.16539394299287424,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "QAT/2016-qats-exam-2.pdf",
+   "sha": "fc094805ecdf03d4728b071055e8c5b43b370b297cedb1c5bc0f36d481e7f21f",
+   "section": "Section A",
+   "question_number": "1",
+   "regions": [
+    {
+     "page": 3,
+     "topRatio": 0.31078434343434347,
+     "cutBottom": 0.6249510101010102,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "NEAP/2014 NEAP Exam 1.pdf",
+   "sha": "febbd81cb78501089f7ea29cd5bb9268f7408aedb66a611817bf6d711e4056cd",
+   "section": null,
+   "question_number": "6",
+   "regions": [
+    {
+     "page": 6,
+     "topRatio": 0.0751229918752094,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 7,
+     "topRatio": 0.0035634108969105228,
+     "cutBottom": 0.07941978754437355,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "TSSM/2019-tssm-exam-1.pdf",
+   "sha": "4843629a9506238c15e57e6cf64848b6bcd21d3261eeb65851ebf661c48ec8d3",
+   "section": null,
+   "question_number": "6",
+   "regions": [
+    {
+     "page": 6,
+     "topRatio": 0.574900505050505,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "Heffernan/2004 Heffernan Exam 1.pdf",
+   "sha": "82340e600441c6b97516848e6ba93a817801bc4bb8c64c407fab5abbae63fdb9",
+   "section": "Section A",
+   "question_number": "6",
+   "regions": [
+    {
+     "page": 4,
+     "topRatio": 0.3221577948039771,
+     "cutBottom": 0.6903767754308997,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "girton/2016-girton-exam-1.pdf",
+   "sha": "b4d2b956820d4ee799e931af2fa2663bb4121cc88a54ce36fed59c7f64997b13",
+   "section": "Section A",
+   "question_number": "10",
+   "regions": [
+    {
+     "page": 9,
+     "topRatio": 0.0816704675028506,
+     "cutBottom": 0.8170477004941087,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "2021/NEAP/2021-neap-exam-1.pdf",
+   "sha": "18e8b8da1224d92aa519e14ad1abe3a4534ceec8c07e94086f0e6105149e82b7",
+   "section": null,
+   "question_number": "9",
+   "regions": [
+    {
+     "page": 10,
+     "topRatio": 0.07809357517015288,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "2025/2025-NHT-specialistmaths2.pdf",
+   "sha": "83e87c492b441b567ddd954fe603cb5aa8cb956be43d329054e003cd146d9d36",
+   "section": "Section A",
+   "question_number": "17",
+   "regions": [
+    {
+     "page": 7,
+     "topRatio": 0.7190296371052267,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "Engage/2006-engage-d-exam-1.pdf",
+   "sha": "14e13346c9523c98cb1642ead9d49a42c96739448270ab23483becb4d4f84b93",
+   "section": null,
+   "question_number": "8",
+   "regions": [
+    {
+     "page": 8,
+     "topRatio": 0.08103347325100471,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "2005/[Specialist] 2005 Kilbaha Exam 1.pdf",
+   "sha": "74dff6bcd41d466db5a8cbc065ca68e28e2f398c11b71ab8927ca0fe8abdef41",
+   "section": "Section A",
+   "question_number": "22",
+   "regions": [
+    {
+     "page": 21,
+     "topRatio": 0.12163208660963107,
+     "cutBottom": 0.3835189286056164,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "TSSM/2006-tssm-exam-2.pdf",
+   "sha": "2fd69cdec2c56411bbfd992722f44b61eda2194f393a6ea7dda056734a89475b",
+   "section": "Section A",
+   "question_number": "4",
+   "regions": [
+    {
+     "page": 3,
+     "topRatio": 0.07034314436868676,
+     "cutBottom": 0.3213022020202021,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "NEAP/2013 NEAP Exam 1.pdf",
+   "sha": "5b7854aba569d57cb7dc2e310d711931e77b2582b0287afbb88655e0c0edbd0d",
+   "section": null,
+   "question_number": "1",
+   "regions": [
+    {
+     "page": 2,
+     "topRatio": 0.24653645090770843,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "NEAP/2010 NEAP Exam 1.pdf",
+   "sha": "666a3363180375df9ad099fd386a31a440d217a832233207d6ce39e2f3cd3cdd",
+   "section": null,
+   "question_number": "3",
+   "regions": [
+    {
+     "page": 4,
+     "topRatio": 0.07640629453681708,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "Kilbaha/2025_MM34_2Q.pdf",
+   "sha": "7e6379514048a9cc8bd138fa13b51a30b7541edc468b135a9bd620be0f6a58ba",
+   "section": null,
+   "question_number": "19",
+   "regions": [
+    {
+     "page": 10,
+     "topRatio": 0.542480167212959,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "NEAP/2000-neap-exam-1.PDF",
+   "sha": "9a4b300193498833b6641da9647d5acd440d4c2a9e49b4f56c7083a2019ff701",
+   "section": null,
+   "question_number": "10",
+   "regions": [
+    {
+     "page": 5,
+     "topRatio": 0.47359129106187925,
+     "cutBottom": 0.6566516424751719,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "TSSM/2009 (CAS) TSSM Exam 1.pdf",
+   "sha": "f5deb671974a4c8abf4150b6be1c40257f4ac35f08ca42ead55b9bbf44a38c6e",
+   "section": null,
+   "question_number": "1",
+   "regions": [
+    {
+     "page": 2,
+     "topRatio": 0.23446969696969702,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "2007/NEAP/2007 NEAP Trial Exam 1.pdf",
+   "sha": "8a8c21e83b6502d4e89f3398e6d682919be093481e8bd44cd39ff375d5df58e1",
+   "section": null,
+   "question_number": "2",
+   "regions": [
+    {
+     "page": 3,
+     "topRatio": 0.07640629453681708,
+     "cutBottom": 0.43331887173396694,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "Engage/2006-engage-e-exam-1.pdf",
+   "sha": "dc02b5a9ff667d9ff5f3642612653875d5f55bd51e623652b989b2cdab05270a",
+   "section": null,
+   "question_number": "10",
+   "regions": [
+    {
+     "page": 10,
+     "topRatio": 0.08103347325100471,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "2023/2023SM2-nht-w.pdf",
+   "sha": "2816ca03b8f397fdbb2008e0bfff04ad6f7c5706d3d49b83f1e5dbaa813b168f",
+   "section": null,
+   "question_number": "11",
+   "regions": [
+    {
+     "page": 7,
+     "topRatio": 0.05965482426445256,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "Insight/2006 Insight Exam 2.pdf",
+   "sha": "9084b2849af2d760610b3920919a5705287c2f61fdf63b39766338b4d5b021ec",
+   "section": "Section 1",
+   "question_number": "12",
+   "regions": [
+    {
+     "page": 8,
+     "topRatio": 0.5639426365795724,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "Heffernan/2021-heffernan-exam-1.pdf",
+   "sha": "0e20c0ba2500c9ec15444d567685dd86a73e10e45c3d05b37b00e45b9dac93e1",
+   "section": null,
+   "question_number": "2",
+   "regions": [
+    {
+     "page": 3,
+     "topRatio": 0.08108925007128592,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "NEAP/2017 NEAP Exam 2.pdf",
+   "sha": "aace64b52daf17f2af527741986f876f86373c281f9795971e725b30d7635f6d",
+   "section": "Section B",
+   "question_number": "1",
+   "regions": [
+    {
+     "page": 10,
+     "topRatio": 0.24334599049881234,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 11,
+     "topRatio": 0.05522529691211394,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "2002/[Specialist] 2002 Kilbaha Exam 1.pdf",
+   "sha": "556e063e2e662c7f7220dd4d5c9666d7265a92936e3eb821f80ad3ab053baaa9",
+   "section": "Section A",
+   "question_number": "5",
+   "regions": [
+    {
+     "page": 12,
+     "topRatio": 0.0478547979797979,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "vcaa/2022MM2-w.pdf",
+   "sha": "499bf79a2290347feb89d571f6160decd3562ece0b74adbd7f0f2f11a268d4be",
+   "section": "Section B",
+   "question_number": "1",
+   "regions": [
+    {
+     "page": 10,
+     "topRatio": 0.21138046538146316,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 11,
+     "topRatio": 0.0358118043924978,
+     "cutBottom": 1,
+     "shared": false
+    },
+    {
+     "page": 12,
+     "topRatio": 0.0358118043924978,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "2021/2021SM1-nht-w.pdf",
+   "sha": "fb8e289d18286e34a907f2dd42832533a30afa1b716b8bf200c3534a2714f126",
+   "section": null,
+   "question_number": "4",
+   "regions": [
+    {
+     "page": 6,
+     "topRatio": 0.05986542184846004,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "TSFX/2020-tsfx-exam-2.pdf",
+   "sha": "5173b0e26450d2f8bbc187023053fc9feebf86819e0bbb6c63f14f642ed1a52a",
+   "section": "Section A",
+   "question_number": "18",
+   "regions": [
+    {
+     "page": 9,
+     "topRatio": 0.3166219941070241,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "Kilbaha/2009 Kilbaha Exam 2.pdf",
+   "sha": "9fc40b0e6d6c6db66ff5fc830252eac31f2de447dc9d7d23281fe50e4651cbc8",
+   "section": "Section 1",
+   "question_number": "9",
+   "regions": [
+    {
+     "page": 8,
+     "topRatio": 0.4024593145508104,
+     "cutBottom": 0.6207015094391715,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "vcaa/2023FM1-nht-w.pdf",
+   "sha": "43d8a81b8285745bfe32ce1b4585360f93e731abbe002e3cb9f822e47ebdbaae",
+   "section": "Section B",
+   "question_number": "7",
+   "regions": [
+    {
+     "page": 19,
+     "topRatio": 0.05965494304481576,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  },
+  {
+   "rel": "2023/Insight/2023-insight-exam-2.pdf",
+   "sha": "b51d80ba4ff8b905189172f0d39bbe152b0be9f71d330266481eb2c15f072aac",
+   "section": "Section A",
+   "question_number": "8",
+   "regions": [
+    {
+     "page": 6,
+     "topRatio": 0.06314139110604328,
+     "cutBottom": 1,
+     "shared": false
+    }
+   ]
+  }
+ ]
+}
