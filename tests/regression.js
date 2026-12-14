@@ -365,6 +365,16 @@
     // knownParse：Q11 的公式乱码在 base65 就已存在（同一字体的函数名、竖线未认出，另一问题）。
     // TITAN P1：MAV 2006 的 Mathematical Pi 字体（MMVariableA/B、MMRelation、MMArrow、MMaGreek）把括号、→、≤、∈、θ 排在 ASCII 码位上，
     // PDF 标注是 ] g ^ h 6 @ " # ! i r。按字形认；斜体 π 认不出时是 �（安全拒识），不能是 r。
+    { file: 'QAT/2026-MME-VIC-U34-NA-EX2-QATS.docx', corpus: true, note: 'HYPERION H2（Word 公式）：等式数组每行能分成表达式 + 条件才是分段函数，列边界是作者打的空格或逗号', checks: [
+      { s: 'A', n: 16, has: ['\\begin{cases} \\frac{x-1}{15} & 1\\le x<4 \\\\ \\frac{11-x}{35} & 4\\le x\\le 11 \\\\ 0 & \\text{otherwise} \\end{cases}'] },
+      { s: 'B', n: 4, has: ['2.4 \\left( \\frac{1+e}{e} \\right){e}^{- \\frac{t-7}{7}} & 7\\le t<14'] },
+    ] },
+    { file: 'QAT/2025-MME-VIC-U34-NA-EX1-QATS.docx', corpus: true, note: 'HYPERION H2（Word 公式）：逗号分列', checks: [
+      { n: 8, has: ['\\begin{cases} ax-b{x}^{3}, & 0\\le x\\le p \\\\ 0, & elsewhere \\end{cases}'] },
+    ] },
+    { file: '2026/2026 QATS/2026-MSP-VIC-U34-NA-EX2-QATS.docx', corpus: true, note: 'HYPERION H2（Word 公式）：参数方程组没有条件列，不是分段函数', checks: [
+      { s: 'A', n: 9, has: ['\\begin{aligned}x={\\cos }^{5} t'], lacks: ['\\begin{cases}'] },
+    ] },
     { file: 'QAT/2015 QAT Exam 2.pdf', corpus: true, note: 'HYPERION H1：墨迹拼装的括号按墨迹上下沿定范围，顶行不被切掉', checks: [
       { s: '2', n: 1, has: ['\\begin{bmatrix} 7 \\\\ 6 \\\\ 4 \\\\ \\frac{17}{2} \\end{bmatrix}'] },
     ] },

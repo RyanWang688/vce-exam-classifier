@@ -1305,8 +1305,52 @@ function ommlDelimiter(n) {
     const named = { '{': '\\{', '}': '\\}', '|': '|', '‖': '\\|', '⌊': '\\lfloor ', '⌋': '\\rfloor ', '⌈': '\\lceil ', '⌉': '\\rceil ', '〈': '\\langle ', '〉': '\\rangle ', '⟨': '\\langle ', '⟩': '\\rangle ' };
     return named[c] || c;
   };
+  if (begin === '{' && end === '' && !(window.__adr2Off || {}).ommlCases) {
+    const cases = ommlCases(n);
+    if (cases) return cases;
+  }
   const body = kids(n, 'm:e').map(ommlChildren).join(separator === null ? ',' : separator);
   return `\\left${mark(begin, '(')} ${body} \\right${mark(end, ')')}`;
+}
+
+// HYPERION H2（Word 公式）：左花括号里的等式数组，每一行都能分成“表达式 + 条件”才是分段函数。列是整个数组的属性：
+// 作者在式子和条件之间打的空格、“, ”，或 OMML 规范里的对齐符 &（ECMA-376 eqArr）就是列边界；条件在语法上含关系符，
+// 或是 otherwise / elsewhere / if 这类词。有一行分不出就不是分段函数（参数方程组 x=cos⁵t、y=sin⁵t 保持原样）。
+const OMML_CONDITION = /\\(?:le|ge|leq|geq|ne|neq|in|notin)(?![A-Za-z])|[<>≤≥∈]|^\s*(?:\\text\{\s*)?(?:otherwise|elsewhere|if|for|when|where)\b/i;
+const OMML_OPERATOR_EDGE = /^\s*(?:[+\-=×÷±−*/^_]|\\(?:times|div|pm|cdot)(?![A-Za-z]))|(?:[+\-=×÷±−*/^_]|\\(?:times|div|pm|cdot))\s*$/;
+function ommlCases(d) {
+  const inner = kids(d, 'm:e');
+  if (inner.length !== 1) return null;
+  const parts = [...inner[0].children].filter((c) => !c.nodeName.endsWith('Pr'));
+  const arr = parts.find((c) => c.nodeName === 'm:eqArr');
+  if (!arr || parts.length !== 1) return null;
+  const rows = kids(arr, 'm:e').map((row) => {
+    const nodes = [...row.children].filter((c) => !c.nodeName.endsWith('Pr'));
+    const tex = (list) => list.map(ommlToLatex).join('');
+    const candidates = [];
+    nodes.forEach((node, i) => {
+      if (node.nodeName !== 'm:r') return;
+      const raw = [...node.getElementsByTagName('m:t')].map((t) => t.textContent).join('').replace(/[⁡-⁤​]/g, '');
+      const normal = Boolean(kid(kid(node, 'm:rPr'), 'm:nor'));
+      for (const m of raw.matchAll(/&|,\s+|,(?=\s*$)|\s+/g)) candidates.push({ i, raw, normal, start: m.index, end: m.index + m[0].length, amp: m[0] === '&', comma: m[0].startsWith(',') });
+    });
+    // 从右往左找第一个右边是条件的分界：条件在最后一列（“2.4(…)e^{…} 7≤t<14”里前面的空格只是乘号）。
+    // 作者写明的对齐符 & 优先，其次才从空格和逗号里推断。
+    const explicit = candidates.filter((c) => c.amp);
+    for (const c of explicit.length ? explicit.slice(0, 1) : [...candidates].reverse()) {
+      const head = ommlRunText(c.raw.slice(0, c.start), c.normal).trim();
+      const tail = ommlRunText(c.raw.slice(c.end), c.normal).trim();
+      const left = `${tex(nodes.slice(0, c.i))}${head}`.trim();
+      const right = `${tail}${tail && c.i + 1 < nodes.length ? ' ' : ''}${tex(nodes.slice(c.i + 1))}`.trim();
+      if (!left || !right) continue;
+      // 逗号后的负号是一元负号（“, -3≤x”），不算表达式内部。
+      if (!c.amp && (!OMML_CONDITION.test(right) || OMML_OPERATOR_EDGE.test(left) || (!c.comma && OMML_OPERATOR_EDGE.test(right)))) continue;
+      return `${left}${c.comma ? ',' : ''} & ${right}`;
+    }
+    return null;
+  });
+  if (rows.length < 2 || rows.some((r) => r === null)) return null;
+  return `\\begin{cases} ${rows.join(' \\\\ ')} \\end{cases}`;
 }
 
 const OMML_FUNCTIONS = /(?<![A-Za-z])(arcsin|arccos|arctan|cosec|sinh|cosh|tanh|sin|cos|tan|sec|cot|log|ln|exp|lim|max|min|cis)(?![A-Za-z])/g;
@@ -1315,7 +1359,11 @@ const OMML_FUNCTIONS = /(?<![A-Za-z])(arcsin|arccos|arctan|cosec|sinh|cosh|tanh|
 function ommlRun(n) {
   // 去掉 Word 公式里不可见的“函数应用”等控制字符。
   const raw = [...n.getElementsByTagName('m:t')].map((t) => t.textContent).join('').replace(/[⁡-⁤​]/g, '');
-  if (kid(kid(n, 'm:rPr'), 'm:nor') && /[A-Za-z]{2}/.test(raw)) {
+  return ommlRunText(raw, Boolean(kid(kid(n, 'm:rPr'), 'm:nor')));
+}
+
+function ommlRunText(raw, normal) {
+  if (normal && /[A-Za-z]{2}/.test(raw)) {
     return /^\s*[A-Za-z ]+\s*$/.test(raw) ? `\\text{${raw}}` : raw;
   }
   return raw.split(OMML_FUNCTIONS).map((piece, index) => {
