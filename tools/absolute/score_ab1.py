@@ -20,11 +20,28 @@ def canon(t, delimiters=True):
     t = re.sub(r'\\mathbb\{R\}|\\R(?![A-Za-z])', 'R', t)
     t = re.sub(r'\\(?:operatorname|mathrm)\{Pr\}', r'\\Pr', t)
     t = re.sub(r'\\(?:mathbf|boldsymbol|bm|vec)\{([A-Za-z])\}', r'\1', t)
-    t = t.replace('\\,', '').replace('\\!', '').replace('\;', '')
+    t = t.replace('\\,', '').replace('\\!', '').replace('\\;', '')
     t = re.sub(r'\\mathrm\{d\}', 'd', t)
     t = re.sub(r'\\le(?:q|qslant)?(?![A-Za-z])', r'\\le ', t); t = re.sub(r'\\ge(?:q|qslant)?(?![A-Za-z])', r'\\ge ', t)
     t = re.sub(r'\.(?=\s*(?:\\\)|\$|\\\]|$))', '', t)  # trailing full stop inside a formula is punctuation
     return hcanon(t, delimiters)
+
+
+GREEK = r'alpha|beta|gamma|delta|theta|lambda|mu|pi|sigma|phi|omega'
+
+
+def alnum_v2(t):
+    # v2 (dev seeds only, before held-out): Greek letters are content (\pi -> pi); an array column spec and \hline are layout
+    t = re.sub(r'\\begin\{array\}\{[^{}]*\}', '', t).replace('\\hline', ' ')
+    t = re.sub(r'\\(' + GREEK + r')(?![A-Za-z])', r' \1 ', t).replace('π', ' pi ')
+    t = re.sub(r'\\text\{([^{}]*)\}', r' \1 ', t)
+    return alnum(t)
+
+
+def full_v2(q):
+    # v2: nested labels (b.i, b.ii) carry the roman numerals that the page shows
+    extra = [(p.get('label') or '').split('.')[-1] for p in q.get('sub_parts') or [] if '.' in (p.get('label') or '').strip('.')]
+    return full(q) + ('\n' + ' '.join(extra) if extra else '')
 
 
 def true_ink_boxes(bench, doc, scans):
@@ -50,7 +67,7 @@ def figure_ok(q, truth):
     for t in truth:
         W, H = t['size']; tb = t['box']; ta = (tb[2] - tb[0]) * (tb[3] - tb[1])
         for f in q.get('figures') or []:
-            if f.get('page') != t['page'] or not f.get('box_2d'): continue
+            if f.get('page') != t['page'] + 1 or not f.get('box_2d'): continue  # v2: pages are 1-based (TITAN schema)
             y0, x0, y1, x1 = f['box_2d']; pb = [x0 * W / 1000, y0 * H / 1000, x1 * W / 1000, y1 * H / 1000]
             iw = max(0, min(pb[2], tb[2]) - max(pb[0], tb[0])); ih = max(0, min(pb[3], tb[3]) - max(pb[1], tb[1]))
             if iw * ih >= 0.95 * ta and (pb[2] - pb[0]) * (pb[3] - pb[1]) <= 3 * ta: return True
@@ -61,14 +78,18 @@ def check(q, c, truth_figs):
     res = {}
     if q is None:
         return {k: False for k in ('located', 'formula', 'text', 'alnum', 'parts', 'marks', 'table', 'options', 'figure')}
-    t = full(q); cn = canon(t, False); pr = prose(t)
+    t = full_v2(q); cn = canon(t, False); pr = prose(t)
     res['located'] = True
     res['formula'] = all(canon(h, False) in cn for h in c.get('has') or [])
     res['text'] = all(w in pr for w in c.get('words') or [])
     refs = [c['ref']] + ([c['ref_nofig']] if c.get('ref_nofig') else [])
-    res['alnum'] = any(alnum(t.replace(' | ', ' ')) == alnum(r) for r in refs)
-    labels = [(p.get('label') or '').strip('.() ') for p in q.get('sub_parts') or []]
-    parts = {l: p.get('text') or '' for l, p in zip(labels, q.get('sub_parts') or [])}
+    res['alnum'] = any(alnum_v2(t.replace(' | ', ' ')) == alnum(r) for r in refs)
+    # v2: top-level labels only; nested sub-parts (b.i) belong to their parent
+    parts = {}
+    for p in q.get('sub_parts') or []:
+        l = (p.get('label') or '').strip('.() ').split('.')[0]
+        parts[l] = parts.get(l, '') + ' ' + (p.get('text') or '')
+    labels = list(parts)
     res['parts'] = labels == c.get('parts', []) and all(w in prose(parts.get(l, '')) for l, w in (c.get('part') or {}).items())
     res['marks'] = q.get('marks') == c['marks']
     if c.get('table'):
