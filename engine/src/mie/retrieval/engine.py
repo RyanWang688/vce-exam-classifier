@@ -40,6 +40,7 @@ from mie.retrieval.math_features import (
     extract_polarity_flags,
     question_search_document,
 )
+from mie.retrieval.reasoning_features import extract_reasoning_retrieval_features
 from mie.retrieval.reranker import MathRelevanceReranker, RerankWeights
 
 _DEFAULT_KG = build_default_vcaa_knowledge_graph()
@@ -177,6 +178,7 @@ class RetrievalQuery(StrictModel):
     enable_concept_bridge: bool = True
     enable_subexpr_skeleton: bool = True
     enable_operation_intent: bool = True
+    enable_mri3_reasoning: bool = False
     rerank_pool: int = Field(default=120, ge=10, le=300)
     rerank_dense_weight: float = Field(default=0.45, ge=0.0, le=5.0)
     rerank_task_weight: float = Field(default=1.35, ge=0.0, le=5.0)
@@ -185,6 +187,8 @@ class RetrievalQuery(StrictModel):
     rerank_concept_weight: float = Field(default=1.65, ge=0.0, le=5.0)
     rerank_intent_weight: float = Field(default=1.05, ge=0.0, le=5.0)
     rerank_subskel_weight: float = Field(default=0.85, ge=0.0, le=5.0)
+    rerank_reasoning_weight: float = Field(default=1.25, ge=0.0, le=5.0)
+    rerank_subpart_weight: float = Field(default=0.70, ge=0.0, le=5.0)
 
 
 @dataclass(frozen=True)
@@ -218,6 +222,8 @@ class HybridMathRetrievalEngine:
         self._stem_tags: dict[str, set[str]] = {}
         self._stem_tasks: dict[str, frozenset[str]] = {}
         self._has_stem: dict[str, bool] = {}
+        self._reasoning_tags: dict[str, frozenset[str]] = {}
+        self._part_reasoning_tags: dict[str, tuple[frozenset[str], ...]] = {}
         self._kg_strats: dict[str, frozenset[str]] = {}
         self._kg_inv: dict[str, list[str]] = defaultdict(list)
         self._occurrence_to_sid: dict[str, str] = {}
@@ -253,6 +259,8 @@ class HybridMathRetrievalEngine:
         self._stem_tags.clear()
         self._stem_tasks.clear()
         self._has_stem.clear()
+        self._reasoning_tags.clear()
+        self._part_reasoning_tags.clear()
         self._kg_strats.clear()
         self._kg_inv.clear()
         self._occurrence_to_sid.clear()
@@ -284,6 +292,15 @@ class HybridMathRetrievalEngine:
                         tags.add(f"ir_kind:{rec.math_object_kind}")
                     if rec.structural_hash:
                         tags.add(f"ir_hash:{rec.structural_hash[:12]}")
+                rf_bundle = extract_reasoning_retrieval_features(doc, sub_parts=q.parts, ir_tags=tags)
+                self._reasoning_tags[q.source_id] = rf_bundle.all_tags
+                self._part_reasoning_tags[q.source_id] = rf_bundle.part_tags
+                tags.update(
+                    rf_bundle.gog_triples
+                    | rf_bundle.reasoning_paths
+                    | rf_bundle.deformations
+                    | rf_bundle.domain_signatures
+                )
                 self._ast_tags[q.source_id] = tags
                 for tg in tags:
                     self._ast_inv[tg].append(q.source_id)
@@ -485,6 +502,13 @@ class HybridMathRetrievalEngine:
             q_tags = {t for t in q_tags if not t.startswith("sub_skel:")}
         if not req.enable_operation_intent:
             q_tags = {t for t in q_tags if not t.startswith("op_intent:")}
+        q_rf = (
+            extract_reasoning_retrieval_features(req.query_text, ir_tags=q_tags)
+            if (req.enable_mri3_reasoning and req.query_text.strip())
+            else None
+        )
+        if q_rf is not None:
+            q_tags.update(q_rf.gog_triples | q_rf.reasoning_paths | q_rf.deformations | q_rf.domain_signatures)
 
         q_dense_text = req.query_text
         if req.query_text.strip() and (req.enable_adaptive_routing or req.enable_math_reranker):
@@ -555,7 +579,7 @@ class HybridMathRetrievalEngine:
             q_ast_motifs = {
                 tg
                 for tg in q_tags
-                if tg.startswith(("concept:", "op_intent:", "sub_skel:", "ast:", "ir:", "ir_kind:", "ir_type:", "ir_op:", "ir_dom:", "ir_ckind:", "ir_hash:"))
+                if tg.startswith(("concept:", "op_intent:", "sub_skel:", "ast:", "ir:", "ir_kind:", "ir_type:", "ir_op:", "ir_dom:", "ir_ckind:", "ir_hash:", "gog:", "rpath:", "deform:", "domsig:"))
             }
             subj_filter = req.subject.value if req.subject else None
             def _postings(tg: str) -> list[str]:
@@ -769,6 +793,8 @@ class HybridMathRetrievalEngine:
                     concept_hierarchy=req.rerank_concept_weight if req.enable_concept_bridge else 0.0,
                     operation_intent=req.rerank_intent_weight if req.enable_operation_intent else 0.0,
                     subexpr_skeleton=req.rerank_subskel_weight if req.enable_subexpr_skeleton else 0.0,
+                    reasoning_graph=req.rerank_reasoning_weight if req.enable_mri3_reasoning else 0.0,
+                    subpart_reasoning=req.rerank_subpart_weight if req.enable_mri3_reasoning else 0.0,
                 )
             )
             breakdown = reranker.rerank(
@@ -786,6 +812,9 @@ class HybridMathRetrievalEngine:
                 d_stem_tasks=self._stem_tasks,
                 d_stem_tags=self._stem_tags,
                 d_has_stem=self._has_stem,
+                q_reasoning=(q_rf.all_tags if q_rf is not None else None),
+                d_reasoning=(self._reasoning_tags if req.enable_mri3_reasoning else None),
+                d_part_reasoning=(self._part_reasoning_tags if req.enable_mri3_reasoning else None),
             )
             fused = [(b.final_score, b.sid) for b in breakdown] + fused[req.rerank_pool :]
 

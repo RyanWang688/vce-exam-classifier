@@ -628,7 +628,7 @@ def run_phase5a_retrieval_suite() -> dict[str, Any]:
         },
         "frozen_6_closed_pool_judged": closed_pool_res,
         "independent_128_query_dev_benchmark": {
-            "judgment_provenance": "provisional_internal_developer_judgment (NOT independent teacher gold standard)",
+            "judgment_provenance": "dev_tuning_evaluation_set_128 (re-labeled P0 — internal developer judgment, NOT unseen acceptance)",
             "paper_overlap_with_frozen_64": len(frozen_171_papers & disjoint_309_papers),
             "disjoint_papers_count": len(disjoint_309_papers),
             "indexed_questions": n_idx_128,

@@ -71,6 +71,10 @@ _UNIT_DIMENSION_TABLE: dict[str, tuple[str, dict[str, int], float | None]] = {
     "N": ("N", {"M": 1, "L": 1, "T": -2}, 1.0),
     "J": ("J", {"M": 1, "L": 2, "T": -2}, 1.0),
     "W": ("W", {"M": 1, "L": 2, "T": -3}, 1.0),
+    "Nm": ("N*m", {"M": 1, "L": 2, "T": -2}, 1.0),
+    "J/s": ("J*s^-1", {"M": 1, "L": 2, "T": -3}, 1.0),
+    "rad/s": ("rad*s^-1", {"angle": 1, "T": -1}, 1.0),
+    "kgms^-2": ("kg*m*s^-2", {"M": 1, "L": 1, "T": -2}, 1.0),
     "deg": ("deg", {"angle": 1}, None),
     "rad": ("rad", {"angle": 1}, 1.0),
     "radians": ("rad", {"angle": 1}, 1.0),
@@ -214,7 +218,19 @@ def run_layer1_source_evidence(
             conf_cap = 0.75
 
     s = _strip_outer_math_delimiters(raw)
+    if "\\begin" not in s and "\n" in s:
+        s = re.sub(r"\s*\r?\n\s*", " ", s).strip()
+        warnings.append("collapsed_multiline_inline_whitespace")
     s = re.sub(r"^(?:\\displaystyle|\\textstyle|\\scriptstyle)\s*", "", s).strip()
+    # Strip stray OCR quote right after degree/unit macro (e.g. `38^{\circ}\mathrm{C}'` -> `38^{\circ}\mathrm{C}`)
+    s_unq = re.sub(
+        r"(\^\s*\{\s*\\circ\s*\}\s*(?:\\mathrm\s*\{\s*C\s*\}|C)|\\(?:text|mathrm)\s*\{\s*[A-Za-z0-9/\-\^]+\s*\})'\s*$",
+        r"\1",
+        s,
+    )
+    if s_unq != s:
+        s = s_unq.strip()
+        warnings.append("stripped_trailing_unit_quote")
 
     for pat in _MC_OPTION_PREFIX_PATTERNS:
         m = pat.match(s)
@@ -253,6 +269,8 @@ def run_layer1_source_evidence(
 
 
 def _lookup_unit_spec(unit_key: str, unit_raw: str, mag_sexpr: str = "") -> QuantitySpec:
+    from mie.math_semantic.scientific import parse_compound_unit_expression
+
     clean_k = re.sub(r"\s+", "", unit_key).replace("{", "").replace("}", "")
     if clean_k in _UNIT_DIMENSION_TABLE:
         canon, dims, scale = _UNIT_DIMENSION_TABLE[clean_k]
@@ -263,6 +281,9 @@ def _lookup_unit_spec(unit_key: str, unit_raw: str, mag_sexpr: str = "") -> Quan
             dimensions=dict(dims),
             si_scale_factor=scale,
         )
+    parsed = parse_compound_unit_expression(unit_raw or unit_key, mag_sexpr=mag_sexpr)
+    if parsed.dimensions or parsed.si_scale_factor is not None:
+        return parsed
     return QuantitySpec(
         magnitude_sexpr=mag_sexpr,
         unit_raw=unit_raw,
@@ -356,10 +377,14 @@ def run_layer2_lossless_tokenization(unwrapped: str) -> Layer2TokenizationResult
             if "normalized_unicode_math_operators" not in warnings:
                 warnings.append("normalized_unicode_math_operators")
 
-    # Vector dot product written with period between explicit TeX vector macros: `\mathbf{c}.\mathbf{i}` -> `\mathbf{c}\cdot\mathbf{i}`
+    # Vector dot product written with period between explicit TeX vector macros or uppercase geometric rays
+    s_ray = re.sub(r"\\overline\s*\{\s*([A-Z])\s*\}\s*([A-Z])\b", r"\\overrightarrow{\1\2}", s)
+    if s_ray != s:
+        s = s_ray
+        warnings.append("normalized_partial_overline_vector")
     s_vdot = re.sub(
-        r"(\\(?:mathbf|vec|tilde)\s*\{[^{}]+\}|\\underset\s*\{\s*\\sim\s*\}\s*\{[^{}]+\})\s*\.\s*"
-        r"(?=\\(?:mathbf|vec|tilde|underset)\b)",
+        r"(\\(?:mathbf|vec|tilde|overrightarrow)\s*\{[^{}]+\}|\\underset\s*\{\s*\\sim\s*\}\s*\{[^{}]+\})\s*\.\s*"
+        r"(?=\\(?:mathbf|vec|tilde|underset|overrightarrow)\b|[A-Z]{2}\b)",
         r"\1 \\cdot ",
         s,
     )

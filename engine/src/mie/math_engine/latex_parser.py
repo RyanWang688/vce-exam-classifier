@@ -65,6 +65,9 @@ _ALLOWED_CALLABLES = frozenset(
         "sin",
         "cos",
         "tan",
+        "sinh",
+        "cosh",
+        "tanh",
         "sec",
         "csc",
         "cot",
@@ -256,10 +259,12 @@ def _rewrite_overline_conjugates_and_vectors(s: str) -> str:
         r" vec_\1_dot",
         out,
     )
+    # Partial outline overline vector ray `\overline{O}A` -> `vec_OA` (distinct from lowercase conjugate `\overline{z}`)
+    out = re.sub(r"\\overline\s*\{\s*([A-Z])\s*\}\s*([A-Z])\b", r" vec_\1\2 ", out)
     # Rewrite VCE tilde-under / vec / overrightarrow / bold unit-vector accents so unit vector i never collides with imaginary I
-    out = re.sub(r"\\underset\s*\{\s*\\sim\s*\}\s*\{\s*(?:\\mathrm|mathbf)?\{?\s*([A-Za-z]+)\s*\}?\s*\}", r" vec_\1", out)
-    out = re.sub(r"\\tilde\s*\{\s*(?:\\mathrm|mathbf)?\{?\s*([A-Za-z]+)\s*\}?\s*\}", r" vec_\1", out)
-    out = re.sub(r"\\(?:vec|overrightarrow)\s*\{\s*(?:\\(?:mathrm|mathbf))?\{?\s*([A-Za-z0-9]+)\s*\}?\s*\}", r" vec_\1", out)
+    out = re.sub(r"\\underset\s*\{\s*\\sim\s*\}\s*\{\s*(?:\\(?:mathrm|mathbf)\s*\{)?\s*([A-Za-z]+)\s*\}?\s*\}", r" vec_\1", out)
+    out = re.sub(r"\\tilde\s*\{\s*(?:\\(?:mathrm|mathbf)\s*\{)?\s*([A-Za-z]+)\s*\}?\s*\}", r" vec_\1", out)
+    out = re.sub(r"\\(?:vec|overrightarrow)\s*\{\s*(?:\\(?:mathrm|mathbf)\s*\{)?\s*([A-Za-z0-9]+)\s*\}?\s*\}", r" vec_\1", out)
     out = re.sub(r"\\mathbf\s*\{\s*([ijk])\s*\}", r" vec_\1 ", out)
     out = re.sub(r"\\ddot\s*\{\s*([A-Za-z][A-Za-z0-9_]*)\s*\}", r" \1_ddot", out)
     out = re.sub(r"\\dot\s*\{\s*([A-Za-z][A-Za-z0-9_]*)\s*\}", r" \1_dot", out)
@@ -332,6 +337,8 @@ def _unwrap_tex_wrappers(s: str) -> str:
         inner_s = inner.strip()
         if inner_s.lower() in ("or", "and", "if", "for", "otherwise", "elsewhere"):
             rep = f" {inner_s} "
+        elif inner_s in ("Number", "Integer", "Float", "Rational", "Matrix", "Set"):
+            rep = f" _word_{inner_s.lower()} "
         elif inner_s in ("Pr", "P", "E", "Var", "cis", "Re", "Im", "Arg", "arg", "det", "log", "ln", "sin", "cos", "tan"):
             rep = f" {inner_s} " if inner_s in ("cis",) else inner_s
         else:
@@ -348,6 +355,13 @@ def _strip_delimiters(raw: str) -> str:
         s = s[2:-2].strip()
     elif s.startswith("$") and s.endswith("$"):
         s = s[1:-1].strip()
+    if "\\begin" not in s and "\n" in s:
+        s = re.sub(r"\s*\r?\n\s*", " ", s).strip()
+    s = re.sub(
+        r"(\^\s*\{\s*\\circ\s*\}\s*(?:\\mathrm\s*\{\s*C\s*\}|C)|\\(?:text|mathrm)\s*\{\s*[A-Za-z0-9/\-\^]+\s*\})'\s*$",
+        r"\1",
+        s,
+    )
     s = _rewrite_overline_conjugates_and_vectors(s)
     s = _unwrap_tex_wrappers(s)
     s = re.sub(
@@ -393,8 +407,10 @@ def _replace_sqrt(s: str) -> str:
         if g1 is None:
             break
         inner, p1 = g1
-        rep = f"root(({inner}), {root_n})" if root_n else f"sqrt({inner})"
-        s = s[:idx] + rep + s[p1:]
+        rep_body = f"root(({inner}), {root_n})" if root_n else f"sqrt({inner})"
+        lead = " " if (idx > 0 and (s[idx - 1].isalnum() or s[idx - 1] == ")")) else ""
+        trail = " " if (p1 < len(s) and s[p1].isalnum()) else ""
+        s = s[:idx] + lead + rep_body + trail + s[p1:]
     return s
 
 
@@ -438,6 +454,9 @@ _KNOWN_CALLABLES_IN_TEXT = frozenset(
         "sin",
         "cos",
         "tan",
+        "sinh",
+        "cosh",
+        "tanh",
         "sec",
         "csc",
         "cot",
@@ -731,17 +750,18 @@ def _latex_to_sympy_str(raw: str) -> str:
     s = re.sub(r"\\log\s*_\s*\{?\s*e\s*\}?", " log ", s)
     s = re.sub(r"\\log\s*_\s*\{?\s*10\s*\}?\s*\(([^()]+)\)", r" log(\1, 10)", s)
     s = re.sub(r"\\log\s*_\s*\{?\s*(\d+|[A-Za-z])\s*\}?\s*\(([^()]+)\)", r" log(\2, \1)", s)
+    s = re.sub(r"(?<=[A-Za-z0-9\)\]])\\(log|ln|det|arcsin|arccos|arctan|arg)\b", r" \\\1", s)
     s = s.replace(r"\ln", " log ").replace(r"\log", " log ").replace(r"\det", " det ")
     s = s.replace(r"\sin^{-1}", "asin").replace(r"\cos^{-1}", "acos").replace(r"\tan^{-1}", "atan")
-    s = s.replace(r"\arcsin", "asin").replace(r"\arccos", "acos").replace(r"\arctan", "atan")
+    s = s.replace(r"\arcsin", " asin ").replace(r"\arccos", " acos ").replace(r"\arctan", " atan ")
     # Inverse function call notation: f^{-1}(x), 2f^{-1}(x), g^{-1}(2x)
     s = re.sub(r"(?<=\d)(?=[A-Za-z]\s*\^\s*\{\s*-1\s*\}\s*\()", "*", s)
     s = re.sub(r"(?<![A-Za-z_])([A-Za-z])\s*\^\s*\{\s*-1\s*\}\s*\(", r"_fn_\1_inv(", s)
     # Convert \sin^{2}(x), \cos ^{3}(x) or \sin^2 x -> (sin(x))**2
-    s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\s*\^\s*\{?(\d+)\}?\s*\(([^()]+)\)", r"(\1(\3))**\2", s)
-    s = re.sub(r"\\(sin|cos|tan|sec|csc|cot)\s*\^\s*\{?(\d+)\}?\s+([A-Za-z0-9]+)", r"(\1(\3))**\2", s)
-    for fn in ("sin", "cos", "tan", "sec", "csc", "cot", "exp", "abs"):
-        s = s.replace(f"\\{fn}", fn)
+    s = re.sub(r"\\(sinh|cosh|tanh|sin|cos|tan|sec|csc|cot)\s*\^\s*\{?(\d+)\}?\s*\(([^()]+)\)", r"(\1(\3))**\2", s)
+    s = re.sub(r"\\(sinh|cosh|tanh|sin|cos|tan|sec|csc|cot)\s*\^\s*\{?(\d+)\}?\s+([A-Za-z0-9]+)", r"(\1(\3))**\2", s)
+    for fn in ("sinh", "cosh", "tanh", "sin", "cos", "tan", "sec", "csc", "cot", "exp", "abs"):
+        s = s.replace(f"\\{fn}", f" {fn} ")
     # Scaled unparenthesized trig argument with nested parens/fractions: cos 2((3/2)*x + pi/4) -> cos(2*(...))
     for _ in range(6):
         m_st = re.search(r"\b(sin|cos|tan|sec|csc|cot)\s+(\d+)\s*(?=\()", s)
@@ -877,6 +897,8 @@ def _local_dict(*, real_vars: bool = True) -> dict[str, Any]:
         ld[f"_fn_{ch}_inv"] = sp.Function(f"{ch}_inv")
     ld["det"] = sp.Function("det")
     ld["pm_sign"] = sp.Symbol("pm_sign", real=True)
+    for wtok in ("number", "integer", "float", "rational", "matrix", "set"):
+        ld[f"_word_{wtok}"] = sp.Symbol(f"_word_{wtok}", real=r_flag)
     ld.update(
         {
             "e": sp.E,
@@ -888,6 +910,9 @@ def _local_dict(*, real_vars: bool = True) -> dict[str, Any]:
             "sin": sp.sin,
             "cos": sp.cos,
             "tan": sp.tan,
+            "sinh": sp.sinh,
+            "cosh": sp.cosh,
+            "tanh": sp.tanh,
             "sec": sp.sec,
             "csc": sp.csc,
             "cot": sp.cot,

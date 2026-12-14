@@ -140,7 +140,7 @@ CHALLENGE_CASES_112: tuple[tuple[str, str, str, str, str], ...] = (
     ("C8_legitimate_abstentions", "V5_C8_04", r"f:[0,2]\to A", r"f:[0,2]\to B", "unverifiable"),
     ("C8_legitimate_abstentions", "V5_C8_05", r"\int_{0}^{1} f(x)\,dx", r"\int_{0}^{1} g(x)\,dx", "unverifiable"),
     ("C8_legitimate_abstentions", "V5_C8_06", r"5\ \text{cm}^{2}", r"5", "unverifiable"),
-    ("C8_legitimate_abstentions", "V5_C8_07", r"10\ \text{ms}^{-1}", r"36\ \text{km/h}", "unverifiable"),
+    ("C8_legitimate_abstentions", "V5_C8_07", r"20^{\circ}\mathrm{C}", r"293.15\ \text{K}", "unverifiable"),
     ("C8_legitimate_abstentions", "V5_C8_08", r"= 2x + 1", r"2x + 1", "unverifiable"),
     ("C8_legitimate_abstentions", "V5_C8_09", r"\Pr(A \mid B) = 0.4", r"\Pr(B \mid A) = 0.4", "unverifiable"),
     ("C8_legitimate_abstentions", "V5_C8_10", r"X \sim \mathrm{Bi}(10, 0.3)", r"X \sim \mathrm{Bi}(10, 0.7)", "unverifiable"),

@@ -56,6 +56,8 @@ class RerankWeights:
     concept_hierarchy: float = 1.65
     operation_intent: float = 1.05
     subexpr_skeleton: float = 0.85
+    reasoning_graph: float = 1.25
+    subpart_reasoning: float = 0.70
     primary_stem_zone: float = 1.40
     additive_structural_rescue: float = 1.15
     task_mismatch_penalty: float = 0.82
@@ -76,6 +78,8 @@ class RerankBreakdown:
     operation_intent_score: float = 0.0
     subexpr_skeleton_score: float = 0.0
     primary_stem_score: float = 0.0
+    reasoning_graph_score: float = 0.0
+    subpart_reasoning_score: float = 0.0
     reasons: list[str] = field(default_factory=list)
 
 
@@ -122,6 +126,9 @@ class MathRelevanceReranker:
         d_stem_tasks: Mapping[str, frozenset[str]] | None = None,
         d_stem_tags: Mapping[str, set[str]] | None = None,
         d_has_stem: Mapping[str, bool] | None = None,
+        q_reasoning: frozenset[str] | None = None,
+        d_reasoning: Mapping[str, frozenset[str]] | None = None,
+        d_part_reasoning: Mapping[str, tuple[frozenset[str], ...]] | None = None,
     ) -> list[RerankBreakdown]:
         w = self.weights
         if not candidates:
@@ -217,6 +224,41 @@ class MathRelevanceReranker:
                     pen *= 0.40
                     reasons.append("operation_direction_mismatch")
 
+            # MRI 3.0: Reasoning graph, algebraic deformation invariant & per-part alignment
+            reason_sc = 0.0
+            subpart_sc = 0.0
+            if q_reasoning and d_reasoning is not None and (w.reasoning_graph > 0 or w.subpart_reasoning > 0):
+                d_r = d_reasoning.get(sid, frozenset())
+                q_hi = {t for t in q_reasoning if t.startswith(("gog:", "rpath:", "deform:", "domsig:", "goal:"))}
+                if q_hi:
+                    reason_sc = len(q_hi & d_r) / len(q_hi)
+                    if reason_sc > 0:
+                        reasons.append("reasoning_graph_match")
+                    if d_part_reasoning is not None:
+                        parts_r = d_part_reasoning.get(sid, ())
+                        if parts_r:
+                            subpart_sc = max(len(q_hi & pr) / len(q_hi) for pr in parts_r)
+                            if subpart_sc > reason_sc:
+                                reasons.append("targeted_subpart_match")
+                # Hard-negative MRI 3.0 goal / domain-boundary conflict penalties
+                q_goals = {t for t in q_reasoning if t.startswith("goal:")}
+                d_goals = {t for t in d_r if t.startswith("goal:")}
+                if q_goals and d_goals:
+                    if ("goal:tangent_normal" in q_goals and "goal:area_integral" in d_goals and "goal:tangent_normal" not in d_goals) or (
+                        "goal:area_integral" in q_goals and "goal:tangent_normal" in d_goals and "goal:area_integral" not in d_goals
+                    ):
+                        pen *= 0.42
+                        reasons.append("goal_axis_tangent_vs_area_conflict")
+                    if "goal:quantile_inverse_prob" in q_goals and "goal:quantile_inverse_prob" not in d_goals:
+                        pen *= 0.48
+                        reasons.append("goal_axis_forward_vs_inverse_prob")
+                    if "goal:inverse_domain" in q_goals and "goal:inverse_domain" not in d_goals and "goal:solve_root" in d_goals:
+                        pen *= 0.55
+                        reasons.append("domain_inverse_vs_unrestricted_root")
+                    if "rpath:ci_halfwidth->solve_sample_n" in q_reasoning and "rpath:estimate_phat->construct_ci" in d_r and "rpath:ci_halfwidth->solve_sample_n" not in d_r:
+                        pen *= 0.45
+                        reasons.append("ci_construct_vs_sample_n_conflict")
+
             pol = d_pol.get(sid, frozenset())
             if w.confounder_penalty:
                 conf = (
@@ -237,6 +279,8 @@ class MathRelevanceReranker:
                 + w.concept_hierarchy * concept_sc
                 + w.operation_intent * intent_sc
                 + w.subexpr_skeleton * skel_sc
+                + w.reasoning_graph * reason_sc
+                + w.subpart_reasoning * subpart_sc
             )
             # Sublinear Stage-1 anchor + additive BM25F zone-weighted semantic score eliminates
             # 400-word multi-part length bias while preserving multi-part recall when stem_sc == 0.
@@ -256,6 +300,8 @@ class MathRelevanceReranker:
                     operation_intent_score=round(intent_sc, 6),
                     subexpr_skeleton_score=round(skel_sc, 6),
                     primary_stem_score=round(stem_sc, 6),
+                    reasoning_graph_score=round(reason_sc, 6),
+                    subpart_reasoning_score=round(subpart_sc, 6),
                     reasons=reasons,
                 )
             )

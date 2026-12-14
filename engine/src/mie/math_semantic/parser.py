@@ -1371,6 +1371,65 @@ def parse_to_canonical_ir(
                 prob_ir.domain_constraints = constraint_nodes
             return _finalize_ir(prob_ir, warnings=all_warnings, conf_cap=l1.evidence_confidence_cap, quantity=l2.quantity)
 
+        if re.search(r"\\(?:ldots|dots|cdots)\b", parse_target_norm):
+            m_ell = re.match(
+                r"^(.+?)\s*\+\s*\\(?:ldots|dots|cdots)\s*\+\s*([^=]+?)(?:\s*=\s*(.+))?$",
+                parse_target_norm,
+            )
+            if m_ell:
+                head_s, tail_s, rhs_s = m_ell.group(1).strip(), m_ell.group(2).strip(), m_ell.group(3)
+                head_terms = [t.strip() for t in head_s.split("+") if t.strip()]
+                p_head = [parse_math_expression(ht, real_vars=eff_real) for ht in head_terms[:3]]
+                p_tail = parse_math_expression(tail_s, real_vars=eff_real)
+                p_rhs = parse_math_expression(rhs_s.strip(), real_vars=eff_real) if rhs_s else None
+                if (
+                    p_head
+                    and all(ph.parse_ok and ph.sympy_obj is not None for ph in p_head)
+                    and p_tail.parse_ok
+                    and p_tail.sympy_obj is not None
+                    and (p_rhs is None or (p_rhs.parse_ok and p_rhs.sympy_obj is not None))
+                ):
+                    ser_node = MathASTNode(
+                        op="EllipsisSeries",
+                        args=[
+                            *(sympy_to_math_ast(ph.sympy_obj) for ph in p_head),
+                            sympy_to_math_ast(p_tail.sympy_obj),
+                        ],
+                    )
+                    ast_root = (
+                        MathASTNode(op="Eq", args=[ser_node, sympy_to_math_ast(p_rhs.sympy_obj)])
+                        if p_rhs is not None
+                        else ser_node
+                    )
+                    all_v = sorted({*p_tail.variables, *(v for ph in p_head for v in ph.variables), *(p_rhs.variables if p_rhs else [])})
+                    return _finalize_ir(
+                        CanonicalMathIR(
+                            raw_input=raw,
+                            source_format=source_format,
+                            cleaned_latex=cleaned_body,
+                            kind=MathObjectKind.SEQUENCE_RECURRENCE,
+                            value_type=MathValueType.EQUATION if p_rhs is not None else MathValueType.SCALAR,
+                            ast_root=ast_root,
+                            canonical_sexpr=ast_root.to_sexpr(),
+                            structural_hash=compute_structural_hash(ast_root),
+                            operator_signature=["EllipsisSeries", *(p_tail.operator_signature[:6])],
+                            variables=all_v,
+                            assumptions=["integer"] if "n" in all_v else ["real"],
+                            assumption_origin=AssumptionOrigin.INFERRED_FROM_OPERATOR,
+                            domain_str=domain_str,
+                            units=units,
+                            provenance=provenance,
+                            parse_confidence=0.92,
+                            diagnostic=ParseDiagnosticCategory.VALID_PARSED,
+                            parse_ok=True,
+                            sympy_obj_repr=ast_root.to_sexpr(),
+                            metadata={"series_ellipsis": True},
+                        ),
+                        warnings=all_warnings,
+                        conf_cap=l1.evidence_confidence_cap,
+                        quantity=l2.quantity,
+                    )
+
         pm = parse_math_expression(parse_target_norm, real_vars=eff_real)
     except UnsafeMathInputError as exc:
         return _finalize_ir(
@@ -1456,6 +1515,13 @@ def parse_to_canonical_ir(
 
     if side_cond_pairs:
         meta["constrained_body_latex"] = parse_target_norm
+    try:
+        sympy_repr_val = str(pm.sympy_obj)
+    except Exception:
+        try:
+            sympy_repr_val = sp.sstr(pm.sympy_obj, order="none")
+        except Exception:
+            sympy_repr_val = ast_root.to_sexpr()
     return _finalize_ir(
         CanonicalMathIR(
             raw_input=raw,
@@ -1482,7 +1548,7 @@ def parse_to_canonical_ir(
             parse_confidence=0.98 if kind != MathObjectKind.PARAMETRIC_GEOMETRIC_OBJ else 0.92,
             diagnostic=ParseDiagnosticCategory.VALID_PARSED,
             parse_ok=True,
-            sympy_obj_repr=str(pm.sympy_obj),
+            sympy_obj_repr=sympy_repr_val,
             metadata=meta,
         ),
         warnings=all_warnings,

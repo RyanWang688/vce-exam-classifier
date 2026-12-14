@@ -24,6 +24,11 @@ from mie.data.dedupe import (
     assess_generation_originality,
     compute_record_identity,
 )
+from mie.data.funnel import (
+    CorpusAdmissionFunnelReport,
+    compute_corpus_admission_funnel,
+    summarize_raw_record_funnel,
+)
 from mie.data.migration import (
     MigrationError,
     MigrationRunner,
@@ -68,6 +73,12 @@ from mie.data.taxonomy import (
     normalize_unit,
     syllabus_violations,
 )
+from mie.data.titan_sync import (
+    DualEngineSyncReport,
+    TitanContractSyncEngine,
+    adapt_titan_bank_dir_to_v12_records,
+    load_split_v4_manifest,
+)
 
 __all__ = [
     "AdmissionDecision",
@@ -77,12 +88,14 @@ __all__ = [
     "CanonicalQuestion",
     "ClaudeBankHandoffReport",
     "ContractV12LifecycleReplayReport",
+    "CorpusAdmissionFunnelReport",
     "CorpusRelationshipAnalyzer",
     "CorpusRelationshipGraph",
     "DatasetLeakageError",
     "DatasetSplit",
     "DedupeMatch",
     "Difficulty",
+    "DualEngineSyncReport",
     "EvidenceDrivenAdmissionPolicy",
     "FigureCurve",
     "FigurePoint",
@@ -111,21 +124,26 @@ __all__ = [
     "SubPart",
     "Subject",
     "Unit",
+    "TitanContractSyncEngine",
     "UsagePermissionTier",
     "VCE_TAXONOMY",
     "VceBankAdapter",
     "VerificationEpistemicStatus",
     "VerificationEvidenceBundle",
+    "adapt_titan_bank_dir_to_v12_records",
     "apply_contract_v12_events",
     "assess_generation_originality",
     "compute_audit_merkle_root",
+    "compute_corpus_admission_funnel",
     "compute_record_identity",
     "export_v3_to_v2_bank",
     "ingest_claude_bank_export",
     "is_valid_topic",
+    "load_split_v4_manifest",
     "normalize_subject",
     "normalize_unit",
     "reevaluate_question_admission",
+    "summarize_raw_record_funnel",
     "syllabus_violations",
     "upgrade_v1_or_v2_to_v3",
 ]

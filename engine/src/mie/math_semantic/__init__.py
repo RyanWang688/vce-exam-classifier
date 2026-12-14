@@ -32,6 +32,11 @@ from mie.math_semantic.layers import (
     run_layer1_source_evidence,
     run_layer2_lossless_tokenization,
 )
+from mie.math_semantic.scientific import (
+    DimensionalAuditResult,
+    parse_compound_unit_expression,
+    verify_dimensional_consistency,
+)
 from mie.math_semantic.parser import extract_multipart_dependencies, parse_to_canonical_ir, sympy_to_math_ast
 from mie.math_semantic.attribution import (
     AttributionCertainty,
@@ -51,6 +56,7 @@ __all__ = [
     "AttributionCertainty",
     "CanonicalMathIR",
     "ConstraintKind",
+    "DimensionalAuditResult",
     "ErrorAttributionCategory",
     "FormulaErrorAttribution",
     "FormulaEvaluationLedgerRow",
@@ -79,9 +85,11 @@ __all__ = [
     "ingest_formula_candidates",
     "ir_to_content_mathml",
     "omml_to_ir",
+    "parse_compound_unit_expression",
     "parse_to_canonical_ir",
     "run_layer1_source_evidence",
     "run_layer2_lossless_tokenization",
     "sympy_to_math_ast",
+    "verify_dimensional_consistency",
     "verify_semantic_roundtrip",
 ]

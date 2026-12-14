@@ -20,6 +20,7 @@ from mie.retrieval.math_features import (
     extract_typed_math_ir_tokens,
     question_search_document,
 )
+from mie.retrieval.reasoning_features import ReasoningFeatureBundle, extract_reasoning_retrieval_features
 from mie.retrieval.reranker import MathRelevanceReranker, RerankBreakdown, RerankWeights
 
 __all__ = [
@@ -28,6 +29,7 @@ __all__ = [
     "LocalSVDEmbeddingProvider",
     "MathRelevanceReranker",
     "QueryIntent",
+    "ReasoningFeatureBundle",
     "RerankBreakdown",
     "RerankWeights",
     "RetrievalHit",
@@ -40,6 +42,7 @@ __all__ = [
     "extract_math_structural_tokens",
     "extract_math_task_facets",
     "extract_polarity_flags",
+    "extract_reasoning_retrieval_features",
     "extract_typed_math_ir_tokens",
     "question_search_document",
 ]

@@ -458,6 +458,8 @@ class MathVerificationEngine:
             return unresolved
         for side, other in (factors, factors[::-1]):
             for factor in sorted(side - other, key=sp.default_sort_key):
+                if not factor.free_symbols:
+                    continue
                 variable = min(factor.free_symbols, key=sp.default_sort_key)
                 witness = {s: sp.Rational(13 + 4*i, 10) for i, s in enumerate(free_syms) if s != variable}
                 for root in sp.solve(factor.subs(witness), variable):
@@ -799,7 +801,12 @@ class MathVerificationEngine:
                 failure_reason=fr,
             )
 
-        if ir_a.kind.value in ("probability_stat_obj", "proof_obligation", "multipart_dependency") or ir_b.kind.value in ("probability_stat_obj", "proof_obligation", "multipart_dependency"):
+        if (
+            ir_a.kind.value in ("probability_stat_obj", "proof_obligation", "multipart_dependency")
+            or ir_b.kind.value in ("probability_stat_obj", "proof_obligation", "multipart_dependency")
+            or ir_a.metadata.get("series_ellipsis")
+            or ir_b.metadata.get("series_ellipsis")
+        ):
             if (ir_a.raw_input == ir_b.raw_input and ir_a.kind == ir_b.kind
                     and ir_a.constraints == ir_b.constraints and ir_a.canonical_sexpr == ir_b.canonical_sexpr):
                 return self._result(
@@ -828,12 +835,75 @@ class MathVerificationEngine:
                 failure_reason=VerificationFailureReason.INCOMPLETE_MATH_IR,
             )
 
+        if {ir_a.value_type.value, ir_b.value_type.value} == {"vector", "scalar"} or (
+            (ir_a.value_type.value == "vector") != (ir_b.value_type.value == "vector")
+            and ir_a.value_type.value in ("vector", "scalar", "real_scalar", "integer_scalar", "quantity_with_unit")
+            and ir_b.value_type.value in ("vector", "scalar", "real_scalar", "integer_scalar", "quantity_with_unit")
+        ):
+            return self._result(
+                VerificationEpistemicStatus.PROVED_INCORRECT,
+                1.0,
+                ["Scalar and vector quantities have incompatible types"],
+                equivalence_mode=eq_mode,
+                constraints_checked=checked_ledger,
+            )
+
         unit_a = ir_a.quantity.canonical_unit if (ir_a.quantity and ir_a.quantity.canonical_unit) else ir_a.units
         unit_b = ir_b.quantity.canonical_unit if (ir_b.quantity and ir_b.quantity.canonical_unit) else ir_b.units
+        si_scale_ratio_a: sp.Rational | None = None
+        si_scale_ratio_b: sp.Rational | None = None
         if unit_a != unit_b:
-            return self._result(VerificationEpistemicStatus.UNVERIFIABLE, 0.0,
-                                ["A unit conversion or missing unit must be resolved before comparison"],
-                                equivalence_mode=eq_mode, constraints_checked=checked_ledger)
+            qa, qb = ir_a.quantity, ir_b.quantity
+            if qa is not None and qb is not None and qa.dimensions and qb.dimensions:
+                if qa.dimensions != qb.dimensions:
+                    return self._result(
+                        VerificationEpistemicStatus.PROVED_INCORRECT,
+                        1.0,
+                        [f"Incompatible physical dimensions: {qa.dimensions} vs {qb.dimensions}"],
+                        equivalence_mode=eq_mode,
+                        constraints_checked=checked_ledger,
+                    )
+                if qa.si_scale_factor is not None and qb.si_scale_factor is not None:
+                    si_scale_ratio_a = sp.Rational(qa.si_scale_factor).limit_denominator(1_000_000)
+                    si_scale_ratio_b = sp.Rational(qb.si_scale_factor).limit_denominator(1_000_000)
+                else:
+                    return self._result(
+                        VerificationEpistemicStatus.UNVERIFIABLE,
+                        0.0,
+                        ["Same dimensions with non-multiplicative unit offset require explicit formula"],
+                        equivalence_mode=eq_mode,
+                        constraints_checked=checked_ledger,
+                    )
+            else:
+                return self._result(
+                    VerificationEpistemicStatus.UNVERIFIABLE,
+                    0.0,
+                    ["A unit conversion or missing unit must be resolved before comparison"],
+                    equivalence_mode=eq_mode,
+                    constraints_checked=checked_ledger,
+                )
+
+        if si_scale_ratio_a is not None and si_scale_ratio_b is not None:
+            pa = parse_math_expression(ir_a.cleaned_latex or ir_a.raw_input)
+            pb = parse_math_expression(ir_b.cleaned_latex or ir_b.raw_input)
+            if pa.parse_ok and pb.parse_ok and isinstance(pa.sympy_obj, sp.Expr) and isinstance(pb.sympy_obj, sp.Expr):
+                diff_si = sp.simplify(pa.sympy_obj * si_scale_ratio_a - pb.sympy_obj * si_scale_ratio_b)
+                if diff_si == 0:
+                    return self._result(
+                        VerificationEpistemicStatus.PROVED_CORRECT,
+                        1.0,
+                        [f"Exact SI unit conversion verified ({unit_a} <-> {unit_b})"],
+                        equivalence_mode=eq_mode,
+                        constraints_checked=checked_ledger,
+                    )
+                if diff_si.free_symbols == set():
+                    return self._result(
+                        VerificationEpistemicStatus.PROVED_INCORRECT,
+                        1.0,
+                        [f"Physical magnitudes differ after SI conversion ({diff_si})"],
+                        equivalence_mode=eq_mode,
+                        constraints_checked=checked_ledger,
+                    )
 
         if ir_a == ir_b and ir_a.ast_root is not None:
             return self._result(

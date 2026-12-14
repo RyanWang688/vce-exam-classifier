@@ -138,7 +138,7 @@ def classify_input_corruption_or_artifact(raw: str) -> tuple[ParseDiagnosticCate
     if (s.startswith("{}") and not re.match(r"^\{\s*\}\s*\^", s)) or re.search(r"\\(?:frac|sqrt)\s*\{\s*\}", s):
         return (ParseDiagnosticCategory.MALFORMED_LATEX_SYNTAX, "empty_latex_base_or_arg")
     if "..." in s or r"\dots" in s or r"\cdots" in s or r"\ldots" in s:
-        if not s.startswith(r"\sum"):
+        if not s.startswith(r"\sum") and not re.match(r"^.+?\+\s*\\(?:ldots|dots|cdots)\s*\+\s*[^=]+", s):
             return (ParseDiagnosticCategory.UNSUPPORTED_MATH_SYNTAX, "ellipsis_sequence")
     if re.search(r"\d\s*\\quad\s*[-+]?\d", s) and not re.search(r"\\begin\{(?:cases|[pb]?matrix|array)\}", s):
         return (ParseDiagnosticCategory.OCR_OR_FONT_ENCODING_CORRUPTION, "dropped_operator_quad_spacing")

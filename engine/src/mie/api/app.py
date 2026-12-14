@@ -11,12 +11,14 @@ from pydantic import BaseModel, Field
 
 from mie.ai_gateway import AIGateway, DeterministicMockProvider
 from mie.data.migration import VceBankAdapter
-from mie.data.schemas import DatasetSplit, QuestionType, Subject
+from mie.data.schemas import DatasetLeakageError, DatasetSplit, QuestionType, Subject
 from mie.data.storage import SQLiteQuestionRepository
 from mie.generation import AutonomousGenerationPipeline, GenerationRequest
 from mie.math_engine import MathVerificationEngine, SandboxedMathVerifier
 from mie.memory import MemoryRule, PersistentMemoryEngine
+from mie.reasoning import SolverInputQuestion
 from mie.retrieval import HybridMathRetrievalEngine, RetrievalQuery, RetrievalUsageContext
+from mie.service import PedagogicalMathService
 
 
 @dataclass(frozen=True)
@@ -52,6 +54,51 @@ class ReviewPayload(BaseModel):
 
 class RuleApprovePayload(BaseModel):
     force_override_conflicts: bool = False
+
+
+class PedagogicalParsePayload(BaseModel):
+    latex_text: str = Field(..., min_length=1, max_length=8192)
+    source_id: str = "pedagogical:formula"
+
+
+class PedagogicalEquivPayload(BaseModel):
+    expr_a: str = Field(..., min_length=1, max_length=4096)
+    expr_b: str = Field(..., min_length=1, max_length=4096)
+    var_name: str = "x"
+    domain_constraints: list[str] | None = None
+
+
+class PedagogicalVerifySolutionPayload(BaseModel):
+    question: SolverInputQuestion
+    candidate_answer: str = Field(..., max_length=4096)
+    part_label: str = ""
+
+
+class PedagogicalVerifyConstraintsPayload(BaseModel):
+    original_expr: str = Field(..., min_length=1, max_length=4096)
+    transformed_expr: str = Field(..., min_length=1, max_length=4096)
+    domain_constraints: list[str] | None = None
+    var_name: str = "x"
+
+
+class PedagogicalRetrievePayload(BaseModel):
+    query_text: str = Field(..., min_length=1, max_length=2048)
+    subject: Subject | None = None
+    top_k: int = Field(default=10, ge=1, le=50)
+    splits: list[DatasetSplit] | None = None
+    enable_mri3_reasoning: bool = True
+
+
+class PedagogicalValidateGeneratedPayload(BaseModel):
+    question: SolverInputQuestion
+    proposed_answer: str = Field(..., max_length=4096)
+    expected_subject: Subject | None = None
+
+
+class PedagogicalValidateReasoningPayload(BaseModel):
+    question: SolverInputQuestion
+    reasoning_steps: list[str]
+    final_answer: str = Field(..., max_length=4096)
 
 
 def create_app(
@@ -108,6 +155,8 @@ def create_app(
     app.state.sandbox_verifier = sandbox_verifier
     app.state.retrieval = retrieval
     app.state.pipeline = pipeline
+    pedagogical_service = PedagogicalMathService(verifier=verifier, retrieval=retrieval)
+    app.state.pedagogical_service = pedagogical_service
 
     @app.get("/v1/health")
     def health() -> dict[str, Any]:
@@ -233,5 +282,93 @@ def create_app(
     def compat_bank_export(ctx: Annotated[AuthContext, Depends(require_teacher)]) -> dict[str, Any]:
         qs = repo.query_questions(tenant_id=ctx.tenant_id, limit=5000)
         return VceBankAdapter.export_payload([], qs, specs=memory.export_v2_specs())
+
+    @app.post("/v1/pedagogical/formula-parse")
+    def pedagogical_formula_parse(
+        payload: PedagogicalParsePayload,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        return pedagogical_service.formula_parse(
+            payload.latex_text, source_id=payload.source_id
+        ).model_dump(mode="json")
+
+    @app.post("/v1/pedagogical/verify-equivalence")
+    def pedagogical_verify_equivalence(
+        payload: PedagogicalEquivPayload,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        return pedagogical_service.verify_equivalence(
+            payload.expr_a,
+            payload.expr_b,
+            var_name=payload.var_name,
+            domain_constraints=payload.domain_constraints,
+        ).model_dump(mode="json")
+
+    @app.post("/v1/pedagogical/solve-question")
+    def pedagogical_solve_question(
+        payload: SolverInputQuestion,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        return pedagogical_service.solve_question(payload).model_dump(mode="json")
+
+    @app.post("/v1/pedagogical/verify-solution")
+    def pedagogical_verify_solution(
+        payload: PedagogicalVerifySolutionPayload,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        return pedagogical_service.verify_solution(
+            payload.question, payload.candidate_answer, part_label=payload.part_label
+        ).model_dump(mode="json")
+
+    @app.post("/v1/pedagogical/verify-constraints")
+    def pedagogical_verify_constraints(
+        payload: PedagogicalVerifyConstraintsPayload,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        return pedagogical_service.verify_constraints(
+            payload.original_expr,
+            payload.transformed_expr,
+            domain_constraints=payload.domain_constraints,
+            var_name=payload.var_name,
+        ).model_dump(mode="json")
+
+    @app.post("/v1/pedagogical/retrieve-by-math-intent")
+    def pedagogical_retrieve_by_intent(
+        payload: PedagogicalRetrievePayload,
+        ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        try:
+            return pedagogical_service.retrieve_by_math_intent(
+                payload.query_text,
+                subject=payload.subject,
+                top_k=payload.top_k,
+                splits=payload.splits,
+                enable_mri3_reasoning=payload.enable_mri3_reasoning,
+                tenant_id=ctx.tenant_id,
+            ).model_dump(mode="json")
+        except DatasetLeakageError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+    @app.post("/v1/pedagogical/validate-generated-question")
+    def pedagogical_validate_generated(
+        payload: PedagogicalValidateGeneratedPayload,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        return pedagogical_service.validate_generated_question(
+            payload.question,
+            payload.proposed_answer,
+            expected_subject=payload.expected_subject,
+        ).model_dump(mode="json")
+
+    @app.post("/v1/pedagogical/validate-answer-and-reasoning")
+    def pedagogical_validate_reasoning(
+        payload: PedagogicalValidateReasoningPayload,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        return pedagogical_service.validate_answer_and_reasoning(
+            payload.question,
+            payload.reasoning_steps,
+            payload.final_answer,
+        ).model_dump(mode="json")
 
     return app
