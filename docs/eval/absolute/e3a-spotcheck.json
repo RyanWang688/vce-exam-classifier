@@ -1,0 +1,30 @@
+{
+ "note": "E3a spot-checks against original page images; no ground truth, no accuracy computed.",
+ "docs": 14,
+ "candidates": 103,
+ "accepted": 0,
+ "checks": [
+  {
+   "sha12": "1c299da10df5",
+   "page": 3,
+   "finding": "P output contains a Chinese sentence absent from the page (hallucination); preface segmented as a question",
+   "status": "quarantined"
+  },
+  {
+   "sha12": "55feaca18a3d",
+   "page": 2,
+   "finding": "minus signs lost in Q1 option C and Q2 options A,E; text layer has them",
+   "status": "quarantined"
+  },
+  {
+   "sha12": "9ba7805c78c7",
+   "finding": "segmentation failed (bare numbers, marks OCR as man)",
+   "status": "quarantined"
+  },
+  {
+   "sha12": "813e6bb215d2",
+   "finding": "teacher comments, not exam; read as 9 questions",
+   "status": "quarantined"
+  }
+ ]
+}

@@ -1,0 +1,349 @@
+{
+ "note": "E3b verdicts. judged_by: page = original page image viewed; text = both readings compared by eye with the page crop text; consistency only = automatic agreement, not viewed (protocol deviation).",
+ "items": [
+  {
+   "k": 0,
+   "rel": "2008/MAV/2008 MAV Trial Exam 2.pdf",
+   "section": "Section 2",
+   "question": "5",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 1,
+   "rel": "NEAP/2006 NEAP Exam 2.pdf",
+   "section": "Section 2",
+   "question": "3",
+   "verdict": "T wrong",
+   "note": "T truncated a formula after \"A=\"; P complete",
+   "judged_by": "page"
+  },
+  {
+   "k": 2,
+   "rel": "TSSM/2009 TSSM Exam 2.pdf",
+   "section": "Section 2",
+   "question": "2",
+   "verdict": "P wrong",
+   "note": "P layout classed part c text + axes as a figure: part c text lost; T correct",
+   "judged_by": "page"
+  },
+  {
+   "k": 3,
+   "rel": "MAV/2019 MAV MathsMethods Trial Exam 1.pdf",
+   "section": null,
+   "question": "5",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 4,
+   "rel": "Kilbaha/2015 KILBAHA Exam 2.pdf",
+   "section": "Section 1",
+   "question": "1",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 5,
+   "rel": "SACE/2009.pdf",
+   "section": null,
+   "question": "12",
+   "verdict": "P wrong",
+   "note": "P layout classed a framed block as a table: question text lost; T correct",
+   "judged_by": "page"
+  },
+  {
+   "k": 6,
+   "rel": "2006/NEAP/2006 NEAP Trial Exam 2.pdf",
+   "section": "Section 2",
+   "question": "5",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 7,
+   "rel": "2021/2021SM2-nht-w.pdf",
+   "section": null,
+   "question": "4",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 8,
+   "rel": "vcaa/2024specmaths2-w.pdf",
+   "verdict": "not evaluated (source file missing on disk)"
+  },
+  {
+   "k": 9,
+   "rel": "Heffernan/2008 Heffernan Exam 2.pdf",
+   "section": "Section 2",
+   "question": "5",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 10,
+   "rel": "Engage/2012 Engage Exam 2.pdf",
+   "section": "Section A",
+   "question": "19",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 11,
+   "rel": "vcaa/2014furmath1-w.pdf",
+   "verdict": "not evaluated (source file missing on disk)"
+  },
+  {
+   "k": 12,
+   "rel": "QAT/2016-qats-exam-2.pdf",
+   "section": "Section A",
+   "question": "1",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 13,
+   "rel": "NEAP/2014 NEAP Exam 1.pdf",
+   "section": null,
+   "question": "6",
+   "verdict": "T wrong",
+   "note": "T garbage from a bad text layer (figure labels, header); P correct",
+   "judged_by": "text"
+  },
+  {
+   "k": 14,
+   "rel": "TSSM/2019-tssm-exam-1.pdf",
+   "section": null,
+   "question": "6",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 15,
+   "rel": "Heffernan/2004 Heffernan Exam 1.pdf",
+   "section": "Section A",
+   "question": "6",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 16,
+   "rel": "girton/2016-girton-exam-1.pdf",
+   "section": "Section A",
+   "question": "10",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 17,
+   "rel": "2021/NEAP/2021-neap-exam-1.pdf",
+   "section": null,
+   "question": "9",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 18,
+   "rel": "2025/2025-NHT-specialistmaths2.pdf",
+   "section": "Section A",
+   "question": "17",
+   "verdict": "T wrong",
+   "note": "T garbage (\"8 triangle\", options B/D unreadable); P correct apart from one underline-vector mark",
+   "judged_by": "text"
+  },
+  {
+   "k": 19,
+   "rel": "Engage/2006-engage-d-exam-1.pdf",
+   "section": null,
+   "question": "8",
+   "verdict": "T wrong",
+   "note": "T garbage on an OCR-layer scan (mean ]50, Pr unreadable); P correct",
+   "judged_by": "text"
+  },
+  {
+   "k": 20,
+   "rel": "2005/[Specialist] 2005 Kilbaha Exam 1.pdf",
+   "section": "Section A",
+   "question": "22",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 21,
+   "rel": "TSSM/2006-tssm-exam-2.pdf",
+   "section": "Section A",
+   "question": "4",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 22,
+   "rel": "NEAP/2013 NEAP Exam 1.pdf",
+   "section": null,
+   "question": "1",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 23,
+   "rel": "NEAP/2010 NEAP Exam 1.pdf",
+   "section": null,
+   "question": "3",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 24,
+   "rel": "Kilbaha/2025_MM34_2Q.pdf",
+   "section": null,
+   "question": "19",
+   "verdict": "T wrong",
+   "note": "T scrambled the interval [1,inf); P correct",
+   "judged_by": "text"
+  },
+  {
+   "k": 25,
+   "rel": "NEAP/2000-neap-exam-1.PDF",
+   "section": null,
+   "question": "10",
+   "verdict": "T wrong",
+   "note": "TITAN crop region shows Q22-25 but T text is another question with OCR errors; P reading not comparable",
+   "judged_by": "text"
+  },
+  {
+   "k": 26,
+   "rel": "TSSM/2009 (CAS) TSSM Exam 1.pdf",
+   "section": null,
+   "question": "1",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 27,
+   "rel": "2007/NEAP/2007 NEAP Trial Exam 1.pdf",
+   "section": null,
+   "question": "2",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 28,
+   "rel": "Engage/2006-engage-e-exam-1.pdf",
+   "section": null,
+   "question": "10",
+   "verdict": "T wrong",
+   "note": "T garbage piecewise density; P correct",
+   "judged_by": "text"
+  },
+  {
+   "k": 29,
+   "rel": "2023/2023SM2-nht-w.pdf",
+   "section": null,
+   "question": "11",
+   "verdict": "P wrong",
+   "note": "P read vector i as j; T correct",
+   "judged_by": "page"
+  },
+  {
+   "k": 30,
+   "rel": "Insight/2006 Insight Exam 2.pdf",
+   "section": "Section 1",
+   "question": "12",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 31,
+   "rel": "Heffernan/2021-heffernan-exam-1.pdf",
+   "section": null,
+   "question": "2",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 32,
+   "rel": "NEAP/2017 NEAP Exam 2.pdf",
+   "section": "Section B",
+   "question": "1",
+   "verdict": "P wrong",
+   "note": "P dropped exponents: 1/x^2 -> 1/x, 4/a^2 -> 4/a; T correct",
+   "judged_by": "page"
+  },
+  {
+   "k": 33,
+   "rel": "2002/[Specialist] 2002 Kilbaha Exam 1.pdf",
+   "section": "Section A",
+   "question": "5",
+   "verdict": "P wrong (minor)",
+   "note": "P lost option label E; T correct",
+   "judged_by": "text"
+  },
+  {
+   "k": 34,
+   "rel": "vcaa/2022MM2-w.pdf",
+   "verdict": "not evaluated (source file missing on disk)"
+  },
+  {
+   "k": 35,
+   "rel": "2021/2021SM1-nht-w.pdf",
+   "section": null,
+   "question": "4",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 36,
+   "rel": "TSFX/2020-tsfx-exam-2.pdf",
+   "section": "Section A",
+   "question": "18",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 37,
+   "rel": "Kilbaha/2009 Kilbaha Exam 2.pdf",
+   "section": "Section 1",
+   "question": "9",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  },
+  {
+   "k": 38,
+   "rel": "vcaa/2023FM1-nht-w.pdf",
+   "verdict": "not evaluated (source file missing on disk)"
+  },
+  {
+   "k": 39,
+   "rel": "2023/Insight/2023-insight-exam-2.pdf",
+   "section": "Section A",
+   "question": "8",
+   "verdict": "both consistent",
+   "note": "characters and structure agree after removing page furniture; not viewed one by one",
+   "judged_by": "consistency only"
+  }
+ ]
+}
