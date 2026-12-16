@@ -4,8 +4,9 @@ page -> deskew -> columns -> blocks (geometric) -> PaddleOCR-VL per block (text/
 -> document question assembly (monotonic numbering, any header style) -> TITAN-compatible bank JSON with evidence boxes.
 Runs in the isolated vce-paddle venv. Weights pinned by sha256 (see WEIGHTS_SHA256). Local inference only.
 """
-import argparse, glob, hashlib, json, os, re, sys, time
+import argparse, glob, hashlib, html, json, os, re, sys, time, unicodedata
 import numpy as np, pypdfium2 as pdfium
+from collections import Counter
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -145,6 +146,33 @@ def degenerate(t):
     return bad > 0.1 * len(t) or re.search(r'(.)\1{40,}', t) is not None or re.search(r'(.{2,12})\1{12,}', t) is not None
 
 
+def foreign_ch(ch):
+    # letters of scripts an English mathematics paper never uses (Unicode 'other letter': Hangul, CJK, Yi, kana ...),
+    # and CJK / full-width punctuation (U+3000-303F, U+FF00-FFEF) that only comes with them
+    return unicodedata.category(ch) == 'Lo' or '\u3000' <= ch <= '\u303f' or '\uff00' <= ch <= '\uffef'
+
+
+def foreign(t):
+    """v4 (protocol section 11) D4: does a reading contain foreign-script characters?"""
+    return any(foreign_ch(ch) for ch in t or '')
+
+
+def _mark_runs(t):
+    # a line holding foreign-script characters came from a hallucinating call: the whole line becomes [unreadable]
+    # (its digits and punctuation are not evidence either); nothing is deleted silently, F quarantines the marker
+    return '\n'.join('[unreadable]' if foreign(l) else l for l in t.split('\n'))
+
+
+def guard(img, box, t, rerun=False):
+    """v4: decode HTML entities (D1); lines with foreign-script characters are marked [unreadable] (D4).
+    No re-read by default: on seeds 1-12 a line-by-line re-read of the block merged a question header with the
+    hallucinated line and lost the header (section 11 development record)."""
+    t = html.unescape(t or '')
+    if foreign(t) and rerun:
+        t = html.unescape(reread_lines(img, box))
+    return _mark_runs(t) if foreign(t) else t
+
+
 def reread_lines(img, box):
     a = np.asarray(img)[box[1]:box[3], box[0]:box[2]] < 160
     out = []
@@ -190,6 +218,10 @@ def spot_lines(img, box):
         lines.append({'text': t, 'box': [cb[0] + min(xs) * cw / 1000, cb[1] + min(ys) * ch / 1000, cb[0] + max(xs) * cw / 1000, cb[1] + max(ys) * ch / 1000], 'how': 'spotting'})
     if degenerate(raw) or not lines:
         return [], 'spotting-failed'
+    for l in lines:
+        if foreign(l['text']) or '&' in l['text']:
+            lb = [int(l['box'][0]), int(l['box'][1]), int(np.ceil(l['box'][2])), int(np.ceil(l['box'][3]))]
+            l['text'] = guard(img, lb, l['text'])
     a = np.asarray(img)[box[1]:box[3], box[0]:box[2]] < 160
     covered = np.zeros(a.shape[0], bool)
     for l in lines:
@@ -197,7 +229,8 @@ def spot_lines(img, box):
     status = 'conserved'
     for y0, y1 in runs(a.any(1) & ~covered, 6):
         t = recognise(img, [box[0], box[1] + y0, box[2], box[1] + y1])
-        lines.append({'text': '[unreadable]' if degenerate(t) else t, 'box': [box[0], box[1] + y0, box[2], box[1] + y1], 'how': 'ink-recovery'})
+        lb = [box[0], box[1] + y0, box[2], box[1] + y1]
+        lines.append({'text': '[unreadable]' if degenerate(t) else guard(img, lb, t), 'box': lb, 'how': 'ink-recovery'})
         status = 'recovered'
     return lines, status
 
@@ -240,14 +273,17 @@ def read_document(path):
                     b['text'] = recognise(img, b['box'])
                     if degenerate(b['text']):
                         b['recovery'] = 'line-by-line'; b['text'] = reread_lines(img, b['box'])
+                    b['text'] = guard(img, b['box'], b['text'])
             elif b['kind'] == 'text':
                 b['text'] = recognise(img, b['box'])
                 if degenerate(b['text']):
                     b['recovery'] = 'line-by-line'
                     b['text'] = reread_lines(img, b['box'])
+                if foreign(b['text']): b['recovery'] = (b.get('recovery', '') + ' foreign-script').strip()
+                b['text'] = guard(img, b['box'], b['text'])
             elif b['kind'] == 'table':
                 b['otsl'] = recognise(img, b['box'], 'table')
-                b['text'] = otsl_rows(b['otsl'])
+                b['text'] = guard(img, b['box'], otsl_rows(b['otsl']), rerun=False)
             else:
                 b['text'] = ''
             b['box_orig'] = unrotate_box(b['box'], angle, img.size)
@@ -261,6 +297,49 @@ NUMH = re.compile(r'^\s*(?:\*\*)?([0-9]{1,2})(?:\*\*)?\s*[.)](?:\*\*)?\s+(.*)$')
 PART = re.compile(r'^\s*(?:\*\*)?\(?([a-h])[.)](?:\*\*)?\s+(.*)$')
 MARKS = re.compile(r'\(?\b([0-9]{1,2})\s*marks?\b\)?', re.I)
 CONT = re.compile(r'\(?\s*continued\s*\)?', re.I)
+MATHNUM = re.compile(r'\\\(\s*(\d{1,2})\s*\\\)(?=\s*marks?\b)', re.I)  # v4 D2: '\(2\) marks' -> '2 marks'
+TRAILMARKS = re.compile(r'\s{2,}\(?\s*(\d{1,2})\s*marks?\s*\)?\s*$', re.I)  # v4 D2: row text '...    2 marks'
+
+
+def fkey(t):
+    # v4 D3: the letters and digits of a line, LaTeX markup ignored (scan OCR writes 'AB1', 'AB_{1}', '\(AB1\)')
+    return re.sub(r'[^0-9a-z]', '', re.sub(r'\\[A-Za-z]+', '', t).lower())
+
+
+def structural(t):
+    return bool(HEAD.match(t) or NUMH.match(t) or PART.match(t) or re.fullmatch(r'\(?\s*\d+\s*marks?\s*\)?', t.strip(), re.I))
+
+
+def furniture_v4(lines, npages):
+    """v4 D3: page furniture among the first and last three text lines of each page: a line (or two consecutive lines
+    joined) whose letter/digit key repeats on >= max(2, pages/2) pages, by whole-line equality (never by substring).
+    Question, part and marks lines are never furniture."""
+    if npages < 2: return set()
+    per = {}
+    for i, l in enumerate(lines):
+        if not l.get('figure') and l['text']: per.setdefault(l['page'], []).append(i)
+    cnt, region = Counter(), {}
+    for pg, idx in per.items():
+        for side, sel in (('top', idx[:3]), ('bottom', idx[-3:])):
+            ks = set()
+            for j, i in enumerate(sel):
+                if structural(lines[i]['text']): continue
+                k = fkey(lines[i]['text'])
+                if len(k) >= 6: ks.add((side, k))
+                if j + 1 < len(sel) and not structural(lines[sel[j + 1]]['text']):
+                    k2 = k + fkey(lines[sel[j + 1]]['text'])
+                    if len(k2) >= 6: ks.add((side, k2))
+            cnt.update(ks); region[(pg, side)] = sel
+    rep = {k for k, c in cnt.items() if c >= max(2, npages // 2)}
+    drop = set()
+    for (pg, side), sel in region.items():
+        for j, i in enumerate(sel):
+            if structural(lines[i]['text']): continue
+            k = fkey(lines[i]['text'])
+            if (side, k) in rep: drop.add(i)
+            if j + 1 < len(sel) and not structural(lines[sel[j + 1]]['text']) and (side, k + fkey(lines[sel[j + 1]]['text'])) in rep:
+                drop.update({i, sel[j + 1]})
+    return drop
 
 
 def roman(s):
@@ -280,14 +359,17 @@ def assemble(pages):
                 continue
             for t in (b.get('text') or '').split('\n'):
                 if t.strip(): lines.append({'page': p['page'], 'block': bi, 'text': t.strip(), 'box': b['box'], 'size': p['size']})
+    for l in lines:
+        if l.get('text'): l['text'] = MATHNUM.sub(r'\1', l['text'])
     # repeated page furniture: a line seen on >= half the pages (>=2)
-    from collections import Counter
     norm = lambda t: re.sub(r'\\[()]|[\s$*]', '', t).lower()
     edge = lambda l: l.get('box') and (l['box'][3] < 0.09 * l['size'][1] or l['box'][1] > 0.93 * l['size'][1])  # wholly in a margin (own line box when known)
     per = Counter(k for k in set((l['page'], norm(l['text'])) for l in lines if l['text'] and edge(l)) for k in [k[1]])
     npages = len(pages)
     furniture = {t for t, c in per.items() if npages >= 2 and c >= max(2, npages // 2)}
-    lines = [l for l in lines if l.get('figure') or not (norm(l['text']) in furniture and edge(l))]
+    # v4: both rules judge the same original lines; neither ever removes a question, part or marks line
+    drop = furniture_v4(lines, npages)
+    lines = [l for i, l in enumerate(lines) if l.get('figure') or not (i in drop or (norm(l['text']) in furniture and edge(l) and not structural(l['text'])))]
     # question-start candidates
     cands = []
     for i, l in enumerate(lines):
@@ -326,6 +408,11 @@ def assemble(pages):
                 continue
             h = HEAD.match(t) or re.match(r'^\s*(?:\*\*)?([0-9]{1,2})(?:\*\*)?\s*(\(?\s*continued.*)$', t, re.I)
             if h and CONT.search(h.group(2) or ''): continue
+            mt = TRAILMARKS.search(t)
+            if mt and t[:mt.start()].strip() and not PART.match(t):
+                tgt = cur['sub_parts'][-1] if cur['sub_parts'] else cur
+                if tgt.get('marks') is None: tgt['marks'] = int(mt.group(1))
+                t = t[:mt.start()]
             if re.fullmatch(r'\(?\s*\d+\s*marks?\s*\)?', t, re.I):
                 tgt = cur['sub_parts'][-1] if cur['sub_parts'] else cur
                 if tgt is cur and cur['marks'] is None: cur['marks'] = int(MARKS.search(t).group(1))
