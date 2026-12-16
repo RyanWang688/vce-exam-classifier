@@ -1,0 +1,1488 @@
+{
+ "note": "Protocol section 10: every ABSOLUTE round rescored with scorer v2 and v3 (AB1 synthetic bench only). All 79 changed verdicts are formula fail->pass on integral_limits questions; each was reviewed: reading and truth differ only by ^{\\pi} vs ^\\pi (and \\, spacing). No pass->fail. v3 accepted.",
+ "changed_verdicts": 79,
+ "pass_to_fail": 0,
+ "review": [
+  {
+   "n": 33,
+   "truth": "\\int_0^{\\pi}\\sin^2(5x)dx",
+   "read": "\\int_0^\\pi \\sin^2(5x)\\,dx",
+   "same_math": true
+  },
+  {
+   "n": 25,
+   "truth": "\\int_0^{\\pi}\\sin^2(3x)dx",
+   "read": "\\int_0^\\pi \\sin^2(3x)\\,dx",
+   "same_math": true
+  },
+  {
+   "n": 18,
+   "truth": "\\int_0^{\\pi}\\sin^2(2x)dx",
+   "read": "\\int_0^\\pi \\sin^2(2x)\\,dx",
+   "same_math": true
+  },
+  {
+   "n": 3,
+   "truth": "\\int_0^{\\pi}\\sin^2(5x)dx",
+   "read": "\\int_0^\\pi \\sin^2(5x) \\, dx",
+   "same_math": true
+  }
+ ],
+ "summary": [
+  {
+   "round": "dev 1-3 (tuned)",
+   "set": "manifest",
+   "system": "T",
+   "v2": {
+    "whole": "59/126"
+   },
+   "v3": {
+    "whole": "59/126"
+   }
+  },
+  {
+   "round": "dev 1-3 (tuned)",
+   "set": "manifest",
+   "system": "Pblock",
+   "v2": {
+    "whole": "112/126"
+   },
+   "v3": {
+    "whole": "112/126"
+   }
+  },
+  {
+   "round": "dev 1-3 (tuned)",
+   "set": "manifest",
+   "system": "Plines",
+   "v2": {
+    "whole": "113/126"
+   },
+   "v3": {
+    "whole": "113/126"
+   }
+  },
+  {
+   "round": "dev 1-3 (tuned)",
+   "set": "manifest",
+   "system": "Pstar",
+   "v2": {
+    "whole": "124/126"
+   },
+   "v3": {
+    "whole": "124/126"
+   }
+  },
+  {
+   "round": "dev 1-3 (tuned)",
+   "set": "manifest",
+   "system": "F",
+   "v2": {
+    "whole": "124/126",
+    "accepted": 111,
+    "accepted_precision": "111/111"
+   },
+   "v3": {
+    "whole": "124/126",
+    "accepted": 111,
+    "accepted_precision": "111/111"
+   }
+  },
+  {
+   "round": "dev 1-3 (tuned)",
+   "set": "scans",
+   "system": "T",
+   "v2": {
+    "whole": "0/126"
+   },
+   "v3": {
+    "whole": "0/126"
+   }
+  },
+  {
+   "round": "dev 1-3 (tuned)",
+   "set": "scans",
+   "system": "Pblock",
+   "v2": {
+    "whole": "93/126"
+   },
+   "v3": {
+    "whole": "93/126"
+   }
+  },
+  {
+   "round": "dev 1-3 (tuned)",
+   "set": "scans",
+   "system": "Plines",
+   "v2": {
+    "whole": "93/126"
+   },
+   "v3": {
+    "whole": "93/126"
+   }
+  },
+  {
+   "round": "dev 1-3 (tuned)",
+   "set": "scans",
+   "system": "Pstar",
+   "v2": {
+    "whole": "104/126"
+   },
+   "v3": {
+    "whole": "104/126"
+   }
+  },
+  {
+   "round": "dev 1-3 (tuned)",
+   "set": "scans",
+   "system": "F",
+   "v2": {
+    "whole": "104/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   },
+   "v3": {
+    "whole": "104/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   }
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "T",
+   "v2": {
+    "whole": "48/126"
+   },
+   "v3": {
+    "whole": "48/126"
+   }
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "Pblock",
+   "v2": {
+    "whole": "96/126"
+   },
+   "v3": {
+    "whole": "99/126"
+   }
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "Plines",
+   "v2": {
+    "whole": "107/126"
+   },
+   "v3": {
+    "whole": "108/126"
+   }
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "Pstar",
+   "v2": {
+    "whole": "119/126"
+   },
+   "v3": {
+    "whole": "122/126"
+   }
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "F",
+   "v2": {
+    "whole": "119/126",
+    "accepted": 105,
+    "accepted_precision": "102/105"
+   },
+   "v3": {
+    "whole": "122/126",
+    "accepted": 105,
+    "accepted_precision": "104/105"
+   }
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "F+selfcheck (post hoc)",
+   "v2": {
+    "whole": "119/126",
+    "accepted": 104,
+    "accepted_precision": "102/104"
+   },
+   "v3": {
+    "whole": "122/126",
+    "accepted": 104,
+    "accepted_precision": "104/104"
+   }
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "T",
+   "v2": {
+    "whole": "0/126"
+   },
+   "v3": {
+    "whole": "0/126"
+   }
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "Pblock",
+   "v2": {
+    "whole": "95/126"
+   },
+   "v3": {
+    "whole": "97/126"
+   }
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "Plines",
+   "v2": {
+    "whole": "84/126"
+   },
+   "v3": {
+    "whole": "84/126"
+   }
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "Pstar",
+   "v2": {
+    "whole": "107/126"
+   },
+   "v3": {
+    "whole": "109/126"
+   }
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "F",
+   "v2": {
+    "whole": "107/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   },
+   "v3": {
+    "whole": "109/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   }
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "F+selfcheck (post hoc)",
+   "v2": {
+    "whole": "107/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   },
+   "v3": {
+    "whole": "109/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "T",
+   "v2": {
+    "whole": "59/126"
+   },
+   "v3": {
+    "whole": "59/126"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "Pblock",
+   "v2": {
+    "whole": "92/126"
+   },
+   "v3": {
+    "whole": "93/126"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "Plines",
+   "v2": {
+    "whole": "104/126"
+   },
+   "v3": {
+    "whole": "104/126"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "Pstar",
+   "v2": {
+    "whole": "115/126"
+   },
+   "v3": {
+    "whole": "116/126"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "F",
+   "v2": {
+    "whole": "117/126",
+    "accepted": 107,
+    "accepted_precision": "105/107"
+   },
+   "v3": {
+    "whole": "118/126",
+    "accepted": 107,
+    "accepted_precision": "106/107"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "F+selfcheck",
+   "v2": {
+    "whole": "117/126",
+    "accepted": 106,
+    "accepted_precision": "105/106"
+   },
+   "v3": {
+    "whole": "118/126",
+    "accepted": 106,
+    "accepted_precision": "106/106"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "P v3 Pstar (dev reread)",
+   "v2": {
+    "whole": "122/126"
+   },
+   "v3": {
+    "whole": "123/126"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "P v3 F+selfcheck (dev reread)",
+   "v2": {
+    "whole": "122/126",
+    "accepted": 111,
+    "accepted_precision": "110/111"
+   },
+   "v3": {
+    "whole": "123/126",
+    "accepted": 111,
+    "accepted_precision": "111/111"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "T",
+   "v2": {
+    "whole": "2/126"
+   },
+   "v3": {
+    "whole": "2/126"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "Pblock",
+   "v2": {
+    "whole": "85/126"
+   },
+   "v3": {
+    "whole": "85/126"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "Plines",
+   "v2": {
+    "whole": "91/126"
+   },
+   "v3": {
+    "whole": "91/126"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "Pstar",
+   "v2": {
+    "whole": "104/126"
+   },
+   "v3": {
+    "whole": "106/126"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "F",
+   "v2": {
+    "whole": "104/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   },
+   "v3": {
+    "whole": "106/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "F+selfcheck",
+   "v2": {
+    "whole": "104/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   },
+   "v3": {
+    "whole": "106/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "P v3 Pstar (dev reread)",
+   "v2": {
+    "whole": "109/126"
+   },
+   "v3": {
+    "whole": "111/126"
+   }
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "P v3 F+selfcheck (dev reread)",
+   "v2": {
+    "whole": "109/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   },
+   "v3": {
+    "whole": "111/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   }
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "T",
+   "v2": {
+    "whole": "60/126"
+   },
+   "v3": {
+    "whole": "60/126"
+   }
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pblock",
+   "v2": {
+    "whole": "100/126"
+   },
+   "v3": {
+    "whole": "104/126"
+   }
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Plines",
+   "v2": {
+    "whole": "105/126"
+   },
+   "v3": {
+    "whole": "105/126"
+   }
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pstar",
+   "v2": {
+    "whole": "113/126"
+   },
+   "v3": {
+    "whole": "119/126"
+   }
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "F+selfcheck",
+   "v2": {
+    "whole": "113/126",
+    "accepted": 103,
+    "accepted_precision": "97/103"
+   },
+   "v3": {
+    "whole": "119/126",
+    "accepted": 103,
+    "accepted_precision": "103/103"
+   }
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "T",
+   "v2": {
+    "whole": "0/126"
+   },
+   "v3": {
+    "whole": "0/126"
+   }
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pblock",
+   "v2": {
+    "whole": "92/126"
+   },
+   "v3": {
+    "whole": "96/126"
+   }
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Plines",
+   "v2": {
+    "whole": "86/126"
+   },
+   "v3": {
+    "whole": "86/126"
+   }
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pstar",
+   "v2": {
+    "whole": "103/126"
+   },
+   "v3": {
+    "whole": "109/126"
+   }
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "F+selfcheck",
+   "v2": {
+    "whole": "103/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   },
+   "v3": {
+    "whole": "109/126",
+    "accepted": 0,
+    "accepted_precision": "0/0"
+   }
+  }
+ ],
+ "changes": [
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "Pblock",
+   "doc": "ab1-s4-Q-ncm-libertinus.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "Pblock",
+   "doc": "ab1-s4-N-cambria.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "Pblock",
+   "doc": "ab1-s4-C-ncm-times.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "Plines",
+   "doc": "ab1-s4-C-ncm-times.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "Pstar",
+   "doc": "ab1-s4-Q-ncm-libertinus.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "Pstar",
+   "doc": "ab1-s4-N-cambria.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "Pstar",
+   "doc": "ab1-s4-C-ncm-times.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "F",
+   "doc": "ab1-s4-Q-ncm-libertinus.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "F",
+   "doc": "ab1-s4-N-cambria.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "F",
+   "doc": "ab1-s4-C-ncm-times.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "F+selfcheck (post hoc)",
+   "doc": "ab1-s4-Q-ncm-libertinus.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "F+selfcheck (post hoc)",
+   "doc": "ab1-s4-N-cambria.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "manifest",
+   "system": "F+selfcheck (post hoc)",
+   "doc": "ab1-s4-C-ncm-times.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "Pblock",
+   "doc": "ab1-s4-Q-ncm-libertinus-scan.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "Pblock",
+   "doc": "ab1-s4-N-cambria-scan.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "Pblock",
+   "doc": "ab1-s4-C-ncm-times-scan.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "Pstar",
+   "doc": "ab1-s4-Q-ncm-libertinus-scan.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "Pstar",
+   "doc": "ab1-s4-N-cambria-scan.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "Pstar",
+   "doc": "ab1-s4-C-ncm-times-scan.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "F",
+   "doc": "ab1-s4-Q-ncm-libertinus-scan.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "F",
+   "doc": "ab1-s4-N-cambria-scan.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "F",
+   "doc": "ab1-s4-C-ncm-times-scan.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "F+selfcheck (post hoc)",
+   "doc": "ab1-s4-Q-ncm-libertinus-scan.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "F+selfcheck (post hoc)",
+   "doc": "ab1-s4-N-cambria-scan.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "held-out 4-6",
+   "set": "scans",
+   "system": "F+selfcheck (post hoc)",
+   "doc": "ab1-s4-C-ncm-times-scan.pdf",
+   "q": "12",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "Pblock",
+   "doc": "ab1-s9-Q-ncm-libertinus.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "Pstar",
+   "doc": "ab1-s9-Q-ncm-libertinus.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "F",
+   "doc": "ab1-s9-Q-ncm-libertinus.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "F+selfcheck",
+   "doc": "ab1-s9-Q-ncm-libertinus.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "P v3 Pstar (dev reread)",
+   "doc": "ab1-s9-Q-ncm-libertinus.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "manifest",
+   "system": "P v3 F+selfcheck (dev reread)",
+   "doc": "ab1-s9-Q-ncm-libertinus.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "Pblock",
+   "doc": "ab1-s9-Q-ncm-libertinus-scan.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "Pblock",
+   "doc": "ab1-s9-C-ncm-times-scan.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "Pstar",
+   "doc": "ab1-s9-Q-ncm-libertinus-scan.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "Pstar",
+   "doc": "ab1-s9-C-ncm-times-scan.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "F",
+   "doc": "ab1-s9-Q-ncm-libertinus-scan.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "F",
+   "doc": "ab1-s9-C-ncm-times-scan.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "F+selfcheck",
+   "doc": "ab1-s9-Q-ncm-libertinus-scan.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "F+selfcheck",
+   "doc": "ab1-s9-C-ncm-times-scan.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "P v3 Pstar (dev reread)",
+   "doc": "ab1-s9-Q-ncm-libertinus-scan.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "P v3 Pstar (dev reread)",
+   "doc": "ab1-s9-C-ncm-times-scan.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "P v3 F+selfcheck (dev reread)",
+   "doc": "ab1-s9-Q-ncm-libertinus-scan.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 7-9",
+   "set": "scans",
+   "system": "P v3 F+selfcheck (dev reread)",
+   "doc": "ab1-s9-C-ncm-times-scan.pdf",
+   "q": "14",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pblock",
+   "doc": "ab1-s10-Q-ncm-libertinus.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pblock",
+   "doc": "ab1-s10-N-cambria.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pblock",
+   "doc": "ab1-s10-C-ncm-times.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pblock",
+   "doc": "ab1-s12-Q-ncm-libertinus.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pblock",
+   "doc": "ab1-s12-N-cambria.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pblock",
+   "doc": "ab1-s12-C-ncm-times.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pstar",
+   "doc": "ab1-s10-Q-ncm-libertinus.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pstar",
+   "doc": "ab1-s10-N-cambria.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pstar",
+   "doc": "ab1-s10-C-ncm-times.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pstar",
+   "doc": "ab1-s12-Q-ncm-libertinus.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pstar",
+   "doc": "ab1-s12-N-cambria.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "Pstar",
+   "doc": "ab1-s12-C-ncm-times.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "F+selfcheck",
+   "doc": "ab1-s10-Q-ncm-libertinus.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "F+selfcheck",
+   "doc": "ab1-s10-N-cambria.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "F+selfcheck",
+   "doc": "ab1-s10-C-ncm-times.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "F+selfcheck",
+   "doc": "ab1-s12-Q-ncm-libertinus.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "F+selfcheck",
+   "doc": "ab1-s12-N-cambria.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "manifest",
+   "system": "F+selfcheck",
+   "doc": "ab1-s12-C-ncm-times.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pblock",
+   "doc": "ab1-s10-Q-ncm-libertinus-scan.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pblock",
+   "doc": "ab1-s10-N-cambria-scan.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pblock",
+   "doc": "ab1-s10-C-ncm-times-scan.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pblock",
+   "doc": "ab1-s12-Q-ncm-libertinus-scan.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pblock",
+   "doc": "ab1-s12-N-cambria-scan.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pblock",
+   "doc": "ab1-s12-C-ncm-times-scan.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pstar",
+   "doc": "ab1-s10-Q-ncm-libertinus-scan.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pstar",
+   "doc": "ab1-s10-N-cambria-scan.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pstar",
+   "doc": "ab1-s10-C-ncm-times-scan.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pstar",
+   "doc": "ab1-s12-Q-ncm-libertinus-scan.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pstar",
+   "doc": "ab1-s12-N-cambria-scan.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "Pstar",
+   "doc": "ab1-s12-C-ncm-times-scan.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "F+selfcheck",
+   "doc": "ab1-s10-Q-ncm-libertinus-scan.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "F+selfcheck",
+   "doc": "ab1-s10-N-cambria-scan.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "F+selfcheck",
+   "doc": "ab1-s10-C-ncm-times-scan.pdf",
+   "q": "6",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "F+selfcheck",
+   "doc": "ab1-s12-Q-ncm-libertinus-scan.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "F+selfcheck",
+   "doc": "ab1-s12-N-cambria-scan.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  },
+  {
+   "round": "fresh 10-12",
+   "set": "scans",
+   "system": "F+selfcheck",
+   "doc": "ab1-s12-C-ncm-times-scan.pdf",
+   "q": "10",
+   "tag": "integral_limits",
+   "dim": "formula",
+   "v2": false,
+   "v3": true
+  }
+ ]
+}
