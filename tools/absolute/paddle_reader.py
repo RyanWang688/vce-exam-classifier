@@ -51,9 +51,19 @@ def columns(ink):
     gaps = [g for g in runs((prof == 0) & mid, int(w * 0.02))]
     left, right = np.nonzero(prof)[0][[0, -1]] if prof.any() else (0, w)
     gaps.sort(key=lambda g: abs((g[0] + g[1]) / 2 - w / 2))  # the gutter is the empty run nearest the page centre, not the gap before right-aligned marks
-    if gaps and (body[:, :gaps[0][0]].sum() > 0.2 * body.sum()) and (body[:, gaps[0][1]:].sum() > 0.2 * body.sum()):
-        g = gaps[0]
-        return [(0, (g[0] + g[1]) // 2), ((g[0] + g[1]) // 2, w)]
+    if gaps and body.sum() > 0:
+        g = gaps[0]; tot = body.sum(); ls, rs = body[:, :g[0]].sum() / tot, body[:, g[1]:].sum() / tot
+        balanced = ls > 0.2 and rs > 0.2
+        # v3 (protocol section 9): an unbalanced page (one column ends early) is still two columns when the empty run is
+        # a true channel - ink touches both of its edges (not cut off by the 35-65% search window) - the left side has
+        # at least two text lines, the right side at least three lines that start at the channel's right edge (a real
+        # column is left-aligned there; a word space or right-aligned marks are not), and the thin side has 3% of the ink
+        channel = g[0] > 0 and g[1] < w and prof[g[0] - 1] > 0 and prof[g[1]] > 0
+        right = body[:, g[1]:]
+        aligned = sum(1 for r in runs(right.any(1), 2) if np.nonzero(right[r[0]:r[1]].any(0))[0][0] <= int(w * 0.01))
+        lines_ok = len(runs(body[:, :g[0]].any(1), 2)) >= 2 and aligned >= 3
+        if balanced or (channel and lines_ok and min(ls, rs) >= 0.03):
+            return [(0, (g[0] + g[1]) // 2), ((g[0] + g[1]) // 2, w)]
     return [(0, w)]
 
 
