@@ -122,12 +122,12 @@ def _match_mc_option(candidate_latex: str, candidate_num: float | None, options:
     if not options:
         return None
     cand_obj = _parse_expr(candidate_latex)
-    cand_norm = _strip_tex(candidate_latex).replace(" ", "")
+    cand_norm = _strip_tex(candidate_latex).replace("\\{", "{").replace("\\}", "}").replace(" ", "")
 
     letters = "ABCDEFGHIJ"
     for idx, opt in enumerate(options):
         opt_clean = _strip_tex(opt)
-        if opt_clean.replace(" ", "") == cand_norm:
+        if opt_clean.replace("\\{", "{").replace("\\}", "}").replace(" ", "") == cand_norm:
             return letters[idx] if idx < len(letters) else str(idx + 1)
         opt_obj = _parse_expr(opt_clean)
         if cand_obj is not None and opt_obj is not None:
@@ -673,9 +673,12 @@ def _solve_calculus_obligation(
         )
 
     if obl.kind == ObligationKind.AREA_ENCLOSED_AXIS:
-        if extra_syms:
+        if extra_syms or expr.has(AppliedUndef):
             return None, None
-        roots_raw = sp.solve(sp.Eq(expr, 0), var)
+        try:
+            roots_raw = sp.solve(sp.Eq(expr, 0), var)
+        except Exception:
+            return None, None
         real_roots = sorted(
             [r for r in roots_raw if _safe_float(r) is not None],
             key=lambda r: float(_safe_float(r) or 0.0),
@@ -725,9 +728,12 @@ def _solve_calculus_obligation(
     if obl.kind == ObligationKind.AREA_BETWEEN_CURVES and len(graph.functions) >= 2 and not extra_syms:
         e1 = _parse_expr(graph.functions[0].rule_latex)
         e2 = _parse_expr(graph.functions[1].rule_latex)
-        if e1 is not None and e2 is not None:
+        if e1 is not None and e2 is not None and not e1.has(AppliedUndef) and not e2.has(AppliedUndef):
             diff_expr = sp.simplify(e1 - e2)
-            roots_raw = sp.solve(sp.Eq(diff_expr, 0), var)
+            try:
+                roots_raw = sp.solve(sp.Eq(diff_expr, 0), var)
+            except Exception:
+                return None, None
             real_roots = sorted(
                 [r for r in roots_raw if _safe_float(r) is not None],
                 key=lambda r: float(_safe_float(r) or 0.0),

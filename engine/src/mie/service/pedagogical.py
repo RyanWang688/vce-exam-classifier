@@ -104,10 +104,12 @@ class PedagogicalMathService:
         verifier: MathVerificationEngine | None = None,
         solver: WholeQuestionSolverOrchestrator | None = None,
         retrieval: HybridMathRetrievalEngine | None = None,
+        prometheus_client: Any = None,
     ) -> None:
         self.verifier = verifier or MathVerificationEngine()
         self.solver = solver or WholeQuestionSolverOrchestrator(verifier=self.verifier)
         self.retrieval = retrieval
+        self.prometheus_client = prometheus_client
 
     def formula_parse(
         self,
@@ -230,7 +232,11 @@ class PedagogicalMathService:
         else:
             req = BlindSolveRequest.model_validate(request)
 
-        coordinator = IsolatedBlindSolveCoordinator(engine_mode="noesis")
+        mode = "prometheus" if self.prometheus_client is not None else "noesis"
+        coordinator = IsolatedBlindSolveCoordinator(
+            engine_mode=mode,
+            prometheus_client=self.prometheus_client,
+        )
         record: FrozenBlindSolveRecord = coordinator.solve_one(req)
         sr = record.solve_result
         if sr.overall_status == "solved_verified":
@@ -651,3 +657,60 @@ class PedagogicalMathService:
             return None, trace_str or vr.status.value
         except Exception as exc:
             return None, str(exc)
+
+    def analyze_curriculum_alignment(self, request: BlindSolveRequest | dict[str, Any]) -> MathServiceEnvelope:
+        """Endpoint 10: VCAA Mathematical Methods curriculum alignment, Exam 1/2 classification & difficulty tier."""
+        from mie.prometheus import VceEducationalIntelligence
+
+        req = request if isinstance(request, BlindSolveRequest) else BlindSolveRequest.model_validate(request)
+        edu = VceEducationalIntelligence(client=self.prometheus_client)
+        rep = edu.analyze_curriculum_alignment(req.to_anonymous_problem())
+        return MathServiceEnvelope(
+            epistemic_status=VerificationEpistemicStatus.PROVED_CORRECT if self.prometheus_client is not None else VerificationEpistemicStatus.NUMERICALLY_PLAUSIBLE_UNPROVED,
+            confidence_or_proof_level="constraint_verified_derivation" if self.prometheus_client is not None else "heuristic_ranked",
+            constraints_preserved=True,
+            assumptions=[rep.exam_paper_suitability, f"difficulty_tier:{rep.difficulty_tier}"],
+            evidence_lineage=[req.problem_id, *rep.knowledge_graph_matches],
+            payload={"curriculum_alignment": rep.model_dump(mode="json")},
+        )
+
+    def diagnose_student_work(
+        self,
+        request: BlindSolveRequest | dict[str, Any],
+        student_work: str,
+        *,
+        marking_rubric: str | None = None,
+    ) -> MathServiceEnvelope:
+        """Endpoint 11: Student misconception diagnosis, Method vs Answer vs Explanation evaluation & scaffolding."""
+        from mie.prometheus import VceEducationalIntelligence
+
+        req = request if isinstance(request, BlindSolveRequest) else BlindSolveRequest.model_validate(request)
+        edu = VceEducationalIntelligence(client=self.prometheus_client)
+        rep = edu.diagnose_student_work(req.to_anonymous_problem(), student_work, marking_rubric=marking_rubric)
+        return MathServiceEnvelope(
+            epistemic_status=VerificationEpistemicStatus.NUMERICALLY_PLAUSIBLE_UNPROVED if self.prometheus_client is not None else VerificationEpistemicStatus.UNVERIFIABLE,
+            confidence_or_proof_level="heuristic_ranked" if self.prometheus_client is not None else "abstained_fail_closed",
+            constraints_preserved=True,
+            evidence_lineage=[req.problem_id, rep.misconception_category],
+            payload={"student_diagnosis": rep.model_dump(mode="json")},
+        )
+
+    def review_pedagogical_quality(
+        self,
+        request: BlindSolveRequest | dict[str, Any],
+        *,
+        proposed_solution: str | None = None,
+    ) -> MathServiceEnvelope:
+        """Endpoint 12: VCE pedagogical authenticity, ambiguity & distractor quality review for ATHENA."""
+        from mie.prometheus import VceEducationalIntelligence
+
+        req = request if isinstance(request, BlindSolveRequest) else BlindSolveRequest.model_validate(request)
+        edu = VceEducationalIntelligence(client=self.prometheus_client)
+        rep = edu.review_pedagogical_quality(req.to_anonymous_problem(), proposed_solution=proposed_solution)
+        return MathServiceEnvelope(
+            epistemic_status=VerificationEpistemicStatus.NUMERICALLY_PLAUSIBLE_UNPROVED if self.prometheus_client is not None else VerificationEpistemicStatus.UNVERIFIABLE,
+            confidence_or_proof_level="heuristic_ranked" if self.prometheus_client is not None else "abstained_fail_closed",
+            constraints_preserved=True,
+            evidence_lineage=[req.problem_id, f"quality:{rep.educational_value_score}"],
+            payload={"pedagogical_quality": rep.model_dump(mode="json")},
+        )

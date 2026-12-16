@@ -165,6 +165,9 @@ def _extract_interval_bounds(text: str) -> tuple[str, str]:
     m_on = re.search(r"\b(?:on|over)(?:\s+the\s+interval)?\s+[\\(\$\s]*\[([^,\]]+),([^)\]]+)\]", text)
     if m_on:
         return _strip_tex(m_on.group(1)), _strip_tex(m_on.group(2))
+    m_from = re.search(r"\bfrom\s+[\\(\$\s]*[a-zA-Z]\s*=\s*([^,\s$\\]+(?:\{[^}]+\})?)\s*\$?\s+to\s+[\\(\$\s]*[a-zA-Z]\s*=\s*([^,.\s$\\)]+(?:\{[^}]+\})?)", text, re.I)
+    if m_from:
+        return _strip_tex(m_from.group(1)), _strip_tex(m_from.group(2))
     m_int = re.search(r"\\int_\{?([^{}^_]+)\}?\^\{?([^{}^_\\]+|\s*\\frac\{[^{}]+\}\{[^{}]+\})\}?", text)
     if m_int:
         return _strip_tex(m_int.group(1)), _strip_tex(m_int.group(2))
@@ -247,7 +250,7 @@ def _classify_obligation(
     ):
         return ObligationKind.SOLVE_INEQUALITY_SIGN, ["SolveSignSetOnDomain", "SampleMidpointCheck"]
 
-    if "area enclosed" in p_low or "area bounded" in p_low or ("area" in p_low and "axis" in p_low):
+    if "area enclosed" in p_low or "area bounded" in p_low or "area under" in p_low or ("area" in p_low and "axis" in p_low):
         return ObligationKind.AREA_ENCLOSED_AXIS, ["FindIntercepts", "PartitionIntervals", "IntegrateAbs", "QuadratureCertify"]
 
     if "area" in p_low and "between" in p_low:

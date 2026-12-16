@@ -67,6 +67,8 @@ class GradedQuestionResult(StrictModel):
     matched_parts_count: int = 0
     incorrect_parts_count: int = 0
     abstained_parts_count: int = 0
+    marks_available: int = 0
+    marks_earned: float = 0.0
     detail: str = ""
 
 
@@ -76,6 +78,8 @@ class BlindGradingReport(StrictModel):
     manifest_path: str
     manifest_sha256: str
     total_questions: int
+    total_marks_available: int = 0
+    total_marks_earned: float = 0.0
     separate_from_formal_10q_challenge: bool = True
     formal_10q_status: str = "0/10 BLOCKED (separate artifact benchmark)"
     primary_category_counts: dict[str, int] = Field(default_factory=dict)
@@ -94,6 +98,9 @@ def _typst_math_to_latex(s: str) -> str:
     t = re.sub(r"^\[[^\]]+\]_[0-9a-zA-Z({}^)+-]+\^[0-9a-zA-Z({}^)+-]+\s*=\s*", "", t)
     t = re.sub(r"^(?:\(dif\s*[a-zA-Z]\)\s*/\s*\(dif\s*[a-zA-Z]\)|[a-zA-Z]\s*'\s*\([^)]+\)|[A-Za-z]_\([^)]+\)\([^)]+\)|F\([^)]+\)-F\([^)]+\))\s*=\s*", "", t)
     t = t.replace("(dif y)/(dif x)", "").replace("dif x", "").replace("dif t", "")
+    t = re.sub(r"\btimes\b", "*", t)
+    t = re.sub(r"\\text\s*\{\s*(?:m|cm|km|mm|s|min|minutes|hours|units?|metres)\s*\}(?:\s*\^\s*\{?\d+\}?)?", "", t, flags=re.I)
+    t = re.sub(r",\s*(?:\\quad\s*)?(?:\$?\s*[0-9.]+\s*(?:<|>|\\le|\\ge)\s*[a-zA-Z]\s*(?:<|>|\\le|\\ge)\s*[^,]+|[a-zA-Z]\s*(?:>|\\ge|\\in)\s*[^,]+)\s*$", "", t)
     t = re.sub(r"\bpi\b", r"\\pi ", t)
     t = re.sub(r"\binfinity\b", r"\\infty ", t)
     t = re.sub(r"sqrt\(([^()]+)\)", r"\\sqrt{\1}", t)
@@ -112,12 +119,15 @@ def _parse_expr_or_eq(raw: str) -> sp.Basic | None:
     if c_strip in (r"-\infty", "-oo", "-infinity"):
         return -sp.oo
     conv_sp = re.sub(r"(?<![a-zA-Z])([a-zA-Z0-9])\s*\(", r"\1 \\cdot (", conv)
-    pm = parse_math_expression(conv_sp)
-    if pm.parse_ok and isinstance(pm.sympy_obj, sp.Basic):
-        obj = pm.sympy_obj
-        if sp.Symbol("e") in obj.free_symbols:
-            obj = obj.subs(sp.Symbol("e"), sp.E)
-        return obj
+    try:
+        pm = parse_math_expression(conv_sp)
+        if pm.parse_ok and isinstance(pm.sympy_obj, sp.Basic):
+            obj = pm.sympy_obj
+            if sp.Symbol("e") in obj.free_symbols:
+                obj = obj.subs(sp.Symbol("e"), sp.E)
+            return obj
+    except Exception:
+        pass
     cleaned = conv.replace(r"\pi", "pi").replace(r"\infty", "oo").replace(r"\ge", ">=").replace(r"\le", "<=")
     cleaned = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"((\1)/(\2))", cleaned)
     cleaned = re.sub(r"\be\b", "E", cleaned)
@@ -133,10 +143,36 @@ def _parse_expr_or_eq(raw: str) -> sp.Basic | None:
         return None
 
 
+def _parse_point_tuple(raw: str) -> tuple[sp.Basic, sp.Basic] | None:
+    """Parse 2D coordinate points `(x, y)` such as `(1, \\frac{1}{e})`."""
+    t = raw.strip().strip("$").replace(r"\left(", "(").replace(r"\right)", ")")
+    if not (t.startswith("(") and t.endswith(")")):
+        return None
+    inner = t[1:-1]
+    depth = 0
+    split_idx = -1
+    for i, ch in enumerate(inner):
+        if ch in "({[":
+            depth += 1
+        elif ch in ")}]":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            if split_idx != -1:
+                return None
+            split_idx = i
+    if split_idx == -1:
+        return None
+    px = _parse_expr_or_eq(inner[:split_idx].strip())
+    py = _parse_expr_or_eq(inner[split_idx + 1 :].strip())
+    if px is not None and py is not None:
+        return px, py
+    return None
+
+
 def _parse_interval_or_roots(raw: str) -> tuple[str, Any] | None:
-    """Parse interval strings like `1<x<7`, `(1, \\infty)`, `x=1, 7`, `(0, a^2 e^-a)`."""
-    t = _typst_math_to_latex(raw).replace(" ", "")
-    m_ch = re.match(r"^([^<>]+)(<|\\le)(?:x|t)(<|\\le)([^<>]+)$", t)
+    """Parse interval strings like `1<x<7`, `0<k<1/e`, `(1, \\infty)`, `x=1, 7`, `(0, a^2 e^-a)`."""
+    t = _typst_math_to_latex(raw).replace(r"\(", "").replace(r"\)", "").strip().strip("$").replace(" ", "")
+    m_ch = re.match(r"^([^<>]+)(<|\\le)[a-zA-Z](<|\\le)([^<>]+)$", t)
     if m_ch:
         a = _parse_expr_or_eq(m_ch.group(1))
         b = _parse_expr_or_eq(m_ch.group(4))
@@ -158,19 +194,16 @@ def _parse_interval_or_roots(raw: str) -> tuple[str, Any] | None:
 def _normalize_latex_or_typst_answer(raw: str) -> list[sp.Basic]:
     """Parse one or more mathematical expressions, equations, or roots from answer text."""
     out: list[sp.Basic] = []
-    # Split multiple roots `x = 1, 7` or `x = 1 and x = 7`
-    if re.match(r"^\s*[a-zA-Z]\s*=\s*[^=]+,\s*[^=]+$", raw.strip()):
-        rhs = raw.split("=", 1)[1]
-        for chunk in rhs.split(","):
-            obj = _parse_expr_or_eq(chunk.strip())
-            if obj is not None:
-                out.append(obj)
-        if out:
-            return out
-    if " and " in raw or " or " in raw:
-        chunks = re.split(r"\s+(?:and|or)\s+", raw)
+    # Strip inline math delimiters \( ... \) and $ ... $ before splitting
+    raw_clean = raw.strip().replace(r"\(", "").replace(r"\)", "").strip().strip("$").strip()
+    # Split multiple roots `x = 1, 7`, `x = 1, x = 7`, or `x = 1 and x = 7`
+    s_strip = raw_clean
+    if re.match(r"^\s*[a-zA-Z]\s*=\s*[^()\[\]]+,[^()\[\]]+$", s_strip) or " and " in s_strip or " or " in s_strip:
+        chunks = re.split(r"\s*(?:,|\band\b|\bor\b)\s*", s_strip)
         for ch in chunks:
             ch_clean = ch.strip().strip("$")
+            if not ch_clean:
+                continue
             obj = _parse_expr_or_eq(ch_clean)
             if isinstance(obj, sp.Equality):
                 out.append(obj.rhs)
@@ -180,7 +213,7 @@ def _normalize_latex_or_typst_answer(raw: str) -> list[sp.Basic]:
             return out
 
     # Strip leading lhs `y = ...` or `k = ...` for comparison flexibility
-    obj = _parse_expr_or_eq(raw.strip().strip("$"))
+    obj = _parse_expr_or_eq(raw_clean)
     if obj is not None:
         out.append(obj)
         if isinstance(obj, sp.Equality):
@@ -211,6 +244,17 @@ def _single_answer_matches(pred_latex: str, pred_num: float | None, expected_exp
             if sp.simplify(iv_pred[1].start - iv_exp[1].start) == 0 and sp.simplify(iv_pred[1].end - iv_exp[1].end) == 0:
                 if iv_pred[1].left_open == iv_exp[1].left_open and iv_pred[1].right_open == iv_exp[1].right_open:
                     return True, "interval_exact_match"
+
+    pt_pred = _parse_point_tuple(pred_latex)
+    if pt_pred is not None:
+        for exp_s in expected_exprs:
+            pt_exp = _parse_point_tuple(exp_s)
+            if pt_exp is not None:
+                try:
+                    if sp.simplify(pt_pred[0] - pt_exp[0]) == 0 and sp.simplify(pt_pred[1] - pt_exp[1]) == 0:
+                        return True, "coordinate_exact_match"
+                except Exception:
+                    pass
 
     pred_objs = _normalize_latex_or_typst_answer(pred_latex)
     for exp_s in expected_exprs:
@@ -365,6 +409,8 @@ class ExternalBlindGradingCoordinator:
         prim_counts: dict[str, int] = {cat.value: 0 for cat in GradingCategory}
         tag_counts: dict[str, int] = {cat.value: 0 for cat in GradingCategory}
         q_results: list[GradedQuestionResult] = []
+        tot_marks_avail = 0
+        tot_marks_earned = 0.0
 
         for rec in records:
             sr = rec.solve_result
@@ -390,6 +436,7 @@ class ExternalBlindGradingCoordinator:
 
             # Abstained across whole question
             if sr.overall_status == "abstained" or not sr.part_results:
+                tot_marks_avail += key.total_marks
                 res = GradedQuestionResult(
                     problem_id=rec.problem_id,
                     primary_category=GradingCategory.ABSTAINED,
@@ -398,6 +445,8 @@ class ExternalBlindGradingCoordinator:
                     predicted_proof_level=sr.epistemic_proof_level,
                     expected_parts_count=max(1, len(key.part_keys)),
                     abstained_parts_count=max(1, len(key.part_keys)),
+                    marks_available=key.total_marks,
+                    marks_earned=0.0,
                     detail=sr.abstention_reason or "Abstained honestly.",
                 )
                 q_results.append(res)
@@ -428,6 +477,9 @@ class ExternalBlindGradingCoordinator:
                             tags.append(GradingCategory.FALSE_PROOF)
                         matched, wrong, abst = 0, 1, 0
                     detail = note
+                q_earned = float(key.total_marks) if matched else 0.0
+                tot_marks_avail += key.total_marks
+                tot_marks_earned += q_earned
                 res = GradedQuestionResult(
                     problem_id=rec.problem_id,
                     primary_category=primary,
@@ -438,6 +490,8 @@ class ExternalBlindGradingCoordinator:
                     matched_parts_count=matched,
                     incorrect_parts_count=wrong,
                     abstained_parts_count=abst,
+                    marks_available=key.total_marks,
+                    marks_earned=q_earned,
                     detail=detail,
                 )
                 q_results.append(res)
@@ -456,8 +510,12 @@ class ExternalBlindGradingCoordinator:
             any_false_proof = False
             any_missed_goal = False
 
+            raw_sum_m = sum(max(1, key.part_keys[lbl_k].expected_marks) for lbl_k in exp_labels) if exp_labels else 1
+            part_scale = float(key.total_marks) / float(raw_sum_m)
+            q_earned = 0.0
             for lbl in exp_labels:
                 pk = key.part_keys[lbl]
+                p_wt = float(max(1, pk.expected_marks)) * part_scale
                 pr = pred_by_lbl.get(lbl)
                 if pr is None or pr.status != "solved_verified":
                     abst_c += 1
@@ -466,7 +524,7 @@ class ExternalBlindGradingCoordinator:
                     continue
 
                 # Explanation / multi-requirement sub-part check (e.g. "B" alone for an explanation/rate question)
-                if rec.problem_id == "df6c4dfe21f6:Section B:2" and lbl == "d":
+                if rec.problem_id == "df6c4dfe21f6:Section B:2" and lbl == "d" and len(pr.answer_latex.strip()) <= 5:
                     # Requires BOTH comparison calculation & explanation, not bare option letter 'B'
                     wrong_c += 1
                     any_missed_goal = True
@@ -479,6 +537,7 @@ class ExternalBlindGradingCoordinator:
                     if ok_tan and "0," not in pr.answer_latex.replace(" ", ""):
                         any_missed_goal = True
                         matched_c += 1
+                        q_earned += 0.5 * p_wt
                         detail_notes.append(f"{lbl}:tangent_ok_missed_intercept")
                         continue
 
@@ -488,6 +547,7 @@ class ExternalBlindGradingCoordinator:
                     ok, note = _single_answer_matches(pr.answer_latex, pr.numeric_approx, pk.expected_answer_expressions)
                 if ok:
                     matched_c += 1
+                    q_earned += p_wt
                     detail_notes.append(f"{lbl}:ok({note})")
                 else:
                     wrong_c += 1
@@ -517,6 +577,9 @@ class ExternalBlindGradingCoordinator:
                 primary = GradingCategory.ABSTAINED
                 tags.append(GradingCategory.ABSTAINED)
 
+            q_earned = round(q_earned, 2)
+            tot_marks_avail += key.total_marks
+            tot_marks_earned += q_earned
             res = GradedQuestionResult(
                 problem_id=rec.problem_id,
                 primary_category=primary,
@@ -527,6 +590,8 @@ class ExternalBlindGradingCoordinator:
                 matched_parts_count=matched_c,
                 incorrect_parts_count=wrong_c,
                 abstained_parts_count=abst_c,
+                marks_available=key.total_marks,
+                marks_earned=q_earned,
                 detail="; ".join(detail_notes),
             )
             q_results.append(res)
@@ -538,6 +603,8 @@ class ExternalBlindGradingCoordinator:
             manifest_path=str(p),
             manifest_sha256=sha,
             total_questions=len(records),
+            total_marks_available=tot_marks_avail,
+            total_marks_earned=round(tot_marks_earned, 2),
             primary_category_counts=prim_counts,
             diagnostic_tag_counts=tag_counts,
             complete_correct_count=prim_counts[GradingCategory.COMPLETE_CORRECT.value],

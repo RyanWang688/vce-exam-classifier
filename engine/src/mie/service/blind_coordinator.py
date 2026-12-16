@@ -51,12 +51,14 @@ _AUDIT_HOOK_LOCK = threading.Lock()
 
 
 class _RuntimeIsolationMonitor:
-    """Process audit monitor verifying zero DB, network, or answer/sealed file I/O during solve."""
+    """Process audit monitor verifying zero DB, external network, or answer/sealed file I/O during solve."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, allowed_loopback_ports: set[int] | None = None) -> None:
+        self.allowed_loopback_ports: set[int] = set(allowed_loopback_ports or ())
         self.forbidden_file_accesses: list[str] = []
         self.sqlite_connect_calls: int = 0
         self.network_connect_calls: int = 0
+        self.loopback_connect_calls: int = 0
         self.open_calls_observed: int = 0
         self.isolation_breach_detected: bool = False
 
@@ -71,8 +73,18 @@ class _RuntimeIsolationMonitor:
             self.sqlite_connect_calls += 1
             self.isolation_breach_detected = True
         elif event == "socket.connect":
-            self.network_connect_calls += 1
-            self.isolation_breach_detected = True
+            addr = args[1] if len(args) >= 2 and isinstance(args[1], tuple) else None
+            if (
+                addr is not None
+                and len(addr) >= 2
+                and str(addr[0]).lower() in ("127.0.0.1", "::1", "localhost")
+                and isinstance(addr[1], int)
+                and addr[1] in self.allowed_loopback_ports
+            ):
+                self.loopback_connect_calls += 1
+            else:
+                self.network_connect_calls += 1
+                self.isolation_breach_detected = True
 
     def __enter__(self) -> _RuntimeIsolationMonitor:
         _ensure_audit_hook()
@@ -112,6 +124,9 @@ def _compute_code_environment_sha256() -> str:
         "noesis/compiler.py",
         "noesis/certifier.py",
         "noesis/planner.py",
+        "prometheus/runtime.py",
+        "prometheus/solver.py",
+        "prometheus/educator.py",
     ):
         p = pkg_root / rel
         if p.exists():
@@ -162,6 +177,7 @@ class BlindSolveRequest(StrictModel):
     parts: list[SolverInputPart] = Field(default_factory=list)
     options: list[str] = Field(default_factory=list)
     visual_evidence: VisualMathEvidence | None = None
+    image_paths: list[str] = Field(default_factory=list)
     has_figure: bool = False
     formula_evidence_clean: bool = True
     uncertainty_flags: list[str] = Field(default_factory=list)
@@ -178,6 +194,7 @@ class BlindSolveRequest(StrictModel):
         parts: list[SolverInputPart] | None = None,
         options: list[str] | None = None,
         visual_evidence: VisualMathEvidence | None = None,
+        image_paths: list[str] | None = None,
         has_figure: bool = False,
         formula_evidence_clean: bool = True,
         uncertainty_flags: list[str] | None = None,
@@ -195,6 +212,7 @@ class BlindSolveRequest(StrictModel):
             "parts",
             "options",
             "visual_evidence",
+            "image_paths",
             "has_figure",
             "formula_evidence_clean",
             "uncertainty_flags",
@@ -212,6 +230,7 @@ class BlindSolveRequest(StrictModel):
             "parts": payload.get("parts", parts or []),
             "options": payload.get("options", options or []),
             "visual_evidence": payload.get("visual_evidence", visual_evidence),
+            "image_paths": payload.get("image_paths", image_paths or []),
             "has_figure": payload.get("has_figure", has_figure),
             "formula_evidence_clean": payload.get("formula_evidence_clean", formula_evidence_clean),
             "uncertainty_flags": payload.get("uncertainty_flags", uncertainty_flags or []),
@@ -276,13 +295,29 @@ class IsolatedBlindSolveCoordinator:
         self,
         *,
         engine_commit: str | None = None,
-        engine_mode: Literal["sapience", "noesis"] = "noesis",
+        engine_mode: Literal["sapience", "noesis", "prometheus"] = "noesis",
+        prometheus_client: Any = None,
+        prometheus_enable_thinking: bool = True,
+        allowed_loopback_ports: set[int] | None = None,
     ) -> None:
         self._engine_commit = engine_commit or _detect_engine_commit()
         self._engine_mode = engine_mode
+        self._prometheus_client = prometheus_client
+        self._prometheus_enable_thinking = prometheus_enable_thinking
+        ports = set(allowed_loopback_ports or ())
+        if prometheus_client is not None and getattr(prometheus_client, "port", None):
+            ports.add(int(prometheus_client.port))
+        self._allowed_loopback_ports = ports
         self._code_env_sha256 = _compute_code_environment_sha256()
 
     def _build_reasoner(self) -> Any:
+        if self._engine_mode == "prometheus":
+            from mie.prometheus import PrometheusNeuroSymbolicSolver
+
+            return PrometheusNeuroSymbolicSolver(
+                client=self._prometheus_client,
+                enable_thinking=self._prometheus_enable_thinking,
+            )
         if self._engine_mode == "noesis":
             from mie.noesis import NoesisCognitivePlanner
 
@@ -294,10 +329,14 @@ class IsolatedBlindSolveCoordinator:
         input_sha = _canonical_sha256(req.model_dump(mode="json"))
 
         anon_problem = req.to_anonymous_problem()
-        monitor = _RuntimeIsolationMonitor()
+        monitor = _RuntimeIsolationMonitor(allowed_loopback_ports=self._allowed_loopback_ports)
+        img_paths = [Path(p) for p in req.image_paths if p]
         with monitor:
             reasoner = self._build_reasoner()
-            solve_res = reasoner.solve(anon_problem, visual_evidence=req.visual_evidence)
+            if self._engine_mode == "prometheus":
+                solve_res = reasoner.solve(anon_problem, visual_evidence=req.visual_evidence, image_paths=img_paths or None)
+            else:
+                solve_res = reasoner.solve(anon_problem, visual_evidence=req.visual_evidence)
 
         if monitor.isolation_breach_detected:
             solve_res = solve_res.model_copy(
