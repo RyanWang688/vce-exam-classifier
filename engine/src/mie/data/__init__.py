@@ -80,6 +80,7 @@ from mie.data.titan_sync import (
     load_split_v4_manifest,
     load_titan_evidence_slice_v1,
 )
+from mie.data.visual_bridge import extract_titan_visual_evidence
 
 __all__ = [
     "AdmissionDecision",
@@ -138,6 +139,7 @@ __all__ = [
     "compute_corpus_admission_funnel",
     "compute_record_identity",
     "export_v3_to_v2_bank",
+    "extract_titan_visual_evidence",
     "ingest_claude_bank_export",
     "is_valid_topic",
     "load_split_v4_manifest",

@@ -24,6 +24,8 @@ engine/.venv/
 .coverage
 coverage.xml
 tmp-bench/
+tmp-models/
+*.gguf
 *.sqlite
 *.sqlite3
 *.db

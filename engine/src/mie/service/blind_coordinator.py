@@ -10,7 +10,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
+import sys
+import threading
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -28,6 +31,93 @@ from mie.sapience import (
 
 BLIND_SOLVE_CONTRACT_VERSION = "nexus-blind-solve/v1"
 ATHENA_STUDENT_DOCUMENT_VERSION = "athena-student-document-v1"
+
+_FORBIDDEN_PATH_TOKENS = (
+    "marking-",
+    "marking_",
+    "author_answer",
+    "mark_scheme",
+    "holdout",
+    "blind_external",
+    "sealed",
+    "vce-central",
+    ".sqlite",
+    ".db",
+)
+
+_MONITOR_TLS = threading.local()
+_AUDIT_HOOK_INSTALLED = False
+_AUDIT_HOOK_LOCK = threading.Lock()
+
+
+class _RuntimeIsolationMonitor:
+    """Process audit monitor verifying zero DB, network, or answer/sealed file I/O during solve."""
+
+    def __init__(self) -> None:
+        self.forbidden_file_accesses: list[str] = []
+        self.sqlite_connect_calls: int = 0
+        self.network_connect_calls: int = 0
+        self.open_calls_observed: int = 0
+        self.isolation_breach_detected: bool = False
+
+    def record_event(self, event: str, args: tuple[Any, ...]) -> None:
+        if event == "open" and args and not isinstance(args[0], int):
+            self.open_calls_observed += 1
+            path_s = str(args[0]).replace("\\", "/").lower()
+            if any(tok in path_s for tok in _FORBIDDEN_PATH_TOKENS):
+                self.forbidden_file_accesses.append(str(args[0])[:240])
+                self.isolation_breach_detected = True
+        elif event == "sqlite3.connect":
+            self.sqlite_connect_calls += 1
+            self.isolation_breach_detected = True
+        elif event == "socket.connect":
+            self.network_connect_calls += 1
+            self.isolation_breach_detected = True
+
+    def __enter__(self) -> _RuntimeIsolationMonitor:
+        _ensure_audit_hook()
+        _MONITOR_TLS.active = self
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        _MONITOR_TLS.active = None
+
+
+def _audit_dispatcher(event: str, args: tuple[Any, ...]) -> None:
+    mon = getattr(_MONITOR_TLS, "active", None)
+    if mon is not None:
+        mon.record_event(event, args)
+
+
+def _ensure_audit_hook() -> None:
+    global _AUDIT_HOOK_INSTALLED
+    if _AUDIT_HOOK_INSTALLED:
+        return
+    with _AUDIT_HOOK_LOCK:
+        if not _AUDIT_HOOK_INSTALLED:
+            sys.addaudithook(_audit_dispatcher)
+            _AUDIT_HOOK_INSTALLED = True
+
+
+def _compute_code_environment_sha256() -> str:
+    """Hash active blind-solver source modules to bind frozen predictions to immutable code."""
+    h = hashlib.sha256()
+    pkg_root = Path(__file__).resolve().parents[1]
+    for rel in (
+        "sapience/world_model.py",
+        "sapience/knowledge.py",
+        "sapience/reasoner.py",
+        "service/blind_coordinator.py",
+        "noesis/graph.py",
+        "noesis/compiler.py",
+        "noesis/certifier.py",
+        "noesis/planner.py",
+    ):
+        p = pkg_root / rel
+        if p.exists():
+            h.update(rel.encode("utf-8"))
+            h.update(p.read_bytes())
+    return h.hexdigest()
 
 
 def _canonical_sha256(payload: Any) -> str:
@@ -145,7 +235,7 @@ class BlindSolveRequest(StrictModel):
 
 
 class IsolationAttestation(StrictModel):
-    """Machine-checkable proof of data, retrieval, and state isolation during blind solving."""
+    """Audited runtime proof of data, retrieval, DB, network, and file isolation during blind solving."""
 
     independent_mode: bool = True
     retrieval_disabled: bool = True
@@ -154,6 +244,14 @@ class IsolationAttestation(StrictModel):
     fresh_reasoner_instance: bool = True
     retrieval_calls_during_solve: int = 0
     evidence_tier: Literal["student_visible_only"] = "student_visible_only"
+    audit_hook_active: bool = False
+    process_pid: int = 0
+    code_environment_sha256: str = ""
+    forbidden_file_accesses: list[str] = Field(default_factory=list)
+    sqlite_connect_calls: int = 0
+    network_connect_calls: int = 0
+    open_calls_observed: int = 0
+    isolation_breach_detected: bool = False
 
 
 class FrozenBlindSolveRecord(StrictModel):
@@ -172,19 +270,48 @@ class FrozenBlindSolveRecord(StrictModel):
 
 
 class IsolatedBlindSolveCoordinator:
-    """Stateless blind-solve runner that guarantees zero retrieval/cache/answer contamination."""
+    """Stateless blind-solve runner with audited runtime OS/DB/network/file isolation."""
 
-    def __init__(self, *, engine_commit: str | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        engine_commit: str | None = None,
+        engine_mode: Literal["sapience", "noesis"] = "noesis",
+    ) -> None:
         self._engine_commit = engine_commit or _detect_engine_commit()
+        self._engine_mode = engine_mode
+        self._code_env_sha256 = _compute_code_environment_sha256()
+
+    def _build_reasoner(self) -> Any:
+        if self._engine_mode == "noesis":
+            from mie.noesis import NoesisCognitivePlanner
+
+            return NoesisCognitivePlanner()
+        return SapienceReasoner()
 
     def solve_one(self, request: BlindSolveRequest | dict[str, Any]) -> FrozenBlindSolveRecord:
         req = request if isinstance(request, BlindSolveRequest) else BlindSolveRequest.model_validate(request)
         input_sha = _canonical_sha256(req.model_dump(mode="json"))
 
-        # Fresh stateless reasoner per question: zero cross-question state, zero retrieval attached.
-        reasoner = SapienceReasoner()
         anon_problem = req.to_anonymous_problem()
-        solve_res = reasoner.solve(anon_problem, visual_evidence=req.visual_evidence)
+        monitor = _RuntimeIsolationMonitor()
+        with monitor:
+            reasoner = self._build_reasoner()
+            solve_res = reasoner.solve(anon_problem, visual_evidence=req.visual_evidence)
+
+        if monitor.isolation_breach_detected:
+            solve_res = solve_res.model_copy(
+                update={
+                    "overall_status": "abstained",
+                    "supported": False,
+                    "all_parts_solved": False,
+                    "part_results": [],
+                    "constraint_fidelity_verified": False,
+                    "epistemic_proof_level": "abstained_honest",
+                    "epistemic_status": VerificationEpistemicStatus.UNVERIFIABLE,
+                    "abstention_reason": "Fail-closed abort: runtime isolation breach detected by sys.addaudithook.",
+                }
+            )
         pred_sha = compute_prediction_sha256(solve_res)
 
         attestation = IsolationAttestation(
@@ -195,6 +322,14 @@ class IsolatedBlindSolveCoordinator:
             fresh_reasoner_instance=True,
             retrieval_calls_during_solve=0,
             evidence_tier="student_visible_only",
+            audit_hook_active=_AUDIT_HOOK_INSTALLED,
+            process_pid=os.getpid(),
+            code_environment_sha256=self._code_env_sha256,
+            forbidden_file_accesses=list(monitor.forbidden_file_accesses),
+            sqlite_connect_calls=monitor.sqlite_connect_calls,
+            network_connect_calls=monitor.network_connect_calls,
+            open_calls_observed=monitor.open_calls_observed,
+            isolation_breach_detected=monitor.isolation_breach_detected,
         )
         return FrozenBlindSolveRecord(
             contract_version=BLIND_SOLVE_CONTRACT_VERSION,

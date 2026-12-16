@@ -236,10 +236,11 @@ class EvidenceDrivenAdmissionPolicy:
                 decision_rationale="Failed source fidelity or mathematical semantics isolated to dev_diagnostic.",
             )
 
-        # 3b. TITAN evidence contract `known_defect` fail-closed isolation (trusted search blocked; dev diagnostic preserved)
-        if ev.titan_evidence_status == "known_defect":
-            if "titan_evidence_known_defect" not in reasons:
-                reasons.append("titan_evidence_known_defect")
+        # 3b. TITAN evidence contract `known_defect` & `insufficient_evidence` fail-closed isolation
+        if ev.titan_evidence_status in ("known_defect", "insufficient_evidence"):
+            tag_status = f"titan_evidence_{ev.titan_evidence_status}"
+            if tag_status not in reasons:
+                reasons.append(tag_status)
             for td in ev.titan_defects:
                 tag = f"titan_defect:{td}"
                 if tag not in reasons:
@@ -253,7 +254,9 @@ class EvidenceDrivenAdmissionPolicy:
                 admitted_for_generation=False,
                 quarantined=True,
                 quarantine_reasons=reasons,
-                decision_rationale="Blocked from trusted retrieval and generation due to upstream titan-evidence/v1 known_defect.",
+                decision_rationale=(
+                    f"Blocked from trusted retrieval and generation due to upstream titan-evidence/v1 {ev.titan_evidence_status}."
+                ),
             )
 
         # 4. Strict fail-closed check on source_fidelity (high confidence or attached answers CANNOT promote without this!)

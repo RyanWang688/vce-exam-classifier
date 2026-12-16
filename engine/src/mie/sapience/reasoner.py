@@ -23,6 +23,19 @@ from mie.sapience.world_model import (
 )
 
 
+def _has_unevaluated_cas_noun(expr_latex: str) -> bool:
+    """Reject unevaluated Integral/Derivative/Limit/Sum/cases nouns masquerading as closed answers."""
+    if not expr_latex:
+        return False
+    if any(tok in expr_latex for tok in (r"\int", r"\lim", r"\sum", r"\begin{cases}")):
+        return True
+    pm = parse_math_expression(expr_latex)
+    if pm.parse_ok and isinstance(pm.sympy_obj, sp.Basic):
+        if pm.sympy_obj.has(sp.Integral, sp.Derivative, sp.Limit, sp.Sum, sp.Piecewise):
+            return True
+    return False
+
+
 def _to_goal_kind(tag: str) -> GoalKind:
     try:
         return GoalKind(tag)
@@ -62,7 +75,10 @@ class SapienceReasoner:
             derived_facts=[],
             alternative_paths_checked=list(state.alternative_paths_checked),
             verification_certificate=[],
-            constraint_fidelity_verified=True,
+            constraint_fidelity_verified=False,
+            obligations_total=len(state.reasoning_ir.goals),
+            obligations_verified=0,
+            epistemic_proof_level="abstained_honest",
             abstention_reason=reason,
             epistemic_status=VerificationEpistemicStatus.UNVERIFIABLE,
             latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
@@ -141,7 +157,9 @@ class SapienceReasoner:
                     produced = thm.apply(state, target)
                 except Exception:
                     produced = []
-                verified_facts = [f for f in produced if f.verified]
+                verified_facts = [
+                    f for f in produced if f.verified and not _has_unevaluated_cas_noun(f.latex)
+                ]
                 if verified_facts:
                     cands.extend(verified_facts)
                     if thm.theorem_id not in state.theorems_succeeded:
@@ -210,6 +228,16 @@ class SapienceReasoner:
                     continue
                 if eq_chk.status == VerificationEpistemicStatus.PROVED_CORRECT:
                     certificates.append(f"{alt_tag}: agreed")
+                elif eq_chk.status != VerificationEpistemicStatus.PROVED_INCORRECT:
+                    part_results.append(
+                        SolvedPartResult(
+                            label=target.part_label,
+                            goal_kind=_to_goal_kind(target.legacy_goal_kind),
+                            status="abstained",
+                            abstention_reason=f"Cross-check between {c0.theorem_id} and {c1.theorem_id} was inconclusive.",
+                        )
+                    )
+                    continue
 
             state.derived_facts.append(primary)
             for bk, bv in primary.derived_bindings.items():
@@ -245,32 +273,46 @@ class SapienceReasoner:
 
         solved_cnt = sum(1 for pr in part_results if pr.status == "solved_verified")
         failed_cnt = sum(1 for pr in part_results if pr.status == "failed_verification")
+        expected_labels = [p.label for p in problem.parts if p.label]
+        solved_labels = {pr.label for pr in part_results if pr.status == "solved_verified"}
+        all_expected_parts_ok = (not expected_labels or set(expected_labels).issubset(solved_labels)) and (
+            len(part_results) >= max(1, len(problem.parts))
+        )
+        all_parts_ok = solved_cnt == len(part_results) and solved_cnt > 0 and all_expected_parts_ok
+
         if failed_cnt > 0 or any_failed_verif:
             overall: Any = "failed_verification"
             ep_status = VerificationEpistemicStatus.PROVED_INCORRECT
-        elif solved_cnt == len(part_results) and solved_cnt > 0:
+            proof_lvl: Any = "refuted_conflict"
+        elif all_parts_ok:
             overall = "solved_verified"
             ep_status = VerificationEpistemicStatus.PROVED_CORRECT
+            proof_lvl = "certified_exact_proof" if certificates else "derived_single_path_unverified"
         elif solved_cnt > 0:
             overall = "partial_solved"
             ep_status = VerificationEpistemicStatus.UNVERIFIABLE
+            proof_lvl = "abstained_honest"
         else:
             overall = "abstained"
             ep_status = VerificationEpistemicStatus.UNVERIFIABLE
+            proof_lvl = "abstained_honest"
 
         abstain_notes = "; ".join(pr.abstention_reason for pr in part_results if pr.abstention_reason)[:400]
         return SapienceSolveResult(
             problem_id=problem.problem_id,
             overall_status=overall,
             supported=solved_cnt > 0 and failed_cnt == 0,
-            all_parts_solved=solved_cnt == len(part_results) and solved_cnt > 0,
+            all_parts_solved=all_parts_ok,
             part_results=part_results,
             reasoning_ir=ir,
             theorems_used=all_theorems_used,
             derived_facts=list(state.derived_facts),
             alternative_paths_checked=list(state.alternative_paths_checked),
             verification_certificate=certificates,
-            constraint_fidelity_verified=(failed_cnt == 0),
+            constraint_fidelity_verified=(failed_cnt == 0 and all_parts_ok and bool(certificates)),
+            obligations_total=max(len(part_results), len(problem.parts)),
+            obligations_verified=solved_cnt,
+            epistemic_proof_level=proof_lvl,
             abstention_reason=abstain_notes,
             epistemic_status=ep_status,
             latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),

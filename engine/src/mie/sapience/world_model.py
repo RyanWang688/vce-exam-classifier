@@ -30,7 +30,10 @@ class VisualMathEvidence(StrictModel):
     shaded_intervals: list[tuple[str, str]] = Field(default_factory=list)
     discrete_table: list[tuple[str, str]] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
-    source_verified: bool = True
+    source_verified: bool = False
+    asset_refs: list[str] = Field(default_factory=list)
+    extraction_method: str = "unverified"
+    uncertainty_notes: list[str] = Field(default_factory=list)
 
 
 class AnonymousStudentProblem(StrictModel):
@@ -48,6 +51,7 @@ class AnonymousStudentProblem(StrictModel):
     visual_evidence: VisualMathEvidence | None = None
     has_figure: bool = False
     formula_evidence_clean: bool = True
+    formula_evidence_verified: bool = False
     uncertainty_flags: list[str] = Field(default_factory=list)
 
     @classmethod
@@ -132,7 +136,7 @@ class MathProblemState(StrictModel):
 
 
 class SapienceSolveResult(StrictModel):
-    """Complete verified mathematical cognitive output returned by SapienceReasoner."""
+    """Complete verified mathematical cognitive output returned by SapienceReasoner/NOESIS."""
 
     problem_id: str
     overall_status: Literal["solved_verified", "partial_solved", "abstained", "failed_verification"]
@@ -144,7 +148,15 @@ class SapienceSolveResult(StrictModel):
     derived_facts: list[DerivedFact] = Field(default_factory=list)
     alternative_paths_checked: list[str] = Field(default_factory=list)
     verification_certificate: list[str] = Field(default_factory=list)
-    constraint_fidelity_verified: bool = True
+    constraint_fidelity_verified: bool = False
+    obligations_total: int = 0
+    obligations_verified: int = 0
+    epistemic_proof_level: Literal[
+        "certified_exact_proof",
+        "derived_single_path_unverified",
+        "refuted_conflict",
+        "abstained_honest",
+    ] = "abstained_honest"
     abstention_reason: str = ""
     epistemic_status: VerificationEpistemicStatus = VerificationEpistemicStatus.UNVERIFIABLE
     engine_version: str = "mie-sapience-v6.0"

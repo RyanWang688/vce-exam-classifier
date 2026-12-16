@@ -222,7 +222,7 @@ class PedagogicalMathService:
         return self._envelope_from_solve_result(question, sr)
 
     def blind_solve_student_document(self, request: BlindSolveRequest | dict[str, Any]) -> MathServiceEnvelope:
-        """Endpoint 9 (`BlindSolve`): Isolated SAPIENCE blind-solve for student-visible documents."""
+        """Endpoint 9 (`BlindSolve`): Isolated NOESIS/SAPIENCE blind-solve for student-visible documents."""
         if isinstance(request, BlindSolveRequest):
             req = request
         elif isinstance(request, dict) and request.get("version") == ATHENA_STUDENT_DOCUMENT_VERSION:
@@ -230,11 +230,15 @@ class PedagogicalMathService:
         else:
             req = BlindSolveRequest.model_validate(request)
 
-        coordinator = IsolatedBlindSolveCoordinator()
+        coordinator = IsolatedBlindSolveCoordinator(engine_mode="noesis")
         record: FrozenBlindSolveRecord = coordinator.solve_one(req)
         sr = record.solve_result
         if sr.overall_status == "solved_verified":
-            level: ConfidenceOrProofLevel = "constraint_verified_derivation"
+            level: ConfidenceOrProofLevel = (
+                "symbolic_exact_proof"
+                if sr.epistemic_proof_level == "certified_exact_proof"
+                else "constraint_verified_derivation"
+            )
             reason: str | None = None
             c_ok = sr.constraint_fidelity_verified
         elif sr.overall_status == "failed_verification":
