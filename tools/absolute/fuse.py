@@ -97,7 +97,25 @@ def text_layer_witness(pdf_path, q, dpi=200):
     return out
 
 
-def arbitrate(t_qs, p_qs, line_qs, scan, pdf_path=None):
+def self_check(q):
+    """protocol section 8: reader-independent invariants. Only ever moves accepted -> quarantine; never edits text."""
+    out = []
+    parts = q.get('sub_parts') or []
+    pm = [p.get('marks') for p in parts]
+    if q.get('marks') is not None and parts and all(m is not None for m in pm):
+        try:
+            if sum(int(m) for m in pm) != int(q['marks']): out.append('self-check: part marks sum ≠ question marks')
+        except (TypeError, ValueError):
+            pass
+    cells = []
+    for line in full_v2(q).splitlines():
+        c = line.split('|')
+        if len(c) >= 3: cells += [x.strip() for x in c]
+    if len(cells) >= 20 and sum(1 for x in cells if not x) >= 0.8 * len(cells): out.append('self-check: degenerate table')
+    return out
+
+
+def arbitrate(t_qs, p_qs, line_qs, scan, pdf_path=None, selfcheck=False):
     T, P, L = by_num(t_qs), by_num(p_qs), by_num(line_qs)
     out = []
     for n in sorted(set(T) | set(P), key=lambda x: int(x) if x.isdigit() else 999):
@@ -119,6 +137,7 @@ def arbitrate(t_qs, p_qs, line_qs, scan, pdf_path=None):
         else:
             reasons, witness = ['only one reader'], None
         if '[unreadable]' in full_v2(q) or '无法识别' in full_v2(q): reasons.append('unreadable region')
+        if selfcheck: reasons = reasons + self_check(q)
         q['status'] = 'accepted' if not reasons else 'quarantine'
         q['quality'] = {'witness': witness, 'reasons': reasons, 'candidate_from': 'P*' if p else 'T'}
         out.append(q)
@@ -130,6 +149,7 @@ def main():
     ap.add_argument('--docs', required=True, help='json list [{id, scan}] or a manifest/scans json with docs[].sha')
     ap.add_argument('--T', required=True); ap.add_argument('--Pblock', required=True); ap.add_argument('--Plines', required=True)
     ap.add_argument('--out-pstar', required=True); ap.add_argument('--out-f', required=True)
+    ap.add_argument('--selfcheck', action='store_true', help='protocol section 8 invariants S1/S2 (default off)')
     ap.add_argument('--seeds'); ap.add_argument('--bench', help='folder holding the documents (for the text-layer witness)')
     a = ap.parse_args()
     docs = json.load(open(a.docs, encoding='utf-8'))['docs']
@@ -140,7 +160,7 @@ def main():
         sid = d['sha'][:12]; scan = bool(d.get('source')) or d.get('scan', False)
         pstar = merge_views(load(a.Pblock, sid), load(a.Plines, sid))
         json.dump({'questions': pstar}, open(os.path.join(a.out_pstar, sid + '.bank.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-        f = arbitrate(load(a.T, sid), pstar, load(a.Plines, sid), scan, os.path.join(a.bench, d['rel']) if a.bench else None)
+        f = arbitrate(load(a.T, sid), pstar, load(a.Plines, sid), scan, os.path.join(a.bench, d['rel']) if a.bench else None, a.selfcheck)
         json.dump({'questions': f}, open(os.path.join(a.out_f, sid + '.bank.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         for q in f: stat[q['status']] += 1; [stat.update(['reason:' + r]) for r in q['quality']['reasons']]
     print(dict(stat))
