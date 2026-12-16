@@ -12,6 +12,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'hyperion'))
 from score_bench import canon as hcanon, prose, alnum, full  # noqa: E402
 
 DPI = 200
+GREEK = r'alpha|beta|gamma|delta|theta|lambda|mu|pi|sigma|phi|omega'
+SCORER = 'v2'  # protocol section 10: 'v3' also unbraces a single control word after ^ or _
 
 
 def canon(t, delimiters=True):
@@ -24,10 +26,13 @@ def canon(t, delimiters=True):
     t = re.sub(r'\\mathrm\{d\}', 'd', t)
     t = re.sub(r'\\le(?:q|qslant)?(?![A-Za-z])', r'\\le ', t); t = re.sub(r'\\ge(?:q|qslant)?(?![A-Za-z])', r'\\ge ', t)
     t = re.sub(r'\.(?=\s*(?:\\\)|\$|\\\]|$))', '', t)  # trailing full stop inside a formula is punctuation
-    return hcanon(t, delimiters)
+    t = hcanon(t, delimiters)
+    if SCORER == 'v3':
+        # ^{\pi} == ^\pi. Only a known single symbol: canon has already removed spaces, so ^{\pi x} reads ^{\pix} and
+        # an arbitrary letter run would wrongly match (section 10.1); ^{\pi x}, ^{2\pi} keep their braces
+        t = re.sub(r'(?<=[\^_])\{(\\(?:' + GREEK + r'|infty))\}', r'\1', t)
+    return t
 
-
-GREEK = r'alpha|beta|gamma|delta|theta|lambda|mu|pi|sigma|phi|omega'
 
 
 def alnum_v2(t):
@@ -125,7 +130,8 @@ def main():
     ap.add_argument('--run', action='append', required=True)
     ap.add_argument('--seeds', help='comma list; default all')
     ap.add_argument('--out', required=True)
-    a = ap.parse_args()
+    ap.add_argument('--scorer', default='v2', choices=['v2', 'v3'])
+    a = ap.parse_args(); global SCORER; SCORER = a.scorer
     docs = json.load(open(os.path.join(a.bench, a.docs), encoding='utf-8'))['docs']
     if a.seeds: docs = [d for d in docs if str(d['seed']) in a.seeds.split(',')]
     truths = {d['rel']: true_ink_boxes(a.bench, d, None) for d in docs}

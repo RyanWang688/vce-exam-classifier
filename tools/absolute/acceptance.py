@@ -7,7 +7,8 @@ import score_ab1 as S  # noqa: E402
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--bench', required=True); ap.add_argument('--docs', default='manifest.json')
     ap.add_argument('--f', required=True); ap.add_argument('--seeds'); ap.add_argument('--label', default='F')
-    a = ap.parse_args()
+    ap.add_argument('--scorer', default='v2', choices=['v2', 'v3'])
+    a = ap.parse_args(); S.SCORER = a.scorer
     docs = json.load(open(os.path.join(a.bench, a.docs), encoding='utf-8'))['docs']
     if a.seeds: docs = [d for d in docs if str(d['seed']) in a.seeds.split(',')]
     n = acc = acc_ok = q_bad = bad = ok = 0
