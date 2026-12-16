@@ -1,4 +1,5 @@
-"""Regression for paddle_reader v4 (protocol section 11): D1 HTML entities, D2 marks text, D3 page furniture, D4 foreign script.
+"""Regression for paddle_reader v4/v5 (protocol sections 11, 12): D1 HTML entities, D2 marks text, D3 page furniture,
+D4 foreign script, D5 headers written as maths.
 Run: D:/workshop/vce-paddle/.venv/Scripts/python.exe -I -X utf8 tools/absolute/test_reader_v4.py
 """
 import os, sys
@@ -57,6 +58,15 @@ def main():
     q = R.assemble(pages)[0]
     check('D2 trailing row marks go to the part', [p['marks'] for p in q['sub_parts']] == [2, 3])
     check('D2 trailing marks removed from text', 'marks' not in full(q))
+
+    # D5 headers written as maths (seed 13: the chain broke at Question 7)
+    pages = [page(0, ['Question 1', '1 mark', 'Find a.', r'\(\mathbf{Question 2}\) 1 mark', 'Find b.', r'\(\text{Question 3}\)', '2 marks', 'Find c.'], top=300)]
+    qs = R.assemble(pages)
+    check('D5 chain continues through wrapped headers', [q['question_number'] for q in qs] == [1, 2, 3])
+    check('D5 marks after a wrapped header', [q['marks'] for q in qs] == [1, 1, 2])
+    check('D5 ordinary formula untouched', R.unwrap_header(r'\(\text{Differentiate } \sqrt{x}\)') == r'\(\text{Differentiate } \sqrt{x}\)')
+    check('D5 bold vector untouched', R.unwrap_header(r'\(\mathbf{v}\) = 3i') == r'\(\mathbf{v}\) = 3i')
+    check('D5 wrapped part label', R.unwrap_header(r'\(\mathbf{a.}\) Find p') == 'a. Find p')
     sys.exit(0 if ok else 1)
 
 

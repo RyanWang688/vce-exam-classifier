@@ -301,6 +301,20 @@ MATHNUM = re.compile(r'\\\(\s*(\d{1,2})\s*\\\)(?=\s*marks?\b)', re.I)  # v4 D2: 
 TRAILMARKS = re.compile(r'\s{2,}\(?\s*(\d{1,2})\s*marks?\s*\)?\s*$', re.I)  # v4 D2: row text '...    2 marks'
 
 
+WRAPHEAD = re.compile(r'^\s*(?:\\\(|\\\[|\$)?\s*\\(?:mathbf|textbf|mathrm|text|bf|boldsymbol)\s*\{([^{}]*)\}\s*(?:\\\)|\\\]|\$)?(.*)$')
+
+
+def unwrap_header(t):
+    """v5 D5 (protocol section 12): the model sometimes writes a header as maths, '\\(\\mathbf{Question 7}\\) 1 mark'.
+    Unwrap only when the wrapped text is itself a question header, a bare question number or a part label."""
+    m = WRAPHEAD.match(t)
+    if not m: return t
+    inner = m.group(1).strip()
+    if HEAD.match(inner) or re.fullmatch(r'\d{1,2}\s*[.)]|\(?[a-h][.)]|\(?[ivx]{1,4}[.)]', inner):
+        return (inner + ' ' + m.group(2).strip()).strip()
+    return t
+
+
 def fkey(t):
     # v4 D3: the letters and digits of a line, LaTeX markup ignored (scan OCR writes 'AB1', 'AB_{1}', '\(AB1\)')
     return re.sub(r'[^0-9a-z]', '', re.sub(r'\\[A-Za-z]+', '', t).lower())
@@ -360,7 +374,7 @@ def assemble(pages):
             for t in (b.get('text') or '').split('\n'):
                 if t.strip(): lines.append({'page': p['page'], 'block': bi, 'text': t.strip(), 'box': b['box'], 'size': p['size']})
     for l in lines:
-        if l.get('text'): l['text'] = MATHNUM.sub(r'\1', l['text'])
+        if l.get('text'): l['text'] = MATHNUM.sub(r'\1', unwrap_header(l['text']))
     # repeated page furniture: a line seen on >= half the pages (>=2)
     norm = lambda t: re.sub(r'\\[()]|[\s$*]', '', t).lower()
     edge = lambda l: l.get('box') and (l['box'][3] < 0.09 * l['size'][1] or l['box'][1] > 0.93 * l['size'][1])  # wholly in a margin (own line box when known)
