@@ -47,6 +47,7 @@ class LocalModelSpec(StrictModel):
     license_spdx: str
     supports_vision: bool = False
     supports_thinking: bool = False
+    is_embedding: bool = False
     ctx_size: int = 6144
     gpu_layers: int = 99
     flash_attn: bool = True
@@ -91,6 +92,51 @@ BUILTIN_MODEL_SPECS: dict[str, LocalModelSpec] = {
         license_spdx="CC-BY-4.0",
         supports_vision=False,
         supports_thinking=False,
+        ctx_size=6144,
+        gpu_layers=99,
+        flash_attn=True,
+        default_temperature=0.05,
+        max_tokens=2048,
+    ),
+    "qwen3-embedding-0.6b": LocalModelSpec(
+        model_key="qwen3-embedding-0.6b",
+        hf_repo="Qwen/Qwen3-Embedding-0.6B-GGUF",
+        gguf_filename="Qwen3-Embedding-0.6B-Q8_0.gguf",
+        mmproj_filename=None,
+        license_spdx="Apache-2.0",
+        supports_vision=False,
+        supports_thinking=False,
+        is_embedding=True,
+        ctx_size=4096,
+        gpu_layers=99,
+        flash_attn=True,
+        default_temperature=0.0,
+        max_tokens=0,
+    ),
+    "qwen3-8b": LocalModelSpec(
+        model_key="qwen3-8b",
+        hf_repo="Qwen/Qwen3-8B-GGUF",
+        gguf_filename="Qwen3-8B-Q4_K_M.gguf",
+        mmproj_filename=None,
+        license_spdx="Apache-2.0",
+        supports_vision=False,
+        supports_thinking=True,
+        is_embedding=False,
+        ctx_size=6144,
+        gpu_layers=99,
+        flash_attn=True,
+        default_temperature=0.05,
+        max_tokens=2048,
+    ),
+    "phi-4-mini-instruct": LocalModelSpec(
+        model_key="phi-4-mini-instruct",
+        hf_repo="unsloth/Phi-4-mini-instruct-GGUF",
+        gguf_filename="Phi-4-mini-instruct-Q4_K_M.gguf",
+        mmproj_filename=None,
+        license_spdx="MIT",
+        supports_vision=False,
+        supports_thinking=False,
+        is_embedding=False,
         ctx_size=6144,
         gpu_layers=99,
         flash_attn=True,
@@ -241,6 +287,30 @@ class LocalFoundationClient:
             raw_metadata={"finish_reason": choice0.get("finish_reason"), "usage": usage},
         )
 
+    def embed(
+        self,
+        texts: list[str],
+        *,
+        timeout_s: float | None = None,
+    ) -> list[list[float]]:
+        """Compute embedding vectors via local `llama-server /v1/embeddings` on loopback."""
+        if not texts:
+            return []
+        t_out = self.timeout_s if timeout_s is None else timeout_s
+        vectors: list[list[float]] = []
+        for t in texts:
+            safe_t = (t or " ")[:3600]
+            resp = httpx.post(
+                f"{self.base_url}/v1/embeddings",
+                json={"model": self.spec.model_key, "input": [safe_t]},
+                timeout=t_out,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            rows = sorted(data.get("data") or [], key=lambda item: int(item.get("index", 0)))
+            vectors.append(list(map(float, rows[0].get("embedding") or [])) if rows else [])
+        return vectors
+
 
 def query_gpu_memory_mib() -> tuple[int | None, int | None]:
     """Query `(used_mib, free_mib)` on GPU 0 via `nvidia-smi`, or `(None, None)` if unavailable."""
@@ -274,6 +344,9 @@ class LocalLlamaServerManager:
         gguf_dir: Path | None = None,
         port: int = 0,
         startup_timeout_s: float = 90.0,
+        auto_vram_guard: bool = True,
+        include_mmproj: bool = True,
+        n_parallel: int = 1,
     ) -> None:
         if isinstance(spec, str):
             if spec not in BUILTIN_MODEL_SPECS:
@@ -286,6 +359,10 @@ class LocalLlamaServerManager:
         self.gguf_dir = gguf_dir or DEFAULT_GGUF_DIR
         self.port = port or _find_free_loopback_port()
         self.startup_timeout_s = startup_timeout_s
+        self.auto_vram_guard = auto_vram_guard
+        self.include_mmproj = include_mmproj
+        self.n_parallel = max(1, int(n_parallel))
+        self.effective_gpu_layers: int = self.spec.gpu_layers
         self._proc: subprocess.Popen[str] | None = None
         self._log_path: Path = Path(tempfile.gettempdir()) / f"mie-llama-server-{self.port}.log"
         self._log_fh: Any = None
@@ -302,6 +379,27 @@ class LocalLlamaServerManager:
         model_path = self.gguf_dir / self.spec.gguf_filename
         if not model_path.exists():
             raise FileNotFoundError(f"GGUF weights not found: {model_path}")
+        mmproj_path: Path | None = None
+        if self.include_mmproj and self.spec.mmproj_filename:
+            mmproj_path = self.gguf_dir / self.spec.mmproj_filename
+            if not mmproj_path.exists():
+                raise FileNotFoundError(f"Multimodal projector GGUF not found: {mmproj_path}")
+
+        ngl = int(self.spec.gpu_layers)
+        if self.auto_vram_guard and ngl > 0:
+            model_mb = model_path.stat().st_size / (1024.0 * 1024.0)
+            mm_mb = mmproj_path.stat().st_size / (1024.0 * 1024.0) if mmproj_path is not None else 0.0
+            kv_headroom = 1050.0 if model_mb > 3500.0 else (420.0 if (self.n_parallel == 1 and self.spec.ctx_size <= 2048) else 750.0)
+            needed_mib = model_mb + mm_mb + kv_headroom
+            _, free_mib = query_gpu_memory_mib()
+            if free_mib is not None and free_mib < needed_mib:
+                if free_mib < 1400:
+                    ngl = 0
+                else:
+                    per_layer_mb = max(45.0, model_mb / 36.0)
+                    ngl = max(0, min(ngl, int((free_mib - kv_headroom) / per_layer_mb)))
+        self.effective_gpu_layers = ngl
+
         cmd = [
             str(self.server_binary),
             "-m",
@@ -312,15 +410,16 @@ class LocalLlamaServerManager:
             str(self.port),
             "-c",
             str(self.spec.ctx_size),
+            "-np",
+            str(self.n_parallel),
             "-ngl",
-            str(self.spec.gpu_layers),
+            str(ngl),
         ]
         if self.spec.flash_attn:
             cmd.extend(["--flash-attn", "on"])
-        if self.spec.mmproj_filename:
-            mmproj_path = self.gguf_dir / self.spec.mmproj_filename
-            if not mmproj_path.exists():
-                raise FileNotFoundError(f"Multimodal projector GGUF not found: {mmproj_path}")
+        if self.spec.is_embedding:
+            cmd.extend(["--embedding", "--pooling", "last", "--embd-normalize", "2", "-b", "2048", "-ub", "2048"])
+        if mmproj_path is not None:
             cmd.extend(["--mmproj", str(mmproj_path)])
         return cmd
 

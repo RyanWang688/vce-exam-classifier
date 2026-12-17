@@ -27,7 +27,8 @@ _PDF_DENSITY_RE = re.compile(
     r"(?:probability\s+density\s+function|pdf).*?(?:f\s*\(\s*[a-z]\s*\)\s*=\s*)?([^,\n;]+?)\s*(?:for|on|where)\s+([a-z])\s*(?:>=|\\ge|>|\\in\s*\[\s*0)",
     re.I | re.S,
 )
-_INF_SUPPORT_RE = re.compile(r"(\[[-\d.\w]+,\s*(?:\\infty|oo|infinity)\)|[a-z]\s*(?:>=|\\ge|>)\s*-?\d+)", re.I)
+_INF_SUPPORT_RE = re.compile(r"(\[[-\d.\w]+,\s*(?:\\infty|oo|infinity)\)|(?:for|on|where)\s+\$?\s*[a-z]\s*(?:>=|\\ge|>)\s*-?\d+(?!\s*(?:<=|\\le|<)))", re.I)
+_BOUNDED_SUPPORT_RE = re.compile(r"(-?\d+\s*(?:<=|\\le|<)\s*[a-z]\s*(?:<=|\\le|<)\s*-?\d+|\[\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*\])", re.I)
 _DECIMAL_REQ_RE = re.compile(r"(correct\s+to\s+\d+\s+decimal|\d+\s+d\.?p\.?|nearest\s+(?:tenth|hundredth|percent))", re.I)
 _OUT_OF_MM_RE = re.compile(
     r"(\beigenvalue|\beigenvector|\bcomplex\s+plane|\bargand|\bde\s+moivre|\bspherical\s+geometry|\bsecond[-\s]order\s+differential|\bhypothesis\s+test|\bt-distribution|\bchi[-\s]square|\beuler'?s\s+method)",
@@ -102,7 +103,7 @@ class CasSolvabilityPrecheck:
         out_of_syl = False
 
         # 1. Improper PDF normalization check (e.g. f(x) = k*x^2 for x >= 0 -> \int_0^\infty k*x^2 dx = oo)
-        if ("probability density" in low or "pdf" in low) and _INF_SUPPORT_RE.search(full_text):
+        if ("probability density" in low or "pdf" in low) and _INF_SUPPORT_RE.search(full_text) and not _BOUNDED_SUPPORT_RE.search(full_text):
             m_pdf = re.search(
                 r"f\s*\(\s*([a-zA-Z])\s*\)\s*=\s*([^\n,;.$]+?)(?=\s+(?:for|on|where)\b|[\n,;.$]|$)",
                 full_text,

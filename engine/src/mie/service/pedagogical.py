@@ -790,3 +790,55 @@ class PedagogicalMathService:
             failure_or_abstention_reason="; ".join(rep.warnings) if blocked else None,
             payload={"exam_blueprint_evaluation": rep.model_dump(mode="json")},
         )
+
+    def estimate_intrinsic_difficulty(
+        self,
+        request: BlindSolveRequest | dict[str, Any],
+    ) -> MathServiceEnvelope:
+        """Endpoint 15: Position-free intrinsic difficulty estimation (Qwen3-Embedding + cognitive burdens)."""
+        from mie.frontier import IntrinsicDifficultyEngine
+
+        req = request if isinstance(request, BlindSolveRequest) else BlindSolveRequest.model_validate(request)
+        eng = IntrinsicDifficultyEngine(chat_client=self.prometheus_client)
+        rep = eng.assess(req.to_anonymous_problem())
+        return MathServiceEnvelope(
+            epistemic_status=VerificationEpistemicStatus.NUMERICALLY_PLAUSIBLE_UNPROVED,
+            confidence_or_proof_level="constraint_verified_derivation" if eng.regressor.is_fitted else "heuristic_ranked",
+            constraints_preserved=rep.position_invariant,
+            assumptions=[rep.calibration_method, f"tier:{rep.calibrated_difficulty_tier}", f"3class:{rep.difficulty_3class}"],
+            evidence_lineage=[req.problem_id, f"intrinsic_facility:{rep.predicted_facility}"],
+            payload={"intrinsic_difficulty": rep.model_dump(mode="json")},
+        )
+
+    def evaluate_pedagogy_frontier(
+        self,
+        request: BlindSolveRequest | dict[str, Any],
+        *,
+        grade_level: str = "VCE Year 12 Mathematical Methods",
+        intended_tier: str = "vce_formal_exam",
+        exam_mode: str | None = "Exam 1 (Technology-Free)",
+    ) -> MathServiceEnvelope:
+        """Endpoint 16: Teacher-grade 10-dimension pedagogical evaluation & 5-tier classification."""
+        from mie.frontier import InstructionalContextTier, TeacherGradePedagogyEvaluator
+        from mie.vcaa.intelligence import ExamMode
+
+        req = request if isinstance(request, BlindSolveRequest) else BlindSolveRequest.model_validate(request)
+        tier_enum = InstructionalContextTier(intended_tier)
+        em = ExamMode(exam_mode) if exam_mode else None
+        ev = TeacherGradePedagogyEvaluator(client=self.prometheus_client)
+        rep = ev.evaluate(
+            req.to_anonymous_problem(),
+            grade_level=grade_level,
+            intended_tier=tier_enum,
+            exam_mode=em,
+        )
+        blocked = rep.verdict in ("rejected_math_defect", "rejected_pedagogical_defect")
+        return MathServiceEnvelope(
+            epistemic_status=VerificationEpistemicStatus.PROVED_INCORRECT if not rep.mathematically_valid else VerificationEpistemicStatus.NUMERICALLY_PLAUSIBLE_UNPROVED,
+            confidence_or_proof_level="symbolic_exact_proof" if not rep.mathematically_valid else "constraint_verified_derivation",
+            constraints_preserved=rep.pedagogically_acceptable,
+            assumptions=[f"verdict:{rep.verdict}", f"predicted_tier:{rep.predicted_tier.value}"],
+            evidence_lineage=[req.problem_id, f"pedagogy_score:{rep.overall_score}"],
+            failure_or_abstention_reason="; ".join(rep.pedagogical_defects) if blocked else None,
+            payload={"pedagogy_evaluation": rep.model_dump(mode="json")},
+        )

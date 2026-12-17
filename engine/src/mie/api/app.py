@@ -126,6 +126,13 @@ class SophiaExamBlueprintPayload(BaseModel):
     use_llm_for_per_item_aos: bool = False
 
 
+class FrontierPedagogyPayload(BaseModel):
+    question: BlindSolveRequest
+    grade_level: str = "VCE Year 12 Mathematical Methods"
+    intended_tier: str = "vce_formal_exam"
+    exam_mode: str | None = "Exam 1 (Technology-Free)"
+
+
 def create_app(
     *,
     db_path: str | None = None,
@@ -454,6 +461,28 @@ def create_app(
                 payload.questions,
                 exam_mode=payload.exam_mode,
                 use_llm_for_per_item_aos=payload.use_llm_for_per_item_aos,
+            ).model_dump(mode="json")
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/v1/frontier/intrinsic-difficulty")
+    def frontier_intrinsic_difficulty(
+        payload: BlindSolveRequest,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        return pedagogical_service.estimate_intrinsic_difficulty(payload).model_dump(mode="json")
+
+    @app.post("/v1/frontier/evaluate-pedagogy")
+    def frontier_evaluate_pedagogy(
+        payload: FrontierPedagogyPayload,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        try:
+            return pedagogical_service.evaluate_pedagogy_frontier(
+                payload.question,
+                grade_level=payload.grade_level,
+                intended_tier=payload.intended_tier,
+                exam_mode=payload.exam_mode,
             ).model_dump(mode="json")
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
