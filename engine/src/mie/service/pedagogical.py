@@ -700,17 +700,93 @@ class PedagogicalMathService:
         request: BlindSolveRequest | dict[str, Any],
         *,
         proposed_solution: str | None = None,
+        exam_mode: str | None = None,
     ) -> MathServiceEnvelope:
-        """Endpoint 12: VCE pedagogical authenticity, ambiguity & distractor quality review for ATHENA."""
-        from mie.prometheus import VceEducationalIntelligence
+        """Endpoint 12: VCE pedagogical authenticity, CAS solvability pre-check & ambiguity review for ATHENA."""
+        from mie.sophia import ItemPedagogicalVetter
+        from mie.vcaa.intelligence import ExamMode
 
         req = request if isinstance(request, BlindSolveRequest) else BlindSolveRequest.model_validate(request)
-        edu = VceEducationalIntelligence(client=self.prometheus_client)
-        rep = edu.review_pedagogical_quality(req.to_anonymous_problem(), proposed_solution=proposed_solution)
+        em = ExamMode(exam_mode) if exam_mode else None
+        vetter = ItemPedagogicalVetter(client=self.prometheus_client)
+        rep = vetter.vet_item(req.to_anonymous_problem(), proposed_solution=proposed_solution, exam_mode=em)
+        ped_dump = rep.pedagogical_quality.model_dump(mode="json")
+        is_proved_cas = rep.cas_check.solvable_status == "blocking_defect"
         return MathServiceEnvelope(
-            epistemic_status=VerificationEpistemicStatus.NUMERICALLY_PLAUSIBLE_UNPROVED if self.prometheus_client is not None else VerificationEpistemicStatus.UNVERIFIABLE,
-            confidence_or_proof_level="heuristic_ranked" if self.prometheus_client is not None else "abstained_fail_closed",
-            constraints_preserved=True,
-            evidence_lineage=[req.problem_id, f"quality:{rep.educational_value_score}"],
-            payload={"pedagogical_quality": rep.model_dump(mode="json")},
+            epistemic_status=(
+                VerificationEpistemicStatus.PROVED_INCORRECT
+                if is_proved_cas
+                else (
+                    VerificationEpistemicStatus.NUMERICALLY_PLAUSIBLE_UNPROVED
+                    if self.prometheus_client is not None
+                    else VerificationEpistemicStatus.UNVERIFIABLE
+                )
+            ),
+            confidence_or_proof_level=(
+                "symbolic_exact_proof"
+                if is_proved_cas
+                else ("heuristic_ranked" if self.prometheus_client is not None else "abstained_fail_closed")
+            ),
+            constraints_preserved=rep.final_ambiguity_or_solvability_risk != "blocking",
+            evidence_lineage=[req.problem_id, f"quality:{rep.pedagogical_quality.educational_value_score}"],
+            failure_or_abstention_reason="; ".join(rep.blocking_reasons) if rep.blocking_reasons else None,
+            payload={
+                "pedagogical_quality": ped_dump,
+                "cas_check": rep.cas_check.model_dump(mode="json"),
+                "item_vetting": rep.model_dump(mode="json"),
+            },
+        )
+
+    def estimate_item_difficulty(
+        self,
+        request: BlindSolveRequest | dict[str, Any],
+        *,
+        position_fraction: float | None = None,
+        use_pairwise: bool = True,
+    ) -> MathServiceEnvelope:
+        """Endpoint 13: SOPHIA multi-construct psychometric difficulty estimation (facility, IRT b, SE, load)."""
+        from mie.sophia import SophiaDifficultyEngine
+
+        req = request if isinstance(request, BlindSolveRequest) else BlindSolveRequest.model_validate(request)
+        eng = SophiaDifficultyEngine(client=self.prometheus_client)
+        rep = eng.assess_difficulty(req.to_anonymous_problem(), position_fraction=position_fraction, use_pairwise=use_pairwise)
+        return MathServiceEnvelope(
+            epistemic_status=VerificationEpistemicStatus.NUMERICALLY_PLAUSIBLE_UNPROVED,
+            confidence_or_proof_level="constraint_verified_derivation" if eng.calibrator.is_fitted else "heuristic_ranked",
+            constraints_preserved=rep.time_and_curriculum_load.out_of_syllabus_risk != "high",
+            assumptions=[rep.calibration_method, f"difficulty_3class:{rep.difficulty_3class}"],
+            evidence_lineage=[req.problem_id, f"facility:{rep.predicted_facility}"],
+            payload={"difficulty_assessment": rep.model_dump(mode="json")},
+        )
+
+    def evaluate_exam_blueprint(
+        self,
+        exam_id: str,
+        questions: list[BlindSolveRequest | dict[str, Any]],
+        *,
+        exam_mode: str = "Exam 1 (Technology-Free)",
+        use_llm_for_per_item_aos: bool = False,
+    ) -> MathServiceEnvelope:
+        """Endpoint 14: SOPHIA whole-exam VCE blueprint audit (AOS balance, timing, difficulty progression & blocking defects)."""
+        from mie.sophia import WholeExamEducationalEvaluator
+        from mie.vcaa.intelligence import ExamMode
+
+        reqs = [q if isinstance(q, BlindSolveRequest) else BlindSolveRequest.model_validate(q) for q in questions]
+        em = ExamMode(exam_mode)
+        ev = WholeExamEducationalEvaluator(client=self.prometheus_client)
+        rep = ev.evaluate_exam(
+            exam_id=exam_id,
+            questions=[r.to_anonymous_problem() for r in reqs],
+            exam_mode=em,
+            use_llm_for_per_item_aos=use_llm_for_per_item_aos,
+        )
+        blocked = rep.overall_quality_verdict == "blocked"
+        return MathServiceEnvelope(
+            epistemic_status=VerificationEpistemicStatus.PROVED_INCORRECT if blocked else VerificationEpistemicStatus.NUMERICALLY_PLAUSIBLE_UNPROVED,
+            confidence_or_proof_level="constraint_verified_derivation",
+            constraints_preserved=not blocked,
+            assumptions=[rep.exam_mode, f"verdict:{rep.overall_quality_verdict}"],
+            evidence_lineage=[exam_id, *(r.problem_id for r in reqs)],
+            failure_or_abstention_reason="; ".join(rep.warnings) if blocked else None,
+            payload={"exam_blueprint_evaluation": rep.model_dump(mode="json")},
         )

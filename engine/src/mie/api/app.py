@@ -101,6 +101,31 @@ class PedagogicalValidateReasoningPayload(BaseModel):
     final_answer: str = Field(..., max_length=4096)
 
 
+class SophiaDiagnosePayload(BaseModel):
+    question: BlindSolveRequest
+    student_work: str = Field(..., min_length=1, max_length=8192)
+    marking_rubric: str | None = None
+
+
+class SophiaVetItemPayload(BaseModel):
+    question: BlindSolveRequest
+    proposed_solution: str | None = None
+    exam_mode: str | None = None
+
+
+class SophiaDifficultyPayload(BaseModel):
+    question: BlindSolveRequest
+    position_fraction: float | None = Field(default=None, ge=0.0, le=1.0)
+    use_pairwise: bool = True
+
+
+class SophiaExamBlueprintPayload(BaseModel):
+    exam_id: str = Field(..., min_length=1, max_length=128)
+    exam_mode: str = "Exam 1 (Technology-Free)"
+    questions: list[BlindSolveRequest]
+    use_llm_for_per_item_aos: bool = False
+
+
 def create_app(
     *,
     db_path: str | None = None,
@@ -377,5 +402,60 @@ def create_app(
         _ctx: Annotated[AuthContext, Depends(require_teacher)],
     ) -> dict[str, Any]:
         return pedagogical_service.blind_solve_student_document(payload).model_dump(mode="json")
+
+    @app.post("/v1/sophia/curriculum-alignment")
+    def sophia_curriculum_alignment(
+        payload: BlindSolveRequest,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        return pedagogical_service.analyze_curriculum_alignment(payload).model_dump(mode="json")
+
+    @app.post("/v1/sophia/estimate-difficulty")
+    def sophia_estimate_difficulty(
+        payload: SophiaDifficultyPayload,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        return pedagogical_service.estimate_item_difficulty(
+            payload.question,
+            position_fraction=payload.position_fraction,
+            use_pairwise=payload.use_pairwise,
+        ).model_dump(mode="json")
+
+    @app.post("/v1/sophia/diagnose-student")
+    def sophia_diagnose_student(
+        payload: SophiaDiagnosePayload,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        return pedagogical_service.diagnose_student_work(
+            payload.question,
+            payload.student_work,
+            marking_rubric=payload.marking_rubric,
+        ).model_dump(mode="json")
+
+    @app.post("/v1/sophia/vet-item")
+    def sophia_vet_item(
+        payload: SophiaVetItemPayload,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        return pedagogical_service.review_pedagogical_quality(
+            payload.question,
+            proposed_solution=payload.proposed_solution,
+            exam_mode=payload.exam_mode,
+        ).model_dump(mode="json")
+
+    @app.post("/v1/sophia/evaluate-exam")
+    def sophia_evaluate_exam(
+        payload: SophiaExamBlueprintPayload,
+        _ctx: Annotated[AuthContext, Depends(require_teacher)],
+    ) -> dict[str, Any]:
+        try:
+            return pedagogical_service.evaluate_exam_blueprint(
+                payload.exam_id,
+                payload.questions,
+                exam_mode=payload.exam_mode,
+                use_llm_for_per_item_aos=payload.use_llm_for_per_item_aos,
+            ).model_dump(mode="json")
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     return app

@@ -57,6 +57,33 @@ _SYSTEM_PROMPT = (
 )
 
 
+def _run_safe_sympy_check(check_expr: str | None, ans_latex: str) -> tuple[bool, str | None]:
+    """Verify optional model `sympy_check` expression safely against `ans_latex` without code execution."""
+    raw = str(check_expr or "").strip()
+    if not raw or any(tok in raw for tok in ("__", "import", "eval", "exec", "open", "os.", "sys.")):
+        return False, None
+    p_chk = _parse_expr(_strip_tex(raw))
+    p_ans = _parse_expr(_strip_tex(ans_latex))
+    if p_chk is None or p_ans is None:
+        return False, None
+    if isinstance(p_chk, sp.Equality) and isinstance(p_chk.lhs, sp.Symbol):
+        p_chk = p_chk.rhs
+    if isinstance(p_ans, sp.Equality) and isinstance(p_ans.lhs, sp.Symbol):
+        p_ans = p_ans.rhs
+    try:
+        diff = sp.simplify(p_chk - p_ans)
+        if diff == 0:
+            return True, None
+        f_chk, f_ans = _safe_float(p_chk), _safe_float(p_ans)
+        if f_chk is not None and f_ans is not None:
+            if abs(f_chk - f_ans) <= max(1e-4, 1e-3 * max(1.0, abs(f_ans))):
+                return True, None
+            return False, f"Independent check expression `{raw}` evaluated to `{f_chk:.6g}`, conflicting with `answer_latex={ans_latex}` (`{f_ans:.6g}`)."
+    except Exception:
+        return False, None
+    return False, None
+
+
 def _parse_expr(latex_str: str) -> sp.Basic | None:
     """Safe SymPy expression parser catching UnsafeMathInputError on prose substrings."""
     try:
@@ -317,9 +344,9 @@ class PrometheusSolveTelemetry(StrictModel):
 
 
 class PrometheusNeuroSymbolicSolver:
-    """Phase VIII Solver: Local Multimodal Educational/Reasoning LM + SymPy/NOESIS Oracle."""
+    """Phase VIII/IX Solver: Local Multimodal Educational/Reasoning LM + SymPy/NOESIS Oracle."""
 
-    engine_version: str = "mie-prometheus-v8.0"
+    engine_version: str = "mie-prometheus-v8.1"
 
     def __init__(
         self,
@@ -463,6 +490,12 @@ class PrometheusNeuroSymbolicSolver:
                             if c.passed:
                                 return True, c.note, None
                             return False, c.note, f"Substituting roots {ans} into {eq_cands[0]} failed: {c.note}"
+
+        chk_ok, chk_hint = _run_safe_sympy_check(cand.get("sympy_check"), ans)
+        if chk_hint is not None:
+            return False, "sympy_scratchpad_conflict", chk_hint
+        if chk_ok:
+            return True, "sympy_scratchpad_verified", None
 
         # Uncertified contextual/probability/explanation output — plausible only, do NOT fake PROVED_CORRECT
         _ = _apply_bindings  # keep symbol lineage visible
@@ -722,6 +755,7 @@ class PrometheusNeuroSymbolicSolver:
                 "answer_latex": ans_ltx,
                 "numeric_approx": num_v,
                 "selected_mc_option": mc_opt,
+                "sympy_check": cand.get("sympy_check"),
             }, eff_options)
 
             agrees_noesis = bool(noesis_ok and noesis_pr is not None and (
@@ -764,6 +798,22 @@ class PrometheusNeuroSymbolicSolver:
             cert_notes.append(f"{lbl}:{cert_tag}")
 
             method_str = str(cand.get("method") or "FoundationReasoning").strip()[:220]
+            raw_ws = cand.get("working_steps")
+            step_objs: list[ReasoningStep] = []
+            if isinstance(raw_ws, list):
+                for s_i, ws in enumerate(raw_ws[:8], start=1):
+                    ws_s = str(ws or "").strip()
+                    if ws_s:
+                        step_objs.append(
+                            ReasoningStep(
+                                step_num=s_i,
+                                operation="StudentWorkingStep",
+                                formula_latex=ws_s[:300],
+                                constraint_note=method_str if s_i == 1 else "",
+                            )
+                        )
+            if not step_objs:
+                step_objs = [ReasoningStep(step_num=1, operation="PrometheusNeuroSymbolic", formula_latex=ans_ltx, constraint_note=method_str)]
             part_results.append(
                 SolvedPartResult(
                     label=obl.part_label,
@@ -773,7 +823,7 @@ class PrometheusNeuroSymbolicSolver:
                     exact_latex=exact_ltx,
                     numeric_approx=num_v,
                     selected_mc_option=mc_opt if is_mc else None,
-                    steps=[ReasoningStep(step_num=1, operation="PrometheusNeuroSymbolic", formula_latex=ans_ltx, constraint_note=method_str)],
+                    steps=step_objs,
                     self_verification_status=ep_part,
                 )
             )
