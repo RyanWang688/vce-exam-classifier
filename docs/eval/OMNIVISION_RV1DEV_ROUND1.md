@@ -133,3 +133,53 @@ Full record: charter §8–§13 and the evidence directories `a1-audit/` and `a3
 - **ABSOLUTE F has a silent-error class on real papers.** Of its 15 auto-accepted questions:
   - 4 of the 5 page-checked ones carry footer or page-number text inside the question (their maths is correct in all 5);
   - an objective scan finds header/footer strings in 6 of the 15, and a trailing lone digit, probably a page number, in 6 more.
+
+## 9. T2-dev: adjudicated scan results (charter §14)
+
+**Status.** These are Claude-adjudicated references, not a human gold standard. This is a development measurement, not acceptance. The user audit is pending.
+
+### Design
+- **Sample.** 7 dev scans, 2 seeded pages each, 14 pages in total. Two draws had no question header (a formula sheet and a continuation page); each was replaced by the next page in the seeded order, as §14.1 requires.
+- **References.** 25 questions, 8 of them with figures, transcribed blind. None was marked uncertain.
+- **Freeze.** The references hold protected text, so the SHA-256 manifest was committed instead of the references themselves (`5139135`), before any system output for these scans was opened. This is a deviation from the wording of §14.2.
+  - The commit message says 24 questions; the correct count is 25.
+
+### Results
+
+All 25 questions stay in every denominator.
+
+| System | Located | Whole-question agreement | With figure | Marks correct | Auto-accepted (errors) |
+|---|---|---|---|---|---|
+| MinerU | 25 | **19/25** | 6/8 | — | — |
+| Paddle official | 22 | 15/25 | 7/8 | — | — |
+| Docling | 25 | 13/25 | 6/8 | — | — |
+| ABSOLUTE F | 19 | 8/25 | 1/8 | 4/4 | 0 |
+| ABSOLUTE P\* | 11 | 7/25 | 1/8 | — | 0 |
+| TITAN | 25 | 1/25 | 0/8 | 8/9 | 0 |
+| Pix2Text | 14 | 0/25 | 0/8 | — | — |
+
+### Checking the disagreements
+
+Every disagreement was inspected as a character difference. Most are genuine reading errors:
+
+- **MinerU**
+  - Leaked its own instruction/reasoning text into a question: "…according to rule 2 such lines must be ignored by the ocr… the corrected ocr text is…". This is invented content that is not on the page, a silent-hallucination risk.
+  - Garbled one question (`83e87c` Q6).
+- **Paddle official**
+  - Duplicated lines in 3 questions.
+  - Missed 3 question headers.
+- **Docling**
+  - Dropped fraction-valued options (`f0057b` Q7–9).
+- **TITAN (Tesseract)** loses most of the maths.
+- **ABSOLUTE P\* and F**
+  - Many scan questions are missing.
+  - Two questions were merged with neighbours (P = 0.06–0.17).
+
+**Scorer-segmentation artefacts.** Two questions are the last of their numbering sequence: `a0ac5e` Q5 and `16d9ad` Q5. Every system that transcribed the following formula sheet or answer sheet gets that text attributed to the question, so P is about 0.1–0.5 for all of them. Under the pre-registered rule these still count as disagreements. For any system, at most 23 of the 25 questions can therefore agree.
+
+### Implications
+- **MinerU and official Paddle have different failure patterns on scans.** That makes them the candidate pair for the A and B readers: 8 questions are correct only for MinerU and 4 only for Paddle.
+- **Neither output may be auto-accepted on its own.** The MinerU prompt leak is exactly the kind of fluent, invented text that a [V] ink-verifier must catch.
+- **Scan auto-accept remains 0** for every bank system.
+
+**User audit.** Three questions were drawn with seed `t2dev-audit`; the packet is `t2dev/user-audit.html` in the evidence directory. The result will be reported separately.
