@@ -178,7 +178,7 @@ Every disagreement was inspected as a character difference. Most are genuine rea
 **Scorer-segmentation artefacts.** Two questions are the last of their numbering sequence: `a0ac5e` Q5 and `16d9ad` Q5. Every system that transcribed the following formula sheet or answer sheet gets that text attributed to the question, so P is about 0.1–0.5 for all of them. Under the pre-registered rule these still count as disagreements. For any system, at most 23 of the 25 questions can therefore agree.
 
 ### Implications
-- **MinerU and official Paddle have different failure patterns on scans.** That makes them the candidate pair for the A and B readers: 8 questions are correct only for MinerU and 4 only for Paddle.
+- **MinerU and official Paddle have different failure patterns on scans.** That makes them the candidate pair for the A and B readers: 13 questions are correct for both, 6 only for MinerU, 2 only for Paddle, and 4 for neither.
 - **Neither output may be auto-accepted on its own.** The MinerU prompt leak is exactly the kind of fluent, invented text that a [V] ink-verifier must catch.
 - **Scan auto-accept remains 0** for every bank system.
 
