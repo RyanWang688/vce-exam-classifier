@@ -183,3 +183,5 @@ Every disagreement was inspected as a character difference. Most are genuine rea
 - **Scan auto-accept remains 0** for every bank system.
 
 **User audit.** Three questions were drawn with seed `t2dev-audit`; the packet is `t2dev/user-audit.html` in the evidence directory. The result will be reported separately.
+
+**User audit status: `PENDING_HUMAN_REVIEW`** (2026-12-18). On the user's instruction, the 3 audit items are deferred so that development is not blocked. Until the audit is done, T2-dev is a **provisional development reference only**. It is not a human gold standard and is not independent evidence for production admission. Production status: HOLD.
