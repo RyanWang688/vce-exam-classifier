@@ -78,15 +78,44 @@ def score(truth, out):
     return dict(base, ok=True, q_found=found, q_extra=len(set(oq) - set(tq)), q_good=good, q_recall_sum=rs)
 
 
+GOOD2 = 0.95  # charter A1 8.3
+
+
+def score_v2(truth, elig, out):
+    """A1: order-free alnum character multiset, only on questions with eligible content truth (>= MINLEN chars)."""
+    tq = truth['question_alnum']
+    tt = lambda k: (elig[k].get('alnum_ms') if 'alnum_ms' in elig[k] else tq.get(k, ''))  # A2 geometric multiset, else v1 text
+    E = {k for k, v in (elig or {}).items() if v['eligible'] and len(tt(k)) >= MINLEN}
+    fig = {k for k in E if elig[k].get('figure')}
+    base = {'v2_eligible': len(E), 'v2_eligible_fig': len(fig), 'v2_good': 0, 'v2_good_fig': 0, 'v2_missing': 0,
+            'v2_all_content': sum(1 for v in tq.values() if len(v) >= MINLEN),
+            'v2_all_fig': sum(1 for k, v in (elig or {}).items() if v.get('figure') and len(tq.get(k, '')) >= MINLEN), 'v2_rows': []}
+    if not out or not out.get('ok'):
+        return dict(base, v2_missing=len(E))
+    oq = question_texts([unwrap(out['text'])])
+    for k in sorted(E):
+        if k not in oq:
+            base['v2_missing'] += 1; base['v2_rows'].append((k, 0.0, 0.0)); continue
+        T, O = collections.Counter(tt(k)), collections.Counter(oq[k])
+        i = sum((T & O).values())
+        r, p = i / max(1, sum(T.values())), i / max(1, sum(O.values()))
+        ok = r >= GOOD2 and p >= GOOD2
+        base['v2_good'] += ok; base['v2_good_fig'] += ok and k in fig
+        base['v2_rows'].append((k, round(r, 3), round(p, 3)))
+    return base
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--truth', required=True)
     ap.add_argument('--split', required=True)
     ap.add_argument('--run', action='append', required=True, help='name=dir')
     ap.add_argument('--out')
+    ap.add_argument('--elig', help='truth_v2 eligibility json (charter A1)')
     a = ap.parse_args()
     tr = json.load(open(a.truth, encoding='utf8'))
     papers = json.load(open(a.split, encoding='utf8'))['papers']
+    EL = json.load(open(a.elig, encoding='utf8'))['docs'] if a.elig else {}
     res = {}
     for spec in a.run:
         name, d = spec.split('=', 1)
@@ -100,6 +129,8 @@ def main():
                              'q_found_chain': structure(out['text'])['n_questions'] if out and out.get('ok') else 0})
                 continue
             r = score(t, out); r.update(sha=p['sha'][:12], kind=t['kind'])
+            if a.elig:
+                r.update(score_v2(t, (EL.get(p['sha']) or {}).get('questions'), out))
             rows.append(r)
         res[name] = rows
         for kind in ('native', 'docx', 'scan'):
@@ -114,6 +145,11 @@ def main():
             print(f"{name:10s} {kind:6s} docs {len(R):3d} ok {sum(r['ok'] for r in R):3d} | questions located {qf}/{qt}"
                   f" | text agrees (trigram R,P >= {GOOD}) {qg}/{qc} | mean recall {sum(r['q_recall_sum'] for r in R)/max(1,qc):.3f}"
                   f" | extra ids {sum(r['q_extra'] for r in R)} | {sec:.0f} s")
+            if a.elig:
+                e = sum(r['v2_eligible'] for r in R); g = sum(r['v2_good'] for r in R); ac = sum(r['v2_all_content'] for r in R)
+                ef = sum(r['v2_eligible_fig'] for r in R); gf = sum(r['v2_good_fig'] for r in R); af = sum(r['v2_all_fig'] for r in R)
+                print(f"{'':10s} {'':6s} A1 v2: content agrees (char multiset R,P >= {GOOD2}) {g}/{e} eligible"
+                      f" | coverage {e}/{ac} | with figure {gf}/{ef} (coverage {ef}/{af}) | without {g-gf}/{e-ef} | eligible missing {sum(r['v2_missing'] for r in R)}")
     if a.out:
         json.dump(res, open(a.out, 'w', encoding='utf8'), indent=0)
 

@@ -115,3 +115,21 @@ Stored in `D:\workshop\vce-evidence\omnivision-2026-12-17\rv1dev-r1\`, registere
 - `code-sha.txt`;
 - all 7 systems' outputs;
 - the ABSOLUTE banks.
+
+## 8. Follow-up the same day: fixing the truth (amendments A1–A3)
+
+Full record: charter §8–§13 and the evidence directories `a1-audit/` and `a3-audit/`.
+
+| Amendment | Change | Result |
+|---|---|---|
+| A1 | Eligibility = ink-complete (native) / no embedded objects (Word); order-free char-multiset metric | **Failed audit.** Truth text was still cut by text-layer stream order, so maths landed in other questions (2 confirmed on page images, 8 evident from the truth text) |
+| A2 | Assign characters to questions by position; single-char-box coverage rule | **Unusable.** Its uncalibrated 4× area rule left 0/295 native questions eligible |
+| A3 | A2 with the A1 coverage rule | **Failed audit.** 4 audited questions matched the page exactly; 2 included footers that carry page numbers and the side-bar text "DO NOT WRITE IN THIS AREA" |
+
+**Outcome.** As pre-committed, the tier-1 content truth is no longer amended on RV1-dev, and content accuracy is measured only by T2. All A1, A2 and A3 content numbers are void.
+
+**Findings that remain valid:**
+- **Geometric assignment works.** Truth built by assigning characters to questions by position matched the page character for character wherever no furniture was present.
+- **ABSOLUTE F has a silent-error class on real papers.** Of its 15 auto-accepted questions:
+  - 4 of the 5 page-checked ones carry footer or page-number text inside the question (their maths is correct in all 5);
+  - an objective scan finds header/footer strings in 6 of the 15, and a trailing lone digit, probably a page number, in 6 more.
