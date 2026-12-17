@@ -10,7 +10,7 @@ Per document:
   total_marks      from the cover ('Total ... N marks' / 'N marks in total'), else None
 Scans have no tier-1 truth (they get tier 2 only); docx is read from word/document.xml.
 """
-import argparse, io, json, re, sys, zipfile, hashlib, xml.etree.ElementTree as ET
+import argparse, collections, io, json, re, sys, zipfile, hashlib, xml.etree.ElementTree as ET
 
 sys.path.insert(0, r"D:\workshop\vce-central\bin")
 from access import project  # noqa: E402
@@ -40,6 +40,50 @@ def lines_from_docx(data):
     for p in root.iter(W + 'p'):
         paras.append(''.join((t.text or '') for t in p.iter() if t.tag in (W + 't', M + 't')))
     return ['\n'.join(paras)]  # docx has no fixed pages: one logical page
+
+
+_FURN_FULL = re.compile(r'\W*\d{1,3}\W*|over|page \d+.*', re.I)
+_FURN_ANY = re.compile(r'\bcontinued\b|\bturn over\b|\bend of (?:question|section|exam)|copyright|\u00a9', re.I)
+
+
+class _Furn:
+    r"""Same language as the v1 pattern ^(?:\W*\d{1,3}\W*|.*\bcontinued\b.*|.*\bturn over\b.*|.*\bend of (?:question|section|exam).*|
+    .*copyright.*|.*\u00a9.*|over|page \d+.*)$ on single lines, without its quadratic backtracking on very long lines."""
+    @staticmethod
+    def match(l):
+        return _FURN_FULL.fullmatch(l) or _FURN_ANY.search(l)
+
+
+FURN = _Furn()
+
+
+def question_texts(pages):
+    """v2: text of each question = lines after its header up to the next header (any section), with page furniture
+    removed (lines on >= 3 pages, page numbers, 'continued', 'TURN OVER'). Keys 'section:number'."""
+    plines = [[l.strip() for l in t.splitlines() if l.strip()] for t in pages]
+    seen = collections.defaultdict(set)
+    for pi, ls in enumerate(plines):
+        for l in ls:
+            seen[alnum(l)].add(pi)
+    furn = {k for k, v in seen.items() if len(v) >= 3 and k}
+    out, cur, sec, secq = {}, None, 0, set()
+    for ls in plines:
+        for l in ls:
+            m = HEAD.match(l)
+            if m and not re.search(r'contin|cont\W', l.lower()):
+                q = int(m.group(1))
+                if q == 1 and 1 in secq:
+                    sec += 1; secq = set()
+                secq.add(q)
+                cur = '%d:%d' % (sec, q)
+                out.setdefault(cur, '')
+                rest = MARKS.sub(' ', m.group(2))
+                out[cur] += alnum(rest)
+                continue
+            if m or cur is None or FURN.match(l) or alnum(l) in furn:
+                continue
+            out[cur] += alnum(l)
+    return out
 
 
 def truth(pages):
@@ -73,7 +117,7 @@ def truth(pages):
     nums = [q for _, q in heads]
     return {'pages': [{'alnum': alnum(t)} for t in pages], 'heads': heads, 'marks': marks,
             'total_marks': total, 'n_questions': len(qids), 'chain_contiguous': sec_ok, 'sections': [sorted(x) for x in secs],
-            'question_ids': qids,
+            'question_ids': qids, 'question_alnum': question_texts(pages),
             'marks_sum_matches_total': (total is not None and len(marks) == len(nums) and sum(marks.values()) == total)}
 
 
