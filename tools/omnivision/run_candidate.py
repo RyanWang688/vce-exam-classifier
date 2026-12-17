@@ -36,7 +36,12 @@ class Paddle:
             f = os.path.join(td, 'doc.pdf')
             open(f, 'wb').write(pdf)
             out = []
+            self.last_mid = []
             for i, r in enumerate(self.p.predict(f)):
+                j = r.json
+                j = j.get('res', j) if isinstance(j, dict) else {}
+                self.last_mid.append({'page': i, 'width': j.get('width'), 'height': j.get('height'),
+                                      'blocks': j.get('parsing_res_list', [])})
                 md = r.markdown
                 out.append({'page': i, 'text': md.get('markdown_texts', '') if isinstance(md, dict) else str(md)})
         return out
@@ -54,6 +59,7 @@ class MinerU:
     def run(self, data, kind, pdf):
         mid, _ = self.f(data, effort='high', file_suffix='docx' if kind == 'docx' else 'pdf')
         from mineru.render.markdown import render_markdown
+        self.last_mid = mid  # saved beside the output with --save-mid (block/span boxes for OMNIVISION; protected text)
         return [{'page': None, 'text': render_markdown(mid)}]
 
     def peak(self):
@@ -115,6 +121,8 @@ def main():
     ap.add_argument('--files', required=True)
     ap.add_argument('--docxpdf', required=True)
     ap.add_argument('--out', required=True)
+    ap.add_argument('--save-mid', action='store_true', help='MinerU: also write <sha12>.mid.json')
+    ap.add_argument('--only', help='comma-separated sha12 list')
     a = ap.parse_args()
     assert netguard.selftest(), 'network guard not active'
     os.makedirs(a.out, exist_ok=True)
@@ -124,6 +132,8 @@ def main():
     print('init', a.cand, round(time.time() - t0, 1), flush=True)
     for p in json.load(open(a.split, encoding='utf8'))['papers']:
         sha = p['sha']
+        if a.only and sha[:12] not in a.only.split(','):
+            continue
         dst = os.path.join(a.out, sha[:12] + '.json')
         if os.path.exists(dst):
             continue
@@ -147,6 +157,10 @@ def main():
             rec['peak_gpu_mb'] = None
         rec['blocked'] = list(netguard.BLOCKED)
         json.dump(rec, open(dst, 'w', encoding='utf8'), ensure_ascii=False)
+        if a.save_mid and getattr(eng, 'last_mid', None) is not None:
+            m = eng.last_mid; m = m.model_dump(mode='json') if hasattr(m, 'model_dump') else m
+            json.dump(m, open(os.path.join(a.out, sha[:12] + '.mid.json'), 'w', encoding='utf8'), ensure_ascii=False, default=str)
+            eng.last_mid = None
         print(sha[:12], kind, 'ok' if rec['ok'] else 'FAIL', rec['sec'], 's', len(rec['text']), 'chars', flush=True)
     print('done', a.cand, round(time.time() - t0, 1), 'blocked', netguard.BLOCKED, flush=True)
 
