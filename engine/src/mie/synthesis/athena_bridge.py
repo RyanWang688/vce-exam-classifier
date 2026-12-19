@@ -188,13 +188,18 @@ def _pdf_summary(pdf_path: Path) -> dict[str, Any]:
     }
 
 
-def _audit_student_pdf_via_athena(student_pdf: Path, athena_pie_src: Path = DEFAULT_ATHENA_PIE_SRC) -> dict[str, Any]:
-    """Run ATHENA's independent final Student PDF verifier (`examiner_verify.solve_pdf`).
+def _audit_student_pdf_via_athena(
+    student_pdf: Path,
+    edition: Any | None = None,
+    athena_pie_src: Path = DEFAULT_ATHENA_PIE_SRC,
+) -> dict[str, Any]:
+    """Run ATHENA's independent final Student PDF verifier (`examiner_verify.solve_pdf`) AND
+    compare every rebuilt student answer against the edition's published Teacher answer.
 
     Returns explicit status:
-    - `verified`: ATHENA rebuilt and solved every printed student question cleanly.
+    - `verified`: ATHENA rebuilt every printed question AND every answer matched Teacher edition.
     - `unresolved`: Student PDF uses grammar outside ATHENA's solver subset (honestly reported).
-    - `failed`: ATHENA detected a hard leak, missing question, or mathematical contradiction.
+    - `failed`: ATHENA detected a hard leak, missing question, or answer mismatch!
     """
     sys.dont_write_bytecode = True
     src_str = str(athena_pie_src)
@@ -204,15 +209,53 @@ def _audit_student_pdf_via_athena(student_pdf: Path, athena_pie_src: Path = DEFA
         from vce_pie.oracle import examiner_verify
         from vce_pie.oracle.modelling import Unresolved
     except Exception as exc:
-        return {"status": "unresolved", "questions_rebuilt": 0, "detail": f"ATHENA verifier unavailable: {exc}"}
+        return {"status": "unresolved", "questions_rebuilt": 0, "answers_matched": 0, "detail": f"ATHENA verifier unavailable: {exc}"}
 
     try:
         rebuilt = examiner_verify.solve_pdf(student_pdf)
-        return {"status": "verified", "questions_rebuilt": len(rebuilt), "detail": f"ATHENA rebuilt {len(rebuilt)} questions from printed Student PDF."}
+        if edition is not None:
+            items = edition.items()
+            if len(rebuilt) != len(items):
+                return {
+                    "status": "failed",
+                    "questions_rebuilt": len(rebuilt),
+                    "answers_matched": 0,
+                    "detail": f"Question count mismatch: rebuilt {len(rebuilt)} vs edition {len(items)}.",
+                }
+            matched = 0
+            for (q_idx, part_rows, selected_choice), item in zip(rebuilt, items, strict=True):
+                if item.assessment.options and selected_choice != item.assessment.key:
+                    return {
+                        "status": "failed",
+                        "questions_rebuilt": len(rebuilt),
+                        "answers_matched": matched,
+                        "detail": f"Question {q_idx} MCQ mismatch: PDF solved {selected_choice!r} vs key {item.assessment.key!r}.",
+                    }
+                for (val, _m), key_obj in zip(part_rows, item.assessment.teacher, strict=True):
+                    if not examiner_verify.equivalent(val, key_obj.answer):
+                        return {
+                            "status": "failed",
+                            "questions_rebuilt": len(rebuilt),
+                            "answers_matched": matched,
+                            "detail": f"Question {q_idx} answer mismatch: PDF solved {val!r} vs teacher {key_obj.answer!r}.",
+                        }
+                    matched += 1
+            return {
+                "status": "verified",
+                "questions_rebuilt": len(rebuilt),
+                "answers_matched": matched,
+                "detail": f"ATHENA rebuilt {len(rebuilt)} questions and matched all {matched} published answers.",
+            }
+        return {
+            "status": "verified",
+            "questions_rebuilt": len(rebuilt),
+            "answers_matched": 0,
+            "detail": f"ATHENA rebuilt {len(rebuilt)} questions from printed Student PDF.",
+        }
     except Unresolved as exc:
-        return {"status": "unresolved", "questions_rebuilt": 0, "detail": str(exc)}
+        return {"status": "unresolved", "questions_rebuilt": 0, "answers_matched": 0, "detail": str(exc)}
     except Exception as exc:
-        return {"status": "failed", "questions_rebuilt": 0, "detail": str(exc)}
+        return {"status": "failed", "questions_rebuilt": 0, "answers_matched": 0, "detail": str(exc)}
 
 
 def publish_via_athena_pdf(
@@ -238,10 +281,8 @@ def publish_via_athena_pdf(
     if student_leaks:
         raise RuntimeError(f"Student PDF leaked teacher-only markers {student_leaks} in {student_pdf}")
 
-    athena_audit = _audit_student_pdf_via_athena(student_pdf, athena_pie_src=athena_pie_src)
-    if athena_audit["status"] == "failed" and (
-        "leaked" in athena_audit["detail"].lower() or "duplicated" in athena_audit["detail"].lower()
-    ):
+    athena_audit = _audit_student_pdf_via_athena(student_pdf, edition=edition, athena_pie_src=athena_pie_src)
+    if athena_audit["status"] == "failed":
         raise RuntimeError(f"ATHENA final Student PDF audit BLOCKED {student_pdf}: {athena_audit['detail']}")
     if strict_athena_pdf and athena_audit["status"] != "verified":
         raise RuntimeError(f"ATHENA strict PDF verification required 'verified', got {athena_audit}")

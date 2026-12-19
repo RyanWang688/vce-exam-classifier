@@ -451,12 +451,144 @@ def test_titan_priors_model_and_synthesis_modules(tmp_path: Path) -> None:
         part_texts=("Solve 2cos(3x) = √(2) for x ∈ [0, π].",),
         answer_texts=("(π/12, 7·π/12, 3·π/4)",),
     ).overall_status == "verified"
-    # Fail-closed athena_bridge tests (independent of sibling repo)
-    from mie.synthesis.athena_bridge import _pdf_summary
+    # Fail-closed athena_bridge cross-platform tests (runs identically on Linux CI!)
+    import json as _json
+    import sys as _sys
+
+    from mie.synthesis.athena_bridge import _audit_student_pdf_via_athena, _pdf_summary
+
     bad_pdf = tmp_path / "not_a_pdf.pdf"
     bad_pdf.write_bytes(b"HELLO")
     with pytest.raises(ValueError, match="Invalid PDF header"):
         _pdf_summary(bad_pdf)
+
+    # Synthetic apex3-dev corpus tests load_titan_mm_priors() on both Linux CI and Windows
+    synth_bank = tmp_path / "synth_apex3_dev"
+    synth_bank.mkdir()
+    (synth_bank / "mm_sample.bank.json").write_text(
+        _json.dumps({
+            "paper": {"subject": "Mathematical Methods"},
+            "questions": [
+                {"section": "Section A", "area": "Functions", "marks": 1, "facility": 0.72, "text": "Solve 2x = 4", "figures": [], "sub_parts": []},
+                {"section": "Section B", "area": "Calculus", "marks": 4, "facility": 0.45, "text": "Find derivative", "figures": [{"id": "f1"}], "sub_parts": [{"text": "part a"}]},
+            ],
+        }),
+        encoding="utf-8",
+    )
+    (synth_bank / "bad.bank.json").write_text("{invalid json", encoding="utf-8")
+    (synth_bank / "other.bank.json").write_text(_json.dumps({"paper": {"subject": "Physics"}, "questions": []}), encoding="utf-8")
+    loaded_p = load_titan_mm_priors(synth_bank)
+    assert loaded_p.mm_papers == 1
+    assert loaded_p.mm_questions == 2
+    assert loaded_p.mm_empirical_facility_items == 2
+    with pytest.raises(FileNotFoundError):
+        load_titan_mm_priors(tmp_path / "does_not_exist")
+
+    # Synthetic vce_pie.oracle package tests full athena_bridge flow on Linux CI
+    fake_pie_src = tmp_path / "fake_pie_src"
+    oracle_dir = fake_pie_src / "vce_pie" / "oracle"
+    oracle_dir.mkdir(parents=True)
+    (fake_pie_src / "vce_pie" / "__init__.py").write_text("", encoding="utf-8")
+    (oracle_dir / "__init__.py").write_text("", encoding="utf-8")
+    (oracle_dir / "modelling.py").write_text("class Unresolved(Exception): pass\n", encoding="utf-8")
+    (oracle_dir / "examiner_visual.py").write_text(
+        "from dataclasses import dataclass\n"
+        "@dataclass(frozen=True)\n"
+        "class Plot:\n"
+        "    x_label: str; y_label: str; x_ticks: tuple; y_ticks: tuple; traces: tuple; kind: str = 'curve'\n",
+        encoding="utf-8",
+    )
+    (oracle_dir / "examiner_author.py").write_text(
+        "from dataclasses import dataclass\n"
+        "@dataclass(frozen=True)\nclass Intent: category: str; content: tuple; cognitive_demand: str; evidence: tuple\n"
+        "@dataclass(frozen=True)\nclass Condition: statement: str; evidence: str\n"
+        "@dataclass(frozen=True)\nclass MathematicalModel: conditions: tuple; figure: object = None\n"
+        "@dataclass(frozen=True)\nclass Prompt: text: str; marks: int; target: str; uses: tuple = ()\n"
+        "@dataclass(frozen=True)\nclass Mark: answer: object; working: str; scheme: tuple; alternative: str; misconception: str\n"
+        "@dataclass(frozen=True)\nclass Assessment: parts: tuple; teacher: tuple; options: tuple = (); key: str | None = None\n"
+        "@dataclass(frozen=True)\nclass Question: intent: Intent; context: str; model: MathematicalModel; assessment: Assessment\n"
+        "@dataclass(frozen=True)\nclass Edition:\n"
+        "    name: str; reading_minutes: int; writing_minutes: int; instructions: tuple; sections: tuple\n"
+        "    def items(self): return tuple(q for _, qs in self.sections for q in qs)\n"
+        "def validate_design(q): pass\n",
+        encoding="utf-8",
+    )
+    (oracle_dir / "examiner_pdf.py").write_text(
+        "import pymupdf\n"
+        "def publish(edition, out, teacher=False):\n"
+        "    doc = pymupdf.open()\n"
+        "    p = doc.new_page()\n"
+        "    p.insert_text((72, 72), 'Teacher edition' if teacher else 'Clean student exam')\n"
+        "    doc.save(str(out))\n"
+        "    doc.close()\n",
+        encoding="utf-8",
+    )
+    (oracle_dir / "examiner_verify.py").write_text(
+        "def equivalent(a, b): return str(a) == str(b)\n"
+        "def solve_pdf(path): return ((1, ((4, 1),), None),)\n",
+        encoding="utf-8",
+    )
+    # Remove any cached real vce_pie modules temporarily to test the fake bridge deterministically
+    saved_mods = {k: v for k, v in _sys.modules.items() if k.startswith("vce_pie")}
+    for k in list(saved_mods):
+        del _sys.modules[k]
+    saved_path = list(_sys.path)
+    try:
+        from mie.synthesis.mm_generators import (
+            SynthesizedExam,
+            SynthesizedMark,
+            SynthesizedPart,
+            SynthesizedQuestion,
+        )
+        mini_ok = SynthesizedExam(
+            "Mini", "MM", "tf", 5, 10, ("Read carefully.",),
+            (("S1", (SynthesizedQuestion(
+                "Q1", "MM", "Algebra", "sa", "exam_basic", "easy", 0.7, 2.0,
+                "Solve 2x = 8.", (), (SynthesizedPart("Find x.", 1, "solve_deg1"),),
+                (SynthesizedMark(4, "4", "x=4", ("Get 4.",), "Check.", "None", "4", "4", True),),
+                plot=SynthesizedPlot("x", "y", (0, 1), (0, 1), (((0.0, 0.0), (1.0, 1.0)),)),
+            ),)),),
+            1,
+        )
+        fake_pub = publish_via_athena_pdf(mini_ok, tmp_path / "fake_out", "mini_ok", athena_pie_src=fake_pie_src, strict_athena_pdf=True)
+        assert fake_pub["athena_pdf_audit"]["status"] == "verified"
+        assert fake_pub["athena_pdf_audit"]["answers_matched"] == 1
+
+        # Mismatched teacher answer (999 vs PDF-rebuilt 4) MUST fail ATHENA final PDF audit!
+        mini_bad = SynthesizedExam(
+            "MiniBad", "MM", "tf", 5, 10, ("Read carefully.",),
+            (("S1", (SynthesizedQuestion(
+                "Q1", "MM", "Algebra", "sa", "exam_basic", "easy", 0.7, 2.0,
+                "Solve 2x = 8.", (), (SynthesizedPart("Find x.", 1, "solve_deg1"),),
+                (SynthesizedMark(999, "4", "x=4", ("Get 4.",), "Check.", "None", "4", "4", True),),
+            ),)),),
+            1,
+        )
+        with pytest.raises(RuntimeError, match="answer mismatch"):
+            publish_via_athena_pdf(mini_bad, tmp_path / "fake_out_bad", "mini_bad", athena_pie_src=fake_pie_src)
+
+        for k in list(_sys.modules):
+            if k.startswith("vce_pie"):
+                del _sys.modules[k]
+        _sys.path[:] = saved_path
+        with patch.dict(_sys.modules, {"vce_pie": None}):
+            assert _audit_student_pdf_via_athena(bad_pdf, athena_pie_src=tmp_path / "missing")["status"] == "unresolved"
+    finally:
+        for k in list(_sys.modules):
+            if k.startswith("vce_pie"):
+                del _sys.modules[k]
+        _sys.modules.update(saved_mods)
+        _sys.path[:] = saved_path
+
+    # Unique obligation_id check on verify_question_ir
+    q_obl = verify_question_ir(QuestionIR(
+        question_id="OBL-1", subject="Year 7 Mathematics", curriculum_code="AC-Y7",
+        aos="Algebra", family_signature="lin", cognitive_demand="foundational_practice",
+        difficulty_intent="easy", expected_minutes=2.0, seed=1, context="Solve 2x + 1 = 9.",
+        parts=(PartIR("p1", "Find the value of x.", 1, "solve_deg1", claimed_answer=4, claimed_answer_text="4"),),
+    ))
+    assert q_obl.parts[0].obligation_id.startswith("obl_")
+    assert q_obl.parts[0].prt_nodes[0].obligation_id == q_obl.parts[0].obligation_id
 
     # Sanity check helper export
     assert sp.simplify(sp.Integer(1) - sp.Integer(1)) == 0

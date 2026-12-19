@@ -10,6 +10,7 @@ Design synthesis from:
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -17,6 +18,12 @@ from mie.synthesis.mm_generators import SynthesizedPlot
 
 VerificationStatus = Literal["unverified", "verified", "failed"]
 BackendName = Literal["z3_smt", "math_verify", "sympy_student_resolver", "plot_audit", "mcq_uniqueness"]
+
+
+def compute_obligation_id(question_id: str, part_id: str, text: str, claimed_answer_text: str, marks: int) -> str:
+    """Deterministic SHA-256 identity binding a part's prompt, claimed answer, and mark value."""
+    payload = f"{question_id}|{part_id}|{marks}|{text.strip()}|{claimed_answer_text.strip()}".encode()
+    return "obl_" + hashlib.sha256(payload).hexdigest()[:16]
 
 
 @dataclass(frozen=True)
@@ -58,6 +65,7 @@ class PRTNode:
     status: VerificationStatus = "unverified"
     backend: str = ""
     evidence: str = ""
+    obligation_id: str = ""
 
 
 @dataclass(frozen=True)
@@ -77,6 +85,7 @@ class PartIR:
     alternative: str = ""
     misconception: str = ""
     prt_nodes: tuple[PRTNode, ...] = ()
+    obligation_id: str = ""
 
 
 @dataclass(frozen=True)

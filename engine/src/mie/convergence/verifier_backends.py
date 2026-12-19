@@ -22,7 +22,14 @@ import z3
 from math_verify import parse as mv_parse
 from math_verify import verify as mv_verify
 
-from mie.convergence.ir import ConstraintSpec, PartIR, PRTNode, QuestionIR, VerificationStatus
+from mie.convergence.ir import (
+    ConstraintSpec,
+    PartIR,
+    PRTNode,
+    QuestionIR,
+    VerificationStatus,
+    compute_obligation_id,
+)
 from mie.synthesis.student_verifier import (
     _check_mcq_uniqueness,
     _check_plot_consistency,
@@ -351,7 +358,10 @@ def verify_question_ir(q: QuestionIR) -> QuestionIR:
 
         part_statuses.append(p_status)
 
-        # Populate ONLY this part's own PRT nodes with THIS part's own status & evidence
+        # Populate ONLY this part's own PRT nodes with THIS part's unique obligation_id & evidence
+        obl_id = part.obligation_id or compute_obligation_id(
+            q.question_id, part.part_id, part.text, part.claimed_answer_text, part.marks
+        )
         new_nodes = []
         source_nodes = part.prt_nodes or (
             PRTNode(
@@ -364,8 +374,10 @@ def verify_question_ir(q: QuestionIR) -> QuestionIR:
             ),
         )
         for node in source_nodes:
-            new_nodes.append(replace(node, status=p_status, backend=p_backend, evidence=p_evidence))
-        updated_parts.append(replace(part, prt_nodes=tuple(new_nodes)))
+            new_nodes.append(
+                replace(node, status=p_status, backend=p_backend, evidence=p_evidence, obligation_id=obl_id)
+            )
+        updated_parts.append(replace(part, prt_nodes=tuple(new_nodes), obligation_id=obl_id))
 
     # 4. Overall QuestionIR status: STRICT — requires ALL parts verified and zero failures!
     if any(st == "failed" for st in part_statuses) or feasibility_failed or plot_failed or mcq_failed:

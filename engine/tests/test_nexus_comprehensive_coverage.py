@@ -507,14 +507,19 @@ def test_solver_algebra_probability_ci_matrix_markov_vector_complex_ode_and_abst
 
 def test_titan_sync_bank_dir_adaptation_and_raw_funnel_paths() -> None:
     manifest_v4 = Path(r"D:\workshop\vce-exam-classifier\tools\corpus\split-2026-12-01-v4.json")
-    manifest = load_split_v4_manifest(manifest_v4)
-    assert manifest
-
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        if manifest_v4.exists():
+            manifest = load_split_v4_manifest(manifest_v4)
+            dev_sha12 = next(k for k, v in manifest.items() if str(v.get("set", "")).lower() == "dev" and str(v.get("input_type", "vce")) == "vce")
+        else:
+            # Cross-platform Linux CI fallback: synthesize a minimal split-v4 manifest
+            dev_sha12 = "deadbeef1234"
+            synth_manifest = Path(tmp) / "split-v4-synth.json"
+            synth_manifest.write_text(json.dumps({dev_sha12: {"set": "dev", "input_type": "vce"}}), encoding="utf-8")
+            manifest = load_split_v4_manifest(synth_manifest)
+        assert manifest
         bank_dir = Path(tmp) / "bank"
         bank_dir.mkdir()
-        # Pick 1 real dev sha12 present in split-v4 manifest and synthesize minimal mock bank file
-        dev_sha12 = next(k for k, v in manifest.items() if str(v.get("set", "")).lower() == "dev" and str(v.get("input_type", "vce")) == "vce")
         bank_file = bank_dir / f"{dev_sha12}.bank.json"
         bank_file.write_text(
             json.dumps(
