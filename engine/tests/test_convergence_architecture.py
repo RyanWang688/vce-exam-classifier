@@ -580,15 +580,44 @@ def test_titan_priors_model_and_synthesis_modules(tmp_path: Path) -> None:
         _sys.modules.update(saved_mods)
         _sys.path[:] = saved_path
 
-    # Unique obligation_id check on verify_question_ir
-    q_obl = verify_question_ir(QuestionIR(
-        question_id="OBL-1", subject="Year 7 Mathematics", curriculum_code="AC-Y7",
-        aos="Algebra", family_signature="lin", cognitive_demand="foundational_practice",
-        difficulty_intent="easy", expected_minutes=2.0, seed=1, context="Solve 2x + 1 = 9.",
-        parts=(PartIR("p1", "Find the value of x.", 1, "solve_deg1", claimed_answer=4, claimed_answer_text="4"),),
+    # Unique obligation_id Z3 binding blocks proof theft even when two parts share the SAME target!
+    from mie.convergence.ir import compute_obligation_id
+    from mie.convergence.maxima_backend import maxima_check_equiv, run_maxima_batch
+
+    p_a = PartIR("p_a", "Find the value of x.", 1, "solve_deg1", claimed_answer=3, claimed_answer_text="3")
+    p_b = PartIR("p_b", "Find the value of y.", 2, "solve_deg1", claimed_answer=999, claimed_answer_text="999")
+    obl_a = compute_obligation_id("OBL-ISO", "p_a", p_a.text, p_a.claimed_answer_text, p_a.marks)
+    q_iso = verify_question_ir(QuestionIR(
+        question_id="OBL-ISO", subject="Year 7 Mathematics", curriculum_code="AC-Y7",
+        aos="Algebra", family_signature="lin_iso", cognitive_demand="foundational_practice",
+        difficulty_intent="easy", expected_minutes=2.0, seed=1, context="Solve 2x + 4 = 10.",
+        constraints=(ConstraintSpec(
+            "lin_a", "linear_solution",
+            {"m_num": 2, "m_den": 1, "b_num": 4, "b_den": 1, "rhs_num": 10, "rhs_den": 1, "r_num": 3, "r_den": 1},
+            target_obligation_id=obl_a,
+        ),),
+        parts=(p_a, p_b),
     ))
-    assert q_obl.parts[0].obligation_id.startswith("obl_")
-    assert q_obl.parts[0].prt_nodes[0].obligation_id == q_obl.parts[0].obligation_id
+    assert q_iso.parts[0].obligation_id == obl_a
+    assert q_iso.parts[0].prt_nodes[0].status == "verified"
+    assert q_iso.parts[1].prt_nodes[0].status == "unverified"
+    assert q_iso.verification_status == "unverified"
+
+    # Maxima external CLI adapter tests (unavailable fallback + mocked subprocess true/false/inconclusive)
+    with patch("mie.convergence.maxima_backend.find_maxima_binary", return_value=None):
+        assert maxima_check_equiv("x+1", "1+x").status == "unavailable"
+    with patch("mie.convergence.maxima_backend.find_maxima_binary", return_value="/usr/bin/maxima"):
+        with patch("mie.convergence.maxima_backend.subprocess.run") as m_run:
+            m_run.return_value.returncode = 0
+            m_run.return_value.stdout = "true\n"
+            m_run.return_value.stderr = ""
+            assert maxima_check_equiv("x+1", "1+x").status == "verified"
+            m_run.return_value.stdout = "false\n"
+            assert maxima_check_equiv("x+1", "x+2").status == "failed"
+            m_run.return_value.stdout = "unknown\n"
+            assert maxima_check_equiv("x", "y").status == "unverified"
+            m_run.return_value.returncode = 1
+            assert run_maxima_batch("bad").status == "unverified"
 
     # Sanity check helper export
     assert sp.simplify(sp.Integer(1) - sp.Integer(1)) == 0

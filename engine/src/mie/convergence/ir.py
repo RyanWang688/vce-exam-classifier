@@ -42,6 +42,8 @@ class ConstraintSpec:
         "vector_dot",
     ]
     params: dict[str, Any]
+    target_part_id: str | None = None
+    target_obligation_id: str | None = None
 
 
 @dataclass(frozen=True)
