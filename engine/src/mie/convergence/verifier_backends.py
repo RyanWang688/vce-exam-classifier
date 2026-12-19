@@ -279,20 +279,35 @@ def _check_answer_binding(part: PartIR) -> BackendCheckResult:
 # ---------------------------------------------------------------------------
 
 def verify_question_ir(q: QuestionIR) -> QuestionIR:
-    """Verify every PartIR strictly on its OWN obligations — NEVER propagate local proofs."""
+    """Verify every PartIR strictly on its OWN unique `obligation_id` — NEVER propagate local proofs."""
     all_checks: list[BackendCheckResult] = []
     feasibility_checks: list[BackendCheckResult] = []
-    z3_answer_proofs_by_target: dict[str, BackendCheckResult] = {}
+    z3_by_obligation_id: dict[str, BackendCheckResult] = {}
+    z3_by_part_id: dict[str, BackendCheckResult] = {}
+    z3_by_target: dict[str, BackendCheckResult] = {}
 
-    # 1. Z3 SMT constraints — strictly separated into feasibility vs answer proof!
+    # Pre-compute canonical obligation_id for every part BEFORE evaluating constraints
+    canonical_obl_ids: dict[str, str] = {
+        p.part_id: (
+            p.obligation_id
+            or compute_obligation_id(q.question_id, p.part_id, p.text, p.claimed_answer_text, p.marks)
+        )
+        for p in q.parts
+    }
+
+    # 1. Z3 SMT constraints — strictly separated into feasibility vs bound answer proof!
     for spec in q.constraints:
         res = z3_verify_constraint(spec)
         all_checks.append(res)
         if res.kind == "feasibility":
             feasibility_checks.append(res)
+        elif spec.target_obligation_id:
+            z3_by_obligation_id[spec.target_obligation_id] = res
+        elif spec.target_part_id:
+            z3_by_part_id[spec.target_part_id] = res
         else:
             for tgt in Z3_ANSWER_TARGET_MAP.get(spec.kind, ()):
-                z3_answer_proofs_by_target[tgt] = res
+                z3_by_target[tgt] = res
 
     # 2. Question-level statistical feasibility, plot consistency & MCQ uniqueness
     for sc in _check_statistical_feasibility(q.context, tuple(p.text for p in q.parts)):
@@ -321,10 +336,15 @@ def verify_question_ir(q: QuestionIR) -> QuestionIR:
         part_checks.append(bind_chk)
         all_checks.append(bind_chk)
 
-        # 3b. Z3 answer proof targeted SPECIFICALLY at this part's target (never propagated!)
-        z3_part_chk = z3_answer_proofs_by_target.get(part.target)
+        # 3b. Z3 answer proof bound strictly by obligation_id -> part_id -> explicit target map (NEVER broadcast!)
+        obl_id = canonical_obl_ids[part.part_id]
+        z3_part_chk = (
+            z3_by_obligation_id.get(obl_id)
+            or z3_by_part_id.get(part.part_id)
+            or (z3_by_target.get(part.target) if len(q.parts) == 1 else None)
+        )
         if z3_part_chk is not None:
-            part_checks.append(z3_part_chk)
+            part_checks.append(replace(z3_part_chk, target_part_id=part.part_id))
 
         # 3c. Independent student-facing re-solver for THIS specific part
         t_res = time.perf_counter()
@@ -359,9 +379,6 @@ def verify_question_ir(q: QuestionIR) -> QuestionIR:
         part_statuses.append(p_status)
 
         # Populate ONLY this part's own PRT nodes with THIS part's unique obligation_id & evidence
-        obl_id = part.obligation_id or compute_obligation_id(
-            q.question_id, part.part_id, part.text, part.claimed_answer_text, part.marks
-        )
         new_nodes = []
         source_nodes = part.prt_nodes or (
             PRTNode(
