@@ -512,10 +512,13 @@ def test_titan_sync_bank_dir_adaptation_and_raw_funnel_paths() -> None:
             manifest = load_split_v4_manifest(manifest_v4)
             dev_sha12 = next(k for k, v in manifest.items() if str(v.get("set", "")).lower() == "dev" and str(v.get("input_type", "vce")) == "vce")
         else:
-            # Cross-platform Linux CI fallback: synthesize a minimal split-v4 manifest
+            # Cross-platform Linux CI fallback: synthesize a minimal split-v4 manifest matching schema
             dev_sha12 = "deadbeef1234"
             synth_manifest = Path(tmp) / "split-v4-synth.json"
-            synth_manifest.write_text(json.dumps({dev_sha12: {"set": "dev", "input_type": "vce"}}), encoding="utf-8")
+            synth_manifest.write_text(
+                json.dumps({"papers": [{"sha": dev_sha12 + "0" * 52, "set": "dev", "input_type": "vce"}]}),
+                encoding="utf-8",
+            )
             manifest = load_split_v4_manifest(synth_manifest)
         assert manifest
         bank_dir = Path(tmp) / "bank"
