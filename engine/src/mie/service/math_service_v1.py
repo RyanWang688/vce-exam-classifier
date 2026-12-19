@@ -1,0 +1,212 @@
+"""Stateless Mathematical Intelligence Service Facade (`nexus-math-service/v1`).
+
+Consumed by Codex / ATHENA (sole system integration lead).
+Dispatches strictly to real mathematical backends:
+- Z3 SMT Solver (`z3-solver 5.5.0.0`, MIT)
+- HuggingFace `Math-Verify` (`0.9.0`, Apache-2.0)
+- SymPy Independent Student Resolver (`sympy 1.14.0`, BSD)
+- Maxima CLI adapter (GPLv2 subprocess; honestly reports `unavailable` if not installed)
+
+Zero proof propagation, zero fake verified statuses, zero UI/PDF ownership.
+"""
+
+from __future__ import annotations
+
+from mie.convergence.ir import ConstraintSpec, PartIR, QuestionIR, compute_obligation_id
+from mie.convergence.maxima_backend import find_maxima_binary, maxima_check_equiv
+from mie.convergence.verifier_backends import math_verify_equiv, verify_question_ir, z3_verify_constraint
+from mie.service.contract_v1 import (
+    CONTRACT_VERSION,
+    BackendEvidence,
+    ConstraintInput,
+    ExamBundleVerificationResponse,
+    PartVerificationEvidence,
+    QuestionVerificationRequest,
+    QuestionVerificationResponse,
+    StudentAnswerEvalRequest,
+    StudentAnswerEvalResponse,
+)
+
+
+def check_feasibility(constraints: list[ConstraintInput]) -> list[BackendEvidence]:
+    """Run formal Z3 SMT precondition checks (never substitutes for answer proofs)."""
+    out: list[BackendEvidence] = []
+    for c in constraints:
+        spec = ConstraintSpec(
+            name=c.name,
+            kind=c.kind,
+            params=c.params,
+            target_part_id=c.target_part_id,
+            target_obligation_id=c.target_obligation_id,
+        )
+        res = z3_verify_constraint(spec)
+        out.append(BackendEvidence(
+            backend=res.backend,
+            check_name=res.name,
+            status=res.status,
+            detail=res.detail,
+            elapsed_ms=res.elapsed_ms,
+        ))
+    return out
+
+
+def verify_question_parts(req: QuestionVerificationRequest) -> QuestionVerificationResponse:
+    """Verify every part of a question independently with unique SHA-256 `obligation_id`."""
+    constraints = tuple(
+        ConstraintSpec(
+            name=c.name,
+            kind=c.kind,
+            params=c.params,
+            target_part_id=c.target_part_id,
+            target_obligation_id=c.target_obligation_id,
+        )
+        for c in req.constraints
+    )
+    parts = tuple(
+        PartIR(
+            part_id=p.part_id,
+            text=p.prompt_text,
+            marks=p.marks,
+            target=p.target,
+            uses=tuple(range(i)) if p.uses else (),
+            claimed_answer=p.claimed_answer_value,
+            claimed_answer_text=p.claimed_answer_text,
+            claimed_answer_latex=p.claimed_answer_latex,
+            obligation_id=compute_obligation_id(
+                req.question_id, p.part_id, p.prompt_text, p.claimed_answer_text, p.marks
+            ),
+        )
+        for i, p in enumerate(req.parts)
+    )
+    q_ir = QuestionIR(
+        question_id=req.question_id,
+        subject=req.subject,
+        curriculum_code=req.subject,
+        aos=req.aos,
+        family_signature=req.question_id,
+        cognitive_demand="exam_basic",
+        difficulty_intent="medium",
+        expected_minutes=float(sum(p.marks for p in req.parts) * 1.5),
+        seed=0,
+        context=req.context,
+        conditions=tuple(req.conditions),
+        constraints=constraints,
+        parts=parts,
+        options=tuple(req.options),
+        key=req.key,
+    )
+    audited = verify_question_ir(q_ir)
+    ev = audited.verification_evidence
+    checks = ev.get("checks", [])
+
+    part_evidences: list[PartVerificationEvidence] = []
+    verified_marks = 0
+    unverified_marks = 0
+    failed_marks = 0
+    for p in audited.parts:
+        p_status = p.prt_nodes[0].status if p.prt_nodes else "unverified"
+        p_detail = p.prt_nodes[0].evidence if p.prt_nodes else ""
+        if p_status == "verified":
+            verified_marks += p.marks
+        elif p_status == "failed":
+            failed_marks += p.marks
+        else:
+            unverified_marks += p.marks
+        p_backends = [
+            BackendEvidence(
+                backend=c["backend"],
+                check_name=c["name"],
+                status=c["status"],
+                detail=c["detail"],
+                elapsed_ms=c["elapsed_ms"],
+            )
+            for c in checks
+            if c.get("target_part_id") == p.part_id or c.get("kind") in ("feasibility", "mcq", "plot")
+        ]
+        part_evidences.append(PartVerificationEvidence(
+            part_id=p.part_id,
+            obligation_id=p.obligation_id,
+            marks=p.marks,
+            status=p_status,
+            backends=p_backends,
+            detail=p_detail,
+        ))
+
+    feas_raw = ev.get("feasibility_status", "none")
+    feas_status = "verified" if feas_raw == "verified" else ("failed" if feas_raw == "failed" else "unverified")
+    return QuestionVerificationResponse(
+        contract_version=CONTRACT_VERSION,
+        question_id=req.question_id,
+        overall_status=audited.verification_status,
+        feasibility_status=feas_status,
+        total_marks=audited.total_marks,
+        verified_marks=verified_marks,
+        unverified_marks=unverified_marks,
+        failed_marks=failed_marks,
+        parts=part_evidences,
+        is_mock_fixture=req.is_mock_fixture,
+    )
+
+
+def evaluate_student_answer(req: StudentAnswerEvalRequest) -> StudentAnswerEvalResponse:
+    """Grade a student response using Math-Verify + optional Maxima CLI (zero guessing)."""
+    backends: list[BackendEvidence] = []
+    mv = math_verify_equiv(f"${req.gold_latex}$", f"${req.student_answer_latex}$")
+    backends.append(BackendEvidence(
+        backend=mv.backend, check_name=mv.name, status=mv.status, detail=mv.detail, elapsed_ms=mv.elapsed_ms
+    ))
+    # Cross-check with Maxima when installed (reports `unavailable` honestly otherwise)
+    mx = maxima_check_equiv(req.gold_latex.replace("$", ""), req.student_answer_latex.replace("$", ""), assumptions=tuple(req.assumptions))
+    backends.append(BackendEvidence(
+        backend="maxima_cli", check_name=mx.name, status=mx.status, detail=mx.output, elapsed_ms=mx.elapsed_ms
+    ))
+
+    if mv.status == "verified" and mx.status != "failed":
+        st = "verified"
+        awarded = req.marks_possible
+        fb = "Answer mathematically equivalent to reference."
+    elif mv.status == "failed" or mx.status == "failed":
+        st = "failed"
+        awarded = 0
+        fb = "Answer is not mathematically equivalent to reference."
+    else:
+        st = "unverified"
+        awarded = 0
+        fb = "Automatic equivalence inconclusive; route to teacher review."
+
+    return StudentAnswerEvalResponse(
+        contract_version=CONTRACT_VERSION,
+        question_id=req.question_id,
+        part_id=req.part_id,
+        obligation_id=req.obligation_id,
+        status=st,
+        marks_awarded=awarded,
+        marks_possible=req.marks_possible,
+        feedback=fb,
+        backends=backends,
+    )
+
+
+def verify_exam_bundle(
+    exam_name: str,
+    questions: list[QuestionVerificationRequest],
+) -> ExamBundleVerificationResponse:
+    """Verify an entire exam bundle (e.g. 120-mark MM1+MM2) with honest per-part rollup."""
+    responses = [verify_question_parts(q) for q in questions]
+    total_marks = sum(r.total_marks for r in responses)
+    verified_marks = sum(r.verified_marks for r in responses)
+    unverified_marks = sum(r.unverified_marks for r in responses)
+    failed_marks = sum(r.failed_marks for r in responses)
+    complete_verified = bool(responses) and verified_marks == total_marks and failed_marks == 0 and unverified_marks == 0
+    return ExamBundleVerificationResponse(
+        contract_version=CONTRACT_VERSION,
+        exam_name=exam_name,
+        total_questions=len(responses),
+        total_marks=total_marks,
+        verified_marks=verified_marks,
+        unverified_marks=unverified_marks,
+        failed_marks=failed_marks,
+        complete_verified=complete_verified,
+        maxima_available=find_maxima_binary() is not None,
+        questions=responses,
+    )
