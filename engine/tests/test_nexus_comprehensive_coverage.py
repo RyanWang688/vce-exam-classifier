@@ -509,17 +509,18 @@ def test_titan_sync_bank_dir_adaptation_and_raw_funnel_paths() -> None:
     manifest_v4 = Path(r"D:\workshop\vce-exam-classifier\tools\corpus\split-2026-12-01-v4.json")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         if manifest_v4.exists():
-            manifest = load_split_v4_manifest(manifest_v4)
+            effective_manifest = manifest_v4
+            manifest = load_split_v4_manifest(effective_manifest)
             dev_sha12 = next(k for k, v in manifest.items() if str(v.get("set", "")).lower() == "dev" and str(v.get("input_type", "vce")) == "vce")
         else:
             # Cross-platform Linux CI fallback: synthesize a minimal split-v4 manifest matching schema
             dev_sha12 = "deadbeef1234"
-            synth_manifest = Path(tmp) / "split-v4-synth.json"
-            synth_manifest.write_text(
+            effective_manifest = Path(tmp) / "split-v4-synth.json"
+            effective_manifest.write_text(
                 json.dumps({"papers": [{"sha": dev_sha12 + "0" * 52, "set": "dev", "input_type": "vce"}]}),
                 encoding="utf-8",
             )
-            manifest = load_split_v4_manifest(synth_manifest)
+            manifest = load_split_v4_manifest(effective_manifest)
         assert manifest
         bank_dir = Path(tmp) / "bank"
         bank_dir.mkdir()
@@ -554,9 +555,9 @@ def test_titan_sync_bank_dir_adaptation_and_raw_funnel_paths() -> None:
         )
         # Also test that sealed split raises DatasetLeakageError
         with pytest.raises(DatasetLeakageError):
-            adapt_titan_bank_dir_to_v12_records(bank_dir, manifest_v4, allowed_splits=("holdout",))
+            adapt_titan_bank_dir_to_v12_records(bank_dir, effective_manifest, allowed_splits=("holdout",))
 
-        recs_old, stats = adapt_titan_bank_dir_to_v12_records(bank_dir, manifest_v4, allowed_splits=("dev",), limit_papers=1)
+        recs_old, stats = adapt_titan_bank_dir_to_v12_records(bank_dir, effective_manifest, allowed_splits=("dev",), limit_papers=1)
         assert stats["records_adapted"] == 2
         assert recs_old[0]["formulas"]
 
