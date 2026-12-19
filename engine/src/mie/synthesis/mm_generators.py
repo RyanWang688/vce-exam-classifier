@@ -1061,7 +1061,16 @@ def _generate_mm2_mc_section(rng: random.Random, seed: int) -> tuple[Synthesized
 
     phat = rng.choice([Fraction(3, 5), Fraction(2, 3), Fraction(1, 2)])
     n_s = 100
+    n_s = rng.choice([40, 50, 60, 80, 100, 120])
+    # Constraint-first: guarantee n_s * phat is an exact integer count (never e.g. n=100, p̂=2/3!)
+    feasible_phats = [
+        Fraction(c, n_s)
+        for c in range(max(1, n_s // 5), min(n_s - 1, (4 * n_s) // 5) + 1)
+        if Fraction(c, n_s).denominator <= 10
+    ]
+    phat = rng.choice(feasible_phats)
     se_val = sp.sqrt(sp.Rational(phat.numerator, phat.denominator) * (1 - sp.Rational(phat.numerator, phat.denominator)) / n_s)
+    assert (n_s * phat).denominator == 1
     qs.append(_build_unique_mc(
         question_id="MM2-A18", aos="AOS 4: Statistics", tier="integrated_application", diff3="medium", est_fac=0.46,
         context=f"A random sample of size n = {n_s} gives sample proportion p̂ = {fmt_math(phat)}.", conditions=(),
@@ -1131,11 +1140,11 @@ def _generate_mm2_section_b(rng: random.Random, seed: int) -> tuple[SynthesizedQ
             SynthesizedPart("For how many hours in [0, 12] is the water depth at least the mean depth?", 3, "high_tide_duration", uses=(1,)),
         ),
         teacher=(
-            SynthesizedMark(f"P={per}h, max={h_max}m, min={h_min}m", f"period = {per} h, max = {h_max} m, min = {h_min} m", f"2π/(π/6) = 12 h; max = {mean_d}+{amp} = {h_max} m; min = {mean_d}−{amp} = {h_min} m.", ("States period 12 h.", f"States max depth {h_max} m.", f"States min depth {h_min} m."), "Read turning points off Figure 1.", "Confusing amplitude with total range.", "12", str(h_max - h_min == 2 * amp), True),
-            SynthesizedMark((0, 6, 12), "t = 0, 6, 12", "sin(πt/6) = 0 ⇒ πt/6 ∈ {0, π, 2π} ⇒ t = 0, 6, 12.", ("Sets h(t) = mean depth.", "Solves sin(πt/6) = 0.", "Lists all three times t = 0, 6, 12."), "Read horizontal midline crossings.", "Omitting endpoints t = 0 or t = 12.", "[0,6,12]", str(all(sp.simplify(h_expr.subs(T, tv) - mean_d) == 0 for tv in (0, 6, 12))), True),
-            SynthesizedMark(dh_expr.subs(T, 0), fmt_math(dh_expr.subs(T, 0)) + " m/h", f"h'(t) = {fmt_math(dh_expr)}; h'(0) = {fmt_math(dh_expr.subs(T, 0))} m/h.", ("Applies chain rule to sin(πt/6).", f"Obtains h'(t) = {fmt_math(dh_expr)}.", f"Evaluates h'(0) = {fmt_math(dh_expr.subs(T, 0))} m/h."), "Read slope at origin.", "Forgetting chain factor π/6.", str(dh_expr), str(sp.simplify(dh_expr.subs(T, 0))), True),
-            SynthesizedMark(avg_h, fmt_math(avg_h) + " m", f"(1/6)∫₀⁶ h(t) dt = {fmt_math(avg_h)} m.", ("Sets up (1/6)∫₀⁶ h(t) dt.", "Integrates sin term accurately.", f"States exact average depth {fmt_math(avg_h)} m."), "Symmetry of sine arch above midline.", "Forgetting to divide by interval length 6.", str(avg_h), str(sp.simplify(avg_h - (mean_d + 2 * amp / sp.pi)) == 0), True),
-            SynthesizedMark(6, "6 hours", "sin(πt/6) ≥ 0 on [0, 6], duration = 6 hours.", ("Identifies interval [0, 6].", "Checks upper bound ≤ 12.", "States 6 hours."), "Half of one full 12-hour period.", "Giving endpoints instead of duration.", "6", "6", True),
+            SynthesizedMark(f"P={per}h, max={h_max}m, min={h_min}m", f"period = {per} h, max = {h_max} m, min = {h_min} m", f"2π/(π/6) = 12 h; max = {mean_d}+{amp} = {h_max} m; min = {mean_d}−{amp} = {h_min} m.", ("States period 12 h.", f"States max depth {h_max} m.", f"States min depth {h_min} m."), "Read turning points off Figure 1.", "Confusing amplitude with total range.", "12", str(h_max - h_min == 2 * amp), bool(per == 12 and h_max == mean_d + amp and h_min == mean_d - amp)),
+            SynthesizedMark((0, 6, 12), "t = 0, 6, 12", "sin(πt/6) = 0 ⇒ πt/6 ∈ {0, π, 2π} ⇒ t = 0, 6, 12.", ("Sets h(t) = mean depth.", "Solves sin(πt/6) = 0.", "Lists all three times t = 0, 6, 12."), "Read horizontal midline crossings.", "Omitting endpoints t = 0 or t = 12.", "[0,6,12]", str(all(sp.simplify(h_expr.subs(T, tv) - mean_d) == 0 for tv in (0, 6, 12))), bool(all(sp.simplify(h_expr.subs(T, tv) - mean_d) == 0 for tv in (0, 6, 12)))),
+            SynthesizedMark(dh_expr.subs(T, 0), fmt_math(dh_expr.subs(T, 0)) + " m/h", f"h'(t) = {fmt_math(dh_expr)}; h'(0) = {fmt_math(dh_expr.subs(T, 0))} m/h.", ("Applies chain rule to sin(πt/6).", f"Obtains h'(t) = {fmt_math(dh_expr)}.", f"Evaluates h'(0) = {fmt_math(dh_expr.subs(T, 0))} m/h."), "Read slope at origin.", "Forgetting chain factor π/6.", str(dh_expr), str(sp.simplify(dh_expr.subs(T, 0))), bool(sp.simplify(dh_expr.subs(T, 0) - amp * sp.pi / 6) == 0)),
+            SynthesizedMark(avg_h, fmt_math(avg_h) + " m", f"(1/6)∫₀⁶ h(t) dt = {fmt_math(avg_h)} m.", ("Sets up (1/6)∫₀⁶ h(t) dt.", "Integrates sin term accurately.", f"States exact average depth {fmt_math(avg_h)} m."), "Symmetry of sine arch above midline.", "Forgetting to divide by interval length 6.", str(avg_h), str(sp.simplify(avg_h - (mean_d + 2 * amp / sp.pi)) == 0), bool(sp.simplify(avg_h - (mean_d + 2 * amp / sp.pi)) == 0)),
+            SynthesizedMark(6, "6 hours", "sin(πt/6) ≥ 0 on [0, 6], duration = 6 hours.", ("Identifies interval [0, 6].", "Checks upper bound ≤ 12.", "States 6 hours."), "Half of one full 12-hour period.", "Giving endpoints instead of duration.", "6", "6", bool(all(sp.simplify(h_expr.subs(T, tv) - mean_d) >= 0 for tv in (1, 2, 3, 4, 5)) and sp.simplify(h_expr.subs(T, 9) - mean_d) < 0)),
         ),
         plot=b1_plot, seed=seed + 100,
     )
@@ -1154,6 +1163,18 @@ def _generate_mm2_section_b(rng: random.Random, seed: int) -> tuple[SynthesizedQ
         y_ticks=tuple(range(0, int(A_max) + 10, max(10, int(A_max) // 4))),
         traces=(pts_b2,),
     )
+    # Compute exact rational threshold (NEVER int()-truncate A_max * 3/4!)
+    b2_thresh = sp.Rational(3, 4) * A_max
+    b2_lo = sp.simplify(x_opt / 2)
+    b2_hi = sp.simplify(x_opt * 3 / 2)
+    b2_ok_a = sp.simplify(A_expr - sp.expand(X * (L_val - 2 * X))) == 0
+    b2_ok_dom = L_val > 0 and (L_val / 2) > 0
+    b2_ok_opt = sp.simplify(dA.subs(X, x_opt)) == 0 and sp.diff(A_expr, X, 2) < 0
+    b2_ok_max = sp.simplify(A_max - A_expr.subs(X, x_opt)) == 0
+    b2_ok_ineq = (
+        sp.simplify(A_expr.subs(X, b2_lo) - b2_thresh) == 0
+        and sp.simplify(A_expr.subs(X, b2_hi) - b2_thresh) == 0
+    )
     b2 = SynthesizedQuestion(
         question_id="MM2-B2", subject="Mathematical Methods", aos="AOS 3: Calculus",
         category="extended_response", cognitive_tier="integrated_application", difficulty_3class="medium",
@@ -1165,14 +1186,14 @@ def _generate_mm2_section_b(rng: random.Random, seed: int) -> tuple[SynthesizedQ
             SynthesizedPart("State the practical domain of A(x).", 2, "practical_domain", uses=(0,)),
             SynthesizedPart("Use calculus to find the value of x that maximises the area.", 4, "max_area_x", uses=(1,)),
             SynthesizedPart("Calculate the maximum possible enclosed area.", 3, "max_area_val", uses=(2,)),
-            SynthesizedPart(f"Find the values of x for which the area is at least {int(A_max * sp.Rational(3, 4))} m².", 4, "area_inequality", uses=(0, 1)),
+            SynthesizedPart(f"Find the values of x for which the area is at least {fmt_math(b2_thresh)} m².", 4, "area_inequality", uses=(0, 1)),
         ),
         teacher=(
-            SynthesizedMark(A_expr, fmt_math(A_expr), f"Parallel side = {L_val} − 2x; A(x) = x({L_val} − 2x) = {L_val}x − 2x².", (f"Finds length {L_val} − 2x.", "Multiplies by x to obtain A(x)."), "Draw labelled perimeter diagram.", "Using L − x instead of L − 2x.", str(A_expr), str(sp.expand(X * (L_val - 2 * X))), True),
-            SynthesizedMark(f"(0, {L_val // 2})", f"0 < x < {L_val // 2}", f"Require x > 0 and {L_val} − 2x > 0 ⇒ 0 < x < {L_val // 2}.", ("States x > 0.", f"Solves {L_val} − 2x > 0 to get x < {L_val // 2}."), "Read positive interval from Figure 1.", "Including endpoints x = 0 or L/2.", f"(0,{L_val//2})", "positive", True),
-            SynthesizedMark(x_opt, fmt_math(x_opt) + " m", f"A'(x) = {L_val} − 4x = 0 ⇒ x = {fmt_math(x_opt)} m; A''(x) = −4 < 0 confirms maximum.", ("Differentiates A(x).", "Sets A'(x) = 0.", f"Solves x = {fmt_math(x_opt)}.", "Justifies maximum via A'' < 0 or concavity."), "Axis of symmetry x = −b/(2a).", "Forgetting to justify maximum vs minimum.", str(x_opt), str(sp.simplify(dA.subs(X, x_opt)) == 0), True),
-            SynthesizedMark(A_max, fmt_math(A_max) + " m²", f"A({fmt_math(x_opt)}) = {fmt_math(A_max)} m².", ("Substitutes optimal x into A(x).", "Checks dimensions are positive.", f"States {fmt_math(A_max)} m²."), "Multiply width × parallel length.", "Reporting optimal x instead of area.", str(A_max), str(sp.simplify(A_max - x_opt * (L_val - 2 * x_opt)) == 0), True),
-            SynthesizedMark(f"[{fmt_math(x_opt / 2)}, {fmt_math(x_opt * 3 / 2)}]", f"{fmt_math(x_opt / 2)} ≤ x ≤ {fmt_math(x_opt * 3 / 2)}", f"Solve {L_val}x − 2x² ≥ {int(A_max * sp.Rational(3, 4))} ⇒ (x − {fmt_math(x_opt / 2)})(x − {fmt_math(x_opt * 3 / 2)}) ≤ 0.", ("Sets up inequality.", "Rearranges to quadratic.", "Finds both exact boundary roots.", "Writes correct closed interval."), "Read horizontal band from Figure 1.", "Reversing inequality direction.", "interval_ok", str(sp.simplify(A_expr.subs(X, x_opt / 2) - A_max * sp.Rational(3, 4)) == 0), True),
+            SynthesizedMark(A_expr, fmt_math(A_expr), f"Parallel side = {L_val} − 2x; A(x) = x({L_val} − 2x) = {L_val}x − 2x².", (f"Finds length {L_val} − 2x.", "Multiplies by x to obtain A(x)."), "Draw labelled perimeter diagram.", "Using L − x instead of L − 2x.", str(A_expr), str(sp.expand(X * (L_val - 2 * X))), bool(b2_ok_a)),
+            SynthesizedMark(f"(0, {fmt_math(L_val / 2)})", f"0 < x < {fmt_math(L_val / 2)}", f"Require x > 0 and {L_val} − 2x > 0 ⇒ 0 < x < {fmt_math(L_val / 2)}.", ("States x > 0.", f"Solves {L_val} − 2x > 0 to get x < {fmt_math(L_val / 2)}."), "Read positive interval from Figure 1.", "Including endpoints x = 0 or L/2.", f"(0,{fmt_math(L_val / 2)})", "positive", bool(b2_ok_dom)),
+            SynthesizedMark(x_opt, fmt_math(x_opt) + " m", f"A'(x) = {L_val} − 4x = 0 ⇒ x = {fmt_math(x_opt)} m; A''(x) = −4 < 0 confirms maximum.", ("Differentiates A(x).", "Sets A'(x) = 0.", f"Solves x = {fmt_math(x_opt)}.", "Justifies maximum via A'' < 0 or concavity."), "Axis of symmetry x = −b/(2a).", "Forgetting to justify maximum vs minimum.", str(x_opt), str(sp.simplify(dA.subs(X, x_opt)) == 0), bool(b2_ok_opt)),
+            SynthesizedMark(A_max, fmt_math(A_max) + " m²", f"A({fmt_math(x_opt)}) = {fmt_math(A_max)} m².", ("Substitutes optimal x into A(x).", "Checks dimensions are positive.", f"States {fmt_math(A_max)} m²."), "Multiply width × parallel length.", "Reporting optimal x instead of area.", str(A_max), str(sp.simplify(A_max - x_opt * (L_val - 2 * x_opt)) == 0), bool(b2_ok_max)),
+            SynthesizedMark(f"[{fmt_math(b2_lo)}, {fmt_math(b2_hi)}]", f"{fmt_math(b2_lo)} ≤ x ≤ {fmt_math(b2_hi)}", f"Solve {L_val}x − 2x² ≥ {fmt_math(b2_thresh)} ⇒ (x − {fmt_math(b2_lo)})(x − {fmt_math(b2_hi)}) ≤ 0.", ("Sets up inequality.", "Rearranges to quadratic.", "Finds both exact boundary roots.", "Writes correct closed interval."), "Read horizontal band from Figure 1.", "Reversing inequality direction.", f"[{b2_lo},{b2_hi}]", str(b2_ok_ineq), bool(b2_ok_ineq)),
         ),
         plot=b2_plot, seed=seed + 200,
     )
@@ -1204,11 +1225,11 @@ def _generate_mm2_section_b(rng: random.Random, seed: int) -> tuple[SynthesizedQ
             SynthesizedPart("Show that C'(t) = −½·C(t) for all t ≥ 0 and interpret this in context.", 3, "ode_interpret", uses=(2,)),
         ),
         teacher=(
-            SynthesizedMark(c0, f"{c0} mg/L", f"C(0) = {c0}e⁰ = {c0} mg/L.", ("Substitutes t = 0.", f"States {c0} mg/L."), "Read vertical intercept.", "Evaluating e⁰ as 0.", str(c0), str(m_expr.subs(T, 0)), True),
-            SynthesizedMark(t_half, fmt_math(t_half) + " h", f"{c0}e^(−t/2) = {c0 // 2} ⇒ e^(−t/2) = 1/2 ⇒ t = 2ln(2) ≈ 1.3863 h.", ("Equates C(t) to half C(0).", "Applies ln cleanly.", "States exact time 2ln(2) h."), "Read half-height crossing on Figure 1.", "Dropping the factor of 2.", str(t_half), str(sp.simplify(m_expr.subs(T, t_half) - c0 / 2) == 0), True),
-            SynthesizedMark(rate_0, fmt_math(rate_0) + " mg/(L·h)", f"C'(t) = −{c0 // 2}e^(−t/2); C'(0) = −{c0 // 2} mg/(L·h).", ("Applies chain rule.", f"States C'(t) = −{c0 // 2}e^(−t/2).", f"Evaluates C'(0) = −{c0 // 2}."), "Compare slope at t = 0.", "Omitting negative sign.", str(rate_0), str(sp.diff(m_expr, T).subs(T, 0)), True),
-            SynthesizedMark(dose_total, fmt_math(dose_total) + " mg·h/L", f"[−{2 * c0}e^(−t/2)]₀² = {2 * c0}(1 − e⁻¹).", ("Integrates e^(−t/2) to −2e^(−t/2).", "Applies upper limit t = 2.", "Applies lower limit t = 0.", f"Simplifies to {fmt_math(dose_total)}."), "CAS numerical check ≈ 2·c0·0.6321.", "Forgetting −2 chain factor on antiderivative.", str(dose_total), str(sp.simplify(dose_total - 2 * c0 * (1 - sp.exp(-1))) == 0), True),
-            SynthesizedMark(True, "C'(t) = −½C(t)", "−(c0/2)e^(−t/2) = −½(c0 e^(−t/2)). Rate of decay is proportional to current concentration.", ("Substitutes C'(t).", "Factors out −½ to recover −½C(t).", "Explains proportional decay in context."), "Verify derivative matches ODE directly.", "Omitting contextual interpretation.", "True", str(sp.simplify(sp.diff(m_expr, T) + sp.Rational(1, 2) * m_expr) == 0), True),
+            SynthesizedMark(c0, f"{c0} mg/L", f"C(0) = {c0}e⁰ = {c0} mg/L.", ("Substitutes t = 0.", f"States {c0} mg/L."), "Read vertical intercept.", "Evaluating e⁰ as 0.", str(c0), str(m_expr.subs(T, 0)), bool(sp.simplify(m_expr.subs(T, 0) - c0) == 0)),
+            SynthesizedMark(t_half, fmt_math(t_half) + " h", f"{c0}e^(−t/2) = {c0 // 2} ⇒ e^(−t/2) = 1/2 ⇒ t = 2ln(2) ≈ 1.3863 h.", ("Equates C(t) to half C(0).", "Applies ln cleanly.", "States exact time 2ln(2) h."), "Read half-height crossing on Figure 1.", "Dropping the factor of 2.", str(t_half), str(sp.simplify(m_expr.subs(T, t_half) - c0 / 2) == 0), bool(sp.simplify(m_expr.subs(T, t_half) - sp.Rational(c0, 2)) == 0)),
+            SynthesizedMark(rate_0, fmt_math(rate_0) + " mg/(L·h)", f"C'(t) = −{c0 // 2}e^(−t/2); C'(0) = −{c0 // 2} mg/(L·h).", ("Applies chain rule.", f"States C'(t) = −{c0 // 2}e^(−t/2).", f"Evaluates C'(0) = −{c0 // 2}."), "Compare slope at t = 0.", "Omitting negative sign.", str(rate_0), str(sp.diff(m_expr, T).subs(T, 0)), bool(sp.simplify(rate_0 - sp.diff(m_expr, T).subs(T, 0)) == 0)),
+            SynthesizedMark(dose_total, fmt_math(dose_total) + " mg·h/L", f"[−{2 * c0}e^(−t/2)]₀² = {2 * c0}(1 − e⁻¹).", ("Integrates e^(−t/2) to −2e^(−t/2).", "Applies upper limit t = 2.", "Applies lower limit t = 0.", f"Simplifies to {fmt_math(dose_total)}."), "CAS numerical check ≈ 2·c0·0.6321.", "Forgetting −2 chain factor on antiderivative.", str(dose_total), str(sp.simplify(dose_total - 2 * c0 * (1 - sp.exp(-1))) == 0), bool(sp.simplify(dose_total - 2 * c0 * (1 - sp.exp(-1))) == 0)),
+            SynthesizedMark(True, "C'(t) = −½C(t)", "−(c0/2)e^(−t/2) = −½(c0 e^(−t/2)). Rate of decay is proportional to current concentration.", ("Substitutes C'(t).", "Factors out −½ to recover −½C(t).", "Explains proportional decay in context."), "Verify derivative matches ODE directly.", "Omitting contextual interpretation.", "True", str(sp.simplify(sp.diff(m_expr, T) + sp.Rational(1, 2) * m_expr) == 0), bool(sp.simplify(sp.diff(m_expr, T) + sp.Rational(1, 2) * m_expr) == 0)),
         ),
         plot=b3_plot, seed=seed + 300,
     )
@@ -1239,11 +1260,11 @@ def _generate_mm2_section_b(rng: random.Random, seed: int) -> tuple[SynthesizedQ
             SynthesizedPart("Two independent patients arrive. Find the exact probability that both wait more than 3/2 hours.", 3, "indep_both_tail", uses=(3,)),
         ),
         teacher=(
-            SynthesizedMark(1, "∫₀² f(x) dx = 1", "f(x) ≥ 0 on [0, 2] since x ≥ 0 and 2 − x ≥ 0; ∫₀² (3/4)(2x − x²) dx = (3/4)(4 − 8/3) = 1.", ("Checks non-negativity on [0, 2].", "Computes definite integral.", "Concludes total area = 1."), "Read area above axis in Figure 1.", "Checking only integral = 1 and omitting f(x) ≥ 0.", "1", str(norm4), True),
-            SynthesizedMark(mean4, fmt_math(mean4) + " h", "By symmetry around x = 1 (or ∫₀² x f(x) dx), E(X) = 1.", ("Applies symmetry or E(X) integral.", "Obtains E(X) = 1."), "Direct evaluation of ∫₀² x f(x) dx.", "Integrating f(x) instead of xf(x).", str(mean4), "1", True),
-            SynthesizedMark(var4, fmt_math(var4), f"E(X²) = ∫₀² x²f(x) dx = 6/5 ⇒ Var(X) = 6/5 − 1² = {fmt_math(var4)}.", ("Sets up E(X²) integral.", "Computes E(X²) = 6/5.", "Uses Var(X) = E(X²) − [E(X)]².", f"Simplifies to {fmt_math(var4)}."), "Compute ∫₀² (x − 1)²f(x) dx directly.", "Forgetting to subtract [E(X)]².", str(var4), str(sp.integrate(X**2 * pdf4, (X, 0, 2)) - mean4**2), True),
-            SynthesizedMark(p_hi, fmt_math(p_hi), f"Pr(X > 3/2) = ∫_(3/2)² (3/4)(2x − x²) dx = {fmt_math(p_hi)}.", ("Sets up integral from 3/2 to 2.", "Evaluates antiderivative cleanly.", f"Obtains exact fraction {fmt_math(p_hi)}."), "Use 1 − F(3/2).", "Using upper limit 1 instead of 2.", str(p_hi), str(sp.simplify(1 - sp.integrate(pdf4, (X, 0, sp.Rational(3, 2))))), True),
-            SynthesizedMark(p_hi**2, fmt_math(p_hi**2), f"By independence, [Pr(X > 3/2)]² = ({fmt_math(p_hi)})² = {fmt_math(p_hi**2)}.", ("Applies independence rule P(A∩B)=P(A)P(B).", "Squares exact tail probability.", f"States exact result {fmt_math(p_hi**2)}."), "Two-branch tree diagram.", "Adding instead of multiplying probabilities.", str(p_hi**2), str(p_hi * p_hi), True),
+            SynthesizedMark(1, "∫₀² f(x) dx = 1", "f(x) ≥ 0 on [0, 2] since x ≥ 0 and 2 − x ≥ 0; ∫₀² (3/4)(2x − x²) dx = (3/4)(4 − 8/3) = 1.", ("Checks non-negativity on [0, 2].", "Computes definite integral.", "Concludes total area = 1."), "Read area above axis in Figure 1.", "Checking only integral = 1 and omitting f(x) ≥ 0.", "1", str(norm4), bool(sp.simplify(norm4 - 1) == 0 and all(pdf4.subs(X, tv) >= 0 for tv in (0, sp.Rational(1, 2), 1, sp.Rational(3, 2), 2)))),
+            SynthesizedMark(mean4, fmt_math(mean4) + " h", "By symmetry around x = 1 (or ∫₀² x f(x) dx), E(X) = 1.", ("Applies symmetry or E(X) integral.", "Obtains E(X) = 1."), "Direct evaluation of ∫₀² x f(x) dx.", "Integrating f(x) instead of xf(x).", str(mean4), "1", bool(sp.simplify(mean4 - sp.integrate(X * pdf4, (X, 0, 2))) == 0)),
+            SynthesizedMark(var4, fmt_math(var4), f"E(X²) = ∫₀² x²f(x) dx = 6/5 ⇒ Var(X) = 6/5 − 1² = {fmt_math(var4)}.", ("Sets up E(X²) integral.", "Computes E(X²) = 6/5.", "Uses Var(X) = E(X²) − [E(X)]².", f"Simplifies to {fmt_math(var4)}."), "Compute ∫₀² (x − 1)²f(x) dx directly.", "Forgetting to subtract [E(X)]².", str(var4), str(sp.integrate(X**2 * pdf4, (X, 0, 2)) - mean4**2), bool(sp.simplify(var4 - (sp.integrate(X**2 * pdf4, (X, 0, 2)) - mean4**2)) == 0)),
+            SynthesizedMark(p_hi, fmt_math(p_hi), f"Pr(X > 3/2) = ∫_(3/2)² (3/4)(2x − x²) dx = {fmt_math(p_hi)}.", ("Sets up integral from 3/2 to 2.", "Evaluates antiderivative cleanly.", f"Obtains exact fraction {fmt_math(p_hi)}."), "Use 1 − F(3/2).", "Using upper limit 1 instead of 2.", str(p_hi), str(sp.simplify(1 - sp.integrate(pdf4, (X, 0, sp.Rational(3, 2))))), bool(sp.simplify(p_hi - (1 - sp.integrate(pdf4, (X, 0, sp.Rational(3, 2))))) == 0)),
+            SynthesizedMark(p_hi**2, fmt_math(p_hi**2), f"By independence, [Pr(X > 3/2)]² = ({fmt_math(p_hi)})² = {fmt_math(p_hi**2)}.", ("Applies independence rule P(A∩B)=P(A)P(B).", "Squares exact tail probability.", f"States exact result {fmt_math(p_hi**2)}."), "Two-branch tree diagram.", "Adding instead of multiplying probabilities.", str(p_hi**2), str(p_hi * p_hi), bool(sp.simplify(p_hi**2 - p_hi * p_hi) == 0)),
         ),
         plot=b4_plot, seed=seed + 400,
     )

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from mie.synthesis.mm_generators import SynthesizedExam, SynthesizedQuestion
+from mie.synthesis.student_verifier import verify_student_question
 
 DEFAULT_ATHENA_PIE_SRC = Path(r"C:\Users\YueWang\.codex\worktrees\athena\vce-exam-classifier\pie\src")
 
@@ -66,6 +67,20 @@ def to_athena_edition(
                     f"parts={len(q.parts)}, teacher={len(q.teacher)}, "
                     f"mc_unique={q.mc_unique_verified}"
                 )
+            # Phase XIII independent student-facing audit (never trusts generator flags)
+            ind_audit = verify_student_question(
+                question_id=q.question_id,
+                context=q.context,
+                conditions=q.conditions,
+                part_texts=tuple(p.text for p in q.parts),
+                answer_texts=tuple(m.answer_text for m in q.teacher),
+                options=q.options,
+                key=q.key,
+                plot=q.plot,
+            )
+            if ind_audit.overall_status == "failed":
+                reasons = "; ".join(f"{c.name}: {c.detail}" for c in ind_audit.failed_checks)
+                raise ValueError(f"Independent student verifier BLOCKED {q.question_id}: {reasons}")
 
             plot_obj = None
             if q.plot is not None:
