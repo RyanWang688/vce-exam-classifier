@@ -82,6 +82,22 @@ def test_structured_executor_verifies_and_rejects_counterexamples() -> None:
     with pytest.raises(ValueError, match="Cannot register non-verified"):
         reg.register(TrustedPartRecord("X", 1, "a", "obl", "1", 1, "unverified"))
 
+    # Immutability: overwriting an already-registered (question_id, content_version, part_id) MUST fail!
+    with pytest.raises(ValueError, match="Immutable version violation"):
+        reg.register(TrustedPartRecord("Q3", 1, "a", "obl_forged", "999", 3, "verified"))
+
+    # Unified math_service_v1 entry point wires structured execution + immutable registry
+    from mie.service.math_service_v1 import grade_trusted_submission, verify_structured_task
+
+    fresh_reg = VerifiedQuestionRegistry()
+    u_res = verify_structured_task(
+        MathTaskSpec("U1", "a", 1, 2, "evaluate", expr=x**2 + 1, var=x, params={"at": 3}, claimed_answer=10),
+        registry=fresh_reg,
+    )
+    assert u_res.status == "verified"
+    assert grade_trusted_submission(question_id="U1", content_version=1, part_id="a", student_expr_raw="10", registry=fresh_reg)["marks_awarded"] == 2
+    assert grade_trusted_submission(question_id="U1", content_version=1, part_id="a", student_expr_raw="11", registry=fresh_reg)["status"] == "failed"
+
     # Duplicate MCQ option MUST fail!
     bad_mcq = verify_math_task(MathTaskSpec(
         "MC1", "a", 1, 1, "evaluate",

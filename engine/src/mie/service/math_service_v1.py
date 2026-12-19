@@ -26,6 +26,11 @@ from mie.service.contract_v1 import (
     StudentAnswerEvalRequest,
     StudentAnswerEvalResponse,
 )
+from mie.service.math_executor import MathTaskSpec, TaskVerificationResult, verify_math_task
+from mie.service.safe_cas import VerifiedQuestionRegistry
+
+# Single server-side immutable registry for verified question versions
+DEFAULT_TRUSTED_REGISTRY = VerifiedQuestionRegistry()
 
 
 def check_feasibility(constraints: list[ConstraintInput]) -> list[BackendEvidence]:
@@ -209,4 +214,32 @@ def verify_exam_bundle(
         complete_verified=complete_verified,
         maxima_available=find_maxima_binary() is not None,
         questions=responses,
+    )
+
+
+def verify_structured_task(
+    spec: MathTaskSpec,
+    *,
+    registry: VerifiedQuestionRegistry | None = None,
+) -> TaskVerificationResult:
+    """Unified formal entry point executing structured `MathTaskSpec` against SymPy + Z3
+    and registering verified versions immutably into `DEFAULT_TRUSTED_REGISTRY`."""
+    return verify_math_task(spec, registry=registry if registry is not None else DEFAULT_TRUSTED_REGISTRY)
+
+
+def grade_trusted_submission(
+    *,
+    question_id: str,
+    content_version: int,
+    part_id: str,
+    student_expr_raw: str,
+    registry: VerifiedQuestionRegistry | None = None,
+) -> dict[str, object]:
+    """Tamper-proof student grading: ALWAYS reads reference answer & marks from server-side registry."""
+    reg = registry if registry is not None else DEFAULT_TRUSTED_REGISTRY
+    return reg.grade_submission(
+        question_id=question_id,
+        content_version=content_version,
+        part_id=part_id,
+        student_expr_raw=student_expr_raw,
     )

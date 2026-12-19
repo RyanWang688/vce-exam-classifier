@@ -157,7 +157,13 @@ class VerifiedQuestionRegistry:
     def register(self, rec: TrustedPartRecord) -> None:
         if rec.status != "verified":
             raise ValueError(f"Cannot register non-verified part {rec.part_id} (status={rec.status}).")
-        self._records[(rec.question_id, rec.content_version, rec.part_id)] = rec
+        key = (rec.question_id, rec.content_version, rec.part_id)
+        if key in self._records:
+            raise ValueError(
+                f"Immutable version violation: ({rec.question_id}, v{rec.content_version}, {rec.part_id}) "
+                "is already registered and cannot be overwritten. Bump content_version instead."
+            )
+        self._records[key] = rec
 
     def lookup(self, question_id: str, content_version: int, part_id: str) -> TrustedPartRecord | None:
         return self._records.get((question_id, content_version, part_id))
