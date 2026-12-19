@@ -367,6 +367,50 @@ def _check_known_student_problems(
     return checks
 
 
+def _extract_domain_filter(text: str):
+    """Extract explicit domain inequalities on x/t from student text (e.g. x > 0, 0 ≤ x ≤ 2)."""
+    low = text.replace("−", "-").replace("–", "-")
+    # Bounded interval: a ≤ x ≤ b, a < x < b, a ≤ x < b, a < x ≤ b
+    m_bnd = re.search(
+        r"(-?\d+(?:/\d+|\.\d+)?)\s*(≤|<|<=)\s*[xt]\s*(≤|<|<=)\s*(-?\d+(?:/\d+|\.\d+)?)",
+        low,
+    )
+    if m_bnd:
+        lo = float(sp.Rational(m_bnd.group(1)))
+        lo_strict = m_bnd.group(2) == "<"
+        hi_strict = m_bnd.group(3) == "<"
+        hi = float(sp.Rational(m_bnd.group(4)))
+
+        def _in_bnd(v: float) -> bool:
+            ok_lo = (v > lo + 1e-9) if lo_strict else (v >= lo - 1e-9)
+            ok_hi = (v < hi - 1e-9) if hi_strict else (v <= hi + 1e-9)
+            return ok_lo and ok_hi
+
+        return _in_bnd, f"[{lo}, {hi}]" if not (lo_strict or hi_strict) else f"({lo}, {hi})"
+
+    # Lower bound: x > a, x ≥ a, x >= a
+    m_lo = re.search(r"\b[xt]\s*(>|≥|>=)\s*(-?\d+(?:/\d+|\.\d+)?)", low)
+    if m_lo:
+        bound = float(sp.Rational(m_lo.group(2)))
+        strict = m_lo.group(1) == ">"
+        return (
+            (lambda v: v > bound + 1e-9) if strict else (lambda v: v >= bound - 1e-9),
+            f"x {m_lo.group(1)} {bound}",
+        )
+
+    # Upper bound: x < b, x ≤ b, x <= b
+    m_hi = re.search(r"\b[xt]\s*(<|≤|<=)\s*(-?\d+(?:/\d+|\.\d+)?)", low)
+    if m_hi:
+        bound = float(sp.Rational(m_hi.group(2)))
+        strict = m_hi.group(1) == "<"
+        return (
+            (lambda v: v < bound - 1e-9) if strict else (lambda v: v <= bound + 1e-9),
+            f"x {m_hi.group(1)} {bound}",
+        )
+
+    return None, ""
+
+
 def _resolve_generic_part(
     context: str,
     conditions: tuple[str, ...],
@@ -378,17 +422,61 @@ def _resolve_generic_part(
     """Re-solve standard mathematical phrasing directly from student text."""
     full = context + " " + " ".join(conditions) + " " + part_text
 
-    # Linear or quadratic solve: "Solve <expr> = <rhs>"
-    m_solve = re.search(r"Solve\s+([^.=]+?)\s*=\s*([^.,;\n]+)", full, re.I)
-    if m_solve and ("value of x" in part_text.lower() or "values of x" in part_text.lower() or "solve" in part_text.lower()):
+    # Linear or quadratic solve: "Solve <expr> = <rhs>" (RESPECTING explicit domain!)
+    m_solve = re.search(r"Solve\s+([^.=]+?)\s*=\s*([^.,;\n]+?)(?:\s+(?:for|where|given)\b|[.,;\n]|$)", full, re.I)
+    if m_solve and (
+        "value of x" in part_text.lower()
+        or "values of x" in part_text.lower()
+        or "solve" in part_text.lower()
+        or re.search(r"\bfind\s+x\b", part_text.lower())
+    ):
         try:
             lhs = parse_student_expr(m_solve.group(1))
             rhs = parse_student_expr(m_solve.group(2))
-            sols = sorted(float(s.evalf()) for s in sp.solve(lhs - rhs, X) if s.is_real)
-            claimed_nums = sorted(float(sp.Rational(tok.replace("−", "-")).evalf()) if "/" in tok else float(tok.replace("−", "-"))
-                                  for tok in re.findall(r"[−-]?\d+(?:/\d+|\.\d+)?", answer_text))
+            dom_fn, dom_label = _extract_domain_filter(full)
+            # For trig equations on explicit intervals x ∈ [lo, hi], use solveset to avoid missing periodic roots
+            m_mem = re.search(r"[xt]\s*∈\s*\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]", full)
+            if m_mem and lhs.has(sp.sin, sp.cos, sp.tan):
+                lo_e = parse_student_expr(m_mem.group(1))
+                hi_e = parse_student_expr(m_mem.group(2))
+                sset = sp.solveset(lhs - rhs, X, domain=sp.Interval(lo_e, hi_e))
+                if isinstance(sset, sp.FiniteSet):
+                    all_real_sols = sorted(float(s.evalf()) for s in sset if s.is_real)
+                else:
+                    return IndependentCheck("solve_eq", "unverified", f"Non-finite trig solution set {sset}.")
+            else:
+                all_real_sols = sorted(float(s.evalf()) for s in sp.solve(lhs - rhs, X) if s.is_real)
+            sols = [v for v in all_real_sols if dom_fn(v)] if dom_fn is not None else all_real_sols
+            # Parse symbolic OR numeric claimed roots cleanly (handles e.g. "(ln(4), ln(5))" as well as "-2, 2")
+            cleaned_ans = answer_text.strip()
+            if cleaned_ans.startswith("(") and cleaned_ans.endswith(")"):
+                cleaned_ans = cleaned_ans[1:-1]
+            raw_tokens = [tok.strip() for tok in re.split(r",|\bor\b", cleaned_ans) if tok.strip()]
+            claimed_nums: list[float] = []
+            for tok in raw_tokens:
+                try:
+                    ev = parse_student_expr(tok).evalf()
+                    if ev.is_real:
+                        claimed_nums.append(float(ev))
+                except Exception:
+                    pass
+            if not claimed_nums:
+                claimed_nums = [
+                    float(sp.Rational(tok.replace("−", "-")).evalf()) if "/" in tok else float(tok.replace("−", "-"))
+                    for tok in re.findall(r"[−-]?\d+(?:/\d+|\.\d+)?", answer_text)
+                ]
+            claimed_nums.sort()
+            if dom_fn is not None and any(not dom_fn(v) for v in claimed_nums):
+                return IndependentCheck(
+                    "solve_eq",
+                    "failed",
+                    f"Claimed answer {claimed_nums} violates explicit domain {dom_label} (valid roots: {sols}).",
+                    computed=str(sols),
+                    claimed=answer_text,
+                )
             if sols and len(sols) == len(claimed_nums) and all(abs(a - b) < 1e-4 for a, b in zip(sols, claimed_nums, strict=True)):
-                return IndependentCheck("solve_eq", "verified", f"Independent roots {sols} match claimed.")
+                dom_note = f" within {dom_label}" if dom_label else ""
+                return IndependentCheck("solve_eq", "verified", f"Independent roots {sols}{dom_note} match claimed.")
             return IndependentCheck("solve_eq", "failed", f"Independent roots {sols} != claimed {answer_text!r}.")
         except Exception as exc:
             return IndependentCheck("solve_eq", "unverified", f"Parse error in solve: {exc}")

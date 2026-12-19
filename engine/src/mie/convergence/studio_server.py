@@ -30,7 +30,7 @@ from mie.convergence.track_synthesizers import (  # noqa: E402
 from mie.synthesis.athena_bridge import publish_via_athena_pdf  # noqa: E402
 from mie.synthesis.titan_priors import load_titan_mm_priors  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 STUDIO_OUT_DIR = ROOT / "docs" / "deliverables" / "studio_exports"
 
 app = FastAPI(title="NEXUS Teacher-Assisted Exam Studio", version="1.0.0")
@@ -152,10 +152,10 @@ def generate_exam(req: GenerateRequest) -> dict[str, Any]:
     exam_ir: ExamIR = build_track_exam_ir(req.track_id, seed=req.seed)
     sid = uuid.uuid4().hex[:12]
     all_qs = exam_ir.all_questions
-    approved_default = {q.question_id for q in all_qs if q.verification_status != "failed"}
     _SESSIONS[sid] = {
         "exam_ir": exam_ir,
-        "approved_ids": approved_default,
+        "reviewed": False,  # Mandatory teacher review gate: CANNOT publish before /api/review!
+        "approved_ids": set(),  # Empty by default — zero auto-approval of unverified items!
         "require_all_verified": False,
         "published": None,
     }
@@ -193,13 +193,18 @@ def review_exam(req: ReviewRequest) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail="Session not found")
     exam_ir: ExamIR = sess["exam_ir"]
     failed_ids = {q.question_id for q in exam_ir.all_questions if q.verification_status == "failed"}
-    safe_approved = set(req.approved_ids) - failed_ids
+    unverified_ids = {q.question_id for q in exam_ir.all_questions if q.verification_status == "unverified"}
+    blocked_ids = failed_ids | (unverified_ids if req.require_all_verified else set())
+    safe_approved = set(req.approved_ids) - blocked_ids
+    sess["reviewed"] = True
     sess["approved_ids"] = safe_approved
     sess["require_all_verified"] = req.require_all_verified
     return {
         "session_id": req.session_id,
+        "reviewed": True,
         "approved_count": len(safe_approved),
         "blocked_failed_ids": sorted(failed_ids & set(req.approved_ids)),
+        "blocked_unverified_ids": sorted(unverified_ids & set(req.approved_ids)) if req.require_all_verified else [],
     }
 
 
@@ -208,6 +213,8 @@ def publish_exam(req: PublishRequest) -> dict[str, Any]:
     sess = _SESSIONS.get(req.session_id)
     if not sess:
         raise HTTPException(status_code=404, detail="Session not found")
+    if not sess.get("reviewed"):
+        raise HTTPException(status_code=409, detail="Teacher review is required before publication (call POST /api/review first).")
     exam_ir: ExamIR = sess["exam_ir"]
     syn_exam = exam_ir_to_synthesized(
         exam_ir,
@@ -219,13 +226,33 @@ def publish_exam(req: PublishRequest) -> dict[str, Any]:
     out_dir = STUDIO_OUT_DIR / req.session_id
     pub = publish_via_athena_pdf(syn_exam, out_dir, exam_ir.exam_id)
     sess["published"] = pub
+
+    expected_q = len(exam_ir.all_questions)
+    published_q = pub["questions"]
+    complete_exam = published_q == expected_q
+    any_unverified = any(
+        q.verification_status != "verified"
+        for q in exam_ir.all_questions
+        if q.question_id in sess["approved_ids"]
+    )
+    if not complete_exam:
+        exam_status = "incomplete_blocked"
+    elif any_unverified:
+        exam_status = "complete_with_unverified"
+    else:
+        exam_status = "complete_verified"
+
     return {
         "session_id": req.session_id,
-        "questions_published": pub["questions"],
+        "expected_questions": expected_q,
+        "questions_published": published_q,
+        "complete_exam": complete_exam,
+        "exam_status": exam_status,
         "total_marks": pub["total_marks"],
         "student_pages": pub["student_pdf"]["pages"],
         "teacher_pages": pub["teacher_pdf"]["pages"],
         "student_leaks": pub["student_leaks"],
+        "athena_pdf_audit": pub["athena_pdf_audit"],
     }
 
 

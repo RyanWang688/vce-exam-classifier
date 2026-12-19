@@ -12,13 +12,14 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
-DEFAULT_TITAN_DEV_BANK = Path(r"D:\workshop\vce-bank\apex3-dev")
+DEFAULT_TITAN_DEV_BANK = Path(os.environ.get("TITAN_DEV_BANK", r"D:\workshop\vce-bank\apex3-dev"))
 
 
 @dataclass(frozen=True)

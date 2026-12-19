@@ -39,6 +39,7 @@ from mie.synthesis.mm_generators import (
     synthesize_mm_exam1,
     synthesize_mm_exam2,
 )
+from mie.synthesis.titan_priors import load_titan_mm_priors
 
 
 def _prt_nodes_for_part(part_id: str, marks: int, target: str, has_z3: bool) -> tuple[PRTNode, ...]:
@@ -211,9 +212,30 @@ def _to_question_ir(q: SynthesizedQuestion, curriculum_code: str, *, unseen: boo
     return verify_question_ir(ir)
 
 
+def _resolve_titan_figure_budget(track_id: str, total_questions: int) -> tuple[int, dict[str, object]]:
+    """Use real TITAN authorized Dev corpus priors to guide figure allocation decisions."""
+    try:
+        priors = load_titan_mm_priors()
+        target_figs = max(1, round(total_questions * priors.figure_rate))
+        meta = {
+            "source": "titan_apex3_dev",
+            "mm_papers": priors.mm_papers,
+            "figure_rate": priors.figure_rate,
+            "target_figures": target_figs,
+            "empirical_facility_items": priors.mm_empirical_facility_items,
+            "track_id": track_id,
+        }
+        return target_figs, meta
+    except FileNotFoundError:
+        # Clean fallback for headless Linux CI environments without local TITAN corpus
+        target_figs = max(1, round(total_questions * 0.25))
+        return target_figs, {"source": "ci_fallback", "figure_rate": 0.25, "target_figures": target_figs, "track_id": track_id}
+
+
 def build_track_exam_ir(track_id: str, seed: int = 20261400) -> ExamIR:
-    """Build & independently Z3/PRT-verify any of the 6 official tracks."""
+    """Build & independently Z3/Math-Verify/PRT-verify any of the 6 official tracks using TITAN priors."""
     rng = random.Random(seed)
+    target_figs, titan_meta = _resolve_titan_figure_budget(track_id, 10)
 
     if track_id == "vce_mm_exam1":
         raw = synthesize_mm_exam1(seed=seed)
@@ -226,6 +248,7 @@ def build_track_exam_ir(track_id: str, seed: int = 20261400) -> ExamIR:
         return ExamIR("vce_mm_exam2", raw.name, raw.subject, raw.exam_mode, 15, 120, raw.instructions, secs, seed)
 
     if track_id == "vce_sm_practice":
+        # TITAN-informed figure budget controls which calculus items include vector plots
         qs_raw = [
             _compose_complex_task(rng, "modulus", seed + 1, "SM-Q1"),
             _compose_complex_task(rng, "conjugate_product", seed + 2, "SM-Q2"),
@@ -233,10 +256,10 @@ def build_track_exam_ir(track_id: str, seed: int = 20261400) -> ExamIR:
             _compose_complex_task(rng, "im_square", seed + 4, "SM-Q4"),
             _compose_vector_task(rng, "dot", seed + 5, "SM-Q5"),
             _compose_vector_task(rng, "magnitude", seed + 6, "SM-Q6"),
-            _compose_function_task(rng, subject="Specialist Mathematics", aos="Calculus", fn_kind="cubic", transform="reflect_x", intent="differentiate", target_tier="integrated_application", seed=seed + 7, qid="SM-Q7", with_plot=True),
-            _compose_function_task(rng, subject="Specialist Mathematics", aos="Calculus", fn_kind="exponential", transform="scale_y", intent="definite_integral", target_tier="high_discrimination_challenge", seed=seed + 8, qid="SM-Q8", with_plot=False),
+            _compose_function_task(rng, subject="Specialist Mathematics", aos="Calculus", fn_kind="cubic", transform="reflect_x", intent="differentiate", target_tier="integrated_application", seed=seed + 7, qid="SM-Q7", with_plot=(target_figs >= 1)),
+            _compose_function_task(rng, subject="Specialist Mathematics", aos="Calculus", fn_kind="exponential", transform="scale_y", intent="definite_integral", target_tier="high_discrimination_challenge", seed=seed + 8, qid="SM-Q8", with_plot=(target_figs >= 2)),
             _compose_function_task(rng, subject="Specialist Mathematics", aos="Calculus", fn_kind="trig", transform="scale_y", intent="differentiate", target_tier="integrated_application", seed=seed + 9, qid="SM-Q9", with_plot=False),
-            _compose_function_task(rng, subject="Specialist Mathematics", aos="Calculus", fn_kind="power", transform="scale_y", intent="average_value", target_tier="high_discrimination_challenge", seed=seed + 10, qid="SM-Q10", with_plot=False),
+            _compose_function_task(rng, subject="Specialist Mathematics", aos="Calculus", fn_kind="power", transform="scale_y", intent="average_value", target_tier="high_discrimination_challenge", seed=seed + 10, qid="SM-Q10", with_plot=(target_figs >= 3)),
         ]
         qs = tuple(_to_question_ir(q, "VCE-SM-U34", unseen=True) for q in qs_raw)
         return ExamIR(
@@ -245,7 +268,10 @@ def build_track_exam_ir(track_id: str, seed: int = 20261400) -> ExamIR:
             "Specialist Mathematics",
             "practice",
             15, 60,
-            ("Attempt all 10 questions. Show clear mathematical reasoning.", "Complex numbers, vectors, and calculus tasks verified by Z3 SMT & independent resolver."),
+            (
+                "Attempt all 10 questions. Show clear mathematical reasoning.",
+                f"TITAN prior source={titan_meta['source']}, target_figures={target_figs} (rate={titan_meta['figure_rate']}).",
+            ),
             (("Section A — Complex Numbers & Vectors", qs[:6]), ("Section B — Calculus Applications", qs[6:])),
             seed,
         )

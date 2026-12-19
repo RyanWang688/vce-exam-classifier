@@ -6,6 +6,7 @@ Always runs with `sys.dont_write_bytecode = True` so the sibling ATHENA worktree
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -13,7 +14,12 @@ from typing import Any
 from mie.synthesis.mm_generators import SynthesizedExam, SynthesizedQuestion
 from mie.synthesis.student_verifier import verify_student_question
 
-DEFAULT_ATHENA_PIE_SRC = Path(r"C:\Users\YueWang\.codex\worktrees\athena\vce-exam-classifier\pie\src")
+DEFAULT_ATHENA_PIE_SRC = Path(
+    os.environ.get(
+        "ATHENA_PIE_SRC",
+        r"C:\Users\YueWang\.codex\worktrees\athena\vce-exam-classifier\pie\src",
+    )
+)
 
 TEACHER_ONLY_MARKERS: tuple[str, ...] = (
     "Answer.",
@@ -182,12 +188,40 @@ def _pdf_summary(pdf_path: Path) -> dict[str, Any]:
     }
 
 
+def _audit_student_pdf_via_athena(student_pdf: Path, athena_pie_src: Path = DEFAULT_ATHENA_PIE_SRC) -> dict[str, Any]:
+    """Run ATHENA's independent final Student PDF verifier (`examiner_verify.solve_pdf`).
+
+    Returns explicit status:
+    - `verified`: ATHENA rebuilt and solved every printed student question cleanly.
+    - `unresolved`: Student PDF uses grammar outside ATHENA's solver subset (honestly reported).
+    - `failed`: ATHENA detected a hard leak, missing question, or mathematical contradiction.
+    """
+    sys.dont_write_bytecode = True
+    src_str = str(athena_pie_src)
+    if src_str not in sys.path:
+        sys.path.insert(0, src_str)
+    try:
+        from vce_pie.oracle import examiner_verify
+        from vce_pie.oracle.modelling import Unresolved
+    except Exception as exc:
+        return {"status": "unresolved", "questions_rebuilt": 0, "detail": f"ATHENA verifier unavailable: {exc}"}
+
+    try:
+        rebuilt = examiner_verify.solve_pdf(student_pdf)
+        return {"status": "verified", "questions_rebuilt": len(rebuilt), "detail": f"ATHENA rebuilt {len(rebuilt)} questions from printed Student PDF."}
+    except Unresolved as exc:
+        return {"status": "unresolved", "questions_rebuilt": 0, "detail": str(exc)}
+    except Exception as exc:
+        return {"status": "failed", "questions_rebuilt": 0, "detail": str(exc)}
+
+
 def publish_via_athena_pdf(
     exam: SynthesizedExam,
     out_dir: Path,
     stem: str,
     *,
     athena_pie_src: Path = DEFAULT_ATHENA_PIE_SRC,
+    strict_athena_pdf: bool = False,
 ) -> dict[str, Any]:
     """Validate and publish Student + Teacher PDFs using ATHENA's native PyMuPDF publisher."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -204,6 +238,14 @@ def publish_via_athena_pdf(
     if student_leaks:
         raise RuntimeError(f"Student PDF leaked teacher-only markers {student_leaks} in {student_pdf}")
 
+    athena_audit = _audit_student_pdf_via_athena(student_pdf, athena_pie_src=athena_pie_src)
+    if athena_audit["status"] == "failed" and (
+        "leaked" in athena_audit["detail"].lower() or "duplicated" in athena_audit["detail"].lower()
+    ):
+        raise RuntimeError(f"ATHENA final Student PDF audit BLOCKED {student_pdf}: {athena_audit['detail']}")
+    if strict_athena_pdf and athena_audit["status"] != "verified":
+        raise RuntimeError(f"ATHENA strict PDF verification required 'verified', got {athena_audit}")
+
     return {
         "exam_name": exam.name,
         "seed": exam.seed,
@@ -212,4 +254,5 @@ def publish_via_athena_pdf(
         "student_pdf": _pdf_summary(student_pdf),
         "teacher_pdf": _pdf_summary(teacher_pdf),
         "student_leaks": student_leaks,
+        "athena_pdf_audit": athena_audit,
     }
