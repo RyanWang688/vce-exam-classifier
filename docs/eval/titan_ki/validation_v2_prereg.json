@@ -1,0 +1,15 @@
+{
+ "registered": "2026-12-20, before drawing either sample",
+ "purpose": "fresh, independent estimate of titan-rules quality after the v1 handoff; earlier samples (seeds 3, 11, 77, 2026, 20261220) are not reused",
+ "frame": "Dev questions with text_usable=true from vcaa_official Methods/Specialist papers (curriculum_era sd2016 or sd2023); constructed response with >=2 parts for dependency; leaf parts for objects",
+ "tuning_sample": {"seed": 5101, "dependency_questions": 8, "object_parts": 20, "use": "inspect errors and change rules"},
+ "test_sample": {"seed": 5202, "dependency_questions": 12, "object_parts": 40, "cognitive_questions": 20,
+                 "drawn_only_after": "rules frozen and committed; tuning-sample items excluded from the frame",
+                 "use": "scored once; no rule change after scoring"},
+ "metrics": {
+  "dependency": "edge precision and recall over non-context edges (an edge = later part needs a result, object or definition from an earlier part)",
+  "objects": "per-label precision and recall at leaf-part level against adjudicated object sets, micro-averaged",
+  "cognitive": "per-feature agreement for multi_step, parameter_analysis, reasoning, modelling, inverse_reasoning, representation_transfer"
+ },
+ "adjudicator": "Claude (TITAN) reading Dev wording; not a human gold standard; PENDING_HUMAN_REVIEW"
+}
