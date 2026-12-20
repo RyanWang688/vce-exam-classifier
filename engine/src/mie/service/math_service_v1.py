@@ -12,6 +12,12 @@ Zero proof propagation, zero fake verified statuses, zero UI/PDF ownership.
 
 from __future__ import annotations
 
+from mie.archimedes.graph_verifier import GraphVerificationResult, verify_graph_spec
+from mie.archimedes.student_bridge import (
+    IndependentStudentSolution,
+    solve_separated_student_problem,
+)
+from mie.archimedes.student_contract import SeparatedStudentProblem, VisualEvidenceInput
 from mie.convergence.ir import ConstraintSpec, PartIR, QuestionIR, compute_obligation_id
 from mie.convergence.maxima_backend import find_maxima_binary, maxima_check_equiv
 from mie.convergence.verifier_backends import math_verify_equiv, verify_question_ir, z3_verify_constraint
@@ -243,3 +249,94 @@ def grade_trusted_submission(
         part_id=part_id,
         student_expr_raw=student_expr_raw,
     )
+
+
+def solve_student_problem(problem: SeparatedStudentProblem) -> IndependentStudentSolution:
+    """Unified `nexus-math-service/v1` entry point for blind student-facing solving.
+
+    Consumes ONLY `student-problem-input/v2` fields (no teacher keys, answers, or internal state).
+    """
+    return solve_separated_student_problem(problem)
+
+
+def verify_visual_evidence(
+    *,
+    expr_str: str,
+    var_name: str = "x",
+    visual: VisualEvidenceInput,
+    rel_tol: float = 0.02,
+) -> GraphVerificationResult:
+    """Verify student-visible visual evidence coordinates against a symbolic curve.
+
+    Refuses to treat `not_to_scale` diagrams as exact numerical proof.
+    """
+    import sympy as sp
+
+    if visual.scale_status == "not_to_scale":
+        return GraphVerificationResult(
+            "unverified",
+            0.0,
+            0,
+            f"Figure {visual.figure_id} is marked not_to_scale; coordinates cannot be used as exact numerical evidence.",
+        )
+    if not visual.trace_points:
+        return GraphVerificationResult(
+            "unverified",
+            0.0,
+            0,
+            f"Figure {visual.figure_id} has no trace_points for geometric verification.",
+        )
+    var = sp.Symbol(var_name, real=True)
+    expr = sp.sympify(expr_str, locals={var_name: var, "e": sp.E, "pi": sp.pi})
+    return verify_graph_spec(
+        expr=expr,
+        var=var,
+        trace_points=tuple(visual.trace_points),
+        rel_tol=rel_tol,
+        claimed_y_intercept=visual.claimed_y_intercept,
+    )
+
+
+def estimate_difficulty(
+    *,
+    question_type: str,
+    dependency_in_degree: int = 0,
+    has_figure: bool = False,
+    n_steps: int = 1,
+    area_of_study: str = "",
+) -> dict[str, object]:
+    """Return LOYO-calibrated difficulty scope & uncertainty (zero post-exam inputs!).
+
+    Reports honest applicability:
+    - On Exam 2 ER (`n=186`), TITAN-KI content model achieves LOYO `r=0.5496` (MAE `0.1633`).
+    - On MCQ (`n=100`), pure content model currently has NO reliable signal (`r=0.0117`,
+      MAE `0.1753`); returns explicit `low_confidence` instead of using exam position!
+    """
+    qt = question_type.strip().lower()
+    if qt in ("mcq", "multiple_choice", "multiple-choice"):
+        return {
+            "contract_version": CONTRACT_VERSION,
+            "question_type": "mcq",
+            "estimated_facility": None,
+            "uncertainty_mae": 0.1753,
+            "applicability": "low_confidence_content_only",
+            "note": (
+                "TITAN-KI LOYO v2 shows pure content features do not predict MCQ facility "
+                "(r=0.0117, MAE=0.1753). Refusing to fake difficulty using exam position."
+            ),
+            "production_status": "HOLD",
+        }
+    # Conservative linear heuristic calibrated to Exam 2 ER complexity direction (no position!)
+    base = 0.62 if qt in ("exam1_written", "short_answer") else 0.48
+    penalty = 0.04 * max(0, dependency_in_degree) + 0.03 * max(0, n_steps - 1) + (0.04 if has_figure else 0.0)
+    est = max(0.05, min(0.95, round(base - penalty, 4)))
+    return {
+        "contract_version": CONTRACT_VERSION,
+        "question_type": qt or "exam2_er",
+        "area_of_study": area_of_study,
+        "estimated_facility": est,
+        "uncertainty_mae": 0.1633,
+        "applicability": "baseline_content_prior_not_teacher_review",
+        "note": "Content-only prior anchored to TITAN-KI LOYO v2 ER MAE=0.1633 (r=0.5496). Requires teacher review.",
+        "production_status": "HOLD",
+    }

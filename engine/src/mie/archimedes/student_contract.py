@@ -15,7 +15,7 @@ Strictly excludes teacher answers, keys, solutions, and internal generator state
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -35,6 +35,10 @@ class VisualEvidenceInput(BaseModel):
     x_label: str = "x"
     y_label: str = "y"
     trace_points: list[tuple[float, float]] = Field(default_factory=list)
+    scale_status: Literal["to_scale", "not_to_scale", "unknown"] = "unknown"
+    labels: list[str] = Field(default_factory=list)
+    asymptotes: list[str] = Field(default_factory=list)
+    claimed_y_intercept: str | float | int | None = None
 
 
 class SeparatedStudentProblem(BaseModel):

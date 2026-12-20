@@ -15,14 +15,17 @@ Pipeline:
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
 import sympy as sp
 
+from mie.archimedes.graph_verifier import verify_graph_spec
 from mie.archimedes.kernel import CanonicalDomain, ObligationBundle, solve_and_verify
-from mie.archimedes.student_contract import SeparatedStudentProblem
+from mie.archimedes.student_contract import SeparatedStudentProblem, VisualEvidenceInput
 
 X = sp.Symbol("x", real=True)
 T = sp.Symbol("t", real=True)
@@ -122,6 +125,76 @@ def parse_domain_qualifier(raw: str) -> tuple[CanonicalDomain | None, bool, str]
         return None, True, "Explicit domain qualifier detected but could not be parsed cleanly — refusing silent fallback to R."
 
     return CanonicalDomain("reals"), False, ""
+
+
+def combine_domains(
+    d1: CanonicalDomain, d2: CanonicalDomain
+) -> tuple[CanonicalDomain | None, str]:
+    """Intersect two CanonicalDomains cleanly. Returns `(None, reason)` if empty/disjoint."""
+    if d1.kind == "reals":
+        return d2, ""
+    if d2.kind == "reals":
+        return d1, ""
+    s = sp.Intersection(d1.to_sympy_set(), d2.to_sympy_set())
+    if s == sp.S.EmptySet:
+        return None, f"Conflicting domain constraints: {d1.to_sympy_set()} ∩ {d2.to_sympy_set()} = ∅."
+    if isinstance(s, sp.Interval):
+        if s.left_open and s.right_open:
+            kind: Literal["reals", "open", "closed", "half_open_left", "half_open_right", "finite"] = "open"
+        elif not s.left_open and not s.right_open:
+            kind = "closed"
+        elif s.left_open and not s.right_open:
+            kind = "half_open_left"
+        else:
+            kind = "half_open_right"
+        return CanonicalDomain(kind, s.start, s.end), ""
+    if isinstance(s, sp.FiniteSet):
+        return CanonicalDomain("finite", elements=tuple(s)), ""
+    return None, f"Domain intersection {s} cannot be represented as a single CanonicalDomain."
+
+
+def hash_visual_evidence(visual_evidence: list[VisualEvidenceInput]) -> str:
+    """Deterministic SHA-256 hash over all visual evidence fields for proof binding."""
+    if not visual_evidence:
+        return ""
+    payload = [v.model_dump() for v in visual_evidence]
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    return "vis_" + hashlib.sha256(raw).hexdigest()[:20]
+
+
+def _check_visual_against_expr(
+    fx: sp.Expr,
+    visual_evidence: list[VisualEvidenceInput],
+) -> tuple[bool, str]:
+    """Verify any supplied `to_scale` curve trace points against reconstructed SymPy `fx`.
+
+    Never treats `not_to_scale` diagrams as exact numerical proof.
+    """
+    if not visual_evidence:
+        return True, ""
+    notes: list[str] = []
+    for v in visual_evidence:
+        if not v.trace_points:
+            continue
+        if v.scale_status == "not_to_scale":
+            notes.append(f"figure {v.figure_id}: not_to_scale (coordinates excluded from exact proof)")
+            continue
+        if v.scale_status == "unknown":
+            notes.append(f"figure {v.figure_id}: scale_status=unknown (coordinates treated as unverified hint)")
+            continue
+        res = verify_graph_spec(
+            expr=fx,
+            var=X,
+            trace_points=tuple(v.trace_points),
+            claimed_y_intercept=v.claimed_y_intercept,
+        )
+        if res.status == "failed":
+            return False, f"Visual evidence contradiction on figure {v.figure_id}: {res.detail}"
+        if res.status == "verified":
+            notes.append(f"figure {v.figure_id}: trace verified ({res.points_checked} pts, max_rel_err={res.max_rel_error})")
+        else:
+            notes.append(f"figure {v.figure_id}: {res.detail}")
+    return True, "; ".join(notes)
 
 
 @dataclass(frozen=True)
@@ -271,11 +344,43 @@ def solve_separated_student_problem(
                 reason=f"Sum of question_parts marks ({part_sum}) != declared marks ({problem.marks}).",
             )
 
-    # Combine context + stem (keep exam_instructions separate so cover text never leaks)
+    # Parse and intersect domain constraints from ALL THREE student-visible sources:
+    # 1. exam_instructions  2. question_context  3. student_stem
+    active_dom = CanonicalDomain("reals")
+    for source_name, source_text in (
+        ("exam_instructions", problem.exam_instructions),
+        ("question_context", problem.question_context),
+        ("student_stem", problem.student_stem),
+    ):
+        if not source_text or not source_text.strip():
+            continue
+        parsed_d, _has_q, d_err = parse_domain_qualifier(source_text)
+        if parsed_d is None:
+            return IndependentStudentSolution(
+                problem_id=problem.problem_id,
+                status="abstained",
+                category="domain_unparsed",
+                reconstructed_problem=problem.student_stem[:160],
+                computed_answer="",
+                reason=f"In {source_name}: {d_err}",
+            )
+        merged, m_err = combine_domains(active_dom, parsed_d)
+        if merged is None:
+            return IndependentStudentSolution(
+                problem_id=problem.problem_id,
+                status="failed",
+                category="domain_conflict",
+                reconstructed_problem=problem.student_stem[:160],
+                computed_answer="",
+                reason=f"In {source_name}: {m_err}",
+            )
+        active_dom = merged
+
+    # Combine context + stem (exam_instructions kept out of regex matching body,
+    # yet its domain constraint IS enforced above AND bound into content hash!)
     combined_parts = [p.strip() for p in (problem.question_context, problem.student_stem) if p and p.strip()]
     if problem.mathematical_expressions:
         expr_hint = " ".join(e.strip() for e in problem.mathematical_expressions if e.strip())
-        # Append only if not already contained verbatim in the stem/context
         if expr_hint and expr_hint not in " ".join(combined_parts):
             combined_parts.append(expr_hint)
     combined_text = " ".join(combined_parts)
@@ -299,6 +404,9 @@ def solve_separated_student_problem(
         options=list(problem.options),
         parts=parts_dicts,
         has_figure=has_missing_visual,
+        domain_override=active_dom,
+        visual_evidence=list(problem.visual_evidence),
+        instructions_context=problem.exam_instructions.strip(),
     )
 
 
@@ -309,13 +417,19 @@ def solve_anonymous_student_problem(
     options: list[str] | None = None,
     parts: list[dict[str, Any]] | None = None,
     has_figure: bool = False,
+    domain_override: CanonicalDomain | None = None,
+    visual_evidence: list[VisualEvidenceInput] | None = None,
+    instructions_context: str = "",
 ) -> IndependentStudentSolution:
     """Independently reconstruct & solve a student-facing math problem (NO teacher answers!)."""
     opts = options or []
+    vis_list = visual_evidence or []
+    graph_hash = hash_visual_evidence(vis_list)
     clean = strip_exam_cover_boilerplate(student_text)
+    bound_context = f"{instructions_context}\n{clean}".strip() if instructions_context else clean
 
     # 0. Explicit natural-language domain qualifier extraction (fail-closed if unparsed!)
-    parsed_domain, has_dom_qualifier, dom_err = parse_domain_qualifier(clean)
+    parsed_domain, _has_dom_qualifier, dom_err = parse_domain_qualifier(clean)
     if parsed_domain is None:
         return IndependentStudentSolution(
             problem_id=problem_id,
@@ -325,7 +439,20 @@ def solve_anonymous_student_problem(
             computed_answer="",
             reason=dom_err,
         )
-    active_domain: CanonicalDomain = parsed_domain
+    if domain_override is not None:
+        active_domain_opt, merge_err = combine_domains(domain_override, parsed_domain)
+        if active_domain_opt is None:
+            return IndependentStudentSolution(
+                problem_id=problem_id,
+                status="failed",
+                category="domain_conflict",
+                reconstructed_problem=clean[:200],
+                computed_answer="",
+                reason=merge_err,
+            )
+        active_domain: CanonicalDomain = active_domain_opt
+    else:
+        active_domain = parsed_domain
 
     # 1. Explicit visual dependency check: only abstain if figure is required and missing
     if has_figure and not any(tok in clean.lower() for tok in ("f(x) =", "g(x) =", "h(t) =")):
@@ -351,7 +478,8 @@ def solve_anonymous_student_problem(
             if mc_err:
                 return IndependentStudentSolution(problem_id, "failed", "composition_eval", f"f(g({pt}))={val}", str(val), reason=mc_err)
             proof = solve_and_verify(ObligationBundle(
-                question_id=problem_id, part_id="a", context=clean, expr=composed, var=X,
+                question_id=problem_id, part_id="a", context=bound_context, expr=composed, var=X,
+                domain=active_domain, graph_hash=graph_hash,
                 goal="evaluate", params={"at": pt}, options=tuple(opts), key=sel, claimed_answer=val,
             ))
             st: SolveStatus = "solved" if proof.status == "verified" else "failed"
@@ -387,8 +515,8 @@ def solve_anonymous_student_problem(
                 if mc_err:
                     return IndependentStudentSolution(problem_id, "failed", "solve_equation", f"Solve {lhs}={rhs} on {dom_set}", str(val), reason=mc_err)
                 proof = solve_and_verify(ObligationBundle(
-                    question_id=problem_id, part_id="a", context=clean, expr=lhs - rhs, var=X,
-                    domain=active_domain, goal="solve_equation", params={"rhs": 0}, options=tuple(opts), key=sel, claimed_answer=(val,),
+                    question_id=problem_id, part_id="a", context=bound_context, expr=lhs - rhs, var=X,
+                    domain=active_domain, graph_hash=graph_hash, goal="solve_equation", params={"rhs": 0}, options=tuple(opts), key=sel, claimed_answer=(val,),
                 ))
                 st = "solved" if proof.status == "verified" else "failed"
                 return IndependentStudentSolution(
@@ -418,23 +546,38 @@ def solve_anonymous_student_problem(
             fx = _to_sympy(m_area.group(1))
             lo = _to_sympy(m_area.group(2))
             hi = _to_sympy(m_area.group(3))
+            vis_ok, vis_note = _check_visual_against_expr(fx, vis_list)
+            if not vis_ok:
+                return IndependentStudentSolution(problem_id, "failed", "visual_contradiction", f"Area {fx} on [{lo},{hi}]", "", reason=vis_note)
             min_v = sp.calculus.util.minimum(fx, X, sp.Interval(lo, hi))
             if min_v is not None and min_v.is_real and float(min_v.evalf()) >= -1e-12:
                 val = sp.simplify(sp.integrate(fx, (X, lo, hi)))
                 sel, mc_err = _match_mcq_option(val, opts)
                 if mc_err:
                     return IndependentStudentSolution(problem_id, "failed", "area_integral", f"Area {fx} on [{lo},{hi}]", str(val), reason=mc_err)
+                area_dom = CanonicalDomain("closed", lo, hi)
+                if active_domain.kind != "reals":
+                    dom_set = active_domain.to_sympy_set()
+                    if dom_set.contains(lo) is sp.S.false or dom_set.contains(hi) is sp.S.false:
+                        return IndependentStudentSolution(
+                            problem_id, "failed", "area_integral",
+                            f"Area {fx} on [{lo},{hi}] vs domain {dom_set}", "OUT_OF_DOMAIN",
+                            reason=f"Integration bounds [{lo}, {hi}] extend outside declared domain {dom_set}.",
+                        )
                 proof = solve_and_verify(ObligationBundle(
-                    question_id=problem_id, part_id="a", context=clean, expr=fx, var=X,
-                    domain=CanonicalDomain("closed", lo, hi), goal="definite_integral",
+                    question_id=problem_id, part_id="a", context=bound_context, expr=fx, var=X,
+                    domain=active_domain if active_domain.kind != "reals" else area_dom,
+                    graph_hash=graph_hash, goal="definite_integral",
+                    params={"lo": lo, "hi": hi},
                     options=tuple(opts), key=sel, claimed_answer=val,
                 ))
                 st = "solved" if proof.status == "verified" else "failed"
+                reason = f"{proof.detail}; {vis_note}" if vis_note else proof.detail
                 return IndependentStudentSolution(
                     problem_id=problem_id, status=st, category="area_integral",
                     reconstructed_problem=f"∫_[{lo},{hi}] ({fx}) dx (symbolic min >= 0 verified)",
                     computed_answer=str(val), selected_option=sel,
-                    reason=proof.detail, obligation_id=proof.obligation_id,
+                    reason=reason, obligation_id=proof.obligation_id,
                 )
         except Exception as exc:
             return IndependentStudentSolution(problem_id, "abstained", "area_integral", clean[:160], "", reason=str(exc))
@@ -448,20 +591,26 @@ def solve_anonymous_student_problem(
         try:
             fx = _to_sympy(m_grad.group(1))
             pt = _to_sympy(m_grad.group(2))
+            vis_ok, vis_note = _check_visual_against_expr(fx, vis_list)
+            if not vis_ok:
+                return IndependentStudentSolution(problem_id, "failed", "visual_contradiction", f"f'({pt}) for {fx}", "", reason=vis_note)
             val = sp.simplify(sp.diff(fx, X).subs(X, pt))
             sel, mc_err = _match_mcq_option(val, opts)
             if mc_err:
                 return IndependentStudentSolution(problem_id, "failed", "tangent_gradient", f"f'({pt}) for {fx}", str(val), reason=mc_err)
             proof = solve_and_verify(ObligationBundle(
-                question_id=problem_id, part_id="a", context=clean, expr=fx, var=X,
+                question_id=problem_id, part_id="a", context=bound_context, expr=fx, var=X,
+                domain=active_domain, graph_hash=graph_hash,
                 goal="tangent_gradient", params={"at": pt}, options=tuple(opts), key=sel, claimed_answer=val,
             ))
             st = "solved" if proof.status == "verified" else "failed"
+            reason = f"{proof.detail}; {vis_note}" if vis_note else proof.detail
             return IndependentStudentSolution(
                 problem_id=problem_id, status=st, category="tangent_gradient",
-                reconstructed_problem=f"f'({pt}) for f(x)={fx}",
-                computed_answer=str(val), selected_option=sel,
-                reason=proof.detail, obligation_id=proof.obligation_id,
+                reconstructed_problem=f"f'({pt}) for f(x)={fx} over {active_domain.to_sympy_set()}",
+                computed_answer="" if st == "failed" and proof.computed == "OUT_OF_DOMAIN" else str(val),
+                selected_option=sel if st == "solved" else None,
+                reason=reason, obligation_id=proof.obligation_id,
             )
         except Exception as exc:
             return IndependentStudentSolution(problem_id, "abstained", "tangent_gradient", clean[:160], "", reason=str(exc))
@@ -471,6 +620,10 @@ def solve_anonymous_student_problem(
     if m_def and parts:
         try:
             fx = _to_sympy(m_def.group(1))
+            vis_ok, vis_note = _check_visual_against_expr(fx, vis_list)
+            if not vis_ok:
+                return IndependentStudentSolution(problem_id, "failed", "visual_contradiction", f"f(x) = {fx}", "", reason=vis_note)
+            dom_set = active_domain.to_sympy_set()
             solved_parts: list[dict[str, Any]] = []
             inv_expr = None
             sols_inv = sp.solve(sp.Eq(fx, Y), X)
@@ -480,10 +633,10 @@ def solve_anonymous_student_problem(
                 plabel = str(pt.get("label", ""))
                 ptxt = str(pt.get("text", "")).lower()
                 if "inverse function" in ptxt and "gradient" not in ptxt and inv_expr is not None:
-                    dom_rng = sp.calculus.util.function_range(fx, X, sp.S.Reals)
+                    dom_rng = sp.calculus.util.function_range(fx, X, dom_set)
                     solved_parts.append({"label": plabel, "status": "solved", "answer": f"f⁻¹(x) = {inv_expr}, domain {dom_rng}"})
                 elif "range of f" in ptxt and "asymptote" in ptxt:
-                    rng_f = sp.calculus.util.function_range(fx, X, sp.S.Reals)
+                    rng_f = sp.calculus.util.function_range(fx, X, dom_set)
                     asym = sp.limit(fx, X, sp.oo)
                     solved_parts.append({"label": plabel, "status": "solved", "answer": f"range {rng_f}, y = {asym}"})
                 elif "gradient of the inverse" in ptxt and "crosses the horizontal axis" in ptxt and inv_expr is not None:

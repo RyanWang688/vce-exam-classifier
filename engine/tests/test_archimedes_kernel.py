@@ -286,3 +286,130 @@ def test_student_bridge_domain_enforcement_and_v2_entry() -> None:
         )
     )
     assert r_vis.status == "requires_visual"
+
+
+def test_olympus_domain_propagation_instructions_visual_and_service_v1() -> None:
+    from mie.archimedes import (
+        CanonicalDomain,
+        ObligationBundle,
+        SeparatedStudentProblem,
+        VisualEvidenceInput,
+        solve_and_verify,
+        solve_anonymous_student_problem,
+        solve_separated_student_problem,
+    )
+    from mie.service.math_service_v1 import (
+        estimate_difficulty,
+        solve_student_problem,
+        verify_visual_evidence,
+    )
+
+    # 1. Exact OLYMPUS review defect: gradient MUST enforce active domain!
+    g_ood = solve_anonymous_student_problem(
+        problem_id="GRAD-OOD",
+        student_text="For x in [0,1], the gradient of f(x) = x² at x = 2 is",
+    )
+    assert g_ood.status == "failed"
+    assert g_ood.computed_answer != "4"
+
+    # In-domain gradient still succeeds
+    g_in = solve_anonymous_student_problem(
+        problem_id="GRAD-IN",
+        student_text="For x in [0,3], the gradient of f(x) = x² at x = 2 is",
+    )
+    assert g_in.status == "solved" and g_in.computed_answer == "4"
+
+    # 2. exam_instructions domain constraint MUST be enforced just like question_context!
+    inst_ood = solve_student_problem(
+        SeparatedStudentProblem(
+            problem_id="INST-OOD",
+            exam_instructions="All variables satisfy x in [0, 1]. Exact values required.",
+            student_stem="The solution of 2x = 6 is",
+            marks=1,
+        )
+    )
+    assert inst_ood.status == "failed" and inst_ood.computed_answer == "∅"
+
+    # Conflicting domains between exam_instructions and student_stem -> domain_conflict
+    inst_conflict = solve_separated_student_problem(
+        SeparatedStudentProblem(
+            problem_id="INST-CONF",
+            exam_instructions="For x in [0, 2].",
+            student_stem="For x in [4, 6], the solution of 2x = 6 is",
+            marks=1,
+        )
+    )
+    assert inst_conflict.status == "failed" and inst_conflict.category == "domain_conflict"
+
+    # 3. visual_evidence enters solving/verification kernel & respects scale_status
+    vis_ok = solve_separated_student_problem(
+        SeparatedStudentProblem(
+            problem_id="VIS-OK",
+            student_stem="For x in [0,3], the gradient of f(x) = x^2 at x = 2 is",
+            visual_evidence=[
+                VisualEvidenceInput(
+                    figure_id="fig1",
+                    scale_status="to_scale",
+                    trace_points=[(0.0, 0.0), (1.0, 1.0), (2.0, 4.0), (3.0, 9.0)],
+                    claimed_y_intercept=0,
+                )
+            ],
+            marks=1,
+        )
+    )
+    assert vis_ok.status == "solved" and "trace verified" in vis_ok.reason
+
+    vis_bad = solve_separated_student_problem(
+        SeparatedStudentProblem(
+            problem_id="VIS-BAD",
+            student_stem="For x in [0,3], the gradient of f(x) = x^2 at x = 2 is",
+            visual_evidence=[
+                VisualEvidenceInput(
+                    figure_id="fig2",
+                    scale_status="to_scale",
+                    trace_points=[(0.0, 5.0), (1.0, 6.0), (2.0, 9.0)],
+                )
+            ],
+            marks=1,
+        )
+    )
+    assert vis_bad.status == "failed" and vis_bad.category == "visual_contradiction"
+
+    # not_to_scale diagram MUST NOT be treated as exact numerical proof
+    nts = verify_visual_evidence(
+        expr_str="x**2",
+        visual=VisualEvidenceInput(
+            figure_id="fig3",
+            scale_status="not_to_scale",
+            trace_points=[(0.0, 0.0), (2.0, 4.0)],
+        ),
+    )
+    assert nts.status == "unverified"
+
+    # 4. definite_integral out-of-domain guard in kernel
+    import sympy as sp
+
+    x = sp.Symbol("x", real=True)
+    int_ood = solve_and_verify(
+        ObligationBundle(
+            question_id="INT-OOD",
+            part_id="a",
+            expr=x**2,
+            var=x,
+            domain=CanonicalDomain("closed", 0, 1),
+            goal="definite_integral",
+            params={"lo": 0, "hi": 2},
+            claimed_answer=sp.Rational(8, 3),
+        )
+    )
+    assert int_ood.status == "failed" and int_ood.computed == "OUT_OF_DOMAIN"
+
+    # 5. Unified estimate_difficulty refuses position-gaming for MCQ
+    d_mcq = estimate_difficulty(question_type="mcq")
+    assert d_mcq["estimated_facility"] is None
+    assert d_mcq["applicability"] == "low_confidence_content_only"
+    assert d_mcq["production_status"] == "HOLD"
+
+    d_er = estimate_difficulty(question_type="exam2_er", dependency_in_degree=2, has_figure=True, n_steps=3)
+    assert isinstance(d_er["estimated_facility"], float)
+    assert d_er["production_status"] == "HOLD"

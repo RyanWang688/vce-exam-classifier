@@ -391,18 +391,28 @@ def solve_and_verify(bundle: ObligationBundle) -> ObligationProof:
             detail = f"Tangent gradient at {var}={pt} ∈ {dom_set}"
 
         elif goal == "definite_integral":
-            lo = sp.sympify(bundle.domain.lo if bundle.domain.kind != "reals" else p["lo"])
-            hi = sp.sympify(bundle.domain.hi if bundle.domain.kind != "reals" else p["hi"])
+            lo = sp.sympify(p["lo"] if "lo" in p else (bundle.domain.lo if bundle.domain.kind != "reals" else None))
+            hi = sp.sympify(p["hi"] if "hi" in p else (bundle.domain.hi if bundle.domain.kind != "reals" else None))
+            if lo is None or hi is None:
+                return _finish("failed", "exact_symbolic_verification", "archimedes_domain_guard", "MISSING_BOUNDS", "Definite integral requires explicit finite bounds.", obj_valid=False)
+            dom_set = bundle.domain.to_sympy_set()
+            if bundle.domain.kind != "reals" and (dom_set.contains(lo) is sp.S.false or dom_set.contains(hi) is sp.S.false):
+                return _finish("failed", "exact_symbolic_verification", "archimedes_domain_guard", "OUT_OF_DOMAIN", f"Integration bounds [{lo}, {hi}] extend outside domain {dom_set}.", obj_valid=False)
             computed_val = sp.simplify(sp.integrate(bundle.expr, (var, lo, hi)))
             answer_matches = _sym_equiv(computed_val, bundle.claimed_answer)
-            detail = f"Definite integral on [{lo}, {hi}]"
+            detail = f"Definite integral on [{lo}, {hi}] ⊆ {dom_set}"
 
         elif goal == "average_value":
-            lo = sp.sympify(bundle.domain.lo if bundle.domain.kind != "reals" else p["lo"])
-            hi = sp.sympify(bundle.domain.hi if bundle.domain.kind != "reals" else p["hi"])
+            lo = sp.sympify(p["lo"] if "lo" in p else (bundle.domain.lo if bundle.domain.kind != "reals" else None))
+            hi = sp.sympify(p["hi"] if "hi" in p else (bundle.domain.hi if bundle.domain.kind != "reals" else None))
+            if lo is None or hi is None:
+                return _finish("failed", "exact_symbolic_verification", "archimedes_domain_guard", "MISSING_BOUNDS", "Average value requires explicit finite bounds.", obj_valid=False)
+            dom_set = bundle.domain.to_sympy_set()
+            if bundle.domain.kind != "reals" and (dom_set.contains(lo) is sp.S.false or dom_set.contains(hi) is sp.S.false):
+                return _finish("failed", "exact_symbolic_verification", "archimedes_domain_guard", "OUT_OF_DOMAIN", f"Average value bounds [{lo}, {hi}] extend outside domain {dom_set}.", obj_valid=False)
             computed_val = sp.simplify(sp.integrate(bundle.expr, (var, lo, hi)) / (hi - lo))
             answer_matches = _sym_equiv(computed_val, bundle.claimed_answer)
-            detail = f"Average value on [{lo}, {hi}]"
+            detail = f"Average value on [{lo}, {hi}] ⊆ {dom_set}"
 
         elif goal == "solve_equation":
             # Invariant C: ALWAYS use sp.solveset over the exact CanonicalDomain!
