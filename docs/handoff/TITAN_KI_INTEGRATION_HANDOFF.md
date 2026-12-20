@@ -137,6 +137,33 @@ Same protocol (ridge λ 25, leave one year out, clip 0.05–0.95), `match=exact`
 Content labels carry some signal for constructed response and none for multiple choice. These are
 rule labels on population statistics with ~80 items per fold; this is a signal check, not a model.
 
+### 5b. Review of NEXUS 0726622 (`engine/benchmarks/bench_titan_ki_loyo_v2.py`)
+
+TITAN re-ran an unmodified copy of the script (output redirected to a scratch folder; nothing in the NEXUS
+worktree was touched) on data `tki-63d561c21be6798b`. LOYO Spearman ρ:
+
+| subset | position only | content only | content + position + exam |
+|---|---|---|---|
+| multiple choice (n=100) | **0.56** | −0.11 | 0.39 |
+| Exam 1 written (n=109) | 0.43 | 0.36 | 0.39 |
+| Exam 2 extended response (n=186) | 0.24 | **0.51** | **0.53** |
+| all (n=395) | 0.25 | 0.34 | **0.48** |
+
+What v2 fixes: all nested features are now used, vocabularies and scaling are fitted inside each fold, MC is
+identified properly, and the two items without features are listed.
+
+Still open:
+1. **Unpinned read.** The script reads `D:\workshop\vce-titan-ei\titan_ki\data` directly. That folder
+   changed three times tonight (v5, v6, v7), so the same script gives different numbers depending on when it
+   runs. It records the SHA-256, which makes the run traceable but not reproducible. Use `titan_ki/client.py`
+   with the commit and data version in `titan_ki/PIN.json`.
+2. **Multiple choice overfits.** With 60 features on 100 items, content + position (0.39) is worse than
+   position alone (0.56). For multiple choice, report position only, or use a much smaller feature set.
+3. **Six medium-confidence links are included** (`match == "medium"`). Either drop them or
+   report n with and without them.
+4. Content carries real signal only for Exam 2 extended response (0.51). This is a signal test, not a
+   difficulty model; it should not be used to set difficulty labels on new items.
+
 ## 6. What TITAN needs back
 
 - ATHENA: confirmation of the pin, the changes in section 3 (or a reason they do not fit), then the A/B/C
