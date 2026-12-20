@@ -1,0 +1,458 @@
+{
+ "request": {
+  "subject": "MM",
+  "exam": "2"
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.1.0",
+  "data_version": "tki-a9e80586751da787",
+  "data_class": "real_derived",
+  "capability": "get_question_design_priors",
+  "request": {
+   "subject": "MM",
+   "exam": "2"
+  },
+  "status": "ok",
+  "result": {
+   "questions": 138,
+   "papers": 6,
+   "object_counts": {
+    "derivative": 35,
+    "polynomial": 34,
+    "circular": 28,
+    "optimisation": 24,
+    "conditional_probability": 22,
+    "antiderivative_integral": 18,
+    "logarithmic": 15,
+    "expectation_variance": 15,
+    "equation_solving": 14,
+    "piecewise": 13,
+    "transformation": 12,
+    "continuous_rv": 11,
+    "power_function": 10,
+    "composite": 9,
+    "normal_distribution": 9,
+    "exponential": 9,
+    "average_value": 7,
+    "sample_proportion": 7,
+    "discrete_rv": 6,
+    "kinematics": 6,
+    "inverse_function": 5,
+    "binomial": 2,
+    "matrices": 1,
+    "vectors": 1,
+    "set_logic_algebra": 1,
+    "recurrence_finance": 1
+   },
+   "object_combinations": [
+    {
+     "objects": [
+      "derivative",
+      "polynomial"
+     ],
+     "questions": 4
+    },
+    {
+     "objects": [
+      "conditional_probability",
+      "derivative"
+     ],
+     "questions": 2
+    },
+    {
+     "objects": [
+      "equation_solving",
+      "polynomial"
+     ],
+     "questions": 2
+    },
+    "... 22 more"
+   ],
+   "cognitive_task_rates": {
+    "direct_recall": 0.471,
+    "procedural": 0.1449,
+    "multi_step": 0.087,
+    "representation_transfer": 0.1594,
+    "parameter_analysis": 0.3696,
+    "modelling": 0.1739,
+    "reasoning": 0.1232,
+    "hidden_condition": 0.4275,
+    "interpretation": 0.029,
+    "inverse_reasoning": 0.2899
+   },
+   "context_and_cues": {
+    "domain_condition": 0.4275,
+    "graph_reference": 0.3768,
+    "parameter": 0.3696,
+    "context": 0.2391,
+    "approximate_answer": 0.1667,
+    "table_reference": 0.1087,
+    "explicit_dependency": 0.0507,
+    "exact_answer": 0.0507,
+    "multiple_representations": 0.0435
+   },
+   "modelling_rate": 0.1739,
+   "parameter_analysis_rate": 0.3696,
+   "inverse_reasoning_rate": 0.2899,
+   "dependency_structure": {
+    "cr_questions": 26,
+    "detected_dependency_rate": 0.6538,
+    "rate_is": "lower_bound",
+    "recall_adjusted_estimate": 1.0,
+    "recall_adjusted_note": "observed rate / measured recall 0.20 (n=20 questions); very uncertain, capped at 1",
+    "edge_type_counts": {
+     "uses_definition": 25,
+     "task_chain": 22,
+     "provides_result": 9,
+     "segment_context": 6,
+     "hence": 4,
+     "explicit_reference": 1
+    },
+    "longest_chain_distribution": {
+     "0": 10,
+     "1": 13,
+     "2": 3
+    },
+    "confidence": "low"
+   },
+   "part_mark_sequences": [
+    {
+     "marks": [
+      2,
+      2,
+      1,
+      "... 3 more"
+     ],
+     "questions": 2
+    },
+    {
+     "marks": [
+      1,
+      2,
+      1,
+      "... 3 more"
+     ],
+     "questions": 1
+    },
+    {
+     "marks": [
+      1,
+      1,
+      1,
+      "... 6 more"
+     ],
+     "questions": 1
+    },
+    "... 12 more"
+   ],
+   "task_transitions": [
+    {
+     "from": "find_determine",
+     "to": "find_determine",
+     "count": 55
+    },
+    {
+     "from": "state_write",
+     "to": "find_determine",
+     "count": 34
+    },
+    {
+     "from": "find_determine",
+     "to": "state_write",
+     "count": 33
+    },
+    "... 17 more"
+   ],
+   "facility_by_cognitive_feature": {
+    "direct_recall": {
+     "with": {
+      "n": 69,
+      "min": 0.22,
+      "max": 0.91,
+      "mean": 0.5746,
+      "median": 0.57
+     },
+     "without": {
+      "n": 219,
+      "min": 0.02,
+      "max": 0.97,
+      "mean": 0.5315,
+      "median": 0.555
+     }
+    },
+    "procedural": {
+     "with": {
+      "n": 85,
+      "min": 0.04,
+      "max": 0.95,
+      "mean": 0.5061,
+      "median": 0.55
+     },
+     "without": {
+      "n": 203,
+      "min": 0.02,
+      "max": 0.97,
+      "mean": 0.5568,
+      "median": 0.57
+     }
+    },
+    "multi_step": {
+     "with": {
+      "n": 106,
+      "min": 0.02,
+      "max": 0.97,
+      "mean": 0.5557,
+      "median": 0.575
+     },
+     "without": {
+      "n": 182,
+      "min": 0.04,
+      "max": 0.95,
+      "mean": 0.5338,
+      "median": 0.55
+     }
+    },
+    "representation_transfer": {
+     "with": {
+      "n": 138,
+      "min": 0.02,
+      "max": 0.97,
+      "mean": 0.5439,
+      "median": 0.57
+     },
+     "without": {
+      "n": 150,
+      "min": 0.06,
+      "max": 0.91,
+      "mean": 0.54,
+      "median": 0.555
+     }
+    },
+    "parameter_analysis": {
+     "with": {
+      "n": 166,
+      "min": 0.02,
+      "max": 0.96,
+      "mean": 0.5311,
+      "median": 0.56
+     },
+     "without": {
+      "n": 122,
+      "min": 0.08,
+      "max": 0.97,
+      "mean": 0.5564,
+      "median": 0.56
+     }
+    },
+    "modelling": {
+     "with": {
+      "n": 110,
+      "min": 0.06,
+      "max": 0.97,
+      "mean": 0.5307,
+      "median": 0.5542
+     },
+     "without": {
+      "n": 178,
+      "min": 0.02,
+      "max": 0.96,
+      "mean": 0.5487,
+      "median": 0.57
+     }
+    },
+    "reasoning": {
+     "with": {
+      "n": 138,
+      "min": 0.02,
+      "max": 0.97,
+      "mean": 0.5367,
+      "median": 0.5575
+     },
+     "without": {
+      "n": 150,
+      "min": 0.04,
+      "max": 0.96,
+      "mean": 0.5466,
+      "median": 0.57
+     }
+    },
+    "hidden_condition": {
+     "with": {
+      "n": 192,
+      "min": 0.02,
+      "max": 0.96,
+      "mean": 0.5312,
+      "median": 0.5575
+     },
+     "without": {
+      "n": 96,
+      "min": 0.08,
+      "max": 0.97,
+      "mean": 0.5632,
+      "median": 0.565
+     }
+    },
+    "interpretation": {
+     "with": {
+      "n": 42,
+      "min": 0.02,
+      "max": 0.95,
+      "mean": 0.5147,
+      "median": 0.585
+     },
+     "without": {
+      "n": 246,
+      "min": 0.04,
+      "max": 0.97,
+      "mean": 0.5465,
+      "median": 0.56
+     }
+    },
+    "inverse_reasoning": {
+     "with": {
+      "n": 174,
+      "min": 0.02,
+      "max": 0.96,
+      "mean": 0.5318,
+      "median": 0.5542
+     },
+     "without": {
+      "n": 114,
+      "min": 0.08,
+      "max": 0.97,
+      "mean": 0.5573,
+      "median": 0.565
+     }
+    }
+   },
+   "label_quality": {
+    "math_objects": {
+     "vcaa": {
+      "precision": 0.795,
+      "recall": 0.742,
+      "round": "round6_objects_test",
+      "parts": 40
+     },
+     "trial": {
+      "precision": 0.768,
+      "recall": 0.729,
+      "round": "round11_trial_objects_test",
+      "parts": 40
+     },
+     "confidence": "medium"
+    },
+    "part_dependency_edges": {
+     "precision": 0.545,
+     "recall": 0.2,
+     "round": "round4_independent_test",
+     "questions": 20,
+     "confidence": "low",
+     "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence"
+    },
+    "parameter_analysis": {
+     "precision": 0.625,
+     "recall": 0.556,
+     "round": "round9_cognitive_test",
+     "confidence": "low"
+    },
+    "modelling": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "round": "round9_cognitive_test",
+     "confidence": "low",
+     "semantics": "flag present is usually right; absence is weak evidence"
+    },
+    "inverse_reasoning": {
+     "precision": 0.5,
+     "recall": 0.5,
+     "round": "round9_cognitive_test",
+     "confidence": "low"
+    },
+    "tasks": {
+     "confidence": "medium",
+     "note": "command-word rules; not separately validated after titan-rules-v3"
+    }
+   }
+  },
+  "missing": [],
+  "provenance": {
+   "manifest": "tki-a9e80586751da787",
+   "sources": []
+  },
+  "read_only": true,
+  "contract_version": "titan-exam-intelligence/v1",
+  "source": {
+   "commit": "289f67e351a1ec3c037f9f76fa8128d77ffd6078",
+   "branch": "feature/titan-exam-intelligence",
+   "code_sha256": {
+    "service.py": "5bb04ba6eaaa5511b4b779e6f936661987f6e19fa3291b464ef6c52ec1de7cd5",
+    "tei.py": "5a331a669e38bacea25a759005bc96666c4233db51ca3a2574e8530827422b5b"
+   },
+   "code_matches_pinned_commit": false,
+   "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
+  },
+  "scope": {
+   "subject": "MM",
+   "exam": "2",
+   "stratum": "vcaa_official",
+   "curriculum_era": "sd2023"
+  },
+  "data_quality": {
+   "labels": {
+    "math_objects": {
+     "vcaa": {
+      "precision": 0.795,
+      "recall": 0.742,
+      "round": "round6_objects_test",
+      "parts": 40
+     },
+     "trial": {
+      "precision": 0.768,
+      "recall": 0.729,
+      "round": "round11_trial_objects_test",
+      "parts": 40
+     },
+     "confidence": "medium"
+    },
+    "part_dependency_edges": {
+     "precision": 0.545,
+     "recall": 0.2,
+     "round": "round4_independent_test",
+     "questions": 20,
+     "confidence": "low",
+     "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence"
+    },
+    "parameter_analysis": {
+     "precision": 0.625,
+     "recall": 0.556,
+     "round": "round9_cognitive_test",
+     "confidence": "low"
+    },
+    "modelling": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "round": "round9_cognitive_test",
+     "confidence": "low",
+     "semantics": "flag present is usually right; absence is weak evidence"
+    },
+    "inverse_reasoning": {
+     "precision": 0.5,
+     "recall": 0.5,
+     "round": "round9_cognitive_test",
+     "confidence": "low"
+    },
+    "tasks": {
+     "confidence": "medium",
+     "note": "command-word rules; not separately validated after titan-rules-v3"
+    }
+   },
+   "human_confirmed": false,
+   "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+   "flags": [
+    "rates of low-confidence labels are indicative only",
+    "dependency rates are lower bounds"
+   ]
+  }
+ }
+}

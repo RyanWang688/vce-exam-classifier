@@ -178,3 +178,84 @@ class Knowledge(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExamIntelligenceContract(unittest.TestCase):
+    """titan-exam-intelligence/v1: the seven contract capabilities."""
+
+    SCHEMA = json.loads((ROOT / "titan_ki/schemas/titan-exam-intelligence.v1.schema.json").read_text(encoding="utf-8"))
+
+    def calls(self):
+        from titan_ki import tei
+        paper = {"subject": "MM", "exam": "1", "items": tei.reference_papers("MM", "1")[0]["items"]}
+        return {
+            "get_curriculum": {"subject": "MM"},
+            "get_exam_spec": {"subject": "MM", "exam": "2"},
+            "get_exam_blueprint": {"subject": "MM", "exam": "2"},
+            "get_difficulty_evidence": {"subject": "MM", "exam": "1", "limit": 3},
+            "get_question_design_priors": {"subject": "MM", "exam": "2"},
+            "check_blueprint_conformance": {"paper": paper},
+            "check_originality_risk": {"candidate": {"question_type": "extended response", "math_objects": ["derivative", "polynomial"],
+                                                     "parts": [{"marks": 2, "tasks": ["differentiate"]}, {"marks": 3, "tasks": ["solve"]}],
+                                                     "text": "A synthetic prompt about seven blue tables, a lamp and a curious owl."}},
+        }
+
+    def test_envelope_superset_and_required_results(self):
+        for cap, req in self.calls().items():
+            env = service.call(cap, req)
+            for k in self.SCHEMA["required"]:
+                self.assertIn(k, env, (cap, k))
+            self.assertEqual(env["contract_version"], "titan-exam-intelligence/v1")
+            self.assertFalse(env["data_quality"]["human_confirmed"])
+            for k in self.SCHEMA["$defs"][cap]["result_required"]:
+                self.assertIn(k, env["result"], (cap, k))
+
+    def test_official_and_historical_are_separate(self):
+        r = service.call("get_exam_blueprint", {"exam": "2"})["result"]
+        ids = {x["id"]: x["value"] for x in r["official_requirements"]}
+        self.assertEqual(ids["total_marks"], 80)
+        self.assertEqual(ids["section_A"]["questions"], 20)
+        self.assertEqual(r["historical_preferences"]["status"], "historical_statistics_not_requirements")
+        self.assertGreaterEqual(len(r["per_paper"]), 5)
+        spec = service.call("get_exam_spec", {"exam": "1"})["result"]["exams"]["1"]
+        self.assertEqual((spec["writing_minutes"], spec["total_marks"]), (60, 40))
+
+    def test_conformance_flags_official_violations_and_calibrates(self):
+        from titan_ki import tei
+        items = [dict(i) for i in tei.reference_papers("MM", "2")[0]["items"]]
+        ok = service.call("check_blueprint_conformance", {"paper": {"subject": "MM", "exam": "2", "items": items}})["result"]
+        self.assertEqual(ok["summary"]["official_violations"], 0)
+        self.assertEqual(len(ok["calibration_real_papers_leave_one_out"]), len(tei.reference_papers("MM", "2")))
+        bad = [i for i in items if i["question_type"] != "multiple choice"]
+        r = service.call("check_blueprint_conformance", {"paper": {"subject": "MM", "exam": "2", "items": bad}})["result"]
+        self.assertEqual(r["summary"]["verdict"], "official_violation")
+
+    def test_originality_finds_copies_and_never_echoes_text(self):
+        from titan_ki import tei
+        q = next(i for i in tei.reference_papers("MM", "2")[0]["items"] if i["question_type"] != "multiple choice")
+        cand = {"question_type": q["question_type"], "math_objects": q["math_objects"],
+                "parts": [p for p in q["parts"] if p["marks"] is not None]}
+        env = service.call("check_originality_risk", {"candidate": dict(cand, text="seven blue tables and a lamp in a quiet room today")})
+        self.assertEqual(env["result"]["structure_evidence"]["matches"][0]["item_id"], q["id"])
+        self.assertNotIn("seven blue", json.dumps(env))
+        for k, _ in walk_keys(env["result"]):
+            self.assertNotIn(k, FORBIDDEN_KEYS - {"text"})
+
+    def test_dependency_is_marked_lower_bound(self):
+        d = service.call("get_question_design_priors", {"exam": "2"})["result"]["dependency_structure"]
+        self.assertEqual(d["rate_is"], "lower_bound")
+        self.assertEqual(d["confidence"], "low")
+
+    def test_call_log_is_opt_in_and_text_free(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "calls.jsonl")
+            os.environ["TITAN_KI_CALL_LOG"] = path
+            try:
+                service.call("check_originality_risk", {"candidate": {"math_objects": ["derivative"], "text": "seven blue tables and lamps"}})
+            finally:
+                del os.environ["TITAN_KI_CALL_LOG"]
+            with open(path, encoding="utf-8") as f:
+                rec = f.read()
+            self.assertIn("check_originality_risk", rec)
+            self.assertNotIn("blue tables", rec)

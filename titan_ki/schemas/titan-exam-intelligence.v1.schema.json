@@ -1,0 +1,101 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "vce-exam-classifier/titan-exam-intelligence/v1",
+ "title": "TITAN exam intelligence contract v1 (read-only)",
+ "description": "Envelope, requests and result shapes for the seven contract capabilities. The envelope is a superset of titan-ki/1.0, so OLYMPUS checks on data_class, data_version, read_only, capability and status keep working. Minor revisions only add optional fields. Results never contain protected question text, figures, answers, marking guides or report wording.",
+ "type": "object",
+ "required": ["service", "api_version", "contract_version", "data_version", "data_class", "capability", "request", "status", "result", "missing", "provenance", "read_only", "source", "scope", "data_quality"],
+ "properties": {
+  "service": {"const": "titan-ki"},
+  "api_version": {"type": "string", "pattern": "^1\\.\\d+\\.\\d+$"},
+  "contract_version": {"type": "string", "description": "titan-exam-intelligence/v1 for contract capabilities; 'titan-ki/1.0 (served alongside ...)' for legacy ones"},
+  "data_version": {"type": "string", "pattern": "^tki-[0-9a-f]{16}$"},
+  "data_class": {"enum": ["real_derived", "test_fixture"]},
+  "capability": {"type": "string"},
+  "request": {"type": "object", "description": "echo of the request; any 'text' or 'student_text' value is replaced by '<n chars, not echoed>'"},
+  "status": {"enum": ["ok", "empty"]},
+  "result": {},
+  "missing": {"type": "array", "items": {"type": "object"}, "description": "explicitly absent or weak evidence"},
+  "provenance": {"type": "object", "required": ["manifest", "sources"]},
+  "read_only": {"const": true},
+  "source": {"type": "object", "required": ["commit", "code_sha256", "code_matches_pinned_commit"],
+             "properties": {"commit": {"type": ["string", "null"], "description": "code commit named in PIN.json"},
+                            "code_sha256": {"type": "object"},
+                            "code_matches_pinned_commit": {"type": "boolean"}}},
+  "scope": {"type": "object", "description": "subject / exam / stratum / curriculum era the answer applies to"},
+  "data_quality": {"type": "object", "required": ["labels", "human_confirmed", "adjudicator", "flags"],
+                   "properties": {"labels": {"type": "object", "description": "measured precision/recall and confidence per label family"},
+                                  "human_confirmed": {"const": false},
+                                  "adjudicator": {"type": "string"},
+                                  "flags": {"type": "array", "items": {"type": "string"}}}}
+ },
+ "$defs": {
+  "get_curriculum": {
+   "request": {"type": "object", "properties": {"subject": {"enum": ["MM", "SM", "GM"]}, "unit": {"enum": ["U1", "U2", "U34"]},
+               "area_of_study": {"type": "string"}, "types": {"type": "array", "items": {"enum": ["unit", "area_of_study", "outcome", "content", "key_knowledge", "key_skill"]}}}},
+   "result_required": ["study_design", "subject", "unit", "year_level", "node_counts", "nodes"]
+  },
+  "get_exam_spec": {
+   "request": {"type": "object", "properties": {"subject": {"enum": ["MM", "SM", "GM"]}, "exam": {"enum": ["1", "2"]}}},
+   "result_required": ["subject", "status", "exams", "source", "not_specified_officially"],
+   "note": "status is official_hard_requirements; SM/GM return Study Design scope only with a missing entry"
+  },
+  "get_exam_blueprint": {
+   "request": {"type": "object", "properties": {"subject": {"const": "MM"}, "exam": {"enum": ["1", "2"]}}},
+   "result_required": ["official_requirements", "historical_preferences", "per_paper", "cognitive_by_question_type", "cross_topic_synthesis", "time_and_burden"],
+   "note": "official_requirements come from the VCAA specification; historical_preferences.envelope gives min/max/mean/median over real papers and is not a requirement"
+  },
+  "get_difficulty_evidence": {
+   "request": {"type": "object", "properties": {"subject": {"type": "string"}, "exam": {"enum": ["1", "2"]}, "item_id": {"type": "string"},
+               "area_of_study": {"type": "string"}, "match": {"enum": ["exact", "medium", "none"]}, "limit": {"type": "integer"}}},
+   "result_required": ["items", "total_items", "match_counts", "coverage", "usage_rules"]
+  },
+  "get_question_design_priors": {
+   "request": {"type": "object", "properties": {"subject": {"enum": ["MM", "SM", "GM"]}, "exam": {"enum": ["1", "2"]},
+               "source_stratum": {"enum": ["vcaa_official", "commercial_trial", "school_or_teacher", "unknown", "all"]},
+               "curriculum_era": {"enum": ["sd2023", "sd2016", "pre2016", "unknown", "all"]},
+               "area_of_study": {"type": "string"}, "question_type": {"type": "string"}}},
+   "result_required": ["object_combinations", "cognitive_task_rates", "context_and_cues", "dependency_structure", "part_mark_sequences",
+                       "task_transitions", "facility_by_cognitive_feature", "label_quality"]
+  },
+  "check_blueprint_conformance": {
+   "request": {"type": "object", "required": ["paper"], "properties": {"paper": {"$ref": "#/$defs/paper"}}},
+   "result_required": ["metrics", "findings", "summary", "calibration_real_papers_leave_one_out"],
+   "finding_kinds": ["official_violation", "official_check_label_dependent", "outside_historical_range", "diagnostic"],
+   "verdicts": ["official_violation", "within_real_paper_variation", "beyond_real_paper_variation"]
+  },
+  "check_originality_risk": {
+   "request": {"type": "object", "properties": {"candidate": {"$ref": "#/$defs/candidate"}}},
+   "result_required": ["risk", "reasons", "text_evidence", "structure_evidence", "policy"],
+   "risk": ["low", "medium", "high"]
+  },
+  "paper": {
+   "type": "object", "required": ["subject", "exam", "items"],
+   "properties": {
+    "subject": {"const": "MM"}, "exam": {"enum": ["1", "2"]}, "technology": {"type": "string"},
+    "items": {"type": "array", "items": {"type": "object", "required": ["question_type", "marks"],
+     "properties": {"id": {"type": "string"}, "question_type": {"enum": ["multiple choice", "short answer", "extended response"]},
+                    "marks": {"type": "number"}, "area_of_study": {"type": "string", "pattern": "^VCE\\.MM\\.U34\\.AOS[1-4]$"},
+                    "has_figure": {"type": "boolean"}, "context": {"type": "boolean"}, "multi_step": {"type": "boolean"},
+                    "tasks": {"type": "array", "items": {"type": "string"}},
+                    "math_objects": {"type": "array", "items": {"type": "string"}},
+                    "cognitive": {"type": "object", "additionalProperties": {"type": "boolean"}},
+                    "parts": {"type": "array", "items": {"type": "object", "required": ["label", "marks"],
+                              "properties": {"label": {"type": "string"}, "marks": {"type": ["number", "null"]},
+                                             "area_of_study": {"type": "string"}, "tasks": {"type": "array", "items": {"type": "string"}}}}},
+                    "dependency_edges": {"type": "array", "items": {"type": "array", "minItems": 3, "maxItems": 3}}}}}
+   }
+  },
+  "candidate": {
+   "type": "object",
+   "properties": {"question_type": {"type": "string"}, "marks": {"type": "number"},
+                  "math_objects": {"type": "array", "items": {"type": "string"}},
+                  "tasks": {"type": "array", "items": {"type": "string"}},
+                  "parts": {"type": "array", "items": {"type": "object", "properties": {"marks": {"type": "number"},
+                            "tasks": {"type": "array", "items": {"type": "string"}}, "math_objects": {"type": "array", "items": {"type": "string"}}}}},
+                  "solution_operations": {"type": "array", "items": {"type": "string"}},
+                  "text": {"type": "string", "description": "optional; fingerprinted in memory, never stored or echoed"},
+                  "top": {"type": "integer"}}
+  }
+ }
+}

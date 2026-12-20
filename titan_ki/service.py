@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-API_VERSION = "1.0.0"
+API_VERSION = "1.1.0"
 SERVICE = "titan-ki"
 HERE = Path(__file__).resolve().parent
 _cache = {}
@@ -505,19 +505,56 @@ CAPABILITIES = {
 }
 
 
+def _redact(request):
+    """Never echo candidate wording (top level or inside candidate/paper items)."""
+    def red(v):
+        if isinstance(v, dict):
+            return {k: (f"<{len(x)} chars, not echoed>" if k in ("text", "student_text") and isinstance(x, str) else red(x))
+                    for k, x in v.items()}
+        if isinstance(v, list):
+            return [red(x) for x in v]
+        return v
+    return red(request)
+
+
+def _log_call(env):
+    """Opt-in cross-engine call record: set TITAN_KI_CALL_LOG to a JSONL path. Off by default; no request text."""
+    path = os.environ.get("TITAN_KI_CALL_LOG")
+    if not path:
+        return
+    import datetime
+    rec = {"utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+           "caller": os.environ.get("TITAN_KI_CALLER", "unknown"), "capability": env["capability"],
+           "contract_version": env.get("contract_version"), "data_version": env["data_version"], "status": env["status"],
+           "request_sha256": hashlib.sha256(json.dumps(env["request"], sort_keys=True).encode()).hexdigest()[:16],
+           "result_sha256": hashlib.sha256(json.dumps(env["result"], sort_keys=True, default=str).encode()).hexdigest()[:16],
+           "missing": len(env["missing"])}
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, sort_keys=True) + "\n")
+
+
 def call(capability, request=None):
+    from titan_ki import tei
     request = dict(request or {})
     if capability == "capabilities":
-        return {"service": SERVICE, "api_version": API_VERSION, "capabilities": sorted(CAPABILITIES),
-                "schema": "titan_ki/schemas/titan-ki.v1.schema.json"}
-    fn = CAPABILITIES.get(capability)
-    if not fn:
-        raise ServiceError("unknown_capability", capability)
-    result, missing, sources = fn(request)
-    shown = {k: v for k, v in request.items() if k != "text"}
-    if "text" in request:
-        shown["text"] = f"<{len(request['text'])} chars, not echoed>"
-    return _envelope(capability, shown, result, missing, sources)
+        return {"service": SERVICE, "api_version": API_VERSION, "contract_version": tei.CONTRACT,
+                "capabilities": sorted(set(CAPABILITIES) | set(tei.CAPABILITIES)),
+                "contract_capabilities": sorted(tei.CAPABILITIES),
+                "schema": "titan_ki/schemas/titan-ki.v1.schema.json",
+                "contract_schema": "titan_ki/schemas/titan-exam-intelligence.v1.schema.json"}
+    if capability in tei.CAPABILITIES:
+        result, missing, sources, meta = tei.CAPABILITIES[capability](request)
+    else:
+        fn = CAPABILITIES.get(capability)
+        if not fn:
+            raise ServiceError("unknown_capability", capability)
+        result, missing, sources = fn(request)
+        meta = tei.contract_block({}, [], ["v1.0 capability: labels carry the measured quality listed in get_provenance"])
+        meta["contract_version"] = "titan-ki/1.0 (served alongside " + tei.CONTRACT + ")"
+    env = _envelope(capability, _redact(request), result, missing, sources)
+    env.update(meta)
+    _log_call(env)
+    return env
 
 
 def main(argv=None):

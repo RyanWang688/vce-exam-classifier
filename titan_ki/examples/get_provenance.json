@@ -4,7 +4,7 @@
  },
  "response_trimmed": {
   "service": "titan-ki",
-  "api_version": "1.0.0",
+  "api_version": "1.1.0",
   "data_version": "tki-a9e80586751da787",
   "data_class": "real_derived",
   "capability": "get_provenance",
@@ -14,7 +14,7 @@
   "status": "ok",
   "result": {
    "data_version": "tki-a9e80586751da787",
-   "built": "2026-12-20T14:14:03Z",
+   "built": "2026-12-20T22:06:29Z",
    "inputs": {
     "cc1": {
      "catalog_entries": 487,
@@ -112,13 +112,14 @@
    },
    "generator": {
     "code_sha256": {
-     "build_all.py": "a693b07eb8f8d1da01b675f4df4582b3db6351a1d7e02a70e45c4842630de1ab",
+     "build_all.py": "25c478f5eb62917132355463bd3efaf5a484db78dc54244e41b100848cac929f",
      "common.py": "2cec4906f0b354ff9220c361cf49f960272ba8527fa110851dd6a347de4752a6",
      "corpus.py": "bb04c1ed92563a6917281ddae3409550f86c2df39dbe205220a38e5ef941214d",
      "curriculum.py": "3afa49eca7b81df440d5cd82d2809dcef93e238d8a2ae5feed3542e06dc12695",
      "knowledge.py": "e0ca891b3676bfc27cb148b9865245979121d8f91c13f2a45d6a5b8d06151630",
      "reports.py": "1006a969917e007ef70a95fdbfc496e5ad035c6f9d03c569e31e626899232c36",
-     "service.py": "c652485234462d9bfd1cbf0ba1e70b4b814efca2c72b1549c2b002481905d9eb",
+     "service.py": "5bb04ba6eaaa5511b4b779e6f936661987f6e19fa3291b464ef6c52ec1de7cd5",
+     "tei.py": "5a331a669e38bacea25a759005bc96666c4233db51ca3a2574e8530827422b5b",
      "vocab.py": "c452c2b68428c51f2361ee6b83be132e977e12bc483a0a94ba2c8870ac861541"
     }
    },
@@ -385,7 +386,85 @@
       "q3": 0.8125,
       "sd": 0.236
      },
-     "...": "5 more keys"
+     "mc_questions": {
+      "ci95_mean": [
+       20.0,
+       20.0
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 20,
+      "mean": 20.0,
+      "median": 20,
+      "min": 20,
+      "n": 6,
+      "q1": 20,
+      "q3": 20,
+      "sd": 0.0
+     },
+     "mean_observed_facility": {
+      "ci95_mean": [
+       0.4799,
+       0.566
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 0.5659636363636363,
+      "mean": 0.5258,
+      "median": 0.5317316666666667,
+      "min": 0.47985263157894736,
+      "n": 3,
+      "q1": 0.47985263157894736,
+      "q3": 0.5659636363636363,
+      "sd": 0.0434
+     },
+     "position_aos_marks_pooled": {
+      "first": {
+       "VCE.MM.U34.AOS1": 91,
+       "VCE.MM.U34.AOS2": 29,
+       "VCE.MM.U34.AOS3": 46,
+       "VCE.MM.U34.AOS4": 29
+      },
+      "last": {
+       "VCE.MM.U34.AOS1": 66,
+       "VCE.MM.U34.AOS3": 27,
+       "VCE.MM.U34.AOS4": 40
+      },
+      "middle": {
+       "VCE.MM.U34.AOS1": 24,
+       "VCE.MM.U34.AOS2": 14,
+       "VCE.MM.U34.AOS3": 73,
+       "VCE.MM.U34.AOS4": 41
+      }
+     },
+     "questions": {
+      "ci95_mean": [
+       24.3333,
+       25.0
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 25,
+      "mean": 24.6667,
+      "median": 25,
+      "min": 24,
+      "n": 6,
+      "q1": 24,
+      "q3": 25,
+      "sd": 0.5164
+     },
+     "total_marks": {
+      "ci95_mean": [
+       80.0,
+       80.0
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 80,
+      "mean": 80.0,
+      "median": 80,
+      "min": 80,
+      "n": 6,
+      "q1": 80,
+      "q3": 80,
+      "sd": 0.0
+     }
     },
     "missing_rate": 0.0,
     "official_constraints": {
@@ -406,6 +485,26 @@
    "manifest": "tki-a9e80586751da787",
    "sources": []
   },
-  "read_only": true
+  "read_only": true,
+  "contract_version": "titan-ki/1.0 (served alongside titan-exam-intelligence/v1)",
+  "source": {
+   "commit": "289f67e351a1ec3c037f9f76fa8128d77ffd6078",
+   "branch": "feature/titan-exam-intelligence",
+   "code_sha256": {
+    "service.py": "5bb04ba6eaaa5511b4b779e6f936661987f6e19fa3291b464ef6c52ec1de7cd5",
+    "tei.py": "5a331a669e38bacea25a759005bc96666c4233db51ca3a2574e8530827422b5b"
+   },
+   "code_matches_pinned_commit": false,
+   "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
+  },
+  "scope": {},
+  "data_quality": {
+   "labels": {},
+   "human_confirmed": false,
+   "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+   "flags": [
+    "v1.0 capability: labels carry the measured quality listed in get_provenance"
+   ]
+  }
  }
 }

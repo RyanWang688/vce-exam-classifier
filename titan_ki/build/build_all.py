@@ -43,7 +43,7 @@ def main():
     reports = [r for r in csv.DictReader(open(Path(a.reports) / "manifest.tsv", encoding="utf8"), delimiter="\t")]
     cat = json.load(open(a.catalog, encoding="utf8"))
     qm = json.load(open(DATA / "questions.json", encoding="utf8"))["manifest"]
-    code = {p.name: sha256_file(p) for p in sorted(list(HERE.glob("*.py")) + [HERE.parent / "service.py"])}
+    code = {p.name: sha256_file(p) for p in sorted(list(HERE.glob("*.py")) + [HERE.parent / "service.py", HERE.parent / "tei.py"])}
     data_version = "tki-" + hashlib.sha256(json.dumps({k: v["sha256"] for k, v in files.items()}, sort_keys=True).encode()).hexdigest()[:16]
     manifest = {
         "schema": "titan-ki/manifest/v1", "data_version": data_version, "data_class": "real_derived",

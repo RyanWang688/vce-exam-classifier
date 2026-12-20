@@ -7,7 +7,7 @@
  },
  "response_trimmed": {
   "service": "titan-ki",
-  "api_version": "1.0.0",
+  "api_version": "1.1.0",
   "data_version": "tki-a9e80586751da787",
   "data_class": "real_derived",
   "capability": "get_cognitive_structure",
@@ -146,7 +146,16 @@
        ]
       }
      ],
-     "...": "1 more keys"
+     "quality": {
+      "confidence": 1,
+      "crop_flags": 0,
+      "human_confirmed": false,
+      "marks_mismatch": false,
+      "review_reasons": 0,
+      "stem_damaged": false,
+      "text_garble_per_100_chars": 0.0,
+      "text_usable": true
+     }
     },
     {
      "id": "tq:14413c19382d:SectionB:2",
@@ -294,7 +303,16 @@
        ]
       }
      ],
-     "...": "1 more keys"
+     "quality": {
+      "confidence": 1,
+      "crop_flags": 0,
+      "human_confirmed": false,
+      "marks_mismatch": false,
+      "review_reasons": 1,
+      "stem_damaged": false,
+      "text_garble_per_100_chars": 0.0,
+      "text_usable": true
+     }
     }
    ]
   },
@@ -303,6 +321,26 @@
    "manifest": "tki-a9e80586751da787",
    "sources": []
   },
-  "read_only": true
+  "read_only": true,
+  "contract_version": "titan-ki/1.0 (served alongside titan-exam-intelligence/v1)",
+  "source": {
+   "commit": "289f67e351a1ec3c037f9f76fa8128d77ffd6078",
+   "branch": "feature/titan-exam-intelligence",
+   "code_sha256": {
+    "service.py": "5bb04ba6eaaa5511b4b779e6f936661987f6e19fa3291b464ef6c52ec1de7cd5",
+    "tei.py": "5a331a669e38bacea25a759005bc96666c4233db51ca3a2574e8530827422b5b"
+   },
+   "code_matches_pinned_commit": false,
+   "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
+  },
+  "scope": {},
+  "data_quality": {
+   "labels": {},
+   "human_confirmed": false,
+   "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+   "flags": [
+    "v1.0 capability: labels carry the measured quality listed in get_provenance"
+   ]
+  }
  }
 }

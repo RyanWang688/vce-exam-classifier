@@ -610,5 +610,18 @@
   },
   "verdict": "PASSED (precision up, recall equal); the gain is small",
   "pooled_trial_estimate_note": "rounds 10 and 11 together put object F1 on trial papers at roughly 0.68-0.75"
+ },
+ "tei_v1_calibration": {
+  "file": "docs/eval/titan_ki/tei_calibration.json",
+  "conformance_trials_within_real_variation": {
+   "E1": "11/12",
+   "E2": "7/12"
+  },
+  "originality": {
+   "copy_top1": "59/60",
+   "genuine_item_medium_rate": "7/60",
+   "seed": 20261221
+  },
+  "note": "descriptive calibration on real papers, not a pre-registered accuracy test"
  }
 }

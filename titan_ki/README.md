@@ -1,4 +1,4 @@
-# titan-ki — TITAN Exam Knowledge Service (v1, read-only)
+# titan-ki — TITAN Exam Knowledge Service (API 1.1, contract titan-exam-intelligence/v1, read-only)
 
 TITAN's knowledge infrastructure for the three-engine platform. It tells ATHENA and NEXUS
 what VCE mathematics examines, how real papers are structured, where students actually lose
@@ -25,7 +25,27 @@ Standard library only (Python 3.11+). No fixed paths: data is read from `titan_k
 or `$TITAN_KI_DATA`. Pin a commit and data version (`PIN.json`) and load through
 `titan_ki/client.py`, which extracts with `git archive` and refuses a data-version mismatch.
 
-## Capabilities
+## Contract: titan-exam-intelligence/v1
+
+Seven capabilities form the OLYMPUS contract (`titan_ki/tei.py`, schema
+`titan_ki/schemas/titan-exam-intelligence.v1.schema.json`, guide
+`docs/handoff/TITAN_EXAM_INTELLIGENCE_V1_GUIDE.md`):
+
+| capability | what it returns |
+|---|---|
+| `get_curriculum` | Study Design nodes, key knowledge and skills, typical year level, paragraph locators |
+| `get_exam_spec` | official exam specification: time, marks, sections, technology, formula sheet |
+| `get_exam_blueprint` | official hard requirements kept apart from historical preferences, with every real paper's profile |
+| `get_difficulty_evidence` | real facility (v1.0 fields kept) plus coverage, confidence and usage rules |
+| `get_question_design_priors` | object combinations, cognitive tasks, context, dependency structure (lower bound), label quality |
+| `check_blueprint_conformance` | official violations vs outside-historical-range findings, calibrated on real papers |
+| `check_originality_risk` | text + structure + solution-path closeness to real items; evidence only |
+
+Every envelope adds `contract_version`, `source` (pinned commit and code hashes), `scope` and
+`data_quality` (measured precision/recall, `human_confirmed: false`) to the v1.0 fields.
+`TITAN_KI_CALL_LOG=<file.jsonl>` records each call (hashes only, no request text).
+
+## Capabilities (v1.0, still served)
 
 | capability | what it returns | evidence class |
 |---|---|---|

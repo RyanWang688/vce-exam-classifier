@@ -50,7 +50,13 @@
     "get_marking_patterns",
     "check_source_similarity",
     "get_provenance",
-    "suggest_question_structures"
+    "suggest_question_structures",
+    "get_curriculum",
+    "get_exam_spec",
+    "get_exam_blueprint",
+    "get_question_design_priors",
+    "check_blueprint_conformance",
+    "check_originality_risk"
    ]
   },
   "request": {

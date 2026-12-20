@@ -1,5 +1,7 @@
 # TITAN → ATHENA / NEXUS: titan-ki v1 integration handoff
 
+> Superseded for integration by `docs/handoff/TITAN_EXAM_INTELLIGENCE_V1_GUIDE.md` (contract titan-exam-intelligence/v1). This file keeps the round-2 history.
+
 Status: titan-ki v1 accepted as the knowledge-service integration baseline (c0a6d3e). This
 document is the delivery for round 2. Production HOLD. TITAN does not edit ATHENA or NEXUS
 trees; every change on their side below is a request.

@@ -486,3 +486,58 @@ Production Status：**HOLD**。
 | 难度信号（NEXUS LOYO） | 389 条记录 | ρ 0.36（构造题 0.38） | — | 只是信号，不是难度模型 |
 
 **人工复核包**：`D:/workshop/vce-titan-ki/work/review-pack.html`，仅在本地，因含 Dev 原文而不提交。共 259 项，覆盖第 6 到第 11 轮的裁定，可逐项选择同意、不同意或不确定，并导出 JSON。人工结论回来后，上表的数字才能去掉"待复核"。
+
+## T15. titan-exam-intelligence/v1 正式知识服务（OLYMPUS 合同）
+
+按 PROJECT OLYMPUS — TITAN FINAL KNOWLEDGE SERVICE 指令交付。基线 1f5b99f。数据版本 `tki-a9e80586751da787`：重建后逐字节一致，数据未变。
+
+**接口。** 新增 7 个能力，与原 12 个并存，都通过同一个 `service.call` 调用：
+- `get_curriculum`
+- `get_exam_spec`
+- `get_exam_blueprint`
+- `get_difficulty_evidence`（扩展原能力，原字段全部保留）
+- `get_question_design_priors`
+- `check_blueprint_conformance`
+- `check_originality_risk`
+
+每个响应在原信封上增加 `contract_version`、`source`（PIN 提交和代码哈希）、`scope` 和 `data_quality`（各类标签实测的精确率/召回率，`human_confirmed: false`）。JSON Schema 在 `titan_ki/schemas/titan-exam-intelligence.v1.schema.json`。
+
+**与 OLYMPUS 兼容。** 我用 `git archive` 只读取出 Codex 的 `pie/olympus`（e912553），导入它自己的 `knowledge.py`，只替换 `connect()`，不往 ATHENA-Olympus 缓存写任何东西。结果：
+- 原有的 `acquire()` 在新包上照常通过；
+- 7 个新能力全部通过 OLYMPUS 的 `query()` 信封校验；
+- 共记录 35 次调用（`olympus_calls.jsonl`，只含哈希，不含请求文本）。
+
+这是 TITAN 运行 Codex 的代码，还不是 Codex 自己发起的调用。
+
+**Methods 考试蓝图。** 文件：`methods_blueprint_E1.json`、`methods_blueprint_E2.json`。
+- 官方硬性要求逐条标出 VCAA 考试规格文档的段落位置；
+- 历史偏好给出 6 份真实 VCAA 卷（sd2023，2023–2026，含 main 和 NHT）的 [min, max] 和中位数，并附每份卷的完整画像，保留卷与卷之间的真实差异。例如 Exam 2 带图分值占比在 0.18 到 0.81 之间；
+- 规格本身没有规定知识领域权重、题量、图形使用和认知比例，这一点已明确写出。
+
+**校准。** 详见 `tei_calibration.json`。
+- 合规检查（留一法：每份真实卷对照其余 5 份）：
+  - 真实卷本身也会出现 Exam 1 0–6 个、Exam 2 1–3 个警告；
+  - 所以判定改为“警告数和领域分值偏差都不超过最差的真实卷”。
+  - 商业模拟卷落在真实卷范围内的比例：Exam 2 是 7/12，有一定区分力；Exam 1 是 11/12，几乎没有区分力。
+- “各知识领域都覆盖”这一官方条款依赖领域标签。TITAN 的标签在真实的 2026 NHT Exam 1 上漏了 AOS2，所以这一条降级为“需确认”，不直接判违规。
+- 原创性检查（VCAA 题 60 道，种子 20261221）：
+  - 原题结构被复制时，59/60 能把原题排在第一位；
+  - 真题拿去和语料库其余部分比，仅凭结构就有 7/60 被判为 medium，这就是误报基线；
+  - 判为 low 不等于原创性通过。
+
+**难度证据。** Methods 共 397 条，其中 exact 389 条、medium 6 条、未匹配 2 条。按年份、场次和试卷列出覆盖情况。规则认知特征对 facility 的区分很弱：有无某一特征，均值差不超过约 0.05。
+
+**依赖关系。** 召回率仍只有 0.20，没有重新调规则。所有依赖统计都标为下界、低置信度；“没检测到依赖”不等于“没有依赖”。
+
+**A/B/C。** 预登记文件 `abc_v2_prereg.json`，TITAN 评分器 `validate/abc_score.py`。
+- 生成由 Codex 的统一系统完成，需要 Codex 确认后才能开跑；
+- 核心检验：在同一种子下，B 与 A 的逐题规划距离必须大于 A 自身不同种子之间的距离；
+- 拿真实卷当替身做空跑：A 自身种子间 0.74，A 对 B 0.71，没有误报“决策改变”。
+
+**尚未完成。**
+- Codex 自己发起的调用记录；
+- 三组实验的实际出卷；
+- 完整 120 分考试的联合验收；
+- 人工复核（PENDING_HUMAN_REVIEW）。
+
+Production Status: HOLD。

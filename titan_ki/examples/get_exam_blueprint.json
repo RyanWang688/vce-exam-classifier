@@ -1,0 +1,545 @@
+{
+ "request": {
+  "subject": "MM",
+  "exam": "2"
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.1.0",
+  "data_version": "tki-a9e80586751da787",
+  "data_class": "real_derived",
+  "capability": "get_exam_blueprint",
+  "request": {
+   "subject": "MM",
+   "exam": "2"
+  },
+  "status": "ok",
+  "result": {
+   "subject": "MM",
+   "exam": "2",
+   "official_requirements": [
+    {
+     "id": "total_marks",
+     "value": 80,
+     "para": 29
+    },
+    {
+     "id": "writing_minutes",
+     "value": 120,
+     "para": 7
+    },
+    {
+     "id": "reading_minutes",
+     "value": 15,
+     "para": 7
+    },
+    "... 6 more"
+   ],
+   "historical_preferences": {
+    "status": "historical_statistics_not_requirements",
+    "reference": "VCAA Mathematical Methods sd2023 papers in the authorised Dev corpus (main and NHT sittings)",
+    "papers": 6,
+    "envelope": {
+     "total_marks": {
+      "n": 6,
+      "min": 80,
+      "max": 80,
+      "mean": 80.0,
+      "median": 80.0
+     },
+     "questions": {
+      "n": 6,
+      "min": 24,
+      "max": 25,
+      "mean": 24.6667,
+      "median": 25.0
+     },
+     "mc_questions": {
+      "n": 6,
+      "min": 20,
+      "max": 20,
+      "mean": 20.0,
+      "median": 20.0
+     },
+     "cr_questions": {
+      "n": 6,
+      "min": 4,
+      "max": 5,
+      "mean": 4.6667,
+      "median": 5.0
+     },
+     "mark_share_with_figure": {
+      "n": 6,
+      "min": 0.175,
+      "max": 0.8125,
+      "mean": 0.5896,
+      "median": 0.6125
+     },
+     "mark_share_context": {
+      "n": 6,
+      "min": 0.3125,
+      "max": 0.5,
+      "mean": 0.4229,
+      "median": 0.425
+     },
+     "mark_share_multi_step": {
+      "n": 6,
+      "min": 0.1375,
+      "max": 0.5625,
+      "mean": 0.3208,
+      "median": 0.3063
+     },
+     "cr_mean_longest_dependency_chain": {
+      "n": 6,
+      "min": 0.4,
+      "max": 1.6,
+      "mean": 0.7833,
+      "median": 0.6
+     },
+     "cr_mean_leaf_parts": {
+      "n": 6,
+      "min": 7.4,
+      "max": 9.5,
+      "mean": 8.1083,
+      "median": 7.8
+     },
+     "cr_max_marks_question": {
+      "n": 6,
+      "min": 13,
+      "max": 19,
+      "mean": 15.8333,
+      "median": 15.5
+     },
+     "distinct_tasks": {
+      "n": 6,
+      "min": 7,
+      "max": 9,
+      "mean": 8.1667,
+      "median": 8.5
+     },
+     "top_task_question_share": {
+      "n": 6,
+      "min": 0.8,
+      "max": 0.8333,
+      "mean": 0.8111,
+      "median": 0.8
+     },
+     "aos_mark_share": {
+      "VCE.MM.U34.AOS1": {
+       "n": 6,
+       "min": 0.225,
+       "max": 0.3625,
+       "mean": 0.2812,
+       "median": 0.275
+      },
+      "VCE.MM.U34.AOS2": {
+       "n": 6,
+       "min": 0.0625,
+       "max": 0.15,
+       "mean": 0.1104,
+       "median": 0.1187
+      },
+      "VCE.MM.U34.AOS3": {
+       "n": 6,
+       "min": 0.3,
+       "max": 0.4625,
+       "mean": 0.3875,
+       "median": 0.4
+      },
+      "VCE.MM.U34.AOS4": {
+       "n": 6,
+       "min": 0.1875,
+       "max": 0.2625,
+       "mean": 0.2208,
+       "median": 0.2125
+      }
+     },
+     "cognitive_mark_share": {
+      "direct_recall": {
+       "n": 6,
+       "min": 0.1,
+       "max": 0.175,
+       "mean": 0.1479,
+       "median": 0.1562
+      },
+      "hidden_condition": {
+       "n": 6,
+       "min": 0.5625,
+       "max": 0.85,
+       "mean": 0.7292,
+       "median": 0.7312
+      },
+      "interpretation": {
+       "n": 6,
+       "min": 0.0,
+       "max": 0.3375,
+       "mean": 0.1417,
+       "median": 0.15
+      },
+      "inverse_reasoning": {
+       "n": 6,
+       "min": 0.5125,
+       "max": 0.825,
+       "mean": 0.6792,
+       "median": 0.6938
+      },
+      "modelling": {
+       "n": 6,
+       "min": 0.2375,
+       "max": 0.4875,
+       "mean": 0.3792,
+       "median": 0.3875
+      },
+      "multi_step": {
+       "n": 6,
+       "min": 0.1375,
+       "max": 0.5625,
+       "mean": 0.3208,
+       "median": 0.3063
+      },
+      "parameter_analysis": {
+       "n": 6,
+       "min": 0.4625,
+       "max": 0.8375,
+       "mean": 0.6583,
+       "median": 0.65
+      },
+      "procedural": {
+       "n": 6,
+       "min": 0.1875,
+       "max": 0.65,
+       "mean": 0.4438,
+       "median": 0.4562
+      },
+      "reasoning": {
+       "n": 6,
+       "min": 0.2875,
+       "max": 0.75,
+       "mean": 0.5208,
+       "median": 0.55
+      },
+      "representation_transfer": {
+       "n": 6,
+       "min": 0.3375,
+       "max": 0.75,
+       "mean": 0.5521,
+       "median": 0.5813
+      }
+     }
+    },
+    "how_to_use": [
+     "treat [min, max] across real papers as the plausible envelope; do not target the mean",
+     "real papers differ: see per_paper; a candidate matching every mean would be atypical",
+     "n is 6 papers; ranges are wide and will widen with more sittings"
+    ]
+   },
+   "per_paper": [
+    {
+     "paper": "14413c19382d",
+     "year": 2023,
+     "sitting": "main",
+     "metrics": {
+      "total_marks": 80,
+      "questions": 25,
+      "mc_questions": 20,
+      "cr_questions": 5,
+      "mark_share_with_figure": 0.6,
+      "mark_share_context": 0.5,
+      "mark_share_multi_step": 0.275,
+      "cr_mean_longest_dependency_chain": 1.6,
+      "aos_mark_share": {
+       "VCE.MM.U34.AOS1": 0.2625,
+       "VCE.MM.U34.AOS2": 0.15,
+       "VCE.MM.U34.AOS3": 0.3625,
+       "VCE.MM.U34.AOS4": 0.225
+      },
+      "cognitive_mark_share": {
+       "direct_recall": 0.15,
+       "hidden_condition": 0.85,
+       "interpretation": 0.15,
+       "inverse_reasoning": 0.825,
+       "modelling": 0.4875,
+       "multi_step": 0.275,
+       "parameter_analysis": 0.825,
+       "procedural": 0.4875,
+       "reasoning": 0.2875,
+       "representation_transfer": 0.6
+      },
+      "distinct_tasks": 9,
+      "top_task_question_share": 0.8,
+      "cr_mean_leaf_parts": 7.6,
+      "cr_max_marks_question": 15,
+      "areas_covered": [
+       "VCE.MM.U34.AOS1",
+       "VCE.MM.U34.AOS2",
+       "VCE.MM.U34.AOS3",
+       "... 1 more"
+      ]
+     }
+    },
+    {
+     "paper": "ad7ac2359916",
+     "year": 2023,
+     "sitting": "nht",
+     "metrics": {
+      "total_marks": 80,
+      "questions": 25,
+      "mc_questions": 20,
+      "cr_questions": 5,
+      "mark_share_with_figure": 0.175,
+      "mark_share_context": 0.3125,
+      "mark_share_multi_step": 0.4625,
+      "cr_mean_longest_dependency_chain": 0.6,
+      "aos_mark_share": {
+       "VCE.MM.U34.AOS1": 0.2875,
+       "VCE.MM.U34.AOS3": 0.45,
+       "VCE.MM.U34.AOS4": 0.1875,
+       "VCE.MM.U34.AOS2": 0.075
+      },
+      "cognitive_mark_share": {
+       "direct_recall": 0.1625,
+       "hidden_condition": 0.5625,
+       "interpretation": 0.3375,
+       "inverse_reasoning": 0.6125,
+       "modelling": 0.3,
+       "multi_step": 0.4625,
+       "parameter_analysis": 0.525,
+       "procedural": 0.2875,
+       "reasoning": 0.5,
+       "representation_transfer": 0.3375
+      },
+      "distinct_tasks": 7,
+      "top_task_question_share": 0.8,
+      "cr_mean_leaf_parts": 7.4,
+      "cr_max_marks_question": 16,
+      "areas_covered": [
+       "VCE.MM.U34.AOS1",
+       "VCE.MM.U34.AOS2",
+       "VCE.MM.U34.AOS3",
+       "... 1 more"
+      ]
+     }
+    },
+    {
+     "paper": "1449adba0a54",
+     "year": 2024,
+     "sitting": "main",
+     "metrics": {
+      "total_marks": 80,
+      "questions": 25,
+      "mc_questions": 20,
+      "cr_questions": 5,
+      "mark_share_with_figure": 0.5125,
+      "mark_share_context": 0.5,
+      "mark_share_multi_step": 0.1375,
+      "cr_mean_longest_dependency_chain": 0.6,
+      "aos_mark_share": {
+       "VCE.MM.U34.AOS1": 0.3625,
+       "VCE.MM.U34.AOS3": 0.3125,
+       "VCE.MM.U34.AOS4": 0.2625,
+       "VCE.MM.U34.AOS2": 0.0625
+      },
+      "cognitive_mark_share": {
+       "direct_recall": 0.175,
+       "hidden_condition": 0.8,
+       "interpretation": 0.15,
+       "inverse_reasoning": 0.5625,
+       "modelling": 0.475,
+       "multi_step": 0.1375,
+       "parameter_analysis": 0.4625,
+       "procedural": 0.65,
+       "reasoning": 0.6125,
+       "representation_transfer": 0.575
+      },
+      "distinct_tasks": 9,
+      "top_task_question_share": 0.8,
+      "cr_mean_leaf_parts": 7.4,
+      "cr_max_marks_question": 15,
+      "areas_covered": [
+       "VCE.MM.U34.AOS1",
+       "VCE.MM.U34.AOS2",
+       "VCE.MM.U34.AOS3",
+       "... 1 more"
+      ]
+     }
+    },
+    "... 3 more"
+   ],
+   "cognitive_by_question_type": {
+    "extended response": {
+     "questions": 26,
+     "marks": {
+      "n": 26,
+      "min": 10,
+      "max": 19,
+      "mean": 12.9615,
+      "median": 13.0
+     },
+     "cognitive_rate": {
+      "procedural": 0.538,
+      "multi_step": 0.462,
+      "representation_transfer": 0.692,
+      "parameter_analysis": 0.808,
+      "modelling": 0.5,
+      "reasoning": 0.654,
+      "interpretation": 0.154,
+      "inverse_reasoning": 0.846
+     },
+     "figure_rate": 0.731
+    },
+    "multiple choice": {
+     "questions": 112,
+     "marks": {
+      "n": 112,
+      "min": 1,
+      "max": 1,
+      "mean": 1.0,
+      "median": 1.0
+     },
+     "cognitive_rate": {
+      "procedural": 0.054,
+      "multi_step": 0.0,
+      "representation_transfer": 0.036,
+      "parameter_analysis": 0.268,
+      "modelling": 0.098,
+      "reasoning": 0.0,
+      "interpretation": 0.0,
+      "inverse_reasoning": 0.161
+     },
+     "figure_rate": 0.205
+    }
+   },
+   "cross_topic_synthesis": {
+    "cr_questions": 26,
+    "share_spanning_2plus_areas": 0.808,
+    "share_spanning_3plus_areas": 0.5,
+    "share_with_detected_dependency": 0.654,
+    "dependency_note": "detected edges are a lower bound; an undetected edge is NOT evidence of independence (recall about 0.2)"
+   },
+   "time_and_burden": {
+    "minutes_per_mark": 1.5,
+    "by_section": [
+     {
+      "section": "A",
+      "marks": 20,
+      "budget_minutes_at_uniform_rate": 30.0,
+      "note": "MC items are 1 mark each; uniform-rate budget is a planning figure, not an official allocation"
+     },
+     {
+      "section": "B",
+      "marks": 60,
+      "budget_minutes_at_uniform_rate": 90.0
+     }
+    ],
+    "constructed_response_marks": 60,
+    "cr_questions_range": [
+     4,
+     5
+    ],
+    "cr_marks_per_question_range": [
+     12.0,
+     15.0
+    ]
+   }
+  },
+  "missing": [
+   {
+    "field": "official_area_weights",
+    "reason": "the specification sets no area-of-study mark split"
+   }
+  ],
+  "provenance": {
+   "manifest": "tki-a9e80586751da787",
+   "sources": [
+    {
+     "report": "MM-spec",
+     "sha256": "2bfa57f43960e5af74d452642ed077891cad923d1430d0ac0957e88262951e54",
+     "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-04/mathmethods-specs-w.docx"
+    }
+   ]
+  },
+  "read_only": true,
+  "contract_version": "titan-exam-intelligence/v1",
+  "source": {
+   "commit": "289f67e351a1ec3c037f9f76fa8128d77ffd6078",
+   "branch": "feature/titan-exam-intelligence",
+   "code_sha256": {
+    "service.py": "5bb04ba6eaaa5511b4b779e6f936661987f6e19fa3291b464ef6c52ec1de7cd5",
+    "tei.py": "5a331a669e38bacea25a759005bc96666c4233db51ca3a2574e8530827422b5b"
+   },
+   "code_matches_pinned_commit": false,
+   "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
+  },
+  "scope": {
+   "subject": "MM",
+   "exam": "2",
+   "stratum": "vcaa_official",
+   "curriculum_era": "sd2023"
+  },
+  "data_quality": {
+   "labels": {
+    "area_of_study": {
+     "confidence": "medium",
+     "note": "TITAN classifier topic mapped to area of study; per-part where marks allow"
+    },
+    "math_objects": {
+     "vcaa": {
+      "precision": 0.795,
+      "recall": 0.742,
+      "round": "round6_objects_test",
+      "parts": 40
+     },
+     "trial": {
+      "precision": 0.768,
+      "recall": 0.729,
+      "round": "round11_trial_objects_test",
+      "parts": 40
+     },
+     "confidence": "medium"
+    },
+    "part_dependency_edges": {
+     "precision": 0.545,
+     "recall": 0.2,
+     "round": "round4_independent_test",
+     "questions": 20,
+     "confidence": "low",
+     "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence"
+    },
+    "parameter_analysis": {
+     "precision": 0.625,
+     "recall": 0.556,
+     "round": "round9_cognitive_test",
+     "confidence": "low"
+    },
+    "modelling": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "round": "round9_cognitive_test",
+     "confidence": "low",
+     "semantics": "flag present is usually right; absence is weak evidence"
+    },
+    "inverse_reasoning": {
+     "precision": 0.5,
+     "recall": 0.5,
+     "round": "round9_cognitive_test",
+     "confidence": "low"
+    },
+    "tasks": {
+     "confidence": "medium",
+     "note": "command-word rules; not separately validated after titan-rules-v3"
+    },
+    "figure_presence": {
+     "confidence": "high",
+     "note": "parser figure count; figure roles are rules"
+    }
+   },
+   "human_confirmed": false,
+   "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+   "flags": [
+    "historical envelope from 6 papers per exam",
+    "cognitive shares are rule labels (low confidence)",
+    "dependency chain metrics are lower bounds"
+   ]
+  }
+ }
+}
