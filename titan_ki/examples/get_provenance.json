@@ -14,7 +14,7 @@
   "status": "ok",
   "result": {
    "data_version": "tki-a9e80586751da787",
-   "built": "2026-12-20T22:11:44Z",
+   "built": "2026-12-20T22:14:01Z",
    "inputs": {
     "cc1": {
      "catalog_entries": 487,
@@ -118,7 +118,7 @@
      "curriculum.py": "3afa49eca7b81df440d5cd82d2809dcef93e238d8a2ae5feed3542e06dc12695",
      "knowledge.py": "e0ca891b3676bfc27cb148b9865245979121d8f91c13f2a45d6a5b8d06151630",
      "reports.py": "1006a969917e007ef70a95fdbfc496e5ad035c6f9d03c569e31e626899232c36",
-     "service.py": "ef8fd33b0b7c865618d6a4c77d82877a79b9b6821446988e7bf1766c0410ec91",
+     "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
      "tei.py": "5a331a669e38bacea25a759005bc96666c4233db51ca3a2574e8530827422b5b",
      "vocab.py": "c452c2b68428c51f2361ee6b83be132e977e12bc483a0a94ba2c8870ac861541"
     }
@@ -488,10 +488,10 @@
   "read_only": true,
   "contract_version": "titan-ki/1.0 (served alongside titan-exam-intelligence/v1)",
   "source": {
-   "commit": "4d197e134c28604f2f8d61c0e7c63cefee44e0f3",
+   "commit": "f6ac848b687a5ae6025587e624a4db94cbb804dd",
    "branch": "feature/titan-exam-intelligence",
    "code_sha256": {
-    "service.py": "ef8fd33b0b7c865618d6a4c77d82877a79b9b6821446988e7bf1766c0410ec91",
+    "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
     "tei.py": "5a331a669e38bacea25a759005bc96666c4233db51ca3a2574e8530827422b5b"
    },
    "code_matches_pinned_commit": true,

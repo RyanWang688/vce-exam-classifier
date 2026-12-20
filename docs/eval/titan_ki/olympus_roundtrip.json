@@ -158,10 +158,10 @@
   "branch": "feature/titan-exam-intelligence",
   "code_matches_pinned_commit": true,
   "code_sha256": {
-   "service.py": "ef8fd33b0b7c865618d6a4c77d82877a79b9b6821446988e7bf1766c0410ec91",
+   "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
    "tei.py": "5a331a669e38bacea25a759005bc96666c4233db51ca3a2574e8530827422b5b"
   },
-  "commit": "4d197e134c28604f2f8d61c0e7c63cefee44e0f3",
+  "commit": "f6ac848b687a5ae6025587e624a4db94cbb804dd",
   "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
  }
 }
