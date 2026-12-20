@@ -1,0 +1,38 @@
+{
+  "version": "olympus-qualification/1",
+  "baseline": "30687c55c5222d9b59a67db936e91473b29d5148",
+  "titan": "9a4711cb965dbcb6cc779ad46d0a2ea840eec766",
+  "code": "f6ac848b687a5ae6025587e624a4db94cbb804dd",
+  "data": "tki-a9e80586751da787",
+  "api": "1.1.0",
+  "knowledge": "titan-exam-intelligence/v1",
+  "nexus": "b10ce192a441e6aa6f1b2d19adb42351bbc8e6d4",
+  "math": "nexus-math-service/v1",
+  "student": "student-problem-input/v2",
+  "uv_blob": "9b64ea092abd2e94785f40ada598549e157cf1fa",
+  "python": "3.13.18",
+  "sympy": "1.14.0",
+  "pydantic": "2.14.4",
+  "typst": "0.14.2",
+  "z3": "5.5.0.0",
+  "pdf": "2.3",
+  "curriculum": "vcaa-mathematics-sd-2023-2027",
+  "study": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84",
+  "spec": "2bfa57f43960e5af74d452642ed077891cad923d1430d0ac0957e88262951e54",
+  "seeds": [
+    5549,
+    9445,
+    9371,
+    5943,
+    9654
+  ],
+  "exhibit": 5549,
+  "arms": {
+    "A": "Current engine versions, unconditioned 7-question and original MC/ER planner. Authoring control only.",
+    "B": "TITAN priors, compositional MC, calibration and new short investigation. Authoring control only.",
+    "C": "B plus NEXUS difficulty-guided selection of written demand. Full pipeline on every seed."
+  },
+  "retry": "Keep all attempts. Allow one deterministic author retry at seed + 10000 on preflight or explicit author conflict only. Never select against independent scores.",
+  "metrics": "Both full-paper TITAN leave-one-out limits must pass. Compare distinct task and top-task share with six-paper historical envelopes. Report repeated structural fingerprints excluding numbers and wording against previous in arm, and solution-path and dependency sensitivity separately. No empirical across-paper originality cutoff available. Require reduced reuse vs A, zero high-risk items and external review. Compare written facility against same-exam observed official sd2023 support. Missing MC predictor or teacher time trial blocks difficulty qualification.",
+  "gate": "Each paper requires 120/120 independent, no missing evidence, no unresolved author proof, no unconfirmed reconstruction, real VCE review, HOLD. Internal exposed after first execution. No substitution of exhibit."
+}
