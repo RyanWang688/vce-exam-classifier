@@ -1136,7 +1136,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": false,
      "procedural": false,
@@ -1209,7 +1209,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": false,
      "procedural": false,
@@ -1271,7 +1271,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS4",
-    "cues": [],
+    "cues": [
+     "context"
+    ],
     "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
@@ -1284,7 +1286,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": false,
      "procedural": false,
@@ -1363,7 +1365,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -1439,7 +1441,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -1664,7 +1666,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -1725,7 +1727,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -1742,7 +1745,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -1802,7 +1805,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -1819,7 +1823,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -1892,7 +1896,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -1965,7 +1969,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -2333,7 +2337,8 @@
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
      "context",
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -2349,7 +2354,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -2412,7 +2417,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -2421,14 +2427,14 @@
      "circular"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -2653,7 +2659,7 @@
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
      "parameter_analysis": false,
@@ -2718,7 +2724,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -2728,14 +2735,14 @@
      "optimisation"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -3331,7 +3338,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -3340,14 +3348,14 @@
      "polynomial"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -3929,7 +3937,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": true,
@@ -4172,7 +4181,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -4249,7 +4258,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -4327,7 +4336,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -4408,7 +4417,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -4485,7 +4494,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -4547,7 +4556,8 @@
     "cues": [
      "approximate_answer",
      "domain_condition",
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -4566,7 +4576,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -4647,7 +4657,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -4728,7 +4738,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -4807,7 +4817,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -4884,7 +4894,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -4963,7 +4973,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -5025,6 +5035,7 @@
     "cues": [
      "approximate_answer",
      "graph_reference",
+     "parameter",
      "table_reference"
     ],
     "dependency_in_degree": 2,
@@ -5044,7 +5055,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -5127,7 +5138,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -5207,7 +5218,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -5268,7 +5279,8 @@
     "area_of_study": "VCE.MM.U34.AOS4",
     "cues": [
      "approximate_answer",
-     "context"
+     "context",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -5285,7 +5297,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -5365,7 +5377,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -5445,7 +5457,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -5524,7 +5536,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -5603,7 +5615,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -5682,7 +5694,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -5744,7 +5756,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS4",
     "cues": [
-     "approximate_answer"
+     "approximate_answer",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": false,
@@ -5763,7 +5776,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -5839,7 +5852,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -5899,7 +5912,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "approximate_answer"
+     "approximate_answer",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -5917,7 +5931,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -5977,7 +5991,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
@@ -5993,7 +6009,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -6052,7 +6068,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
@@ -6069,7 +6087,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -6128,7 +6146,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
@@ -6146,7 +6166,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -6206,7 +6226,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 2,
     "has_figure": true,
@@ -6225,7 +6246,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -6286,7 +6307,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
@@ -6304,7 +6327,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -6364,7 +6387,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
@@ -6381,7 +6406,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -6745,7 +6770,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
@@ -6759,7 +6786,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -7206,7 +7233,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -7267,7 +7294,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -7282,7 +7310,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -7358,7 +7386,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -7432,7 +7460,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -7509,7 +7537,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -7579,10 +7607,10 @@
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -7641,7 +7669,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
@@ -7652,10 +7682,10 @@
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -7729,10 +7759,10 @@
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -7806,10 +7836,10 @@
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -7881,10 +7911,10 @@
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -7954,10 +7984,10 @@
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -8018,7 +8048,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -8032,10 +8063,10 @@
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -8639,7 +8670,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -8647,14 +8679,14 @@
      "polynomial"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -9264,7 +9296,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS2",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -9272,14 +9305,14 @@
      "polynomial"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -9672,7 +9705,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -9746,7 +9779,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -9820,7 +9853,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -9895,7 +9928,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -9972,7 +10005,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -10033,7 +10066,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": true,
@@ -10050,7 +10084,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -11217,7 +11251,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS4",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -11702,7 +11737,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -11776,7 +11811,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -11852,7 +11887,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -11925,7 +11960,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -12001,7 +12036,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -12062,7 +12097,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
@@ -12079,7 +12116,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -12772,7 +12809,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -12833,7 +12870,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [],
@@ -12845,7 +12884,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -12998,7 +13037,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -13059,7 +13098,8 @@
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
      "domain_condition",
-     "explicit_dependency"
+     "explicit_dependency",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": false,
@@ -13075,7 +13115,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -13676,9 +13716,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": false
@@ -13751,9 +13791,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": false
@@ -13829,9 +13869,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": false
@@ -13905,7 +13945,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -13978,7 +14018,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -14042,7 +14082,8 @@
     "cues": [
      "context",
      "domain_condition",
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -14058,7 +14099,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -14195,7 +14236,9 @@
    "facility_method": "keyed_option_share",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS4",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
@@ -14204,14 +14247,14 @@
      "power_function"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -14368,7 +14411,7 @@
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
      "parameter_analysis": false,
@@ -14433,7 +14476,9 @@
    "facility_method": "keyed_option_share",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "context"
+    ],
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
@@ -14441,12 +14486,12 @@
      "kinematics"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": false,
@@ -14820,7 +14865,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -14828,14 +14874,14 @@
      "circular"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -14896,7 +14942,9 @@
    "facility_method": "keyed_option_share",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
@@ -14904,14 +14952,14 @@
      "polynomial"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -14974,7 +15022,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -14982,14 +15031,14 @@
      "polynomial"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -15591,7 +15640,9 @@
    "facility_method": "keyed_option_share",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
@@ -15599,14 +15650,14 @@
      "piecewise"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -15681,7 +15732,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -15756,7 +15807,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -15816,7 +15867,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [],
@@ -15830,7 +15883,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -15905,7 +15958,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -15984,7 +16037,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -16044,7 +16097,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS2",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -16061,7 +16115,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -16358,7 +16412,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
@@ -16611,9 +16667,9 @@
      "hidden_condition": true,
      "interpretation": true,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -16689,9 +16745,9 @@
      "hidden_condition": true,
      "interpretation": true,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -16750,7 +16806,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
@@ -16765,9 +16823,9 @@
      "hidden_condition": true,
      "interpretation": true,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -16842,9 +16900,9 @@
      "hidden_condition": true,
      "interpretation": true,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -16922,9 +16980,9 @@
      "hidden_condition": true,
      "interpretation": true,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -16985,7 +17043,8 @@
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
      "approximate_answer",
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": true,
@@ -16999,9 +17058,9 @@
      "hidden_condition": true,
      "interpretation": true,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -17063,6 +17122,7 @@
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
      "approximate_answer",
+     "context",
      "table_reference"
     ],
     "dependency_in_degree": 1,
@@ -17079,9 +17139,9 @@
      "hidden_condition": true,
      "interpretation": true,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -17142,6 +17202,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
+     "context",
      "table_reference"
     ],
     "dependency_in_degree": 3,
@@ -17160,9 +17221,9 @@
      "hidden_condition": true,
      "interpretation": true,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -17221,7 +17282,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
@@ -17236,9 +17299,9 @@
      "hidden_condition": true,
      "interpretation": true,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -17303,7 +17366,8 @@
      "approximate_answer",
      "context",
      "domain_condition",
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -17329,7 +17393,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -17409,7 +17473,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -17487,7 +17551,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -17567,7 +17631,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -17645,7 +17709,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -17725,7 +17789,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -17804,7 +17868,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -17883,7 +17947,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -17945,7 +18009,8 @@
     "area_of_study": "VCE.MM.U34.AOS4",
     "cues": [
      "approximate_answer",
-     "context"
+     "context",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -17966,7 +18031,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -18043,7 +18108,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -18120,7 +18185,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -18198,7 +18263,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -18277,7 +18342,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -18340,7 +18405,8 @@
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [
      "domain_condition",
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -18357,7 +18423,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -18418,7 +18484,8 @@
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [
      "approximate_answer",
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": true,
@@ -18438,7 +18505,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -18517,7 +18584,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -19105,7 +19172,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [
-     "context"
+     "context",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -19118,7 +19186,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -19193,7 +19261,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -19270,7 +19338,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -19348,7 +19416,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -19883,7 +19951,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -19957,7 +20025,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -20034,7 +20102,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -20109,7 +20177,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -20169,7 +20237,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -20177,14 +20246,14 @@
      "logarithmic"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -20779,21 +20848,23 @@
    "facility_method": "keyed_option_share",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
      "polynomial"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -21384,7 +21455,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -21392,14 +21464,14 @@
      "power_function"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -21685,7 +21757,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [],
@@ -21697,7 +21771,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -21768,7 +21842,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -21840,7 +21914,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -21914,7 +21988,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -21988,7 +22062,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -22064,7 +22138,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -22140,7 +22214,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -22216,7 +22290,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -22293,7 +22367,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -22374,7 +22448,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -22451,7 +22525,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -22526,7 +22600,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -22603,7 +22677,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -22681,7 +22755,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -22759,7 +22833,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -22836,7 +22910,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -22915,7 +22989,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -22977,7 +23051,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "approximate_answer"
+     "approximate_answer",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -22995,7 +23070,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -23057,7 +23132,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -23076,7 +23152,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -23156,7 +23232,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -23234,7 +23310,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -23310,7 +23386,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -23392,7 +23468,7 @@
      "inverse_reasoning": true,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -25354,7 +25430,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -25428,7 +25504,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -25502,7 +25578,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -25576,7 +25652,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -25637,7 +25713,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS2",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -25655,7 +25732,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -25733,7 +25810,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -25794,7 +25871,8 @@
     "area_of_study": "VCE.MM.U34.AOS4",
     "cues": [
      "domain_condition",
-     "exact_answer"
+     "exact_answer",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -25811,7 +25889,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -25889,7 +25967,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -25950,7 +26028,8 @@
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [
      "domain_condition",
-     "exact_answer"
+     "exact_answer",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -25967,7 +26046,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -26045,7 +26124,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -26121,7 +26200,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -26180,7 +26259,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
@@ -26196,7 +26277,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -26270,7 +26351,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -26332,7 +26413,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS4",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -26349,7 +26431,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -26424,7 +26506,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -26484,7 +26566,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS2",
     "cues": [
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -26500,7 +26583,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -26562,7 +26645,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS2",
     "cues": [
-     "explicit_dependency"
+     "explicit_dependency",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": false,
@@ -26578,7 +26662,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -27016,7 +27100,9 @@
    "facility_method": "keyed_option_share",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS4",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
@@ -27026,14 +27112,14 @@
      "power_function"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -27168,7 +27254,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -27178,14 +27265,14 @@
      "logarithmic"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -27400,7 +27487,9 @@
    "facility_method": "keyed_option_share",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
@@ -27409,14 +27498,14 @@
      "power_function"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -27479,7 +27568,8 @@
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [
      "domain_condition",
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -27487,14 +27577,14 @@
      "circular"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -28180,7 +28270,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -28257,7 +28347,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -28334,7 +28424,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -28409,7 +28499,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -28486,7 +28576,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -28549,7 +28639,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -28566,7 +28657,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -28626,7 +28717,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.MM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
@@ -28644,7 +28737,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -28708,7 +28801,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS2",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": true,
@@ -28725,7 +28819,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -28805,7 +28899,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -28882,7 +28976,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -28943,7 +29037,8 @@
     "area_of_study": "VCE.MM.U34.AOS2",
     "cues": [
      "approximate_answer",
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": true,
@@ -28961,7 +29056,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -29041,7 +29136,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -29121,7 +29216,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -29182,7 +29277,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS2",
     "cues": [
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": true,
@@ -29202,7 +29298,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -29997,9 +30093,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -30075,9 +30171,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -30137,7 +30233,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -30154,9 +30251,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -30235,9 +30332,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -30315,9 +30412,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -30395,9 +30492,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -30472,9 +30569,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -30553,9 +30650,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -30617,7 +30714,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [
-     "approximate_answer"
+     "approximate_answer",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": true,
@@ -30634,9 +30732,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -30714,9 +30812,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -30798,9 +30896,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -30861,7 +30959,8 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": true,
@@ -30879,9 +30978,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -31342,7 +31441,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": false,
@@ -31406,7 +31505,9 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS2",
     "cues": [
-     "graph_reference"
+     "context",
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": true,
@@ -31416,14 +31517,14 @@
      "power_function"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -31652,7 +31753,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": false,
@@ -31717,7 +31818,8 @@
     "area_of_study": "VCE.SM.U34.AOS6",
     "cues": [
      "approximate_answer",
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -31725,7 +31827,7 @@
      "expectation_variance"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [
       "approximate_answer"
      ],
@@ -31734,7 +31836,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -31890,7 +31992,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": false,
@@ -31955,7 +32057,8 @@
     "area_of_study": "VCE.SM.U34.AOS2",
     "cues": [
      "domain_condition",
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -31964,14 +32067,14 @@
      "polynomial"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -32192,7 +32295,8 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS3",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -32200,14 +32304,14 @@
      "complex_numbers"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -32746,7 +32850,8 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS2",
     "cues": [
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": 2,
     "has_figure": true,
@@ -32821,7 +32926,8 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS2",
     "cues": [
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": 2,
     "has_figure": true,
@@ -32913,7 +33019,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -32988,7 +33094,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -33067,7 +33173,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -33144,7 +33250,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -33218,7 +33324,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -33776,7 +33882,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": false
@@ -33856,7 +33962,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": false
@@ -33936,7 +34042,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": false
@@ -33996,7 +34102,8 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS5",
     "cues": [
-     "context"
+     "context",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -34015,7 +34122,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": false
@@ -34096,7 +34203,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": false
@@ -34172,7 +34279,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": true,
      "procedural": false,
@@ -34248,7 +34355,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": true,
      "procedural": false,
@@ -34321,7 +34428,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": true,
      "procedural": false,
@@ -34398,7 +34505,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": true,
      "procedural": false,
@@ -34476,7 +34583,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": true,
      "procedural": false,
@@ -34540,7 +34647,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.SM.U34.AOS6",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
@@ -34555,10 +34664,10 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -34636,10 +34745,10 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -34714,10 +34823,10 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -34793,10 +34902,10 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -34870,10 +34979,10 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -34947,10 +35056,10 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -35027,10 +35136,10 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -35092,7 +35201,8 @@
     "area_of_study": "VCE.SM.U34.AOS3",
     "cues": [
      "domain_condition",
-     "exact_answer"
+     "exact_answer",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -35110,7 +35220,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -35170,7 +35280,8 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS3",
     "cues": [
-     "explicit_dependency"
+     "explicit_dependency",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": false,
@@ -35188,7 +35299,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -35265,7 +35376,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -35329,7 +35440,8 @@
     "cues": [
      "domain_condition",
      "exact_answer",
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -35346,7 +35458,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -35505,7 +35617,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": true,
@@ -35661,7 +35773,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": true,
      "procedural": true,
@@ -35739,7 +35851,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": true,
      "procedural": true,
@@ -35814,7 +35926,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -35874,7 +35986,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.SM.U34.AOS5",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
@@ -35890,7 +36004,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -35967,7 +36081,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -36030,7 +36144,8 @@
     "area_of_study": "VCE.SM.U34.AOS4",
     "cues": [
      "domain_condition",
-     "exact_answer"
+     "exact_answer",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -36049,7 +36164,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -36125,7 +36240,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": false,
      "procedural": false,
@@ -36668,7 +36783,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": true,
      "procedural": false,
@@ -36901,7 +37016,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": true,
      "procedural": false,
@@ -36982,7 +37097,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": false,
@@ -37143,7 +37258,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": true,
      "procedural": false,
@@ -37696,7 +37811,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -37774,7 +37889,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -37837,7 +37952,8 @@
     "area_of_study": "VCE.SM.U34.AOS2",
     "cues": [
      "graph_reference",
-     "multiple_representations"
+     "multiple_representations",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": true,
@@ -37854,7 +37970,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -37931,7 +38047,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -38008,7 +38124,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -38087,7 +38203,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": true
@@ -38164,7 +38280,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -38243,7 +38359,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -38321,7 +38437,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -38401,7 +38517,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -38481,7 +38597,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": true
@@ -38562,7 +38678,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": true,
@@ -38645,7 +38761,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": true,
@@ -38728,7 +38844,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": true,
@@ -38812,7 +38928,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": true,
@@ -38894,7 +39010,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": true,
@@ -38977,7 +39093,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": true,
@@ -39055,7 +39171,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": true,
@@ -39538,9 +39654,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -39617,9 +39733,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -39693,9 +39809,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -39772,9 +39888,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -39851,9 +39967,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -39930,7 +40046,7 @@
      "hidden_condition": false,
      "interpretation": true,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": false,
      "procedural": false,
@@ -40007,7 +40123,7 @@
      "hidden_condition": false,
      "interpretation": true,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": false,
      "procedural": false,
@@ -40083,7 +40199,7 @@
      "hidden_condition": false,
      "interpretation": true,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": false,
      "procedural": false,
@@ -40161,7 +40277,7 @@
      "hidden_condition": false,
      "interpretation": true,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": false,
      "procedural": false,
@@ -40238,7 +40354,7 @@
      "hidden_condition": false,
      "interpretation": true,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": false,
      "procedural": false,
@@ -40452,7 +40568,8 @@
     "area_of_study": "VCE.SM.U34.AOS5",
     "cues": [
      "domain_condition",
-     "exact_answer"
+     "exact_answer",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -40469,7 +40586,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": true,
      "procedural": true,
@@ -40547,7 +40664,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": true,
      "procedural": true,
@@ -40628,7 +40745,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": true,
      "procedural": true,
@@ -40703,7 +40820,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": true,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": true,
      "procedural": true,
@@ -40766,7 +40883,8 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS3",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -40783,7 +40901,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -40993,7 +41111,8 @@
     "area_of_study": "VCE.SM.U34.AOS4",
     "cues": [
      "domain_condition",
-     "exact_answer"
+     "exact_answer",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -41011,7 +41130,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -41167,9 +41286,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -41231,7 +41350,8 @@
     "area_of_study": "VCE.SM.U34.AOS6",
     "cues": [
      "context",
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -41245,9 +41365,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -41309,7 +41429,8 @@
     "area_of_study": "VCE.SM.U34.AOS4",
     "cues": [
      "domain_condition",
-     "exact_answer"
+     "exact_answer",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -41326,7 +41447,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -41390,7 +41511,8 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS1",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -41407,7 +41529,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": false
@@ -42670,7 +42792,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": true,
@@ -42748,7 +42870,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": true,
@@ -42828,7 +42950,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": true,
@@ -43132,9 +43254,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -43196,7 +43318,8 @@
     "cues": [
      "context",
      "domain_condition",
-     "exact_answer"
+     "exact_answer",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -43211,9 +43334,9 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -43436,7 +43559,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": false,
@@ -43514,7 +43637,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": false,
@@ -43818,7 +43941,7 @@
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": false,
@@ -44179,7 +44302,8 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS6",
     "cues": [
-     "approximate_answer"
+     "approximate_answer",
+     "context"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -44188,14 +44312,14 @@
      "normal_distribution"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [
       "approximate_answer"
      ],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": false,
@@ -44494,7 +44618,7 @@
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
      "parameter_analysis": true,
@@ -44557,7 +44681,9 @@
    "facility_method": "keyed_option_share",
    "features": {
     "area_of_study": "VCE.SM.U34.AOS4",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
@@ -44566,14 +44692,14 @@
      "equation_solving"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -44708,7 +44834,8 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS4",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -44717,14 +44844,14 @@
      "circular"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -45325,7 +45452,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -45401,7 +45528,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -45479,7 +45606,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -45559,7 +45686,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -45618,7 +45745,8 @@
     "area_of_study": "VCE.SM.U34.AOS3",
     "cues": [
      "domain_condition",
-     "exact_answer"
+     "exact_answer",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -45636,7 +45764,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -45709,7 +45837,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": true
@@ -48130,7 +48258,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": true,
      "procedural": true,
@@ -48191,7 +48319,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.SM.U34.AOS4",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
@@ -48204,7 +48334,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": true,
      "procedural": true,
@@ -48267,7 +48397,8 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS4",
     "cues": [
-     "context"
+     "context",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -48281,7 +48412,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": true,
      "procedural": true,
@@ -48359,7 +48490,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": false,
      "procedural": false,
@@ -48439,7 +48570,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": true,
      "parameter_analysis": false,
      "procedural": false,
@@ -48501,7 +48632,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.SM.U34.AOS5",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
@@ -48513,10 +48646,10 @@
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
-     "inverse_reasoning": false,
-     "modelling": false,
+     "inverse_reasoning": true,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -48575,7 +48708,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.SM.U34.AOS5",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 1,
     "has_figure": false,
     "math_objects": [
@@ -48587,10 +48722,10 @@
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
-     "inverse_reasoning": false,
-     "modelling": false,
+     "inverse_reasoning": true,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -48650,7 +48785,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.SM.U34.AOS5",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 1,
     "has_figure": false,
     "math_objects": [
@@ -48662,10 +48799,10 @@
      "exact_vs_approx": [],
      "hidden_condition": true,
      "interpretation": false,
-     "inverse_reasoning": false,
-     "modelling": false,
+     "inverse_reasoning": true,
+     "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -48726,7 +48863,8 @@
     "area_of_study": "VCE.SM.U34.AOS4",
     "cues": [
      "domain_condition",
-     "exact_answer"
+     "exact_answer",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -48745,7 +48883,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -48809,7 +48947,8 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS1",
     "cues": [
-     "domain_condition"
+     "domain_condition",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -48825,7 +48964,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": false
@@ -48901,7 +49040,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -48960,7 +49099,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.SM.U34.AOS3",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
@@ -48977,7 +49118,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -49036,7 +49177,8 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS3",
     "cues": [
-     "explicit_dependency"
+     "explicit_dependency",
+     "parameter"
     ],
     "dependency_in_degree": 1,
     "has_figure": true,
@@ -49052,7 +49194,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -49132,7 +49274,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -49194,7 +49336,8 @@
     "area_of_study": "VCE.SM.U34.AOS2",
     "cues": [
      "domain_condition",
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
@@ -49212,7 +49355,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -49289,7 +49432,7 @@
      "inverse_reasoning": true,
      "modelling": false,
      "multi_step": true,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": true,
      "representation_transfer": true
@@ -49819,6 +49962,7 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS1",
     "cues": [
+     "context",
      "table_reference"
     ],
     "dependency_in_degree": null,
@@ -49827,7 +49971,7 @@
      "expectation_variance"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
@@ -49896,13 +50040,14 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS1",
     "cues": [
-     "approximate_answer"
+     "approximate_answer",
+     "context"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [
       "approximate_answer"
      ],
@@ -49973,7 +50118,8 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
     "cues": [
-     "graph_reference"
+     "graph_reference",
+     "parameter"
     ],
     "dependency_in_degree": null,
     "has_figure": false,
@@ -49981,14 +50127,14 @@
      "recurrence_finance"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -50593,7 +50739,9 @@
    "facility_method": "keyed_option_share",
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
@@ -50601,14 +50749,14 @@
      "recurrence_finance"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -51757,20 +51905,21 @@
     "area_of_study": "VCE.GM.U34.AOS2",
     "cues": [
      "graph_reference",
+     "parameter",
      "table_reference"
     ],
     "dependency_in_degree": null,
     "has_figure": true,
     "math_objects": [],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -51923,7 +52072,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": false,
@@ -53828,7 +53977,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
@@ -53842,7 +53993,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -53915,7 +54066,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -53986,7 +54137,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -54061,7 +54212,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -54137,7 +54288,7 @@
      "inverse_reasoning": false,
      "modelling": true,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -55570,6 +55721,7 @@
     "area_of_study": "VCE.GM.U34.AOS2",
     "cues": [
      "context",
+     "parameter",
      "table_reference"
     ],
     "dependency_in_degree": 0,
@@ -55738,10 +55890,10 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -55813,10 +55965,10 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -55889,10 +56041,10 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -55951,7 +56103,8 @@
     "area_of_study": "VCE.GM.U34.AOS2",
     "cues": [
      "approximate_answer",
-     "explicit_dependency"
+     "explicit_dependency",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -55965,10 +56118,10 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -56025,7 +56178,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
@@ -56038,10 +56193,10 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": true,
      "representation_transfer": false
@@ -56330,7 +56485,7 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
      "parameter_analysis": false,
@@ -56403,7 +56558,7 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
      "parameter_analysis": false,
@@ -56478,7 +56633,7 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
      "parameter_analysis": false,
@@ -56551,7 +56706,7 @@
      ],
      "hidden_condition": false,
      "interpretation": false,
-     "inverse_reasoning": false,
+     "inverse_reasoning": true,
      "modelling": false,
      "multi_step": false,
      "parameter_analysis": false,
@@ -60764,7 +60919,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -60837,7 +60992,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -60908,7 +61063,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -60966,6 +61121,7 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
     "cues": [
+     "parameter",
      "table_reference"
     ],
     "dependency_in_degree": 0,
@@ -60983,7 +61139,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -63534,7 +63690,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "context"
+    ],
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
@@ -63607,14 +63765,16 @@
    "facility_method": "keyed_option_share",
    "features": {
     "area_of_study": "VCE.GM.U34.AOS1",
-    "cues": [],
+    "cues": [
+     "context"
+    ],
     "dependency_in_degree": null,
     "has_figure": true,
     "math_objects": [
      "data_statistics"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
@@ -63914,6 +64074,7 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS1",
     "cues": [
+     "context",
      "graph_reference"
     ],
     "dependency_in_degree": null,
@@ -63922,7 +64083,7 @@
      "data_statistics"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
@@ -63990,6 +64151,7 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS1",
     "cues": [
+     "context",
      "graph_reference"
     ],
     "dependency_in_degree": null,
@@ -63998,7 +64160,7 @@
      "data_statistics"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
@@ -64443,14 +64605,16 @@
    "facility_method": "keyed_option_share",
    "features": {
     "area_of_study": "VCE.GM.U34.AOS1",
-    "cues": [],
+    "cues": [
+     "context"
+    ],
     "dependency_in_degree": null,
     "has_figure": true,
     "math_objects": [
      "data_statistics"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
@@ -65037,21 +65201,23 @@
    "facility_method": "keyed_option_share",
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
      "matrices"
     ],
     "question_cognitive": {
-     "direct_recall": true,
+     "direct_recall": false,
      "exact_vs_approx": [],
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -66267,7 +66433,7 @@
      "hidden_condition": false,
      "interpretation": false,
      "inverse_reasoning": false,
-     "modelling": false,
+     "modelling": true,
      "multi_step": false,
      "parameter_analysis": false,
      "procedural": false,
@@ -67002,7 +67168,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
@@ -67016,7 +67184,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -67090,7 +67258,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -67163,7 +67331,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -67220,7 +67388,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
@@ -67234,7 +67404,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": false,
      "reasoning": false,
      "representation_transfer": false
@@ -70076,7 +70246,9 @@
    "facility_method": "distribution",
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
-    "cues": [],
+    "cues": [
+     "parameter"
+    ],
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
@@ -70311,7 +70483,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -70388,7 +70560,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false
@@ -70446,7 +70618,8 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
     "cues": [
-     "approximate_answer"
+     "approximate_answer",
+     "parameter"
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
@@ -70463,7 +70636,7 @@
      "inverse_reasoning": false,
      "modelling": false,
      "multi_step": false,
-     "parameter_analysis": false,
+     "parameter_analysis": true,
      "procedural": true,
      "reasoning": false,
      "representation_transfer": false

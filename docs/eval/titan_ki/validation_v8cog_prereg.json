@@ -1,0 +1,11 @@
+{
+ "registered": "2026-12-21, in the commit that freezes titan-rules-v8, before sampling",
+ "rule_change": "parameter cue reads LaTeX-wrapped letters and excludes x, y, t, g, e, i, z; inverse reasoning reads LaTeX-wrapped letters and adds largest/smallest possible value, explain why a..., find value of a ... if/given; modelling also fires for context plus a stochastic, kinematic or differential-equation object; context words add mL, grams, newtons, customers, visitors, per day",
+ "tuned_on": "round-2 test and round-3b cognitive samples (already scored; now study sets)",
+ "frame": "Methods/Specialist constructed-response questions, curriculum sd2016 or sd2023, any Dev stratum (VCAA and trial papers), text_usable, not in any earlier sample",
+ "sample": {"seed": 9201, "questions": 30},
+ "features": ["parameter_analysis", "modelling", "inverse_reasoning"],
+ "baseline": "v7 cognitive values (identical to v6) on the same questions",
+ "success_criterion": "macro-F1 over the three features rises by at least 0.15 over the baseline, and macro precision stays at or above 0.6",
+ "adjudicator": "Claude (TITAN), truth written from the text before rule output is computed; PENDING_HUMAN_REVIEW"
+}

@@ -357,6 +357,12 @@ def visual_roles(text, figures, parts):
             "attached_to_parts": attached, "method": vocab.RULES_VERSION}
 
 
+INVERSE_RX = re.compile(r"such that|for which|values? of (?:\\\(\s*)?[a-z](?:_\{?\w\}?)?(?:\s*\\\))? (so|such|for|that|which|if|when)\b"
+                        r"|(largest|smallest|greatest|least|maximum|minimum) possible value"
+                        r"|explain why (the value of )?(?:\\\(\s*)?[a-z]\b"
+                        r"|(find|determine) the values? of (?:\\\(\s*)?(?![xyt]\b)[a-z][^.?]{0,60}\b(if|given|when)\b", re.I)
+
+
 def cognitive(stem, parts, qtype, marks):
     texts = [stem or ""] + [p.get("text") or "" for p in parts]
     full = "\n".join(texts)
@@ -372,11 +378,13 @@ def cognitive(stem, parts, qtype, marks):
         "multi_step": max(pm or [marks or 0]) >= 3,
         "representation_transfer": "multiple_representations" in c or ("graph_reference" in c and bool({"find_determine", "state_write"} & t)),
         "parameter_analysis": "parameter" in c,
-        "modelling": "context" in c and ("model_context" in t or "optimise" in t),
+        "modelling": "context" in c and ("model_context" in t or "optimise" in t
+                                          or bool({"kinematics", "normal_distribution", "binomial", "continuous_rv",
+                                                   "discrete_rv", "differential_equation", "sample_proportion"} & set(objs))),
         "reasoning": bool({"show_that", "prove", "explain_justify"} & t),
         "hidden_condition": "domain_condition" in c,
         "interpretation": "explain_justify" in t,
-        "inverse_reasoning": bool(re.search(r"such that|for which|values? of [a-z] (so|such|for)", full, re.I)),
+        "inverse_reasoning": bool(INVERSE_RX.search(full)),
         "exact_vs_approx": sorted({"exact_answer", "approximate_answer"} & c),
     }
     return objs, sorted(t), sorted(c), f
