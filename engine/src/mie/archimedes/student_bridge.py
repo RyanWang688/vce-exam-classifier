@@ -22,12 +22,106 @@ from typing import Any, Literal
 import sympy as sp
 
 from mie.archimedes.kernel import CanonicalDomain, ObligationBundle, solve_and_verify
+from mie.archimedes.student_contract import SeparatedStudentProblem
 
 X = sp.Symbol("x", real=True)
 T = sp.Symbol("t", real=True)
 Y = sp.Symbol("y", real=True)
 
 SolveStatus = Literal["solved", "abstained", "requires_visual", "failed"]
+
+
+def parse_domain_qualifier(raw: str) -> tuple[CanonicalDomain | None, bool, str]:
+    """Parse an explicit natural-language domain qualifier for variable `x`.
+
+    Returns `(domain, has_qualifier, reason)`.
+    - If NO explicit domain qualifier is present, returns `(CanonicalDomain("reals"), False, "")`.
+    - If an explicit domain qualifier IS present and parses cleanly, returns `(domain, True, "")`.
+    - If an explicit domain qualifier IS present and CANNOT be parsed, returns `(None, True, reason)`
+      so callers MUST fail closed (abstain) rather than silently falling back to all reals `R`.
+    """
+    s = raw.replace("∈", " in ").replace("ℝ", "R").replace("−", "-").replace("–", "-")
+    s = s.replace("≤", "<=").replace("≥", ">=").replace("∞", "oo")
+
+    # 1. Explicit interval notation: `x in [a, b]`, `x in (a, b)`, `[a, b)`, `(a, b]`
+    m_int = re.search(
+        r"\bx\s+in\s*([\[\(])\s*([^,\]\)]+?)\s*,\s*([^\]\)]+?)\s*([\]\)])",
+        s,
+        re.I,
+    )
+    if m_int:
+        left_br, lo_raw, hi_raw, right_br = m_int.groups()
+        try:
+            lo = _to_sympy(lo_raw)
+            hi = _to_sympy(hi_raw)
+            if left_br == "[" and right_br == "]":
+                return CanonicalDomain("closed", lo, hi), True, ""
+            if left_br == "(" and right_br == ")":
+                return CanonicalDomain("open", lo, hi), True, ""
+            if left_br == "(" and right_br == "]":
+                return CanonicalDomain("half_open_left", lo, hi), True, ""
+            if left_br == "[" and right_br == ")":
+                return CanonicalDomain("half_open_right", lo, hi), True, ""
+        except Exception as exc:
+            return None, True, f"Failed to parse interval domain {m_int.group(0)!r}: {exc}"
+
+    # 2. Explicit named real sets: `x in R`, `x in R+`, `x in R-`, `x in R \ {0}`
+    m_rset = re.search(r"\bx\s+in\s+R(\s*[\+\-]|(?:\s*\\\s*\{[^}]+\}))?", s)
+    if m_rset:
+        suffix = (m_rset.group(1) or "").strip()
+        if not suffix:
+            return CanonicalDomain("reals"), True, ""
+        if suffix == "+":
+            return CanonicalDomain("open", 0, sp.oo), True, ""
+        if suffix == "-":
+            return CanonicalDomain("open", -sp.oo, 0), True, ""
+        # Excluded finite points like R \ {0} cannot be represented as a single interval
+        return None, True, f"Punctured real domain {m_rset.group(0)!r} not yet representable as single CanonicalDomain."
+
+    # 3. Chained inequality: `a <= x <= b`, `a < x < b`, etc.
+    m_chain = re.search(
+        r"(-?\d+(?:/\d+|\.\d+)?|-?oo)\s*(<=|<)\s*x\s*(<=|<)\s*(-?\d+(?:/\d+|\.\d+)?|oo)",
+        s,
+        re.I,
+    )
+    if m_chain:
+        lo_raw, op1, op2, hi_raw = m_chain.groups()
+        try:
+            lo = _to_sympy(lo_raw)
+            hi = _to_sympy(hi_raw)
+            if op1 == "<=" and op2 == "<=":
+                kind = "closed"
+            elif op1 == "<" and op2 == "<":
+                kind = "open"
+            elif op1 == "<" and op2 == "<=":
+                kind = "half_open_left"
+            else:
+                kind = "half_open_right"
+            return CanonicalDomain(kind, lo, hi), True, ""
+        except Exception as exc:
+            return None, True, f"Failed to parse chained inequality {m_chain.group(0)!r}: {exc}"
+
+    # 4. Single-sided inequality: `x >= a`, `x > a`, `x <= b`, `x < b`
+    m_ineq = re.search(r"\bx\s*(>=|<=|>|<)\s*(-?\d+(?:/\d+|\.\d+)?|-?oo)\b", s, re.I)
+    if m_ineq:
+        op, val_raw = m_ineq.groups()
+        try:
+            val = _to_sympy(val_raw)
+            if op == ">=":
+                return CanonicalDomain("half_open_right", val, sp.oo), True, ""
+            if op == ">":
+                return CanonicalDomain("open", val, sp.oo), True, ""
+            if op == "<=":
+                return CanonicalDomain("half_open_left", -sp.oo, val), True, ""
+            return CanonicalDomain("open", -sp.oo, val), True, ""
+        except Exception as exc:
+            return None, True, f"Failed to parse inequality domain {m_ineq.group(0)!r}: {exc}"
+
+    # 5. Fail-closed check: if a domain qualifier phrase is present but unparsed, DO NOT default to R!
+    if re.search(r"\b(?:for|where|given)\s+x\s+(?:in|is|not|satisf|such|belongs|lies)\b|\bx\s+in\s+|\bdomain\s*:", s, re.I):
+        return None, True, "Explicit domain qualifier detected but could not be parsed cleanly — refusing silent fallback to R."
+
+    return CanonicalDomain("reals"), False, ""
 
 
 @dataclass(frozen=True)
@@ -139,6 +233,75 @@ def _match_mcq_option(value: sp.Expr, options: list[str]) -> tuple[str | None, s
     return None, "No MCQ option matches computed value."
 
 
+def solve_separated_student_problem(
+    problem: SeparatedStudentProblem,
+) -> IndependentStudentSolution:
+    """Official `student-problem-input/v2` solving entry point.
+
+    Explicitly consumes all 8 separated fields without reading teacher answers,
+    keys, solutions, or internal generator state:
+      - exam_instructions (global precision/domain constraints; never cover boilerplate)
+      - question_context
+      - student_stem
+      - mathematical_expressions
+      - question_parts (validated for mark-sum consistency against `problem.marks`)
+      - options (5-option pairwise-distinct uniqueness enforcement)
+      - visual_evidence
+      - marks
+    """
+    if not problem.student_stem or not problem.student_stem.strip():
+        return IndependentStudentSolution(
+            problem_id=problem.problem_id,
+            status="abstained",
+            category="incomplete_input",
+            reconstructed_problem="",
+            computed_answer="",
+            reason="Missing required student_stem in student-problem-input/v2 payload.",
+        )
+
+    if problem.question_parts:
+        part_sum = sum(p.marks for p in problem.question_parts)
+        if part_sum != problem.marks:
+            return IndependentStudentSolution(
+                problem_id=problem.problem_id,
+                status="failed",
+                category="contradictory_marks",
+                reconstructed_problem=problem.student_stem[:160],
+                computed_answer="",
+                reason=f"Sum of question_parts marks ({part_sum}) != declared marks ({problem.marks}).",
+            )
+
+    # Combine context + stem (keep exam_instructions separate so cover text never leaks)
+    combined_parts = [p.strip() for p in (problem.question_context, problem.student_stem) if p and p.strip()]
+    if problem.mathematical_expressions:
+        expr_hint = " ".join(e.strip() for e in problem.mathematical_expressions if e.strip())
+        # Append only if not already contained verbatim in the stem/context
+        if expr_hint and expr_hint not in " ".join(combined_parts):
+            combined_parts.append(expr_hint)
+    combined_text = " ".join(combined_parts)
+
+    # Check if visual evidence is required by wording but missing structured trace points
+    refers_to_figure = bool(
+        re.search(r"\b(?:diagram|figure|graph shown|shown below|pictured)\b", combined_text, re.I)
+    )
+    has_missing_visual = refers_to_figure and not any(
+        bool(v.trace_points) for v in problem.visual_evidence
+    )
+
+    parts_dicts = [
+        {"label": p.label, "text": p.text, "marks": p.marks, "uses": list(p.uses)}
+        for p in problem.question_parts
+    ]
+
+    return solve_anonymous_student_problem(
+        problem_id=problem.problem_id,
+        student_text=combined_text,
+        options=list(problem.options),
+        parts=parts_dicts,
+        has_figure=has_missing_visual,
+    )
+
+
 def solve_anonymous_student_problem(
     *,
     problem_id: str,
@@ -150,6 +313,19 @@ def solve_anonymous_student_problem(
     """Independently reconstruct & solve a student-facing math problem (NO teacher answers!)."""
     opts = options or []
     clean = strip_exam_cover_boilerplate(student_text)
+
+    # 0. Explicit natural-language domain qualifier extraction (fail-closed if unparsed!)
+    parsed_domain, has_dom_qualifier, dom_err = parse_domain_qualifier(clean)
+    if parsed_domain is None:
+        return IndependentStudentSolution(
+            problem_id=problem_id,
+            status="abstained",
+            category="domain_unparsed",
+            reconstructed_problem=clean[:200],
+            computed_answer="",
+            reason=dom_err,
+        )
+    active_domain: CanonicalDomain = parsed_domain
 
     # 1. Explicit visual dependency check: only abstain if figure is required and missing
     if has_figure and not any(tok in clean.lower() for tok in ("f(x) =", "g(x) =", "h(t) =")):
@@ -194,23 +370,41 @@ def solve_anonymous_student_problem(
         try:
             lhs = _to_sympy(m_eq.group(1))
             rhs = _to_sympy(m_eq.group(2))
-            sset = sp.solveset(lhs - rhs, X, domain=sp.S.Reals)
+            dom_set = active_domain.to_sympy_set()
+            sset = sp.solveset(lhs - rhs, X, domain=dom_set)
+            if sset == sp.S.EmptySet:
+                return IndependentStudentSolution(
+                    problem_id=problem_id,
+                    status="failed",
+                    category="solve_equation",
+                    reconstructed_problem=f"Solve {lhs} = {rhs} on {dom_set}",
+                    computed_answer="∅",
+                    reason=f"No solution exists within declared domain {dom_set}.",
+                )
             if isinstance(sset, sp.FiniteSet) and len(sset) == 1:
                 val = sp.simplify(next(iter(sset)))
                 sel, mc_err = _match_mcq_option(val, opts)
                 if mc_err:
-                    return IndependentStudentSolution(problem_id, "failed", "solve_equation", f"Solve {lhs}={rhs}", str(val), reason=mc_err)
+                    return IndependentStudentSolution(problem_id, "failed", "solve_equation", f"Solve {lhs}={rhs} on {dom_set}", str(val), reason=mc_err)
                 proof = solve_and_verify(ObligationBundle(
                     question_id=problem_id, part_id="a", context=clean, expr=lhs - rhs, var=X,
-                    goal="solve_equation", params={"rhs": 0}, options=tuple(opts), key=sel, claimed_answer=(val,),
+                    domain=active_domain, goal="solve_equation", params={"rhs": 0}, options=tuple(opts), key=sel, claimed_answer=(val,),
                 ))
                 st = "solved" if proof.status == "verified" else "failed"
                 return IndependentStudentSolution(
                     problem_id=problem_id, status=st, category="solve_equation",
-                    reconstructed_problem=f"Solve {lhs} = {rhs} over R",
+                    reconstructed_problem=f"Solve {lhs} = {rhs} over {dom_set}",
                     computed_answer=str(val), selected_option=sel,
                     reason=proof.detail, obligation_id=proof.obligation_id,
                 )
+            return IndependentStudentSolution(
+                problem_id=problem_id,
+                status="abstained",
+                category="solve_equation",
+                reconstructed_problem=f"Solve {lhs} = {rhs} on {dom_set}",
+                computed_answer=str(sset),
+                reason=f"Solution set on {dom_set} is non-unique or non-finite: {sset}.",
+            )
         except Exception as exc:
             return IndependentStudentSolution(problem_id, "abstained", "solve_equation", clean[:160], "", reason=str(exc))
 

@@ -196,3 +196,93 @@ def test_out_of_domain_eval_and_symbolic_pdf_nonneg_and_student_bridge() -> None
 
     s_vis = solve_anonymous_student_problem(problem_id="S4", student_text="Find the area of the shaded fin.", has_figure=True)
     assert s_vis.status == "requires_visual"
+
+
+def test_student_bridge_domain_enforcement_and_v2_entry() -> None:
+    from mie.archimedes import (
+        SeparatedStudentProblem,
+        StudentPartInput,
+        parse_domain_qualifier,
+        solve_anonymous_student_problem,
+        solve_separated_student_problem,
+    )
+
+    # 1. Exact review defect: "For x in [0,1], the solution of 2x = 6 is" MUST NOT return solved: 3!
+    s_ood = solve_anonymous_student_problem(
+        problem_id="DOM-OOD",
+        student_text="For x in [0,1], the solution of 2x = 6 is",
+    )
+    assert s_ood.status == "failed"
+    assert s_ood.computed_answer == "∅"
+
+    # 2. In-domain equation with Unicode ∈ succeeds and binds domain in proof
+    s_in = solve_anonymous_student_problem(
+        problem_id="DOM-IN",
+        student_text="For x ∈ [0, 5], the solution of 2x = 6 is",
+    )
+    assert s_in.status == "solved"
+    assert s_in.computed_answer == "3"
+    assert s_in.obligation_id.startswith("arch_")
+
+    # 3. Single-sided inequality domain
+    dom, has_q, err = parse_domain_qualifier("For x >= 4, the solution of 2x = 6 is")
+    assert has_q and dom is not None and not err
+    s_ineq = solve_anonymous_student_problem(
+        problem_id="DOM-INEQ",
+        student_text="For x >= 4, the solution of 2x = 6 is",
+    )
+    assert s_ineq.status == "failed" and s_ineq.computed_answer == "∅"
+
+    # 4. Unparsed explicit domain qualifier fails closed (never defaults to R!)
+    s_unparsed = solve_anonymous_student_problem(
+        problem_id="DOM-UNPARSED",
+        student_text="For x in R \\ {0}, the solution of 2x = 6 is",
+    )
+    assert s_unparsed.status == "abstained"
+    assert s_unparsed.category == "domain_unparsed"
+
+    # 5. Multiple solutions must abstain rather than dropping a root
+    s_multi = solve_anonymous_student_problem(
+        problem_id="EQ-MULTI",
+        student_text="The solution of x^2 = 4 is",
+    )
+    assert s_multi.status == "abstained"
+
+    # 6. Official student-problem-input/v2 entry point consumes all 8 fields
+    p_ok = SeparatedStudentProblem(
+        problem_id="V2-OK",
+        exam_instructions="Answer in exact form. No calculator allowed.",
+        question_context="Consider a linear equation.",
+        student_stem="For x in [0, 5], the solution of 2x = 6 is",
+        options=["1", "2", "3", "4", "5"],
+        marks=1,
+    )
+    r_ok = solve_separated_student_problem(p_ok)
+    assert r_ok.status == "solved" and r_ok.selected_option == "C"
+
+    # Missing stem -> abstained
+    r_empty = solve_separated_student_problem(
+        SeparatedStudentProblem(problem_id="V2-EMPTY", student_stem="   ", marks=1)
+    )
+    assert r_empty.status == "abstained" and r_empty.category == "incomplete_input"
+
+    # Contradictory marks -> failed
+    r_marks = solve_separated_student_problem(
+        SeparatedStudentProblem(
+            problem_id="V2-MARKS",
+            student_stem="The solution of 2x = 6 is",
+            question_parts=[StudentPartInput(label="a", text="Solve", marks=2)],
+            marks=3,
+        )
+    )
+    assert r_marks.status == "failed" and r_marks.category == "contradictory_marks"
+
+    # Visual dependency without trace_points -> requires_visual
+    r_vis = solve_separated_student_problem(
+        SeparatedStudentProblem(
+            problem_id="V2-VIS",
+            student_stem="Using the graph shown below, find the turning point.",
+            marks=2,
+        )
+    )
+    assert r_vis.status == "requires_visual"
