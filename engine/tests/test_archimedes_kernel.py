@@ -170,6 +170,23 @@ def test_out_of_domain_eval_and_symbolic_pdf_nonneg_and_student_bridge() -> None
 
     s_comp = solve_anonymous_student_problem(problem_id="S1", student_text=raw_cover, options=["320", "66", "8002", "10648", "322"])
     assert s_comp.status == "solved" and s_comp.selected_option == "E"
+    assert s_comp.obligation_id.startswith("arch_")
+
+    # Duplicate CORRECT MCQ options MUST fail closed (never solved!)
+    s_dup_ok = solve_anonymous_student_problem(problem_id="S1-DUP", student_text=raw_cover, options=["322", "644/2", "8002", "10648", "66"])
+    assert s_dup_ok.status == "failed"
+
+    # Duplicate DISTRACTOR MCQ options MUST also fail closed!
+    s_dup_dist = solve_anonymous_student_problem(problem_id="S1-DIST", student_text=raw_cover, options=["322", "1", "2/2", "4", "5"])
+    assert s_dup_dist.status == "failed"
+
+    # Separated student input contract v2 schema
+    from mie.archimedes import SeparatedStudentProblem, export_student_input_schema
+    schema = export_student_input_schema()
+    props = schema["schema"]["properties"]
+    for field_name in ("exam_instructions", "question_context", "student_stem", "mathematical_expressions", "question_parts", "options", "visual_evidence", "marks"):
+        assert field_name in props
+    assert SeparatedStudentProblem(problem_id="P1", student_stem="Solve 2x = 4", marks=1).marks == 1
 
     s_eq = solve_anonymous_student_problem(problem_id="S2", student_text="The solution of ln(x-3) = 4 ln 6 is", options=["1296", "1299", "6561", "27", "1293"])
     assert s_eq.status == "solved" and s_eq.selected_option == "B"

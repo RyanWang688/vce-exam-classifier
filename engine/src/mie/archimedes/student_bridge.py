@@ -21,11 +21,13 @@ from typing import Any, Literal
 
 import sympy as sp
 
+from mie.archimedes.kernel import CanonicalDomain, ObligationBundle, solve_and_verify
+
 X = sp.Symbol("x", real=True)
 T = sp.Symbol("t", real=True)
 Y = sp.Symbol("y", real=True)
 
-SolveStatus = Literal["solved", "abstained", "requires_visual"]
+SolveStatus = Literal["solved", "abstained", "requires_visual", "failed"]
 
 
 @dataclass(frozen=True)
@@ -37,6 +39,7 @@ class IndependentStudentSolution:
     computed_answer: str
     selected_option: str | None = None
     reason: str = ""
+    obligation_id: str = ""
     parts_solved: list[dict[str, Any]] = field(default_factory=list)
 
 
@@ -101,21 +104,39 @@ def _to_sympy(raw: str) -> sp.Expr:
     return sp.sympify(norm, locals=locals_map)
 
 
-def _match_mcq_option(value: sp.Expr, options: list[str]) -> str | None:
+def _match_mcq_option(value: sp.Expr, options: list[str]) -> tuple[str | None, str]:
+    """Strict MCQ option matching: enforces 5 pairwise-distinct options & unique match."""
     if not options:
-        return None
-    matches: list[str] = []
-    for idx, opt_raw in enumerate(options):
-        if idx >= 5:
-            break
+        return None, ""
+    if len(options) != 5:
+        return None, f"MCQ requires 5 options, got {len(options)}."
+    parsed: list[sp.Expr | None] = []
+    for opt_raw in options:
         try:
-            opt_expr = _to_sympy(opt_raw)
-            diff = sp.simplify(value - opt_expr)
-            if diff == 0 or (not diff.free_symbols and abs(complex(diff.evalf())) < 1e-6):
-                matches.append("ABCDE"[idx])
+            parsed.append(_to_sympy(opt_raw))
         except Exception:
+            parsed.append(None)
+    # Pairwise uniqueness check across ALL options (never accept duplicate correct or distractor options!)
+    for i in range(5):
+        for j in range(i + 1, 5):
+            if parsed[i] is not None and parsed[j] is not None:
+                diff = sp.simplify(parsed[i] - parsed[j])
+                if diff == 0 or (not diff.free_symbols and abs(complex(diff.evalf())) < 1e-6):
+                    return None, f"Duplicate mathematically equivalent MCQ options: {options[i]!r} and {options[j]!r}."
+            elif options[i].strip() == options[j].strip():
+                return None, f"Duplicate MCQ options: {options[i]!r}."
+    matches: list[str] = []
+    for idx, opt_expr in enumerate(parsed):
+        if opt_expr is None:
             continue
-    return matches[0] if len(matches) == 1 else None
+        diff = sp.simplify(value - opt_expr)
+        if diff == 0 or (not diff.free_symbols and abs(complex(diff.evalf())) < 1e-6):
+            matches.append("ABCDE"[idx])
+    if len(matches) == 1:
+        return matches[0], ""
+    if len(matches) > 1:
+        return None, f"Multiple MCQ options match computed value: {matches}."
+    return None, "No MCQ option matches computed value."
 
 
 def solve_anonymous_student_problem(
@@ -148,13 +169,21 @@ def solve_anonymous_student_problem(
             fx = _to_sympy(m_comp.group(1))
             gx = _to_sympy(m_comp.group(2))
             pt = _to_sympy(m_comp.group(3))
-            val = sp.simplify(fx.subs(X, gx.subs(X, pt)))
-            sel = _match_mcq_option(val, opts)
+            composed = sp.simplify(fx.subs(X, gx))
+            val = sp.simplify(composed.subs(X, pt))
+            sel, mc_err = _match_mcq_option(val, opts)
+            if mc_err:
+                return IndependentStudentSolution(problem_id, "failed", "composition_eval", f"f(g({pt}))={val}", str(val), reason=mc_err)
+            proof = solve_and_verify(ObligationBundle(
+                question_id=problem_id, part_id="a", context=clean, expr=composed, var=X,
+                goal="evaluate", params={"at": pt}, options=tuple(opts), key=sel, claimed_answer=val,
+            ))
+            st: SolveStatus = "solved" if proof.status == "verified" else "failed"
             return IndependentStudentSolution(
-                problem_id=problem_id, status="solved", category="composition_eval",
+                problem_id=problem_id, status=st, category="composition_eval",
                 reconstructed_problem=f"f(x)={fx}, g(x)={gx}, eval f(g({pt}))",
                 computed_answer=str(val), selected_option=sel,
-                reason="Solved via exact symbolic composition.",
+                reason=proof.detail, obligation_id=proof.obligation_id,
             )
         except Exception as exc:
             return IndependentStudentSolution(problem_id, "abstained", "composition_eval", clean[:160], "", reason=str(exc))
@@ -168,12 +197,19 @@ def solve_anonymous_student_problem(
             sset = sp.solveset(lhs - rhs, X, domain=sp.S.Reals)
             if isinstance(sset, sp.FiniteSet) and len(sset) == 1:
                 val = sp.simplify(next(iter(sset)))
-                sel = _match_mcq_option(val, opts)
+                sel, mc_err = _match_mcq_option(val, opts)
+                if mc_err:
+                    return IndependentStudentSolution(problem_id, "failed", "solve_equation", f"Solve {lhs}={rhs}", str(val), reason=mc_err)
+                proof = solve_and_verify(ObligationBundle(
+                    question_id=problem_id, part_id="a", context=clean, expr=lhs - rhs, var=X,
+                    goal="solve_equation", params={"rhs": 0}, options=tuple(opts), key=sel, claimed_answer=(val,),
+                ))
+                st = "solved" if proof.status == "verified" else "failed"
                 return IndependentStudentSolution(
-                    problem_id=problem_id, status="solved", category="solve_equation",
+                    problem_id=problem_id, status=st, category="solve_equation",
                     reconstructed_problem=f"Solve {lhs} = {rhs} over R",
                     computed_answer=str(val), selected_option=sel,
-                    reason="Solved via sympy.solveset over Reals.",
+                    reason=proof.detail, obligation_id=proof.obligation_id,
                 )
         except Exception as exc:
             return IndependentStudentSolution(problem_id, "abstained", "solve_equation", clean[:160], "", reason=str(exc))
@@ -188,16 +224,23 @@ def solve_anonymous_student_problem(
             fx = _to_sympy(m_area.group(1))
             lo = _to_sympy(m_area.group(2))
             hi = _to_sympy(m_area.group(3))
-            # Strict geometric area = ∫ |f(x)| dx (or ∫ f(x) dx if non-negative on [lo, hi])
-            val = sp.simplify(sp.integrate(fx, (X, lo, hi)))
             min_v = sp.calculus.util.minimum(fx, X, sp.Interval(lo, hi))
             if min_v is not None and min_v.is_real and float(min_v.evalf()) >= -1e-12:
-                sel = _match_mcq_option(val, opts)
+                val = sp.simplify(sp.integrate(fx, (X, lo, hi)))
+                sel, mc_err = _match_mcq_option(val, opts)
+                if mc_err:
+                    return IndependentStudentSolution(problem_id, "failed", "area_integral", f"Area {fx} on [{lo},{hi}]", str(val), reason=mc_err)
+                proof = solve_and_verify(ObligationBundle(
+                    question_id=problem_id, part_id="a", context=clean, expr=fx, var=X,
+                    domain=CanonicalDomain("closed", lo, hi), goal="definite_integral",
+                    options=tuple(opts), key=sel, claimed_answer=val,
+                ))
+                st = "solved" if proof.status == "verified" else "failed"
                 return IndependentStudentSolution(
-                    problem_id=problem_id, status="solved", category="area_integral",
+                    problem_id=problem_id, status=st, category="area_integral",
                     reconstructed_problem=f"∫_[{lo},{hi}] ({fx}) dx (symbolic min >= 0 verified)",
                     computed_answer=str(val), selected_option=sel,
-                    reason="Exact definite integral with symbolic non-negativity verified.",
+                    reason=proof.detail, obligation_id=proof.obligation_id,
                 )
         except Exception as exc:
             return IndependentStudentSolution(problem_id, "abstained", "area_integral", clean[:160], "", reason=str(exc))
@@ -212,12 +255,19 @@ def solve_anonymous_student_problem(
             fx = _to_sympy(m_grad.group(1))
             pt = _to_sympy(m_grad.group(2))
             val = sp.simplify(sp.diff(fx, X).subs(X, pt))
-            sel = _match_mcq_option(val, opts)
+            sel, mc_err = _match_mcq_option(val, opts)
+            if mc_err:
+                return IndependentStudentSolution(problem_id, "failed", "tangent_gradient", f"f'({pt}) for {fx}", str(val), reason=mc_err)
+            proof = solve_and_verify(ObligationBundle(
+                question_id=problem_id, part_id="a", context=clean, expr=fx, var=X,
+                goal="tangent_gradient", params={"at": pt}, options=tuple(opts), key=sel, claimed_answer=val,
+            ))
+            st = "solved" if proof.status == "verified" else "failed"
             return IndependentStudentSolution(
-                problem_id=problem_id, status="solved", category="tangent_gradient",
-                reconstructed_problem=f"f'( {pt} ) for f(x)={fx}",
+                problem_id=problem_id, status=st, category="tangent_gradient",
+                reconstructed_problem=f"f'({pt}) for f(x)={fx}",
                 computed_answer=str(val), selected_option=sel,
-                reason="Exact symbolic derivative evaluated at point.",
+                reason=proof.detail, obligation_id=proof.obligation_id,
             )
         except Exception as exc:
             return IndependentStudentSolution(problem_id, "abstained", "tangent_gradient", clean[:160], "", reason=str(exc))

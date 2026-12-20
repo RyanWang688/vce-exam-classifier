@@ -21,10 +21,18 @@ from mie.archimedes.student_bridge import (
     solve_anonymous_student_problem,
     strip_exam_cover_boilerplate,
 )
+from mie.archimedes.student_contract import (
+    STUDENT_INPUT_CONTRACT_VERSION,
+    SeparatedStudentProblem,
+    StudentPartInput,
+    VisualEvidenceInput,
+    export_student_input_schema,
+)
 
 __all__ = [
     "KERNEL_VERSION",
     "PROTOCOL_VERSION",
+    "STUDENT_INPUT_CONTRACT_VERSION",
     "CanonicalDomain",
     "EvidenceLevel",
     "GraphVerificationResult",
@@ -33,7 +41,11 @@ __all__ = [
     "ObligationProof",
     "PersistentVerifiedRegistry",
     "ProofStatus",
+    "SeparatedStudentProblem",
+    "StudentPartInput",
+    "VisualEvidenceInput",
     "canonical_content_hash",
+    "export_student_input_schema",
     "normalize_pdf_math",
     "solve_and_verify",
     "solve_anonymous_student_problem",

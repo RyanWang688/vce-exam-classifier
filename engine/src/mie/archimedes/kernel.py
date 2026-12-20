@@ -303,7 +303,12 @@ def _validate_mcq(bundle: ObligationBundle, computed_val: Any) -> tuple[bool, st
     if not unique:
         return False, "MCQ contains mathematically duplicate options."
     key_idx = "ABCDE".index(bundle.key)
-    matches = [i for i, opt in enumerate(bundle.options) if _sym_equiv(opt, computed_val)]
+    target_val = (
+        computed_val[0]
+        if isinstance(computed_val, tuple) and len(computed_val) == 1
+        else computed_val
+    )
+    matches = [i for i, opt in enumerate(bundle.options) if _sym_equiv(opt, target_val)]
     if matches != [key_idx]:
         return False, f"MCQ unique-match failed: matched indices {matches}, expected [{key_idx}]."
     return True, "MCQ 5-option uniqueness and key verified."
