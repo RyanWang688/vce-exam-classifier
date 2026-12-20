@@ -8,7 +8,7 @@ as human-verified.
 
 import re
 
-RULES_VERSION = "titan-rules-v8"
+RULES_VERSION = "titan-rules-v9"
 
 # Mathematical objects. Order is irrelevant; a text can carry several.
 OBJECTS = {
@@ -67,7 +67,7 @@ CUES = {
     "approximate_answer": r"correct to (one|two|three|four|\d)|decimal place|nearest",
     "parameter": r"(values? of|for which|in terms of) (?:\\\(\s*)?(?![xytgeiz]\b)[a-z](?:_\{?\w\}?)?\b|where (?:\\\(\s*)?[a-z](?:\s*\\\))? (is (a|an) |>|<|\\in)|(?:\\\(\s*)?(?![xytgeiz]\b)[a-z]\s*\\in\s*(R|Z|N)\b|\b(constant|parameter)s?\b|real constants?|\bLet \\\(\\Pr \([^)]*\)=[a-z]\\\)|[A-Z]\((?![xt]\))[a-z]\)",
     "domain_condition": r"domain|interval|\\in|for x *(>|<|\\geq|\\leq)|\[0,|\(0,",
-    "context": r"\b(metres|cm|km|kg|mL|millilitres|grams?|newtons?|customers|visitors|per (?:day|week|hour)|litres|minutes|hours|seconds|dollars|\$|cost|profit|population|temperature|height|water|tank|company|people|students|factory|machine|bus|train|tree|river|bridge)\b",
+    "context": r"\b(metres|cm|km|kg|mL|millilitres|grams?|newtons?|customers|visitors|per (?:day|week|hour)|games?|players?|spinners?|quiz|bag|cards?|dice|die|coins?|litres|minutes|hours|seconds|dollars|\$|cost|profit|population|temperature|height|water|tank|company|people|students|factory|machine|bus|train|tree|river|bridge)\b",
     "graph_reference": r"graph|shown (below|above)|diagram|the figure|sketch|axes|shaded",
     "table_reference": r"table|\\begin\{(array|tabular)\}",
     "multiple_representations": r"graph.*(rule|equation)|(rule|equation).*graph",

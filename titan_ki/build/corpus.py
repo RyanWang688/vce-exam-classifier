@@ -360,7 +360,10 @@ def visual_roles(text, figures, parts):
 INVERSE_RX = re.compile(r"such that|for which|values? of (?:\\\(\s*)?[a-z](?:_\{?\w\}?)?(?:\s*\\\))? (so|such|for|that|which|if|when)\b"
                         r"|(largest|smallest|greatest|least|maximum|minimum) possible value"
                         r"|explain why (the value of )?(?:\\\(\s*)?[a-z]\b"
-                        r"|(find|determine) the values? of (?:\\\(\s*)?(?![xyt]\b)[a-z][^.?]{0,60}\b(if|given|when)\b", re.I)
+                        r"|(find|determine) the values? of (?:\\\(\s*)?(?![xyt]\b)[a-z][^.?]{0,60}\b(if|given|when)\b"
+                        r"|(find|determine|calculate|state) (all )?(the )?(possible )?values?(?:\(s\))? (of|for) \\\(\s*(?![xytz]\b)[a-z](?:_\{?\w\}?)?\s*(,|\\\)|and)"
+                        r"|given that [^.?]{0,80}\b(is a (solution|root|factor|zero))", re.I)
+FORM_RX = re.compile(r"(give|express|write)[^.]{0,40}\bin the form\b[^.]*?\.", re.I)
 
 
 def cognitive(stem, parts, qtype, marks):
@@ -368,6 +371,9 @@ def cognitive(stem, parts, qtype, marks):
     full = "\n".join(texts)
     pm = [p.get("marks") for p in parts if isinstance(p.get("marks"), (int, float))]
     c = set(vocab.cues(full))
+    # titan-rules-v9: constants that only fix an answer's form ("in the form a√b, where a, b ∈ Z") are not parameters
+    if "parameter" in c and "parameter" not in vocab.cues(FORM_RX.sub(" ", full)):
+        c.discard("parameter")
     t = set()
     for x in texts:
         t |= set(vocab.tasks(x))

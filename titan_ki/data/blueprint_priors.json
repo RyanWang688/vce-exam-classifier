@@ -79,18 +79,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.36,
-      0.54
+      0.43,
+      0.575
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.625,
-     "mean": 0.445,
-     "median": 0.4,
-     "min": 0.325,
+     "max": 0.65,
+     "mean": 0.495,
+     "median": 0.475,
+     "min": 0.4,
      "n": 5,
-     "q1": 0.375,
+     "q1": 0.45,
      "q3": 0.5,
-     "sd": 0.1191
+     "sd": 0.0942
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -450,18 +450,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.0738,
-      0.1273
+      0.082,
+      0.1436
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.45,
-     "mean": 0.0994,
+     "mean": 0.1128,
      "median": 0.1,
      "min": 0.0,
      "n": 43,
      "q1": 0.0,
      "q3": 0.15,
-     "sd": 0.0909
+     "sd": 0.1036
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -480,18 +480,18 @@
     },
     "mark_share_modelling": {
      "ci95_mean": [
-      0.0267,
-      0.0738
+      0.0308,
+      0.086
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.25,
-     "mean": 0.0494,
+     "max": 0.35,
+     "mean": 0.0576,
      "median": 0.0,
      "min": 0.0,
      "n": 43,
      "q1": 0.0,
      "q3": 0.1,
-     "sd": 0.0776
+     "sd": 0.091
     },
     "mark_share_multi_step": {
      "ci95_mean": [
@@ -510,18 +510,18 @@
     },
     "mark_share_parameter": {
      "ci95_mean": [
-      0.2436,
-      0.3395
+      0.2395,
+      0.3308
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.65,
-     "mean": 0.2919,
+     "mean": 0.2855,
      "median": 0.3,
      "min": 0.0,
      "n": 43,
      "q1": 0.2,
-     "q3": 0.4,
-     "sd": 0.1654
+     "q3": 0.375,
+     "sd": 0.1567
     },
     "mark_share_reasoning": {
      "ci95_mean": [
@@ -813,18 +813,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.0621,
-      0.1333
+      0.0924,
+      0.1583
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.425,
-     "mean": 0.097,
-     "median": 0.075,
+     "mean": 0.125,
+     "median": 0.1,
      "min": 0.0,
      "n": 33,
-     "q1": 0.0,
-     "q3": 0.15,
-     "sd": 0.1068
+     "q1": 0.075,
+     "q3": 0.175,
+     "sd": 0.0984
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -843,18 +843,18 @@
     },
     "mark_share_modelling": {
      "ci95_mean": [
-      0.0439,
-      0.1083
+      0.0659,
+      0.1273
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.3,
-     "mean": 0.0765,
-     "median": 0.0,
+     "mean": 0.097,
+     "median": 0.1,
      "min": 0.0,
      "n": 33,
      "q1": 0.0,
-     "q3": 0.15,
-     "sd": 0.0944
+     "q3": 0.175,
+     "sd": 0.0931
     },
     "mark_share_multi_step": {
      "ci95_mean": [
@@ -873,18 +873,18 @@
     },
     "mark_share_parameter": {
      "ci95_mean": [
-      0.3144,
-      0.4583
+      0.3061,
+      0.4424
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.9,
-     "mean": 0.3879,
+     "mean": 0.375,
      "median": 0.375,
      "min": 0.0,
      "n": 33,
      "q1": 0.3,
-     "q3": 0.525,
-     "sd": 0.2155
+     "q3": 0.5,
+     "sd": 0.2036
     },
     "mark_share_reasoning": {
      "ci95_mean": [
@@ -1175,18 +1175,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.1208,
-      0.3083
+      0.125,
+      0.3146
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.575,
-     "mean": 0.2042,
+     "mean": 0.2125,
      "median": 0.2,
      "min": 0.0,
      "n": 12,
      "q1": 0.1,
      "q3": 0.3,
-     "sd": 0.1695
+     "sd": 0.1717
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -1235,18 +1235,18 @@
     },
     "mark_share_parameter": {
      "ci95_mean": [
-      0.4625,
-      0.6604
+      0.4188,
+      0.6229
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.875,
-     "mean": 0.5563,
+     "mean": 0.5187,
      "median": 0.525,
-     "min": 0.3,
+     "min": 0.175,
      "n": 12,
      "q1": 0.45,
-     "q3": 0.65,
-     "sd": 0.1819
+     "q3": 0.575,
+     "sd": 0.1895
     },
     "mark_share_reasoning": {
      "ci95_mean": [
@@ -1768,8 +1768,8 @@
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.1,
-     "mean": 0.0333,
-     "median": 0.0,
+     "mean": 0.0667,
+     "median": 0.1,
      "min": 0.0,
      "n": 3,
      "q1": 0.0,
@@ -1798,8 +1798,8 @@
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.1,
-     "mean": 0.0333,
-     "median": 0.0,
+     "mean": 0.0667,
+     "median": 0.1,
      "min": 0.0,
      "n": 3,
      "q1": 0.0,
@@ -2284,13 +2284,13 @@
      "sd": null
     },
     "mark_share_context": {
-     "max": 0.0,
-     "mean": 0.0,
-     "median": 0.0,
-     "min": 0.0,
+     "max": 0.25,
+     "mean": 0.25,
+     "median": 0.25,
+     "min": 0.25,
      "n": 1,
-     "q1": 0.0,
-     "q3": 0.0,
+     "q1": 0.25,
+     "q3": 0.25,
      "sd": null
     },
     "mark_share_cross_aos": {
@@ -2915,18 +2915,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.0333,
-      0.1292
+      0.0708,
+      0.2208
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.175,
-     "mean": 0.0833,
-     "median": 0.05,
-     "min": 0.0,
+     "max": 0.3,
+     "mean": 0.1417,
+     "median": 0.075,
+     "min": 0.05,
      "n": 6,
      "q1": 0.05,
-     "q3": 0.15,
-     "sd": 0.0665
+     "q3": 0.225,
+     "sd": 0.1033
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -2945,18 +2945,18 @@
     },
     "mark_share_modelling": {
      "ci95_mean": [
-      0.0167,
-      0.0958
+      0.0333,
+      0.1542
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.15,
-     "mean": 0.0542,
+     "max": 0.225,
+     "mean": 0.0917,
      "median": 0.05,
      "min": 0.0,
      "n": 6,
-     "q1": 0.0,
-     "q3": 0.075,
-     "sd": 0.0557
+     "q1": 0.05,
+     "q3": 0.15,
+     "sd": 0.0816
     },
     "mark_share_multi_step": {
      "ci95_mean": [
@@ -3327,17 +3327,17 @@
     "mark_share_parameter": {
      "ci95_mean": [
       0.3625,
-      0.5708
+      0.5333
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.725,
-     "mean": 0.4542,
+     "max": 0.65,
+     "mean": 0.4417,
      "median": 0.4,
      "min": 0.325,
      "n": 6,
      "q1": 0.35,
      "q3": 0.5,
-     "sd": 0.1461
+     "sd": 0.119
     },
     "mark_share_reasoning": {
      "ci95_mean": [
@@ -3637,18 +3637,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.4296,
-      0.5122
+      0.4341,
+      0.5162
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.7625,
-     "mean": 0.471,
+     "mean": 0.4753,
      "median": 0.4625,
      "min": 0.1625,
      "n": 41,
      "q1": 0.3625,
      "q3": 0.575,
-     "sd": 0.1376
+     "sd": 0.1363
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -3668,17 +3668,17 @@
     "mark_share_modelling": {
      "ci95_mean": [
       0.3497,
-      0.4445
+      0.4448
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.6125,
-     "mean": 0.3988,
+     "mean": 0.3994,
      "median": 0.4,
      "min": 0.0125,
      "n": 41,
      "q1": 0.325,
-     "q3": 0.5375,
-     "sd": 0.1572
+     "q3": 0.55,
+     "sd": 0.1571
     },
     "mark_share_multi_step": {
      "ci95_mean": [
@@ -3997,18 +3997,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.3615,
-      0.4431
+      0.3674,
+      0.448
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.7,
-     "mean": 0.403,
-     "median": 0.3875,
-     "min": 0.0125,
+     "mean": 0.4082,
+     "median": 0.4,
+     "min": 0.025,
      "n": 38,
-     "q1": 0.35,
+     "q1": 0.3625,
      "q3": 0.4625,
-     "sd": 0.1323
+     "sd": 0.1301
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -4027,18 +4027,18 @@
     },
     "mark_share_modelling": {
      "ci95_mean": [
-      0.3375,
-      0.4118
+      0.3385,
+      0.4128
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.675,
-     "mean": 0.3753,
+     "mean": 0.3763,
      "median": 0.375,
      "min": 0.0125,
      "n": 38,
      "q1": 0.325,
      "q3": 0.4375,
-     "sd": 0.1212
+     "sd": 0.1208
     },
     "mark_share_multi_step": {
      "ci95_mean": [
@@ -4358,18 +4358,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.399,
-      0.5177
+      0.4021,
+      0.5208
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.675,
-     "mean": 0.4583,
+     "mean": 0.4625,
      "median": 0.4875,
      "min": 0.225,
      "n": 12,
      "q1": 0.4125,
      "q3": 0.4875,
-     "sd": 0.1098
+     "sd": 0.1094
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -4657,13 +4657,13 @@
      "sd": null
     },
     "mark_share_context": {
-     "max": 0.225,
-     "mean": 0.225,
-     "median": 0.225,
-     "min": 0.225,
+     "max": 0.4,
+     "mean": 0.4,
+     "median": 0.4,
+     "min": 0.4,
      "n": 1,
-     "q1": 0.225,
-     "q3": 0.225,
+     "q1": 0.4,
+     "q3": 0.4,
      "sd": null
     },
     "mark_share_cross_aos": {
@@ -4677,13 +4677,13 @@
      "sd": null
     },
     "mark_share_modelling": {
-     "max": 0.225,
-     "mean": 0.225,
-     "median": 0.225,
-     "min": 0.225,
+     "max": 0.4,
+     "mean": 0.4,
+     "median": 0.4,
+     "min": 0.4,
      "n": 1,
-     "q1": 0.225,
-     "q3": 0.225,
+     "q1": 0.4,
+     "q3": 0.4,
      "sd": null
     },
     "mark_share_multi_step": {
@@ -4908,13 +4908,13 @@
     },
     "mark_share_context": {
      "max": 0.65,
-     "mean": 0.3312,
-     "median": 0.0125,
-     "min": 0.0125,
+     "mean": 0.3375,
+     "median": 0.025,
+     "min": 0.025,
      "n": 2,
-     "q1": 0.0125,
+     "q1": 0.025,
      "q3": 0.65,
-     "sd": 0.4508
+     "sd": 0.4419
     },
     "mark_share_cross_aos": {
      "max": 0.825,
@@ -5215,18 +5215,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.4775,
-      0.58
+      0.485,
+      0.5975
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.5875,
-     "mean": 0.535,
-     "median": 0.55,
+     "max": 0.6125,
+     "mean": 0.55,
+     "median": 0.5625,
      "min": 0.425,
      "n": 5,
-     "q1": 0.525,
-     "q3": 0.5875,
-     "sd": 0.067
+     "q1": 0.55,
+     "q3": 0.6,
+     "sd": 0.0745
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -5558,18 +5558,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.3583,
-      0.4437
+      0.3646,
+      0.4563
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.5125,
-     "mean": 0.3937,
-     "median": 0.375,
+     "max": 0.525,
+     "mean": 0.4042,
+     "median": 0.3875,
      "min": 0.3375,
      "n": 6,
-     "q1": 0.3625,
-     "q3": 0.3875,
-     "sd": 0.0611
+     "q1": 0.3875,
+     "q3": 0.4,
+     "sd": 0.0631
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -5588,18 +5588,18 @@
     },
     "mark_share_modelling": {
      "ci95_mean": [
-      0.3458,
-      0.4437
+      0.35,
+      0.4521
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.5125,
-     "mean": 0.3896,
-     "median": 0.375,
+     "max": 0.525,
+     "mean": 0.3937,
+     "median": 0.3875,
      "min": 0.3125,
      "n": 6,
      "q1": 0.3625,
      "q3": 0.3875,
-     "sd": 0.0663
+     "sd": 0.0706
     },
     "mark_share_multi_step": {
      "ci95_mean": [
@@ -5909,18 +5909,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.3542,
-      0.4646
+      0.3708,
+      0.475
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.5,
-     "mean": 0.4125,
-     "median": 0.4,
-     "min": 0.3,
+     "mean": 0.4229,
+     "median": 0.425,
+     "min": 0.3125,
      "n": 6,
-     "q1": 0.3625,
-     "q3": 0.4875,
-     "sd": 0.0758
+     "q1": 0.375,
+     "q3": 0.5,
+     "sd": 0.0726
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -5939,18 +5939,18 @@
     },
     "mark_share_modelling": {
      "ci95_mean": [
-      0.3062,
-      0.4417
+      0.3083,
+      0.4479
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.4875,
-     "mean": 0.3771,
+     "mean": 0.3792,
      "median": 0.3625,
      "min": 0.2375,
      "n": 6,
      "q1": 0.3,
-     "q3": 0.4625,
-     "sd": 0.0963
+     "q3": 0.475,
+     "sd": 0.0986
     },
     "mark_share_multi_step": {
      "ci95_mean": [
@@ -6682,18 +6682,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.1719,
-      0.3016
+      0.1781,
+      0.3031
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.5,
-     "mean": 0.2375,
+     "mean": 0.2422,
      "median": 0.225,
      "min": 0.075,
      "n": 16,
-     "q1": 0.1,
+     "q1": 0.15,
      "q3": 0.325,
-     "sd": 0.1387
+     "sd": 0.1341
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -6712,18 +6712,18 @@
     },
     "mark_share_modelling": {
      "ci95_mean": [
-      0.1562,
-      0.275
+      0.1625,
+      0.2797
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.5,
-     "mean": 0.2156,
+     "mean": 0.2203,
      "median": 0.225,
      "min": 0.075,
      "n": 16,
      "q1": 0.1,
      "q3": 0.3,
-     "sd": 0.1274
+     "sd": 0.1232
     },
     "mark_share_multi_step": {
      "ci95_mean": [
@@ -6742,18 +6742,18 @@
     },
     "mark_share_parameter": {
      "ci95_mean": [
-      0.1891,
-      0.2969
+      0.1672,
+      0.2812
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.45,
-     "mean": 0.2453,
+     "mean": 0.2281,
      "median": 0.225,
-     "min": 0.075,
+     "min": 0.0,
      "n": 16,
      "q1": 0.15,
      "q3": 0.325,
-     "sd": 0.1126
+     "sd": 0.1193
     },
     "mark_share_reasoning": {
      "ci95_mean": [
@@ -7132,18 +7132,18 @@
     },
     "mark_share_parameter": {
      "ci95_mean": [
-      0.1917,
-      0.3944
+      0.1556,
+      0.3361
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.525,
-     "mean": 0.2944,
-     "median": 0.3,
+     "mean": 0.2417,
+     "median": 0.275,
      "min": 0.1,
      "n": 9,
      "q1": 0.1,
-     "q3": 0.375,
-     "sd": 0.1695
+     "q3": 0.3,
+     "sd": 0.1442
     },
     "mark_share_reasoning": {
      "ci95_mean": [
@@ -7961,18 +7961,18 @@
     },
     "mark_share_parameter": {
      "ci95_mean": [
-      0.19,
-      0.435
+      0.175,
+      0.31
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.525,
-     "mean": 0.32,
-     "median": 0.325,
+     "max": 0.325,
+     "mean": 0.26,
+     "median": 0.3,
      "min": 0.1,
      "n": 5,
      "q1": 0.275,
-     "q3": 0.375,
-     "sd": 0.1545
+     "q3": 0.3,
+     "sd": 0.0912
     },
     "mark_share_reasoning": {
      "ci95_mean": [
@@ -8339,18 +8339,18 @@
     },
     "mark_share_parameter": {
      "ci95_mean": [
-      0.32,
-      0.715
+      0.28,
+      0.545
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.75,
-     "mean": 0.535,
-     "median": 0.675,
+     "max": 0.6,
+     "mean": 0.415,
+     "median": 0.375,
      "min": 0.175,
      "n": 5,
-     "q1": 0.375,
-     "q3": 0.7,
-     "sd": 0.2491
+     "q1": 0.35,
+     "q3": 0.575,
+     "sd": 0.1755
     },
     "mark_share_reasoning": {
      "ci95_mean": [
@@ -8663,18 +8663,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.3637,
-      0.5088
+      0.365,
+      0.51
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.675,
-     "mean": 0.4338,
+     "mean": 0.435,
      "median": 0.3875,
      "min": 0.2875,
      "n": 10,
      "q1": 0.3375,
-     "q3": 0.525,
-     "sd": 0.1261
+     "q3": 0.5375,
+     "sd": 0.1272
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -8694,17 +8694,17 @@
     "mark_share_modelling": {
      "ci95_mean": [
       0.3375,
-      0.4113
+      0.4125
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.475,
-     "mean": 0.3737,
+     "mean": 0.375,
      "median": 0.35,
      "min": 0.2875,
      "n": 10,
      "q1": 0.3375,
      "q3": 0.425,
-     "sd": 0.0639
+     "sd": 0.0645
     },
     "mark_share_multi_step": {
      "ci95_mean": [
@@ -8723,18 +8723,18 @@
     },
     "mark_share_parameter": {
      "ci95_mean": [
-      0.2638,
-      0.5713
+      0.2413,
+      0.5687
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.8,
-     "mean": 0.4163,
+     "mean": 0.4038,
      "median": 0.35,
      "min": 0.025,
      "n": 10,
      "q1": 0.1625,
      "q3": 0.65,
-     "sd": 0.2632
+     "sd": 0.2791
     },
     "mark_share_reasoning": {
      "ci95_mean": [
@@ -9051,17 +9051,17 @@
     "mark_share_context": {
      "ci95_mean": [
       0.4588,
-      0.5522
+      0.5537
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.6875,
-     "mean": 0.5059,
+     "max": 0.7,
+     "mean": 0.5066,
      "median": 0.5375,
      "min": 0.3375,
      "n": 17,
      "q1": 0.4125,
      "q3": 0.575,
-     "sd": 0.1013
+     "sd": 0.1027
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -9110,18 +9110,18 @@
     },
     "mark_share_parameter": {
      "ci95_mean": [
-      0.2654,
-      0.4493
+      0.261,
+      0.4338
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.675,
-     "mean": 0.3603,
+     "max": 0.5375,
+     "mean": 0.3507,
      "median": 0.425,
      "min": 0.0125,
      "n": 17,
      "q1": 0.1875,
-     "q3": 0.525,
-     "sd": 0.198
+     "q3": 0.5125,
+     "sd": 0.1853
     },
     "mark_share_reasoning": {
      "ci95_mean": [
@@ -9439,18 +9439,18 @@
     },
     "mark_share_context": {
      "ci95_mean": [
-      0.3464,
-      0.4196
+      0.3482,
+      0.4232
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.45,
-     "mean": 0.3893,
+     "mean": 0.3911,
      "median": 0.4,
      "min": 0.275,
      "n": 7,
      "q1": 0.3875,
      "q3": 0.4125,
-     "sd": 0.0547
+     "sd": 0.0558
     },
     "mark_share_cross_aos": {
      "ci95_mean": [
@@ -9470,17 +9470,17 @@
     "mark_share_modelling": {
      "ci95_mean": [
       0.3054,
-      0.3821
+      0.3857
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.4125,
-     "mean": 0.3446,
+     "max": 0.425,
+     "mean": 0.3464,
      "median": 0.375,
      "min": 0.275,
      "n": 7,
      "q1": 0.3,
      "q3": 0.3875,
-     "sd": 0.059
+     "sd": 0.0615
     },
     "mark_share_multi_step": {
      "ci95_mean": [
@@ -9499,18 +9499,18 @@
     },
     "mark_share_parameter": {
      "ci95_mean": [
-      0.4768,
+      0.4429,
       0.6393
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.675,
-     "mean": 0.5643,
+     "mean": 0.5482,
      "median": 0.6,
-     "min": 0.375,
+     "min": 0.325,
      "n": 7,
      "q1": 0.5375,
      "q3": 0.6625,
-     "sd": 0.1193
+     "sd": 0.1442
     },
     "mark_share_reasoning": {
      "ci95_mean": [
@@ -9857,18 +9857,18 @@
     },
     "mark_share_parameter": {
      "ci95_mean": [
-      0.3417,
-      0.6417
+      0.3229,
+      0.6188
      ],
      "ci_method": "bootstrap over papers (papers are the resampling unit)",
      "max": 0.8,
-     "mean": 0.4958,
+     "mean": 0.475,
      "median": 0.4375,
      "min": 0.1625,
      "n": 6,
      "q1": 0.4375,
      "q3": 0.575,
-     "sd": 0.2103
+     "sd": 0.2086
     },
     "mark_share_reasoning": {
      "ci95_mean": [

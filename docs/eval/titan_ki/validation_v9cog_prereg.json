@@ -1,0 +1,10 @@
+{
+ "registered": "2026-12-21, in the commit that freezes titan-rules-v9, before sampling",
+ "rule_change": "inverse reasoning adds 'find/determine/calculate the value(s) of <constant>' and 'given that ... is a solution/root/factor'; answer-form constants ('in the form a√b where a, b ∈ Z') no longer count as parameters; context words add game, player, spinner, quiz, bag, cards, dice, coins",
+ "tuned_on": "round-8 sample (seed 9201), now a study set",
+ "frame": "same as round 8, excluding the round-8 sample",
+ "sample": {"seed": 9301, "questions": 30},
+ "baseline": "v8 values on the same questions",
+ "success_criterion": "inverse_reasoning recall rises by at least 0.15 with precision >= 0.8, and the F1 of parameter_analysis and modelling does not fall",
+ "adjudicator": "Claude (TITAN), truth written before rule output; PENDING_HUMAN_REVIEW"
+}
