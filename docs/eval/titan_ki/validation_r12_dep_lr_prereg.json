@@ -1,0 +1,17 @@
+{
+ "round": 12,
+ "registered": "2026-12-21, before the test sample is drawn (commit time is authoritative)",
+ "purpose": "directive section 05: test a learned pairwise dependency model (titan-dep-lr-v1) against the v5 rules on fresh data",
+ "model": {"code": "titan_ki/build/dep_lr.py", "weights": "titan_ki/build/dep_lr_weights.json", "threshold": 0.4,
+           "method": "logistic regression over interpretable pair features (position, segment ownership, explicit cues, show-that/sketch provenance, symbol and term flow, task pairs); stdlib only",
+           "trained_on": "all 67 previously adjudicated dependency questions (rounds 2-4, 98 true edges); leave-one-question-out CV at threshold 0.4: precision 0.623, recall 0.439, F1 0.515"},
+ "frame": "commercial_trial Methods/Specialist papers, curriculum_era sd2016 or sd2023, constructed response, text_usable, >= 2 leaf parts, excluding every question of every earlier validation sample",
+ "frame_note": "no unused VCAA questions remain in the dependency frame (all 237 appeared in earlier samples); the test therefore measures transfer to trial papers, while all training data is VCAA",
+ "sample": {"seed": 9601, "questions": 20, "drawn_only_after": "this file, the model code and weights are committed"},
+ "truth": "Claude (TITAN) writes leaf-level edges from the wording before any model or rule output is computed; an edge = a later leaf needs a result, object, definition or context segment introduced in an earlier leaf (round-2 definition; stem context excluded)",
+ "baseline": "v5 rules as served in questions.json (tki-a9e80586751da787), same sample, non-context edges, mapped to leaf labels",
+ "success_criterion": "test F1 >= 0.50 AND precision >= 0.60 AND F1 above the v5 baseline on the same sample",
+ "if_passed": "serve model edges with their probabilities as confidence alongside rule edges; keep the lower-bound semantics until recall is measured >= 0.6",
+ "if_failed": "report the failure; keep rules; do not tune on this sample",
+ "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW"
+}
