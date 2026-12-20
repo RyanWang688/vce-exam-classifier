@@ -374,5 +374,44 @@
    },
    "note": "multi_step agreement is partly circular: the adjudicator's 'three or more linked steps' coincides with the rule's 3-mark threshold on this sample. parameter_analysis, modelling and inverse_reasoning recall 0.2-0.25: these depend on meaning, not wording"
   }
+ },
+ "round4_independent_test": {
+  "preregistration": "docs/eval/titan_ki/validation_v4_prereg.json (committed before sampling)",
+  "rules_frozen_at": "e95e8d5 (titan-rules-v5) before test seed 7202 was drawn",
+  "tuning_seed_7101": {
+   "questions": 10,
+   "v4": {
+    "precision": 0.143,
+    "recall": 0.143,
+    "f1": 0.143
+   },
+   "v5": {
+    "precision": 0.625,
+    "recall": 0.714,
+    "f1": 0.667
+   }
+  },
+  "test_seed_7202": {
+   "questions": 20,
+   "true_edges": 30,
+   "v5": {
+    "tp": 6,
+    "fp": 5,
+    "fn": 24,
+    "precision": 0.545,
+    "recall": 0.2,
+    "f1": 0.293
+   },
+   "v4_baseline_same_sample": {
+    "tp": 6,
+    "fp": 6,
+    "fn": 24,
+    "precision": 0.5,
+    "recall": 0.2,
+    "f1": 0.286
+   }
+  },
+  "verdict": "FAILED the pre-registered criterion (F1 >= 0.50 and precision >= 0.6). v5 equals v4 on fresh data.",
+  "conclusion": "Across three independent test samples (rounds 2-4) wording rules reach dependency F1 0.29-0.50 and recall 0.20-0.47; gains on tuning samples (F1 0.67-0.93) do not transfer. Most true edges are implicit reuse of an earlier result that is not signalled in the wording. Further rule tuning is stopped. A human-labelled dependency set (about 100 questions) is needed either to train a model or to accept the current level for production; until then dependency edges are a low-recall hint."
  }
 }

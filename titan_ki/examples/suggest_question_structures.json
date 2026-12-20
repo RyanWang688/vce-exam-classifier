@@ -15,7 +15,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-a9fd0098342e5ac8",
+  "data_version": "tki-6df77cb0a702634d",
   "data_class": "real_derived",
   "capability": "suggest_question_structures",
   "request": {
@@ -101,7 +101,6 @@
         "... 4 more"
        ],
        "dependency_types": [
-        "segment_context",
         "task_chain",
         "uses_definition"
        ],
@@ -116,7 +115,7 @@
         "reasoning",
         "... 1 more"
        ],
-       "structure_id": "ts:7dac737e3daf",
+       "structure_id": "ts:0e5237cf7d45",
        "examples": [
         "tq:21ceff2f943a:SectionB:5"
        ]
@@ -165,7 +164,7 @@
         "... 4 more"
        ],
        "dependency_types": [
-        "segment_context",
+        "provides_result",
         "uses_definition"
        ],
        "cues": [
@@ -181,7 +180,7 @@
         "reasoning",
         "... 1 more"
        ],
-       "structure_id": "ts:3ab96644f70c",
+       "structure_id": "ts:589e8bde387b",
        "examples": [
         "tq:940c32f4e23f:SectionB:5"
        ]
@@ -499,8 +498,7 @@
         "... 7 more"
        ],
        "dependency_types": [
-        "hence",
-        "segment_context"
+        "hence"
        ],
        "cues": [
         "approximate_answer",
@@ -515,7 +513,7 @@
         "multi_step",
         "... 2 more"
        ],
-       "structure_id": "ts:15ed76add8c3",
+       "structure_id": "ts:7cc5a0ea3fc0",
        "examples": [
         "tq:6fd762b734e4:SectionB:4"
        ]
@@ -541,7 +539,7 @@
    }
   ],
   "provenance": {
-   "manifest": "tki-a9fd0098342e5ac8",
+   "manifest": "tki-6df77cb0a702634d",
    "sources": []
   },
   "read_only": true

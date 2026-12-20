@@ -129,9 +129,9 @@ Same protocol (ridge λ 25, leave one year out, clip 0.05–0.95), `match=exact`
 | features | Pearson r | Spearman ρ | MAE |
 |---|---|---|---|
 | mean only | −0.16 | −0.15 | 0.183 |
-| what the benchmark currently gets (max mark + 2 scalars) | 0.27 | 0.20 | 0.174 |
-| `features_flat` | 0.38 | 0.36 | 0.171 |
-| `features_flat`, constructed response only (n=289) | 0.38 | 0.40 | 0.184 |
+| what the benchmark currently gets (max mark + 2 scalars) | 0.24 | 0.18 | 0.176 |
+| `features_flat` | 0.34 | 0.33 | 0.174 |
+| `features_flat`, constructed response only (n=289) | 0.33 | 0.36 | 0.188 |
 | `features_flat`, multiple choice only (n=100) | 0.02 | −0.10 | 0.168 |
 
 Content labels carry some signal for constructed response and none for multiple choice. These are
@@ -153,3 +153,9 @@ Round 3 (titan-rules-v4, test seed 6202, 15 questions, 29 true edges): dependenc
 recall 0.24 (F1 0.35), below round 2; the pre-registered criterion failed. Treat a missing dependency edge as
 unknown. Parts now carry `text_usable` (part-level readability): on 60 test parts recall 0.6 for unreadable
 parts, 96% precision for parts marked usable, no better than the question-level filter.
+
+Round 4 (titan-rules-v5, test seed 7202, 20 questions, 30 true edges): precision 0.55 / recall 0.20 (F1 0.29),
+the same as v4 on that sample. Rule tuning for dependency edges is stopped; data ships with v5. Fresh
+re-test of objects and cognitive features (seed 6303): objects precision 0.69 / recall 0.66; meaning-dependent
+features (parameter analysis, modelling, inverse reasoning) recall 0.2–0.25. Numbers in this document are for
+data version `tki-6df77cb0a702634d`.
