@@ -749,8 +749,7 @@
     "has_figure": false,
     "math_objects": [
      "circular",
-     "equation_solving",
-     "power_function"
+     "equation_solving"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -1655,8 +1654,7 @@
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
-     "polynomial",
-     "power_function"
+     "polynomial"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -2811,8 +2809,7 @@
     "has_figure": false,
     "math_objects": [
      "piecewise",
-     "polynomial",
-     "proof_logic"
+     "polynomial"
     ],
     "question_cognitive": {
      "direct_recall": true,
@@ -3576,9 +3573,7 @@
     "cues": [],
     "dependency_in_degree": 0,
     "has_figure": true,
-    "math_objects": [
-     "polynomial"
-    ],
+    "math_objects": [],
     "question_cognitive": {
      "direct_recall": false,
      "exact_vs_approx": [],
@@ -6078,8 +6073,7 @@
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
-     "circular",
-     "proof_logic"
+     "circular"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -6237,8 +6231,7 @@
     "has_figure": true,
     "math_objects": [
      "antiderivative_integral",
-     "circular",
-     "proof_logic"
+     "circular"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -6318,8 +6311,7 @@
     "has_figure": true,
     "math_objects": [
      "circular",
-     "optimisation",
-     "proof_logic"
+     "optimisation"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -10723,8 +10715,7 @@
      "circular",
      "derivative",
      "exponential",
-     "optimisation",
-     "proof_logic"
+     "optimisation"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -12193,8 +12184,7 @@
     "has_figure": true,
     "math_objects": [
      "circular",
-     "composite",
-     "power_function"
+     "composite"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -12269,8 +12259,7 @@
     "math_objects": [
      "circular",
      "composite",
-     "derivative",
-     "power_function"
+     "derivative"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -12345,8 +12334,7 @@
     "math_objects": [
      "circular",
      "composite",
-     "derivative",
-     "power_function"
+     "derivative"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -12423,8 +12411,7 @@
      "average_value",
      "circular",
      "composite",
-     "derivative",
-     "power_function"
+     "derivative"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -12502,8 +12489,7 @@
     "math_objects": [
      "circular",
      "composite",
-     "equation_solving",
-     "power_function"
+     "equation_solving"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -14256,8 +14242,7 @@
     "has_figure": false,
     "math_objects": [
      "continuous_rv",
-     "piecewise",
-     "power_function"
+     "piecewise"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -14336,8 +14321,7 @@
     "has_figure": false,
     "math_objects": [
      "conditional_probability",
-     "derivative",
-     "proof_logic"
+     "derivative"
     ],
     "question_cognitive": {
      "direct_recall": true,
@@ -15121,8 +15105,7 @@
      "circular",
      "composite",
      "logarithmic",
-     "matrices",
-     "power_function"
+     "matrices"
     ],
     "question_cognitive": {
      "direct_recall": true,
@@ -19418,7 +19401,6 @@
     "has_figure": false,
     "math_objects": [
      "expectation_variance",
-     "power_function",
      "sample_proportion"
     ],
     "question_cognitive": {
@@ -20941,8 +20923,7 @@
     "dependency_in_degree": null,
     "has_figure": true,
     "math_objects": [
-     "optimisation",
-     "power_function"
+     "optimisation"
     ],
     "question_cognitive": {
      "direct_recall": true,
@@ -27123,8 +27104,7 @@
     "math_objects": [
      "circular",
      "continuous_rv",
-     "piecewise",
-     "power_function"
+     "piecewise"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -27509,8 +27489,7 @@
     "has_figure": false,
     "math_objects": [
      "logarithmic",
-     "optimisation",
-     "power_function"
+     "optimisation"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -28661,8 +28640,7 @@
     "has_figure": true,
     "math_objects": [
      "binomial",
-     "polynomial",
-     "proof_logic"
+     "polynomial"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -30254,8 +30232,7 @@
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
-     "circular",
-     "proof_logic"
+     "circular"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -31215,7 +31192,6 @@
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
-     "power_function",
      "vectors"
     ],
     "question_cognitive": {
@@ -31294,7 +31270,6 @@
      "circular",
      "conditional_probability",
      "polynomial",
-     "power_function",
      "vectors"
     ],
     "question_cognitive": {
@@ -31370,7 +31345,6 @@
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
-     "power_function",
      "vectors"
     ],
     "question_cognitive": {
@@ -31528,8 +31502,7 @@
     "has_figure": true,
     "math_objects": [
      "derivative",
-     "kinematics",
-     "power_function"
+     "kinematics"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -32236,8 +32209,7 @@
     "has_figure": true,
     "math_objects": [
      "complex_numbers",
-     "optimisation",
-     "power_function"
+     "optimisation"
     ],
     "question_cognitive": {
      "direct_recall": true,
@@ -33177,8 +33149,7 @@
     "has_figure": true,
     "math_objects": [
      "complex_numbers",
-     "polynomial",
-     "power_function"
+     "polynomial"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -36478,8 +36449,7 @@
     "has_figure": false,
     "math_objects": [
      "derivative",
-     "polynomial",
-     "power_function"
+     "polynomial"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -36630,7 +36600,6 @@
     "has_figure": false,
     "math_objects": [
      "circular",
-     "power_function",
      "vectors"
     ],
     "question_cognitive": {
@@ -36788,8 +36757,7 @@
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
-     "kinematics",
-     "power_function"
+     "kinematics"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -38281,8 +38249,7 @@
     "has_figure": true,
     "math_objects": [
      "complex_numbers",
-     "conditional_probability",
-     "power_function"
+     "conditional_probability"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -38360,8 +38327,7 @@
     "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
-     "complex_numbers",
-     "power_function"
+     "complex_numbers"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -38438,8 +38404,7 @@
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
-     "complex_numbers",
-     "power_function"
+     "complex_numbers"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -38518,8 +38483,7 @@
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
-     "complex_numbers",
-     "power_function"
+     "complex_numbers"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -38598,8 +38562,7 @@
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
-     "complex_numbers",
-     "power_function"
+     "complex_numbers"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -39657,8 +39620,7 @@
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
-     "kinematics",
-     "power_function"
+     "kinematics"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -39736,8 +39698,7 @@
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
-     "kinematics",
-     "power_function"
+     "kinematics"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -39812,8 +39773,7 @@
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
-     "kinematics",
-     "power_function"
+     "kinematics"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -39891,8 +39851,7 @@
     "dependency_in_degree": 2,
     "has_figure": true,
     "math_objects": [
-     "kinematics",
-     "power_function"
+     "kinematics"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -39970,8 +39929,7 @@
     "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
-     "kinematics",
-     "power_function"
+     "kinematics"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -41290,8 +41248,7 @@
     "has_figure": false,
     "math_objects": [
      "expectation_variance",
-     "normal_distribution",
-     "power_function"
+     "normal_distribution"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -41369,8 +41326,7 @@
     "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
-     "normal_distribution",
-     "power_function"
+     "normal_distribution"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -44020,9 +43976,7 @@
     ],
     "dependency_in_degree": null,
     "has_figure": false,
-    "math_objects": [
-     "power_function"
-    ],
+    "math_objects": [],
     "question_cognitive": {
      "direct_recall": true,
      "exact_vs_approx": [],
@@ -45915,8 +45869,7 @@
     "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
-     "optimisation",
-     "polynomial"
+     "optimisation"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -45994,9 +45947,7 @@
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
-    "math_objects": [
-     "polynomial"
-    ],
+    "math_objects": [],
     "question_cognitive": {
      "direct_recall": false,
      "exact_vs_approx": [
@@ -46073,8 +46024,7 @@
     "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
-     "antiderivative_integral",
-     "polynomial"
+     "antiderivative_integral"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -46152,8 +46102,7 @@
     "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
-     "antiderivative_integral",
-     "polynomial"
+     "antiderivative_integral"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -46233,7 +46182,6 @@
     "dependency_in_degree": 1,
     "has_figure": false,
     "math_objects": [
-     "polynomial",
      "power_function"
     ],
     "question_cognitive": {
@@ -46314,9 +46262,7 @@
     ],
     "dependency_in_degree": 0,
     "has_figure": false,
-    "math_objects": [
-     "polynomial"
-    ],
+    "math_objects": [],
     "question_cognitive": {
      "direct_recall": false,
      "exact_vs_approx": [
@@ -49900,8 +49846,7 @@
     "dependency_in_degree": null,
     "has_figure": true,
     "math_objects": [
-     "data_statistics",
-     "proof_logic"
+     "data_statistics"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -52615,9 +52560,7 @@
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
-    "math_objects": [
-     "polynomial"
-    ],
+    "math_objects": [],
     "question_cognitive": {
      "direct_recall": false,
      "exact_vs_approx": [],
@@ -52689,8 +52632,7 @@
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
-     "expectation_variance",
-     "polynomial"
+     "expectation_variance"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -52762,8 +52704,7 @@
     "has_figure": true,
     "math_objects": [
      "data_statistics",
-     "expectation_variance",
-     "polynomial"
+     "expectation_variance"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -52834,8 +52775,7 @@
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
-     "data_statistics",
-     "polynomial"
+     "data_statistics"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -52906,8 +52846,7 @@
     "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
-     "data_statistics",
-     "polynomial"
+     "data_statistics"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -52980,9 +52919,7 @@
     ],
     "dependency_in_degree": 0,
     "has_figure": true,
-    "math_objects": [
-     "polynomial"
-    ],
+    "math_objects": [],
     "question_cognitive": {
      "direct_recall": false,
      "exact_vs_approx": [],
@@ -53057,8 +52994,7 @@
     "has_figure": true,
     "math_objects": [
      "expectation_variance",
-     "normal_distribution",
-     "polynomial"
+     "normal_distribution"
     ],
     "question_cognitive": {
      "direct_recall": false,
@@ -59597,8 +59533,7 @@
     "dependency_in_degree": null,
     "has_figure": false,
     "math_objects": [
-     "expectation_variance",
-     "proof_logic"
+     "expectation_variance"
     ],
     "question_cognitive": {
      "direct_recall": true,

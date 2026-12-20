@@ -1,0 +1,10 @@
+{
+ "registered": "2026-12-21, in the commit that freezes titan-rules-v10, before sampling",
+ "rule_change": "object vocabulary hygiene: 'cubic metres/units' no longer means polynomial, numeric surds (\\sqrt{2}) no longer mean power function, 'interested' no longer means finance, 'for all' no longer means proof",
+ "tuned_on": "round-10 trial-paper sample (seed 9401), now a study set",
+ "frame": "same as round 10 (trial-paper leaf parts), excluding every earlier sample",
+ "sample": {"seed": 9501, "parts": 40},
+ "baseline": "v9 object rules on the same parts",
+ "success_criterion": "v10 precision higher than v9 and recall not lower",
+ "adjudicator": "Claude (TITAN), truth before rule output; PENDING_HUMAN_REVIEW"
+}

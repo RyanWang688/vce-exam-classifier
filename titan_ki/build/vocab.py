@@ -8,12 +8,12 @@ as human-verified.
 
 import re
 
-RULES_VERSION = "titan-rules-v9"
+RULES_VERSION = "titan-rules-v10"
 
 # Mathematical objects. Order is irrelevant; a text can carry several.
 OBJECTS = {
-    "polynomial": r"polynomial|cubic|quartic|quadratic|parabola|x\^\{?[2-4]\}?|\)\^\{?[2-4]\}?(?![0-9])|degree [2-4n]",
-    "power_function": r"power function|x\^\{?-|\\sqrt|x\^\{?\\frac|\\frac\{-?\d*\}\{\(?x\s*[-+)}]|hyperbola|truncus",
+    "polynomial": r"polynomial|cubic(?!\s+(?:metres|centimetres|millimetres|units|cm|m)\b)|quartic|quadratic|parabola|x\^\{?[2-4]\}?|\)\^\{?[2-4]\}?(?![0-9])|degree [2-4n]",
+    "power_function": r"power function|x\^\{?-|\\sqrt(?!\{\d+\})|x\^\{?\\frac|\\frac\{-?\d*\}\{\(?x\s*[-+)}]|hyperbola|truncus",
     "exponential": r"exponential|e\^\{|\\mathrm\{e\}\^|\be\^|\\exp",
     "logarithmic": r"logarithm|\\log|log_?e|\bln\b",
     "circular": r"circular function|\\sin|\\cos|\\tan|\bsin\b|\bcos\b|\btan\b|period|amplitude",
@@ -38,9 +38,9 @@ OBJECTS = {
     "complex_numbers": r"complex number|argand|\\operatorname\{Arg\}|\\mathrm\{cis\}|\bcis\b|z\^\{?n|\\bar\{z\}|polar form|(?<![A-Za-z])z_\{?[n0-9]\}?|a\s*\+\s*b\s*i\b|\\in\s*C\b|f\(z\)",
     "differential_equation": r"differential equation|euler'?s method|slope field",
     "kinematics": r"velocity|acceleration|displacement|particle|\bforces?\b|newtons?\b|tension|friction|inclined (?:plane|at)|resistance|braking|equilibrium|\bkg\b",
-    "proof_logic": r"\bprove\b|proof|contrapositive|counter-?example|induction|for all|there exists",
+    "proof_logic": r"\bprove\b|proof|contrapositive|counter-?example|induction|there exists",
     "matrices": r"matri(x|ces)|\\begin\{(b|p)matrix\}|transition",
-    "recurrence_finance": r"recurrence|depreciat|interest|annuit|loan|perpetuit|amorti",
+    "recurrence_finance": r"recurrence|depreciat|\binterest\b|annuit|loan|perpetuit|amorti",
     "networks_graphs": r"network|spanning tree|eulerian|hamiltonian|critical path|\bedges?\b.{0,80}\bvert(ex|ices)\b|\bvert(ex|ices)\b.{0,80}\bedges?\b",
     "data_statistics": r"scatterplot|regression|correlation|boxplot|histogram|time series|median|interquartile|residual",
 }

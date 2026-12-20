@@ -216,7 +216,7 @@
     ],
     [
      "polynomial",
-     35
+     34
     ],
     [
      "antiderivative_integral",
@@ -395,16 +395,16 @@
      15
     ],
     [
-     "power_function",
-     13
+     "vectors",
+     9
+    ],
+    [
+     "conditional_probability",
+     8
     ],
     [
      "polynomial",
-     12
-    ],
-    [
-     "vectors",
-     9
+     8
     ]
    ],
    "years": [
@@ -502,24 +502,24 @@
      14
     ],
     [
-     "polynomial",
+     "antiderivative_integral",
      12
     ],
     [
-     "antiderivative_integral",
-     12
+     "polynomial",
+     11
     ],
     [
      "circular",
      10
     ],
     [
-     "power_function",
-     10
-    ],
-    [
      "optimisation",
      9
+    ],
+    [
+     "equation_solving",
+     8
     ]
    ],
    "years": [
@@ -633,7 +633,7 @@
      6
     ],
     [
-     "power_function",
+     "equation_solving",
      5
     ]
    ],
@@ -736,16 +736,16 @@
      9
     ],
     [
-     "power_function",
-     8
-    ],
-    [
      "optimisation",
      7
     ],
     [
-     "polynomial",
+     "power_function",
      7
+    ],
+    [
+     "polynomial",
+     6
     ]
    ],
    "years": [
@@ -959,15 +959,15 @@
      5
     ],
     [
-     "power_function",
-     4
-    ],
-    [
      "equation_solving",
      4
     ],
     [
      "conditional_probability",
+     3
+    ],
+    [
+     "power_function",
      3
     ],
     [
@@ -1132,15 +1132,15 @@
      4
     ],
     [
-     "power_function",
-     4
-    ],
-    [
      "vectors",
      4
     ],
     [
      "optimisation",
+     3
+    ],
+    [
+     "power_function",
      3
     ],
     [
@@ -1358,11 +1358,11 @@
      3
     ],
     [
-     "power_function",
-     3
+     "derivative",
+     2
     ],
     [
-     "derivative",
+     "power_function",
      2
     ],
     [
@@ -1625,15 +1625,15 @@
      3
     ],
     [
-     "power_function",
-     3
-    ],
-    [
      "conditional_probability",
      2
     ],
     [
      "antiderivative_integral",
+     2
+    ],
+    [
+     "power_function",
      2
     ],
     [
@@ -1691,15 +1691,15 @@
      2
     ],
     [
-     "power_function",
-     2
-    ],
-    [
      "derivative",
      2
     ],
     [
      "polynomial",
+     1
+    ],
+    [
+     "conditional_probability",
      1
     ]
    ],
@@ -1954,10 +1954,6 @@
      4
     ],
     [
-     "power_function",
-     2
-    ],
-    [
      "derivative",
      2
     ],
@@ -1967,6 +1963,10 @@
     ],
     [
      "expectation_variance",
+     1
+    ],
+    [
+     "sample_proportion",
      1
     ]
    ],
@@ -2060,10 +2060,6 @@
     ],
     [
      "normal_distribution",
-     1
-    ],
-    [
-     "polynomial",
      1
     ],
     [
@@ -2278,11 +2274,11 @@
      1
     ],
     [
-     "power_function",
+     "derivative",
      1
     ],
     [
-     "derivative",
+     "exponential",
      1
     ]
    ],
@@ -2468,10 +2464,6 @@
     [
      "sample_proportion",
      2
-    ],
-    [
-     "power_function",
-     1
     ],
     [
      "circular",
@@ -3035,10 +3027,6 @@
      1
     ],
     [
-     "power_function",
-     1
-    ],
-    [
      "antiderivative_integral",
      1
     ],
@@ -3048,6 +3036,10 @@
     ],
     [
      "kinematics",
+     1
+    ],
+    [
+     "optimisation",
      1
     ]
    ],
