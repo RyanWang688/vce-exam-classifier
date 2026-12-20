@@ -1,0 +1,148 @@
+{
+ "data_version": "tki-a9fd0098342e5ac8",
+ "plan_questions_per_seed": 13,
+ "stratum": "all",
+ "seeds": [
+  {
+   "seed": 1,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 13,
+   "mean_max_jaccard_to_earlier": 0.038
+  },
+  {
+   "seed": 2,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 11,
+   "mean_max_jaccard_to_earlier": 0.359
+  },
+  {
+   "seed": 3,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 11,
+   "mean_max_jaccard_to_earlier": 0.571
+  },
+  {
+   "seed": 4,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 10,
+   "mean_max_jaccard_to_earlier": 0.609
+  },
+  {
+   "seed": 5,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 13,
+   "mean_max_jaccard_to_earlier": 0.516
+  },
+  {
+   "seed": 6,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 13,
+   "mean_max_jaccard_to_earlier": 0.547
+  },
+  {
+   "seed": 7,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 10,
+   "mean_max_jaccard_to_earlier": 0.62
+  },
+  {
+   "seed": 8,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 12,
+   "mean_max_jaccard_to_earlier": 0.513
+  },
+  {
+   "seed": 9,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 12,
+   "mean_max_jaccard_to_earlier": 0.465
+  },
+  {
+   "seed": 10,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 13,
+   "mean_max_jaccard_to_earlier": 0.647
+  },
+  {
+   "seed": 11,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 13,
+   "mean_max_jaccard_to_earlier": 0.507
+  },
+  {
+   "seed": 12,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 12,
+   "mean_max_jaccard_to_earlier": 0.587
+  },
+  {
+   "seed": 13,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 13,
+   "mean_max_jaccard_to_earlier": 0.559
+  },
+  {
+   "seed": 14,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 13,
+   "mean_max_jaccard_to_earlier": 0.562
+  },
+  {
+   "seed": 15,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 10,
+   "mean_max_jaccard_to_earlier": 0.623
+  },
+  {
+   "seed": 16,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 11,
+   "mean_max_jaccard_to_earlier": 0.61
+  },
+  {
+   "seed": 17,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 11,
+   "mean_max_jaccard_to_earlier": 0.646
+  },
+  {
+   "seed": 18,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 11,
+   "mean_max_jaccard_to_earlier": 0.613
+  },
+  {
+   "seed": 19,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 10,
+   "mean_max_jaccard_to_earlier": 0.602
+  },
+  {
+   "seed": 20,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 9,
+   "mean_max_jaccard_to_earlier": 0.623
+  }
+ ],
+ "note": "combination = object set x context x figure; a VCAA-attested combination occurred in at least one VCAA paper. Jaccard compares each new combination's objects with every combination already used in the same exam and area."
+}

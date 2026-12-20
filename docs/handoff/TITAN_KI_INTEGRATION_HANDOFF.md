@@ -78,8 +78,15 @@ with up to three structures (part-mark sequence, task per part, dependency types
 attestation counts by source stratum (`vcaa_attested`), years and example item ids — never wording.
 Ranking: attestation (VCAA weighted) traded against object overlap with picks and exclusions
 (maximal marginal relevance, `diversity` 0–1). Pass back `combination_id` / `structure_id` /
-`exclude_object_sets` to get different structures next time. Labels are titan-rules-v3 heuristics
+`exclude_object_sets` to get different structures next time. Labels are titan-rules heuristics
 (section 7).
+
+Capacity check (`titan_ki/validate/structure_capacity.py`, `docs/eval/titan_ki/structure_capacity.json`):
+the loop above, run for 20 seeds × 13 long-form questions (Exam 1 + Exam 2 Section B, split by area as in
+the VCAA blueprint), never ran short and never repeated a combination; 69–100% of picks per seed were
+VCAA-attested (others come from trial papers). Object overlap with the most similar earlier pick in the same
+exam and area rises from 0.04 (seed 1) to about 0.6 by seed 4 and stays there: the object vocabulary is
+finite, so later seeds vary context, figure and part structure more than topic.
 
 ## 5. NEXUS: difficulty records
 
