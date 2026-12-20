@@ -220,7 +220,7 @@
     ],
     [
      "antiderivative_integral",
-     29
+     32
     ],
     [
      "circular",
@@ -269,12 +269,12 @@
      35
     ],
     [
-     "optimisation",
-     31
+     "antiderivative_integral",
+     32
     ],
     [
-     "antiderivative_integral",
-     30
+     "optimisation",
+     31
     ],
     [
      "circular",
@@ -328,7 +328,7 @@
     ],
     [
      "antiderivative_integral",
-     22
+     23
     ],
     [
      "optimisation",
@@ -403,7 +403,7 @@
      12
     ],
     [
-     "inverse_function",
+     "vectors",
      9
     ]
    ],
@@ -736,15 +736,15 @@
      9
     ],
     [
+     "power_function",
+     8
+    ],
+    [
      "optimisation",
      7
     ],
     [
      "polynomial",
-     7
-    ],
-    [
-     "power_function",
      7
     ]
    ],
@@ -783,6 +783,10 @@
      8
     ],
     [
+     "power_function",
+     7
+    ],
+    [
      "derivative",
      6
     ],
@@ -797,10 +801,6 @@
     [
      "antiderivative_integral",
      5
-    ],
-    [
-     "average_value",
-     4
     ]
    ],
    "years": [
@@ -959,15 +959,15 @@
      5
     ],
     [
+     "power_function",
+     4
+    ],
+    [
      "equation_solving",
      4
     ],
     [
      "conditional_probability",
-     3
-    ],
-    [
-     "power_function",
      3
     ],
     [
@@ -1303,6 +1303,10 @@
      4
     ],
     [
+     "kinematics",
+     3
+    ],
+    [
      "polynomial",
      3
     ],
@@ -1311,11 +1315,7 @@
      2
     ],
     [
-     "inverse_function",
-     2
-    ],
-    [
-     "kinematics",
+     "optimisation",
      2
     ]
    ],
@@ -1461,6 +1461,10 @@
    "subject": "SM",
    "top_objects": [
     [
+     "kinematics",
+     4
+    ],
+    [
      "expectation_variance",
      3
     ],
@@ -1478,10 +1482,6 @@
     ],
     [
      "antiderivative_integral",
-     2
-    ],
-    [
-     "power_function",
      2
     ]
    ],
@@ -1699,7 +1699,7 @@
      2
     ],
     [
-     "inverse_function",
+     "polynomial",
      1
     ]
    ],
@@ -1787,6 +1787,10 @@
    "subject": "SM",
    "top_objects": [
     [
+     "kinematics",
+     3
+    ],
+    [
      "optimisation",
      3
     ],
@@ -1796,10 +1800,6 @@
     ],
     [
      "circular",
-     2
-    ],
-    [
-     "kinematics",
      2
     ],
     [
@@ -2112,6 +2112,10 @@
      2
     ],
     [
+     "power_function",
+     1
+    ],
+    [
      "conditional_probability",
      1
     ],
@@ -2121,10 +2125,6 @@
     ],
     [
      "sample_proportion",
-     1
-    ],
-    [
-     "average_value",
      1
     ]
    ],
@@ -2222,15 +2222,15 @@
      1
     ],
     [
-     "inverse_function",
-     1
-    ],
-    [
      "kinematics",
      1
     ],
     [
      "exponential",
+     1
+    ],
+    [
+     "proof_logic",
      1
     ]
    ],
@@ -2274,15 +2274,15 @@
      1
     ],
     [
-     "inverse_function",
-     1
-    ],
-    [
      "kinematics",
      1
     ],
     [
      "power_function",
+     1
+    ],
+    [
+     "derivative",
      1
     ]
    ],
@@ -2940,6 +2940,10 @@
     [
      "polynomial",
      2
+    ],
+    [
+     "antiderivative_integral",
+     1
     ],
     [
      "optimisation",

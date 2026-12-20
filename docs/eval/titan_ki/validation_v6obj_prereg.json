@@ -1,0 +1,11 @@
+{
+ "registered": "2026-12-21, in the same commit that freezes titan-rules-v6, before drawing the sample",
+ "purpose": "measure object rules v6 (mechanics words, complex-number notation, integral applications, rational-function power terms, units excluded from inverse) on fresh parts",
+ "tuned_on": "round-3b sample (seed 6303), used as a study set after it was scored",
+ "frame": "leaf parts of Methods/Specialist vcaa_official constructed-response questions with text_usable, excluding every earlier sample",
+ "sample": {"seed": 8101, "object_parts": 40},
+ "metric": "micro precision/recall, round-2 definition; OCR-garbled parts excluded and counted",
+ "baseline": "v5 object rules (identical to v3) scored on the same sample",
+ "success_criterion": "v6 F1 above v5 F1 on this sample, with precision not lower",
+ "adjudicator": "Claude (TITAN), truth before rule output; PENDING_HUMAN_REVIEW"
+}

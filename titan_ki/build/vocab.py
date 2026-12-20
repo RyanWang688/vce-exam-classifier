@@ -8,21 +8,21 @@ as human-verified.
 
 import re
 
-RULES_VERSION = "titan-rules-v5"
+RULES_VERSION = "titan-rules-v6"
 
 # Mathematical objects. Order is irrelevant; a text can carry several.
 OBJECTS = {
     "polynomial": r"polynomial|cubic|quartic|quadratic|parabola|x\^\{?[2-4]\}?|\)\^\{?[2-4]\}?(?![0-9])|degree [2-4n]",
-    "power_function": r"power function|x\^\{?-|\\sqrt|x\^\{?\\frac|\\frac\{1\}\{x",
+    "power_function": r"power function|x\^\{?-|\\sqrt|x\^\{?\\frac|\\frac\{-?\d*\}\{\(?x\s*[-+)}]|hyperbola|truncus",
     "exponential": r"exponential|e\^\{|\\mathrm\{e\}\^|\be\^|\\exp",
     "logarithmic": r"logarithm|\\log|log_?e|\bln\b",
     "circular": r"circular function|\\sin|\\cos|\\tan|\bsin\b|\bcos\b|\btan\b|period|amplitude",
     "piecewise": r"piecewise|hybrid|\\begin\{cases\}",
     "composite": r"composite|composition|(?<!\^\{)(?<!\^)\\circ\b|f\(g\(|g\(f\(",
-    "inverse_function": r"inverse function|inverse relation|\^\{-1\}|\\text\{-1\}|f\^-1",
+    "inverse_function": r"inverse function|inverse relation|(?<!s\})(?<!s)(?<!min\})(?<!h\})\^\{-1\}|\\text\{-1\}|f\^-1",
     "transformation": r"transformation|dilat|reflect|translat|\bmaps?\b.*onto",
     "derivative": r"derivative|differentiat|\\frac\{d|f'|f\^\{\\prime|gradient|rate of change|tangent|stationary|inflection",
-    "antiderivative_integral": r"anti-?derivative|anti-?differentiat|integra|\\int|area (under|between|of the region|bounded)|trapezium rule|trapezoidal|distance travelled",
+    "antiderivative_integral": r"anti-?derivative|anti-?differentiat|integra|\\int|area (under|between|of the region|bounded|of the shaded|enclosed|defined by)|length of the curve|arc length|volume of the solid|solid of revolution|trapezium rule|trapezoidal|distance travelled",
     "optimisation": r"maximum|minimum|maximi[sz]e|minimi[sz]e|optimi[sz]",
     "equation_solving": r"\bsolve\b|solution|simultaneous|literal equation|newton'?s method",
     "discrete_rv": r"discrete random variable|probability (mass )?function|\\Pr\(X *=|Pr\(X *=|probability distribution table",
@@ -35,9 +35,9 @@ OBJECTS = {
     "set_logic_algebra": r"exponent law|logarithm law|index law|simplif",
     "average_value": r"average value|average rate",
     "vectors": r"vector|\\underset\{\\sim\}|\\tilde|\\mathbf\{[ijk]\}|scalar product|dot product",
-    "complex_numbers": r"complex number|argand|\\operatorname\{Arg\}|\\mathrm\{cis\}|\bcis\b|z\^\{?n|\\bar\{z\}",
+    "complex_numbers": r"complex number|argand|\\operatorname\{Arg\}|\\mathrm\{cis\}|\bcis\b|z\^\{?n|\\bar\{z\}|polar form|(?<![A-Za-z])z_\{?[n0-9]\}?|a\s*\+\s*b\s*i\b|\\in\s*C\b|f\(z\)",
     "differential_equation": r"differential equation|euler'?s method|slope field",
-    "kinematics": r"velocity|acceleration|displacement|particle",
+    "kinematics": r"velocity|acceleration|displacement|particle|\bforces?\b|newtons?\b|tension|friction|inclined (?:plane|at)|resistance|braking|equilibrium|\bkg\b",
     "proof_logic": r"\bprove\b|proof|contrapositive|counter-?example|induction|for all|there exists",
     "matrices": r"matri(x|ces)|\\begin\{(b|p)matrix\}|transition",
     "recurrence_finance": r"recurrence|depreciat|interest|annuit|loan|perpetuit|amorti",
