@@ -27,7 +27,7 @@ def budget(ki, domain, seed):
     )
 
 
-def design(seed, ki, pool, arm):
+def design(seed, ki, pool, arm, advice=None):
     e = ki["exams"]["2"]
     r = random.Random(seed)
     require(pool and e["objects"] and e["dependency"] > 0, "no mathematical candidates")
@@ -80,6 +80,12 @@ def design(seed, ki, pool, arm):
     # Choose an inverse or differential observation before inferring the operating duration.
     context = f"During a run of $T$ minutes, $x={dial}$ for $0<=t<=T$."
     inverse = r.random() < e["facility"]["VCE.MM.U34.AOS1"][1]
+    match = None
+    if advice:
+        from recommend import align
+
+        match = align(advice, visual)
+        inverse = "inverse_function" in match["objects"]
     if inverse:
         add(
             context
@@ -103,7 +109,7 @@ def design(seed, ki, pool, arm):
         f"$T={time}$ minutes.",
     )
     linear = f"{base}{jump:+d}t/T"
-    if r.random() < 0.5:
+    if "average_value" in match["objects"] if match else r.random() < 0.5:
         add(
             "The dial is moved uniformly between the same endpoints over the same duration. Compare the total delivery with the original run.",
             f"Uniform motion gives rate ${linear}$.",
@@ -145,6 +151,7 @@ def design(seed, ki, pool, arm):
         "expression": ["add", b, ["mul", m, "x"]],
     }
     return question, {
+        **({"suggestion": match["id"]} if match else {}),
         "graph": graph,
         "b": b,
         "m": m,
@@ -160,15 +167,23 @@ def design(seed, ki, pool, arm):
     }
 
 
-def adapt_mc(mc, seed, ki, pool, previous=None):
+def adapt_mc(mc, seed, ki, pool, previous=None, guided=False):
     r = random.Random(314 + seed)
     # Compose an affine map with an integral power in either order, then choose a target.
     e = ki["exams"]["2"]
     weights = e["blueprint"]["aos_mark_share"]
     verbs = ki["errors"]
     seen = set()
+    if guided:
+        from recommend import allocate
+
+        keep, ops = allocate(weights, r)
     for item in mc:
-        if item["family"] not in (
+        if guided:
+            if item["family"] in keep:
+                continue
+            planned = ops.pop()
+        elif item["family"] not in (
             "slope",
             "secant",
             "average",
@@ -180,15 +195,24 @@ def adapt_mc(mc, seed, ki, pool, previous=None):
         for _ in range(150):
             b, m, n, reverse, _ = r.choice(pool)
             u = r.choice([1, 2, 3])
-            op = r.choices(
-                ["evaluate", "tangent_gradient", "average_value", "definite_integral"],
-                weights=[
-                    weights["VCE.MM.U34.AOS1"]["mean"],
-                    weights["VCE.MM.U34.AOS3"]["mean"],
-                    0.15,
-                    0.20,
-                ],
-            )[0]
+            op = (
+                planned
+                if guided
+                else r.choices(
+                    [
+                        "evaluate",
+                        "tangent_gradient",
+                        "average_value",
+                        "definite_integral",
+                    ],
+                    weights=[
+                        weights["VCE.MM.U34.AOS1"]["mean"],
+                        weights["VCE.MM.U34.AOS3"]["mean"],
+                        0.15,
+                        0.20,
+                    ],
+                )[0]
+            )
             layer = (
                 r.choice(["none", "offset", "contrast", "product", "accumulation"])
                 if previous is not None
@@ -243,7 +267,9 @@ def adapt_mc(mc, seed, ki, pool, previous=None):
                 [
                     (
                         other,
-                        "Evaluate the reverse composition",
+                        "Evaluate only the reverse composition"
+                        if guided
+                        else "Evaluate the reverse composition",
                         verbs["transformation_order"],
                     ),
                     (-candidates[op], "Reverse the sign", verbs["sign_error"]),
@@ -254,7 +280,9 @@ def adapt_mc(mc, seed, ki, pool, previous=None):
                     ),
                     (
                         F(slope, n),
-                        "Omit the power factor in the derivative",
+                        "Divide the gradient by the exponent"
+                        if guided
+                        else "Omit the power factor in the derivative",
                         verbs["derivative_or_tangent_concept"],
                     ),
                     (
@@ -324,3 +352,5 @@ def adapt_mc(mc, seed, ki, pool, previous=None):
             options=[node(v) for v, _ in opts],
             answer=node(candidates[op]),
         )
+    if guided:
+        require(not ops, "unfilled targets")

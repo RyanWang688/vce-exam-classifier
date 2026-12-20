@@ -56,9 +56,20 @@ def questions(seed, knowledge, domain, variant=0):
 
         pool = service("construct", {"seed": seed}, ARCH)
         fig["rejected"] = rejected
-        adapt_mc(mc, seed, knowledge["ki"], pool, knowledge.get("avoid"))
+        adapt_mc(
+            mc,
+            seed,
+            knowledge["ki"],
+            pool,
+            knowledge.get("avoid"),
+            "advice" in knowledge,
+        )
         b[4], fig["program"] = design(
-            seed, knowledge["ki"], pool, knowledge.get("arm", "B")
+            seed,
+            knowledge["ki"],
+            pool,
+            knowledge.get("arm", "B"),
+            knowledge.get("advice"),
         )
     if variant:
         from longform import redesign

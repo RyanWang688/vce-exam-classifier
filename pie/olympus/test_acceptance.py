@@ -1,4 +1,4 @@
-"""Real replay, in separate directories. Worker tracing uses synthetic input only."""
+"""Real replay, in separate directories. Trace isolated workers using generated materials and synthetic controls."""
 
 import json
 import os
@@ -104,7 +104,7 @@ class Acceptance(unittest.TestCase):
         cov = coverage.Coverage.current()
         if not cov:
             return
-        from engines import ARCH
+        from engines import ARCH, BRIDGE, NATIVE
 
         target = HOME / folder
         mc = read(target / "401", "edition")["mc"]
@@ -114,7 +114,55 @@ class Acceptance(unittest.TestCase):
             "graph": {"expression": "x", "points": [[0, 0], [1, 1]], "height": 0},
             "binding": "synthetic-test",
         }
+        from base64 import b64encode
+
+        from engines import digest
+
+        paper = target / "401"
+        edition = read(paper, "edition")
+        written = {
+            "binding": digest(edition),
+            "questions": edition["questions"],
+            "figures": edition["figures"],
+            "graphs": {},
+            "edges": {},
+        }
         for mode, data in [
+            ("written", written),
+            (
+                "calibration",
+                dict(
+                    written,
+                    **{
+                        k: read(HOME / "KI-01/B/401", "edition")[k]
+                        for k in ("figures", "questions")
+                    },
+                ),
+            ),
+            (
+                "native",
+                [
+                    b64encode(
+                        (HOME / "KI-01/B/401" / f"exam{i}-student.pdf").read_bytes()
+                    ).decode()
+                    for i in (1, 2)
+                ],
+            ),
+            (
+                "separated",
+                [
+                    b64encode((paper / f"exam{i}-student.pdf").read_bytes()).decode()
+                    for i in (1, 2)
+                ],
+            ),
+            ("construct", {"seed": 401}),
+            (
+                "pdf",
+                [
+                    b64encode((paper / f"exam{i}-student.pdf").read_bytes()).decode()
+                    for i in (1, 2)
+                ],
+            ),
             (
                 "blind",
                 [
@@ -135,7 +183,7 @@ trace=coverage.Coverage(source=[sys.argv[1]],data_file=sys.argv[2],config_file=F
 sys.argv=sys.argv[3:]
 trace.start()
 worker=runpy.run_path(sys.argv[0],run_name='__main__')
-if sys.argv[1]=='structured':
+if sys.argv[1:2]==['structured']:
     for bad in [
         dict(op='unknown'),
         dict(op='binomial_prob',params=dict(p=2,n=3,k=2)),
@@ -153,6 +201,19 @@ if sys.argv[1]=='structured':
 trace.stop()
 trace.save()"""
             path = str(target / ("trace-" + mode))
+            args = [str(HERE / "worker.py"), mode, LOCK["NEXUS"]]
+            cwd = NX
+            if mode in ("native", "separated"):
+                cwd = HOME / (NATIVE if mode == "native" else BRIDGE)
+                args = [str(HERE / "student_v2.py")] + (
+                    ["native"] if mode == "native" else []
+                )
+            elif mode in ("arch", "construct", "written", "pdf", "calibration"):
+                cwd = HOME / ARCH
+                if mode == "calibration":
+                    data["binding"] = digest(read(HOME / "KI-01/B/401", "edition"))
+                    args[1] = "written"
+                args[2] = ARCH
             raw = subprocess.check_output(
                 [
                     sys.executable,
@@ -162,11 +223,9 @@ trace.save()"""
                     prefix,
                     str(HERE),
                     path,
-                    str(HERE / "worker.py"),
-                    mode,
-                    ARCH if mode == "arch" else LOCK["NEXUS"],
+                    *args,
                 ],
-                cwd=HOME / ARCH if mode == "arch" else NX,
+                cwd=cwd,
                 input=canonical(data),
                 timeout=120,
             )

@@ -196,9 +196,7 @@ class Store:
                         continue
                     try:
                         root = self.path / folder
-                        info = open_batch(root, integrated=True)
-                        info["shadow"] = True
-                        info["source"]["avoid"] = []
+                        info = open_batch(root, integrated=True, studio=True)
                         result = stage(
                             root / "paper", info, **json.loads(row["request"])
                         )

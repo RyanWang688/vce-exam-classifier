@@ -1,0 +1,564 @@
+{
+  "solver": "07266220d6618fb044d26e62a22aa804cbb93de8",
+  "reference": "tki-227416690a928238",
+  "metrics": [
+    "outside_count",
+    "aos_L1",
+    "figure_mark_share"
+  ],
+  "scope": "Internal exposed development only",
+  "runs": [
+    {
+      "seed": 401,
+      "binding": "4af86c39cf857c3dfaddabb551829ab3fa9bd4df42714caac77ce2161e8634fd",
+      "report": "878c737fffb9e20ec3b97da8a82aa410a6ff9860fb7fb34db9a374759bfc0653",
+      "papers": {
+        "1": [
+          5,
+          0.275,
+          0.1
+        ],
+        "2": [
+          4,
+          0.1125,
+          0.125
+        ]
+      },
+      "repeat": 0,
+      "similarity": {
+        "near_duplicate": 1,
+        "no_close_match": 30,
+        "similar": 1
+      },
+      "diagnosis": {
+        "open": 3,
+        "theorem": 26,
+        "visual": 3
+      },
+      "written": {
+        "SUBCLAIMS_CHECKED": 98,
+        "UNRESOLVED": 2
+      },
+      "structured": 20,
+      "verified": 0,
+      "arm": "A",
+      "secondary": 3,
+      "decisions": {
+        "MATCH": 3,
+        "abstained": 29
+      },
+      "frozen": "45567ca9e6363b806edd9c008b739c50ff9135637a78a23128102d839f2de7e8",
+      "categories": {
+        "unparsed_general_math": 27,
+        "function_analysis_multipart": 1,
+        "composition_eval": 1,
+        "solve_equation": 1,
+        "area_integral": 1,
+        "tangent_gradient": 1
+      }
+    },
+    {
+      "seed": 479,
+      "binding": "f007f1843c336942d366ef5fec9a8a0326d8250c988767110a3db2df2ca546a7",
+      "report": "f271c0bd51df9ca9daaaa1f7ae51f95885c58ae0f32569756e52753e5e28bd10",
+      "papers": {
+        "1": [
+          5,
+          0.275,
+          0.1
+        ],
+        "2": [
+          4,
+          0.1125,
+          0.125
+        ]
+      },
+      "repeat": 32,
+      "similarity": {
+        "near_duplicate": 1,
+        "no_close_match": 30,
+        "similar": 1
+      },
+      "diagnosis": {
+        "open": 3,
+        "theorem": 26,
+        "visual": 3
+      },
+      "written": {
+        "SUBCLAIMS_CHECKED": 98,
+        "UNRESOLVED": 2
+      },
+      "structured": 20,
+      "verified": 0,
+      "arm": "A",
+      "secondary": 3,
+      "decisions": {
+        "MATCH": 3,
+        "abstained": 29
+      },
+      "frozen": "5faa2a11ae5279e0edce0984cfa72962a3a1a064d74c5da0d778dde3bc431f45",
+      "categories": {
+        "unparsed_general_math": 27,
+        "function_analysis_multipart": 1,
+        "composition_eval": 1,
+        "area_integral": 1,
+        "tangent_gradient": 1,
+        "solve_equation": 1
+      }
+    },
+    {
+      "seed": 523,
+      "binding": "eba846a143b786f44fc2a102b359ff3b271fc201dbf81f4fa3f4bebe94ce4f8f",
+      "report": "55a6b9fad57348aa92749a8a07474a3222569a9f5ba4ddf10f18431dd3ca5423",
+      "papers": {
+        "1": [
+          5,
+          0.275,
+          0.1
+        ],
+        "2": [
+          4,
+          0.1125,
+          0.125
+        ]
+      },
+      "repeat": 32,
+      "similarity": {
+        "near_duplicate": 1,
+        "no_close_match": 30,
+        "similar": 1
+      },
+      "diagnosis": {
+        "open": 3,
+        "theorem": 26,
+        "visual": 3
+      },
+      "written": {
+        "SUBCLAIMS_CHECKED": 98,
+        "UNRESOLVED": 2
+      },
+      "structured": 20,
+      "verified": 0,
+      "arm": "A",
+      "secondary": 3,
+      "decisions": {
+        "MATCH": 3,
+        "abstained": 29
+      },
+      "frozen": "27806e9fc0eeb8a6de74e5ec5a416c3a0d5cbd7710445ef56a4f08d9251a0d2f",
+      "categories": {
+        "unparsed_general_math": 27,
+        "function_analysis_multipart": 1,
+        "solve_equation": 1,
+        "tangent_gradient": 1,
+        "area_integral": 1,
+        "composition_eval": 1
+      }
+    },
+    {
+      "seed": 401,
+      "binding": "82832998242acdeb8ecac8550cc975252d4a3ae820004caad4fed08463ff4428",
+      "report": "ca7d71a52d282bf7380a8718d47d06cd4024eb1fae515cbbcf12c061efc2a9de",
+      "papers": {
+        "1": [
+          5,
+          0.2,
+          0.125
+        ],
+        "2": [
+          3,
+          0.0375,
+          0.3
+        ]
+      },
+      "repeat": 0,
+      "similarity": {
+        "no_close_match": 31,
+        "similar": 1
+      },
+      "diagnosis": {
+        "open": 3,
+        "theorem": 28,
+        "visual": 1
+      },
+      "written": {
+        "SUBCLAIMS_CHECKED": 98,
+        "UNRESOLVED": 2
+      },
+      "structured": 20,
+      "verified": 0,
+      "arm": "B",
+      "secondary": 1,
+      "decisions": {
+        "MATCH": 1,
+        "abstained": 31
+      },
+      "frozen": "f46a0fc23004c1b8a23277ab6db2207223fb06e8a5c5364d6ad891c45bcd7bca",
+      "categories": {
+        "unparsed_general_math": 30,
+        "function_analysis_multipart": 1,
+        "solve_equation": 1
+      }
+    },
+    {
+      "seed": 479,
+      "binding": "cfe4164a2d9938fdd10ac3df72e0d5ba69f510aba51eadcba15c537f3d280475",
+      "report": "72974034b3e44e75703aa3cf29f2c033c7760e64263308936bdcb8fc8c6c5d70",
+      "papers": {
+        "1": [
+          5,
+          0.275,
+          0.1
+        ],
+        "2": [
+          3,
+          0.0625,
+          0.3
+        ]
+      },
+      "repeat": 26,
+      "similarity": {
+        "no_close_match": 31,
+        "similar": 1
+      },
+      "diagnosis": {
+        "open": 3,
+        "theorem": 27,
+        "visual": 2
+      },
+      "written": {
+        "SUBCLAIMS_CHECKED": 98,
+        "UNRESOLVED": 2
+      },
+      "structured": 20,
+      "verified": 0,
+      "arm": "B",
+      "secondary": 1,
+      "decisions": {
+        "MATCH": 1,
+        "abstained": 31
+      },
+      "frozen": "195c8eea3bd58e8fb8348f8cfc8cb419dbfa7181546a6d59b8be697ad673698b",
+      "categories": {
+        "unparsed_general_math": 30,
+        "function_analysis_multipart": 1,
+        "solve_equation": 1
+      }
+    },
+    {
+      "seed": 523,
+      "binding": "28c6b616149c19f0ca1c45435c394f43dd4d9e3e8b1a4757d669a9353696a00f",
+      "report": "3e28386341fe6118153f75aabd79fa8eb6e98e8c7f9f511fae06c6be09bdd80f",
+      "papers": {
+        "1": [
+          5,
+          0.225,
+          0.1
+        ],
+        "2": [
+          3,
+          0.0501,
+          0.3
+        ]
+      },
+      "repeat": 30,
+      "similarity": {
+        "no_close_match": 31,
+        "similar": 1
+      },
+      "diagnosis": {
+        "open": 3,
+        "theorem": 28,
+        "visual": 1
+      },
+      "written": {
+        "SUBCLAIMS_CHECKED": 98,
+        "UNRESOLVED": 2
+      },
+      "structured": 20,
+      "verified": 0,
+      "arm": "B",
+      "secondary": 1,
+      "decisions": {
+        "MATCH": 1,
+        "abstained": 31
+      },
+      "frozen": "47ea9bbe183641d728a1462e3fdf26e2e8d8d5dc469bcd152852b2bea67e2174",
+      "categories": {
+        "unparsed_general_math": 30,
+        "function_analysis_multipart": 1,
+        "solve_equation": 1
+      }
+    },
+    {
+      "seed": 401,
+      "binding": "072024a9611cbba02cf12221a32138f76d2b81a2f7d4eb32632578153d86105c",
+      "report": "3a93ae52512b9ddca7b32c7677ef579e2be750118c53bd4cefffb16a510dfe9d",
+      "papers": {
+        "1": [
+          5,
+          0.2,
+          0.125
+        ],
+        "2": [
+          4,
+          0.0375,
+          0.125
+        ]
+      },
+      "repeat": 0,
+      "similarity": {
+        "no_close_match": 31,
+        "similar": 1
+      },
+      "diagnosis": {
+        "open": 3,
+        "theorem": 28,
+        "visual": 1
+      },
+      "written": {
+        "SUBCLAIMS_CHECKED": 98,
+        "UNRESOLVED": 2
+      },
+      "structured": 20,
+      "verified": 0,
+      "arm": "C",
+      "secondary": 1,
+      "decisions": {
+        "MATCH": 1,
+        "abstained": 31
+      },
+      "frozen": "1cb5f8aac263079455f086e57e9c7d08b38da703373f9b67cb546f62709361c7",
+      "categories": {
+        "unparsed_general_math": 30,
+        "function_analysis_multipart": 1,
+        "solve_equation": 1
+      }
+    },
+    {
+      "seed": 479,
+      "binding": "e69bb6a85240f8bc8df773d7e500fedd6cbe34db817cb1787f876456c645fd3c",
+      "report": "5e5d3d98ded6afc96de5f8d64e48727258d6511a095811c727ac42283fcb959a",
+      "papers": {
+        "1": [
+          5,
+          0.275,
+          0.1
+        ],
+        "2": [
+          4,
+          0.0625,
+          0.125
+        ]
+      },
+      "repeat": 26,
+      "similarity": {
+        "no_close_match": 31,
+        "similar": 1
+      },
+      "diagnosis": {
+        "open": 3,
+        "theorem": 27,
+        "visual": 2
+      },
+      "written": {
+        "SUBCLAIMS_CHECKED": 98,
+        "UNRESOLVED": 2
+      },
+      "structured": 20,
+      "verified": 0,
+      "arm": "C",
+      "secondary": 1,
+      "decisions": {
+        "MATCH": 1,
+        "abstained": 31
+      },
+      "frozen": "82dd4018d5366477138ce771379fc7338821c2963457d7c7ccdfcf04e9d0ab97",
+      "categories": {
+        "unparsed_general_math": 30,
+        "function_analysis_multipart": 1,
+        "solve_equation": 1
+      }
+    },
+    {
+      "seed": 523,
+      "binding": "41ba65fddb41ca1db41d26251532691a9148acce8b2c47c4c8331dd0471a9512",
+      "report": "9afbd12a72356bfb059c5476f8a67baead4d015eb0a30fe32c3fa7ea35a7288b",
+      "papers": {
+        "1": [
+          5,
+          0.225,
+          0.1
+        ],
+        "2": [
+          4,
+          0.0501,
+          0.125
+        ]
+      },
+      "repeat": 30,
+      "similarity": {
+        "no_close_match": 31,
+        "similar": 1
+      },
+      "diagnosis": {
+        "open": 4,
+        "theorem": 27,
+        "visual": 1
+      },
+      "written": {
+        "SUBCLAIMS_CHECKED": 98,
+        "UNRESOLVED": 2
+      },
+      "structured": 20,
+      "verified": 0,
+      "arm": "C",
+      "secondary": 1,
+      "decisions": {
+        "MATCH": 1,
+        "abstained": 31
+      },
+      "frozen": "d9be903f2d65fd6a1e9917eac1d7a2809df97d6f76ad5a680b54ed7630d57538",
+      "categories": {
+        "unparsed_general_math": 30,
+        "function_analysis_multipart": 1,
+        "solve_equation": 1
+      }
+    },
+    {
+      "seed": 677,
+      "binding": "61523df41f4dc69a9cabacb029ebb72fee7a853ffb33e8a62f49b758ec6a0ed6",
+      "report": "9603e4f62c23aba80547caed551eb47054b89ca237ff6499f8abf685f989e1de",
+      "papers": {
+        "1": [
+          5,
+          0.225,
+          0.1
+        ],
+        "2": [
+          3,
+          0.0751,
+          0.3
+        ]
+      },
+      "repeat": 0,
+      "similarity": {
+        "no_close_match": 31,
+        "similar": 1
+      },
+      "diagnosis": {
+        "open": 3,
+        "theorem": 28,
+        "visual": 1
+      },
+      "written": {
+        "SUBCLAIMS_CHECKED": 98,
+        "UNRESOLVED": 2
+      },
+      "structured": 20,
+      "verified": 0,
+      "arm": "D",
+      "secondary": 1,
+      "decisions": {
+        "MATCH": 1,
+        "abstained": 31
+      },
+      "frozen": "d3ca42ea9ac3db3794ad2f871379faa0e82a524a892108383e179e7c76e8d7f7",
+      "categories": {
+        "unparsed_general_math": 30,
+        "function_analysis_multipart": 1,
+        "solve_equation": 1
+      }
+    },
+    {
+      "seed": 757,
+      "binding": "4352e2d01f6f8963d53556e4ffbebf8ea5aa3638ae94ac390f471144bcae9450",
+      "report": "a5e9160652a79286c62ee011c77f3e889e6863b1acaf7576f3826784cb67cf91",
+      "papers": {
+        "1": [
+          5,
+          0.275,
+          0.1
+        ],
+        "2": [
+          3,
+          0.0375,
+          0.3
+        ]
+      },
+      "repeat": 27,
+      "similarity": {
+        "no_close_match": 31,
+        "similar": 1
+      },
+      "diagnosis": {
+        "open": 3,
+        "theorem": 27,
+        "visual": 2
+      },
+      "written": {
+        "SUBCLAIMS_CHECKED": 98,
+        "UNRESOLVED": 2
+      },
+      "structured": 20,
+      "verified": 0,
+      "arm": "D",
+      "secondary": 1,
+      "decisions": {
+        "MATCH": 1,
+        "abstained": 31
+      },
+      "frozen": "e64d77ffbe321aaabb4f4c235dd0ddf5e288b22cd5edb66c33f1509cda43c83e",
+      "categories": {
+        "unparsed_general_math": 30,
+        "function_analysis_multipart": 1,
+        "solve_equation": 1
+      }
+    },
+    {
+      "seed": 919,
+      "binding": "17d851918629b6568cba8d5d18fd40a5abfc3942948148243fb0cc032d4a6f3f",
+      "report": "7c6142d37538d13144fea10e33abc8d71f4d695514982858629cb2dcafb853b5",
+      "papers": {
+        "1": [
+          5,
+          0.225,
+          0.1
+        ],
+        "2": [
+          3,
+          0.0375,
+          0.3
+        ]
+      },
+      "repeat": 30,
+      "similarity": {
+        "no_close_match": 31,
+        "similar": 1
+      },
+      "diagnosis": {
+        "open": 3,
+        "theorem": 28,
+        "visual": 1
+      },
+      "written": {
+        "SUBCLAIMS_CHECKED": 100
+      },
+      "structured": 20,
+      "verified": 0,
+      "arm": "D",
+      "secondary": 1,
+      "decisions": {
+        "MANUAL": 1,
+        "MATCH": 1,
+        "abstained": 30
+      },
+      "frozen": "094176cf0ac6167dba0b23e5babfd55d7ea2feef091eca2c82a6404e5f5444d9",
+      "categories": {
+        "unparsed_general_math": 30,
+        "function_analysis_multipart": 1,
+        "solve_equation": 1
+      }
+    }
+  ]
+}

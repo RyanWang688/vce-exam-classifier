@@ -34,7 +34,7 @@ def numeric_credit(row, part, family, checks):
         return 0
     if family == "distribution" and "expected" not in part["prompt"]:
         return 0
-    if "litres" in part["prompt"] and row["units"] not in (
+    if "litres" in part["prompt"] + part["criteria"][0] and row["units"] not in (
         "litres per minute",
         "L/min",
     ):

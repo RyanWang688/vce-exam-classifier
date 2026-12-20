@@ -10,7 +10,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 
-def one(data):
+def one(data, native=False):
     import pymupdf
     from mie.archimedes.student_bridge import solve_anonymous_student_problem
     from mie.archimedes.student_contract import SeparatedStudentProblem
@@ -43,9 +43,18 @@ def one(data):
         text = re.sub(r"^\d+ marks? ", "", text)
         # Preserve the entire remainder including continuation conditions in context.
         prompt = text.split(" a. ", 1)[0] if parts else text
+        if native:
+            # Bind a continuation to the next visible part; never disclose it as a global given.
+            for part in parts[1:]:
+                prefix, marker, _ = text.rpartition(" " + part["label"] + ". ")
+                if not marker:
+                    raise ValueError("missing part label")
+                extra = re.split(r"\b\d+ marks?\b", prefix)[-1].strip()
+                if extra and extra not in prompt:
+                    part["text"] = extra + " " + part["text"]
         math = [
             a.strip()
-            for a in re.split(r"[.;] ", text)
+            for a in re.split(r"[.;] ", prompt if native else text)
             if re.search(r"[=∈≥≤∫^]|[a-z]\(", a)
         ]
         figures = []
@@ -72,7 +81,7 @@ def one(data):
             problem_id=request["problem_id"],
             exam_instructions=instructions,
             student_stem=prompt,
-            question_context=text if parts else "",
+            question_context=text if parts and not native else "",
             mathematical_expressions=math,
             question_parts=parts,
             options=request["options"],
@@ -82,14 +91,19 @@ def one(data):
         if bool(model.visual_evidence) != request["has_figure"]:
             raise ValueError("lost figure")
         wire = model.model_dump(mode="json")
-        # The released function does not accept a v2 object directly. Do not invent its visual interpretation.
-        result = solve_anonymous_student_problem(
-            problem_id=model.problem_id,
-            student_text=model.question_context or model.student_stem,
-            parts=wire["question_parts"],
-            options=model.options,
-            has_figure=bool(figures),
-        )
+        # f7cced1 exposed only the scalar bridge. The newer release consumes the complete contract.
+        if native:
+            from mie.archimedes.student_bridge import solve_separated_student_problem
+
+            result = solve_separated_student_problem(model)
+        else:
+            result = solve_anonymous_student_problem(
+                problem_id=model.problem_id,
+                student_text=model.question_context or model.student_stem,
+                parts=wire["question_parts"],
+                options=model.options,
+                has_figure=bool(figures),
+            )
         results.append({"input": wire, "result": asdict(result)})
     return results
 
@@ -99,4 +113,11 @@ if __name__ == "__main__":
     docs = json.load(sys.stdin)
     if len(docs) != 2:
         raise ValueError("both papers required")
-    print(json.dumps([one(base64.b64decode(d, validate=True)) for d in docs]))
+    print(
+        json.dumps(
+            [
+                one(base64.b64decode(d, validate=True), sys.argv[1:] == ["native"])
+                for d in docs
+            ]
+        )
+    )

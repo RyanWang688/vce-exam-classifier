@@ -31,6 +31,19 @@ class LiveTest(unittest.TestCase):
         self.assertNotEqual(result["binding"], expected["binding"])
         self.assertEqual(result["conformance"]["titan"], "tki-227416690a928238")
         self.assertGreater(result["written"], 0)
+        from collections import Counter
+
+        from conformance import code
+        from engines import NATIVE
+
+        paper = next(area.glob("*/paper"))
+        generated = read(paper, "edition")
+        self.assertEqual(
+            Counter(code(q["family"], [None], {})[0] for q in generated["mc"]),
+            {"1": 6, "2": 2, "3": 8, "4": 4},
+        )
+        self.assertIn("suggestion", generated["figures"]["B1"]["program"])
+        self.assertEqual(read(paper, "native2-review")["commit"], NATIVE)
         for n in [1, 2]:
             envelope = db.call(teacher, "exchange", {**job, "paper": n})
             self.assertEqual(envelope["exam"]["blueprint"]["marks"], 40 * n)

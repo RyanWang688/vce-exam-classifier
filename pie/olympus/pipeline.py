@@ -27,7 +27,7 @@ def code_id():
     return digest({p.name: digest(p.read_bytes()) for p in sorted(HERE.glob("*.py"))})
 
 
-def open_batch(root, *, integrated=False):
+def open_batch(root, *, integrated=False, studio=False):
     root.mkdir(parents=True, exist_ok=False)
     from engines import ARCH
 
@@ -49,6 +49,12 @@ def open_batch(root, *, integrated=False):
         "checkout": run(["git", "rev-parse", "HEAD"]).decode().strip(),
         "source": source,
     }
+    if studio:
+        from recommend import suggestions
+
+        require(integrated, "studio requires KI")
+        meta["studio"] = meta["shadow"] = True
+        source.update(avoid=[], advice=suggestions())
     put(root / "inputs.json", meta)
     raw = service("risk", [])
     put(root / "negative.json", raw)
@@ -291,8 +297,22 @@ def stage(root, meta, seed, domain="rates", variant=0):
         evidence["conformance"] = score(root, edition, evidence, requests)
     if meta.get("shadow"):
         from bridge import shadow
+        from engines import BRIDGE, NATIVE
 
-        second = shadow(root, edition, evidence)
+        version = NATIVE if meta.get("studio") else BRIDGE
+        prepare(version)
+        controls = service("risk", [], version)
+        put(
+            root
+            / ("native2-controls.json" if version == NATIVE else "v2-controls.json"),
+            controls,
+        )
+        require(
+            len(controls) == 13 and all(q["status"] == "failed" for q in controls),
+            "native kernel control",
+        )
+
+        second = shadow(root, edition, evidence, version)
         evidence["secondary"] = second
     report = put(root / "review.json", evidence)
     log("review", "ATHENA", report)

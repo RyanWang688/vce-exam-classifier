@@ -205,16 +205,26 @@ def execute(payload):
                         * k ** (int(u[-1]) if u and len(u) > 1 else int(bool(u)))
                         * X ** (int(w[-1]) if w and len(w) > 1 else int(bool(w)))
                     )
-                loc, val = map(int, find(r"f\((-?\d+)\)=(-?\d+)", parts[0]["prompt"]))
-                j = R(find(r"dif x=(-?\d+(?:/\d+)?)", parts[1]["prompt"])[0])
-                first = (fn.subs(X, loc) - val).subs(k, X)
-                second = (s.integrate(fn, (X, -1, 1)) - j).subs(k, X)
+                probes = []
+                for i, part in enumerate(parts):
+                    expr = find(r"\$([^$]+)\$", part["prompt"])[0]
+                    name, _, rhs = expr.partition("=")
+                    if name.startswith("integral"):
+                        low, high = map(
+                            int,
+                            find(r"^integral_\((-?\d+)\)\^(-?\d+) f\(x\) dif x$", name),
+                        )
+                        obs = s.integrate(fn, (X, low, high))
+                    else:
+                        prime, loc = find(r"^f('?)\((-?\d+)\)$", name)
+                        obs = (fn.diff(X) if prime else fn).subs(X, int(loc))
+                    probes.append((obs - (R(rhs) if i < 2 else 0)).subs(k, X))
+                first, second, target = probes
                 for i, f in enumerate([first, second]):
                     vals = find(r"\{([^}]+)\}", " ".join(parts[i]["criteria"]))[0]
                     roots(i, f, [R(z.strip()) for z in vals.split(",")])
                 (chosen,) = set(s.solve(first, X)) & set(s.solve(second, X))
-                loc = int(find(r"f'\((-?\d+)\)", parts[2]["prompt"])[0])
-                slope(2, fn.subs(k, chosen), loc, last(parts[2]))
+                evaluate(2, target, chosen, last(parts[2]))
             elif family == "density":
                 raw = find(r"F'\(x\)=([^$]+)", parts[1]["prompt"])[0]
                 fn = trig(raw)

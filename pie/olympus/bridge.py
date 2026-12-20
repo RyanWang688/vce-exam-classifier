@@ -12,6 +12,7 @@ from engines import (
     BRIDGE,
     HERE,
     HOME,
+    NATIVE,
     canonical,
     digest,
     prepare,
@@ -22,7 +23,8 @@ from engines import (
 from press import put
 
 
-def freeze(root, edition):
+def freeze(root, edition, commit=BRIDGE):
+    require(commit in (BRIDGE, NATIVE), "solver version")
     docs = []
     for n in (1, 2):
         name = f"exam{n}-student"
@@ -31,8 +33,14 @@ def freeze(root, edition):
         docs.append(b64encode(b).decode())
     return json.loads(
         run(
-            [sys.executable, "-I", "-B", str(HERE / "student_v2.py")],
-            HOME / BRIDGE,
+            [
+                sys.executable,
+                "-I",
+                "-B",
+                str(HERE / "student_v2.py"),
+                *(["native"] if commit == NATIVE else []),
+            ],
+            HOME / commit,
             canonical(docs),
             120,
         )
@@ -108,27 +116,33 @@ def compare_shadow(root, shadow, edition, report):
     }
 
 
-def shadow(root, edition, report):
+def shadow(root, edition, report, commit=BRIDGE):
     require(digest(edition) == report["binding"], "unbound input")
-    pred = freeze(root, edition)
-    put(root / "v2-first.json", pred)
+    pred = freeze(root, edition, commit)
+    tag = "native2" if commit == NATIVE else "v2"
+    put(root / (tag + "-first.json"), pred)
     grade = compare_shadow(root, pred, edition, report)
-    put(root / "v2-review.json", grade)
+    grade["commit"] = commit
+    put(root / (tag + "-review.json"), grade)
     return grade
 
 
-def replay(base):
+def replay(base, commit=BRIDGE):
     from audit import inspect, read
 
-    prepare(BRIDGE)
-    risk = service("risk", [], BRIDGE)
-    put(base / "arch-v2-controls.json", risk)
+    prepare(commit)
+    risk = service("risk", [], commit)
+    put(
+        base
+        / ("native2-controls.json" if commit == NATIVE else "arch-v2-controls.json"),
+        risk,
+    )
     require(len(risk) == 13 and all(t["status"] == "failed" for t in risk), "unsafe")
     for arm in "ABC":
         for run_info in read(base / arm, "summary"):
             p = base / arm / str(run_info["seed"])
             edition, report = inspect(p, run_info["report"])
-            out = shadow(p, edition, report)
+            out = shadow(p, edition, report, commit)
             print(arm, p.name, out["verified_marks"], out["counts"], flush=True)
 
 
