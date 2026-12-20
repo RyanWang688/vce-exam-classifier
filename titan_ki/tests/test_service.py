@@ -274,3 +274,16 @@ class ScriptMode(unittest.TestCase):
                            input=b'{"subject": "Physics"}', capture_output=True, timeout=120)
         self.assertEqual(r.returncode, 2)
         self.assertEqual(json.loads(r.stdout)["error"]["code"], "bad_request")
+
+
+class ConformanceInputs(unittest.TestCase):
+    def test_unsupplied_labels_are_not_assessed_rather_than_flagged(self):
+        from titan_ki import tei
+        items = [{k: v for k, v in i.items() if k not in ("tasks", "cognitive", "math_objects")}
+                 for i in tei.reference_papers("MM", "2")[0]["items"]]
+        for i in items:
+            i["parts"] = [{k: v for k, v in p.items() if k != "tasks"} for p in i["parts"]]
+        r = service.call("check_blueprint_conformance", {"paper": {"subject": "MM", "exam": "2", "items": items}})["result"]
+        self.assertIn("distinct_tasks", r["summary"]["not_assessed"])
+        self.assertIn("cognitive_mark_share", r["summary"]["not_assessed"])
+        self.assertFalse([f for f in r["findings"] if "task" in f["metric"] or "cognitive" in f["metric"]])

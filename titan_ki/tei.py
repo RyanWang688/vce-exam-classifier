@@ -484,9 +484,18 @@ def conformance(paper, exclude_paper=None, calibrate=True):
             "miss an area on one real VCAA paper (2026 NHT Exam 1), so confirm before treating it as a violation")
     if paper.get("technology") and exam == "1" and paper["technology"] != "technology-free":
         add("official_violation", "technology", paper["technology"], "technology-free", "error", "Exam 1 is technology-free")
+    has_tasks = any(i.get("tasks") or any(p.get("tasks") for p in i.get("parts", [])) for i in items)
+    has_cog = any(i.get("cognitive") for i in items)
+    not_assessed = []
+    if not has_tasks:
+        not_assessed += ["distinct_tasks", "top_task_question_share", "cognitive_monotony"]
+    if not has_cog:
+        not_assessed += ["cognitive_mark_share"]
     for k in ("questions", "cr_questions", "mark_share_with_figure", "mark_share_context", "mark_share_multi_step",
               "cr_mean_longest_dependency_chain", "cr_mean_leaf_parts", "cr_max_marks_question", "distinct_tasks",
               "top_task_question_share"):
+        if k in not_assessed:
+            continue
         r = hist.get(k)
         v = m.get(k)
         if r and v is not None and not _inside(v, r):
@@ -499,12 +508,12 @@ def conformance(paper, exclude_paper=None, calibrate=True):
         if not _inside(v, r):
             add("outside_historical_range", f"aos_mark_share[{a}]", round(v, 4), [r["min"], r["max"]], "warning",
                 "knowledge-area imbalance relative to every real paper")
-    for f, r in hist["cognitive_mark_share"].items():
+    for f, r in (hist["cognitive_mark_share"].items() if has_cog else []):
         v = m["cognitive_mark_share"].get(f, 0.0)
         if f in ("procedural", "multi_step", "reasoning", "interpretation", "representation_transfer") and not _inside(v, r):
             add("outside_historical_range", f"cognitive_mark_share[{f}]", v, [r["min"], r["max"]], "info",
                 "cognitive mix differs from real papers (labels supplied by caller vs TITAN rules on real papers)")
-    if m["top_task_question_share"] is not None and hist.get("top_task_question_share") and \
+    if has_tasks and m["top_task_question_share"] is not None and hist.get("top_task_question_share") and \
             m["top_task_question_share"] > hist["top_task_question_share"]["max"]:
         add("diagnostic", "cognitive_monotony", m["top_task_question_share"], hist["top_task_question_share"]["max"], "warning",
             "one task type dominates more than in any real paper")
@@ -512,7 +521,8 @@ def conformance(paper, exclude_paper=None, calibrate=True):
     summary = {"official_violations": sum(1 for f in findings if f["kind"] == "official_violation"),
                "outside_historical_range": sum(1 for f in findings if f["kind"] == "outside_historical_range"),
                "warnings": sum(1 for f in findings if f["severity"] == "warning"),
-               "aos_l1_to_historical_mean": l1}
+               "aos_l1_to_historical_mean": l1,
+               "not_assessed": not_assessed}
     cal = None
     if calibrate:
         cal = _calibration(exam)
