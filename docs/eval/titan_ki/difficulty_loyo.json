@@ -1,5 +1,5 @@
 {
- "export_data_version": "tki-5975196e91813328",
+ "export_data_version": "tki-63d561c21be6798b",
  "protocol": "Same protocol as NEXUS f7cced1 engine/benchmarks/bench_titan_ki_loyo_difficulty.py: ridge (lambda 25, intercept\nnot penalised), standardisation fitted inside each training fold, predictions clipped to [0.05, 0.95],\ntarget = observed_facility. It compares the features NEXUS currently gets (scalar entries of `features`:\nhas_figure, dependency_in_degree) with the flattened content columns in the export. No report statistic and no\nitem position is used as a feature.",
  "lambda": 25.0,
  "features_flat_columns": 61,

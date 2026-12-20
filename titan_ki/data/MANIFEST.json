@@ -1,8 +1,8 @@
 {
- "built": "2026-12-20T13:59:42Z",
+ "built": "2026-12-20T14:01:25Z",
  "content_policy": "derived structure and statistics only; no protected question text, figures, answers, marking guides or report wording",
  "data_class": "real_derived",
- "data_version": "tki-f481c677994055a9",
+ "data_version": "tki-63d561c21be6798b",
  "files": {
   "blueprint_priors.json": {
    "bytes": 229285,
@@ -37,8 +37,8 @@
    "sha256": "cced4b7aa95c0d8ece1e5439e1814751077df395c14a6d3bcff8007060b18ec8"
   },
   "questions.json": {
-   "bytes": 14313617,
-   "sha256": "69ccb4b927876f8f002c8ef3de41682bf4d6cddbcc47414195358785b77b796a"
+   "bytes": 14313475,
+   "sha256": "3d64311f64791f50b36b3ad1813dc7afbec2bf92cda32b96a0531bdbd4ab8b96"
   },
   "similarity_index.json": {
    "bytes": 4735079,
@@ -53,7 +53,7 @@
   "code_sha256": {
    "build_all.py": "a693b07eb8f8d1da01b675f4df4582b3db6351a1d7e02a70e45c4842630de1ab",
    "common.py": "2cec4906f0b354ff9220c361cf49f960272ba8527fa110851dd6a347de4752a6",
-   "corpus.py": "8437501f120921a66f91215aab36df89447a498a42e7dd67c4702ae8a2a679c6",
+   "corpus.py": "8da92af729429ac7b835b3a8a4ba065eebd19a9138450634eb3e066b6c308b69",
    "curriculum.py": "3afa49eca7b81df440d5cd82d2809dcef93e238d8a2ae5feed3542e06dc12695",
    "knowledge.py": "e0ca891b3676bfc27cb148b9865245979121d8f91c13f2a45d6a5b8d06151630",
    "reports.py": "1006a969917e007ef70a95fdbfc496e5ad035c6f9d03c569e31e626899232c36",

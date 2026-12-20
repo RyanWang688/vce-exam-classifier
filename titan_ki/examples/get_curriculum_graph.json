@@ -8,7 +8,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-5975196e91813328",
+  "data_version": "tki-63d561c21be6798b",
   "data_class": "real_derived",
   "capability": "get_curriculum_graph",
   "request": {
@@ -790,7 +790,7 @@
      {
       "confidence": "low",
       "from": "VCE.MM.U1.AOS1.C02",
-      "method": "titan-rules-v6",
+      "method": "titan-rules-v7",
       "relation": "prerequisite_candidate",
       "shared_objects": [
        "derivative"
@@ -800,7 +800,7 @@
      {
       "confidence": "low",
       "from": "VCE.MM.U1.AOS1.C03",
-      "method": "titan-rules-v6",
+      "method": "titan-rules-v7",
       "relation": "prerequisite_candidate",
       "shared_objects": [
        "power_function",
@@ -811,7 +811,7 @@
      {
       "confidence": "low",
       "from": "VCE.MM.U1.AOS1.C04",
-      "method": "titan-rules-v6",
+      "method": "titan-rules-v7",
       "relation": "prerequisite_candidate",
       "shared_objects": [
        "polynomial"
@@ -834,7 +834,7 @@
    }
   ],
   "provenance": {
-   "manifest": "tki-5975196e91813328",
+   "manifest": "tki-63d561c21be6798b",
    "sources": [
     {
      "locator": "zero-based child index of word/document.xml body",

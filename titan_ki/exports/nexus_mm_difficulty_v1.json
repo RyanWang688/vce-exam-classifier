@@ -1,7 +1,7 @@
 {
  "schema": "titan-ki/nexus-difficulty-export/v1",
  "service_api": "1.0.0",
- "data_version": "tki-5975196e91813328",
+ "data_version": "tki-63d561c21be6798b",
  "data_class": "real_derived",
  "subject": "MM",
  "total": 397,
@@ -93,7 +93,7 @@
   "No sample sizes or item-level discrimination are published; they are null with missing_reason."
  ],
  "sources": {
-  "manifest": "tki-5975196e91813328",
+  "manifest": "tki-63d561c21be6798b",
   "sources": [
    {
     "report": "MM-2021-1-main.docx",

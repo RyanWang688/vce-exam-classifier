@@ -444,7 +444,9 @@ def main():
                             "review_reasons": len(q.get("review_reasons") or []), "confidence": q.get("confidence"),
                             "human_confirmed": bool(q.get("confirmed")),
                             "text_garble_per_100_chars": text_quality(full),
-                            "text_usable": text_quality(full) < 0.5 and not stem_damaged(q.get("text")),
+                            # v7 stem-damage exclusion failed its pre-registered test (precision 25/40);
+                            # the flag is reported but does not change text_usable.
+                            "text_usable": text_quality(full) < 0.5,
                             "stem_damaged": stem_damaged(q.get("text"))},
                 "observed_facility_from_bank": q.get("facility"),
             }

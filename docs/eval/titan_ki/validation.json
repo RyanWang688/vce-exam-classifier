@@ -431,5 +431,16 @@
   },
   "verdict": "criterion met (F1 up, precision not lower); the gain is small",
   "caution": "the remaining frame had only 44 parts, so the sample clusters in about 12 questions; independent parts in the Methods/Specialist VCAA Dev frame are now nearly exhausted by validation sampling, so later rounds need human labels or trial-paper frames"
+ },
+ "round7_stem_damage_test": {
+  "preregistration": "docs/eval/titan_ki/validation_v7garble_prereg.json, frozen in ec3648c before sampling",
+  "frames": {
+   "added_by_rule": 142,
+   "usable_under_both": 8268
+  },
+  "added_exclusions_truly_unusable": "25/40 (0.625)",
+  "usable_items_truly_unusable": "5/40 (0.125)",
+  "verdict": "FAILED (criterion >= 32/40). The exclusion is withdrawn; quality.stem_damaged is reported as an informational flag only.",
+  "finding_for_consumers": "about one in eight questions marked text_usable still hides a condition behind OCR damage (95% interval roughly 4-27%); consumers that need exact wording should check the source scan"
  }
 }

@@ -159,3 +159,7 @@ the same as v4 on that sample. Rule tuning for dependency edges is stopped; data
 re-test of objects and cognitive features (seed 6303): objects precision 0.69 / recall 0.66; meaning-dependent
 features (parameter analysis, modelling, inverse reasoning) recall 0.2–0.25. Numbers in this document are for
 data version `tki-5975196e91813328` (titan-rules-v6: object vocabulary v6 measured on fresh parts, precision 0.80 / recall 0.74).
+
+Readability (round 7): among questions marked `text_usable`, about 1 in 8 still hides a condition behind
+OCR damage (5/40 in a random check). A stricter stem rule failed its test (25/40 precision) and is not applied;
+`quality.stem_damaged` is an informational flag. Current data version: `tki-63d561c21be6798b`.
