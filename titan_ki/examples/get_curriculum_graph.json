@@ -8,7 +8,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-6df77cb0a702634d",
+  "data_version": "tki-5975196e91813328",
   "data_class": "real_derived",
   "capability": "get_curriculum_graph",
   "request": {
@@ -341,7 +341,7 @@
    "historical_profile": {
     "VCE.MM.U34.AOS1.C01": {
      "by_stratum": {
-      "commercial_trial": 217,
+      "commercial_trial": 216,
       "school_or_teacher": 9,
       "unknown": 2,
       "vcaa_official": 39
@@ -349,7 +349,7 @@
      "co_assessed_objects": [
       [
        "polynomial",
-       267
+       266
       ],
       [
        "derivative",
@@ -357,26 +357,26 @@
       ],
       [
        "power_function",
-       53
+       62
       ],
       "... 5 more"
      ],
-     "marks": 752,
+     "marks": 751,
      "method": "top-1 rule mapping (titan-rules-v1), confidence low",
      "papers": 144,
      "question_types": {
       "extended response": 54,
-      "multiple choice": 191,
+      "multiple choice": 190,
       "short answer": 22
      },
-     "questions": 267
+     "questions": 266
     },
     "VCE.MM.U34.AOS1.C02": {
      "by_stratum": {
-      "commercial_trial": 525,
+      "commercial_trial": 537,
       "school_or_teacher": 16,
       "unknown": 5,
-      "vcaa_official": 76
+      "vcaa_official": 80
      },
      "co_assessed_objects": [
       [
@@ -385,27 +385,27 @@
       ],
       [
        "power_function",
-       199
+       216
       ],
       [
        "logarithmic",
-       150
+       151
       ],
       "... 5 more"
      ],
-     "marks": 3664,
+     "marks": 3758,
      "method": "top-1 rule mapping (titan-rules-v1), confidence low",
-     "papers": 235,
+     "papers": 238,
      "question_types": {
-      "extended response": 197,
-      "multiple choice": 367,
-      "short answer": 58
+      "extended response": 204,
+      "multiple choice": 370,
+      "short answer": 64
      },
-     "questions": 622
+     "questions": 638
     },
     "VCE.MM.U34.AOS1.C04": {
      "by_stratum": {
-      "commercial_trial": 148,
+      "commercial_trial": 149,
       "school_or_teacher": 3,
       "unknown": 2,
       "vcaa_official": 19
@@ -413,7 +413,7 @@
      "co_assessed_objects": [
       [
        "transformation",
-       172
+       173
       ],
       [
        "circular",
@@ -421,19 +421,19 @@
       ],
       [
        "power_function",
-       32
+       36
       ],
       "... 5 more"
      ],
-     "marks": 637,
+     "marks": 640,
      "method": "top-1 rule mapping (titan-rules-v1), confidence low",
-     "papers": 127,
+     "papers": 128,
      "question_types": {
       "extended response": 50,
       "multiple choice": 109,
-      "short answer": 13
+      "short answer": 14
      },
-     "questions": 172
+     "questions": 173
     },
     "VCE.MM.U34.AOS1.C05": {
      "by_stratum": {
@@ -468,7 +468,7 @@
     },
     "VCE.MM.U34.AOS1.C06": {
      "by_stratum": {
-      "commercial_trial": 98,
+      "commercial_trial": 97,
       "school_or_teacher": 1,
       "vcaa_official": 16
      },
@@ -479,70 +479,70 @@
       ],
       [
        "transformation",
-       72
+       70
       ],
       [
        "exponential",
-       41
+       42
       ],
       "... 5 more"
      ],
-     "marks": 798,
+     "marks": 788,
      "method": "top-1 rule mapping (titan-rules-v1), confidence low",
-     "papers": 93,
+     "papers": 91,
      "question_types": {
-      "extended response": 66,
-      "multiple choice": 40,
-      "short answer": 9
+      "extended response": 65,
+      "multiple choice": 41,
+      "short answer": 8
      },
-     "questions": 115
+     "questions": 114
     },
     "VCE.MM.U34.AOS2.C01": {
      "by_stratum": {
-      "commercial_trial": 91,
-      "school_or_teacher": 7,
+      "commercial_trial": 90,
+      "school_or_teacher": 6,
       "unknown": 3,
       "vcaa_official": 20
      },
      "co_assessed_objects": [
       [
        "polynomial",
-       121
+       119
       ],
       [
        "equation_solving",
-       43
+       41
       ],
       [
        "inverse_function",
-       22
+       20
       ],
       "... 5 more"
      ],
-     "marks": 374,
+     "marks": 371,
      "method": "top-1 rule mapping (titan-rules-v1), confidence low",
-     "papers": 91,
+     "papers": 89,
      "question_types": {
-      "extended response": 23,
-      "multiple choice": 76,
-      "short answer": 22
+      "extended response": 24,
+      "multiple choice": 75,
+      "short answer": 20
      },
-     "questions": 121
+     "questions": 119
     },
     "VCE.MM.U34.AOS2.C02": {
      "by_stratum": {
-      "commercial_trial": 135,
-      "school_or_teacher": 2,
+      "commercial_trial": 136,
+      "school_or_teacher": 3,
       "vcaa_official": 19
      },
      "co_assessed_objects": [
       [
        "inverse_function",
-       102
+       104
       ],
       [
        "power_function",
-       65
+       73
       ],
       [
        "logarithmic",
@@ -550,15 +550,15 @@
       ],
       "... 5 more"
      ],
-     "marks": 365,
+     "marks": 368,
      "method": "top-1 rule mapping (titan-rules-v1), confidence low",
-     "papers": 124,
+     "papers": 125,
      "question_types": {
-      "extended response": 16,
-      "multiple choice": 112,
-      "short answer": 28
+      "extended response": 15,
+      "multiple choice": 113,
+      "short answer": 30
      },
-     "questions": 156
+     "questions": 158
     },
     "VCE.MM.U34.AOS2.C03": {
      "by_stratum": {
@@ -622,50 +622,50 @@
     },
     "VCE.MM.U34.AOS3.C02": {
      "by_stratum": {
-      "commercial_trial": 113,
+      "commercial_trial": 109,
       "school_or_teacher": 6,
-      "vcaa_official": 21
+      "vcaa_official": 19
      },
      "co_assessed_objects": [
       [
        "circular",
-       111
+       108
       ],
       [
        "derivative",
-       89
+       86
       ],
       [
        "logarithmic",
-       64
+       61
       ],
       "... 5 more"
      ],
-     "marks": 463,
+     "marks": 429,
      "method": "top-1 rule mapping (titan-rules-v1), confidence low",
-     "papers": 103,
+     "papers": 99,
      "question_types": {
-      "extended response": 32,
-      "multiple choice": 76,
+      "extended response": 29,
+      "multiple choice": 73,
       "short answer": 32
      },
-     "questions": 140
+     "questions": 134
     },
     "VCE.MM.U34.AOS3.C03": {
      "by_stratum": {
-      "commercial_trial": 143,
-      "school_or_teacher": 5,
+      "commercial_trial": 141,
+      "school_or_teacher": 6,
       "unknown": 2,
       "vcaa_official": 31
      },
      "co_assessed_objects": [
       [
        "power_function",
-       120
+       126
       ],
       [
        "derivative",
-       117
+       120
       ],
       [
        "polynomial",
@@ -673,51 +673,51 @@
       ],
       "... 5 more"
      ],
-     "marks": 830,
+     "marks": 749,
      "method": "top-1 rule mapping (titan-rules-v1), confidence low",
      "papers": 131,
      "question_types": {
-      "extended response": 58,
-      "multiple choice": 79,
+      "extended response": 51,
+      "multiple choice": 85,
       "short answer": 44
      },
-     "questions": 181
+     "questions": 180
     },
     "VCE.MM.U34.AOS3.C04": {
      "by_stratum": {
-      "commercial_trial": 185,
+      "commercial_trial": 180,
       "school_or_teacher": 3,
       "unknown": 1,
-      "vcaa_official": 32
+      "vcaa_official": 30
      },
      "co_assessed_objects": [
       [
        "derivative",
-       221
-      ],
-      [
-       "exponential",
-       33
+       214
       ],
       [
        "power_function",
-       31
+       32
+      ],
+      [
+       "exponential",
+       32
       ],
       "... 5 more"
      ],
-     "marks": 459,
+     "marks": 410,
      "method": "top-1 rule mapping (titan-rules-v1), confidence low",
-     "papers": 139,
+     "papers": 137,
      "question_types": {
-      "extended response": 23,
-      "multiple choice": 167,
-      "short answer": 31
+      "extended response": 17,
+      "multiple choice": 165,
+      "short answer": 32
      },
-     "questions": 221
+     "questions": 214
     },
     "VCE.MM.U34.AOS3.C05": {
      "by_stratum": {
-      "commercial_trial": 122,
+      "commercial_trial": 114,
       "school_or_teacher": 3,
       "unknown": 1,
       "vcaa_official": 20
@@ -725,27 +725,27 @@
      "co_assessed_objects": [
       [
        "optimisation",
-       146
-      ],
-      [
-       "derivative",
-       36
+       138
       ],
       [
        "polynomial",
        35
       ],
+      [
+       "derivative",
+       34
+      ],
       "... 5 more"
      ],
-     "marks": 633,
+     "marks": 584,
      "method": "top-1 rule mapping (titan-rules-v1), confidence low",
-     "papers": 111,
+     "papers": 107,
      "question_types": {
-      "extended response": 45,
-      "multiple choice": 84,
-      "short answer": 17
+      "extended response": 41,
+      "multiple choice": 81,
+      "short answer": 16
      },
-     "questions": 146
+     "questions": 138
     },
     "VCE.MM.U34.AOS3.C06": {
      "by_stratum": {
@@ -761,21 +761,21 @@
       ],
       [
        "derivative",
-       217
+       216
       ],
       [
        "antiderivative_integral",
-       87
+       103
       ],
       "... 5 more"
      ],
-     "marks": 1059,
+     "marks": 1085,
      "method": "top-1 rule mapping (titan-rules-v1), confidence low",
      "papers": 150,
      "question_types": {
-      "extended response": 75,
-      "multiple choice": 154,
-      "short answer": 55
+      "extended response": 78,
+      "multiple choice": 153,
+      "short answer": 53
      },
      "questions": 284
     },
@@ -790,7 +790,7 @@
      {
       "confidence": "low",
       "from": "VCE.MM.U1.AOS1.C02",
-      "method": "titan-rules-v5",
+      "method": "titan-rules-v6",
       "relation": "prerequisite_candidate",
       "shared_objects": [
        "derivative"
@@ -800,7 +800,7 @@
      {
       "confidence": "low",
       "from": "VCE.MM.U1.AOS1.C03",
-      "method": "titan-rules-v5",
+      "method": "titan-rules-v6",
       "relation": "prerequisite_candidate",
       "shared_objects": [
        "power_function",
@@ -811,7 +811,7 @@
      {
       "confidence": "low",
       "from": "VCE.MM.U1.AOS1.C04",
-      "method": "titan-rules-v5",
+      "method": "titan-rules-v6",
       "relation": "prerequisite_candidate",
       "shared_objects": [
        "polynomial"
@@ -834,7 +834,7 @@
    }
   ],
   "provenance": {
-   "manifest": "tki-6df77cb0a702634d",
+   "manifest": "tki-5975196e91813328",
    "sources": [
     {
      "locator": "zero-based child index of word/document.xml body",

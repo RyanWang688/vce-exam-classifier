@@ -8,7 +8,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-6df77cb0a702634d",
+  "data_version": "tki-5975196e91813328",
   "data_class": "real_derived",
   "capability": "get_difficulty_evidence",
   "request": {
@@ -429,7 +429,7 @@
    }
   ],
   "provenance": {
-   "manifest": "tki-6df77cb0a702634d",
+   "manifest": "tki-5975196e91813328",
    "sources": [
     {
      "report": "MM-2021-1-main.docx",

@@ -413,5 +413,23 @@
   },
   "verdict": "FAILED the pre-registered criterion (F1 >= 0.50 and precision >= 0.6). v5 equals v4 on fresh data.",
   "conclusion": "Across three independent test samples (rounds 2-4) wording rules reach dependency F1 0.29-0.50 and recall 0.20-0.47; gains on tuning samples (F1 0.67-0.93) do not transfer. Most true edges are implicit reuse of an earlier result that is not signalled in the wording. Further rule tuning is stopped. A human-labelled dependency set (about 100 questions) is needed either to train a model or to accept the current level for production; until then dependency edges are a low-recall hint."
+ },
+ "round6_objects_test": {
+  "preregistration": "docs/eval/titan_ki/validation_v6obj_prereg.json, frozen with rules in 88bc97c before sampling",
+  "seed": 8101,
+  "parts": 40,
+  "frame_left": 44,
+  "v6": {
+   "precision": 0.795,
+   "recall": 0.742,
+   "f1": 0.768
+  },
+  "v5_baseline_same_sample": {
+   "precision": 0.78,
+   "recall": 0.719,
+   "f1": 0.748
+  },
+  "verdict": "criterion met (F1 up, precision not lower); the gain is small",
+  "caution": "the remaining frame had only 44 parts, so the sample clusters in about 12 questions; independent parts in the Methods/Specialist VCAA Dev frame are now nearly exhausted by validation sampling, so later rounds need human labels or trial-paper frames"
  }
 }

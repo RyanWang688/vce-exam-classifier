@@ -6,7 +6,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-6df77cb0a702634d",
+  "data_version": "tki-5975196e91813328",
   "data_class": "real_derived",
   "capability": "get_exam_blueprint_priors",
   "request": {
@@ -176,18 +176,18 @@
       },
       "mark_share_cross_aos": {
        "ci95_mean": [
-        0.6375,
+        0.6396,
         0.825
        ],
        "ci_method": "bootstrap over papers (papers are the resampling unit)",
        "max": 0.8375,
-       "mean": 0.7542,
-       "median": 0.7875,
+       "mean": 0.7562,
+       "median": 0.8,
        "min": 0.475,
        "n": 6,
        "q1": 0.775,
        "q3": 0.8375,
-       "sd": 0.1391
+       "sd": 0.1398
       },
       "mark_share_modelling": {
        "ci95_mean": [
@@ -309,7 +309,7 @@
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-6df77cb0a702634d",
+   "manifest": "tki-5975196e91813328",
    "sources": [
     "VCAA Mathematical Methods examination specifications (from 2023); Study Design 2023-2027 'External assessment'"
    ]

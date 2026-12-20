@@ -10,7 +10,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-6df77cb0a702634d",
+  "data_version": "tki-5975196e91813328",
   "data_class": "real_derived",
   "capability": "get_question_family_features",
   "request": {
@@ -70,9 +70,9 @@
    "object_counts": {
     "derivative": 28,
     "exponential": 28,
+    "antiderivative_integral": 10,
     "logarithmic": 10,
     "circular": 7,
-    "antiderivative_integral": 7,
     "polynomial": 6,
     "inverse_function": 6,
     "optimisation": 6,
@@ -82,7 +82,7 @@
     "matrices": 2,
     "proof_logic": 2,
     "conditional_probability": 2,
-    "...": "5 more keys"
+    "...": "6 more keys"
    },
    "object_combinations": [
     {
@@ -94,10 +94,10 @@
     },
     {
      "objects": [
+      "antiderivative_integral",
       "derivative",
       "exponential",
-      "logarithmic",
-      "... 1 more"
+      "... 2 more"
      ],
      "questions": 3
     },
@@ -105,10 +105,10 @@
      "objects": [
       "derivative",
       "exponential",
-      "inverse_function",
+      "logarithmic",
       "... 1 more"
      ],
-     "questions": 2
+     "questions": 3
     },
     "... 12 more"
    ],
@@ -184,7 +184,7 @@
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-6df77cb0a702634d",
+   "manifest": "tki-5975196e91813328",
    "sources": [
     {
      "questions": "papers.json/questions.json manifest",

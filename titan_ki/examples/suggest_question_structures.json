@@ -15,7 +15,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-6df77cb0a702634d",
+  "data_version": "tki-5975196e91813328",
   "data_class": "real_derived",
   "capability": "suggest_question_structures",
   "request": {
@@ -35,35 +35,38 @@
   "result": {
    "suggestions": [
     {
-     "combination_id": "tc:3c51feb5aef8",
+     "combination_id": "tc:abf7d355a7c7",
      "math_objects": [
+      "antiderivative_integral",
       "derivative",
       "exponential",
-      "inverse_function",
-      "... 1 more"
+      "... 2 more"
      ],
      "context": false,
      "figure": true,
      "attested_items": {
-      "vcaa_official": 2
+      "vcaa_official": 3,
+      "commercial_trial": 1
      },
      "vcaa_attested": true,
      "years": [
       2019,
+      2022,
       2024
      ],
      "areas_of_study": {
-      "VCE.MM.U34.AOS1": 2
+      "VCE.MM.U34.AOS1": 3,
+      "VCE.MM.U34.AOS3": 1
      },
      "structures": [
       {
        "question_type": "extended response",
        "marks": 10,
        "math_objects": [
+        "antiderivative_integral",
         "derivative",
         "exponential",
-        "inverse_function",
-        "... 1 more"
+        "... 2 more"
        ],
        "part_sequence": [
         {
@@ -115,19 +118,78 @@
         "reasoning",
         "... 1 more"
        ],
-       "structure_id": "ts:0e5237cf7d45",
+       "structure_id": "ts:3c034e52a66c",
        "examples": [
         "tq:21ceff2f943a:SectionB:5"
        ]
       },
       {
        "question_type": "extended response",
-       "marks": 12,
+       "marks": 10,
        "math_objects": [
+        "antiderivative_integral",
         "derivative",
         "exponential",
-        "inverse_function",
-        "... 1 more"
+        "... 2 more"
+       ],
+       "part_sequence": [
+        {
+         "marks": 1,
+         "tasks": [
+          "state_write"
+         ],
+         "objects": [
+          "logarithmic"
+         ]
+        },
+        {
+         "marks": 2,
+         "tasks": [
+          "find_determine"
+         ],
+         "objects": [
+          "derivative",
+          "logarithmic"
+         ]
+        },
+        {
+         "marks": 1,
+         "tasks": [
+          "state_write"
+         ],
+         "objects": [
+          "logarithmic"
+         ]
+        },
+        "... 4 more"
+       ],
+       "dependency_types": [
+        "task_chain"
+       ],
+       "cues": [
+        "domain_condition",
+        "graph_reference"
+       ],
+       "figure": true,
+       "cognitive_features": [
+        "hidden_condition",
+        "inverse_reasoning",
+        "multi_step",
+        "... 2 more"
+       ],
+       "structure_id": "ts:e789e8d99aef",
+       "examples": [
+        "tq:499bf79a2290:SectionB:4"
+       ]
+      },
+      {
+       "question_type": "extended response",
+       "marks": 12,
+       "math_objects": [
+        "antiderivative_integral",
+        "derivative",
+        "exponential",
+        "... 2 more"
        ],
        "part_sequence": [
         {
@@ -147,6 +209,7 @@
           "find_determine"
          ],
          "objects": [
+          "antiderivative_integral",
           "exponential",
           "inverse_function"
          ]
@@ -180,155 +243,101 @@
         "reasoning",
         "... 1 more"
        ],
-       "structure_id": "ts:589e8bde387b",
+       "structure_id": "ts:83da4f36d2e9",
        "examples": [
         "tq:940c32f4e23f:SectionB:5"
        ]
       }
      ],
-     "max_object_overlap_with_exclusions": 0.167
+     "max_object_overlap_with_exclusions": 0.143
     },
     {
-     "combination_id": "tc:33911ba59411",
+     "combination_id": "tc:d2a37a728a2b",
      "math_objects": [
-      "antiderivative_integral",
       "circular",
-      "transformation"
+      "conditional_probability",
+      "continuous_rv",
+      "... 7 more"
      ],
      "context": true,
-     "figure": true,
+     "figure": false,
      "attested_items": {
-      "commercial_trial": 1,
       "vcaa_official": 1
      },
      "vcaa_attested": true,
      "years": [
-      2013,
-      2015
+      2023
      ],
      "areas_of_study": {
-      "VCE.MM.U34.AOS3": 2
+      "VCE.MM.U34.AOS4": 1
      },
      "structures": [
       {
        "question_type": "extended response",
-       "marks": 13,
+       "marks": 15,
        "math_objects": [
-        "antiderivative_integral",
         "circular",
-        "transformation"
+        "conditional_probability",
+        "continuous_rv",
+        "... 7 more"
        ],
        "part_sequence": [
         {
-         "marks": 2,
+         "marks": 1,
          "tasks": [
-          "state_write"
+          "find_determine"
          ],
          "objects": [
-          "circular"
+          "normal_distribution"
          ]
         },
         {
          "marks": 1,
-         "tasks": [],
-         "objects": [
-          "circular",
-          "transformation"
-         ]
-        },
-        {
-         "marks": null,
          "tasks": [
+          "find_determine",
+          "optimise",
           "state_write"
          ],
          "objects": [
-          "circular"
+          "normal_distribution",
+          "optimisation"
          ]
         },
-        "... 5 more"
+        {
+         "marks": 1,
+         "tasks": [
+          "find_determine",
+          "state_write"
+         ],
+         "objects": [
+          "normal_distribution"
+         ]
+        },
+        "... 7 more"
        ],
        "dependency_types": [
-        "hence"
+        "uses_definition"
        ],
        "cues": [
         "approximate_answer",
         "context",
         "domain_condition",
-        "... 3 more"
-       ],
-       "figure": true,
-       "cognitive_features": [
-        "hidden_condition",
-        "multi_step",
-        "representation_transfer"
-       ],
-       "structure_id": "ts:117c064fcb10",
-       "examples": [
-        "tq:3f4383a3e818:Section2:2"
-       ]
-      },
-      {
-       "question_type": "extended response",
-       "marks": 9,
-       "math_objects": [
-        "antiderivative_integral",
-        "circular",
-        "transformation"
-       ],
-       "part_sequence": [
-        {
-         "marks": 1,
-         "tasks": [],
-         "objects": [
-          "antiderivative_integral",
-          "circular"
-         ]
-        },
-        {
-         "marks": 2,
-         "tasks": [
-          "sketch_draw"
-         ],
-         "objects": [
-          "circular"
-         ]
-        },
-        {
-         "marks": 2,
-         "tasks": [
-          "state_write"
-         ],
-         "objects": [
-          "circular",
-          "transformation"
-         ]
-        },
-        "... 2 more"
-       ],
-       "dependency_types": [
-        "segment_context",
-        "task_chain",
-        "uses_definition"
-       ],
-       "cues": [
-        "context",
-        "domain_condition",
-        "exact_answer",
         "... 1 more"
        ],
-       "figure": true,
+       "figure": false,
        "cognitive_features": [
         "hidden_condition",
+        "modelling",
         "procedural",
-        "representation_transfer"
+        "... 1 more"
        ],
-       "structure_id": "ts:1392d4768ff1",
+       "structure_id": "ts:eed3b31cce12",
        "examples": [
-        "tq:d447d924857e:Section2:4"
+        "tq:14413c19382d:SectionB:4"
        ]
       }
      ],
-     "max_object_overlap_with_exclusions": 0.0
+     "max_object_overlap_with_exclusions": 0.083
     },
     {
      "combination_id": "tc:7c197eb1b23e",
@@ -523,7 +532,7 @@
     },
     "... 1 more"
    ],
-   "candidate_combinations": 309,
+   "candidate_combinations": 308,
    "items_considered": 397,
    "how_to_use": [
     "structures describe how real items combine objects, tasks, parts and dependencies; they carry no wording",
@@ -539,7 +548,7 @@
    }
   ],
   "provenance": {
-   "manifest": "tki-6df77cb0a702634d",
+   "manifest": "tki-5975196e91813328",
    "sources": []
   },
   "read_only": true
