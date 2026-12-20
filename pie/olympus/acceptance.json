@@ -1,0 +1,59 @@
+{
+  "protocol": "olympus/2.0-rc1",
+  "production": "HOLD",
+  "ATHENA": "e121f5d192e12a0df643ba3f2712e33a68f4ad14",
+  "NEXUS": "0be54d5c9f507ae4966fc11fa982905e33e7f160",
+  "TITAN": "70d51c50acfbb033138c45a09f71b58deb674846",
+  "spec": "Methods 2026 v3 March 2025",
+  "seeds": [
+    401,
+    479,
+    523,
+    607,
+    641,
+    709,
+    787,
+    829,
+    887,
+    953
+  ],
+  "marks": [
+    40,
+    20,
+    60
+  ],
+  "order": "First seed is exhibit even on failure. Preserve every attempt. No post-hoc exclusions.",
+  "evidence": "All 120 marks including inaccessible parts. Separate structured claims from first PDF answers. Unknown or missing proof = no credit. Supersede on any content change. No reuse of 33 or formal ten.",
+  "adversarial": [
+    "mass vs answer",
+    "ODE vs answer",
+    "invalid probability",
+    "periodic real set",
+    "unnormalized expectation",
+    "options without key",
+    "negative period",
+    "additional root",
+    "missing root",
+    "equivalent distractor",
+    "wrong result",
+    "stale content",
+    "invalid grade"
+  ],
+  "teacher": {
+    "design": "Independent custodian pairs anonymised authorised references and candidates in random order, withhold origin. Two independent VCE Methods teachers score separately 1 unusable to 5 ready. Require both >=4 on every dimension and no critical error. Missing ratings block release.",
+    "dimensions": [
+      "curriculum",
+      "accuracy",
+      "wording",
+      "cognition",
+      "progression",
+      "extended response",
+      "figures",
+      "mark workload",
+      "timing",
+      "challenge",
+      "rubric",
+      "classroom value"
+    ]
+  }
+}
