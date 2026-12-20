@@ -4,7 +4,7 @@ TITAN is the read-only source of curriculum, examination and historical-corpus k
 It does not solve, generate, typeset or predict difficulty. Production status: **HOLD** until
 the joint acceptance of a complete 120-mark Methods exam (Exam 1 + Exam 2) passes.
 
-Baseline: branch `feature/titan-exam-intelligence`. Code commit `f6ac848`. Pin the **pin commit** that
+Baseline: branch `feature/titan-exam-intelligence`. Code commit `a9bacf8`. Pin the **pin commit** that
 adds `titan_ki/PIN.json` naming it (the next commit on the branch, quoted in §8). Its code is identical, and every
 envelope then reports `source.code_matches_pinned_commit: true`.
 Data version: `tki-a9e80586751da787`. This is unchanged from the titan-rules-v10 build: the
@@ -23,7 +23,7 @@ one of those fields, so the only change on the OLYMPUS side is the pin in `ki_pr
 
 Evidence: `docs/eval/titan_ki/olympus_roundtrip.json`.
 
-- TITAN extracted `pie/olympus` at e912553 read-only and imported OLYMPUS's own `knowledge.py`.
+- TITAN extracted `pie/olympus` at 30687c5 (and earlier e912553) read-only and imported OLYMPUS's own `knowledge.py`.
   Only `connect()` was replaced, so nothing was written to the ATHENA-Olympus cache.
 - OLYMPUS's unchanged `acquire()` succeeded on the new package.
 - All seven contract capabilities passed OLYMPUS's `query()` envelope check.
@@ -186,7 +186,7 @@ Also needed: the call log from OLYMPUS's own run, with `TITAN_KI_CALL_LOG` set.
 
 ## 8. Pin
 
-- code commit: `f6ac848b687a5ae6025587e624a4db94cbb804dd`
+- code commit: `a9bacf8c6a839018d58a874495ccde3e8fb672d5`
 - pin commit: the commit that adds this section (see `git log -1 -- titan_ki/PIN.json`)
 - data version: `tki-a9e80586751da787`
 - verified with `titan_ki/client.py` (git archive at the pin commit, data-version check, `code_matches_pinned_commit: true`).

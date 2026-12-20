@@ -127,11 +127,11 @@
   "read_only": true,
   "contract_version": "titan-exam-intelligence/v1",
   "source": {
-   "commit": "f6ac848b687a5ae6025587e624a4db94cbb804dd",
+   "commit": "a9bacf8c6a839018d58a874495ccde3e8fb672d5",
    "branch": "feature/titan-exam-intelligence",
    "code_sha256": {
     "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
-    "tei.py": "5a331a669e38bacea25a759005bc96666c4233db51ca3a2574e8530827422b5b"
+    "tei.py": "ef1458799b2c1f8cc5bee94af9c04987f9baa99a4e891334485fcb1c4a214300"
    },
    "code_matches_pinned_commit": true,
    "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
