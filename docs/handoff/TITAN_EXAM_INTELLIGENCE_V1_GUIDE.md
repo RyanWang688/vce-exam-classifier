@@ -91,8 +91,19 @@ Full outputs: `docs/eval/titan_ki/methods_blueprint_E1.json` and `methods_bluepr
 | mark share with a figure | 0.35–0.48 | 0.18–0.81 |
 | mark share in context | 0.00–0.30 | 0.31–0.50 |
 | CR questions spanning ≥ 2 areas | 34% | 81% (50% span ≥ 3) |
-| CR questions with a detected part dependency (lower bound) | 17% | 65% |
+| CR questions with a part dependency (adjudicated, pooled; per-paper range) | 52% (25–86%) | 100% (100–100%) |
+| leaf parts that need an earlier part's result (adjudicated) | 0.28 (0.20–0.53) | 0.41 (0.21–0.61) |
+| dependency edges per CR question (adjudicated) | 0.82 (0.57–1.43) | 3.75 (2.5–5.8) |
+| mean longest dependency chain (adjudicated) | 1.6 (1.4–2.0) | 2.5 (2.0–3.2) |
 
+- **Dependency figures are adjudicated, not detected.** They come from full leaf-level labels for
+  all 72 multi-part CR questions of the 12 reference papers (`dependency_structure_reference` in
+  `get_exam_blueprint`; `dependency_structure.adjudicated_reference` in
+  `get_question_design_priors`). In Exam 2 every Section B question has at least one dependency,
+  but most leaves still start fresh from the stem: only 41% need an earlier result.
+  To have `check_blueprint_conformance` compare a candidate's dependency density, send complete
+  `dependency_edges` per CR item and set `"dependency_labels": "complete"` on the paper. The result
+  is `info` only and does not change the verdict.
 - **Real papers vary.** Exam 2 figure share runs from 0.18 to 0.81 across real papers. Use the
   envelope, not the mean: an exam that hits every mean is itself atypical.
 - **Cognitive demand by question type (Exam 2, rule labels).** Section B extended questions carry
@@ -167,7 +178,9 @@ Also needed: the call log from OLYMPUS's own run, with `TITAN_KI_CALL_LOG` set.
 |---|---|---|
 | math objects, VCAA | P 0.80 / R 0.74 (40 parts) | medium |
 | math objects, trial papers | P 0.77 / R 0.73 (40 parts) | medium |
-| part dependency edges | P 0.55 / R 0.20 (20 questions) | low: an undetected edge is not independence |
+| part dependency edges (rules) | P 0.55 / R 0.20 (round 4); P 0.77 / R 0.26 (round 12, trial papers) | low: an undetected edge is not independence |
+| learned dependency model titan-dep-lr-v1 | round 12 pre-registered test failed: F1 0.39 (needed 0.50) | not served |
+| dependency reference labels (72 VCAA questions) | adjudicated in full | medium: absence is a judgement |
 | parameter analysis | P 0.63 / R 0.56 | low |
 | modelling | P 1.00 / R 0.50 | low: absence is weak evidence |
 | inverse reasoning | P 0.50 / R 0.50 | low |

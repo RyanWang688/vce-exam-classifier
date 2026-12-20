@@ -35,7 +35,12 @@ LABEL_QUALITY = {
                      "confidence": "medium"},
     "part_dependency_edges": {"precision": 0.545, "recall": 0.2, "round": "round4_independent_test", "questions": 20,
                               "confidence": "low",
-                              "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence"},
+                              "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence",
+                              "round12_trial_test": {"precision": 0.765, "recall": 0.26, "f1": 0.388, "questions": 20},
+                              "reference_set_55": {"precision": 0.518, "recall": 0.254, "f1": 0.341}},
+    "dependency_reference": {"confidence": "medium", "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+                             "scope": "72 VCAA Methods sd2023 constructed-response questions (all multi-part CR items of the 12 reference papers)",
+                             "semantics": "full adjudicated leaf-edge labels: an absent edge is a judgement of independence, not a detector miss"},
     "parameter_analysis": {"precision": 0.625, "recall": 0.556, "round": "round9_cognitive_test", "confidence": "low"},
     "modelling": {"precision": 1.0, "recall": 0.5, "round": "round9_cognitive_test", "confidence": "low",
                   "semantics": "flag present is usually right; absence is weak evidence"},
@@ -301,7 +306,8 @@ def get_exam_blueprint(request):
                  "share_spanning_3plus_areas": round(sum(1 for k in integ if k >= 3) / len(integ), 3) if integ else None,
                  "share_with_detected_dependency": round(sum(1 for q in cross if any(e[2] not in ("context", "sub_context")
                                                                                    for e in (q.get("dependency") or {}).get("edges", []))) / len(cross), 3) if cross else None,
-                 "dependency_note": LABEL_QUALITY["part_dependency_edges"]["semantics"] + " (recall about 0.2)"}
+                 "dependency_note": LABEL_QUALITY["part_dependency_edges"]["semantics"] + " (recall about 0.25); "
+                                    "see dependency_structure_reference for adjudicated full labels"}
     result = {
         "subject": "MM", "exam": exam,
         "official_requirements": _official_requirements(exam),
@@ -316,15 +322,30 @@ def get_exam_blueprint(request):
         "per_paper": profiles,
         "cognitive_by_question_type": by_type,
         "cross_topic_synthesis": synthesis,
+        "dependency_structure_reference": dependency_reference(exam),
         "time_and_burden": burden,
     }
     flags = ["historical envelope from 6 papers per exam", "cognitive shares are rule labels (low confidence)",
-             "dependency chain metrics are lower bounds"]
+             "rule-detected dependency metrics are lower bounds; dependency_structure_reference is adjudicated (pending human review)"]
     meta = contract_block({"subject": "MM", "exam": exam, "stratum": "vcaa_official", "curriculum_era": "sd2023"},
-                          ["area_of_study", "math_objects", "part_dependency_edges", "parameter_analysis", "modelling",
+                          ["area_of_study", "math_objects", "part_dependency_edges", "dependency_reference", "parameter_analysis", "modelling",
                            "inverse_reasoning", "tasks", "figure_presence"], flags)
     missing = [{"field": "official_area_weights", "reason": "the specification sets no area-of-study mark split"}]
     return result, missing, [{"report": "MM-spec", "sha256": SPEC_SHA["MM"], "url": SPEC_URL["MM"]}], meta
+
+
+def dependency_reference(exam):
+    d = S._load("dependency_reference.json")
+    e = d["by_exam"].get(str(exam))
+    if not e:
+        return None
+    return {"pooled": e["pooled"], "real_paper_range": e["real_paper_range"],
+            "per_paper": [{"paper": k, **v} for k, v in e["per_paper"].items()],
+            "label_semantics": d["label_semantics"], "definition": d["definition"], "adjudicator": d["adjudicator"],
+            "automatic_detector_agreement": d["detector_agreement"],
+            "how_to_use": ["use these adjudicated figures, not the rule-detected rates, when planning part dependency",
+                           "share_of_leaves_with_prerequisite = leaf parts that need an earlier part's result",
+                           "real papers vary widely; the per-paper range is the plausible envelope"]}
 
 
 # ----------------------------------------------------------------------------- 4 difficulty (wraps v1.0)
@@ -415,7 +436,10 @@ def get_question_design_priors(request):
             "recall_adjusted_note": "observed rate / measured recall 0.20 (n=20 questions); very uncertain, capped at 1",
             "edge_type_counts": dict(edge_types.most_common()),
             "longest_chain_distribution": {str(k): v for k, v in sorted(chains.items())},
-            "confidence": "low"},
+            "confidence": "low",
+            "adjudicated_reference": ({ex: (dependency_reference(ex) or {}).get("pooled") for ex in ([exam] if exam else ["1", "2"])}
+                                      if subj == "MM" else None),
+            "adjudicated_reference_note": "VCAA Methods sd2023 only; full labels, prefer over the detected rate"},
         "part_mark_sequences": [{"marks": list(k), "questions": v} for k, v in leaf_marks.most_common(15)],
         "task_transitions": [{"from": a, "to": b, "count": v} for (a, b), v in task_seq.most_common(20)],
         "facility_by_cognitive_feature": fac,
@@ -517,6 +541,22 @@ def conformance(paper, exclude_paper=None, calibrate=True):
             m["top_task_question_share"] > hist["top_task_question_share"]["max"]:
         add("diagnostic", "cognitive_monotony", m["top_task_question_share"], hist["top_task_question_share"]["max"], "warning",
             "one task type dominates more than in any real paper")
+    dep_ref = dependency_reference(exam)
+    if paper.get("dependency_labels") == "complete" and dep_ref:
+        cr = [i for i in items if i.get("question_type") != "multiple choice" and len(i.get("parts") or []) >= 2]
+        if cr:
+            lv = sum(len(i["parts"]) for i in cr)
+            dep_leaves = sum(len({e[1] for e in i.get("dependency_edges") or []}) for i in cr)
+            dm = {"share_of_leaves_with_prerequisite": round(dep_leaves / lv, 3),
+                  "mean_edges_per_question": round(sum(len(i.get("dependency_edges") or []) for i in cr) / len(cr), 2)}
+            m["dependency_adjudicated_style"] = dm
+            for k, v in dm.items():
+                lo, hi = dep_ref["real_paper_range"][k]
+                if not lo <= v <= hi:
+                    add("outside_adjudicated_range", k, v, [lo, hi], "info",
+                        "part-dependency density differs from every real paper (reference labels adjudicated, pending human review)")
+    else:
+        not_assessed.append("dependency_density")
     l1 = round(sum(abs(m["aos_mark_share"].get(a, 0.0) - r["mean"]) for a, r in hist["aos_mark_share"].items()), 4)
     summary = {"official_violations": sum(1 for f in findings if f["kind"] == "official_violation"),
                "outside_historical_range": sum(1 for f in findings if f["kind"] == "outside_historical_range"),

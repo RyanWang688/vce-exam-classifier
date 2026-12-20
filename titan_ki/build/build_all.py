@@ -20,7 +20,7 @@ from common import DATA, sha256_file  # noqa: E402
 
 FILES = ["curriculum_graph.json", "papers.json", "questions.json", "similarity_index.json", "difficulty_evidence.json",
          "misconception_evidence.json", "blueprint_priors.json", "misconception_patterns.json", "visual_priors.json",
-         "marking_patterns.json", "curriculum_profile.json"]
+         "marking_patterns.json", "curriculum_profile.json", "dependency_reference.json"]
 
 
 def run(script, *args):
@@ -39,6 +39,7 @@ def main():
     run("corpus.py", "--catalog", a.catalog, "--bank", a.bank)
     run("reports.py", "--reports", a.reports, *(["--excerpts", a.excerpts] if a.excerpts else []))
     run("knowledge.py")
+    run("dep_reference.py")
     files = {f: {"sha256": sha256_file(DATA / f), "bytes": (DATA / f).stat().st_size} for f in FILES}
     reports = [r for r in csv.DictReader(open(Path(a.reports) / "manifest.tsv", encoding="utf8"), delimiter="\t")]
     cat = json.load(open(a.catalog, encoding="utf8"))

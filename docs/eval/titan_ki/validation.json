@@ -623,5 +623,75 @@
    "seed": 20261221
   },
   "note": "descriptive calibration on real papers, not a pre-registered accuracy test"
+ },
+ "round12_dependency_model_test": {
+  "preregistration": "docs/eval/titan_ki/validation_r12_dep_lr_prereg.json, frozen with model code and weights in aabb2d8 before sampling",
+  "seed": 9601,
+  "questions": 20,
+  "true_edges": 50,
+  "frame": 696,
+  "frame_note": "commercial trial papers (no unused VCAA questions remain); model trained on VCAA only",
+  "titan_dep_lr_v1": {
+   "tp": 16,
+   "fp": 16,
+   "fn": 34,
+   "precision": 0.5,
+   "recall": 0.32,
+   "f1": 0.39
+  },
+  "v5_baseline_same_sample": {
+   "tp": 13,
+   "fp": 4,
+   "fn": 37,
+   "precision": 0.765,
+   "recall": 0.26,
+   "f1": 0.388
+  },
+  "adjacent_chain_reference": {
+   "tp": 32,
+   "fp": 36,
+   "fn": 18,
+   "precision": 0.471,
+   "recall": 0.64,
+   "f1": 0.542
+  },
+  "union_model_v5": {
+   "tp": 20,
+   "fp": 19,
+   "fn": 30,
+   "precision": 0.513,
+   "recall": 0.4,
+   "f1": 0.449
+  },
+  "verdict": "FAILED (criterion F1 >= 0.50, precision >= 0.60, above v5). The model equals v5 on F1 (0.390 vs 0.388) with lower precision. Not served.",
+  "finding": "a naive 'each leaf depends on the previous leaf' chain reaches F1 0.54 (recall 0.64, precision 0.47) here and 0.48 on the 67 training questions: dependency in VCE multipart questions is largely sequential, and wording features add little beyond position. Rule edges remain a lower bound (recall 0.26 on this sample).",
+  "supplementary_reference_set": {
+   "questions": 55,
+   "edges": 114,
+   "note": "all remaining multi-part CR questions of the 12 VCAA Methods sd2023 reference papers, labelled before any detector output was computed for them; not pre-registered",
+   "rules_v5": {
+    "precision": 0.518,
+    "recall": 0.254,
+    "f1": 0.341
+   },
+   "titan_dep_lr_v1": {
+    "precision": 0.489,
+    "recall": 0.404,
+    "f1": 0.442
+   },
+   "adjacent_chain": {
+    "precision": 0.318,
+    "recall": 0.623,
+    "f1": 0.421
+   }
+  }
+ },
+ "dependency_reference_set": {
+  "file": "titan_ki/build/dep_reference_labels.json",
+  "questions": 72,
+  "edges": 141,
+  "served_as": "get_exam_blueprint.dependency_structure_reference, get_question_design_priors.dependency_structure.adjudicated_reference, conformance dependency_density (info, opt-in with dependency_labels='complete')",
+  "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+  "decision": "automatic detection is not accurate enough to describe dependency (best F1 0.44-0.54 for any method tried); TITAN therefore serves adjudicated labels for the reference papers instead of detector output"
  }
 }

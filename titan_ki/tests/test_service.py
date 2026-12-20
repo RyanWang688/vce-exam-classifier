@@ -287,3 +287,29 @@ class ConformanceInputs(unittest.TestCase):
         self.assertIn("distinct_tasks", r["summary"]["not_assessed"])
         self.assertIn("cognitive_mark_share", r["summary"]["not_assessed"])
         self.assertFalse([f for f in r["findings"] if "task" in f["metric"] or "cognitive" in f["metric"]])
+
+
+class DependencyReference(unittest.TestCase):
+    def test_blueprint_serves_adjudicated_dependency_reference(self):
+        for ex in ("1", "2"):
+            r = service.call("get_exam_blueprint", {"subject": "MM", "exam": ex})
+            d = r["result"]["dependency_structure_reference"]
+            self.assertEqual(len(d["per_paper"]), 6)
+            self.assertIn("PENDING_HUMAN_REVIEW", d["adjudicator"])
+            lo, hi = d["real_paper_range"]["share_of_leaves_with_prerequisite"]
+            self.assertLessEqual(lo, d["pooled"]["share_of_leaves_with_prerequisite"])
+            self.assertGreaterEqual(hi, d["pooled"]["share_of_leaves_with_prerequisite"])
+            self.assertIn("dependency_reference", r["data_quality"]["labels"] if "labels" in r["data_quality"] else r["data_quality"])
+        p = service.call("get_question_design_priors", {"subject": "MM", "exam": "2"})["result"]
+        self.assertEqual(p["dependency_structure"]["adjudicated_reference"]["2"]["share_with_dependency"], 1.0)
+
+    def test_dependency_density_needs_declared_complete_labels(self):
+        from titan_ki import tei
+        items = tei.reference_papers("MM", "2")[0]["items"]
+        r = service.call("check_blueprint_conformance", {"paper": {"subject": "MM", "exam": "2", "items": items}})["result"]
+        self.assertIn("dependency_density", r["summary"]["not_assessed"])
+        flat = [dict(i, dependency_edges=[]) for i in items]
+        r = service.call("check_blueprint_conformance", {"paper": {"subject": "MM", "exam": "2", "items": flat,
+                                                                   "dependency_labels": "complete"}})["result"]
+        self.assertEqual(r["metrics"]["dependency_adjudicated_style"]["share_of_leaves_with_prerequisite"], 0.0)
+        self.assertTrue([f for f in r["findings"] if f["kind"] == "outside_adjudicated_range"])

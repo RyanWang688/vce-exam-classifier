@@ -1,0 +1,1926 @@
+{
+ "adjudicator": "Claude (TITAN) from question wording; PENDING_HUMAN_REVIEW",
+ "by_exam": {
+  "1": {
+   "per_paper": {
+    "538ef5971314fa46aa0171679dd78f08742fe620c919f2394dc673f5fa4a2526": {
+     "longest_chain_distribution": {
+      "1": 4,
+      "2": 5
+     },
+     "max_fan_out": 2,
+     "mean_edges_per_question": 0.78,
+     "mean_longest_chain": 1.56,
+     "questions": 9,
+     "share_of_edges_adjacent": 0.857,
+     "share_of_leaves_on_fresh_start": 0.727,
+     "share_of_leaves_with_prerequisite": 0.273,
+     "share_with_dependency": 0.556,
+     "sitting": "nht",
+     "year": 2024
+    },
+    "7a4ef92b8c4dcc2ba382f8e25bac93eb25547ad5457d33f9e4a9f00b381f0c0e": {
+     "longest_chain_distribution": {
+      "1": 3,
+      "2": 2,
+      "3": 1
+     },
+     "max_fan_out": 1,
+     "mean_edges_per_question": 0.83,
+     "mean_longest_chain": 1.67,
+     "questions": 6,
+     "share_of_edges_adjacent": 0.8,
+     "share_of_leaves_on_fresh_start": 0.778,
+     "share_of_leaves_with_prerequisite": 0.222,
+     "share_with_dependency": 0.5,
+     "sitting": "main",
+     "year": 2024
+    },
+    "d23a09f61e4cc9a28b18e3abd09b3dc7cc1951d46bd5a301c4815d46b2c3bc7a": {
+     "longest_chain_distribution": {
+      "1": 3,
+      "2": 4
+     },
+     "max_fan_out": 1,
+     "mean_edges_per_question": 0.57,
+     "mean_longest_chain": 1.57,
+     "questions": 7,
+     "share_of_edges_adjacent": 0.5,
+     "share_of_leaves_on_fresh_start": 0.789,
+     "share_of_leaves_with_prerequisite": 0.211,
+     "share_with_dependency": 0.571,
+     "sitting": "nht",
+     "year": 2023
+    },
+    "dbc50403c7c76ea73c38a30c2b6ee6f25c3dbed9e0b03b8de50cc524736b9791": {
+     "longest_chain_distribution": {
+      "1": 1,
+      "2": 5,
+      "3": 1
+     },
+     "max_fan_out": 2,
+     "mean_edges_per_question": 1.43,
+     "mean_longest_chain": 2,
+     "questions": 7,
+     "share_of_edges_adjacent": 0.7,
+     "share_of_leaves_on_fresh_start": 0.474,
+     "share_of_leaves_with_prerequisite": 0.526,
+     "share_with_dependency": 0.857,
+     "sitting": "main",
+     "year": 2023
+    },
+    "f9eace129a6f3a48d1d6f0166fbde1a57659703fa66b61d96ae438d8f7bd2303": {
+     "longest_chain_distribution": {
+      "1": 4,
+      "2": 2,
+      "3": 1
+     },
+     "max_fan_out": 2,
+     "mean_edges_per_question": 0.71,
+     "mean_longest_chain": 1.57,
+     "questions": 7,
+     "share_of_edges_adjacent": 0.8,
+     "share_of_leaves_on_fresh_start": 0.8,
+     "share_of_leaves_with_prerequisite": 0.2,
+     "share_with_dependency": 0.429,
+     "sitting": "nht",
+     "year": 2026
+    },
+    "ff9f37e27e5784e346839040236f210565d6bd7e871f2ec5c51fa5892a1731ad": {
+     "longest_chain_distribution": {
+      "1": 6,
+      "2": 1,
+      "3": 1
+     },
+     "max_fan_out": 3,
+     "mean_edges_per_question": 0.62,
+     "mean_longest_chain": 1.38,
+     "questions": 8,
+     "share_of_edges_adjacent": 0.6,
+     "share_of_leaves_on_fresh_start": 0.773,
+     "share_of_leaves_with_prerequisite": 0.227,
+     "share_with_dependency": 0.25,
+     "sitting": "main",
+     "year": 2025
+    }
+   },
+   "pooled": {
+    "longest_chain_distribution": {
+     "1": 21,
+     "2": 19,
+     "3": 4
+    },
+    "max_fan_out": 3,
+    "mean_edges_per_question": 0.82,
+    "mean_longest_chain": 1.61,
+    "questions": 44,
+    "share_of_edges_adjacent": 0.722,
+    "share_of_leaves_on_fresh_start": 0.725,
+    "share_of_leaves_with_prerequisite": 0.275,
+    "share_with_dependency": 0.523
+   },
+   "real_paper_range": {
+    "mean_edges_per_question": [
+     0.57,
+     1.43
+    ],
+    "mean_longest_chain": [
+     1.38,
+     2
+    ],
+    "share_of_leaves_with_prerequisite": [
+     0.2,
+     0.526
+    ],
+    "share_with_dependency": [
+     0.25,
+     0.857
+    ]
+   }
+  },
+  "2": {
+   "per_paper": {
+    "14413c19382d24ab465482167757ed0ce2ff6bd49ea1901710859fb4509bd190": {
+     "longest_chain_distribution": {
+      "3": 4,
+      "4": 1
+     },
+     "max_fan_out": 5,
+     "mean_edges_per_question": 5.8,
+     "mean_longest_chain": 3.2,
+     "questions": 5,
+     "share_of_edges_adjacent": 0.586,
+     "share_of_leaves_on_fresh_start": 0.395,
+     "share_of_leaves_with_prerequisite": 0.605,
+     "share_with_dependency": 1.0,
+     "sitting": "main",
+     "year": 2023
+    },
+    "1449adba0a5449ed7004bf97bd6bb282150f2ccebce95a2c84a080301a8612d8": {
+     "longest_chain_distribution": {
+      "2": 3,
+      "3": 2
+     },
+     "max_fan_out": 3,
+     "mean_edges_per_question": 3.2,
+     "mean_longest_chain": 2.4,
+     "questions": 5,
+     "share_of_edges_adjacent": 0.5,
+     "share_of_leaves_on_fresh_start": 0.568,
+     "share_of_leaves_with_prerequisite": 0.432,
+     "share_with_dependency": 1.0,
+     "sitting": "main",
+     "year": 2024
+    },
+    "940c32f4e23f621d4d3f05897b3e7c2da637825c255d3d7e7da61cd69b51e5fc": {
+     "longest_chain_distribution": {
+      "2": 2,
+      "3": 2,
+      "4": 1
+     },
+     "max_fan_out": 4,
+     "mean_edges_per_question": 3.8,
+     "mean_longest_chain": 2.8,
+     "questions": 5,
+     "share_of_edges_adjacent": 0.632,
+     "share_of_leaves_on_fresh_start": 0.6,
+     "share_of_leaves_with_prerequisite": 0.4,
+     "share_with_dependency": 1.0,
+     "sitting": "nht",
+     "year": 2024
+    },
+    "a3d9b0627b4eaf42d67af154fe5390866536261e8a9f3e97cce3c77e9f705605": {
+     "longest_chain_distribution": {
+      "2": 4
+     },
+     "max_fan_out": 2,
+     "mean_edges_per_question": 2.5,
+     "mean_longest_chain": 2,
+     "questions": 4,
+     "share_of_edges_adjacent": 0.6,
+     "share_of_leaves_on_fresh_start": 0.789,
+     "share_of_leaves_with_prerequisite": 0.211,
+     "share_with_dependency": 1.0,
+     "sitting": "nht",
+     "year": 2026
+    },
+    "ad7ac2359916950173c7c271c12bb36e037d3eddb81938e208ddc743656b5f94": {
+     "longest_chain_distribution": {
+      "2": 4,
+      "3": 1
+     },
+     "max_fan_out": 3,
+     "mean_edges_per_question": 2.6,
+     "mean_longest_chain": 2.2,
+     "questions": 5,
+     "share_of_edges_adjacent": 0.462,
+     "share_of_leaves_on_fresh_start": 0.676,
+     "share_of_leaves_with_prerequisite": 0.324,
+     "share_with_dependency": 1.0,
+     "sitting": "nht",
+     "year": 2023
+    },
+    "c444350da379d196fc3b8a1bb07b0da7661c7368d74eadbbb3bccdef52291baa": {
+     "longest_chain_distribution": {
+      "2": 3,
+      "4": 1
+     },
+     "max_fan_out": 3,
+     "mean_edges_per_question": 4.5,
+     "mean_longest_chain": 2.5,
+     "questions": 4,
+     "share_of_edges_adjacent": 0.556,
+     "share_of_leaves_on_fresh_start": 0.514,
+     "share_of_leaves_with_prerequisite": 0.486,
+     "share_with_dependency": 1.0,
+     "sitting": "main",
+     "year": 2025
+    }
+   },
+   "pooled": {
+    "longest_chain_distribution": {
+     "2": 16,
+     "3": 9,
+     "4": 3
+    },
+    "max_fan_out": 5,
+    "mean_edges_per_question": 3.75,
+    "mean_longest_chain": 2.54,
+    "questions": 28,
+    "share_of_edges_adjacent": 0.562,
+    "share_of_leaves_on_fresh_start": 0.591,
+    "share_of_leaves_with_prerequisite": 0.409,
+    "share_with_dependency": 1.0
+   },
+   "real_paper_range": {
+    "mean_edges_per_question": [
+     2.5,
+     5.8
+    ],
+    "mean_longest_chain": [
+     2,
+     3.2
+    ],
+    "share_of_leaves_with_prerequisite": [
+     0.211,
+     0.605
+    ],
+    "share_with_dependency": [
+     1.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "definition": "leaf edge (a, b): leaf b needs a result, object or definition produced in earlier leaf a; context shared through the stem is excluded",
+ "detector_agreement": {
+  "adjacent_chain": {
+   "f1": 0.421,
+   "precision": 0.318,
+   "recall": 0.623
+  },
+  "edges": 114,
+  "note": "55 newly labelled questions; not pre-registered, reported as supplementary to round 12",
+  "questions": 55,
+  "rules_v5": {
+   "f1": 0.341,
+   "precision": 0.518,
+   "recall": 0.254
+  },
+  "titan_dep_lr_v1": {
+   "f1": 0.442,
+   "precision": 0.489,
+   "recall": 0.404
+  }
+ },
+ "edge_fields": [
+  "from_leaf",
+  "to_leaf",
+  "adjacent"
+ ],
+ "label_semantics": "full adjudicated labels (absence of an edge is a judgement, not a detector miss)",
+ "questions": [
+  {
+   "dependent_leaves": 3,
+   "edges": [
+    [
+     "c.i",
+     "c.ii",
+     true
+    ],
+    [
+     "c.ii",
+     "c.iii",
+     true
+    ],
+    [
+     "b",
+     "d",
+     false
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:14413c19382d:SectionB:1",
+   "leaf_parts": 6,
+   "longest_chain": 3,
+   "marks": 11,
+   "paper": "14413c19382d24ab465482167757ed0ce2ff6bd49ea1901710859fb4509bd190",
+   "sitting": "main",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 5,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ],
+    [
+     "a",
+     "c",
+     false
+    ],
+    [
+     "a",
+     "d.i",
+     false
+    ],
+    [
+     "a",
+     "d.ii",
+     false
+    ],
+    [
+     "d.i",
+     "d.ii",
+     true
+    ],
+    [
+     "a",
+     "d.iii",
+     false
+    ],
+    [
+     "d.i",
+     "d.iii",
+     false
+    ],
+    [
+     "d.ii",
+     "d.iii",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:14413c19382d:SectionB:2",
+   "leaf_parts": 6,
+   "longest_chain": 4,
+   "marks": 11,
+   "paper": "14413c19382d24ab465482167757ed0ce2ff6bd49ea1901710859fb4509bd190",
+   "sitting": "main",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 5,
+   "edges": [
+    [
+     "b",
+     "c.i",
+     true
+    ],
+    [
+     "c.i",
+     "c.ii",
+     true
+    ],
+    [
+     "d",
+     "e",
+     true
+    ],
+    [
+     "d",
+     "f",
+     false
+    ],
+    [
+     "d",
+     "g",
+     false
+    ],
+    [
+     "f",
+     "g",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:14413c19382d:SectionB:3",
+   "leaf_parts": 9,
+   "longest_chain": 3,
+   "marks": 12,
+   "paper": "14413c19382d24ab465482167757ed0ce2ff6bd49ea1901710859fb4509bd190",
+   "sitting": "main",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 6,
+   "edges": [
+    [
+     "c",
+     "d",
+     true
+    ],
+    [
+     "c",
+     "e",
+     false
+    ],
+    [
+     "e",
+     "f",
+     true
+    ],
+    [
+     "e",
+     "g",
+     false
+    ],
+    [
+     "h",
+     "i",
+     true
+    ],
+    [
+     "h",
+     "j",
+     false
+    ],
+    [
+     "i",
+     "j",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:14413c19382d:SectionB:4",
+   "leaf_parts": 10,
+   "longest_chain": 3,
+   "marks": 15,
+   "paper": "14413c19382d24ab465482167757ed0ce2ff6bd49ea1901710859fb4509bd190",
+   "sitting": "main",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 4,
+   "edges": [
+    [
+     "b",
+     "c.i",
+     true
+    ],
+    [
+     "c.i",
+     "c.ii",
+     true
+    ],
+    [
+     "d",
+     "e",
+     true
+    ],
+    [
+     "d",
+     "f",
+     false
+    ],
+    [
+     "e",
+     "f",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:14413c19382d:SectionB:5",
+   "leaf_parts": 7,
+   "longest_chain": 3,
+   "marks": 11,
+   "paper": "14413c19382d24ab465482167757ed0ce2ff6bd49ea1901710859fb4509bd190",
+   "sitting": "main",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 6,
+   "edges": [
+    [
+     "a",
+     "b.i",
+     true
+    ],
+    [
+     "a",
+     "b.ii",
+     false
+    ],
+    [
+     "c.i",
+     "c.ii",
+     true
+    ],
+    [
+     "c.i",
+     "c.iii",
+     false
+    ],
+    [
+     "c.i",
+     "c.iv",
+     false
+    ],
+    [
+     "c.ii",
+     "d.i",
+     false
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:1449adba0a54:SectionB:1",
+   "leaf_parts": 9,
+   "longest_chain": 3,
+   "marks": 12,
+   "paper": "1449adba0a5449ed7004bf97bd6bb282150f2ccebce95a2c84a080301a8612d8",
+   "sitting": "main",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "c.i",
+     "c.ii",
+     true
+    ],
+    [
+     "f.i",
+     "f.iii",
+     false
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:1449adba0a54:SectionB:2",
+   "leaf_parts": 9,
+   "longest_chain": 2,
+   "marks": 11,
+   "paper": "1449adba0a5449ed7004bf97bd6bb282150f2ccebce95a2c84a080301a8612d8",
+   "sitting": "main",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "a.i",
+     "a.ii",
+     true
+    ],
+    [
+     "b.iii",
+     "b.iv",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:1449adba0a54:SectionB:3",
+   "leaf_parts": 6,
+   "longest_chain": 2,
+   "marks": 11,
+   "paper": "1449adba0a5449ed7004bf97bd6bb282150f2ccebce95a2c84a080301a8612d8",
+   "sitting": "main",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 4,
+   "edges": [
+    [
+     "a",
+     "b.iii",
+     false
+    ],
+    [
+     "c.i",
+     "c.ii",
+     true
+    ],
+    [
+     "a",
+     "d.i",
+     false
+    ],
+    [
+     "a",
+     "d.ii",
+     false
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:1449adba0a54:SectionB:4",
+   "leaf_parts": 8,
+   "longest_chain": 2,
+   "marks": 15,
+   "paper": "1449adba0a5449ed7004bf97bd6bb282150f2ccebce95a2c84a080301a8612d8",
+   "sitting": "main",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "b.ii",
+     "b.iii",
+     true
+    ],
+    [
+     "b.iii",
+     "b.iv",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:1449adba0a54:SectionB:5",
+   "leaf_parts": 5,
+   "longest_chain": 3,
+   "marks": 11,
+   "paper": "1449adba0a5449ed7004bf97bd6bb282150f2ccebce95a2c84a080301a8612d8",
+   "sitting": "main",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:538ef5971314:-:1",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 4,
+   "paper": "538ef5971314fa46aa0171679dd78f08742fe620c919f2394dc673f5fa4a2526",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:538ef5971314:-:2",
+   "leaf_parts": 3,
+   "longest_chain": 2,
+   "marks": 5,
+   "paper": "538ef5971314fa46aa0171679dd78f08742fe620c919f2394dc673f5fa4a2526",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:538ef5971314:-:3",
+   "leaf_parts": 3,
+   "longest_chain": 2,
+   "marks": 5,
+   "paper": "538ef5971314fa46aa0171679dd78f08742fe620c919f2394dc673f5fa4a2526",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:538ef5971314:-:4",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 3,
+   "paper": "538ef5971314fa46aa0171679dd78f08742fe620c919f2394dc673f5fa4a2526",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:538ef5971314:-:5",
+   "leaf_parts": 2,
+   "longest_chain": 2,
+   "marks": 4,
+   "paper": "538ef5971314fa46aa0171679dd78f08742fe620c919f2394dc673f5fa4a2526",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:538ef5971314:-:6",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 4,
+   "paper": "538ef5971314fa46aa0171679dd78f08742fe620c919f2394dc673f5fa4a2526",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:538ef5971314:-:7",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 3,
+   "paper": "538ef5971314fa46aa0171679dd78f08742fe620c919f2394dc673f5fa4a2526",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:538ef5971314:-:8",
+   "leaf_parts": 2,
+   "longest_chain": 2,
+   "marks": 4,
+   "paper": "538ef5971314fa46aa0171679dd78f08742fe620c919f2394dc673f5fa4a2526",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ],
+    [
+     "a",
+     "d",
+     false
+    ],
+    [
+     "c",
+     "d",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:538ef5971314:-:9",
+   "leaf_parts": 4,
+   "longest_chain": 2,
+   "marks": 8,
+   "paper": "538ef5971314fa46aa0171679dd78f08742fe620c919f2394dc673f5fa4a2526",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:7a4ef92b8c4d:-:1",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 3,
+   "paper": "7a4ef92b8c4dcc2ba382f8e25bac93eb25547ad5457d33f9e4a9f00b381f0c0e",
+   "sitting": "main",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:7a4ef92b8c4d:-:3",
+   "leaf_parts": 2,
+   "longest_chain": 2,
+   "marks": 5,
+   "paper": "7a4ef92b8c4dcc2ba382f8e25bac93eb25547ad5457d33f9e4a9f00b381f0c0e",
+   "sitting": "main",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:7a4ef92b8c4d:-:4",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 3,
+   "paper": "7a4ef92b8c4dcc2ba382f8e25bac93eb25547ad5457d33f9e4a9f00b381f0c0e",
+   "sitting": "main",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:7a4ef92b8c4d:-:5",
+   "leaf_parts": 4,
+   "longest_chain": 1,
+   "marks": 6,
+   "paper": "7a4ef92b8c4dcc2ba382f8e25bac93eb25547ad5457d33f9e4a9f00b381f0c0e",
+   "sitting": "main",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "b.ii",
+     "b.iii",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:7a4ef92b8c4d:-:7",
+   "leaf_parts": 4,
+   "longest_chain": 2,
+   "marks": 9,
+   "paper": "7a4ef92b8c4dcc2ba382f8e25bac93eb25547ad5457d33f9e4a9f00b381f0c0e",
+   "sitting": "main",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ],
+    [
+     "b",
+     "d",
+     false
+    ],
+    [
+     "c",
+     "d",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:7a4ef92b8c4d:-:8",
+   "leaf_parts": 4,
+   "longest_chain": 3,
+   "marks": 7,
+   "paper": "7a4ef92b8c4dcc2ba382f8e25bac93eb25547ad5457d33f9e4a9f00b381f0c0e",
+   "sitting": "main",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "d.i",
+     "d.ii",
+     true
+    ],
+    [
+     "d.ii",
+     "d.iii",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:940c32f4e23f:SectionB:1",
+   "leaf_parts": 7,
+   "longest_chain": 3,
+   "marks": 10,
+   "paper": "940c32f4e23f621d4d3f05897b3e7c2da637825c255d3d7e7da61cd69b51e5fc",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 4,
+   "edges": [
+    [
+     "c",
+     "d",
+     true
+    ],
+    [
+     "c",
+     "e",
+     false
+    ],
+    [
+     "d",
+     "e",
+     true
+    ],
+    [
+     "c",
+     "g.i",
+     false
+    ],
+    [
+     "g.ii",
+     "g.iii",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:940c32f4e23f:SectionB:2",
+   "leaf_parts": 9,
+   "longest_chain": 3,
+   "marks": 13,
+   "paper": "940c32f4e23f621d4d3f05897b3e7c2da637825c255d3d7e7da61cd69b51e5fc",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "d.ii",
+     "d.iii",
+     true
+    ],
+    [
+     "e.i",
+     "e.ii",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:940c32f4e23f:SectionB:3",
+   "leaf_parts": 9,
+   "longest_chain": 2,
+   "marks": 12,
+   "paper": "940c32f4e23f621d4d3f05897b3e7c2da637825c255d3d7e7da61cd69b51e5fc",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 6,
+   "edges": [
+    [
+     "b",
+     "c",
+     true
+    ],
+    [
+     "b",
+     "d",
+     false
+    ],
+    [
+     "d",
+     "e",
+     true
+    ],
+    [
+     "b",
+     "f",
+     false
+    ],
+    [
+     "e",
+     "f",
+     true
+    ],
+    [
+     "b",
+     "g",
+     false
+    ],
+    [
+     "e",
+     "g",
+     false
+    ],
+    [
+     "e",
+     "h",
+     false
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:940c32f4e23f:SectionB:4",
+   "leaf_parts": 8,
+   "longest_chain": 4,
+   "marks": 13,
+   "paper": "940c32f4e23f621d4d3f05897b3e7c2da637825c255d3d7e7da61cd69b51e5fc",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ],
+    [
+     "d.i",
+     "d.ii",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:940c32f4e23f:SectionB:5",
+   "leaf_parts": 7,
+   "longest_chain": 2,
+   "marks": 12,
+   "paper": "940c32f4e23f621d4d3f05897b3e7c2da637825c255d3d7e7da61cd69b51e5fc",
+   "sitting": "nht",
+   "year": 2024
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "c",
+     "d",
+     true
+    ],
+    [
+     "c",
+     "e.ii",
+     false
+    ],
+    [
+     "e.i",
+     "e.ii",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:a3d9b0627b4e:SectionB:1",
+   "leaf_parts": 8,
+   "longest_chain": 2,
+   "marks": 13,
+   "paper": "a3d9b0627b4eaf42d67af154fe5390866536261e8a9f3e97cce3c77e9f705605",
+   "sitting": "nht",
+   "year": 2026
+  },
+  {
+   "dependent_leaves": 3,
+   "edges": [
+    [
+     "e.i",
+     "e.ii",
+     true
+    ],
+    [
+     "f.i",
+     "f.ii",
+     true
+    ],
+    [
+     "f.i",
+     "f.iii",
+     false
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:a3d9b0627b4e:SectionB:2",
+   "leaf_parts": 9,
+   "longest_chain": 2,
+   "marks": 15,
+   "paper": "a3d9b0627b4eaf42d67af154fe5390866536261e8a9f3e97cce3c77e9f705605",
+   "sitting": "nht",
+   "year": 2026
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "c.i",
+     "c.ii",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:a3d9b0627b4e:SectionB:3",
+   "leaf_parts": 9,
+   "longest_chain": 2,
+   "marks": 15,
+   "paper": "a3d9b0627b4eaf42d67af154fe5390866536261e8a9f3e97cce3c77e9f705605",
+   "sitting": "nht",
+   "year": 2026
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "f.i",
+     "f.ii",
+     true
+    ],
+    [
+     "a",
+     "f.iii",
+     false
+    ],
+    [
+     "f.i",
+     "f.iii",
+     false
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:a3d9b0627b4e:SectionB:4",
+   "leaf_parts": 12,
+   "longest_chain": 2,
+   "marks": 17,
+   "paper": "a3d9b0627b4eaf42d67af154fe5390866536261e8a9f3e97cce3c77e9f705605",
+   "sitting": "nht",
+   "year": 2026
+  },
+  {
+   "dependent_leaves": 4,
+   "edges": [
+    [
+     "b",
+     "d",
+     false
+    ],
+    [
+     "a",
+     "f",
+     false
+    ],
+    [
+     "a",
+     "g",
+     false
+    ],
+    [
+     "b",
+     "h",
+     false
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:ad7ac2359916:SectionB:1",
+   "leaf_parts": 9,
+   "longest_chain": 2,
+   "marks": 16,
+   "paper": "ad7ac2359916950173c7c271c12bb36e037d3eddb81938e208ddc743656b5f94",
+   "sitting": "nht",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 4,
+   "edges": [
+    [
+     "d",
+     "e",
+     true
+    ],
+    [
+     "d",
+     "f",
+     false
+    ],
+    [
+     "d",
+     "g",
+     false
+    ],
+    [
+     "g",
+     "h",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:ad7ac2359916:SectionB:2",
+   "leaf_parts": 8,
+   "longest_chain": 3,
+   "marks": 13,
+   "paper": "ad7ac2359916950173c7c271c12bb36e037d3eddb81938e208ddc743656b5f94",
+   "sitting": "nht",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "e",
+     "f",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:ad7ac2359916:SectionB:3",
+   "leaf_parts": 6,
+   "longest_chain": 2,
+   "marks": 11,
+   "paper": "ad7ac2359916950173c7c271c12bb36e037d3eddb81938e208ddc743656b5f94",
+   "sitting": "nht",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "a",
+     "c",
+     false
+    ],
+    [
+     "b",
+     "c",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:ad7ac2359916:SectionB:4",
+   "leaf_parts": 6,
+   "longest_chain": 2,
+   "marks": 10,
+   "paper": "ad7ac2359916950173c7c271c12bb36e037d3eddb81938e208ddc743656b5f94",
+   "sitting": "nht",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ],
+    [
+     "c.i",
+     "c.ii",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:ad7ac2359916:SectionB:5",
+   "leaf_parts": 8,
+   "longest_chain": 2,
+   "marks": 10,
+   "paper": "ad7ac2359916950173c7c271c12bb36e037d3eddb81938e208ddc743656b5f94",
+   "sitting": "nht",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 3,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ],
+    [
+     "a",
+     "c",
+     false
+    ],
+    [
+     "a",
+     "e",
+     false
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:c444350da379:SectionB:1",
+   "leaf_parts": 6,
+   "longest_chain": 2,
+   "marks": 13,
+   "paper": "c444350da379d196fc3b8a1bb07b0da7661c7368d74eadbbb3bccdef52291baa",
+   "sitting": "main",
+   "year": 2025
+  },
+  {
+   "dependent_leaves": 5,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ],
+    [
+     "a",
+     "c",
+     false
+    ],
+    [
+     "d.i",
+     "d.ii",
+     true
+    ],
+    [
+     "a",
+     "e",
+     false
+    ],
+    [
+     "f.i",
+     "f.ii",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:c444350da379:SectionB:2",
+   "leaf_parts": 8,
+   "longest_chain": 2,
+   "marks": 14,
+   "paper": "c444350da379d196fc3b8a1bb07b0da7661c7368d74eadbbb3bccdef52291baa",
+   "sitting": "main",
+   "year": 2025
+  },
+  {
+   "dependent_leaves": 3,
+   "edges": [
+    [
+     "a.i",
+     "a.ii",
+     true
+    ],
+    [
+     "b.i",
+     "b.ii",
+     true
+    ],
+    [
+     "b.i",
+     "b.iii",
+     false
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:c444350da379:SectionB:3",
+   "leaf_parts": 9,
+   "longest_chain": 2,
+   "marks": 14,
+   "paper": "c444350da379d196fc3b8a1bb07b0da7661c7368d74eadbbb3bccdef52291baa",
+   "sitting": "main",
+   "year": 2025
+  },
+  {
+   "dependent_leaves": 6,
+   "edges": [
+    [
+     "a",
+     "d",
+     false
+    ],
+    [
+     "d",
+     "e.i",
+     true
+    ],
+    [
+     "d",
+     "e.ii",
+     false
+    ],
+    [
+     "e.i",
+     "e.ii",
+     true
+    ],
+    [
+     "f.i",
+     "f.ii",
+     true
+    ],
+    [
+     "f.i",
+     "f.iii",
+     false
+    ],
+    [
+     "g.i",
+     "g.ii",
+     true
+    ]
+   ],
+   "exam": "2",
+   "id": "tq:c444350da379:SectionB:4",
+   "leaf_parts": 12,
+   "longest_chain": 4,
+   "marks": 19,
+   "paper": "c444350da379d196fc3b8a1bb07b0da7661c7368d74eadbbb3bccdef52291baa",
+   "sitting": "main",
+   "year": 2025
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:d23a09f61e4c:-:1",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 3,
+   "paper": "d23a09f61e4cc9a28b18e3abd09b3dc7cc1951d46bd5a301c4815d46b2c3bc7a",
+   "sitting": "nht",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "a",
+     "c",
+     false
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:d23a09f61e4c:-:3",
+   "leaf_parts": 3,
+   "longest_chain": 2,
+   "marks": 5,
+   "paper": "d23a09f61e4cc9a28b18e3abd09b3dc7cc1951d46bd5a301c4815d46b2c3bc7a",
+   "sitting": "nht",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:d23a09f61e4c:-:4",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 4,
+   "paper": "d23a09f61e4cc9a28b18e3abd09b3dc7cc1951d46bd5a301c4815d46b2c3bc7a",
+   "sitting": "nht",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:d23a09f61e4c:-:5",
+   "leaf_parts": 2,
+   "longest_chain": 2,
+   "marks": 6,
+   "paper": "d23a09f61e4cc9a28b18e3abd09b3dc7cc1951d46bd5a301c4815d46b2c3bc7a",
+   "sitting": "nht",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:d23a09f61e4c:-:6",
+   "leaf_parts": 3,
+   "longest_chain": 1,
+   "marks": 6,
+   "paper": "d23a09f61e4cc9a28b18e3abd09b3dc7cc1951d46bd5a301c4815d46b2c3bc7a",
+   "sitting": "nht",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "a",
+     "c",
+     false
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:d23a09f61e4c:-:7",
+   "leaf_parts": 3,
+   "longest_chain": 2,
+   "marks": 6,
+   "paper": "d23a09f61e4cc9a28b18e3abd09b3dc7cc1951d46bd5a301c4815d46b2c3bc7a",
+   "sitting": "nht",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "c",
+     "d",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:d23a09f61e4c:-:8",
+   "leaf_parts": 4,
+   "longest_chain": 2,
+   "marks": 8,
+   "paper": "d23a09f61e4cc9a28b18e3abd09b3dc7cc1951d46bd5a301c4815d46b2c3bc7a",
+   "sitting": "nht",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:dbc50403c7c7:-:1",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 4,
+   "paper": "dbc50403c7c76ea73c38a30c2b6ee6f25c3dbed9e0b03b8de50cc524736b9791",
+   "sitting": "main",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:dbc50403c7c7:-:3",
+   "leaf_parts": 2,
+   "longest_chain": 2,
+   "marks": 4,
+   "paper": "dbc50403c7c76ea73c38a30c2b6ee6f25c3dbed9e0b03b8de50cc524736b9791",
+   "sitting": "main",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:dbc50403c7c7:-:5",
+   "leaf_parts": 2,
+   "longest_chain": 2,
+   "marks": 4,
+   "paper": "dbc50403c7c76ea73c38a30c2b6ee6f25c3dbed9e0b03b8de50cc524736b9791",
+   "sitting": "main",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:dbc50403c7c7:-:6",
+   "leaf_parts": 3,
+   "longest_chain": 2,
+   "marks": 4,
+   "paper": "dbc50403c7c76ea73c38a30c2b6ee6f25c3dbed9e0b03b8de50cc524736b9791",
+   "sitting": "main",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 3,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ],
+    [
+     "a",
+     "c",
+     false
+    ],
+    [
+     "c",
+     "d",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:dbc50403c7c7:-:7",
+   "leaf_parts": 4,
+   "longest_chain": 3,
+   "marks": 7,
+   "paper": "dbc50403c7c76ea73c38a30c2b6ee6f25c3dbed9e0b03b8de50cc524736b9791",
+   "sitting": "main",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ],
+    [
+     "a",
+     "c",
+     false
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:dbc50403c7c7:-:8",
+   "leaf_parts": 3,
+   "longest_chain": 2,
+   "marks": 6,
+   "paper": "dbc50403c7c76ea73c38a30c2b6ee6f25c3dbed9e0b03b8de50cc524736b9791",
+   "sitting": "main",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ],
+    [
+     "a",
+     "c",
+     false
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:dbc50403c7c7:-:9",
+   "leaf_parts": 3,
+   "longest_chain": 2,
+   "marks": 6,
+   "paper": "dbc50403c7c76ea73c38a30c2b6ee6f25c3dbed9e0b03b8de50cc524736b9791",
+   "sitting": "main",
+   "year": 2023
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:f9eace129a6f:-:1",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 4,
+   "paper": "f9eace129a6f3a48d1d6f0166fbde1a57659703fa66b61d96ae438d8f7bd2303",
+   "sitting": "nht",
+   "year": 2026
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:f9eace129a6f:-:3",
+   "leaf_parts": 3,
+   "longest_chain": 1,
+   "marks": 5,
+   "paper": "f9eace129a6f3a48d1d6f0166fbde1a57659703fa66b61d96ae438d8f7bd2303",
+   "sitting": "nht",
+   "year": 2026
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:f9eace129a6f:-:4",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 4,
+   "paper": "f9eace129a6f3a48d1d6f0166fbde1a57659703fa66b61d96ae438d8f7bd2303",
+   "sitting": "nht",
+   "year": 2026
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "b",
+     "c",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:f9eace129a6f:-:5",
+   "leaf_parts": 3,
+   "longest_chain": 2,
+   "marks": 4,
+   "paper": "f9eace129a6f3a48d1d6f0166fbde1a57659703fa66b61d96ae438d8f7bd2303",
+   "sitting": "nht",
+   "year": 2026
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:f9eace129a6f:-:7",
+   "leaf_parts": 2,
+   "longest_chain": 2,
+   "marks": 3,
+   "paper": "f9eace129a6f3a48d1d6f0166fbde1a57659703fa66b61d96ae438d8f7bd2303",
+   "sitting": "nht",
+   "year": 2026
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:f9eace129a6f:-:8",
+   "leaf_parts": 3,
+   "longest_chain": 1,
+   "marks": 6,
+   "paper": "f9eace129a6f3a48d1d6f0166fbde1a57659703fa66b61d96ae438d8f7bd2303",
+   "sitting": "nht",
+   "year": 2026
+  },
+  {
+   "dependent_leaves": 2,
+   "edges": [
+    [
+     "a",
+     "b.i",
+     true
+    ],
+    [
+     "a",
+     "b.ii",
+     false
+    ],
+    [
+     "b.i",
+     "b.ii",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:f9eace129a6f:-:9",
+   "leaf_parts": 5,
+   "longest_chain": 3,
+   "marks": 9,
+   "paper": "f9eace129a6f3a48d1d6f0166fbde1a57659703fa66b61d96ae438d8f7bd2303",
+   "sitting": "nht",
+   "year": 2026
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:ff9f37e27e57:-:1",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 3,
+   "paper": "ff9f37e27e5784e346839040236f210565d6bd7e871f2ec5c51fa5892a1731ad",
+   "sitting": "main",
+   "year": 2025
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:ff9f37e27e57:-:3",
+   "leaf_parts": 3,
+   "longest_chain": 1,
+   "marks": 6,
+   "paper": "ff9f37e27e5784e346839040236f210565d6bd7e871f2ec5c51fa5892a1731ad",
+   "sitting": "main",
+   "year": 2025
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:ff9f37e27e57:-:4",
+   "leaf_parts": 3,
+   "longest_chain": 1,
+   "marks": 4,
+   "paper": "ff9f37e27e5784e346839040236f210565d6bd7e871f2ec5c51fa5892a1731ad",
+   "sitting": "main",
+   "year": 2025
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:ff9f37e27e57:-:5",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 4,
+   "paper": "ff9f37e27e5784e346839040236f210565d6bd7e871f2ec5c51fa5892a1731ad",
+   "sitting": "main",
+   "year": 2025
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:ff9f37e27e57:-:6",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 3,
+   "paper": "ff9f37e27e5784e346839040236f210565d6bd7e871f2ec5c51fa5892a1731ad",
+   "sitting": "main",
+   "year": 2025
+  },
+  {
+   "dependent_leaves": 4,
+   "edges": [
+    [
+     "a",
+     "b",
+     true
+    ],
+    [
+     "b",
+     "c",
+     true
+    ],
+    [
+     "b",
+     "d.i",
+     false
+    ],
+    [
+     "b",
+     "d.ii",
+     false
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:ff9f37e27e57:-:7",
+   "leaf_parts": 5,
+   "longest_chain": 3,
+   "marks": 6,
+   "paper": "ff9f37e27e5784e346839040236f210565d6bd7e871f2ec5c51fa5892a1731ad",
+   "sitting": "main",
+   "year": 2025
+  },
+  {
+   "dependent_leaves": 0,
+   "edges": [],
+   "exam": "1",
+   "id": "tq:ff9f37e27e57:-:8",
+   "leaf_parts": 2,
+   "longest_chain": 1,
+   "marks": 5,
+   "paper": "ff9f37e27e5784e346839040236f210565d6bd7e871f2ec5c51fa5892a1731ad",
+   "sitting": "main",
+   "year": 2025
+  },
+  {
+   "dependent_leaves": 1,
+   "edges": [
+    [
+     "b.i",
+     "b.ii",
+     true
+    ]
+   ],
+   "exam": "1",
+   "id": "tq:ff9f37e27e57:-:9",
+   "leaf_parts": 3,
+   "longest_chain": 2,
+   "marks": 7,
+   "paper": "ff9f37e27e5784e346839040236f210565d6bd7e871f2ec5c51fa5892a1731ad",
+   "sitting": "main",
+   "year": 2025
+  }
+ ],
+ "schema": "titan-ki/dependency-reference/v1",
+ "scope": "VCAA official Mathematical Methods, Study Design 2023, constructed-response questions with >= 2 leaf parts"
+}
