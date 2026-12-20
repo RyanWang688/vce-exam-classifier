@@ -1,0 +1,11 @@
+{
+ "registered": "2026-12-21, before drawing the sample (commit time is authoritative)",
+ "purpose": "second independent measurement of part math_objects and question cognitive features; the object and cognitive rules are unchanged since titan-rules-v3, so this is a pure re-test",
+ "rules": "titan-rules-v4 data (object and cognitive code identical to v3); no change for this test",
+ "frame": "leaf parts (objects) and questions (cognitive) of Methods/Specialist vcaa_official constructed-response questions with text_usable, excluding every item in round-2 and round-3 samples",
+ "sample": {"seed": 6303, "object_parts": 40, "cognitive_questions": 20},
+ "metrics": {"objects": "micro precision/recall against adjudicated object sets (round-2 definition)",
+             "cognitive": "per-feature precision/recall for multi_step, parameter_analysis, reasoning, modelling, inverse_reasoning, representation_transfer"},
+ "adjudicator": "Claude (TITAN), truth written before reading rule output; PENDING_HUMAN_REVIEW",
+ "use": "scored once; report as is"
+}
