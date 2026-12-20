@@ -6,7 +6,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.1.0",
-  "data_version": "tki-a9e80586751da787",
+  "data_version": "tki-6a8ea31066886d26",
   "data_class": "real_derived",
   "capability": "get_exam_blueprint",
   "request": {
@@ -414,7 +414,125 @@
     "share_spanning_2plus_areas": 0.808,
     "share_spanning_3plus_areas": 0.5,
     "share_with_detected_dependency": 0.654,
-    "dependency_note": "detected edges are a lower bound; an undetected edge is NOT evidence of independence (recall about 0.2)"
+    "dependency_note": "detected edges are a lower bound; an undetected edge is NOT evidence of independence (recall about 0.25); see dependency_structure_reference for adjudicated full labels"
+   },
+   "dependency_structure_reference": {
+    "pooled": {
+     "longest_chain_distribution": {
+      "2": 16,
+      "3": 9,
+      "4": 3
+     },
+     "max_fan_out": 5,
+     "mean_edges_per_question": 3.75,
+     "mean_longest_chain": 2.54,
+     "questions": 28,
+     "share_of_edges_adjacent": 0.562,
+     "share_of_leaves_on_fresh_start": 0.591,
+     "share_of_leaves_with_prerequisite": 0.409,
+     "share_with_dependency": 1.0
+    },
+    "real_paper_range": {
+     "mean_edges_per_question": [
+      2.5,
+      5.8
+     ],
+     "mean_longest_chain": [
+      2,
+      3.2
+     ],
+     "share_of_leaves_with_prerequisite": [
+      0.211,
+      0.605
+     ],
+     "share_with_dependency": [
+      1.0,
+      1.0
+     ]
+    },
+    "per_paper": [
+     {
+      "paper": "14413c19382d24ab465482167757ed0ce2ff6bd49ea1901710859fb4509bd190",
+      "longest_chain_distribution": {
+       "3": 4,
+       "4": 1
+      },
+      "max_fan_out": 5,
+      "mean_edges_per_question": 5.8,
+      "mean_longest_chain": 3.2,
+      "questions": 5,
+      "share_of_edges_adjacent": 0.586,
+      "share_of_leaves_on_fresh_start": 0.395,
+      "share_of_leaves_with_prerequisite": 0.605,
+      "share_with_dependency": 1.0,
+      "sitting": "main",
+      "year": 2023
+     },
+     {
+      "paper": "1449adba0a5449ed7004bf97bd6bb282150f2ccebce95a2c84a080301a8612d8",
+      "longest_chain_distribution": {
+       "2": 3,
+       "3": 2
+      },
+      "max_fan_out": 3,
+      "mean_edges_per_question": 3.2,
+      "mean_longest_chain": 2.4,
+      "questions": 5,
+      "share_of_edges_adjacent": 0.5,
+      "share_of_leaves_on_fresh_start": 0.568,
+      "share_of_leaves_with_prerequisite": 0.432,
+      "share_with_dependency": 1.0,
+      "sitting": "main",
+      "year": 2024
+     },
+     {
+      "paper": "940c32f4e23f621d4d3f05897b3e7c2da637825c255d3d7e7da61cd69b51e5fc",
+      "longest_chain_distribution": {
+       "2": 2,
+       "3": 2,
+       "4": 1
+      },
+      "max_fan_out": 4,
+      "mean_edges_per_question": 3.8,
+      "mean_longest_chain": 2.8,
+      "questions": 5,
+      "share_of_edges_adjacent": 0.632,
+      "share_of_leaves_on_fresh_start": 0.6,
+      "share_of_leaves_with_prerequisite": 0.4,
+      "share_with_dependency": 1.0,
+      "sitting": "nht",
+      "year": 2024
+     },
+     "... 3 more"
+    ],
+    "label_semantics": "full adjudicated labels (absence of an edge is a judgement, not a detector miss)",
+    "definition": "leaf edge (a, b): leaf b needs a result, object or definition produced in earlier leaf a; context shared through the stem is excluded",
+    "adjudicator": "Claude (TITAN) from question wording; PENDING_HUMAN_REVIEW",
+    "automatic_detector_agreement": {
+     "adjacent_chain": {
+      "f1": 0.421,
+      "precision": 0.318,
+      "recall": 0.623
+     },
+     "edges": 114,
+     "note": "55 newly labelled questions; not pre-registered, reported as supplementary to round 12",
+     "questions": 55,
+     "rules_v5": {
+      "f1": 0.341,
+      "precision": 0.518,
+      "recall": 0.254
+     },
+     "titan_dep_lr_v1": {
+      "f1": 0.442,
+      "precision": 0.489,
+      "recall": 0.404
+     }
+    },
+    "how_to_use": [
+     "use these adjudicated figures, not the rule-detected rates, when planning part dependency",
+     "share_of_leaves_with_prerequisite = leaf parts that need an earlier part's result",
+     "real papers vary widely; the per-paper range is the plausible envelope"
+    ]
    },
    "time_and_burden": {
     "minutes_per_mark": 1.5,
@@ -449,7 +567,7 @@
    }
   ],
   "provenance": {
-   "manifest": "tki-a9e80586751da787",
+   "manifest": "tki-6a8ea31066886d26",
    "sources": [
     {
      "report": "MM-spec",
@@ -461,11 +579,11 @@
   "read_only": true,
   "contract_version": "titan-exam-intelligence/v1",
   "source": {
-   "commit": "a9bacf8c6a839018d58a874495ccde3e8fb672d5",
+   "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
    "branch": "feature/titan-exam-intelligence",
    "code_sha256": {
     "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
-    "tei.py": "ef1458799b2c1f8cc5bee94af9c04987f9baa99a4e891334485fcb1c4a214300"
+    "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
    },
    "code_matches_pinned_commit": true,
    "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
@@ -503,7 +621,24 @@
      "round": "round4_independent_test",
      "questions": 20,
      "confidence": "low",
-     "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence"
+     "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence",
+     "round12_trial_test": {
+      "precision": 0.765,
+      "recall": 0.26,
+      "f1": 0.388,
+      "questions": 20
+     },
+     "reference_set_55": {
+      "precision": 0.518,
+      "recall": 0.254,
+      "f1": 0.341
+     }
+    },
+    "dependency_reference": {
+     "confidence": "medium",
+     "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+     "scope": "72 VCAA Methods sd2023 constructed-response questions (all multi-part CR items of the 12 reference papers)",
+     "semantics": "full adjudicated leaf-edge labels: an absent edge is a judgement of independence, not a detector miss"
     },
     "parameter_analysis": {
      "precision": 0.625,
@@ -538,7 +673,7 @@
    "flags": [
     "historical envelope from 6 papers per exam",
     "cognitive shares are rule labels (low confidence)",
-    "dependency chain metrics are lower bounds"
+    "rule-detected dependency metrics are lower bounds; dependency_structure_reference is adjudicated (pending human review)"
    ]
   }
  }

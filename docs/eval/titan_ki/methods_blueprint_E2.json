@@ -9,13 +9,19 @@
    "flags": [
     "historical envelope from 6 papers per exam",
     "cognitive shares are rule labels (low confidence)",
-    "dependency chain metrics are lower bounds"
+    "rule-detected dependency metrics are lower bounds; dependency_structure_reference is adjudicated (pending human review)"
    ],
    "human_confirmed": false,
    "labels": {
     "area_of_study": {
      "confidence": "medium",
      "note": "TITAN classifier topic mapped to area of study; per-part where marks allow"
+    },
+    "dependency_reference": {
+     "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+     "confidence": "medium",
+     "scope": "72 VCAA Methods sd2023 constructed-response questions (all multi-part CR items of the 12 reference papers)",
+     "semantics": "full adjudicated leaf-edge labels: an absent edge is a judgement of independence, not a detector miss"
     },
     "figure_presence": {
      "confidence": "high",
@@ -60,7 +66,18 @@
      "precision": 0.545,
      "questions": 20,
      "recall": 0.2,
+     "reference_set_55": {
+      "f1": 0.341,
+      "precision": 0.518,
+      "recall": 0.254
+     },
      "round": "round4_independent_test",
+     "round12_trial_test": {
+      "f1": 0.388,
+      "precision": 0.765,
+      "questions": 20,
+      "recall": 0.26
+     },
      "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence"
     },
     "tasks": {
@@ -69,7 +86,7 @@
     }
    }
   },
-  "data_version": "tki-a9e80586751da787",
+  "data_version": "tki-6a8ea31066886d26",
   "missing": [
    {
     "field": "official_area_weights",
@@ -77,7 +94,7 @@
    }
   ],
   "provenance": {
-   "manifest": "tki-a9e80586751da787",
+   "manifest": "tki-6a8ea31066886d26",
    "sources": [
     {
      "report": "MM-spec",
@@ -138,10 +155,177 @@
    },
    "cross_topic_synthesis": {
     "cr_questions": 26,
-    "dependency_note": "detected edges are a lower bound; an undetected edge is NOT evidence of independence (recall about 0.2)",
+    "dependency_note": "detected edges are a lower bound; an undetected edge is NOT evidence of independence (recall about 0.25); see dependency_structure_reference for adjudicated full labels",
     "share_spanning_2plus_areas": 0.808,
     "share_spanning_3plus_areas": 0.5,
     "share_with_detected_dependency": 0.654
+   },
+   "dependency_structure_reference": {
+    "adjudicator": "Claude (TITAN) from question wording; PENDING_HUMAN_REVIEW",
+    "automatic_detector_agreement": {
+     "adjacent_chain": {
+      "f1": 0.421,
+      "precision": 0.318,
+      "recall": 0.623
+     },
+     "edges": 114,
+     "note": "55 newly labelled questions; not pre-registered, reported as supplementary to round 12",
+     "questions": 55,
+     "rules_v5": {
+      "f1": 0.341,
+      "precision": 0.518,
+      "recall": 0.254
+     },
+     "titan_dep_lr_v1": {
+      "f1": 0.442,
+      "precision": 0.489,
+      "recall": 0.404
+     }
+    },
+    "definition": "leaf edge (a, b): leaf b needs a result, object or definition produced in earlier leaf a; context shared through the stem is excluded",
+    "how_to_use": [
+     "use these adjudicated figures, not the rule-detected rates, when planning part dependency",
+     "share_of_leaves_with_prerequisite = leaf parts that need an earlier part's result",
+     "real papers vary widely; the per-paper range is the plausible envelope"
+    ],
+    "label_semantics": "full adjudicated labels (absence of an edge is a judgement, not a detector miss)",
+    "per_paper": [
+     {
+      "longest_chain_distribution": {
+       "3": 4,
+       "4": 1
+      },
+      "max_fan_out": 5,
+      "mean_edges_per_question": 5.8,
+      "mean_longest_chain": 3.2,
+      "paper": "14413c19382d24ab465482167757ed0ce2ff6bd49ea1901710859fb4509bd190",
+      "questions": 5,
+      "share_of_edges_adjacent": 0.586,
+      "share_of_leaves_on_fresh_start": 0.395,
+      "share_of_leaves_with_prerequisite": 0.605,
+      "share_with_dependency": 1.0,
+      "sitting": "main",
+      "year": 2023
+     },
+     {
+      "longest_chain_distribution": {
+       "2": 3,
+       "3": 2
+      },
+      "max_fan_out": 3,
+      "mean_edges_per_question": 3.2,
+      "mean_longest_chain": 2.4,
+      "paper": "1449adba0a5449ed7004bf97bd6bb282150f2ccebce95a2c84a080301a8612d8",
+      "questions": 5,
+      "share_of_edges_adjacent": 0.5,
+      "share_of_leaves_on_fresh_start": 0.568,
+      "share_of_leaves_with_prerequisite": 0.432,
+      "share_with_dependency": 1.0,
+      "sitting": "main",
+      "year": 2024
+     },
+     {
+      "longest_chain_distribution": {
+       "2": 2,
+       "3": 2,
+       "4": 1
+      },
+      "max_fan_out": 4,
+      "mean_edges_per_question": 3.8,
+      "mean_longest_chain": 2.8,
+      "paper": "940c32f4e23f621d4d3f05897b3e7c2da637825c255d3d7e7da61cd69b51e5fc",
+      "questions": 5,
+      "share_of_edges_adjacent": 0.632,
+      "share_of_leaves_on_fresh_start": 0.6,
+      "share_of_leaves_with_prerequisite": 0.4,
+      "share_with_dependency": 1.0,
+      "sitting": "nht",
+      "year": 2024
+     },
+     {
+      "longest_chain_distribution": {
+       "2": 4
+      },
+      "max_fan_out": 2,
+      "mean_edges_per_question": 2.5,
+      "mean_longest_chain": 2,
+      "paper": "a3d9b0627b4eaf42d67af154fe5390866536261e8a9f3e97cce3c77e9f705605",
+      "questions": 4,
+      "share_of_edges_adjacent": 0.6,
+      "share_of_leaves_on_fresh_start": 0.789,
+      "share_of_leaves_with_prerequisite": 0.211,
+      "share_with_dependency": 1.0,
+      "sitting": "nht",
+      "year": 2026
+     },
+     {
+      "longest_chain_distribution": {
+       "2": 4,
+       "3": 1
+      },
+      "max_fan_out": 3,
+      "mean_edges_per_question": 2.6,
+      "mean_longest_chain": 2.2,
+      "paper": "ad7ac2359916950173c7c271c12bb36e037d3eddb81938e208ddc743656b5f94",
+      "questions": 5,
+      "share_of_edges_adjacent": 0.462,
+      "share_of_leaves_on_fresh_start": 0.676,
+      "share_of_leaves_with_prerequisite": 0.324,
+      "share_with_dependency": 1.0,
+      "sitting": "nht",
+      "year": 2023
+     },
+     {
+      "longest_chain_distribution": {
+       "2": 3,
+       "4": 1
+      },
+      "max_fan_out": 3,
+      "mean_edges_per_question": 4.5,
+      "mean_longest_chain": 2.5,
+      "paper": "c444350da379d196fc3b8a1bb07b0da7661c7368d74eadbbb3bccdef52291baa",
+      "questions": 4,
+      "share_of_edges_adjacent": 0.556,
+      "share_of_leaves_on_fresh_start": 0.514,
+      "share_of_leaves_with_prerequisite": 0.486,
+      "share_with_dependency": 1.0,
+      "sitting": "main",
+      "year": 2025
+     }
+    ],
+    "pooled": {
+     "longest_chain_distribution": {
+      "2": 16,
+      "3": 9,
+      "4": 3
+     },
+     "max_fan_out": 5,
+     "mean_edges_per_question": 3.75,
+     "mean_longest_chain": 2.54,
+     "questions": 28,
+     "share_of_edges_adjacent": 0.562,
+     "share_of_leaves_on_fresh_start": 0.591,
+     "share_of_leaves_with_prerequisite": 0.409,
+     "share_with_dependency": 1.0
+    },
+    "real_paper_range": {
+     "mean_edges_per_question": [
+      2.5,
+      5.8
+     ],
+     "mean_longest_chain": [
+      2,
+      3.2
+     ],
+     "share_of_leaves_with_prerequisite": [
+      0.211,
+      0.605
+     ],
+     "share_with_dependency": [
+      1.0,
+      1.0
+     ]
+    }
    },
    "exam": "2",
    "historical_preferences": {
@@ -698,9 +882,9 @@
    "code_matches_pinned_commit": true,
    "code_sha256": {
     "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
-    "tei.py": "ef1458799b2c1f8cc5bee94af9c04987f9baa99a4e891334485fcb1c4a214300"
+    "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
    },
-   "commit": "a9bacf8c6a839018d58a874495ccde3e8fb672d5",
+   "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
    "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
   },
   "status": "ok"
@@ -716,10 +900,10 @@
    "human_confirmed": false,
    "labels": {}
   },
-  "data_version": "tki-a9e80586751da787",
+  "data_version": "tki-6a8ea31066886d26",
   "missing": [],
   "provenance": {
-   "manifest": "tki-a9e80586751da787",
+   "manifest": "tki-6a8ea31066886d26",
    "sources": [
     {
      "report": "MM-spec",
@@ -814,9 +998,9 @@
    "code_matches_pinned_commit": true,
    "code_sha256": {
     "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
-    "tei.py": "ef1458799b2c1f8cc5bee94af9c04987f9baa99a4e891334485fcb1c4a214300"
+    "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
    },
-   "commit": "a9bacf8c6a839018d58a874495ccde3e8fb672d5",
+   "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
    "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
   },
   "status": "ok"

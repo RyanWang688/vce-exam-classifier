@@ -1,12 +1,12 @@
 {
- "commit": "a9bacf8c6a839018d58a874495ccde3e8fb672d5",
- "data_version": "tki-a9e80586751da787",
+ "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
+ "data_version": "tki-6a8ea31066886d26",
  "api_version": "1.1.0",
  "contract_version": "titan-exam-intelligence/v1",
  "branch": "feature/titan-exam-intelligence",
  "code_sha256": {
   "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
-  "tei.py": "ef1458799b2c1f8cc5bee94af9c04987f9baa99a4e891334485fcb1c4a214300"
+  "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
  },
  "note": "pin both values; the client refuses a data-version mismatch; envelopes report code_matches_pinned_commit"
 }

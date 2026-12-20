@@ -6,7 +6,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.1.0",
-  "data_version": "tki-a9e80586751da787",
+  "data_version": "tki-6a8ea31066886d26",
   "data_class": "real_derived",
   "capability": "get_question_design_priors",
   "request": {
@@ -114,7 +114,25 @@
      "1": 13,
      "2": 3
     },
-    "confidence": "low"
+    "confidence": "low",
+    "adjudicated_reference": {
+     "2": {
+      "longest_chain_distribution": {
+       "2": 16,
+       "3": 9,
+       "4": 3
+      },
+      "max_fan_out": 5,
+      "mean_edges_per_question": 3.75,
+      "mean_longest_chain": 2.54,
+      "questions": 28,
+      "share_of_edges_adjacent": 0.562,
+      "share_of_leaves_on_fresh_start": 0.591,
+      "share_of_leaves_with_prerequisite": 0.409,
+      "share_with_dependency": 1.0
+     }
+    },
+    "adjudicated_reference_note": "VCAA Methods sd2023 only; full labels, prefer over the detected rate"
    },
    "part_mark_sequences": [
     {
@@ -348,7 +366,18 @@
      "round": "round4_independent_test",
      "questions": 20,
      "confidence": "low",
-     "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence"
+     "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence",
+     "round12_trial_test": {
+      "precision": 0.765,
+      "recall": 0.26,
+      "f1": 0.388,
+      "questions": 20
+     },
+     "reference_set_55": {
+      "precision": 0.518,
+      "recall": 0.254,
+      "f1": 0.341
+     }
     },
     "parameter_analysis": {
      "precision": 0.625,
@@ -377,17 +406,17 @@
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-a9e80586751da787",
+   "manifest": "tki-6a8ea31066886d26",
    "sources": []
   },
   "read_only": true,
   "contract_version": "titan-exam-intelligence/v1",
   "source": {
-   "commit": "a9bacf8c6a839018d58a874495ccde3e8fb672d5",
+   "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
    "branch": "feature/titan-exam-intelligence",
    "code_sha256": {
     "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
-    "tei.py": "ef1458799b2c1f8cc5bee94af9c04987f9baa99a4e891334485fcb1c4a214300"
+    "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
    },
    "code_matches_pinned_commit": true,
    "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
@@ -421,7 +450,18 @@
      "round": "round4_independent_test",
      "questions": 20,
      "confidence": "low",
-     "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence"
+     "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence",
+     "round12_trial_test": {
+      "precision": 0.765,
+      "recall": 0.26,
+      "f1": 0.388,
+      "questions": 20
+     },
+     "reference_set_55": {
+      "precision": 0.518,
+      "recall": 0.254,
+      "f1": 0.341
+     }
     },
     "parameter_analysis": {
      "precision": 0.625,

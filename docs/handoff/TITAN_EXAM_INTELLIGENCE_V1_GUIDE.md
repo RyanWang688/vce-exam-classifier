@@ -199,7 +199,7 @@ Also needed: the call log from OLYMPUS's own run, with `TITAN_KI_CALL_LOG` set.
 
 ## 8. Pin
 
-- code commit: `a9bacf8c6a839018d58a874495ccde3e8fb672d5`
+- code commit: `98d666538a2516ca11f29af28dae4467e6b25884`
 - pin commit: the commit that adds this section (see `git log -1 -- titan_ki/PIN.json`)
-- data version: `tki-a9e80586751da787`
+- data version: `tki-6a8ea31066886d26`
 - verified with `titan_ki/client.py` (git archive at the pin commit, data-version check, `code_matches_pinned_commit: true`).

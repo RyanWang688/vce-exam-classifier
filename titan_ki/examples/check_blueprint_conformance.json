@@ -9,7 +9,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.1.0",
-  "data_version": "tki-a9e80586751da787",
+  "data_version": "tki-6a8ea31066886d26",
   "data_class": "real_derived",
   "capability": "check_blueprint_conformance",
   "request": {
@@ -65,7 +65,9 @@
     "outside_historical_range": 0,
     "warnings": 0,
     "aos_l1_to_historical_mean": 0.0875,
-    "not_assessed": [],
+    "not_assessed": [
+     "dependency_density"
+    ],
     "verdict": "within_real_paper_variation",
     "real_paper_max_warnings": 3,
     "real_paper_max_aos_l1": 0.295
@@ -107,7 +109,7 @@
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-a9e80586751da787",
+   "manifest": "tki-6a8ea31066886d26",
    "sources": [
     {
      "report": "MM-spec",
@@ -118,11 +120,11 @@
   "read_only": true,
   "contract_version": "titan-exam-intelligence/v1",
   "source": {
-   "commit": "a9bacf8c6a839018d58a874495ccde3e8fb672d5",
+   "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
    "branch": "feature/titan-exam-intelligence",
    "code_sha256": {
     "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
-    "tei.py": "ef1458799b2c1f8cc5bee94af9c04987f9baa99a4e891334485fcb1c4a214300"
+    "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
    },
    "code_matches_pinned_commit": true,
    "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
@@ -143,7 +145,18 @@
      "round": "round4_independent_test",
      "questions": 20,
      "confidence": "low",
-     "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence"
+     "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence",
+     "round12_trial_test": {
+      "precision": 0.765,
+      "recall": 0.26,
+      "f1": 0.388,
+      "questions": 20
+     },
+     "reference_set_55": {
+      "precision": 0.518,
+      "recall": 0.254,
+      "f1": 0.341
+     }
     },
     "tasks": {
      "confidence": "medium",

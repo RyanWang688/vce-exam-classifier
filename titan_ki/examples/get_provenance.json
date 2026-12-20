@@ -5,7 +5,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.1.0",
-  "data_version": "tki-a9e80586751da787",
+  "data_version": "tki-6a8ea31066886d26",
   "data_class": "real_derived",
   "capability": "get_provenance",
   "request": {
@@ -13,8 +13,8 @@
   },
   "status": "ok",
   "result": {
-   "data_version": "tki-a9e80586751da787",
-   "built": "2026-12-20T22:20:15Z",
+   "data_version": "tki-6a8ea31066886d26",
+   "built": "2026-12-20T22:35:26Z",
    "inputs": {
     "cc1": {
      "catalog_entries": 487,
@@ -77,6 +77,10 @@
      "bytes": 46832,
      "sha256": "cc7180c7935e518ac621990f3a607d3a7a4708b8714127d1fe15464768c4c8d3"
     },
+    "dependency_reference.json": {
+     "bytes": 36647,
+     "sha256": "3ad73bf82afce218750164ffc0a2da2f460b40966a40fe544beac0d3a403e25b"
+    },
     "difficulty_evidence.json": {
      "bytes": 2093934,
      "sha256": "19f15d36e8db433a96dfd66fe6141c33055346c5f1c610c9306da58d0da4de5d"
@@ -112,14 +116,16 @@
    },
    "generator": {
     "code_sha256": {
-     "build_all.py": "25c478f5eb62917132355463bd3efaf5a484db78dc54244e41b100848cac929f",
+     "build_all.py": "124701ed0ee44e51a7d16286a48929237e1488af58eb9b8f7188026b0dd5214e",
      "common.py": "2cec4906f0b354ff9220c361cf49f960272ba8527fa110851dd6a347de4752a6",
      "corpus.py": "bb04c1ed92563a6917281ddae3409550f86c2df39dbe205220a38e5ef941214d",
      "curriculum.py": "3afa49eca7b81df440d5cd82d2809dcef93e238d8a2ae5feed3542e06dc12695",
+     "dep_lr.py": "79789fa2d082d9b8c5f4e0b6248d5ea35dba8fbfe107d453986f75c020d97108",
+     "dep_reference.py": "25bd0911890cf04508f62ee0fff76c7725ba9ad5167d450d39a1eed9d29e3ce9",
      "knowledge.py": "e0ca891b3676bfc27cb148b9865245979121d8f91c13f2a45d6a5b8d06151630",
      "reports.py": "1006a969917e007ef70a95fdbfc496e5ad035c6f9d03c569e31e626899232c36",
      "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
-     "tei.py": "ef1458799b2c1f8cc5bee94af9c04987f9baa99a4e891334485fcb1c4a214300",
+     "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851",
      "vocab.py": "c452c2b68428c51f2361ee6b83be132e977e12bc483a0a94ba2c8870ac861541"
     }
    },
@@ -482,17 +488,17 @@
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-a9e80586751da787",
+   "manifest": "tki-6a8ea31066886d26",
    "sources": []
   },
   "read_only": true,
   "contract_version": "titan-ki/1.0 (served alongside titan-exam-intelligence/v1)",
   "source": {
-   "commit": "a9bacf8c6a839018d58a874495ccde3e8fb672d5",
+   "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
    "branch": "feature/titan-exam-intelligence",
    "code_sha256": {
     "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
-    "tei.py": "ef1458799b2c1f8cc5bee94af9c04987f9baa99a4e891334485fcb1c4a214300"
+    "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
    },
    "code_matches_pinned_commit": true,
    "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
