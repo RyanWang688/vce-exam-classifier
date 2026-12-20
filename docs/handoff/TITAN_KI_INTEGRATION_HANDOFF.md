@@ -130,9 +130,9 @@ Same protocol (ridge λ 25, leave one year out, clip 0.05–0.95), `match=exact`
 |---|---|---|---|
 | mean only | −0.16 | −0.15 | 0.183 |
 | what the benchmark currently gets (max mark + 2 scalars) | 0.24 | 0.18 | 0.176 |
-| `features_flat` | 0.36 | 0.34 | 0.172 |
-| `features_flat`, constructed response only (n=289) | 0.34 | 0.36 | 0.188 |
-| `features_flat`, multiple choice only (n=100) | 0.02 | −0.10 | 0.168 |
+| `features_flat` | 0.38 | 0.37 | 0.172 |
+| `features_flat`, constructed response only (n=289) | 0.35 | 0.37 | 0.189 |
+| `features_flat`, multiple choice only (n=100) | 0.10 | 0.04 | 0.162 |
 
 Content labels carry some signal for constructed response and none for multiple choice. These are
 rule labels on population statistics with ~80 items per fold; this is a signal check, not a model.
@@ -189,4 +189,8 @@ data version `tki-5975196e91813328` (titan-rules-v6: object vocabulary v6 measur
 
 Readability (round 7): among questions marked `text_usable`, about 1 in 8 still hides a condition behind
 OCR damage (5/40 in a random check). A stricter stem rule failed its test (25/40 precision) and is not applied;
-`quality.stem_damaged` is an informational flag. Current data version: `tki-63d561c21be6798b`.
+`quality.stem_damaged` is an informational flag. Data version at that point: `tki-63d561c21be6798b`; see `titan_ki/PIN.json` for the current one.
+
+Cognitive flags (round 8, titan-rules-v8, 30 fresh constructed-response questions including trial papers):
+parameter analysis precision 0.82 / recall 1.00, modelling 0.60 / 0.50, inverse reasoning 1.00 / 0.47
+(were 0.67/0.29, 0/0, 1.00/0.33). These flags feed `features_flat`; NEXUS should re-run its benchmark on the new pin.

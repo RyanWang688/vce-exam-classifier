@@ -15,7 +15,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-63d561c21be6798b",
+  "data_version": "tki-fc2fbe7440420ee8",
   "data_class": "real_derived",
   "capability": "suggest_question_structures",
   "request": {
@@ -109,14 +109,15 @@
        ],
        "cues": [
         "graph_reference",
-        "multiple_representations"
+        "multiple_representations",
+        "parameter"
        ],
        "figure": true,
        "cognitive_features": [
         "inverse_reasoning",
+        "parameter_analysis",
         "procedural",
-        "reasoning",
-        "... 1 more"
+        "... 2 more"
        ],
        "structure_id": "ts:3c034e52a66c",
        "examples": [
@@ -168,14 +169,15 @@
        ],
        "cues": [
         "domain_condition",
-        "graph_reference"
+        "graph_reference",
+        "parameter"
        ],
        "figure": true,
        "cognitive_features": [
         "hidden_condition",
         "inverse_reasoning",
         "multi_step",
-        "... 2 more"
+        "... 3 more"
        ],
        "structure_id": "ts:e789e8d99aef",
        "examples": [
@@ -234,14 +236,14 @@
         "approximate_answer",
         "domain_condition",
         "graph_reference",
-        "... 2 more"
+        "... 3 more"
        ],
        "figure": true,
        "cognitive_features": [
         "hidden_condition",
         "multi_step",
-        "reasoning",
-        "... 1 more"
+        "parameter_analysis",
+        "... 2 more"
        ],
        "structure_id": "ts:83da4f36d2e9",
        "examples": [
@@ -322,14 +324,14 @@
         "approximate_answer",
         "context",
         "domain_condition",
-        "... 1 more"
+        "... 2 more"
        ],
        "figure": false,
        "cognitive_features": [
         "hidden_condition",
         "modelling",
-        "procedural",
-        "... 1 more"
+        "parameter_analysis",
+        "... 2 more"
        ],
        "structure_id": "ts:eed3b31cce12",
        "examples": [
@@ -548,7 +550,7 @@
    }
   ],
   "provenance": {
-   "manifest": "tki-63d561c21be6798b",
+   "manifest": "tki-fc2fbe7440420ee8",
    "sources": []
   },
   "read_only": true

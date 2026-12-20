@@ -14,7 +14,7 @@
  ],
  "reads": "exam1-student.typ and exam2-student.typ only",
  "area_rules": "manual position-level labels (athena_methods01_manual_aos.json), rule fallback",
- "feature_rules": "titan-rules-v7 / titan-dependency-rules-v2 (same code as the Dev corpus)",
+ "feature_rules": "titan-rules-v8 / titan-dependency-rules-v2 (same code as the Dev corpus)",
  "rule_vs_manual_area_agreement": {
   "leaf_items": 650,
   "agree": 350,
@@ -34,7 +34,6 @@
      "cr_questions",
      "mark_share_with_figure",
      "mark_share_multi_step",
-     "mark_share_parameter",
      "mark_share_reasoning"
     ],
     "metrics": {
@@ -105,10 +104,10 @@
      "mark_share_parameter": {
       "value": 0.35,
       "vcaa_range": [
-       0.0,
-       0.075
+       0.325,
+       0.725
       ],
-      "inside": false
+      "inside": true
      },
      "mark_share_reasoning": {
       "value": 0.15,
@@ -168,7 +167,8 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step"
+     "mark_share_multi_step",
+     "mark_share_parameter"
     ],
     "metrics": {
      "total_marks": {
@@ -222,8 +222,8 @@
      "mark_share_context": {
       "value": 0.6375,
       "vcaa_range": [
-       0.1875,
-       0.4875
+       0.3,
+       0.5
       ],
       "inside": false
      },
@@ -238,10 +238,10 @@
      "mark_share_parameter": {
       "value": 0.1625,
       "vcaa_range": [
-       0.0,
-       0.2875
+       0.4625,
+       0.8375
       ],
-      "inside": true
+      "inside": false
      },
      "mark_share_reasoning": {
       "value": 0.5875,
@@ -302,7 +302,6 @@
      "cr_questions",
      "mark_share_with_figure",
      "mark_share_multi_step",
-     "mark_share_parameter",
      "mark_share_reasoning"
     ],
     "metrics": {
@@ -373,10 +372,10 @@
      "mark_share_parameter": {
       "value": 0.35,
       "vcaa_range": [
-       0.0,
-       0.075
+       0.325,
+       0.725
       ],
-      "inside": false
+      "inside": true
      },
      "mark_share_reasoning": {
       "value": 0.15,
@@ -436,7 +435,8 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step"
+     "mark_share_multi_step",
+     "mark_share_parameter"
     ],
     "metrics": {
      "total_marks": {
@@ -490,8 +490,8 @@
      "mark_share_context": {
       "value": 0.6375,
       "vcaa_range": [
-       0.1875,
-       0.4875
+       0.3,
+       0.5
       ],
       "inside": false
      },
@@ -506,10 +506,10 @@
      "mark_share_parameter": {
       "value": 0.1625,
       "vcaa_range": [
-       0.0,
-       0.2875
+       0.4625,
+       0.8375
       ],
-      "inside": true
+      "inside": false
      },
      "mark_share_reasoning": {
       "value": 0.5875,
@@ -570,7 +570,6 @@
      "cr_questions",
      "mark_share_with_figure",
      "mark_share_multi_step",
-     "mark_share_parameter",
      "mark_share_reasoning"
     ],
     "metrics": {
@@ -641,10 +640,10 @@
      "mark_share_parameter": {
       "value": 0.35,
       "vcaa_range": [
-       0.0,
-       0.075
+       0.325,
+       0.725
       ],
-      "inside": false
+      "inside": true
      },
      "mark_share_reasoning": {
       "value": 0.15,
@@ -704,7 +703,8 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step"
+     "mark_share_multi_step",
+     "mark_share_parameter"
     ],
     "metrics": {
      "total_marks": {
@@ -758,8 +758,8 @@
      "mark_share_context": {
       "value": 0.6375,
       "vcaa_range": [
-       0.1875,
-       0.4875
+       0.3,
+       0.5
       ],
       "inside": false
      },
@@ -774,10 +774,10 @@
      "mark_share_parameter": {
       "value": 0.1625,
       "vcaa_range": [
-       0.0,
-       0.2875
+       0.4625,
+       0.8375
       ],
-      "inside": true
+      "inside": false
      },
      "mark_share_reasoning": {
       "value": 0.5875,
@@ -838,7 +838,6 @@
      "cr_questions",
      "mark_share_with_figure",
      "mark_share_multi_step",
-     "mark_share_parameter",
      "mark_share_reasoning"
     ],
     "metrics": {
@@ -909,10 +908,10 @@
      "mark_share_parameter": {
       "value": 0.35,
       "vcaa_range": [
-       0.0,
-       0.075
+       0.325,
+       0.725
       ],
-      "inside": false
+      "inside": true
      },
      "mark_share_reasoning": {
       "value": 0.15,
@@ -972,7 +971,8 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step"
+     "mark_share_multi_step",
+     "mark_share_parameter"
     ],
     "metrics": {
      "total_marks": {
@@ -1026,8 +1026,8 @@
      "mark_share_context": {
       "value": 0.6375,
       "vcaa_range": [
-       0.1875,
-       0.4875
+       0.3,
+       0.5
       ],
       "inside": false
      },
@@ -1042,10 +1042,10 @@
      "mark_share_parameter": {
       "value": 0.1625,
       "vcaa_range": [
-       0.0,
-       0.2875
+       0.4625,
+       0.8375
       ],
-      "inside": true
+      "inside": false
      },
      "mark_share_reasoning": {
       "value": 0.5875,
@@ -1106,7 +1106,6 @@
      "cr_questions",
      "mark_share_with_figure",
      "mark_share_multi_step",
-     "mark_share_parameter",
      "mark_share_reasoning"
     ],
     "metrics": {
@@ -1177,10 +1176,10 @@
      "mark_share_parameter": {
       "value": 0.35,
       "vcaa_range": [
-       0.0,
-       0.075
+       0.325,
+       0.725
       ],
-      "inside": false
+      "inside": true
      },
      "mark_share_reasoning": {
       "value": 0.15,
@@ -1240,7 +1239,8 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step"
+     "mark_share_multi_step",
+     "mark_share_parameter"
     ],
     "metrics": {
      "total_marks": {
@@ -1294,8 +1294,8 @@
      "mark_share_context": {
       "value": 0.6375,
       "vcaa_range": [
-       0.1875,
-       0.4875
+       0.3,
+       0.5
       ],
       "inside": false
      },
@@ -1310,10 +1310,10 @@
      "mark_share_parameter": {
       "value": 0.1625,
       "vcaa_range": [
-       0.0,
-       0.2875
+       0.4625,
+       0.8375
       ],
-      "inside": true
+      "inside": false
      },
      "mark_share_reasoning": {
       "value": 0.5875,
@@ -1374,7 +1374,6 @@
      "cr_questions",
      "mark_share_with_figure",
      "mark_share_multi_step",
-     "mark_share_parameter",
      "mark_share_reasoning"
     ],
     "metrics": {
@@ -1445,10 +1444,10 @@
      "mark_share_parameter": {
       "value": 0.35,
       "vcaa_range": [
-       0.0,
-       0.075
+       0.325,
+       0.725
       ],
-      "inside": false
+      "inside": true
      },
      "mark_share_reasoning": {
       "value": 0.15,
@@ -1508,7 +1507,8 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step"
+     "mark_share_multi_step",
+     "mark_share_parameter"
     ],
     "metrics": {
      "total_marks": {
@@ -1562,8 +1562,8 @@
      "mark_share_context": {
       "value": 0.6375,
       "vcaa_range": [
-       0.1875,
-       0.4875
+       0.3,
+       0.5
       ],
       "inside": false
      },
@@ -1578,10 +1578,10 @@
      "mark_share_parameter": {
       "value": 0.1625,
       "vcaa_range": [
-       0.0,
-       0.2875
+       0.4625,
+       0.8375
       ],
-      "inside": true
+      "inside": false
      },
      "mark_share_reasoning": {
       "value": 0.5875,
@@ -1642,7 +1642,6 @@
      "cr_questions",
      "mark_share_with_figure",
      "mark_share_multi_step",
-     "mark_share_parameter",
      "mark_share_reasoning"
     ],
     "metrics": {
@@ -1713,10 +1712,10 @@
      "mark_share_parameter": {
       "value": 0.35,
       "vcaa_range": [
-       0.0,
-       0.075
+       0.325,
+       0.725
       ],
-      "inside": false
+      "inside": true
      },
      "mark_share_reasoning": {
       "value": 0.15,
@@ -1776,7 +1775,8 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step"
+     "mark_share_multi_step",
+     "mark_share_parameter"
     ],
     "metrics": {
      "total_marks": {
@@ -1830,8 +1830,8 @@
      "mark_share_context": {
       "value": 0.6375,
       "vcaa_range": [
-       0.1875,
-       0.4875
+       0.3,
+       0.5
       ],
       "inside": false
      },
@@ -1846,10 +1846,10 @@
      "mark_share_parameter": {
       "value": 0.1625,
       "vcaa_range": [
-       0.0,
-       0.2875
+       0.4625,
+       0.8375
       ],
-      "inside": true
+      "inside": false
      },
      "mark_share_reasoning": {
       "value": 0.5875,
@@ -1910,7 +1910,6 @@
      "cr_questions",
      "mark_share_with_figure",
      "mark_share_multi_step",
-     "mark_share_parameter",
      "mark_share_reasoning"
     ],
     "metrics": {
@@ -1981,10 +1980,10 @@
      "mark_share_parameter": {
       "value": 0.35,
       "vcaa_range": [
-       0.0,
-       0.075
+       0.325,
+       0.725
       ],
-      "inside": false
+      "inside": true
      },
      "mark_share_reasoning": {
       "value": 0.15,
@@ -2044,7 +2043,8 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step"
+     "mark_share_multi_step",
+     "mark_share_parameter"
     ],
     "metrics": {
      "total_marks": {
@@ -2098,8 +2098,8 @@
      "mark_share_context": {
       "value": 0.6375,
       "vcaa_range": [
-       0.1875,
-       0.4875
+       0.3,
+       0.5
       ],
       "inside": false
      },
@@ -2114,10 +2114,10 @@
      "mark_share_parameter": {
       "value": 0.1625,
       "vcaa_range": [
-       0.0,
-       0.2875
+       0.4625,
+       0.8375
       ],
-      "inside": true
+      "inside": false
      },
      "mark_share_reasoning": {
       "value": 0.5875,
@@ -2178,7 +2178,6 @@
      "cr_questions",
      "mark_share_with_figure",
      "mark_share_multi_step",
-     "mark_share_parameter",
      "mark_share_reasoning"
     ],
     "metrics": {
@@ -2249,10 +2248,10 @@
      "mark_share_parameter": {
       "value": 0.35,
       "vcaa_range": [
-       0.0,
-       0.075
+       0.325,
+       0.725
       ],
-      "inside": false
+      "inside": true
      },
      "mark_share_reasoning": {
       "value": 0.15,
@@ -2312,7 +2311,8 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step"
+     "mark_share_multi_step",
+     "mark_share_parameter"
     ],
     "metrics": {
      "total_marks": {
@@ -2366,8 +2366,8 @@
      "mark_share_context": {
       "value": 0.6375,
       "vcaa_range": [
-       0.1875,
-       0.4875
+       0.3,
+       0.5
       ],
       "inside": false
      },
@@ -2382,10 +2382,10 @@
      "mark_share_parameter": {
       "value": 0.1625,
       "vcaa_range": [
-       0.0,
-       0.2875
+       0.4625,
+       0.8375
       ],
-      "inside": true
+      "inside": false
      },
      "mark_share_reasoning": {
       "value": 0.5875,
@@ -2446,7 +2446,6 @@
      "cr_questions",
      "mark_share_with_figure",
      "mark_share_multi_step",
-     "mark_share_parameter",
      "mark_share_reasoning"
     ],
     "metrics": {
@@ -2517,10 +2516,10 @@
      "mark_share_parameter": {
       "value": 0.35,
       "vcaa_range": [
-       0.0,
-       0.075
+       0.325,
+       0.725
       ],
-      "inside": false
+      "inside": true
      },
      "mark_share_reasoning": {
       "value": 0.15,
@@ -2580,7 +2579,8 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step"
+     "mark_share_multi_step",
+     "mark_share_parameter"
     ],
     "metrics": {
      "total_marks": {
@@ -2634,8 +2634,8 @@
      "mark_share_context": {
       "value": 0.6375,
       "vcaa_range": [
-       0.1875,
-       0.4875
+       0.3,
+       0.5
       ],
       "inside": false
      },
@@ -2650,10 +2650,10 @@
      "mark_share_parameter": {
       "value": 0.1625,
       "vcaa_range": [
-       0.0,
-       0.2875
+       0.4625,
+       0.8375
       ],
-      "inside": true
+      "inside": false
      },
      "mark_share_reasoning": {
       "value": 0.5875,
@@ -2714,10 +2714,10 @@
    "cr_questions": 10,
    "mark_share_with_figure": 20,
    "mark_share_multi_step": 20,
-   "mark_share_parameter": 10,
    "mark_share_reasoning": 10,
    "cr_leaf_parts": 10,
-   "mark_share_context": 10
+   "mark_share_context": 10,
+   "mark_share_parameter": 10
   }
  },
  "historical_similarity": {

@@ -10,7 +10,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-63d561c21be6798b",
+  "data_version": "tki-fc2fbe7440420ee8",
   "data_class": "real_derived",
   "capability": "get_question_family_features",
   "request": {
@@ -114,9 +114,9 @@
    ],
    "cognitive_rates": {
     "direct_recall": {
-     "k": 4,
+     "k": 3,
      "n": 28,
-     "rate": 0.1429
+     "rate": 0.1071
     },
     "procedural": {
      "k": 11,
@@ -134,14 +134,14 @@
      "rate": 0.4643
     },
     "parameter_analysis": {
-     "k": 0,
+     "k": 13,
      "n": 28,
-     "rate": 0.0
+     "rate": 0.4643
     },
     "modelling": {
-     "k": 1,
+     "k": 2,
      "n": 28,
-     "rate": 0.0357
+     "rate": 0.0714
     },
     "reasoning": {
      "k": 11,
@@ -184,7 +184,7 @@
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-63d561c21be6798b",
+   "manifest": "tki-fc2fbe7440420ee8",
    "sources": [
     {
      "questions": "papers.json/questions.json manifest",

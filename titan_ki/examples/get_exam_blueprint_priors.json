@@ -6,7 +6,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-63d561c21be6798b",
+  "data_version": "tki-fc2fbe7440420ee8",
   "data_class": "real_derived",
   "capability": "get_exam_blueprint_priors",
   "request": {
@@ -161,18 +161,18 @@
       },
       "mark_share_context": {
        "ci95_mean": [
-        0.2625,
-        0.4042
+        0.3542,
+        0.4646
        ],
        "ci_method": "bootstrap over papers (papers are the resampling unit)",
-       "max": 0.4875,
-       "mean": 0.3375,
-       "median": 0.3375,
-       "min": 0.1875,
+       "max": 0.5,
+       "mean": 0.4125,
+       "median": 0.4,
+       "min": 0.3,
        "n": 6,
-       "q1": 0.2875,
-       "q3": 0.3875,
-       "sd": 0.1
+       "q1": 0.3625,
+       "q3": 0.4875,
+       "sd": 0.0758
       },
       "mark_share_cross_aos": {
        "ci95_mean": [
@@ -191,18 +191,18 @@
       },
       "mark_share_modelling": {
        "ci95_mean": [
-        0.225,
-        0.3729
+        0.3062,
+        0.4417
        ],
        "ci_method": "bootstrap over papers (papers are the resampling unit)",
-       "max": 0.4625,
-       "mean": 0.2979,
-       "median": 0.2875,
-       "min": 0.175,
+       "max": 0.4875,
+       "mean": 0.3771,
+       "median": 0.3625,
+       "min": 0.2375,
        "n": 6,
-       "q1": 0.2,
-       "q3": 0.3375,
-       "sd": 0.1041
+       "q1": 0.3,
+       "q3": 0.4625,
+       "sd": 0.0963
       },
       "mark_share_multi_step": {
        "ci95_mean": [
@@ -221,18 +221,18 @@
       },
       "mark_share_parameter": {
        "ci95_mean": [
-        0.025,
-        0.1937
+        0.55,
+        0.7687
        ],
        "ci_method": "bootstrap over papers (papers are the resampling unit)",
-       "max": 0.2875,
-       "mean": 0.1,
-       "median": 0.0125,
-       "min": 0.0,
+       "max": 0.8375,
+       "mean": 0.6583,
+       "median": 0.6375,
+       "min": 0.4625,
        "n": 6,
-       "q1": 0.0,
-       "q3": 0.15,
-       "sd": 0.1165
+       "q1": 0.525,
+       "q3": 0.825,
+       "sd": 0.1526
       },
       "mark_share_reasoning": {
        "ci95_mean": [
@@ -309,7 +309,7 @@
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-63d561c21be6798b",
+   "manifest": "tki-fc2fbe7440420ee8",
    "sources": [
     "VCAA Mathematical Methods examination specifications (from 2023); Study Design 2023-2027 'External assessment'"
    ]

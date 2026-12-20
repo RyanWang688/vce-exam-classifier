@@ -442,5 +442,74 @@
   "usable_items_truly_unusable": "5/40 (0.125)",
   "verdict": "FAILED (criterion >= 32/40). The exclusion is withdrawn; quality.stem_damaged is reported as an informational flag only.",
   "finding_for_consumers": "about one in eight questions marked text_usable still hides a condition behind OCR damage (95% interval roughly 4-27%); consumers that need exact wording should check the source scan"
+ },
+ "round8_cognitive_test": {
+  "preregistration": "docs/eval/titan_ki/validation_v8cog_prereg.json, frozen with rules in c8d3630 before sampling",
+  "seed": 9201,
+  "questions": 30,
+  "excluded": {
+   "count": 1,
+   "reason": "bank record has no stem or part text"
+  },
+  "frame": 1194,
+  "frame_note": "Methods/Specialist constructed response, any Dev stratum (VCAA and trial papers)",
+  "v8": {
+   "parameter_analysis": {
+    "tp": 14,
+    "fp": 3,
+    "fn": 0,
+    "precision": 0.824,
+    "recall": 1.0,
+    "f1": 0.903
+   },
+   "modelling": {
+    "tp": 3,
+    "fp": 2,
+    "fn": 3,
+    "precision": 0.6,
+    "recall": 0.5,
+    "f1": 0.545
+   },
+   "inverse_reasoning": {
+    "tp": 7,
+    "fp": 0,
+    "fn": 8,
+    "precision": 1.0,
+    "recall": 0.467,
+    "f1": 0.636
+   },
+   "macro_f1": 0.695,
+   "macro_precision": 0.808
+  },
+  "v7_baseline_same_sample": {
+   "parameter_analysis": {
+    "tp": 4,
+    "fp": 2,
+    "fn": 10,
+    "precision": 0.667,
+    "recall": 0.286,
+    "f1": 0.4
+   },
+   "modelling": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 6,
+    "precision": 0,
+    "recall": 0.0,
+    "f1": 0
+   },
+   "inverse_reasoning": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 10,
+    "precision": 1.0,
+    "recall": 0.333,
+    "f1": 0.5
+   },
+   "macro_f1": 0.3,
+   "macro_precision": 0.556
+  },
+  "verdict": "PASSED (macro-F1 0.30 -> 0.70, macro precision 0.81)",
+  "remaining_weakness": "inverse_reasoning recall 0.47: unknowns found from a condition without the words 'such that'/'for which'/'if' (e.g. 'the area is 8/3. Find k') are missed"
  }
 }
