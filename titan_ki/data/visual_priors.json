@@ -1,0 +1,1990 @@
+{
+ "notes": [
+  "Roles are rule labels from question wording near figures (titan-rules-v1); figure images are not stored or reusable.",
+  "Figure detection comes from the parser (figure boxes); undetected figures lower these rates.",
+  "CIs here are per question (Wilson) and understate uncertainty because questions cluster by paper."
+ ],
+ "priors": [
+  {
+   "area_of_study": "VCE.GM.U34.AOS1",
+   "essential": {
+    "likely": 4,
+    "unknown": 55
+   },
+   "exam": "1",
+   "figure_rate": 0.7375,
+   "figure_rate_ci95": [
+    0.6318,
+    0.8214
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 80,
+   "questions_with_figure": 59,
+   "roles": {
+    "data_display": 48,
+    "geometric_model": 2,
+    "given_function_graph": 4,
+    "graph_to_complete": 1,
+    "pdf_or_distribution_graph": 1,
+    "transformation_family": 8,
+    "unclassified": 7
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "GM"
+  },
+  {
+   "area_of_study": "VCE.GM.U34.AOS2",
+   "essential": {
+    "likely": 21,
+    "unknown": 34
+   },
+   "exam": "1",
+   "figure_rate": 0.4583,
+   "figure_rate_ci95": [
+    0.3719,
+    0.5474
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 120,
+   "questions_with_figure": 55,
+   "roles": {
+    "data_display": 17,
+    "geometric_model": 10,
+    "given_function_graph": 14,
+    "graph_to_complete": 6,
+    "intersection": 2,
+    "network_diagram": 19,
+    "pdf_or_distribution_graph": 6,
+    "unclassified": 11
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "GM"
+  },
+  {
+   "area_of_study": "VCE.GM.U34.AOS1",
+   "essential": {
+    "likely": 3,
+    "unknown": 19
+   },
+   "exam": "2",
+   "figure_rate": 0.9167,
+   "figure_rate_ci95": [
+    0.7415,
+    0.9768
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 24,
+   "questions_with_figure": 22,
+   "roles": {
+    "data_display": 22,
+    "geometric_model": 13,
+    "given_function_graph": 3,
+    "graph_to_complete": 2
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "GM"
+  },
+  {
+   "area_of_study": "VCE.GM.U34.AOS2",
+   "essential": {
+    "likely": 16,
+    "unknown": 16
+   },
+   "exam": "2",
+   "figure_rate": 0.5926,
+   "figure_rate_ci95": [
+    0.4597,
+    0.7132
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 54,
+   "questions_with_figure": 32,
+   "roles": {
+    "data_display": 15,
+    "geometric_model": 7,
+    "given_function_graph": 13,
+    "graph_to_complete": 4,
+    "intersection": 1,
+    "network_diagram": 15,
+    "pdf_or_distribution_graph": 2,
+    "unclassified": 3
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "GM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS1",
+   "essential": {
+    "likely": 73,
+    "response_space": 97,
+    "unknown": 80
+   },
+   "exam": "1",
+   "figure_rate": 0.5568,
+   "figure_rate_ci95": [
+    0.5106,
+    0.6021
+   ],
+   "figures_attached_to_parts": 5,
+   "questions": 449,
+   "questions_with_figure": 250,
+   "roles": {
+    "asymptote_axes": 56,
+    "data_display": 3,
+    "geometric_model": 26,
+    "given_function_graph": 82,
+    "graph_to_complete": 123,
+    "intersection": 12,
+    "network_diagram": 6,
+    "pdf_or_distribution_graph": 19,
+    "shaded_region": 25,
+    "tangent_or_normal": 12,
+    "transformation_family": 19,
+    "unclassified": 46
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS2",
+   "essential": {
+    "likely": 4,
+    "response_space": 8,
+    "unknown": 24
+   },
+   "exam": "1",
+   "figure_rate": 0.1682,
+   "figure_rate_ci95": [
+    0.1241,
+    0.2241
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 214,
+   "questions_with_figure": 36,
+   "roles": {
+    "asymptote_axes": 5,
+    "data_display": 3,
+    "geometric_model": 2,
+    "given_function_graph": 5,
+    "graph_to_complete": 10,
+    "intersection": 1,
+    "pdf_or_distribution_graph": 4,
+    "shaded_region": 1,
+    "transformation_family": 1,
+    "unclassified": 18
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS3",
+   "essential": {
+    "likely": 48,
+    "response_space": 12,
+    "unknown": 43
+   },
+   "exam": "1",
+   "figure_rate": 0.2447,
+   "figure_rate_ci95": [
+    0.206,
+    0.2879
+   ],
+   "figures_attached_to_parts": 1,
+   "questions": 421,
+   "questions_with_figure": 103,
+   "roles": {
+    "asymptote_axes": 7,
+    "data_display": 1,
+    "geometric_model": 27,
+    "given_function_graph": 39,
+    "graph_to_complete": 18,
+    "intersection": 6,
+    "network_diagram": 4,
+    "pdf_or_distribution_graph": 3,
+    "shaded_region": 25,
+    "tangent_or_normal": 21,
+    "transformation_family": 5,
+    "unclassified": 20
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS4",
+   "essential": {
+    "likely": 9,
+    "response_space": 5,
+    "unknown": 53
+   },
+   "exam": "1",
+   "figure_rate": 0.2351,
+   "figure_rate_ci95": [
+    0.1896,
+    0.2876
+   ],
+   "figures_attached_to_parts": 1,
+   "questions": 285,
+   "questions_with_figure": 67,
+   "roles": {
+    "asymptote_axes": 2,
+    "data_display": 15,
+    "geometric_model": 5,
+    "given_function_graph": 7,
+    "graph_to_complete": 6,
+    "intersection": 1,
+    "pdf_or_distribution_graph": 12,
+    "shaded_region": 2,
+    "unclassified": 33
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": null,
+   "essential": {
+    "likely": 1,
+    "unknown": 15
+   },
+   "exam": "1",
+   "figure_rate": 0.1882,
+   "figure_rate_ci95": [
+    0.1193,
+    0.2841
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 85,
+   "questions_with_figure": 16,
+   "roles": {
+    "geometric_model": 4,
+    "shaded_region": 3,
+    "unclassified": 10
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS1",
+   "essential": {
+    "likely": 1,
+    "response_space": 3,
+    "unknown": 22
+   },
+   "exam": "1",
+   "figure_rate": 0.7879,
+   "figure_rate_ci95": [
+    0.6225,
+    0.8932
+   ],
+   "figures_attached_to_parts": 2,
+   "questions": 33,
+   "questions_with_figure": 26,
+   "roles": {
+    "asymptote_axes": 2,
+    "given_function_graph": 1,
+    "graph_to_complete": 3,
+    "intersection": 2,
+    "network_diagram": 1,
+    "transformation_family": 1,
+    "unclassified": 22
+   },
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS2",
+   "essential": {
+    "response_space": 1
+   },
+   "exam": "1",
+   "figure_rate": 0.3333,
+   "figure_rate_ci95": [
+    0.0615,
+    0.7923
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 3,
+   "questions_with_figure": 1,
+   "roles": {
+    "asymptote_axes": 1,
+    "graph_to_complete": 1
+   },
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS3",
+   "essential": {
+    "likely": 2,
+    "response_space": 1
+   },
+   "exam": "1",
+   "figure_rate": 0.25,
+   "figure_rate_ci95": [
+    0.0889,
+    0.5323
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 12,
+   "questions_with_figure": 3,
+   "roles": {
+    "asymptote_axes": 2,
+    "geometric_model": 1,
+    "given_function_graph": 2,
+    "graph_to_complete": 1,
+    "intersection": 1,
+    "shaded_region": 1,
+    "tangent_or_normal": 1
+   },
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS4",
+   "essential": {},
+   "exam": "1",
+   "figure_rate": 0.0,
+   "figure_rate_ci95": [
+    0.0,
+    0.3543
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 7,
+   "questions_with_figure": 0,
+   "roles": {},
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": null,
+   "essential": {},
+   "exam": "1",
+   "figure_rate": 0.0,
+   "figure_rate_ci95": [
+    0.0,
+    0.7935
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 1,
+   "questions_with_figure": 0,
+   "roles": {},
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS1",
+   "essential": {
+    "response_space": 1
+   },
+   "exam": "1",
+   "figure_rate": 0.25,
+   "figure_rate_ci95": [
+    0.0456,
+    0.6994
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 4,
+   "questions_with_figure": 1,
+   "roles": {
+    "graph_to_complete": 1
+   },
+   "source_stratum": "unknown",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS2",
+   "essential": {
+    "response_space": 1
+   },
+   "exam": "1",
+   "figure_rate": 0.2,
+   "figure_rate_ci95": [
+    0.0362,
+    0.6245
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 5,
+   "questions_with_figure": 1,
+   "roles": {
+    "graph_to_complete": 1,
+    "pdf_or_distribution_graph": 1
+   },
+   "source_stratum": "unknown",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS3",
+   "essential": {
+    "unknown": 1
+   },
+   "exam": "1",
+   "figure_rate": 0.25,
+   "figure_rate_ci95": [
+    0.0456,
+    0.6994
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 4,
+   "questions_with_figure": 1,
+   "roles": {
+    "geometric_model": 1,
+    "tangent_or_normal": 1
+   },
+   "source_stratum": "unknown",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS4",
+   "essential": {},
+   "exam": "1",
+   "figure_rate": 0.0,
+   "figure_rate_ci95": [
+    -0.0,
+    0.4345
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 5,
+   "questions_with_figure": 0,
+   "roles": {},
+   "source_stratum": "unknown",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS1",
+   "essential": {
+    "likely": 7,
+    "response_space": 12,
+    "unknown": 2
+   },
+   "exam": "1",
+   "figure_rate": 0.5122,
+   "figure_rate_ci95": [
+    0.3648,
+    0.6575
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 41,
+   "questions_with_figure": 21,
+   "roles": {
+    "asymptote_axes": 7,
+    "data_display": 1,
+    "geometric_model": 2,
+    "given_function_graph": 6,
+    "graph_to_complete": 16,
+    "intersection": 3,
+    "pdf_or_distribution_graph": 3,
+    "shaded_region": 3,
+    "transformation_family": 4,
+    "unclassified": 1
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS2",
+   "essential": {
+    "likely": 1
+   },
+   "exam": "1",
+   "figure_rate": 0.04,
+   "figure_rate_ci95": [
+    0.0071,
+    0.1954
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 25,
+   "questions_with_figure": 1,
+   "roles": {
+    "asymptote_axes": 1,
+    "given_function_graph": 1,
+    "shaded_region": 1
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS3",
+   "essential": {
+    "likely": 13,
+    "response_space": 2,
+    "unknown": 3
+   },
+   "exam": "1",
+   "figure_rate": 0.2951,
+   "figure_rate_ci95": [
+    0.1955,
+    0.4189
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 61,
+   "questions_with_figure": 18,
+   "roles": {
+    "asymptote_axes": 2,
+    "geometric_model": 9,
+    "given_function_graph": 11,
+    "graph_to_complete": 3,
+    "intersection": 3,
+    "network_diagram": 4,
+    "pdf_or_distribution_graph": 3,
+    "shaded_region": 4,
+    "tangent_or_normal": 4,
+    "transformation_family": 2
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS4",
+   "essential": {
+    "unknown": 5
+   },
+   "exam": "1",
+   "figure_rate": 0.1316,
+   "figure_rate_ci95": [
+    0.0575,
+    0.2733
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 38,
+   "questions_with_figure": 5,
+   "roles": {
+    "data_display": 3,
+    "unclassified": 2
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS1",
+   "essential": {
+    "likely": 190,
+    "response_space": 69,
+    "unknown": 114
+   },
+   "exam": "2",
+   "figure_rate": 0.4191,
+   "figure_rate_ci95": [
+    0.3871,
+    0.4518
+   ],
+   "figures_attached_to_parts": 7,
+   "questions": 890,
+   "questions_with_figure": 373,
+   "roles": {
+    "asymptote_axes": 47,
+    "data_display": 13,
+    "geometric_model": 121,
+    "given_function_graph": 163,
+    "graph_to_complete": 117,
+    "intersection": 59,
+    "network_diagram": 4,
+    "pdf_or_distribution_graph": 25,
+    "shaded_region": 32,
+    "tangent_or_normal": 36,
+    "transformation_family": 68,
+    "unclassified": 67
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS2",
+   "essential": {
+    "likely": 22,
+    "response_space": 3,
+    "unknown": 32
+   },
+   "exam": "2",
+   "figure_rate": 0.2096,
+   "figure_rate_ci95": [
+    0.1654,
+    0.2618
+   ],
+   "figures_attached_to_parts": 2,
+   "questions": 272,
+   "questions_with_figure": 57,
+   "roles": {
+    "asymptote_axes": 7,
+    "data_display": 3,
+    "geometric_model": 15,
+    "given_function_graph": 17,
+    "graph_to_complete": 6,
+    "intersection": 8,
+    "shaded_region": 1,
+    "tangent_or_normal": 5,
+    "transformation_family": 3,
+    "unclassified": 25
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS3",
+   "essential": {
+    "likely": 176,
+    "response_space": 21,
+    "unknown": 80
+   },
+   "exam": "2",
+   "figure_rate": 0.356,
+   "figure_rate_ci95": [
+    0.3232,
+    0.3903
+   ],
+   "figures_attached_to_parts": 11,
+   "questions": 778,
+   "questions_with_figure": 277,
+   "roles": {
+    "asymptote_axes": 15,
+    "data_display": 13,
+    "geometric_model": 117,
+    "given_function_graph": 144,
+    "graph_to_complete": 36,
+    "intersection": 33,
+    "network_diagram": 7,
+    "pdf_or_distribution_graph": 6,
+    "shaded_region": 56,
+    "tangent_or_normal": 49,
+    "transformation_family": 16,
+    "unclassified": 47
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS4",
+   "essential": {
+    "likely": 17,
+    "response_space": 21,
+    "unknown": 90
+   },
+   "exam": "2",
+   "figure_rate": 0.2162,
+   "figure_rate_ci95": [
+    0.1849,
+    0.2512
+   ],
+   "figures_attached_to_parts": 1,
+   "questions": 592,
+   "questions_with_figure": 128,
+   "roles": {
+    "asymptote_axes": 1,
+    "data_display": 37,
+    "geometric_model": 18,
+    "given_function_graph": 14,
+    "graph_to_complete": 24,
+    "intersection": 2,
+    "network_diagram": 1,
+    "pdf_or_distribution_graph": 42,
+    "shaded_region": 2,
+    "transformation_family": 1,
+    "unclassified": 42
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": null,
+   "essential": {
+    "unknown": 7
+   },
+   "exam": "2",
+   "figure_rate": 0.0897,
+   "figure_rate_ci95": [
+    0.0442,
+    0.1738
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 78,
+   "questions_with_figure": 7,
+   "roles": {
+    "unclassified": 7
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS1",
+   "essential": {
+    "likely": 10,
+    "response_space": 4,
+    "unknown": 2
+   },
+   "exam": "2",
+   "figure_rate": 0.4706,
+   "figure_rate_ci95": [
+    0.3145,
+    0.6326
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 34,
+   "questions_with_figure": 16,
+   "roles": {
+    "asymptote_axes": 4,
+    "data_display": 1,
+    "geometric_model": 4,
+    "given_function_graph": 9,
+    "graph_to_complete": 5,
+    "intersection": 3,
+    "shaded_region": 3,
+    "tangent_or_normal": 4,
+    "transformation_family": 2,
+    "unclassified": 1
+   },
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS2",
+   "essential": {
+    "likely": 2
+   },
+   "exam": "2",
+   "figure_rate": 0.25,
+   "figure_rate_ci95": [
+    0.0715,
+    0.5907
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 8,
+   "questions_with_figure": 2,
+   "roles": {
+    "geometric_model": 1,
+    "given_function_graph": 1,
+    "intersection": 1,
+    "tangent_or_normal": 1
+   },
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS3",
+   "essential": {
+    "likely": 1,
+    "response_space": 1
+   },
+   "exam": "2",
+   "figure_rate": 0.2857,
+   "figure_rate_ci95": [
+    0.0822,
+    0.6411
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 7,
+   "questions_with_figure": 2,
+   "roles": {
+    "given_function_graph": 1,
+    "graph_to_complete": 2,
+    "intersection": 1,
+    "shaded_region": 2,
+    "tangent_or_normal": 2
+   },
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS4",
+   "essential": {
+    "unknown": 2
+   },
+   "exam": "2",
+   "figure_rate": 0.1667,
+   "figure_rate_ci95": [
+    0.047,
+    0.448
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 12,
+   "questions_with_figure": 2,
+   "roles": {
+    "data_display": 1,
+    "geometric_model": 1,
+    "unclassified": 1
+   },
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": null,
+   "essential": {
+    "likely": 1
+   },
+   "exam": "2",
+   "figure_rate": 0.0714,
+   "figure_rate_ci95": [
+    0.0127,
+    0.3147
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 14,
+   "questions_with_figure": 1,
+   "roles": {
+    "geometric_model": 1
+   },
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS1",
+   "essential": {
+    "response_space": 3
+   },
+   "exam": "2",
+   "figure_rate": 0.5,
+   "figure_rate_ci95": [
+    0.1876,
+    0.8124
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 6,
+   "questions_with_figure": 3,
+   "roles": {
+    "asymptote_axes": 2,
+    "geometric_model": 1,
+    "graph_to_complete": 3,
+    "intersection": 1,
+    "pdf_or_distribution_graph": 1,
+    "transformation_family": 1
+   },
+   "source_stratum": "unknown",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS2",
+   "essential": {
+    "likely": 1
+   },
+   "exam": "2",
+   "figure_rate": 0.5,
+   "figure_rate_ci95": [
+    0.0945,
+    0.9055
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 2,
+   "questions_with_figure": 1,
+   "roles": {
+    "geometric_model": 1,
+    "given_function_graph": 1
+   },
+   "source_stratum": "unknown",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS3",
+   "essential": {
+    "likely": 1
+   },
+   "exam": "2",
+   "figure_rate": 0.25,
+   "figure_rate_ci95": [
+    0.0456,
+    0.6994
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 4,
+   "questions_with_figure": 1,
+   "roles": {
+    "geometric_model": 1
+   },
+   "source_stratum": "unknown",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS4",
+   "essential": {
+    "likely": 1
+   },
+   "exam": "2",
+   "figure_rate": 0.5,
+   "figure_rate_ci95": [
+    0.0945,
+    0.9055
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 2,
+   "questions_with_figure": 1,
+   "roles": {
+    "data_display": 1,
+    "given_function_graph": 1,
+    "graph_to_complete": 1,
+    "pdf_or_distribution_graph": 1
+   },
+   "source_stratum": "unknown",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": null,
+   "essential": {},
+   "exam": "2",
+   "figure_rate": 0.0,
+   "figure_rate_ci95": [
+    0.0,
+    0.4899
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 4,
+   "questions_with_figure": 0,
+   "roles": {},
+   "source_stratum": "unknown",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS1",
+   "essential": {
+    "likely": 29,
+    "response_space": 6,
+    "unknown": 13
+   },
+   "exam": "2",
+   "figure_rate": 0.3117,
+   "figure_rate_ci95": [
+    0.2439,
+    0.3887
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 154,
+   "questions_with_figure": 48,
+   "roles": {
+    "asymptote_axes": 2,
+    "data_display": 4,
+    "geometric_model": 19,
+    "given_function_graph": 24,
+    "graph_to_complete": 10,
+    "intersection": 7,
+    "network_diagram": 2,
+    "pdf_or_distribution_graph": 4,
+    "shaded_region": 8,
+    "tangent_or_normal": 5,
+    "transformation_family": 9,
+    "unclassified": 9
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS2",
+   "essential": {
+    "likely": 8,
+    "unknown": 1
+   },
+   "exam": "2",
+   "figure_rate": 0.1731,
+   "figure_rate_ci95": [
+    0.0938,
+    0.2973
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 52,
+   "questions_with_figure": 9,
+   "roles": {
+    "asymptote_axes": 1,
+    "data_display": 1,
+    "geometric_model": 1,
+    "given_function_graph": 7,
+    "intersection": 2,
+    "shaded_region": 2
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS3",
+   "essential": {
+    "likely": 39,
+    "response_space": 3,
+    "unknown": 12
+   },
+   "exam": "2",
+   "figure_rate": 0.3724,
+   "figure_rate_ci95": [
+    0.298,
+    0.4534
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 145,
+   "questions_with_figure": 54,
+   "roles": {
+    "asymptote_axes": 3,
+    "data_display": 3,
+    "geometric_model": 22,
+    "given_function_graph": 33,
+    "graph_to_complete": 5,
+    "intersection": 10,
+    "network_diagram": 2,
+    "pdf_or_distribution_graph": 1,
+    "shaded_region": 22,
+    "tangent_or_normal": 15,
+    "transformation_family": 3,
+    "unclassified": 6
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS4",
+   "essential": {
+    "likely": 4,
+    "response_space": 3,
+    "unknown": 14
+   },
+   "exam": "2",
+   "figure_rate": 0.2039,
+   "figure_rate_ci95": [
+    0.1374,
+    0.2917
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 103,
+   "questions_with_figure": 21,
+   "roles": {
+    "data_display": 7,
+    "geometric_model": 2,
+    "given_function_graph": 4,
+    "graph_to_complete": 4,
+    "pdf_or_distribution_graph": 10,
+    "unclassified": 5
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS1",
+   "essential": {
+    "likely": 1,
+    "response_space": 1
+   },
+   "exam": "?",
+   "figure_rate": 0.4,
+   "figure_rate_ci95": [
+    0.1176,
+    0.7693
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 5,
+   "questions_with_figure": 2,
+   "roles": {
+    "asymptote_axes": 1,
+    "given_function_graph": 1,
+    "graph_to_complete": 1
+   },
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS2",
+   "essential": {
+    "likely": 1
+   },
+   "exam": "?",
+   "figure_rate": 0.1429,
+   "figure_rate_ci95": [
+    0.0257,
+    0.5131
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 7,
+   "questions_with_figure": 1,
+   "roles": {
+    "geometric_model": 1,
+    "given_function_graph": 1
+   },
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS3",
+   "essential": {
+    "likely": 6
+   },
+   "exam": "?",
+   "figure_rate": 0.375,
+   "figure_rate_ci95": [
+    0.1848,
+    0.6136
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 16,
+   "questions_with_figure": 6,
+   "roles": {
+    "asymptote_axes": 1,
+    "geometric_model": 3,
+    "given_function_graph": 6,
+    "graph_to_complete": 3,
+    "intersection": 1,
+    "shaded_region": 1,
+    "tangent_or_normal": 2,
+    "transformation_family": 2
+   },
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.MM.U34.AOS4",
+   "essential": {
+    "response_space": 1
+   },
+   "exam": "?",
+   "figure_rate": 0.1667,
+   "figure_rate_ci95": [
+    0.0301,
+    0.5635
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 6,
+   "questions_with_figure": 1,
+   "roles": {
+    "graph_to_complete": 1,
+    "pdf_or_distribution_graph": 1
+   },
+   "source_stratum": "school_or_teacher",
+   "subject": "MM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS1",
+   "essential": {
+    "likely": 4,
+    "unknown": 4
+   },
+   "exam": "1",
+   "figure_rate": 0.4444,
+   "figure_rate_ci95": [
+    0.2456,
+    0.6628
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 18,
+   "questions_with_figure": 8,
+   "roles": {
+    "argand_or_vector_diagram": 1,
+    "data_display": 1,
+    "geometric_model": 3,
+    "given_function_graph": 4,
+    "network_diagram": 2,
+    "shaded_region": 1,
+    "unclassified": 3
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS2",
+   "essential": {
+    "likely": 13,
+    "response_space": 21,
+    "unknown": 11
+   },
+   "exam": "1",
+   "figure_rate": 0.2695,
+   "figure_rate_ci95": [
+    0.2079,
+    0.3414
+   ],
+   "figures_attached_to_parts": 1,
+   "questions": 167,
+   "questions_with_figure": 45,
+   "roles": {
+    "argand_or_vector_diagram": 1,
+    "asymptote_axes": 19,
+    "data_display": 1,
+    "geometric_model": 8,
+    "given_function_graph": 10,
+    "graph_to_complete": 25,
+    "intersection": 4,
+    "network_diagram": 1,
+    "pdf_or_distribution_graph": 7,
+    "shaded_region": 7,
+    "tangent_or_normal": 2,
+    "unclassified": 4
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS3",
+   "essential": {
+    "likely": 8,
+    "response_space": 3,
+    "unknown": 10
+   },
+   "exam": "1",
+   "figure_rate": 0.236,
+   "figure_rate_ci95": [
+    0.1598,
+    0.3339
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 89,
+   "questions_with_figure": 21,
+   "roles": {
+    "argand_or_vector_diagram": 13,
+    "asymptote_axes": 1,
+    "geometric_model": 16,
+    "given_function_graph": 3,
+    "graph_to_complete": 5,
+    "intersection": 1,
+    "shaded_region": 3,
+    "unclassified": 1
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS4",
+   "essential": {
+    "likely": 12,
+    "response_space": 7,
+    "unknown": 30
+   },
+   "exam": "1",
+   "figure_rate": 0.1944,
+   "figure_rate_ci95": [
+    0.1503,
+    0.2477
+   ],
+   "figures_attached_to_parts": 1,
+   "questions": 252,
+   "questions_with_figure": 49,
+   "roles": {
+    "asymptote_axes": 5,
+    "data_display": 1,
+    "geometric_model": 20,
+    "given_function_graph": 6,
+    "graph_to_complete": 9,
+    "intersection": 2,
+    "network_diagram": 2,
+    "pdf_or_distribution_graph": 3,
+    "shaded_region": 8,
+    "unclassified": 14
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS5",
+   "essential": {
+    "likely": 7,
+    "response_space": 2,
+    "unknown": 6
+   },
+   "exam": "1",
+   "figure_rate": 0.1546,
+   "figure_rate_ci95": [
+    0.096,
+    0.2396
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 97,
+   "questions_with_figure": 15,
+   "roles": {
+    "argand_or_vector_diagram": 2,
+    "geometric_model": 10,
+    "given_function_graph": 3,
+    "graph_to_complete": 4,
+    "tangent_or_normal": 1,
+    "unclassified": 4
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS6",
+   "essential": {
+    "unknown": 1
+   },
+   "exam": "1",
+   "figure_rate": 0.0526,
+   "figure_rate_ci95": [
+    0.0094,
+    0.2464
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 19,
+   "questions_with_figure": 1,
+   "roles": {
+    "geometric_model": 1
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": null,
+   "essential": {
+    "likely": 5,
+    "unknown": 14
+   },
+   "exam": "1",
+   "figure_rate": 0.3654,
+   "figure_rate_ci95": [
+    0.248,
+    0.5013
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 52,
+   "questions_with_figure": 19,
+   "roles": {
+    "data_display": 1,
+    "geometric_model": 4,
+    "given_function_graph": 3,
+    "shaded_region": 3,
+    "unclassified": 9
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS2",
+   "essential": {
+    "likely": 1
+   },
+   "exam": "1",
+   "figure_rate": 0.5,
+   "figure_rate_ci95": [
+    0.0945,
+    0.9055
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 2,
+   "questions_with_figure": 1,
+   "roles": {
+    "asymptote_axes": 1,
+    "given_function_graph": 1
+   },
+   "source_stratum": "school_or_teacher",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS3",
+   "essential": {},
+   "exam": "1",
+   "figure_rate": 0.0,
+   "figure_rate_ci95": [
+    0.0,
+    0.6576
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 2,
+   "questions_with_figure": 0,
+   "roles": {},
+   "source_stratum": "school_or_teacher",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS4",
+   "essential": {},
+   "exam": "1",
+   "figure_rate": 0.0,
+   "figure_rate_ci95": [
+    0.0,
+    0.4899
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 4,
+   "questions_with_figure": 0,
+   "roles": {},
+   "source_stratum": "school_or_teacher",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS5",
+   "essential": {},
+   "exam": "1",
+   "figure_rate": 0.0,
+   "figure_rate_ci95": [
+    0.0,
+    0.6576
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 2,
+   "questions_with_figure": 0,
+   "roles": {},
+   "source_stratum": "school_or_teacher",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS1",
+   "essential": {},
+   "exam": "1",
+   "figure_rate": 0.0,
+   "figure_rate_ci95": [
+    0.0,
+    0.4899
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 4,
+   "questions_with_figure": 0,
+   "roles": {},
+   "source_stratum": "vcaa_official",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS2",
+   "essential": {
+    "likely": 3,
+    "response_space": 7,
+    "unknown": 1
+   },
+   "exam": "1",
+   "figure_rate": 0.4783,
+   "figure_rate_ci95": [
+    0.2924,
+    0.6704
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 23,
+   "questions_with_figure": 11,
+   "roles": {
+    "asymptote_axes": 7,
+    "geometric_model": 2,
+    "given_function_graph": 2,
+    "graph_to_complete": 10,
+    "intersection": 1,
+    "pdf_or_distribution_graph": 2
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS3",
+   "essential": {
+    "likely": 1,
+    "unknown": 1
+   },
+   "exam": "1",
+   "figure_rate": 0.1818,
+   "figure_rate_ci95": [
+    0.0514,
+    0.477
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 11,
+   "questions_with_figure": 2,
+   "roles": {
+    "argand_or_vector_diagram": 2,
+    "geometric_model": 1,
+    "graph_to_complete": 1
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS4",
+   "essential": {
+    "likely": 4
+   },
+   "exam": "1",
+   "figure_rate": 0.0952,
+   "figure_rate_ci95": [
+    0.0377,
+    0.2207
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 42,
+   "questions_with_figure": 4,
+   "roles": {
+    "given_function_graph": 4,
+    "graph_to_complete": 1,
+    "pdf_or_distribution_graph": 1,
+    "shaded_region": 2
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS5",
+   "essential": {
+    "likely": 5,
+    "response_space": 1,
+    "unknown": 1
+   },
+   "exam": "1",
+   "figure_rate": 0.3684,
+   "figure_rate_ci95": [
+    0.1915,
+    0.5896
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 19,
+   "questions_with_figure": 7,
+   "roles": {
+    "argand_or_vector_diagram": 1,
+    "geometric_model": 5,
+    "given_function_graph": 1,
+    "graph_to_complete": 2,
+    "unclassified": 1
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS6",
+   "essential": {
+    "unknown": 1
+   },
+   "exam": "1",
+   "figure_rate": 0.1111,
+   "figure_rate_ci95": [
+    0.0199,
+    0.435
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 9,
+   "questions_with_figure": 1,
+   "roles": {
+    "data_display": 1
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS1",
+   "essential": {
+    "response_space": 1,
+    "unknown": 5
+   },
+   "exam": "2",
+   "figure_rate": 0.375,
+   "figure_rate_ci95": [
+    0.1848,
+    0.6136
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 16,
+   "questions_with_figure": 6,
+   "roles": {
+    "argand_or_vector_diagram": 1,
+    "geometric_model": 1,
+    "graph_to_complete": 1,
+    "unclassified": 5
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS2",
+   "essential": {
+    "likely": 20,
+    "response_space": 35,
+    "unknown": 22
+   },
+   "exam": "2",
+   "figure_rate": 0.3756,
+   "figure_rate_ci95": [
+    0.3122,
+    0.4436
+   ],
+   "figures_attached_to_parts": 4,
+   "questions": 205,
+   "questions_with_figure": 77,
+   "roles": {
+    "argand_or_vector_diagram": 4,
+    "asymptote_axes": 20,
+    "data_display": 1,
+    "geometric_model": 28,
+    "given_function_graph": 20,
+    "graph_to_complete": 38,
+    "intersection": 3,
+    "network_diagram": 1,
+    "pdf_or_distribution_graph": 8,
+    "shaded_region": 6,
+    "tangent_or_normal": 2,
+    "transformation_family": 3,
+    "unclassified": 8
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS3",
+   "essential": {
+    "likely": 27,
+    "response_space": 7,
+    "unknown": 13
+   },
+   "exam": "2",
+   "figure_rate": 0.3615,
+   "figure_rate_ci95": [
+    0.284,
+    0.447
+   ],
+   "figures_attached_to_parts": 4,
+   "questions": 130,
+   "questions_with_figure": 47,
+   "roles": {
+    "argand_or_vector_diagram": 39,
+    "asymptote_axes": 3,
+    "data_display": 1,
+    "geometric_model": 38,
+    "given_function_graph": 2,
+    "graph_to_complete": 25,
+    "intersection": 9,
+    "network_diagram": 1,
+    "pdf_or_distribution_graph": 3,
+    "shaded_region": 9,
+    "tangent_or_normal": 2,
+    "transformation_family": 1,
+    "unclassified": 4
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS4",
+   "essential": {
+    "likely": 49,
+    "response_space": 20,
+    "unknown": 47
+   },
+   "exam": "2",
+   "figure_rate": 0.3333,
+   "figure_rate_ci95": [
+    0.2859,
+    0.3844
+   ],
+   "figures_attached_to_parts": 4,
+   "questions": 348,
+   "questions_with_figure": 116,
+   "roles": {
+    "argand_or_vector_diagram": 3,
+    "asymptote_axes": 9,
+    "data_display": 6,
+    "geometric_model": 51,
+    "given_function_graph": 25,
+    "graph_to_complete": 23,
+    "intersection": 2,
+    "pdf_or_distribution_graph": 5,
+    "shaded_region": 10,
+    "tangent_or_normal": 3,
+    "unclassified": 26
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS5",
+   "essential": {
+    "likely": 24,
+    "response_space": 5,
+    "unknown": 18
+   },
+   "exam": "2",
+   "figure_rate": 0.2765,
+   "figure_rate_ci95": [
+    0.2147,
+    0.3481
+   ],
+   "figures_attached_to_parts": 2,
+   "questions": 170,
+   "questions_with_figure": 47,
+   "roles": {
+    "argand_or_vector_diagram": 10,
+    "asymptote_axes": 2,
+    "data_display": 2,
+    "geometric_model": 38,
+    "given_function_graph": 6,
+    "graph_to_complete": 7,
+    "intersection": 3,
+    "network_diagram": 3,
+    "pdf_or_distribution_graph": 1,
+    "unclassified": 5
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS6",
+   "essential": {
+    "likely": 1,
+    "unknown": 6
+   },
+   "exam": "2",
+   "figure_rate": 0.0933,
+   "figure_rate_ci95": [
+    0.0459,
+    0.1803
+   ],
+   "figures_attached_to_parts": 2,
+   "questions": 75,
+   "questions_with_figure": 7,
+   "roles": {
+    "data_display": 4,
+    "geometric_model": 3,
+    "given_function_graph": 1,
+    "graph_to_complete": 1,
+    "unclassified": 2
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": null,
+   "essential": {
+    "likely": 9,
+    "unknown": 3
+   },
+   "exam": "2",
+   "figure_rate": 0.375,
+   "figure_rate_ci95": [
+    0.2293,
+    0.5475
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 32,
+   "questions_with_figure": 12,
+   "roles": {
+    "geometric_model": 6,
+    "given_function_graph": 6,
+    "unclassified": 1
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS1",
+   "essential": {
+    "unknown": 1
+   },
+   "exam": "2",
+   "figure_rate": 0.3333,
+   "figure_rate_ci95": [
+    0.0615,
+    0.7923
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 3,
+   "questions_with_figure": 1,
+   "roles": {
+    "unclassified": 1
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS2",
+   "essential": {
+    "likely": 6,
+    "response_space": 8,
+    "unknown": 3
+   },
+   "exam": "2",
+   "figure_rate": 0.3148,
+   "figure_rate_ci95": [
+    0.2068,
+    0.4474
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 54,
+   "questions_with_figure": 17,
+   "roles": {
+    "asymptote_axes": 7,
+    "geometric_model": 5,
+    "given_function_graph": 3,
+    "graph_to_complete": 8,
+    "pdf_or_distribution_graph": 1,
+    "shaded_region": 3,
+    "transformation_family": 2,
+    "unclassified": 3
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS3",
+   "essential": {
+    "likely": 10,
+    "response_space": 1,
+    "unknown": 4
+   },
+   "exam": "2",
+   "figure_rate": 0.4167,
+   "figure_rate_ci95": [
+    0.2714,
+    0.578
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 36,
+   "questions_with_figure": 15,
+   "roles": {
+    "argand_or_vector_diagram": 14,
+    "asymptote_axes": 1,
+    "geometric_model": 13,
+    "given_function_graph": 3,
+    "graph_to_complete": 8,
+    "intersection": 5,
+    "network_diagram": 1,
+    "pdf_or_distribution_graph": 2,
+    "shaded_region": 1,
+    "tangent_or_normal": 2
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS4",
+   "essential": {
+    "likely": 11,
+    "response_space": 4,
+    "unknown": 6
+   },
+   "exam": "2",
+   "figure_rate": 0.2877,
+   "figure_rate_ci95": [
+    0.1965,
+    0.4001
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 73,
+   "questions_with_figure": 21,
+   "roles": {
+    "asymptote_axes": 2,
+    "data_display": 1,
+    "geometric_model": 15,
+    "given_function_graph": 9,
+    "graph_to_complete": 4,
+    "network_diagram": 1,
+    "pdf_or_distribution_graph": 1,
+    "transformation_family": 1,
+    "unclassified": 1
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS5",
+   "essential": {
+    "likely": 11,
+    "response_space": 1,
+    "unknown": 6
+   },
+   "exam": "2",
+   "figure_rate": 0.3103,
+   "figure_rate_ci95": [
+    0.2062,
+    0.438
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 58,
+   "questions_with_figure": 18,
+   "roles": {
+    "argand_or_vector_diagram": 5,
+    "geometric_model": 17,
+    "given_function_graph": 5,
+    "graph_to_complete": 6,
+    "intersection": 1,
+    "unclassified": 1
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS6",
+   "essential": {
+    "likely": 2,
+    "unknown": 1
+   },
+   "exam": "2",
+   "figure_rate": 0.0811,
+   "figure_rate_ci95": [
+    0.028,
+    0.213
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 37,
+   "questions_with_figure": 3,
+   "roles": {
+    "data_display": 2,
+    "geometric_model": 1,
+    "given_function_graph": 2,
+    "graph_to_complete": 2,
+    "pdf_or_distribution_graph": 1
+   },
+   "source_stratum": "vcaa_official",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS2",
+   "essential": {
+    "response_space": 1
+   },
+   "exam": "?",
+   "figure_rate": 0.5,
+   "figure_rate_ci95": [
+    0.0945,
+    0.9055
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 2,
+   "questions_with_figure": 1,
+   "roles": {
+    "asymptote_axes": 1,
+    "graph_to_complete": 1
+   },
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS3",
+   "essential": {},
+   "exam": "?",
+   "figure_rate": 0.0,
+   "figure_rate_ci95": [
+    0.0,
+    0.7935
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 1,
+   "questions_with_figure": 0,
+   "roles": {},
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS4",
+   "essential": {},
+   "exam": "?",
+   "figure_rate": 0.0,
+   "figure_rate_ci95": [
+    0.0,
+    0.4899
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 4,
+   "questions_with_figure": 0,
+   "roles": {},
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": "VCE.SM.U34.AOS5",
+   "essential": {},
+   "exam": "?",
+   "figure_rate": 0.0,
+   "figure_rate_ci95": [
+    0.0,
+    0.6576
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 2,
+   "questions_with_figure": 0,
+   "roles": {},
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  },
+  {
+   "area_of_study": null,
+   "essential": {},
+   "exam": "?",
+   "figure_rate": 0.0,
+   "figure_rate_ci95": [
+    0.0,
+    0.7935
+   ],
+   "figures_attached_to_parts": 0,
+   "questions": 1,
+   "questions_with_figure": 0,
+   "roles": {},
+   "source_stratum": "commercial_trial",
+   "subject": "SM"
+  }
+ ],
+ "schema": "titan-ki/visual-priors/v1"
+}

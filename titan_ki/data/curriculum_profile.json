@@ -1,0 +1,2930 @@
+{
+ "notes": [
+  "Historical appearance is descriptive. Low frequency never implies low importance; the Study Design governs scope."
+ ],
+ "profiles": {
+  "VCE.GM.U34.AOS1.C03": {
+   "by_stratum": {
+    "vcaa_official": 6
+   },
+   "co_assessed_objects": [
+    [
+     "data_statistics",
+     6
+    ],
+    [
+     "logarithmic",
+     6
+    ]
+   ],
+   "marks": 6,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 5,
+   "question_types": {
+    "multiple choice": 6
+   },
+   "questions": 6
+  },
+  "VCE.GM.U34.AOS1.C22": {
+   "by_stratum": {
+    "vcaa_official": 4
+   },
+   "co_assessed_objects": [
+    [
+     "logarithmic",
+     4
+    ],
+    [
+     "transformation",
+     4
+    ],
+    [
+     "data_statistics",
+     3
+    ]
+   ],
+   "marks": 4,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 4,
+   "question_types": {
+    "multiple choice": 4
+   },
+   "questions": 4
+  },
+  "VCE.GM.U34.AOS1.C25": {
+   "by_stratum": {
+    "vcaa_official": 11
+   },
+   "co_assessed_objects": [
+    [
+     "data_statistics",
+     11
+    ],
+    [
+     "expectation_variance",
+     11
+    ],
+    [
+     "optimisation",
+     3
+    ],
+    [
+     "circular",
+     1
+    ],
+    [
+     "normal_distribution",
+     1
+    ],
+    [
+     "polynomial",
+     1
+    ]
+   ],
+   "marks": 54,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 7,
+   "question_types": {
+    "extended response": 7,
+    "multiple choice": 3,
+    "short answer": 1
+   },
+   "questions": 11
+  },
+  "VCE.GM.U34.AOS1.C27": {
+   "by_stratum": {
+    "vcaa_official": 17
+   },
+   "co_assessed_objects": [
+    [
+     "expectation_variance",
+     17
+    ],
+    [
+     "normal_distribution",
+     7
+    ],
+    [
+     "circular",
+     3
+    ],
+    [
+     "proof_logic",
+     1
+    ]
+   ],
+   "marks": 19,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 7,
+   "question_types": {
+    "multiple choice": 15,
+    "short answer": 2
+   },
+   "questions": 17
+  },
+  "VCE.GM.U34.AOS1.C28": {
+   "by_stratum": {
+    "vcaa_official": 43
+   },
+   "co_assessed_objects": [
+    [
+     "data_statistics",
+     43
+    ],
+    [
+     "transformation",
+     4
+    ],
+    [
+     "composite",
+     2
+    ],
+    [
+     "optimisation",
+     2
+    ],
+    [
+     "circular",
+     2
+    ],
+    [
+     "proof_logic",
+     1
+    ],
+    [
+     "exponential",
+     1
+    ],
+    [
+     "vectors",
+     1
+    ]
+   ],
+   "marks": 87,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 10,
+   "question_types": {
+    "extended response": 7,
+    "multiple choice": 31,
+    "short answer": 5
+   },
+   "questions": 43
+  },
+  "VCE.GM.U34.AOS2.C05": {
+   "by_stratum": {
+    "vcaa_official": 5
+   },
+   "co_assessed_objects": [
+    [
+     "circular",
+     5
+    ],
+    [
+     "recurrence_finance",
+     5
+    ]
+   ],
+   "marks": 5,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 2,
+   "question_types": {
+    "multiple choice": 5
+   },
+   "questions": 5
+  },
+  "VCE.GM.U34.AOS2.C16": {
+   "by_stratum": {
+    "vcaa_official": 53
+   },
+   "co_assessed_objects": [
+    [
+     "recurrence_finance",
+     53
+    ],
+    [
+     "conditional_probability",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ]
+   ],
+   "marks": 95,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 10,
+   "question_types": {
+    "extended response": 13,
+    "multiple choice": 35,
+    "short answer": 5
+   },
+   "questions": 53
+  },
+  "VCE.GM.U34.AOS2.C26": {
+   "by_stratum": {
+    "vcaa_official": 6
+   },
+   "co_assessed_objects": [
+    [
+     "matrices",
+     6
+    ],
+    [
+     "recurrence_finance",
+     6
+    ],
+    [
+     "circular",
+     1
+    ]
+   ],
+   "marks": 13,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 6,
+   "question_types": {
+    "extended response": 1,
+    "multiple choice": 2,
+    "short answer": 3
+   },
+   "questions": 6
+  },
+  "VCE.GM.U34.AOS2.C28": {
+   "by_stratum": {
+    "vcaa_official": 5
+   },
+   "co_assessed_objects": [
+    [
+     "matrices",
+     5
+    ],
+    [
+     "networks_graphs",
+     5
+    ],
+    [
+     "exponential",
+     1
+    ],
+    [
+     "recurrence_finance",
+     1
+    ]
+   ],
+   "marks": 12,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 5,
+   "question_types": {
+    "extended response": 2,
+    "multiple choice": 2,
+    "short answer": 1
+   },
+   "questions": 5
+  },
+  "VCE.GM.U34.AOS2.C33": {
+   "by_stratum": {
+    "vcaa_official": 27
+   },
+   "co_assessed_objects": [
+    [
+     "optimisation",
+     27
+    ],
+    [
+     "networks_graphs",
+     21
+    ],
+    [
+     "exponential",
+     1
+    ],
+    [
+     "antiderivative_integral",
+     1
+    ]
+   ],
+   "marks": 55,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 10,
+   "question_types": {
+    "extended response": 8,
+    "multiple choice": 18,
+    "short answer": 1
+   },
+   "questions": 27
+  },
+  "VCE.GM.U34.AOS2.C39": {
+   "by_stratum": {
+    "vcaa_official": 54
+   },
+   "co_assessed_objects": [
+    [
+     "matrices",
+     54
+    ],
+    [
+     "expectation_variance",
+     2
+    ],
+    [
+     "circular",
+     2
+    ],
+    [
+     "composite",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ],
+    [
+     "inverse_function",
+     1
+    ],
+    [
+     "antiderivative_integral",
+     1
+    ]
+   ],
+   "marks": 84,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 10,
+   "question_types": {
+    "extended response": 12,
+    "multiple choice": 39,
+    "short answer": 3
+   },
+   "questions": 54
+  },
+  "VCE.GM.U34.AOS2.C43": {
+   "by_stratum": {
+    "vcaa_official": 19
+   },
+   "co_assessed_objects": [
+    [
+     "networks_graphs",
+     19
+    ]
+   ],
+   "marks": 31,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 9,
+   "question_types": {
+    "extended response": 4,
+    "multiple choice": 15
+   },
+   "questions": 19
+  },
+  "VCE.MM.U34.AOS1.C01": {
+   "by_stratum": {
+    "commercial_trial": 152,
+    "school_or_teacher": 6,
+    "unknown": 2,
+    "vcaa_official": 34
+   },
+   "co_assessed_objects": [
+    [
+     "polynomial",
+     194
+    ],
+    [
+     "derivative",
+     53
+    ],
+    [
+     "power_function",
+     45
+    ],
+    [
+     "optimisation",
+     16
+    ],
+    [
+     "antiderivative_integral",
+     12
+    ],
+    [
+     "inverse_function",
+     12
+    ],
+    [
+     "circular",
+     9
+    ],
+    [
+     "equation_solving",
+     8
+    ]
+   ],
+   "marks": 593,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 118,
+   "question_types": {
+    "extended response": 44,
+    "multiple choice": 132,
+    "short answer": 18
+   },
+   "questions": 194
+  },
+  "VCE.MM.U34.AOS1.C02": {
+   "by_stratum": {
+    "commercial_trial": 536,
+    "school_or_teacher": 16,
+    "unknown": 5,
+    "vcaa_official": 76
+   },
+   "co_assessed_objects": [
+    [
+     "circular",
+     341
+    ],
+    [
+     "power_function",
+     207
+    ],
+    [
+     "logarithmic",
+     154
+    ],
+    [
+     "exponential",
+     119
+    ],
+    [
+     "derivative",
+     112
+    ],
+    [
+     "optimisation",
+     80
+    ],
+    [
+     "inverse_function",
+     60
+    ],
+    [
+     "antiderivative_integral",
+     58
+    ]
+   ],
+   "marks": 3689,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 233,
+   "question_types": {
+    "extended response": 197,
+    "multiple choice": 377,
+    "short answer": 59
+   },
+   "questions": 633
+  },
+  "VCE.MM.U34.AOS1.C04": {
+   "by_stratum": {
+    "commercial_trial": 152,
+    "school_or_teacher": 3,
+    "unknown": 2,
+    "vcaa_official": 19
+   },
+   "co_assessed_objects": [
+    [
+     "transformation",
+     176
+    ],
+    [
+     "circular",
+     52
+    ],
+    [
+     "power_function",
+     35
+    ],
+    [
+     "matrices",
+     32
+    ],
+    [
+     "polynomial",
+     15
+    ],
+    [
+     "derivative",
+     15
+    ],
+    [
+     "antiderivative_integral",
+     13
+    ],
+    [
+     "optimisation",
+     13
+    ]
+   ],
+   "marks": 661,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 130,
+   "question_types": {
+    "extended response": 52,
+    "multiple choice": 111,
+    "short answer": 13
+   },
+   "questions": 176
+  },
+  "VCE.MM.U34.AOS1.C05": {
+   "by_stratum": {
+    "commercial_trial": 50,
+    "school_or_teacher": 3,
+    "vcaa_official": 14
+   },
+   "co_assessed_objects": [
+    [
+     "composite",
+     67
+    ],
+    [
+     "polynomial",
+     25
+    ],
+    [
+     "power_function",
+     20
+    ],
+    [
+     "circular",
+     12
+    ],
+    [
+     "derivative",
+     8
+    ],
+    [
+     "optimisation",
+     6
+    ],
+    [
+     "logarithmic",
+     5
+    ],
+    [
+     "antiderivative_integral",
+     4
+    ]
+   ],
+   "marks": 240,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 63,
+   "question_types": {
+    "extended response": 24,
+    "multiple choice": 32,
+    "short answer": 11
+   },
+   "questions": 67
+  },
+  "VCE.MM.U34.AOS1.C06": {
+   "by_stratum": {
+    "commercial_trial": 89,
+    "school_or_teacher": 1,
+    "vcaa_official": 15
+   },
+   "co_assessed_objects": [
+    [
+     "polynomial",
+     71
+    ],
+    [
+     "transformation",
+     67
+    ],
+    [
+     "exponential",
+     37
+    ],
+    [
+     "derivative",
+     33
+    ],
+    [
+     "logarithmic",
+     31
+    ],
+    [
+     "matrices",
+     29
+    ],
+    [
+     "piecewise",
+     24
+    ],
+    [
+     "power_function",
+     21
+    ]
+   ],
+   "marks": 719,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 88,
+   "question_types": {
+    "extended response": 61,
+    "multiple choice": 36,
+    "short answer": 8
+   },
+   "questions": 105
+  },
+  "VCE.MM.U34.AOS2.C01": {
+   "by_stratum": {
+    "commercial_trial": 79,
+    "school_or_teacher": 5,
+    "unknown": 3,
+    "vcaa_official": 17
+   },
+   "co_assessed_objects": [
+    [
+     "polynomial",
+     104
+    ],
+    [
+     "equation_solving",
+     36
+    ],
+    [
+     "power_function",
+     17
+    ],
+    [
+     "derivative",
+     16
+    ],
+    [
+     "inverse_function",
+     15
+    ],
+    [
+     "antiderivative_integral",
+     7
+    ],
+    [
+     "optimisation",
+     7
+    ],
+    [
+     "logarithmic",
+     6
+    ]
+   ],
+   "marks": 302,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 80,
+   "question_types": {
+    "extended response": 18,
+    "multiple choice": 70,
+    "short answer": 16
+   },
+   "questions": 104
+  },
+  "VCE.MM.U34.AOS2.C02": {
+   "by_stratum": {
+    "commercial_trial": 140,
+    "school_or_teacher": 2,
+    "vcaa_official": 19
+   },
+   "co_assessed_objects": [
+    [
+     "inverse_function",
+     107
+    ],
+    [
+     "power_function",
+     65
+    ],
+    [
+     "logarithmic",
+     58
+    ],
+    [
+     "exponential",
+     53
+    ],
+    [
+     "polynomial",
+     30
+    ],
+    [
+     "equation_solving",
+     28
+    ],
+    [
+     "circular",
+     13
+    ],
+    [
+     "transformation",
+     8
+    ]
+   ],
+   "marks": 377,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 128,
+   "question_types": {
+    "extended response": 17,
+    "multiple choice": 114,
+    "short answer": 30
+   },
+   "questions": 161
+  },
+  "VCE.MM.U34.AOS2.C03": {
+   "by_stratum": {
+    "commercial_trial": 2
+   },
+   "co_assessed_objects": [
+    [
+     "composite",
+     2
+    ],
+    [
+     "circular",
+     1
+    ],
+    [
+     "derivative",
+     1
+    ],
+    [
+     "polynomial",
+     1
+    ]
+   ],
+   "marks": 3,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 2,
+   "question_types": {
+    "multiple choice": 1,
+    "short answer": 1
+   },
+   "questions": 2
+  },
+  "VCE.MM.U34.AOS2.C06": {
+   "by_stratum": {
+    "commercial_trial": 209,
+    "school_or_teacher": 8,
+    "unknown": 3,
+    "vcaa_official": 33
+   },
+   "co_assessed_objects": [
+    [
+     "equation_solving",
+     253
+    ],
+    [
+     "circular",
+     94
+    ],
+    [
+     "power_function",
+     47
+    ],
+    [
+     "logarithmic",
+     29
+    ],
+    [
+     "exponential",
+     14
+    ],
+    [
+     "derivative",
+     6
+    ],
+    [
+     "optimisation",
+     6
+    ],
+    [
+     "matrices",
+     6
+    ]
+   ],
+   "marks": 604,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 184,
+   "question_types": {
+    "extended response": 20,
+    "multiple choice": 130,
+    "short answer": 103
+   },
+   "questions": 253
+  },
+  "VCE.MM.U34.AOS3.C02": {
+   "by_stratum": {
+    "commercial_trial": 115,
+    "school_or_teacher": 6,
+    "vcaa_official": 20
+   },
+   "co_assessed_objects": [
+    [
+     "circular",
+     112
+    ],
+    [
+     "derivative",
+     91
+    ],
+    [
+     "logarithmic",
+     64
+    ],
+    [
+     "exponential",
+     23
+    ],
+    [
+     "power_function",
+     20
+    ],
+    [
+     "optimisation",
+     17
+    ],
+    [
+     "conditional_probability",
+     12
+    ],
+    [
+     "equation_solving",
+     9
+    ]
+   ],
+   "marks": 471,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 104,
+   "question_types": {
+    "extended response": 32,
+    "multiple choice": 78,
+    "short answer": 31
+   },
+   "questions": 141
+  },
+  "VCE.MM.U34.AOS3.C03": {
+   "by_stratum": {
+    "commercial_trial": 135,
+    "school_or_teacher": 5,
+    "unknown": 2,
+    "vcaa_official": 32
+   },
+   "co_assessed_objects": [
+    [
+     "power_function",
+     118
+    ],
+    [
+     "derivative",
+     115
+    ],
+    [
+     "polynomial",
+     103
+    ],
+    [
+     "logarithmic",
+     80
+    ],
+    [
+     "exponential",
+     72
+    ],
+    [
+     "circular",
+     37
+    ],
+    [
+     "average_value",
+     28
+    ],
+    [
+     "optimisation",
+     27
+    ]
+   ],
+   "marks": 773,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 130,
+   "question_types": {
+    "extended response": 53,
+    "multiple choice": 77,
+    "short answer": 44
+   },
+   "questions": 174
+  },
+  "VCE.MM.U34.AOS3.C04": {
+   "by_stratum": {
+    "commercial_trial": 203,
+    "school_or_teacher": 4,
+    "unknown": 1,
+    "vcaa_official": 36
+   },
+   "co_assessed_objects": [
+    [
+     "derivative",
+     244
+    ],
+    [
+     "power_function",
+     33
+    ],
+    [
+     "exponential",
+     33
+    ],
+    [
+     "logarithmic",
+     21
+    ],
+    [
+     "circular",
+     18
+    ],
+    [
+     "conditional_probability",
+     12
+    ],
+    [
+     "proof_logic",
+     9
+    ],
+    [
+     "composite",
+     7
+    ]
+   ],
+   "marks": 533,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 153,
+   "question_types": {
+    "extended response": 28,
+    "multiple choice": 181,
+    "short answer": 35
+   },
+   "questions": 244
+  },
+  "VCE.MM.U34.AOS3.C05": {
+   "by_stratum": {
+    "commercial_trial": 121,
+    "school_or_teacher": 3,
+    "unknown": 1,
+    "vcaa_official": 19
+   },
+   "co_assessed_objects": [
+    [
+     "optimisation",
+     144
+    ],
+    [
+     "derivative",
+     37
+    ],
+    [
+     "polynomial",
+     33
+    ],
+    [
+     "power_function",
+     28
+    ],
+    [
+     "circular",
+     23
+    ],
+    [
+     "networks_graphs",
+     12
+    ],
+    [
+     "exponential",
+     11
+    ],
+    [
+     "inverse_function",
+     8
+    ]
+   ],
+   "marks": 625,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 113,
+   "question_types": {
+    "extended response": 44,
+    "multiple choice": 83,
+    "short answer": 17
+   },
+   "questions": 144
+  },
+  "VCE.MM.U34.AOS3.C06": {
+   "by_stratum": {
+    "commercial_trial": 179,
+    "school_or_teacher": 5,
+    "unknown": 3,
+    "vcaa_official": 33
+   },
+   "co_assessed_objects": [
+    [
+     "polynomial",
+     220
+    ],
+    [
+     "derivative",
+     182
+    ],
+    [
+     "antiderivative_integral",
+     65
+    ],
+    [
+     "power_function",
+     30
+    ],
+    [
+     "optimisation",
+     28
+    ],
+    [
+     "circular",
+     27
+    ],
+    [
+     "logarithmic",
+     21
+    ],
+    [
+     "exponential",
+     16
+    ]
+   ],
+   "marks": 868,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 135,
+   "question_types": {
+    "extended response": 64,
+    "multiple choice": 119,
+    "short answer": 37
+   },
+   "questions": 220
+  },
+  "VCE.MM.U34.AOS3.C07": {
+   "by_stratum": {
+    "commercial_trial": 196,
+    "school_or_teacher": 5,
+    "vcaa_official": 23
+   },
+   "co_assessed_objects": [
+    [
+     "antiderivative_integral",
+     224
+    ],
+    [
+     "circular",
+     35
+    ],
+    [
+     "logarithmic",
+     31
+    ],
+    [
+     "power_function",
+     30
+    ],
+    [
+     "exponential",
+     27
+    ],
+    [
+     "conditional_probability",
+     17
+    ],
+    [
+     "inverse_function",
+     9
+    ],
+    [
+     "optimisation",
+     8
+    ]
+   ],
+   "marks": 463,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 139,
+   "question_types": {
+    "extended response": 26,
+    "multiple choice": 173,
+    "short answer": 25
+   },
+   "questions": 224
+  },
+  "VCE.MM.U34.AOS3.C09": {
+   "by_stratum": {
+    "commercial_trial": 76,
+    "school_or_teacher": 3,
+    "unknown": 1,
+    "vcaa_official": 17
+   },
+   "co_assessed_objects": [
+    [
+     "antiderivative_integral",
+     97
+    ],
+    [
+     "derivative",
+     97
+    ],
+    [
+     "circular",
+     31
+    ],
+    [
+     "exponential",
+     21
+    ],
+    [
+     "power_function",
+     18
+    ],
+    [
+     "optimisation",
+     14
+    ],
+    [
+     "logarithmic",
+     14
+    ],
+    [
+     "conditional_probability",
+     10
+    ]
+   ],
+   "marks": 482,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 90,
+   "question_types": {
+    "extended response": 39,
+    "multiple choice": 31,
+    "short answer": 27
+   },
+   "questions": 97
+  },
+  "VCE.MM.U34.AOS3.C10": {
+   "by_stratum": {
+    "commercial_trial": 119,
+    "school_or_teacher": 3,
+    "vcaa_official": 20
+   },
+   "co_assessed_objects": [
+    [
+     "average_value",
+     142
+    ],
+    [
+     "derivative",
+     83
+    ],
+    [
+     "circular",
+     43
+    ],
+    [
+     "polynomial",
+     23
+    ],
+    [
+     "power_function",
+     20
+    ],
+    [
+     "optimisation",
+     18
+    ],
+    [
+     "antiderivative_integral",
+     18
+    ],
+    [
+     "exponential",
+     16
+    ]
+   ],
+   "marks": 480,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 113,
+   "question_types": {
+    "extended response": 34,
+    "multiple choice": 98,
+    "short answer": 10
+   },
+   "questions": 142
+  },
+  "VCE.MM.U34.AOS4.C04": {
+   "by_stratum": {
+    "commercial_trial": 41,
+    "vcaa_official": 9
+   },
+   "co_assessed_objects": [
+    [
+     "discrete_rv",
+     50
+    ],
+    [
+     "expectation_variance",
+     50
+    ],
+    [
+     "polynomial",
+     6
+    ],
+    [
+     "conditional_probability",
+     5
+    ],
+    [
+     "circular",
+     2
+    ],
+    [
+     "optimisation",
+     1
+    ],
+    [
+     "exponential",
+     1
+    ],
+    [
+     "power_function",
+     1
+    ]
+   ],
+   "marks": 114,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 49,
+   "question_types": {
+    "extended response": 12,
+    "multiple choice": 31,
+    "short answer": 7
+   },
+   "questions": 50
+  },
+  "VCE.MM.U34.AOS4.C05": {
+   "by_stratum": {
+    "commercial_trial": 11,
+    "vcaa_official": 3
+   },
+   "co_assessed_objects": [
+    [
+     "binomial",
+     14
+    ],
+    [
+     "discrete_rv",
+     14
+    ],
+    [
+     "expectation_variance",
+     7
+    ],
+    [
+     "conditional_probability",
+     4
+    ]
+   ],
+   "marks": 18,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 14,
+   "question_types": {
+    "multiple choice": 12,
+    "short answer": 2
+   },
+   "questions": 14
+  },
+  "VCE.MM.U34.AOS4.C06": {
+   "by_stratum": {
+    "commercial_trial": 21,
+    "school_or_teacher": 1,
+    "vcaa_official": 2
+   },
+   "co_assessed_objects": [
+    [
+     "discrete_rv",
+     24
+    ],
+    [
+     "data_statistics",
+     4
+    ],
+    [
+     "polynomial",
+     2
+    ],
+    [
+     "exponential",
+     1
+    ]
+   ],
+   "marks": 33,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 22,
+   "question_types": {
+    "extended response": 1,
+    "multiple choice": 21,
+    "short answer": 2
+   },
+   "questions": 24
+  },
+  "VCE.MM.U34.AOS4.C11": {
+   "by_stratum": {
+    "commercial_trial": 47,
+    "school_or_teacher": 1,
+    "vcaa_official": 10
+   },
+   "co_assessed_objects": [
+    [
+     "continuous_rv",
+     58
+    ],
+    [
+     "expectation_variance",
+     58
+    ],
+    [
+     "piecewise",
+     37
+    ],
+    [
+     "polynomial",
+     14
+    ],
+    [
+     "conditional_probability",
+     12
+    ],
+    [
+     "power_function",
+     11
+    ],
+    [
+     "exponential",
+     9
+    ],
+    [
+     "data_statistics",
+     7
+    ]
+   ],
+   "marks": 306,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 54,
+   "question_types": {
+    "extended response": 28,
+    "multiple choice": 23,
+    "short answer": 7
+   },
+   "questions": 58
+  },
+  "VCE.MM.U34.AOS4.C12": {
+   "by_stratum": {
+    "commercial_trial": 37,
+    "vcaa_official": 4
+   },
+   "co_assessed_objects": [
+    [
+     "continuous_rv",
+     41
+    ],
+    [
+     "normal_distribution",
+     41
+    ],
+    [
+     "expectation_variance",
+     40
+    ],
+    [
+     "piecewise",
+     13
+    ],
+    [
+     "data_statistics",
+     10
+    ],
+    [
+     "optimisation",
+     4
+    ],
+    [
+     "discrete_rv",
+     3
+    ],
+    [
+     "antiderivative_integral",
+     3
+    ]
+   ],
+   "marks": 348,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 41,
+   "question_types": {
+    "extended response": 21,
+    "multiple choice": 17,
+    "short answer": 3
+   },
+   "questions": 41
+  },
+  "VCE.MM.U34.AOS4.C13": {
+   "by_stratum": {
+    "commercial_trial": 83,
+    "school_or_teacher": 2,
+    "vcaa_official": 11
+   },
+   "co_assessed_objects": [
+    [
+     "continuous_rv",
+     96
+    ],
+    [
+     "piecewise",
+     60
+    ],
+    [
+     "power_function",
+     19
+    ],
+    [
+     "circular",
+     19
+    ],
+    [
+     "data_statistics",
+     18
+    ],
+    [
+     "polynomial",
+     12
+    ],
+    [
+     "exponential",
+     9
+    ],
+    [
+     "derivative",
+     4
+    ]
+   ],
+   "marks": 368,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 89,
+   "question_types": {
+    "extended response": 26,
+    "multiple choice": 56,
+    "short answer": 14
+   },
+   "questions": 96
+  },
+  "VCE.MM.U34.AOS4.C14": {
+   "by_stratum": {
+    "commercial_trial": 61,
+    "school_or_teacher": 3,
+    "unknown": 2,
+    "vcaa_official": 22
+   },
+   "co_assessed_objects": [
+    [
+     "conditional_probability",
+     88
+    ],
+    [
+     "continuous_rv",
+     13
+    ],
+    [
+     "discrete_rv",
+     10
+    ],
+    [
+     "piecewise",
+     8
+    ],
+    [
+     "normal_distribution",
+     5
+    ],
+    [
+     "exponential",
+     5
+    ],
+    [
+     "optimisation",
+     4
+    ],
+    [
+     "power_function",
+     3
+    ]
+   ],
+   "marks": 294,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 81,
+   "question_types": {
+    "extended response": 23,
+    "multiple choice": 49,
+    "short answer": 16
+   },
+   "questions": 88
+  },
+  "VCE.MM.U34.AOS4.C18": {
+   "by_stratum": {
+    "commercial_trial": 45,
+    "school_or_teacher": 3,
+    "unknown": 1,
+    "vcaa_official": 14
+   },
+   "co_assessed_objects": [
+    [
+     "sample_proportion",
+     63
+    ],
+    [
+     "conditional_probability",
+     5
+    ],
+    [
+     "power_function",
+     3
+    ],
+    [
+     "discrete_rv",
+     2
+    ],
+    [
+     "optimisation",
+     2
+    ],
+    [
+     "continuous_rv",
+     1
+    ],
+    [
+     "piecewise",
+     1
+    ],
+    [
+     "recurrence_finance",
+     1
+    ]
+   ],
+   "marks": 128,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 54,
+   "question_types": {
+    "extended response": 9,
+    "multiple choice": 45,
+    "short answer": 9
+   },
+   "questions": 63
+  },
+  "VCE.MM.U34.AOS4.C19": {
+   "by_stratum": {
+    "commercial_trial": 13,
+    "vcaa_official": 2
+   },
+   "co_assessed_objects": [
+    [
+     "binomial",
+     15
+    ],
+    [
+     "normal_distribution",
+     3
+    ],
+    [
+     "conditional_probability",
+     3
+    ],
+    [
+     "power_function",
+     1
+    ]
+   ],
+   "marks": 21,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 15,
+   "question_types": {
+    "extended response": 1,
+    "multiple choice": 13,
+    "short answer": 1
+   },
+   "questions": 15
+  },
+  "VCE.MM.U34.AOS4.C20": {
+   "by_stratum": {
+    "commercial_trial": 216,
+    "school_or_teacher": 5,
+    "unknown": 1,
+    "vcaa_official": 22
+   },
+   "co_assessed_objects": [
+    [
+     "expectation_variance",
+     244
+    ],
+    [
+     "normal_distribution",
+     148
+    ],
+    [
+     "conditional_probability",
+     37
+    ],
+    [
+     "binomial",
+     26
+    ],
+    [
+     "optimisation",
+     13
+    ],
+    [
+     "power_function",
+     11
+    ],
+    [
+     "circular",
+     8
+    ],
+    [
+     "matrices",
+     6
+    ]
+   ],
+   "marks": 864,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 165,
+   "question_types": {
+    "extended response": 56,
+    "multiple choice": 157,
+    "short answer": 31
+   },
+   "questions": 244
+  },
+  "VCE.MM.U34.AOS4.C21": {
+   "by_stratum": {
+    "commercial_trial": 23,
+    "vcaa_official": 5
+   },
+   "co_assessed_objects": [
+    [
+     "expectation_variance",
+     28
+    ],
+    [
+     "sample_proportion",
+     28
+    ],
+    [
+     "conditional_probability",
+     8
+    ],
+    [
+     "optimisation",
+     8
+    ],
+    [
+     "continuous_rv",
+     7
+    ],
+    [
+     "piecewise",
+     6
+    ],
+    [
+     "antiderivative_integral",
+     3
+    ],
+    [
+     "discrete_rv",
+     3
+    ]
+   ],
+   "marks": 197,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 25,
+   "question_types": {
+    "extended response": 15,
+    "multiple choice": 7,
+    "short answer": 6
+   },
+   "questions": 28
+  },
+  "VCE.MM.U34.AOS4.C22": {
+   "by_stratum": {
+    "commercial_trial": 63,
+    "school_or_teacher": 2,
+    "vcaa_official": 8
+   },
+   "co_assessed_objects": [
+    [
+     "normal_distribution",
+     73
+    ],
+    [
+     "sample_proportion",
+     55
+    ],
+    [
+     "expectation_variance",
+     51
+    ],
+    [
+     "continuous_rv",
+     29
+    ],
+    [
+     "conditional_probability",
+     27
+    ],
+    [
+     "piecewise",
+     22
+    ],
+    [
+     "optimisation",
+     18
+    ],
+    [
+     "data_statistics",
+     15
+    ]
+   ],
+   "marks": 807,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 67,
+   "question_types": {
+    "extended response": 54,
+    "multiple choice": 18,
+    "short answer": 1
+   },
+   "questions": 73
+  },
+  "VCE.SM.U34.AOS1.C05": {
+   "by_stratum": {
+    "commercial_trial": 27,
+    "vcaa_official": 7
+   },
+   "co_assessed_objects": [
+    [
+     "proof_logic",
+     34
+    ],
+    [
+     "vectors",
+     7
+    ],
+    [
+     "power_function",
+     3
+    ],
+    [
+     "circular",
+     2
+    ],
+    [
+     "polynomial",
+     2
+    ],
+    [
+     "normal_distribution",
+     2
+    ],
+    [
+     "derivative",
+     2
+    ],
+    [
+     "conditional_probability",
+     1
+    ]
+   ],
+   "marks": 82,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 33,
+   "question_types": {
+    "extended response": 2,
+    "multiple choice": 15,
+    "short answer": 17
+   },
+   "questions": 34
+  },
+  "VCE.SM.U34.AOS2.C03": {
+   "by_stratum": {
+    "commercial_trial": 122,
+    "vcaa_official": 21
+   },
+   "co_assessed_objects": [
+    [
+     "derivative",
+     143
+    ],
+    [
+     "polynomial",
+     72
+    ],
+    [
+     "circular",
+     41
+    ],
+    [
+     "antiderivative_integral",
+     40
+    ],
+    [
+     "power_function",
+     33
+    ],
+    [
+     "optimisation",
+     21
+    ],
+    [
+     "inverse_function",
+     17
+    ],
+    [
+     "conditional_probability",
+     16
+    ]
+   ],
+   "marks": 694,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 81,
+   "question_types": {
+    "extended response": 60,
+    "multiple choice": 59,
+    "short answer": 24
+   },
+   "questions": 143
+  },
+  "VCE.SM.U34.AOS3.C01": {
+   "by_stratum": {
+    "commercial_trial": 4,
+    "vcaa_official": 1
+   },
+   "co_assessed_objects": [
+    [
+     "antiderivative_integral",
+     4
+    ],
+    [
+     "complex_numbers",
+     4
+    ],
+    [
+     "power_function",
+     4
+    ],
+    [
+     "equation_solving",
+     2
+    ],
+    [
+     "proof_logic",
+     1
+    ],
+    [
+     "derivative",
+     1
+    ]
+   ],
+   "marks": 49,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 5,
+   "question_types": {
+    "extended response": 5
+   },
+   "questions": 5
+  },
+  "VCE.SM.U34.AOS3.C02": {
+   "by_stratum": {
+    "commercial_trial": 111,
+    "vcaa_official": 22
+   },
+   "co_assessed_objects": [
+    [
+     "complex_numbers",
+     133
+    ],
+    [
+     "power_function",
+     53
+    ],
+    [
+     "equation_solving",
+     22
+    ],
+    [
+     "circular",
+     14
+    ],
+    [
+     "conditional_probability",
+     8
+    ],
+    [
+     "networks_graphs",
+     5
+    ],
+    [
+     "transformation",
+     4
+    ],
+    [
+     "inverse_function",
+     3
+    ]
+   ],
+   "marks": 512,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 69,
+   "question_types": {
+    "extended response": 42,
+    "multiple choice": 82,
+    "short answer": 9
+   },
+   "questions": 133
+  },
+  "VCE.SM.U34.AOS3.C03": {
+   "by_stratum": {
+    "commercial_trial": 11,
+    "vcaa_official": 4
+   },
+   "co_assessed_objects": [
+    [
+     "polynomial",
+     15
+    ],
+    [
+     "complex_numbers",
+     5
+    ],
+    [
+     "power_function",
+     4
+    ],
+    [
+     "conditional_probability",
+     2
+    ],
+    [
+     "optimisation",
+     2
+    ],
+    [
+     "vectors",
+     2
+    ],
+    [
+     "networks_graphs",
+     1
+    ],
+    [
+     "circular",
+     1
+    ]
+   ],
+   "marks": 81,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 14,
+   "question_types": {
+    "extended response": 9,
+    "multiple choice": 5,
+    "short answer": 1
+   },
+   "questions": 15
+  },
+  "VCE.SM.U34.AOS3.C04": {
+   "by_stratum": {
+    "commercial_trial": 25,
+    "school_or_teacher": 1,
+    "vcaa_official": 8
+   },
+   "co_assessed_objects": [
+    [
+     "equation_solving",
+     34
+    ],
+    [
+     "power_function",
+     14
+    ],
+    [
+     "polynomial",
+     12
+    ],
+    [
+     "conditional_probability",
+     8
+    ],
+    [
+     "complex_numbers",
+     4
+    ],
+    [
+     "vectors",
+     2
+    ],
+    [
+     "networks_graphs",
+     1
+    ],
+    [
+     "set_logic_algebra",
+     1
+    ]
+   ],
+   "marks": 142,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 34,
+   "question_types": {
+    "extended response": 13,
+    "multiple choice": 6,
+    "short answer": 15
+   },
+   "questions": 34
+  },
+  "VCE.SM.U34.AOS4.C02": {
+   "by_stratum": {
+    "commercial_trial": 32,
+    "vcaa_official": 5
+   },
+   "co_assessed_objects": [
+    [
+     "circular",
+     37
+    ],
+    [
+     "derivative",
+     37
+    ],
+    [
+     "power_function",
+     18
+    ],
+    [
+     "polynomial",
+     16
+    ],
+    [
+     "inverse_function",
+     15
+    ],
+    [
+     "logarithmic",
+     6
+    ],
+    [
+     "differential_equation",
+     5
+    ],
+    [
+     "kinematics",
+     4
+    ]
+   ],
+   "marks": 140,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 32,
+   "question_types": {
+    "extended response": 9,
+    "multiple choice": 22,
+    "short answer": 6
+   },
+   "questions": 37
+  },
+  "VCE.SM.U34.AOS4.C05": {
+   "by_stratum": {
+    "commercial_trial": 46,
+    "school_or_teacher": 1,
+    "vcaa_official": 8
+   },
+   "co_assessed_objects": [
+    [
+     "derivative",
+     55
+    ],
+    [
+     "polynomial",
+     17
+    ],
+    [
+     "power_function",
+     10
+    ],
+    [
+     "exponential",
+     6
+    ],
+    [
+     "inverse_function",
+     2
+    ],
+    [
+     "vectors",
+     2
+    ],
+    [
+     "composite",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ]
+   ],
+   "marks": 182,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 45,
+   "question_types": {
+    "extended response": 13,
+    "multiple choice": 24,
+    "short answer": 18
+   },
+   "questions": 55
+  },
+  "VCE.SM.U34.AOS4.C07": {
+   "by_stratum": {
+    "commercial_trial": 32,
+    "vcaa_official": 9
+   },
+   "co_assessed_objects": [
+    [
+     "logarithmic",
+     41
+    ],
+    [
+     "antiderivative_integral",
+     31
+    ],
+    [
+     "power_function",
+     16
+    ],
+    [
+     "polynomial",
+     15
+    ],
+    [
+     "exponential",
+     12
+    ],
+    [
+     "derivative",
+     12
+    ],
+    [
+     "circular",
+     9
+    ],
+    [
+     "inverse_function",
+     6
+    ]
+   ],
+   "marks": 152,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 37,
+   "question_types": {
+    "extended response": 9,
+    "multiple choice": 19,
+    "short answer": 13
+   },
+   "questions": 41
+  },
+  "VCE.SM.U34.AOS4.C11": {
+   "by_stratum": {
+    "commercial_trial": 13,
+    "vcaa_official": 8
+   },
+   "co_assessed_objects": [
+    [
+     "circular",
+     21
+    ],
+    [
+     "power_function",
+     5
+    ],
+    [
+     "inverse_function",
+     3
+    ],
+    [
+     "logarithmic",
+     2
+    ],
+    [
+     "polynomial",
+     2
+    ],
+    [
+     "proof_logic",
+     1
+    ],
+    [
+     "set_logic_algebra",
+     1
+    ],
+    [
+     "exponential",
+     1
+    ]
+   ],
+   "marks": 60,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 19,
+   "question_types": {
+    "extended response": 5,
+    "multiple choice": 10,
+    "short answer": 6
+   },
+   "questions": 21
+  },
+  "VCE.SM.U34.AOS4.C12": {
+   "by_stratum": {
+    "commercial_trial": 12,
+    "vcaa_official": 3
+   },
+   "co_assessed_objects": [
+    [
+     "antiderivative_integral",
+     15
+    ],
+    [
+     "derivative",
+     15
+    ],
+    [
+     "polynomial",
+     11
+    ],
+    [
+     "power_function",
+     11
+    ],
+    [
+     "inverse_function",
+     6
+    ],
+    [
+     "circular",
+     6
+    ],
+    [
+     "vectors",
+     2
+    ],
+    [
+     "optimisation",
+     1
+    ]
+   ],
+   "marks": 99,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 15,
+   "question_types": {
+    "extended response": 9,
+    "multiple choice": 2,
+    "short answer": 4
+   },
+   "questions": 15
+  },
+  "VCE.SM.U34.AOS4.C15": {
+   "by_stratum": {
+    "commercial_trial": 87,
+    "school_or_teacher": 2,
+    "vcaa_official": 15
+   },
+   "co_assessed_objects": [
+    [
+     "antiderivative_integral",
+     104
+    ],
+    [
+     "power_function",
+     61
+    ],
+    [
+     "circular",
+     50
+    ],
+    [
+     "polynomial",
+     32
+    ],
+    [
+     "inverse_function",
+     13
+    ],
+    [
+     "exponential",
+     8
+    ],
+    [
+     "composite",
+     5
+    ],
+    [
+     "optimisation",
+     3
+    ]
+   ],
+   "marks": 246,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 68,
+   "question_types": {
+    "extended response": 13,
+    "multiple choice": 65,
+    "short answer": 26
+   },
+   "questions": 104
+  },
+  "VCE.SM.U34.AOS4.C17": {
+   "by_stratum": {
+    "commercial_trial": 19,
+    "vcaa_official": 5
+   },
+   "co_assessed_objects": [
+    [
+     "differential_equation",
+     24
+    ],
+    [
+     "derivative",
+     18
+    ]
+   ],
+   "marks": 24,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 19,
+   "question_types": {
+    "multiple choice": 24
+   },
+   "questions": 24
+  },
+  "VCE.SM.U34.AOS4.C19": {
+   "by_stratum": {
+    "commercial_trial": 19,
+    "school_or_teacher": 1,
+    "vcaa_official": 4
+   },
+   "co_assessed_objects": [
+    [
+     "differential_equation",
+     24
+    ],
+    [
+     "equation_solving",
+     24
+    ],
+    [
+     "derivative",
+     9
+    ],
+    [
+     "conditional_probability",
+     3
+    ],
+    [
+     "exponential",
+     3
+    ],
+    [
+     "logarithmic",
+     3
+    ],
+    [
+     "power_function",
+     2
+    ],
+    [
+     "circular",
+     2
+    ]
+   ],
+   "marks": 99,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 22,
+   "question_types": {
+    "extended response": 7,
+    "multiple choice": 10,
+    "short answer": 7
+   },
+   "questions": 24
+  },
+  "VCE.SM.U34.AOS4.C20": {
+   "by_stratum": {
+    "commercial_trial": 7
+   },
+   "co_assessed_objects": [
+    [
+     "equation_solving",
+     7
+    ],
+    [
+     "derivative",
+     2
+    ],
+    [
+     "conditional_probability",
+     1
+    ]
+   ],
+   "marks": 15,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 6,
+   "question_types": {
+    "extended response": 1,
+    "multiple choice": 4,
+    "short answer": 2
+   },
+   "questions": 7
+  },
+  "VCE.SM.U34.AOS4.C21": {
+   "by_stratum": {
+    "commercial_trial": 184,
+    "vcaa_official": 27
+   },
+   "co_assessed_objects": [
+    [
+     "kinematics",
+     211
+    ],
+    [
+     "inverse_function",
+     60
+    ],
+    [
+     "power_function",
+     51
+    ],
+    [
+     "circular",
+     25
+    ],
+    [
+     "vectors",
+     25
+    ],
+    [
+     "polynomial",
+     18
+    ],
+    [
+     "exponential",
+     17
+    ],
+    [
+     "composite",
+     16
+    ]
+   ],
+   "marks": 545,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 91,
+   "question_types": {
+    "extended response": 31,
+    "multiple choice": 148,
+    "short answer": 32
+   },
+   "questions": 211
+  },
+  "VCE.SM.U34.AOS4.C22": {
+   "by_stratum": {
+    "commercial_trial": 81,
+    "vcaa_official": 17
+   },
+   "co_assessed_objects": [
+    [
+     "derivative",
+     87
+    ],
+    [
+     "differential_equation",
+     79
+    ],
+    [
+     "equation_solving",
+     60
+    ],
+    [
+     "polynomial",
+     34
+    ],
+    [
+     "power_function",
+     25
+    ],
+    [
+     "conditional_probability",
+     24
+    ],
+    [
+     "exponential",
+     24
+    ],
+    [
+     "circular",
+     23
+    ]
+   ],
+   "marks": 450,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 66,
+   "question_types": {
+    "extended response": 41,
+    "multiple choice": 45,
+    "short answer": 12
+   },
+   "questions": 98
+  },
+  "VCE.SM.U34.AOS5.C04": {
+   "by_stratum": {
+    "commercial_trial": 2
+   },
+   "co_assessed_objects": [
+    [
+     "equation_solving",
+     2
+    ],
+    [
+     "inverse_function",
+     2
+    ],
+    [
+     "circular",
+     1
+    ]
+   ],
+   "marks": 9,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 2,
+   "question_types": {
+    "extended response": 1,
+    "multiple choice": 1
+   },
+   "questions": 2
+  },
+  "VCE.SM.U34.AOS5.C08": {
+   "by_stratum": {
+    "commercial_trial": 4
+   },
+   "co_assessed_objects": [
+    [
+     "vectors",
+     4
+    ],
+    [
+     "proof_logic",
+     2
+    ],
+    [
+     "power_function",
+     2
+    ],
+    [
+     "data_statistics",
+     2
+    ],
+    [
+     "circular",
+     1
+    ],
+    [
+     "conditional_probability",
+     1
+    ],
+    [
+     "networks_graphs",
+     1
+    ]
+   ],
+   "marks": 36,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 4,
+   "question_types": {
+    "extended response": 3,
+    "multiple choice": 1
+   },
+   "questions": 4
+  },
+  "VCE.SM.U34.AOS5.C12": {
+   "by_stratum": {
+    "commercial_trial": 122,
+    "school_or_teacher": 1,
+    "vcaa_official": 36
+   },
+   "co_assessed_objects": [
+    [
+     "vectors",
+     159
+    ],
+    [
+     "power_function",
+     50
+    ],
+    [
+     "circular",
+     23
+    ],
+    [
+     "normal_distribution",
+     16
+    ],
+    [
+     "composite",
+     8
+    ],
+    [
+     "conditional_probability",
+     8
+    ],
+    [
+     "inverse_function",
+     8
+    ],
+    [
+     "optimisation",
+     3
+    ]
+   ],
+   "marks": 456,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 82,
+   "question_types": {
+    "extended response": 34,
+    "multiple choice": 105,
+    "short answer": 20
+   },
+   "questions": 159
+  },
+  "VCE.SM.U34.AOS5.C13": {
+   "by_stratum": {
+    "commercial_trial": 106,
+    "school_or_teacher": 1,
+    "vcaa_official": 32
+   },
+   "co_assessed_objects": [
+    [
+     "kinematics",
+     139
+    ],
+    [
+     "vectors",
+     104
+    ],
+    [
+     "circular",
+     73
+    ],
+    [
+     "power_function",
+     36
+    ],
+    [
+     "inverse_function",
+     23
+    ],
+    [
+     "composite",
+     19
+    ],
+    [
+     "polynomial",
+     17
+    ],
+    [
+     "optimisation",
+     16
+    ]
+   ],
+   "marks": 656,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 75,
+   "question_types": {
+    "extended response": 54,
+    "multiple choice": 65,
+    "short answer": 20
+   },
+   "questions": 139
+  },
+  "VCE.SM.U34.AOS5.C14": {
+   "by_stratum": {
+    "commercial_trial": 6,
+    "vcaa_official": 1
+   },
+   "co_assessed_objects": [
+    [
+     "derivative",
+     5
+    ],
+    [
+     "power_function",
+     5
+    ],
+    [
+     "vectors",
+     5
+    ],
+    [
+     "antiderivative_integral",
+     4
+    ],
+    [
+     "logarithmic",
+     2
+    ],
+    [
+     "circular",
+     2
+    ],
+    [
+     "inverse_function",
+     2
+    ],
+    [
+     "networks_graphs",
+     2
+    ]
+   ],
+   "marks": 52,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 7,
+   "question_types": {
+    "extended response": 4,
+    "multiple choice": 3
+   },
+   "questions": 7
+  },
+  "VCE.SM.U34.AOS6.C10": {
+   "by_stratum": {
+    "commercial_trial": 13,
+    "vcaa_official": 5
+   },
+   "co_assessed_objects": [
+    [
+     "expectation_variance",
+     18
+    ],
+    [
+     "sample_proportion",
+     18
+    ],
+    [
+     "circular",
+     2
+    ],
+    [
+     "antiderivative_integral",
+     1
+    ],
+    [
+     "complex_numbers",
+     1
+    ],
+    [
+     "continuous_rv",
+     1
+    ],
+    [
+     "kinematics",
+     1
+    ],
+    [
+     "vectors",
+     1
+    ]
+   ],
+   "marks": 44,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 17,
+   "question_types": {
+    "extended response": 3,
+    "multiple choice": 13,
+    "short answer": 2
+   },
+   "questions": 18
+  },
+  "VCE.SM.U34.AOS6.C11": {
+   "by_stratum": {
+    "commercial_trial": 61,
+    "vcaa_official": 31
+   },
+   "co_assessed_objects": [
+    [
+     "expectation_variance",
+     92
+    ],
+    [
+     "normal_distribution",
+     92
+    ],
+    [
+     "sample_proportion",
+     26
+    ],
+    [
+     "optimisation",
+     13
+    ],
+    [
+     "power_function",
+     8
+    ],
+    [
+     "conditional_probability",
+     7
+    ],
+    [
+     "circular",
+     4
+    ],
+    [
+     "antiderivative_integral",
+     4
+    ]
+   ],
+   "marks": 351,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 50,
+   "question_types": {
+    "extended response": 32,
+    "multiple choice": 47,
+    "short answer": 13
+   },
+   "questions": 92
+  },
+  "VCE.SM.U34.AOS6.C15": {
+   "by_stratum": {
+    "commercial_trial": 14,
+    "vcaa_official": 7
+   },
+   "co_assessed_objects": [
+    [
+     "expectation_variance",
+     21
+    ],
+    [
+     "power_function",
+     2
+    ],
+    [
+     "continuous_rv",
+     2
+    ],
+    [
+     "piecewise",
+     2
+    ],
+    [
+     "binomial",
+     1
+    ]
+   ],
+   "marks": 65,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 21,
+   "question_types": {
+    "extended response": 8,
+    "multiple choice": 11,
+    "short answer": 2
+   },
+   "questions": 21
+  },
+  "VCE.SM.U34.AOS6.C19": {
+   "by_stratum": {
+    "commercial_trial": 1,
+    "vcaa_official": 1
+   },
+   "co_assessed_objects": [
+    [
+     "conditional_probability",
+     2
+    ],
+    [
+     "normal_distribution",
+     1
+    ],
+    [
+     "expectation_variance",
+     1
+    ]
+   ],
+   "marks": 2,
+   "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+   "papers": 2,
+   "question_types": {
+    "multiple choice": 2
+   },
+   "questions": 2
+  }
+ },
+ "schema": "titan-ki/curriculum-profile/v1"
+}

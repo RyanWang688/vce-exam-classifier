@@ -1,0 +1,289 @@
+{
+ "request": {
+  "subject": "MM",
+  "exam": "2"
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.0.0",
+  "data_version": "tki-3eeeaf3eb551e71c",
+  "data_class": "real_derived",
+  "capability": "get_exam_blueprint_priors",
+  "request": {
+   "subject": "MM",
+   "exam": "2"
+  },
+  "status": "ok",
+  "result": {
+   "blueprints": [
+    {
+     "curriculum_era": "sd2023",
+     "evidence": "derived from Dev parse features (titan-rules-v1); area shares from TITAN classifier topics",
+     "exam": "2",
+     "id": "bp:MM:E2:vcaa_official:sd2023",
+     "metrics": {
+      "aos_mark_share": {
+       "VCE.MM.U34.AOS1": {
+        "ci95_mean": [
+         0.2458,
+         0.3187
+        ],
+        "ci_method": "bootstrap over papers (papers are the resampling unit)",
+        "max": 0.3625,
+        "mean": 0.2812,
+        "median": 0.2625,
+        "min": 0.225,
+        "n": 6,
+        "q1": 0.2375,
+        "q3": 0.3125,
+        "sd": 0.0511
+       },
+       "VCE.MM.U34.AOS2": {
+        "ci95_mean": [
+         0.0854,
+         0.1333
+        ],
+        "ci_method": "bootstrap over papers (papers are the resampling unit)",
+        "max": 0.15,
+        "mean": 0.1104,
+        "median": 0.1125,
+        "min": 0.0625,
+        "n": 6,
+        "q1": 0.075,
+        "q3": 0.1375,
+        "sd": 0.0348
+       },
+       "VCE.MM.U34.AOS3": {
+        "ci95_mean": [
+         0.3354,
+         0.4354
+        ],
+        "ci_method": "bootstrap over papers (papers are the resampling unit)",
+        "max": 0.4625,
+        "mean": 0.3875,
+        "median": 0.3625,
+        "min": 0.3,
+        "n": 6,
+        "q1": 0.3125,
+        "q3": 0.45,
+        "sd": 0.072
+       },
+       "VCE.MM.U34.AOS4": {
+        "ci95_mean": [
+         0.1958,
+         0.2458
+        ],
+        "ci_method": "bootstrap over papers (papers are the resampling unit)",
+        "max": 0.2625,
+        "mean": 0.2208,
+        "median": 0.2,
+        "min": 0.1875,
+        "n": 6,
+        "q1": 0.1875,
+        "q3": 0.2625,
+        "sd": 0.0351
+       }
+      },
+      "cr_leaf_parts": {
+       "ci95_mean": [
+        36.3333,
+        38.6667
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 40,
+       "mean": 37.5,
+       "median": 37,
+       "min": 35,
+       "n": 6,
+       "q1": 37,
+       "q3": 38,
+       "sd": 1.6432
+      },
+      "cr_mean_longest_dependency_chain": {
+       "ci95_mean": [
+        0.6,
+        1.0333
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 1.2,
+       "mean": 0.8333,
+       "median": 0.8,
+       "min": 0.4,
+       "n": 6,
+       "q1": 0.6,
+       "q3": 1.0,
+       "sd": 0.2944
+      },
+      "cr_mean_marks_per_question": {
+       "ci95_mean": [
+        12.0,
+        14.0
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 15.0,
+       "mean": 13.0,
+       "median": 12.0,
+       "min": 12.0,
+       "n": 6,
+       "q1": 12.0,
+       "q3": 15.0,
+       "sd": 1.5492
+      },
+      "cr_questions": {
+       "ci95_mean": [
+        4.3333,
+        5.0
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 5,
+       "mean": 4.6667,
+       "median": 5,
+       "min": 4,
+       "n": 6,
+       "q1": 4,
+       "q3": 5,
+       "sd": 0.5164
+      },
+      "cr_share_with_explicit_dependency": {
+       "ci95_mean": [
+        0.5,
+        0.7167
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 0.8,
+       "mean": 0.6083,
+       "median": 0.6,
+       "min": 0.4,
+       "n": 6,
+       "q1": 0.5,
+       "q3": 0.75,
+       "sd": 0.1497
+      },
+      "mark_share_context": {
+       "ci95_mean": [
+        0.2625,
+        0.4042
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 0.4875,
+       "mean": 0.3375,
+       "median": 0.3375,
+       "min": 0.1875,
+       "n": 6,
+       "q1": 0.2875,
+       "q3": 0.3875,
+       "sd": 0.1
+      },
+      "mark_share_cross_aos": {
+       "ci95_mean": [
+        0.6854,
+        0.8083
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 0.8375,
+       "mean": 0.7521,
+       "median": 0.7875,
+       "min": 0.6125,
+       "n": 6,
+       "q1": 0.675,
+       "q3": 0.8125,
+       "sd": 0.0882
+      },
+      "mark_share_modelling": {
+       "ci95_mean": [
+        0.225,
+        0.3729
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 0.4625,
+       "mean": 0.2979,
+       "median": 0.2875,
+       "min": 0.175,
+       "n": 6,
+       "q1": 0.2,
+       "q3": 0.3375,
+       "sd": 0.1041
+      },
+      "mark_share_multi_step": {
+       "ci95_mean": [
+        0.2,
+        0.4438
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 0.5625,
+       "mean": 0.3208,
+       "median": 0.275,
+       "min": 0.1375,
+       "n": 6,
+       "q1": 0.15,
+       "q3": 0.4625,
+       "sd": 0.1695
+      },
+      "mark_share_parameter": {
+       "ci95_mean": [
+        0.025,
+        0.1937
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 0.2875,
+       "mean": 0.1,
+       "median": 0.0125,
+       "min": 0.0,
+       "n": 6,
+       "q1": 0.0,
+       "q3": 0.15,
+       "sd": 0.1165
+      },
+      "mark_share_reasoning": {
+       "ci95_mean": [
+        0.3958,
+        0.6375
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 0.75,
+       "mean": 0.5208,
+       "median": 0.5,
+       "min": 0.2875,
+       "n": 6,
+       "q1": 0.375,
+       "q3": 0.6125,
+       "sd": 0.1693
+      },
+      "...": "7 more keys"
+     },
+     "missing_rate": 0.0,
+     "official_constraints": {
+      "format": "Section A 20 MC x 1 mark; Section B 60 marks short/extended, multi-stage of increasing complexity",
+      "outcomes": "all outcomes, emphasis on Outcome 2",
+      "technology": "CAS assumed",
+      "total_marks": 80,
+      "writing_minutes": 120
+     },
+     "papers_complete": 6,
+     "papers_in_stratum": 6,
+     "source_stratum": "vcaa_official",
+     "subject": "MM"
+    }
+   ],
+   "strata_definition": {
+    "commercial_trial": "commercial trial examinations",
+    "school_or_teacher": "school or teacher-made",
+    "unknown": "publisher unresolved",
+    "vcaa_official": "VCAA examinations (main and NHT sittings)"
+   },
+   "notes": [
+    "Strata are never pooled: commercial trials are not evidence of the VCAA standard.",
+    "CIs are paper-level bootstrap; small n strata are reported, not suppressed.",
+    "mark_share_cross_aos uses >=3 distinct mathematical objects as a proxy (rule), not a verified label."
+   ]
+  },
+  "missing": [],
+  "provenance": {
+   "manifest": "tki-3eeeaf3eb551e71c",
+   "sources": [
+    "VCAA Mathematical Methods examination specifications (from 2023); Study Design 2023-2027 'External assessment'"
+   ]
+  },
+  "read_only": true
+ }
+}

@@ -1,0 +1,108 @@
+{
+ "request": {
+  "subject": "MM"
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.0.0",
+  "data_version": "tki-3eeeaf3eb551e71c",
+  "data_class": "real_derived",
+  "capability": "get_marking_patterns",
+  "request": {
+   "subject": "MM"
+  },
+  "status": "ok",
+  "result": {
+   "notes": [
+    "marks_by_task counts leaf parts of VCAA Methods Dev papers by task verb (rule labels).",
+    "modal score shows where partial (method) marks concentrate, from published mark distributions."
+   ],
+   "schema": "titan-ki/marking-patterns/v1",
+   "vcaa_mm_marks_by_task": {
+    "differentiate": {
+     "1": 1,
+     "2": 2
+    },
+    "explain_justify": {
+     "1": 14,
+     "2": 2
+    },
+    "find_determine": {
+     "1": 208,
+     "2": 241,
+     "3": 66,
+     "4": 10
+    },
+    "hence": {
+     "1": 11,
+     "2": 13,
+     "3": 3
+    },
+    "model_context": {
+     "1": 6,
+     "2": 7,
+     "3": 1,
+     "4": 1
+    },
+    "none": {
+     "1": 55,
+     "2": 69,
+     "3": 20,
+     "4": 2
+    },
+    "optimise": {
+     "1": 23,
+     "2": 38,
+     "3": 15,
+     "4": 1
+    },
+    "show_that": {
+     "1": 38,
+     "2": 26,
+     "3": 9
+    },
+    "sketch_draw": {
+     "1": 3,
+     "2": 13,
+     "3": 15,
+     "4": 1
+    },
+    "solve": {
+     "2": 9,
+     "3": 5
+    },
+    "state_write": {
+     "1": 88,
+     "2": 47,
+     "3": 3
+    }
+   },
+   "vcaa_mm_modal_score_by_max_mark": {
+    "2": {
+     "0": 91,
+     "1": 17,
+     "2": 92
+    },
+    "3": {
+     "0": 27,
+     "1": 5,
+     "2": 5,
+     "3": 28
+    },
+    "4": {
+     "0": 4,
+     "1": 1,
+     "2": 1,
+     "3": 1,
+     "4": 7
+    }
+   }
+  },
+  "missing": [],
+  "provenance": {
+   "manifest": "tki-3eeeaf3eb551e71c",
+   "sources": []
+  },
+  "read_only": true
+ }
+}

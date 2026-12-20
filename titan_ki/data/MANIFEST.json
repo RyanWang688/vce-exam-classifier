@@ -1,0 +1,509 @@
+{
+ "built": "2026-12-20T05:48:01Z",
+ "content_policy": "derived structure and statistics only; no protected question text, figures, answers, marking guides or report wording",
+ "data_class": "real_derived",
+ "data_version": "tki-227416690a928238",
+ "files": {
+  "blueprint_priors.json": {
+   "bytes": 229229,
+   "sha256": "cb338b9009d44a48f1a60fa7aaa4fab274c5b5e789ff9908364a52edcb4a7469"
+  },
+  "curriculum_graph.json": {
+   "bytes": 1049496,
+   "sha256": "d0d80170b355c07c58167014d7722a7ea8d7e7517c484d4834ff3004080fce7d"
+  },
+  "curriculum_profile.json": {
+   "bytes": 47078,
+   "sha256": "98acb6a6886e0e3ee3b13e1426e251b65b4e2b6107e1cfaf362323755aabb5c3"
+  },
+  "difficulty_evidence.json": {
+   "bytes": 1628015,
+   "sha256": "801dcf84e1c604504e5cc39d75e776cb05ef267555fb439038db8722e37a30ad"
+  },
+  "marking_patterns.json": {
+   "bytes": 1196,
+   "sha256": "09be91a870dfad610b3fb4e8487b4a5926da5b416e05615c50c089d294284e44"
+  },
+  "misconception_evidence.json": {
+   "bytes": 294870,
+   "sha256": "05b65e592164a9a58e5405e3046b215afdd0770b9f56d7a3d3808c913e92b34b"
+  },
+  "misconception_patterns.json": {
+   "bytes": 62528,
+   "sha256": "c2199b43b5bceac0ea630901e71b1544bb4a165a54cbd4d11fc1be6ed8039ea7"
+  },
+  "papers.json": {
+   "bytes": 189811,
+   "sha256": "0c6f8952272ef23cbbf13bd06fbe43411e4a2a34372c6f210599282e03991992"
+  },
+  "questions.json": {
+   "bytes": 13493385,
+   "sha256": "9bc2e5b157788c5277ebc1131bb77b3c1b5a4635aad7c8fe70bb1ca30fb53876"
+  },
+  "similarity_index.json": {
+   "bytes": 4735038,
+   "sha256": "b4227fc67aa4c7033ada0bb37f5c9ecc8cac6d637adee71692c4a909288976f2"
+  },
+  "visual_priors.json": {
+   "bytes": 42986,
+   "sha256": "7de5c83db256b1b675a8e93ed9d00e5974addf13978cc938aa1c9b56bf09cd65"
+  }
+ },
+ "generator": {
+  "code_sha256": {
+   "build_all.py": "a693b07eb8f8d1da01b675f4df4582b3db6351a1d7e02a70e45c4842630de1ab",
+   "common.py": "2cec4906f0b354ff9220c361cf49f960272ba8527fa110851dd6a347de4752a6",
+   "corpus.py": "8fa53d1ca11279702ac7baf0ce46eac14ba7decb6717b5ff572d95391c808faf",
+   "curriculum.py": "3afa49eca7b81df440d5cd82d2809dcef93e238d8a2ae5feed3542e06dc12695",
+   "knowledge.py": "e0ca891b3676bfc27cb148b9865245979121d8f91c13f2a45d6a5b8d06151630",
+   "reports.py": "c3268ba031772052eeb566e62fc05bded17f64ae167328b2a1903ddbd5ba5862",
+   "service.py": "8edd75db640cd5af8c7e4594da9d93f8ac4cfe94501775e5b9fb28e547683327",
+   "vocab.py": "ff1760290cd4ed2eec87113d4d3a60984972b09deffe5b2629ebd75d4eb7a4fb"
+  }
+ },
+ "inputs": {
+  "cc1": {
+   "catalog_entries": 487,
+   "release": "cc1-d7190edc0269-40731c7fc171",
+   "role": "TITAN"
+  },
+  "parse_bank": {
+   "index_html": "e84fec201a5abfe7db3ce60fd22ea2949026c01e776eb4e7597ebc5dc60cab11",
+   "manifest_sha256": "13ce5bd1338dc790a0bca2c45b9401d2dd68632ff25427ea788aa01f159ca581",
+   "name": "apex3-dev",
+   "run_id": "7ac82d5-2026-12-13T025729667Z-22432",
+   "split_sha256": "40731c7fc1717bee89ad5d9f81d05b3d20e4a29597b6e1aadccb89c8925efc38"
+  },
+  "reports": [
+   {
+    "exam": "1",
+    "sha256": "990d64fdd3059188294c4b0769afb72fc162c463e2a3c813c8e57a8633abbd14",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2021/2021mathmethods1-report.docx",
+    "year": "2021"
+   },
+   {
+    "exam": "2",
+    "sha256": "994a0e27d5bb3ebc1c8d7e2bbd92cb40ec671698afbc2e07c272cef01789c12b",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2021/2021mathmethods2-report.docx",
+    "year": "2021"
+   },
+   {
+    "exam": "1",
+    "sha256": "267d0db5b167458504b60451ab52b394d58da66ec631a87846241c9e8ae26115",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2022/2022mm1-report.docx",
+    "year": "2022"
+   },
+   {
+    "exam": "2",
+    "sha256": "14da03d7018c1025d96bb8bad87a6332836ed6daf95e1e18dd39c4a65326a918",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2022/2022mm2-report.docx",
+    "year": "2022"
+   },
+   {
+    "exam": "1",
+    "sha256": "0dfe3f7b27e40278572d6b077af73b43de1d9c90bd7ab301cf574034abd0210b",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2022/NHT/2022mm1-NHT-report.docx",
+    "year": "2022"
+   },
+   {
+    "exam": "2",
+    "sha256": "8ab706b253250ece963aa6f928299649bd6a5c2fc21020ace9c59942ed087711",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2022/NHT/2022mm2-NHT-report.docx",
+    "year": "2022"
+   },
+   {
+    "exam": "1",
+    "sha256": "d27b3bfd62494f7973a2e0402f336f8fe08920ce14732f41f495c8ccb6353af3",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2023/2023mathmethods1-report.docx",
+    "year": "2023"
+   },
+   {
+    "exam": "2",
+    "sha256": "d5230df14afda004dfdac0c9a0ac3a343e762bae0a9273b38da244719d566751",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2023/2023mathmethods2-report.docx",
+    "year": "2023"
+   },
+   {
+    "exam": "1",
+    "sha256": "ec4ec12dabc5e984d3a96ae0d96c68a72f6e3d686c41c9cb19c04cfaabc1cc98",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2023/NHT/2023mathmethods1-NHT-report.docx",
+    "year": "2023"
+   },
+   {
+    "exam": "2",
+    "sha256": "b49b6b09a785937268bad887b1646abcfcce3ac9a497a1131b6b65687c8cb97f",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2023/NHT/2023mathsmethods2-NHT-report.docx",
+    "year": "2023"
+   },
+   {
+    "exam": "1",
+    "sha256": "a3e67854eee52d8cb6272b45d3a2a4ab85a1c30b00a12166c850099ab216c24c",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-10/2024mathematicalmethods1-report.docx",
+    "year": "2024"
+   },
+   {
+    "exam": "2",
+    "sha256": "446286956ac41f3727b369c816eb0a83f1e7435fe112e7496e7d723bb9ebdc9d",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-10/2024mathematicalmethods2-report.docx",
+    "year": "2024"
+   },
+   {
+    "exam": "1",
+    "sha256": "4337748cb0fd1d8268a27984c78e95098da4193bc9b28d64d067a1d25fc5914d",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2024/NHT/2024NHTmathmethods1-report.docx",
+    "year": "2024"
+   },
+   {
+    "exam": "2",
+    "sha256": "56a7a2f6cc695362ab5ad97499a18d1963d55882f399bbf49dec0e77c984488b",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2024/NHT/2024NHTmathmethods-2-report.docx",
+    "year": "2024"
+   },
+   {
+    "exam": "1",
+    "sha256": "5e105935054f692a333f73ccf7c80d28da70adda1e3e1b3f922faaaa82ab5698",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2026-01/2025-MathematicalMethods1-report.docx",
+    "year": "2025"
+   },
+   {
+    "exam": "2",
+    "sha256": "2edbdef7679d8aed717d0a8b845fc4b9dc4b5b3d599353598df73dab80ffbfaf",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2026-02/2025-MathematicalMethods2-report_0.docx",
+    "year": "2025"
+   },
+   {
+    "exam": "1",
+    "sha256": "85ac4a56747a47f54d25d4f65c9d328e497cc7258c12a492d49a65f9cc64e6ab",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2026-09/2026-MathsMethods1-NHT-report.docx",
+    "year": "2026"
+   },
+   {
+    "exam": "2",
+    "sha256": "004cac41231d6b4531341088d1e5e8a6526ad558c6a8dff363b24441723ab751",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2026-09/2026-MathsMethods2-NHT-report.docx",
+    "year": "2026"
+   },
+   {
+    "exam": "-",
+    "sha256": "2bfa57f43960e5af74d452642ed077891cad923d1430d0ac0957e88262951e54",
+    "sitting": "spec",
+    "status": "ok",
+    "subject": "MM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-04/mathmethods-specs-w.docx",
+    "year": "spec"
+   },
+   {
+    "exam": "2",
+    "sha256": "d291449a0830d790e3c47d24acc2d0ba9a1587f7c9b16bbbe76f1cff8267f012",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2021/2021specmaths2-report.docx",
+    "year": "2021"
+   },
+   {
+    "exam": "1",
+    "sha256": "68c80cc8a6b7aed6fc3de5f220b3ec115fc5d52b8b4312b49394422b2589024d",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2021/NHT/2021NHTSpecialistMaths1-exam-report.docx",
+    "year": "2021"
+   },
+   {
+    "exam": "2",
+    "sha256": "303d1eae9b228e364a37d9906e469cb5abce22bf796ec4b5a1223d6818d7a071",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2021/NHT/2021NHTSpecialistMaths2-exam-report.docx",
+    "year": "2021"
+   },
+   {
+    "exam": "1",
+    "sha256": "c629da0ddf0493f45aba26a82281933f5bc2f764c731cd3518a36fa6e42d7b81",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2022/2022specmaths1-report.docx",
+    "year": "2022"
+   },
+   {
+    "exam": "2",
+    "sha256": "fd7bf9973001cefdd583b528ac9f1d0c7d908dd85f1089f437d1a57cafc8a71d",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2022/2022specmaths2-report.docx",
+    "year": "2022"
+   },
+   {
+    "exam": "1",
+    "sha256": "ec3af25fe5890a594a06cdd8dd60f66749973149923d81356b369caeb438b018",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2022/NHT/2022specmaths1-NHT-report.docx",
+    "year": "2022"
+   },
+   {
+    "exam": "2",
+    "sha256": "ea57ac47e584e6583988a7f2da13c9e61a9bfe5d37b48ed982ef929b0555c49b",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2022/NHT/2022specmaths2-report.docx",
+    "year": "2022"
+   },
+   {
+    "exam": "1",
+    "sha256": "fe8c635b7aef00dfe779de0c1397b8ef03690e26edc8b6d602ce6f3302b03e0d",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2023/2023specialistmaths1-report.docx",
+    "year": "2023"
+   },
+   {
+    "exam": "1",
+    "sha256": "12f7235dc79164db283273c08e5be4cb03ec21834e49190caa8258d721c7e16a",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2023/NHT/2023specmaths1-NHT-report.docx",
+    "year": "2023"
+   },
+   {
+    "exam": "2",
+    "sha256": "a366347cf8b69e1a96cf5a5ed106c8ad7fc3f6eb22ea2e2bfb924fd83f2130c0",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2023/NHT/2023specmaths2%20NHT-report.docx",
+    "year": "2023"
+   },
+   {
+    "exam": "1",
+    "sha256": "be240fb8042c912ca026dec5530a284f0c511f9f2c3c23eda45800a10d715c3a",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-11/2024specialistmaths1-report.docx",
+    "year": "2024"
+   },
+   {
+    "exam": "2",
+    "sha256": "a1a74ce105c154bb8b30b200ba35f4ee6052655af0f42ce658f35765f8c90124",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-11/2024specialistmaths2-report.docx",
+    "year": "2024"
+   },
+   {
+    "exam": "1",
+    "sha256": "8d5890b6b621371b117b280da2c7a9a833d4e94ea22ac04c7be7150e36649217",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2024/NHT/2024NHTspecialistmath-1-report.docx",
+    "year": "2024"
+   },
+   {
+    "exam": "2",
+    "sha256": "c79d167adb469982953984ffd130ae5261f18c5a56e78b9ffb3957d7f93be8c7",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2024/NHT/2024NHTspecialistmath2-report.docx",
+    "year": "2024"
+   },
+   {
+    "exam": "1",
+    "sha256": "46abbb612e88e345901430cf9336d3eec00da1b7de2ca1515cc6bc8dcf4d5bde",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2026-01/2025-SpecialistMaths1-report.docx",
+    "year": "2025"
+   },
+   {
+    "exam": "2",
+    "sha256": "9624391343a2fe8f097b2ad788b0d68e11ac53f0434c19442f50f03226cb0916",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-10/2025-NHT-specialist-maths2-report.docx",
+    "year": "2025"
+   },
+   {
+    "exam": "-",
+    "sha256": "4fcd212e0c45270495213e599383a1c562ee62e60735d4dd1977d5cdc329d2f2",
+    "sitting": "spec",
+    "status": "ok",
+    "subject": "SM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-04/specmaths-specs-w.docx",
+    "year": "spec"
+   },
+   {
+    "exam": "1",
+    "sha256": "59d387ec0a0baeba7e915233ee2f72f7d64ebf75581256ccfb847778abc6c098",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "GM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-07/2023generalmaths1-report.docx",
+    "year": "2023"
+   },
+   {
+    "exam": "2",
+    "sha256": "69631c90d14030c10b9ff1748796b107b9d7773b331bc954307091804a4423f8",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "GM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2023/2023generalmaths2%20report.docx",
+    "year": "2023"
+   },
+   {
+    "exam": "1",
+    "sha256": "ae800a7ac5f2cdb5b358145085b3be71f0047b909d0814414dcd673d9f37b20a",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "GM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-03/2024generalmaths1-report.docx",
+    "year": "2024"
+   },
+   {
+    "exam": "2",
+    "sha256": "ef5e03b7bc4b1828d27615495953f1c4c0df3eff0e6e67428063c2a099d24251",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "GM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-03/2024generalmaths2-report.docx",
+    "year": "2024"
+   },
+   {
+    "exam": "1",
+    "sha256": "1f2cb69b01ed78fa651685b069534f6f0f06a6e9f0ea0b31ebbaa507b1451a85",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "GM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2026-02/2024-NHTgeneralmaths1-report.docx",
+    "year": "2024"
+   },
+   {
+    "exam": "2",
+    "sha256": "289a8385023c7faa2d750e22ea01b43dedb16493e5c40159ef449682f6bd6320",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "GM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2024/NHT/2024NHTgeneralmaths2-report.docx",
+    "year": "2024"
+   },
+   {
+    "exam": "1",
+    "sha256": "17fb37c810a292a82132223258f7d89a4474c8d9e0531314afb7f58e0caabc45",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "GM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2026-02/2025-GeneralMaths1-report.docx",
+    "year": "2025"
+   },
+   {
+    "exam": "2",
+    "sha256": "f4ff5ac0afb5f73188ecc0b9ec66f38698e9082d198ac384da087acd8a9df37d",
+    "sitting": "main",
+    "status": "ok",
+    "subject": "GM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2026-01/2025-GeneralMaths2-report.docx",
+    "year": "2025"
+   },
+   {
+    "exam": "1",
+    "sha256": "ec48f80a64ce1a9c9b4bf54ba7c399b506b2bca2bd1a158232a9ed49d02d1b4c",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "GM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2026-09/2026-GeneralMaths1-NHT-report.docx",
+    "year": "2026"
+   },
+   {
+    "exam": "2",
+    "sha256": "32791b1a598284ca35d66fd311b1bb65c6696655b1b54d2ec3a5464ba2e9d18f",
+    "sitting": "nht",
+    "status": "ok",
+    "subject": "GM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2026-09/2026-GeneralMaths2-NHT-report.docx",
+    "year": "2026"
+   },
+   {
+    "exam": "-",
+    "sha256": "5c16329d0a2deabd67d94de803140d5c704ee183ac6add0ba8644951ad083498",
+    "sitting": "spec",
+    "status": "ok",
+    "subject": "GM",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-04/genmath-specs-w.docx",
+    "year": "spec"
+   }
+  ],
+  "rules": "titan-rules-v1",
+  "study_design": {
+   "document": "VCE Mathematics Study Design 2023-2027",
+   "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+  }
+ },
+ "schema": "titan-ki/manifest/v1"
+}

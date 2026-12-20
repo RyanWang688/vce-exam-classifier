@@ -1,0 +1,47 @@
+{
+ "request": {
+  "text": "Let g be a synthetic function defined for a purely illustrative example about lamps and seven tables."
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.0.0",
+  "data_version": "tki-3eeeaf3eb551e71c",
+  "data_class": "real_derived",
+  "capability": "check_source_similarity",
+  "request": {
+   "text": "<101 chars, not echoed>"
+  },
+  "status": "ok",
+  "result": {
+   "verdict": "no_close_match",
+   "best_shingle_jaccard": 0.031,
+   "best_word_jaccard": 0.219,
+   "matches": [
+    {
+     "item_id": "tq:ff9f37e27e57:-:2",
+     "shingle_jaccard": 0.031,
+     "word_jaccard": 0.219
+    },
+    {
+     "item_id": "tq:bafd62d76a3c:Section1:17",
+     "shingle_jaccard": 0.031,
+     "word_jaccard": 0.219
+    },
+    {
+     "item_id": "tq:1ed21b66165e:-:10",
+     "shingle_jaccard": 0.094,
+     "word_jaccard": 0.125
+    },
+    "... 2 more"
+   ],
+   "method": "titan-sim-v3: 3-word shingles (numbers->0) + content-word set, 32 perms each; MinHash estimate error about +/-0.09",
+   "privacy": "candidate text is fingerprinted in memory and not stored"
+  },
+  "missing": [],
+  "provenance": {
+   "manifest": "tki-3eeeaf3eb551e71c",
+   "sources": []
+  },
+  "read_only": true
+ }
+}

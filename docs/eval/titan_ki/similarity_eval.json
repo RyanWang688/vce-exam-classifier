@@ -1,0 +1,28 @@
+{
+ "exact_self_top1": {
+  "k": 291,
+  "n": 300,
+  "rate": 0.97
+ },
+ "numbers_changed_flagged": {
+  "k": 300,
+  "n": 300,
+  "rate": 1.0
+ },
+ "words_dropped_flagged": {
+  "k": 251,
+  "n": 300,
+  "rate": 0.8367
+ },
+ "cross_paper_near_duplicate": {
+  "k": 47,
+  "n": 300,
+  "rate": 0.1567
+ },
+ "cross_paper_verbatim_reuse": {
+  "k": 17,
+  "n": 300,
+  "rate": 0.0567
+ },
+ "note": "exact = parsed text of the same Dev question; numbers_changed = every number +3; words_dropped = ~30% words removed; cross_paper_* = best match in a different paper at the near-duplicate rule; verbatim_reuse = shingle Jaccard >= 0.95 (genuine reuse between papers, e.g. trial publishers or NHT/main). Near-duplicate texts across papers can also legitimately match."
+}

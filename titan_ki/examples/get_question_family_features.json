@@ -1,0 +1,200 @@
+{
+ "request": {
+  "subject": "MM",
+  "area_of_study": "VCE.MM.U34.AOS3",
+  "math_objects": [
+   "derivative",
+   "exponential"
+  ]
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.0.0",
+  "data_version": "tki-3eeeaf3eb551e71c",
+  "data_class": "real_derived",
+  "capability": "get_question_family_features",
+  "request": {
+   "subject": "MM",
+   "area_of_study": "VCE.MM.U34.AOS3",
+   "math_objects": [
+    "derivative",
+    "exponential"
+   ]
+  },
+  "status": "ok",
+  "result": {
+   "questions": 28,
+   "papers": 25,
+   "marks_distribution": {
+    "1": 5,
+    "10": 2,
+    "12": 2,
+    "14": 1,
+    "15": 1,
+    "16": 1,
+    "18": 1,
+    "20": 1,
+    "3": 3,
+    "4": 6,
+    "5": 1,
+    "6": 1,
+    "...": "2 more keys"
+   },
+   "parts_distribution": {
+    "0": 6,
+    "2": 9,
+    "4": 2,
+    "6": 2,
+    "7": 1,
+    "8": 1,
+    "9": 2,
+    "10": 2,
+    "11": 1,
+    "13": 1,
+    "17": 1
+   },
+   "task_counts": {
+    "find_determine": 21,
+    "show_that": 9,
+    "state_write": 8,
+    "optimise": 6,
+    "choose_option": 5,
+    "hence": 3,
+    "explain_justify": 2,
+    "sketch_draw": 2,
+    "solve": 2,
+    "model_context": 1,
+    "differentiate": 1
+   },
+   "object_counts": {
+    "derivative": 28,
+    "exponential": 28,
+    "logarithmic": 10,
+    "circular": 7,
+    "antiderivative_integral": 7,
+    "polynomial": 6,
+    "inverse_function": 6,
+    "optimisation": 6,
+    "transformation": 4,
+    "equation_solving": 4,
+    "composite": 3,
+    "average_value": 2,
+    "...": "7 more keys"
+   },
+   "object_combinations": [
+    {
+     "objects": [
+      "derivative",
+      "exponential"
+     ],
+     "questions": 5
+    },
+    {
+     "objects": [
+      "derivative",
+      "exponential",
+      "logarithmic",
+      "... 1 more"
+     ],
+     "questions": 3
+    },
+    {
+     "objects": [
+      "derivative",
+      "exponential",
+      "inverse_function",
+      "... 1 more"
+     ],
+     "questions": 2
+    },
+    "... 12 more"
+   ],
+   "cognitive_rates": {
+    "direct_recall": {
+     "k": 4,
+     "n": 28,
+     "rate": 0.1429
+    },
+    "procedural": {
+     "k": 11,
+     "n": 28,
+     "rate": 0.3929
+    },
+    "multi_step": {
+     "k": 12,
+     "n": 28,
+     "rate": 0.4286
+    },
+    "representation_transfer": {
+     "k": 13,
+     "n": 28,
+     "rate": 0.4643
+    },
+    "parameter_analysis": {
+     "k": 0,
+     "n": 28,
+     "rate": 0.0
+    },
+    "modelling": {
+     "k": 1,
+     "n": 28,
+     "rate": 0.0357
+    },
+    "reasoning": {
+     "k": 11,
+     "n": 28,
+     "rate": 0.3929
+    },
+    "hidden_condition": {
+     "k": 12,
+     "n": 28,
+     "rate": 0.4286
+    },
+    "interpretation": {
+     "k": 2,
+     "n": 28,
+     "rate": 0.0714
+    },
+    "inverse_reasoning": {
+     "k": 11,
+     "n": 28,
+     "rate": 0.3929
+    }
+   },
+   "figure_rate": {
+    "k": 11,
+    "n": 28,
+    "rate": 0.3929
+   },
+   "explicit_dependency_rate": {
+    "k": 9,
+    "n": 22,
+    "rate": 0.4091
+   },
+   "example_item_ids": [
+    "tq:11101867d452:-:10",
+    "tq:18b6fa7a7ef3:-:1",
+    "tq:21ceff2f943a:SectionB:5",
+    "... 17 more"
+   ],
+   "method": "titan-rules-v1 features over parser output; counts per question, papers are clusters"
+  },
+  "missing": [],
+  "provenance": {
+   "manifest": "tki-3eeeaf3eb551e71c",
+   "sources": [
+    {
+     "questions": "papers.json/questions.json manifest",
+     "bank": {
+      "index_html": "e84fec201a5abfe7db3ce60fd22ea2949026c01e776eb4e7597ebc5dc60cab11",
+      "manifest_sha256": "13ce5bd1338dc790a0bca2c45b9401d2dd68632ff25427ea788aa01f159ca581",
+      "name": "apex3-dev",
+      "run_id": "7ac82d5-2026-12-13T025729667Z-22432",
+      "split_sha256": "40731c7fc1717bee89ad5d9f81d05b3d20e4a29597b6e1aadccb89c8925efc38"
+     }
+    }
+   ]
+  },
+  "read_only": true
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "adjudicator": "Claude (TITAN). Not a human gold standard; PENDING_HUMAN_REVIEW.",
+ "date": "2026-12-20",
+ "misconception_mechanism_tagging": {
+  "sample": {"population": "error statements parsed from 10 VCAA Methods 2021-2025 main-sitting reports + SM 2021 E2", "n": 40, "seed": 20261220, "drawn_after_last_rule_change": true},
+  "error_statement_detection_precision": {"k": 39, "n": 40, "note": "1 advice sentence (formula-sheet reminder) counted as an error statement"},
+  "mechanism_tag_usable": {"k": 30, "n": 39, "note": "7 untagged (unspecified), 1 wrong (antiderivative coefficient tagged as exponent rules), 1 uninformative statement"},
+  "tuning_sample": {"n": 40, "seed": 11, "note": "used to add positive-observation filter and extra mechanisms; not used for the numbers above"}
+ },
+ "garbled_text_flag": {
+  "rule": "titan-rules-v1 GARBAGE_RX, text_usable = garble < 0.5 per 100 chars",
+  "flagged_precision": {"k": 10, "n": 10, "seed": 2026},
+  "unflagged_clean": {"k": 8, "n": 10, "seed": 2026, "note": "2 of 10 unflagged texts were garbled OCR (plain-text OCR without LaTeX)"},
+  "tuning": "first rule version flagged normal negative exponents and prime notation (7 of 12 false); rule narrowed before this sample"
+ },
+ "dependency_graph": {
+  "rule": "titan-dependency-rules-v2",
+  "v1_finding": "v1 read 'Give your answer correct to ...' as a dependency; non-context edge precision near 0 on 6 VCAA Methods E2 questions. Replaced.",
+  "v2_sample": {"n_questions": 6, "seed": 77, "edges_detected": 4, "edges_correct": 3, "true_edges_estimated": 10, "recall_estimate": 0.3},
+  "post_fix": "fixes for the one false positive ('your answer to the nearest') and in-part function definitions were made on the same sample; no fresh measurement yet",
+  "semantics": "edges are a lower bound; a missing edge is not evidence of independence"
+ },
+ "similarity": "see similarity_eval.json (n=300, seed 20261220)",
+ "blueprint_conformance_baseline": {
+  "reference": "bp:MM:E2:vcaa_official:sd2023 (6 papers)",
+  "tested": "12 commercial 2023+ Methods Exam 2 trials with complete marks",
+  "outside_observed_range_counts": [4, 3, 3, 4, 3, 2, 2, 4, 0, 2, 2, 2],
+  "aos_l1_range": [0.1125, 0.6709],
+  "note": "VCAA papers are in the reference and were not leave-one-out tested"
+ }
+}

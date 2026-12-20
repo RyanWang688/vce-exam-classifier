@@ -1,0 +1,196 @@
+{
+ "request": {
+  "subject": "MM",
+  "exam": "2",
+  "question_type": "extended response",
+  "limit": 2
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.0.0",
+  "data_version": "tki-3eeeaf3eb551e71c",
+  "data_class": "real_derived",
+  "capability": "get_cognitive_structure",
+  "request": {
+   "subject": "MM",
+   "exam": "2",
+   "question_type": "extended response",
+   "limit": 2
+  },
+  "status": "ok",
+  "result": {
+   "items": [
+    {
+     "id": "tq:14413c19382d:SectionB:1",
+     "paper": "14413c19382d24ab465482167757ed0ce2ff6bd49ea1901710859fb4509bd190",
+     "question_number": "1",
+     "section": "Section B",
+     "question_type": "extended response",
+     "marks": 11,
+     "area_of_study": "VCE.MM.U34.AOS2",
+     "math_objects": [
+      "antiderivative_integral",
+      "derivative"
+     ],
+     "tasks": [
+      "find_determine",
+      "hence",
+      "state_write"
+     ],
+     "cues": [
+      "approximate_answer",
+      "domain_condition",
+      "explicit_dependency",
+      "... 1 more"
+     ],
+     "cognitive": {
+      "direct_recall": false,
+      "exact_vs_approx": [
+       "approximate_answer"
+      ],
+      "hidden_condition": true,
+      "interpretation": false,
+      "inverse_reasoning": true,
+      "modelling": false,
+      "multi_step": true,
+      "parameter_analysis": false,
+      "procedural": false,
+      "reasoning": false,
+      "representation_transfer": true
+     },
+     "parts": [
+      {
+       "area_of_study": "VCE.MM.U34.AOS1",
+       "cues": [],
+       "label": "a",
+       "marks": 1,
+       "math_objects": [],
+       "tasks": [
+        "state_write"
+       ],
+       "topic": "Functions, relations and graphs"
+      },
+      {
+       "area_of_study": "VCE.MM.U34.AOS3",
+       "cues": [],
+       "label": "b",
+       "marks": 2,
+       "math_objects": [
+        "derivative"
+       ],
+       "tasks": [
+        "find_determine"
+       ],
+       "topic": "Calculus: differentiation"
+      },
+      {
+       "area_of_study": null,
+       "cues": [],
+       "label": "c",
+       "marks": null,
+       "math_objects": [],
+       "tasks": [],
+       "topic": null
+      },
+      "... 4 more"
+     ],
+     "...": "3 more keys"
+    },
+    {
+     "id": "tq:14413c19382d:SectionB:2",
+     "paper": "14413c19382d24ab465482167757ed0ce2ff6bd49ea1901710859fb4509bd190",
+     "question_number": "2",
+     "section": "Section B",
+     "question_type": "extended response",
+     "marks": 11,
+     "area_of_study": "VCE.MM.U34.AOS1",
+     "math_objects": [
+      "average_value",
+      "circular",
+      "derivative",
+      "... 1 more"
+     ],
+     "tasks": [
+      "find_determine",
+      "model_context",
+      "show_that",
+      "... 2 more"
+     ],
+     "cues": [
+      "approximate_answer",
+      "context",
+      "domain_condition",
+      "... 2 more"
+     ],
+     "cognitive": {
+      "direct_recall": false,
+      "exact_vs_approx": [
+       "approximate_answer"
+      ],
+      "hidden_condition": true,
+      "interpretation": false,
+      "inverse_reasoning": false,
+      "modelling": true,
+      "multi_step": true,
+      "parameter_analysis": true,
+      "procedural": false,
+      "reasoning": true,
+      "representation_transfer": true
+     },
+     "parts": [
+      {
+       "area_of_study": "VCE.MM.U34.AOS1",
+       "cues": [],
+       "label": "a",
+       "marks": 2,
+       "math_objects": [],
+       "tasks": [
+        "show_that"
+       ],
+       "topic": "Functions, relations and graphs"
+      },
+      {
+       "area_of_study": "VCE.MM.U34.AOS1",
+       "cues": [
+        "approximate_answer",
+        "context"
+       ],
+       "label": "b",
+       "marks": 2,
+       "math_objects": [],
+       "tasks": [
+        "find_determine",
+        "state_write"
+       ],
+       "topic": "Functions, relations and graphs"
+      },
+      {
+       "area_of_study": "VCE.MM.U34.AOS3",
+       "cues": [
+        "context"
+       ],
+       "label": "c",
+       "marks": 1,
+       "math_objects": [
+        "average_value",
+        "derivative"
+       ],
+       "tasks": [
+        "find_determine"
+       ],
+       "topic": "Calculus: differentiation"
+      },
+      "... 4 more"
+     ],
+     "...": "3 more keys"
+    }
+   ]
+  },
+  "missing": [],
+  "provenance": {
+   "manifest": "tki-3eeeaf3eb551e71c",
+   "sources": []
+  },
+  "read_only": true
+ }
+}

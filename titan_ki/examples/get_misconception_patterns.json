@@ -1,0 +1,307 @@
+{
+ "request": {
+  "subject": "MM",
+  "math_objects": [
+   "inverse_function"
+  ]
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.0.0",
+  "data_version": "tki-3eeeaf3eb551e71c",
+  "data_class": "real_derived",
+  "capability": "get_misconception_patterns",
+  "request": {
+   "subject": "MM",
+   "math_objects": [
+    "inverse_function"
+   ]
+  },
+  "status": "ok",
+  "result": {
+   "patterns": [
+    {
+     "areas_of_study": {
+      "VCE.MM.U34.AOS1": 4,
+      "VCE.MM.U34.AOS2": 1,
+      "VCE.MM.U34.AOS3": 1
+     },
+     "distinct_items": 5,
+     "evidence_source": "vcaa_examination_report",
+     "example_items": [
+      "tq:14413c19382d:SectionB:1:c.i",
+      "tq:499bf79a2290:SectionB:4:d",
+      "tq:753e2e9906da:SectionB:3:b.i",
+      "... 2 more"
+     ],
+     "id": "mis:MM:technology_use_or_interpretation",
+     "mechanism": "technology_use_or_interpretation",
+     "method": "titan-report-rules-v1",
+     "statements": 6,
+     "subject": "MM",
+     "top_objects": [
+      [
+       "derivative",
+       6
+      ],
+      [
+       "antiderivative_integral",
+       5
+      ],
+      [
+       "exponential",
+       3
+      ],
+      "... 3 more"
+     ],
+     "years": [
+      2021,
+      2022,
+      2023,
+      "... 1 more"
+     ]
+    },
+    {
+     "areas_of_study": {
+      "VCE.MM.U34.AOS1": 2,
+      "VCE.MM.U34.AOS2": 1
+     },
+     "distinct_items": 3,
+     "evidence_source": "vcaa_examination_report",
+     "example_items": [
+      "tq:499bf79a2290:SectionB:4:d",
+      "tq:c444350da379:SectionB:2:e",
+      "tq:dbc50403c7c7:-:7:c"
+     ],
+     "id": "mis:MM:inverse_or_composite_function",
+     "mechanism": "inverse_or_composite_function",
+     "method": "titan-report-rules-v1",
+     "statements": 3,
+     "subject": "MM",
+     "top_objects": [
+      [
+       "antiderivative_integral",
+       3
+      ],
+      [
+       "inverse_function",
+       3
+      ],
+      [
+       "derivative",
+       2
+      ],
+      "... 3 more"
+     ],
+     "years": [
+      2022,
+      2023,
+      2025
+     ]
+    }
+   ],
+   "mc_distractor_attraction": {
+    "VCE.GM.U34.AOS1": {
+     "ci95_mean": [
+      0.1327,
+      0.1717
+     ],
+     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "max": 0.39,
+     "mean": 0.1519,
+     "median": 0.15,
+     "min": 0.04,
+     "n": 48,
+     "q1": 0.1,
+     "q3": 0.19,
+     "sd": 0.0712
+    },
+    "VCE.GM.U34.AOS2": {
+     "ci95_mean": [
+      0.1635,
+      0.2122
+     ],
+     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "max": 0.54,
+     "mean": 0.1876,
+     "median": 0.17,
+     "min": 0.04,
+     "n": 72,
+     "q1": 0.11,
+     "q3": 0.23,
+     "sd": 0.1045
+    },
+    "VCE.MM.U34.AOS1": {
+     "ci95_mean": [
+      0.1753,
+      0.227
+     ],
+     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "max": 0.32,
+     "mean": 0.2017,
+     "median": 0.21,
+     "min": 0.04,
+     "n": 30,
+     "q1": 0.16,
+     "q3": 0.25,
+     "sd": 0.0727
+    },
+    "VCE.MM.U34.AOS2": {
+     "ci95_mean": [
+      0.15,
+      0.2356
+     ],
+     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "max": 0.32,
+     "mean": 0.1922,
+     "median": 0.19,
+     "min": 0.1,
+     "n": 9,
+     "q1": 0.15,
+     "q3": 0.22,
+     "sd": 0.07
+    },
+    "VCE.MM.U34.AOS3": {
+     "ci95_mean": [
+      0.1869,
+      0.2586
+     ],
+     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "max": 0.51,
+     "mean": 0.2223,
+     "median": 0.2,
+     "min": 0.05,
+     "n": 35,
+     "q1": 0.14,
+     "q3": 0.27,
+     "sd": 0.1103
+    },
+    "VCE.MM.U34.AOS4": {
+     "ci95_mean": [
+      0.1558,
+      0.2073
+     ],
+     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "max": 0.37,
+     "mean": 0.1812,
+     "median": 0.18,
+     "min": 0.04,
+     "n": 26,
+     "q1": 0.15,
+     "q3": 0.2,
+     "sd": 0.0681
+    },
+    "VCE.SM.U34.AOS1": {
+     "max": 0.2,
+     "mean": 0.2,
+     "median": 0.2,
+     "min": 0.2,
+     "n": 1,
+     "q1": 0.2,
+     "q3": 0.2,
+     "sd": null
+    },
+    "VCE.SM.U34.AOS2": {
+     "ci95_mean": [
+      0.1758,
+      0.3092
+     ],
+     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "max": 0.44,
+     "mean": 0.24,
+     "median": 0.2,
+     "min": 0.08,
+     "n": 12,
+     "q1": 0.15,
+     "q3": 0.37,
+     "sd": 0.1242
+    },
+    "VCE.SM.U34.AOS3": {
+     "ci95_mean": [
+      0.1486,
+      0.3014
+     ],
+     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "max": 0.42,
+     "mean": 0.2171,
+     "median": 0.14,
+     "min": 0.12,
+     "n": 7,
+     "q1": 0.13,
+     "q3": 0.29,
+     "sd": 0.1195
+    },
+    "VCE.SM.U34.AOS4": {
+     "ci95_mean": [
+      0.1789,
+      0.3044
+     ],
+     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "max": 0.63,
+     "mean": 0.2361,
+     "median": 0.17,
+     "min": 0.1,
+     "n": 18,
+     "q1": 0.15,
+     "q3": 0.29,
+     "sd": 0.1397
+    },
+    "VCE.SM.U34.AOS5": {
+     "ci95_mean": [
+      0.1533,
+      0.2833
+     ],
+     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "max": 0.49,
+     "mean": 0.2117,
+     "median": 0.17,
+     "min": 0.1,
+     "n": 12,
+     "q1": 0.14,
+     "q3": 0.28,
+     "sd": 0.118
+    },
+    "VCE.SM.U34.AOS6": {
+     "ci95_mean": [
+      0.1663,
+      0.2238
+     ],
+     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "max": 0.25,
+     "mean": 0.195,
+     "median": 0.2,
+     "min": 0.14,
+     "n": 8,
+     "q1": 0.16,
+     "q3": 0.24,
+     "sd": 0.0441
+    }
+   },
+   "validation": {
+    "adjudicator": "Claude (not a human gold standard)",
+    "error_statement_precision": 0.975,
+    "error_statement_precision_ci95": [
+     0.8712,
+     0.9956
+    ],
+    "mechanism_usable": 0.7692307692307693,
+    "mechanism_usable_ci95": [
+     0.6166,
+     0.8735
+    ],
+    "note": "fresh sample drawn after the last rule change; seed 20261220",
+    "sample": 40
+   },
+   "notes": [
+    "Mechanism statistics are counts of report statements, not error rates among students.",
+    "Distractor attraction = share choosing the most popular wrong option (letters not stored)."
+   ]
+  },
+  "missing": [],
+  "provenance": {
+   "manifest": "tki-3eeeaf3eb551e71c",
+   "sources": []
+  },
+  "read_only": true
+ }
+}

@@ -1,0 +1,97 @@
+"""TITAN rule vocabulary v1: mathematical objects, task verbs and cognitive cues.
+
+The same patterns run over official curriculum wording and over question text,
+which is what joins questions to curriculum nodes. They are heuristics: every
+label produced from them carries method=RULES_VERSION and is never presented
+as human-verified.
+"""
+
+import re
+
+RULES_VERSION = "titan-rules-v1"
+
+# Mathematical objects. Order is irrelevant; a text can carry several.
+OBJECTS = {
+    "polynomial": r"polynomial|cubic|quartic|quadratic|x\^\{?[2-4]\}?|degree [2-4n]",
+    "power_function": r"power function|x\^\{?-|\\sqrt|x\^\{?\\frac|\\frac\{1\}\{x",
+    "exponential": r"exponential|e\^\{|\\mathrm\{e\}\^|\be\^|\\exp",
+    "logarithmic": r"logarithm|\\log|log_?e|\bln\b",
+    "circular": r"circular function|\\sin|\\cos|\\tan|\bsin\b|\bcos\b|\btan\b|period|amplitude",
+    "piecewise": r"piecewise|hybrid|\\begin\{cases\}",
+    "composite": r"composite|composition|\\circ|f\(g\(|g\(f\(",
+    "inverse_function": r"inverse function|inverse relation|\^\{-1\}|\\text\{-1\}|f\^-1",
+    "transformation": r"transformation|dilat|reflect|translat|\bmaps?\b.*onto",
+    "derivative": r"derivative|differentiat|\\frac\{d|f'|f\^\{\\prime|gradient|rate of change|tangent|stationary|inflection",
+    "antiderivative_integral": r"anti-?derivative|anti-?differentiat|integra|\\int|area (under|between|of the region|bounded)|trapezium",
+    "optimisation": r"maximum|minimum|maximi[sz]e|minimi[sz]e|optimi[sz]",
+    "equation_solving": r"\bsolve\b|solution|simultaneous|literal equation|newton'?s method",
+    "discrete_rv": r"discrete random variable|probability (mass )?function|\\Pr\(X *=|Pr\(X *=|probability distribution table",
+    "binomial": r"binomial|bernoulli|\\mathrm\{Bi\}|\bBi\(",
+    "continuous_rv": r"probability density|density function|continuous random variable",
+    "normal_distribution": r"normal(ly)? distribut|\bN\(|standard normal|\\mathrm\{N\}",
+    "sample_proportion": r"sample proportion|\\hat\{p\}|\\hat\{P\}|confidence interval|population proportion",
+    "conditional_probability": r"conditional|given that|\\mid|Pr\s*\([^)]*\|",
+    "expectation_variance": r"mean|expected value|\\mathrm\{E\}\(|E\(X\)|variance|standard deviation|\\operatorname\{Var\}|Var\(",
+    "set_logic_algebra": r"exponent law|logarithm law|index law|simplif",
+    "average_value": r"average value|average rate",
+    "vectors": r"vector|\\underset\{\\sim\}|\\tilde|\\mathbf\{[ijk]\}|scalar product|dot product",
+    "complex_numbers": r"complex number|argand|\\operatorname\{Arg\}|\\mathrm\{cis\}|\bcis\b|z\^\{?n|\\bar\{z\}",
+    "differential_equation": r"differential equation|euler'?s method|slope field",
+    "kinematics": r"velocity|acceleration|displacement|particle",
+    "proof_logic": r"\bprove\b|proof|contrapositive|counter-?example|induction|for all|there exists",
+    "matrices": r"matri(x|ces)|\\begin\{(b|p)matrix\}|transition",
+    "recurrence_finance": r"recurrence|depreciat|interest|annuit|loan|perpetuit|amorti",
+    "networks_graphs": r"network|vertices|vertex|edges|spanning tree|eulerian|hamiltonian|critical path",
+    "data_statistics": r"scatterplot|regression|correlation|boxplot|histogram|time series|median|interquartile|residual",
+}
+
+TASKS = {
+    "find_determine": r"^\s*(find|determine|calculate|evaluate|compute)\b",
+    "show_that": r"\bshow that\b|\bverify\b",
+    "hence": r"^\s*hence\b|\bhence\b",
+    "sketch_draw": r"^\s*(sketch|draw|label|shade|plot)\b|on the axes",
+    "solve": r"^\s*solve\b",
+    "state_write": r"^\s*(state|write down|write|give|list|express)\b",
+    "explain_justify": r"\b(explain|justify|give a reason|interpret|comment|describe)\b",
+    "prove": r"\bprove\b",
+    "differentiate": r"\bdifferentiate\b",
+    "integrate": r"\bintegrate\b|\banti-?differentiat",
+    "optimise": r"\b(maximi[sz]e|minimi[sz]e|maximum|minimum)\b",
+    "model_context": r"\bmodel(s|led)?\b",
+    "compare": r"\bcompare\b",
+    "choose_option": r"^\s*$",  # filled for MC by question_type, not by text
+}
+
+CUES = {
+    "exact_answer": r"exact (value|form|answer)|in the form",
+    "approximate_answer": r"correct to (one|two|three|four|\d)|decimal place|nearest",
+    "parameter": r"(values? of|for which|in terms of) [a-z]\b|where [a-z] (is|>|<|\\in)|\b(constant|parameter)s?\b|real constants?",
+    "domain_condition": r"domain|interval|\\in|for x *(>|<|\\geq|\\leq)|\[0,|\(0,",
+    "context": r"\b(metres|cm|km|kg|litres|minutes|hours|seconds|dollars|\$|cost|profit|population|temperature|height|water|tank|company|people|students|factory|machine|bus|train|tree|river|bridge)\b",
+    "graph_reference": r"graph|shown (below|above)|diagram|the figure|sketch|axes|shaded",
+    "table_reference": r"table|\\begin\{(array|tabular)\}",
+    "multiple_representations": r"graph.*(rule|equation)|(rule|equation).*graph",
+    "explicit_dependency": r"\bhence\b|your answer to|part ?\(?[a-h]\)?(\.[ivx]+)?|previous part|from (part|question)|found in|using (your|the) (answer|result)",
+}
+
+_compiled = {}
+
+
+def _rx(group, key):
+    k = (group, key)
+    if k not in _compiled:
+        src = {"o": OBJECTS, "t": TASKS, "c": CUES}[group][key]
+        _compiled[k] = re.compile(src, re.I | re.M)
+    return _compiled[k]
+
+
+def objects(text):
+    return sorted(k for k in OBJECTS if _rx("o", k).search(text or ""))
+
+
+def tasks(text):
+    return sorted(k for k in TASKS if k != "choose_option" and _rx("t", k).search(text or ""))
+
+
+def cues(text):
+    return sorted(k for k in CUES if _rx("c", k).search(text or ""))
