@@ -1,6 +1,6 @@
 {
- "commit": "931d837b591844bfe205b9389141086a2e0da167",
- "data_version": "tki-6df77cb0a702634d",
+ "commit": "6667fb8b1512544d0dae9a9c3925cd48f56f5be6",
+ "data_version": "tki-5975196e91813328",
  "api_version": "1.0.0",
  "branch": "feature/titan-exam-intelligence",
  "note": "pin both values; the client refuses a data-version mismatch"
