@@ -10,9 +10,9 @@
   "rate": 1.0
  },
  "words_dropped_flagged": {
-  "k": 251,
+  "k": 228,
   "n": 300,
-  "rate": 0.8367
+  "rate": 0.76
  },
  "cross_paper_near_duplicate": {
   "k": 47,

@@ -8,7 +8,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-3eeeaf3eb551e71c",
+  "data_version": "tki-6cb434d5551b5c51",
   "data_class": "real_derived",
   "capability": "get_misconception_patterns",
   "request": {
@@ -49,8 +49,8 @@
        5
       ],
       [
-       "exponential",
-       3
+       "polynomial",
+       4
       ],
       "... 3 more"
      ],
@@ -101,42 +101,12 @@
     }
    ],
    "mc_distractor_attraction": {
-    "VCE.GM.U34.AOS1": {
-     "ci95_mean": [
-      0.1327,
-      0.1717
-     ],
-     "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.39,
-     "mean": 0.1519,
-     "median": 0.15,
-     "min": 0.04,
-     "n": 48,
-     "q1": 0.1,
-     "q3": 0.19,
-     "sd": 0.0712
-    },
-    "VCE.GM.U34.AOS2": {
-     "ci95_mean": [
-      0.1635,
-      0.2122
-     ],
-     "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.54,
-     "mean": 0.1876,
-     "median": 0.17,
-     "min": 0.04,
-     "n": 72,
-     "q1": 0.11,
-     "q3": 0.23,
-     "sd": 0.1045
-    },
     "VCE.MM.U34.AOS1": {
      "ci95_mean": [
       0.1753,
       0.227
      ],
-     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
      "max": 0.32,
      "mean": 0.2017,
      "median": 0.21,
@@ -151,7 +121,7 @@
       0.15,
       0.2356
      ],
-     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
      "max": 0.32,
      "mean": 0.1922,
      "median": 0.19,
@@ -166,7 +136,7 @@
       0.1869,
       0.2586
      ],
-     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
      "max": 0.51,
      "mean": 0.2223,
      "median": 0.2,
@@ -181,7 +151,7 @@
       0.1558,
       0.2073
      ],
-     "ci_method": "bootstrap over papers (papers are the resampling unit)",
+     "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
      "max": 0.37,
      "mean": 0.1812,
      "median": 0.18,
@@ -190,91 +160,6 @@
      "q1": 0.15,
      "q3": 0.2,
      "sd": 0.0681
-    },
-    "VCE.SM.U34.AOS1": {
-     "max": 0.2,
-     "mean": 0.2,
-     "median": 0.2,
-     "min": 0.2,
-     "n": 1,
-     "q1": 0.2,
-     "q3": 0.2,
-     "sd": null
-    },
-    "VCE.SM.U34.AOS2": {
-     "ci95_mean": [
-      0.1758,
-      0.3092
-     ],
-     "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.44,
-     "mean": 0.24,
-     "median": 0.2,
-     "min": 0.08,
-     "n": 12,
-     "q1": 0.15,
-     "q3": 0.37,
-     "sd": 0.1242
-    },
-    "VCE.SM.U34.AOS3": {
-     "ci95_mean": [
-      0.1486,
-      0.3014
-     ],
-     "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.42,
-     "mean": 0.2171,
-     "median": 0.14,
-     "min": 0.12,
-     "n": 7,
-     "q1": 0.13,
-     "q3": 0.29,
-     "sd": 0.1195
-    },
-    "VCE.SM.U34.AOS4": {
-     "ci95_mean": [
-      0.1789,
-      0.3044
-     ],
-     "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.63,
-     "mean": 0.2361,
-     "median": 0.17,
-     "min": 0.1,
-     "n": 18,
-     "q1": 0.15,
-     "q3": 0.29,
-     "sd": 0.1397
-    },
-    "VCE.SM.U34.AOS5": {
-     "ci95_mean": [
-      0.1533,
-      0.2833
-     ],
-     "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.49,
-     "mean": 0.2117,
-     "median": 0.17,
-     "min": 0.1,
-     "n": 12,
-     "q1": 0.14,
-     "q3": 0.28,
-     "sd": 0.118
-    },
-    "VCE.SM.U34.AOS6": {
-     "ci95_mean": [
-      0.1663,
-      0.2238
-     ],
-     "ci_method": "bootstrap over papers (papers are the resampling unit)",
-     "max": 0.25,
-     "mean": 0.195,
-     "median": 0.2,
-     "min": 0.14,
-     "n": 8,
-     "q1": 0.16,
-     "q3": 0.24,
-     "sd": 0.0441
     }
    },
    "validation": {
@@ -299,7 +184,7 @@
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-3eeeaf3eb551e71c",
+   "manifest": "tki-6cb434d5551b5c51",
    "sources": []
   },
   "read_only": true

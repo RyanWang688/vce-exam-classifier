@@ -10,7 +10,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-3eeeaf3eb551e71c",
+  "data_version": "tki-6cb434d5551b5c51",
   "data_class": "real_derived",
   "capability": "get_curriculum_constraints",
   "request": {
@@ -95,7 +95,7 @@
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-3eeeaf3eb551e71c",
+   "manifest": "tki-6cb434d5551b5c51",
    "sources": [
     {
      "locator": "zero-based child index of word/document.xml body",

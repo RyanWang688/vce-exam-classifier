@@ -1,68 +1,116 @@
 # TITAN → ATHENA / NEXUS: titan-ki v1 integration handoff
 
-Status: proposed for Olympus adoption. Production HOLD. TITAN does not edit ATHENA or NEXUS
-trees; this document is the request.
+Status: titan-ki v1 accepted as the knowledge-service integration baseline (c0a6d3e). This
+document is the delivery for round 2. Production HOLD. TITAN does not edit ATHENA or NEXUS
+trees; every change on their side below is a request.
 
-## 1. What replaces the current TITAN call
+## 1. ATHENA: load it
 
-Olympus currently runs `TOPIC_RULES` from TITAN `index.html` at a pinned SHA and counts topics
-over ATHENA's 36 authorised papers (`handoff.json` → `requests.TITAN.response_example`).
-Its stated need was:
-
-> Versioned cross-checked topic and mark profiles with unknown and default decisions separated.
-
-titan-ki answers that directly and adds the rest of the knowledge layer:
-
-| Olympus need | titan-ki call | notes |
-|---|---|---|
-| topic and mark profile | `get_exam_blueprint_priors {"subject":"MM","exam":"1"\|"2"}` | area shares by marks (part-level when part marks sum), `unmapped` kept separate, CI per metric, missing rate |
-| unknown vs default | `missing[]` in every envelope; strata never pooled | commercial trials are a separate stratum |
-| uncertainty flags | `quality.text_usable`, `link`, `confidence`, `method` on records | |
-| source corrections / withdrawals | `data_version` changes; MANIFEST lists every input hash | |
-| visual attestations | `get_visual_design_priors` (structure only) | no figure images |
-
-## 2. How to pin it (same pattern as NEXUS)
+**Pin.** `titan_ki/PIN.json` names the commit and `data_version` to use. Load with the pinned client
+(standard library, the same `git archive` pattern Olympus uses for NEXUS):
 
 ```python
-z = run(["git", "archive", "--format=zip", TITAN_SHA, "titan_ki"])
-# extract to HOME/TITAN_SHA, then
-run([sys.executable, "-I", "-B", "titan_ki/service.py", "get_exam_blueprint_priors"], cwd=HOME/TITAN_SHA, data=canonical(req))
+sys.path.insert(0, "<extracted titan_ki dir>")   # or copy titan_ki/client.py
+from client import TitanKI
+titan = TitanKI(repo=".", commit=PIN["commit"], data_version=PIN["data_version"])
+env = titan.call("get_exam_blueprint_priors", {"subject": "MM", "exam": "2",
+                                                "source_stratum": "vcaa_official", "curriculum_era": "sd2023"})
 ```
 
-The service verifies every data file against `data/MANIFEST.json` and refuses to serve on
-mismatch (exit 2, `error.code = "integrity"`).
+The client refuses to answer when the data version differs from the pin, and the service itself
+refuses to serve when any data file differs from `data/MANIFEST.json`.
 
-## 3. Calls ATHENA is expected to make when authoring a Methods paper
+**Contract.** `titan_ki/schemas/titan-ki.v1.schema.json` (envelope + every request);
+`titan_ki/examples/*.json` (one real request/response per capability, trimmed).
+Every envelope: `api_version`, `data_version`, `data_class`, `missing`, `provenance`, `read_only`.
 
-1. `get_curriculum_constraints {"subject":"MM","exam":"1","math_objects":[...]}` — scope and technology.
-2. `get_exam_blueprint_priors {"subject":"MM","exam":"1","source_stratum":"vcaa_official","curriculum_era":"sd2023"}` — target structure.
-3. `get_question_family_features {"subject":"MM","area_of_study":"VCE.MM.U34.AOS3","math_objects":["derivative","exponential"]}` — how real families combine objects and tasks.
-4. `get_cognitive_structure {"item_ids":[...]}` — dependency patterns for multi-part design.
-5. `get_visual_design_priors {"subject":"MM","exam":"2"}` — figure role and rate.
-6. `get_misconception_patterns {"subject":"MM","math_objects":["inverse_function"]}` — distractor mechanisms.
-7. `get_difficulty_evidence {"subject":"MM","exam":"2"}` — real facility by area/position (pass to NEXUS for prediction; TITAN does not predict).
-8. `check_source_similarity {"text": <draft item>}` before release — near_duplicate means review.
+**12 capabilities.** The 11 from v1 plus `suggest_question_structures` (section 4).
 
-## 4. Joint acceptance experiment (directive §12) — protocol
+## 2. What TITAN measured on ATHENA's ten Methods papers (batch methods-01)
 
-Fixed request and seed; ATHENA generates, TITAN scores structure, NEXUS checks mathematics.
+Only `exam1-student.typ` / `exam2-student.typ` were read; teacher, response, reference and edition
+files were not opened for content (edition.json was read only for its `knowledge` block in section 3).
+Full metrics: `docs/eval/titan_ki/athena_methods01_eval.json`.
 
-- **A**: ATHENA without titan-ki inputs.
-- **B**: ATHENA with the calls in §3 (VCAA stratum, sd2023).
-- **C**: B with one controlled blueprint change (e.g. Calculus share forced to the commercial-trial mean, or figure share −50%).
+| check | result |
+|---|---|
+| historical similarity (320 items vs authorised Dev) | 0 near-duplicates, 20 "similar" (two short MC families: composition, chord gradient), 300 no close match |
+| within-paper repetition | 0 near-duplicate pairs |
+| across the ten papers | 78% of items share a number-normalised template with all ten seeds; Section B and Exam 1 questions are the same context and wording with new numbers (same-position similarity 0.79–1.0); all ten papers have identical part and mark structure |
+| area of study (manual labels, Claude) | all ten papers inside the VCAA sd2023 range on all four areas, both exams |
+| outside the VCAA range (all ten papers) | Exam 1: 7 questions (VCAA 8–9), figure marks 10% (35–48%), multi-step marks 15% (45–78%), parameter marks 35% (0–8%), reasoning marks 15% (20–30%). Exam 2: 23 leaf parts (35–40), figure marks 12.5% (18–81%), context marks 64% (19–49%), multi-step marks 75% (14–56%) |
 
-Score each paper with `titan_ki/validate/blueprint_conformance.py` (structure JSON, no text) against
-`bp:MM:E{n}:vcaa_official:sd2023`, plus `check_source_similarity` on every item.
-Pre-registered outcomes: B has fewer metrics outside the observed VCAA range and a smaller
-area-of-study L1 distance than A; C moves the controlled metric in the requested direction and
-leaves the others within range. Changes only in logs, metadata or labels do not count.
+TITAN's own topic rules agree with the manual area labels on only 54% of ATHENA leaf items
+(Typst wording); the conformance above therefore uses manual labels.
 
-Baseline already measured by TITAN (no ATHENA involvement): 12 commercial 2023+ Methods Exam 2
-trials score 0–4 metrics outside the VCAA range (11 of 12 have ≥ 2), area L1 0.11–0.67.
+## 3. A/B/C result and the change ATHENA needs
 
-## 5. What TITAN needs back
+`docs/eval/titan_ki/abc_experiment.json` runs ATHENA's pinned Section A builder
+(`pie/olympus/choices.py` at 8b9f456, extracted read-only) on the ten seeds with:
+A no TITAN, A0 the TITAN v0 counts Olympus used, B titan-ki v1 VCAA blueprint, C B with Calculus halved.
 
-- ATHENA: the structure JSON (format in `blueprint_conformance.py`) for papers A/B/C and the titan-ki
-  `data_version` it used; confirmation of the protocol before the run.
-- NEXUS: nothing new; difficulty prediction should consume `get_difficulty_evidence` features
-  (observed facility is the target, never a model label).
+Result: identical family sets and area shares in every arm (Functions 25%, Algebra 15%, Calculus 25%,
+Probability/Statistics 35%; L1 0.217 to VCAA Section A, n=120 VCAA items). Only item order moved
+(C pushes Calculus from mean position 7.9 to 10.0). `build()` includes every family exactly once and
+uses TITAN weights only to sort; Exam 1 and Section B take no TITAN input. **TITAN input cannot
+improve distribution, structure or originality until ATHENA consumes it.** No improvement is claimed.
+
+Requested ATHENA changes (smallest first; ATHENA owns the design):
+
+1. Section A: allocate the 20 items by `aos_mark_share` from `get_exam_blueprint_priors`
+   (largest-remainder rounding), then pick families within each area, instead of one of each family.
+2. Section B / Exam 1: before writing each question call `suggest_question_structures` with the
+   area, `exclude_combination_ids` of structures already used in this paper and in earlier seeds,
+   and use the returned object combination, part-mark profile and dependency types.
+3. Seeds: vary context and structure across seeds, not only numbers; check with
+   `check_source_similarity` and TITAN's batch evaluator (section 2).
+4. Targets from section 2: more figure-bearing marks, more 3-mark parts in Exam 1, fewer
+   context marks and more parts in Exam 2.
+
+Re-run protocol (unchanged, pre-registered): same seeds, arms A/B/C, score with
+`titan_ki/validate/athena_eval.py` (+ manual area labels) and `abc_experiment.py`. Success = B has fewer
+metrics outside the VCAA range and smaller area L1 than A; C moves the controlled metric only.
+
+## 4. Structure retrieval (`suggest_question_structures`)
+
+Returns attested combinations of mathematical objects × context × figure from real Dev items, each
+with up to three structures (part-mark sequence, task per part, dependency types, cognitive features),
+attestation counts by source stratum (`vcaa_attested`), years and example item ids — never wording.
+Ranking: attestation (VCAA weighted) traded against object overlap with picks and exclusions
+(maximal marginal relevance, `diversity` 0–1). Pass back `combination_id` / `structure_id` /
+`exclude_object_sets` to get different structures next time. Labels are titan-rules-v3 heuristics
+(section 7).
+
+## 5. NEXUS: difficulty records
+
+`titan_ki/exports/nexus_mm_difficulty_v1.json` (regenerate with `make_nexus_export.py`):
+all 397 Methods records from VCAA reports 2021–2025, grouped by match quality:
+
+| match | n | meaning |
+|---|---|---|
+| exact | 389 | report label found in the Dev parse and parsed part marks equal the report maximum |
+| medium | 6 | report part mapped to its parent because the parse merged sub-parts |
+| none | 2 | no Dev item with this label (parse gap); statistics kept |
+
+Per record: `observed_facility` (distribution mean / max when the distribution is complete, keyed share
+for MC), `facility_from_distribution`, `facility_from_official_mean`, `official_mean_mark`,
+`mean_from_distribution`, `rounding_bound`, `within_rounding`, `mark_distribution_pct`, `pct_sum`, MC distractor
+shares (no option letters), `sample_size`/`observed_discrimination` null with reasons, features, locator.
+
+Rounding check: published averages are rounded to 0.1 and percentages to 1. For 297 Methods
+constructed-response items the distribution mean and the official average differ by up to 0.076 marks;
+19 differ by more than rounding can explain, all with the official average higher. Both values are kept;
+the cause is not determinable from published figures. Train on `exact`; never replace observed facility
+with a model label; item position is not difficulty.
+
+## 6. What TITAN needs back
+
+- ATHENA: confirmation of the pin, the changes in section 3 (or a reason they do not fit), then the A/B/C
+  papers (student files) for scoring.
+- NEXUS: confirmation the export format fits the difficulty model input.
+
+## 7. Known limits (independent test, seed 5202, Claude-adjudicated, not human gold)
+
+dependency edges precision 0.53 / recall 0.47; part objects 0.81 / 0.78; cognitive features precision 1.0,
+recall 0.29–0.67; 4 of 40 sampled parts were garbled OCR that passed the text filter. Details:
+`docs/eval/titan_ki/validation.json`.

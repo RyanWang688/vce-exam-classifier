@@ -311,7 +311,8 @@ STOP = set("the and for with that this then find show hence given are its from i
            "function functions graph shown below above part question marks mark "
            "displaystyle frac left right mathrm text begin end array hline sqrt log cdot times quad infty "
            "mathbb mathbf operatorname int sum lim tfrac dfrac".split())
-SIG_VERSION = "titan-sim-v3: 3-word shingles (numbers->0) + content-word set, 32 perms each"
+SIG_VERSION = "titan-sim-v4: 3-word shingles (numbers->0) + content-word set, 32 perms each; word criterion needs >= 8 content words"
+MIN_CONTENT_WORDS = 8
 
 
 def _mins(items):
@@ -334,6 +335,11 @@ def _est(a, b, off):
     return sum(1 for i in range(32) if a[off + i * 8: off + i * 8 + 8] == b[off + i * 8: off + i * 8 + 8]) / 32
 
 
+def _content_words(text):
+    toks = [re.sub(r"\d+", "0", t) for t in re.findall(r"[a-z0-9]+", (text or "").lower())]
+    return {t for t in toks if len(t) >= 3 and t not in STOP and not t.isdigit()}
+
+
 def check_source_similarity(request):
     text = request.get("text")
     if not isinstance(text, str) or not text.strip():
@@ -354,9 +360,11 @@ def check_source_similarity(request):
     top = scored[: int(request.get("top", 5))]
     s3 = top[0][1] if top else 0.0
     s1 = top[0][2] if top else 0.0
-    if s3 >= 0.6 or (s1 >= 0.8 and s3 >= 0.25):
+    # A few generic words cannot establish copying: below the threshold only wording (shingles) counts.
+    w = s1 if len(_content_words(text)) >= MIN_CONTENT_WORDS else 0.0
+    if s3 >= 0.6 or (w >= 0.8 and s3 >= 0.25):
         verdict = "near_duplicate"
-    elif s3 >= float(request.get("threshold", 0.25)) or (s1 >= 0.7 and s3 >= 0.1):
+    elif s3 >= float(request.get("threshold", 0.25)) or (w >= 0.7 and s3 >= 0.1):
         verdict = "similar"
     else:
         verdict = "no_close_match"

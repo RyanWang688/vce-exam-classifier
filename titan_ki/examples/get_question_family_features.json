@@ -10,7 +10,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-3eeeaf3eb551e71c",
+  "data_version": "tki-6cb434d5551b5c51",
   "data_class": "real_derived",
   "capability": "get_question_family_features",
   "request": {
@@ -38,7 +38,8 @@
     "4": 6,
     "5": 1,
     "6": 1,
-    "...": "2 more keys"
+    "8": 1,
+    "9": 2
    },
    "parts_distribution": {
     "0": 6,
@@ -77,9 +78,11 @@
     "optimisation": 6,
     "transformation": 4,
     "equation_solving": 4,
-    "composite": 3,
     "average_value": 2,
-    "...": "7 more keys"
+    "matrices": 2,
+    "proof_logic": 2,
+    "conditional_probability": 2,
+    "...": "5 more keys"
    },
    "object_combinations": [
     {
@@ -167,9 +170,9 @@
     "rate": 0.3929
    },
    "explicit_dependency_rate": {
-    "k": 9,
+    "k": 10,
     "n": 22,
-    "rate": 0.4091
+    "rate": 0.4545
    },
    "example_item_ids": [
     "tq:11101867d452:-:10",
@@ -181,7 +184,7 @@
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-3eeeaf3eb551e71c",
+   "manifest": "tki-6cb434d5551b5c51",
    "sources": [
     {
      "questions": "papers.json/questions.json manifest",

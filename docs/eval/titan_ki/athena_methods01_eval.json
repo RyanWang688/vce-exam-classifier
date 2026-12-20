@@ -14,7 +14,7 @@
  ],
  "reads": "exam1-student.typ and exam2-student.typ only",
  "area_rules": "manual position-level labels (athena_methods01_manual_aos.json), rule fallback",
- "feature_rules": "titan-rules-v1 / titan-dependency-rules-v2 (same code as the Dev corpus)",
+ "feature_rules": "titan-rules-v3 / titan-dependency-rules-v2 (same code as the Dev corpus)",
  "rule_vs_manual_area_agreement": {
   "leaf_items": 650,
   "agree": 350,
@@ -119,10 +119,10 @@
       "inside": false
      },
      "cr_mean_longest_dependency_chain": {
-      "value": 0.2857,
+      "value": 0.1429,
       "vcaa_range": [
        0.0,
-       0.625
+       0.375
       ],
       "inside": true
      },
@@ -168,8 +168,7 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step",
-     "cr_mean_longest_dependency_chain"
+     "mark_share_multi_step"
     ],
     "metrics": {
      "total_marks": {
@@ -255,10 +254,10 @@
      "cr_mean_longest_dependency_chain": {
       "value": 0.2,
       "vcaa_range": [
-       0.4,
+       0.2,
        1.2
       ],
-      "inside": false
+      "inside": true
      },
      "aos_share[VCE.MM.U34.AOS1]": {
       "value": 0.325,
@@ -388,10 +387,10 @@
       "inside": false
      },
      "cr_mean_longest_dependency_chain": {
-      "value": 0.2857,
+      "value": 0.1429,
       "vcaa_range": [
        0.0,
-       0.625
+       0.375
       ],
       "inside": true
      },
@@ -437,8 +436,7 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step",
-     "cr_mean_longest_dependency_chain"
+     "mark_share_multi_step"
     ],
     "metrics": {
      "total_marks": {
@@ -524,10 +522,10 @@
      "cr_mean_longest_dependency_chain": {
       "value": 0.2,
       "vcaa_range": [
-       0.4,
+       0.2,
        1.2
       ],
-      "inside": false
+      "inside": true
      },
      "aos_share[VCE.MM.U34.AOS1]": {
       "value": 0.325,
@@ -657,10 +655,10 @@
       "inside": false
      },
      "cr_mean_longest_dependency_chain": {
-      "value": 0.2857,
+      "value": 0.1429,
       "vcaa_range": [
        0.0,
-       0.625
+       0.375
       ],
       "inside": true
      },
@@ -706,8 +704,7 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step",
-     "cr_mean_longest_dependency_chain"
+     "mark_share_multi_step"
     ],
     "metrics": {
      "total_marks": {
@@ -793,10 +790,10 @@
      "cr_mean_longest_dependency_chain": {
       "value": 0.2,
       "vcaa_range": [
-       0.4,
+       0.2,
        1.2
       ],
-      "inside": false
+      "inside": true
      },
      "aos_share[VCE.MM.U34.AOS1]": {
       "value": 0.325,
@@ -926,10 +923,10 @@
       "inside": false
      },
      "cr_mean_longest_dependency_chain": {
-      "value": 0.2857,
+      "value": 0.1429,
       "vcaa_range": [
        0.0,
-       0.625
+       0.375
       ],
       "inside": true
      },
@@ -975,8 +972,7 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step",
-     "cr_mean_longest_dependency_chain"
+     "mark_share_multi_step"
     ],
     "metrics": {
      "total_marks": {
@@ -1062,10 +1058,10 @@
      "cr_mean_longest_dependency_chain": {
       "value": 0.2,
       "vcaa_range": [
-       0.4,
+       0.2,
        1.2
       ],
-      "inside": false
+      "inside": true
      },
      "aos_share[VCE.MM.U34.AOS1]": {
       "value": 0.325,
@@ -1195,10 +1191,10 @@
       "inside": false
      },
      "cr_mean_longest_dependency_chain": {
-      "value": 0.2857,
+      "value": 0.1429,
       "vcaa_range": [
        0.0,
-       0.625
+       0.375
       ],
       "inside": true
      },
@@ -1244,8 +1240,7 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step",
-     "cr_mean_longest_dependency_chain"
+     "mark_share_multi_step"
     ],
     "metrics": {
      "total_marks": {
@@ -1331,10 +1326,10 @@
      "cr_mean_longest_dependency_chain": {
       "value": 0.2,
       "vcaa_range": [
-       0.4,
+       0.2,
        1.2
       ],
-      "inside": false
+      "inside": true
      },
      "aos_share[VCE.MM.U34.AOS1]": {
       "value": 0.325,
@@ -1464,10 +1459,10 @@
       "inside": false
      },
      "cr_mean_longest_dependency_chain": {
-      "value": 0.2857,
+      "value": 0.1429,
       "vcaa_range": [
        0.0,
-       0.625
+       0.375
       ],
       "inside": true
      },
@@ -1513,8 +1508,7 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step",
-     "cr_mean_longest_dependency_chain"
+     "mark_share_multi_step"
     ],
     "metrics": {
      "total_marks": {
@@ -1600,10 +1594,10 @@
      "cr_mean_longest_dependency_chain": {
       "value": 0.2,
       "vcaa_range": [
-       0.4,
+       0.2,
        1.2
       ],
-      "inside": false
+      "inside": true
      },
      "aos_share[VCE.MM.U34.AOS1]": {
       "value": 0.325,
@@ -1736,7 +1730,7 @@
       "value": 0.1429,
       "vcaa_range": [
        0.0,
-       0.625
+       0.375
       ],
       "inside": true
      },
@@ -1782,8 +1776,7 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step",
-     "cr_mean_longest_dependency_chain"
+     "mark_share_multi_step"
     ],
     "metrics": {
      "total_marks": {
@@ -1869,10 +1862,10 @@
      "cr_mean_longest_dependency_chain": {
       "value": 0.2,
       "vcaa_range": [
-       0.4,
+       0.2,
        1.2
       ],
-      "inside": false
+      "inside": true
      },
      "aos_share[VCE.MM.U34.AOS1]": {
       "value": 0.325,
@@ -2005,7 +1998,7 @@
       "value": 0.1429,
       "vcaa_range": [
        0.0,
-       0.625
+       0.375
       ],
       "inside": true
      },
@@ -2051,8 +2044,7 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step",
-     "cr_mean_longest_dependency_chain"
+     "mark_share_multi_step"
     ],
     "metrics": {
      "total_marks": {
@@ -2138,10 +2130,10 @@
      "cr_mean_longest_dependency_chain": {
       "value": 0.2,
       "vcaa_range": [
-       0.4,
+       0.2,
        1.2
       ],
-      "inside": false
+      "inside": true
      },
      "aos_share[VCE.MM.U34.AOS1]": {
       "value": 0.325,
@@ -2271,10 +2263,10 @@
       "inside": false
      },
      "cr_mean_longest_dependency_chain": {
-      "value": 0.2857,
+      "value": 0.1429,
       "vcaa_range": [
        0.0,
-       0.625
+       0.375
       ],
       "inside": true
      },
@@ -2320,8 +2312,7 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step",
-     "cr_mean_longest_dependency_chain"
+     "mark_share_multi_step"
     ],
     "metrics": {
      "total_marks": {
@@ -2407,10 +2398,10 @@
      "cr_mean_longest_dependency_chain": {
       "value": 0.2,
       "vcaa_range": [
-       0.4,
+       0.2,
        1.2
       ],
-      "inside": false
+      "inside": true
      },
      "aos_share[VCE.MM.U34.AOS1]": {
       "value": 0.325,
@@ -2540,10 +2531,10 @@
       "inside": false
      },
      "cr_mean_longest_dependency_chain": {
-      "value": 0.2857,
+      "value": 0.1429,
       "vcaa_range": [
        0.0,
-       0.625
+       0.375
       ],
       "inside": true
      },
@@ -2589,8 +2580,7 @@
      "cr_leaf_parts",
      "mark_share_with_figure",
      "mark_share_context",
-     "mark_share_multi_step",
-     "cr_mean_longest_dependency_chain"
+     "mark_share_multi_step"
     ],
     "metrics": {
      "total_marks": {
@@ -2676,10 +2666,10 @@
      "cr_mean_longest_dependency_chain": {
       "value": 0.2,
       "vcaa_range": [
-       0.4,
+       0.2,
        1.2
       ],
-      "inside": false
+      "inside": true
      },
      "aos_share[VCE.MM.U34.AOS1]": {
       "value": 0.325,
@@ -2727,22 +2717,20 @@
    "mark_share_parameter": 10,
    "mark_share_reasoning": 10,
    "cr_leaf_parts": 10,
-   "mark_share_context": 10,
-   "cr_mean_longest_dependency_chain": 10
+   "mark_share_context": 10
   }
  },
  "historical_similarity": {
   "items": 320,
   "verdicts": {
    "no_close_match": 300,
-   "near_duplicate": 10,
-   "similar": 10
+   "similar": 20
   },
   "flagged": [
    {
     "paper": "401/E2",
     "question": 1,
-    "verdict": "near_duplicate",
+    "verdict": "similar",
     "shingle": 0.281,
     "word": 1.0,
     "dev_item": "tq:87a4132c349d:Section1:1"
@@ -2750,7 +2738,7 @@
    {
     "paper": "479/E2",
     "question": 1,
-    "verdict": "near_duplicate",
+    "verdict": "similar",
     "shingle": 0.281,
     "word": 1.0,
     "dev_item": "tq:87a4132c349d:Section1:1"
@@ -2758,7 +2746,7 @@
    {
     "paper": "523/E2",
     "question": 18,
-    "verdict": "near_duplicate",
+    "verdict": "similar",
     "shingle": 0.281,
     "word": 1.0,
     "dev_item": "tq:87a4132c349d:Section1:1"
@@ -2766,7 +2754,7 @@
    {
     "paper": "607/E2",
     "question": 1,
-    "verdict": "near_duplicate",
+    "verdict": "similar",
     "shingle": 0.281,
     "word": 1.0,
     "dev_item": "tq:87a4132c349d:Section1:1"
@@ -2774,7 +2762,7 @@
    {
     "paper": "641/E2",
     "question": 13,
-    "verdict": "near_duplicate",
+    "verdict": "similar",
     "shingle": 0.281,
     "word": 1.0,
     "dev_item": "tq:87a4132c349d:Section1:1"
@@ -2782,7 +2770,7 @@
    {
     "paper": "709/E2",
     "question": 16,
-    "verdict": "near_duplicate",
+    "verdict": "similar",
     "shingle": 0.281,
     "word": 1.0,
     "dev_item": "tq:87a4132c349d:Section1:1"
@@ -2790,7 +2778,7 @@
    {
     "paper": "787/E2",
     "question": 7,
-    "verdict": "near_duplicate",
+    "verdict": "similar",
     "shingle": 0.281,
     "word": 1.0,
     "dev_item": "tq:87a4132c349d:Section1:1"
@@ -2798,7 +2786,7 @@
    {
     "paper": "829/E2",
     "question": 3,
-    "verdict": "near_duplicate",
+    "verdict": "similar",
     "shingle": 0.281,
     "word": 1.0,
     "dev_item": "tq:87a4132c349d:Section1:1"
@@ -2806,7 +2794,7 @@
    {
     "paper": "887/E2",
     "question": 17,
-    "verdict": "near_duplicate",
+    "verdict": "similar",
     "shingle": 0.281,
     "word": 1.0,
     "dev_item": "tq:87a4132c349d:Section1:1"
@@ -2814,7 +2802,7 @@
    {
     "paper": "953/E2",
     "question": 1,
-    "verdict": "near_duplicate",
+    "verdict": "similar",
     "shingle": 0.281,
     "word": 1.0,
     "dev_item": "tq:87a4132c349d:Section1:1"

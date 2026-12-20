@@ -49,7 +49,8 @@
     "get_misconception_patterns",
     "get_marking_patterns",
     "check_source_similarity",
-    "get_provenance"
+    "get_provenance",
+    "suggest_question_structures"
    ]
   },
   "request": {
@@ -401,6 +402,68 @@
       "id": {
        "type": "string",
        "description": "item id (tq:...), curriculum node (VCE....) or blueprint (bp:...)"
+      }
+     }
+    },
+    "suggest_question_structures": {
+     "type": "object",
+     "properties": {
+      "subject": {
+       "$ref": "#/$defs/Subject"
+      },
+      "exam": {
+       "$ref": "#/$defs/Exam"
+      },
+      "area_of_study": {
+       "$ref": "#/$defs/AreaOfStudy"
+      },
+      "math_objects": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/MathObject"
+       }
+      },
+      "source_stratum": {
+       "$ref": "#/$defs/Stratum"
+      },
+      "curriculum_era": {
+       "$ref": "#/$defs/Era"
+      },
+      "n": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 50
+      },
+      "diversity": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "exclude_combination_ids": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^tc:[0-9a-f]{12}$"
+       }
+      },
+      "exclude_structure_ids": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^ts:[0-9a-f]{12}$"
+       }
+      },
+      "exclude_object_sets": {
+       "type": "array",
+       "items": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/MathObject"
+        }
+       }
+      },
+      "constructed_response_only": {
+       "type": "boolean"
       }
      }
     }

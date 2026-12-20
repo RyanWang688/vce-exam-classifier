@@ -22,8 +22,8 @@ env = call("get_difficulty_evidence", {"subject": "MM", "exam": "1"})
 ```
 
 Standard library only (Python 3.11+). No fixed paths: data is read from `titan_ki/data`
-or `$TITAN_KI_DATA`. Pin a commit and use `git archive <sha> titan_ki` exactly as
-Olympus pins NEXUS.
+or `$TITAN_KI_DATA`. Pin a commit and data version (`PIN.json`) and load through
+`titan_ki/client.py`, which extracts with `git archive` and refuses a data-version mismatch.
 
 ## Capabilities
 
@@ -39,6 +39,7 @@ Olympus pins NEXUS.
 | `get_misconception_patterns` | error mechanisms from report statements, by object/area, with distractor attraction | VCAA reports + rules |
 | `get_marking_patterns` | marks by task verb, modal partial-credit patterns | derived + reports |
 | `check_source_similarity` | near-duplicate / similar / no match against authorised Dev items | MinHash fingerprints |
+| `suggest_question_structures` | diverse attested object combinations with part-mark sequences, tasks and dependency types; pass back used ids to get different ones | derived (rules) |
 | `get_provenance` | data version, input hashes, code hashes, per-item paper metadata | manifest |
 
 Every response is an envelope with `api_version`, `data_version`, `data_class`
@@ -65,9 +66,11 @@ other branches). Sources are kept outside the repository; only hashes enter `dat
 ## Known limits (measured, see docs/eval/TITAN_EXAM_INTELLIGENCE_REPORT.md)
 
 - Topic and area labels come from the TITAN classifier; objects, tasks, cognitive features,
-  dependency edges and figure roles are `titan-rules-v1/v2` heuristics, not human labels.
-- Dependency edges are a high-precision lower bound (sample recall about 0.3).
-- 12 of 487 authorised documents have no parse; 4% of questions are flagged as garbled OCR text
-  and are excluded from family/structure queries by default.
+  dependency edges and figure roles are `titan-rules-v3` heuristics, not human labels.
+- Independent test (seed 5202, Claude-adjudicated): dependency edges precision 0.53 / recall 0.47,
+  part objects 0.81 / 0.78, cognitive features precision 1.0 / recall 0.29–0.67.
+- 12 of 487 authorised documents have no parse; garbled OCR text is flagged (`text_usable`) and
+  excluded by default, but about 1 in 10 sampled unreadable parts still passes the filter.
 - Difficulty evidence is population-level (no sample sizes, no discrimination); NHT reports
-  publish no statistics.
+  publish no statistics. Facility uses the published distribution when complete; the official
+  average is kept beside it with a rounding check.

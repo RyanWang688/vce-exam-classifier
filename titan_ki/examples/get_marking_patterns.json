@@ -5,7 +5,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-3eeeaf3eb551e71c",
+  "data_version": "tki-6cb434d5551b5c51",
   "data_class": "real_derived",
   "capability": "get_marking_patterns",
   "request": {
@@ -79,28 +79,25 @@
    },
    "vcaa_mm_modal_score_by_max_mark": {
     "2": {
-     "0": 91,
-     "1": 17,
-     "2": 92
+     "0": 56,
+     "1": 8,
+     "2": 51
     },
     "3": {
-     "0": 27,
-     "1": 5,
-     "2": 5,
-     "3": 28
+     "0": 17,
+     "1": 3,
+     "2": 2,
+     "3": 13
     },
     "4": {
      "0": 4,
-     "1": 1,
-     "2": 1,
-     "3": 1,
-     "4": 7
+     "1": 1
     }
    }
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-3eeeaf3eb551e71c",
+   "manifest": "tki-6cb434d5551b5c51",
    "sources": []
   },
   "read_only": true

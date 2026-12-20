@@ -5,7 +5,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-3eeeaf3eb551e71c",
+  "data_version": "tki-6cb434d5551b5c51",
   "data_class": "real_derived",
   "capability": "check_source_similarity",
   "request": {
@@ -34,12 +34,12 @@
     },
     "... 2 more"
    ],
-   "method": "titan-sim-v3: 3-word shingles (numbers->0) + content-word set, 32 perms each; MinHash estimate error about +/-0.09",
+   "method": "titan-sim-v4: 3-word shingles (numbers->0) + content-word set, 32 perms each; word criterion needs >= 8 content words; MinHash estimate error about +/-0.09",
    "privacy": "candidate text is fingerprinted in memory and not stored"
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-3eeeaf3eb551e71c",
+   "manifest": "tki-6cb434d5551b5c51",
    "sources": []
   },
   "read_only": true

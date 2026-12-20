@@ -145,6 +145,30 @@ class Knowledge(unittest.TestCase):
                 self.assertIn(b, labels)
                 self.assertIn(t, {"context", "sub_context", "segment_context", "explicit_reference", "hence", "provides_result", "uses_definition"})
 
+    def test_structure_suggestions_are_diverse_and_respect_exclusions(self):
+        req = {"subject": "MM", "exam": "2", "area_of_study": "VCE.MM.U34.AOS3", "n": 6}
+        first = service.call("suggest_question_structures", req)["result"]["suggestions"]
+        self.assertEqual(len(first), 6)
+        self.assertEqual(len({s["combination_id"] for s in first}), 6)
+        used = [s["combination_id"] for s in first]
+        again = service.call("suggest_question_structures", dict(req, exclude_combination_ids=used))["result"]["suggestions"]
+        self.assertFalse({s["combination_id"] for s in again} & set(used))
+        blob = json.dumps(first)
+        for k in FORBIDDEN_KEYS:
+            self.assertNotIn(f'"{k}"', blob)
+
+    def test_difficulty_match_grades_and_rounding(self):
+        r = service.call("get_difficulty_evidence", {"subject": "MM", "limit": 100000})["result"]
+        self.assertEqual(r["total_items"], sum(r["match_counts"].values()))
+        for it in r["items"]:
+            self.assertIn(it["match"], {"exact", "medium", "none"})
+            self.assertEqual(it["item_id"] is None, it["match"] == "none")
+            if it["facility_method"] == "distribution":
+                self.assertIsNotNone(it["facility_from_official_mean"])
+                self.assertIsNotNone(it["within_rounding"])
+        exact = service.call("get_difficulty_evidence", {"subject": "MM", "match": "exact", "limit": 5})["result"]
+        self.assertTrue(all(i["match"] == "exact" and i["marks_agree"] for i in exact["items"]))
+
     def test_out_of_scope_object_is_flagged(self):
         r = service.call("get_curriculum_constraints", {"subject": "MM", "exam": "1", "math_objects": ["derivative", "complex_numbers"]})["result"]
         self.assertEqual(r["object_scope_check"]["derivative"]["status"], "in_study_design")
