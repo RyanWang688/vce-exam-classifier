@@ -28,12 +28,38 @@ def questions(seed, knowledge, domain, variant=0):
         tuple((k, tuple(v)) for k, v in raw["unary"]), tuple(map(tuple, raw["product"]))
     ).audit()
     plan = first.outline(domain)[0][1]
-    items, trace, proof = first.construct(seed, domain, rules, derive(0, 0), plan)
+    if "ki" in knowledge:
+        from compose import budget
+
+        plan = budget(knowledge["ki"], domain, seed)
+    rejected = []
+    for attempt in [plan] + [
+        t for _, t in first.outline(domain) if t != plan and t[1] and t[4] and not t[6]
+    ]:
+        try:
+            items, trace, proof = first.construct(
+                seed, domain, rules, derive(0, 0), attempt
+            )
+            break
+        except ValueError as exc:
+            rejected.append([attempt, str(exc)])
+    else:
+        raise ValueError(str(rejected))
     for _, q in items:
         if q.split:
             q.continuation = q.stem
     mc = build(random.Random(seed), knowledge["topics"])
     b, fig = investigations(random.Random(seed + 101))
+    if "ki" in knowledge:
+        from compose import adapt_mc, design
+        from engines import ARCH, service
+
+        pool = service("construct", {"seed": seed}, ARCH)
+        fig["rejected"] = rejected
+        adapt_mc(mc, seed, knowledge["ki"], pool)
+        b[4], fig["program"] = design(
+            seed, knowledge["ki"], pool, knowledge.get("arm", "B")
+        )
     if variant:
         from longform import redesign
 
@@ -103,6 +129,8 @@ def inventory(tag, family, q):
 def publish(root, seed, knowledge, domain, variant=0):
     items, trace, proof, mc, b, fig = questions(seed, knowledge, domain, variant)
     names = ["geometry", "trigonometry", "probability", "calculus", "functions"]
+    if "program" in fig:
+        names[4] = "calibration"
     allq = [inventory(f"I{i}", k, q) for i, (k, q) in enumerate(items, 1)] + [
         inventory(f"B{i}", k, q)
         for i, (k, q) in enumerate(zip(names, b, strict=True), 1)
@@ -238,7 +266,8 @@ def publish(root, seed, knowledge, domain, variant=0):
     curves = [c for page in audits["exam2-student"]["pages"] for c in page["curves"]]
     h = fig["vertex"][1]
     require(
-        len(curves) == 1
+        len(curves)
+        == 1 + int(fig.get("program", {}).get("graph", {}).get("role") == "essential")
         and all(
             abs(a - b) < 0.001
             for a, b in zip(curves[0], [-h / fig["root"] ** 2, 0, h], strict=True)
@@ -247,7 +276,13 @@ def publish(root, seed, knowledge, domain, variant=0):
     )
     manifest = {
         "protocol": LOCK["protocol"],
-        "engines": LOCK,
+        "engines": {
+            **LOCK,
+            "TITAN": knowledge["ki"]["commit"],
+            "NEXUS": knowledge.get("backend", LOCK["NEXUS"]),
+        }
+        if "ki" in knowledge
+        else LOCK,
         "seed": seed,
         "variant": variant,
         "domain": domain,

@@ -331,6 +331,8 @@ def migrate(data, report, n):
             "B5": [[], [0], [], [2], [0]],
         }
         edges = links.get(row["id"])
+        if row["family"] == "calibration":
+            edges = [[], [0], [1], [1, 2], [1, 2]]
         if row["family"] == "graphs":
             edges = [[] for _ in parts[:-1]] + [list(range(len(parts) - 1))]
         if row["family"] == "claim":
@@ -438,6 +440,21 @@ def migrate(data, report, n):
                     "artifact": "B1",
                 }
             ]
+        if q["family"] == "calibration":
+            g = data["figures"]["B1"]["program"]["graph"]
+            objects = [obj("calibration", g["expression"], g["units"])]
+            if g["role"] == "essential":
+                figures = [
+                    {
+                        "role": g["role"],
+                        "graph": {
+                            "object_id": "calibration",
+                            "ranges": g["ranges"],
+                            "labels": ["x", "y"],
+                        },
+                        "artifact": "B5",
+                    }
+                ]
         if q["family"] == "graphs":
             figures = [{"role": "essential", "graph": None, "artifact": "finite"}]
         add(
@@ -457,8 +474,10 @@ def migrate(data, report, n):
         questions=out,
         blueprint=ExamBlueprint(minutes=60 * n, technology=n == 2, marks=40 * n),
         provenance=SourceProvenance(
-            engines={k: LOCK[k] for k in ("TITAN", "NEXUS", "ATHENA")},
-            source_version="cc1-d7190edc0269-40731c7fc171",
+            engines={k: data["engines"][k] for k in ("TITAN", "NEXUS", "ATHENA")},
+            source_version=data["knowledge"]
+            .get("ki", {})
+            .get("version", "cc1-d7190edc0269-40731c7fc171"),
             aggregate_sha256=digest(data["knowledge"]),
         ),
         artifacts=[PublicationArtifact(name="edition", sha256=digest(data))]

@@ -28,7 +28,9 @@ class LiveTest(unittest.TestCase):
         self.assertEqual(result["claims"], 20)
         self.assertEqual(sum(a["marks"] for a in result["parts"]), 120)
         expected = read(HOME / "methods-01", "summary")[0]
-        self.assertEqual(result["binding"], expected["binding"])
+        self.assertNotEqual(result["binding"], expected["binding"])
+        self.assertEqual(result["conformance"]["titan"], "tki-227416690a928238")
+        self.assertGreater(result["written"], 0)
         for n in [1, 2]:
             envelope = db.call(teacher, "exchange", {**job, "paper": n})
             self.assertEqual(envelope["exam"]["blueprint"]["marks"], 40 * n)

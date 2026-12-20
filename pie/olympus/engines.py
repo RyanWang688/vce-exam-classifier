@@ -64,7 +64,7 @@ def prepare(commit=LOCK["NEXUS"]):
     return digest(z)
 
 
-def author():
+def author(legacy=True):
     cwd = Path(os.environ["OLYMPUS_AUTHOR"])
     require(
         run(["git", "rev-parse", "HEAD"], cwd).decode().strip() == LOCK["ATHENA"],
@@ -73,6 +73,20 @@ def author():
     require(
         not run(["git", "status", "--porcelain", "--", "pie/src"], cwd), "dirty author"
     )
+    if not legacy:
+        paths = [
+            str(cwd / "pie/src"),
+            os.environ["LOCALAPPDATA"] + "/athena-publishing-1",
+            os.environ["TEMP"] + "/athena-oracle-ii-runtime",
+        ]
+        cmd = "import sys,json,dataclasses;sys.path.extend(json.loads(sys.argv[1]));from vce_pie.oracle.assessment_author import rules_for_author;print(json.dumps({'rules':dataclasses.asdict(rules_for_author())}))"
+        return json.loads(
+            run(
+                [sys.executable, "-I", "-B", "-c", cmd, json.dumps(paths)],
+                cwd,
+                timeout=180,
+            )
+        )
     html = run(["git", "show", LOCK["TITAN"] + ":index.html"]).decode()
     rules = html[
         html.index("const TOPIC_RULES =") : html.index("function ruleText(text)")

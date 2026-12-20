@@ -11,7 +11,11 @@ from press import put
 
 def curve(data):
     with pymupdf.open(stream=data, filetype="pdf") as doc:
-        page = next(p for p in doc if "shaded sheet" in p.get_text())
+        page = next(
+            p
+            for p in doc
+            if any(t["type"] == "s" and len(t["items"]) > 100 for t in p.get_drawings())
+        )
         paths = page.get_drawings()
         lines = [p["rect"] for p in paths if p["type"] == "s" and len(p["items"]) == 2]
         x = max(lines, key=lambda r: r.height).x0

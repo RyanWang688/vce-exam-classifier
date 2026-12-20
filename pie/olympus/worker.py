@@ -8,6 +8,22 @@ from pathlib import Path
 sys.path.insert(0, str(Path.cwd() / "engine/src"))
 
 
+def packet(payload, commit):
+    # Only full student PDF bytes reach this interpreter. No filenames, version IDs, or teacher data.
+    from base64 import b64decode
+    from importlib.util import module_from_spec, spec_from_file_location
+
+    spec = spec_from_file_location(
+        "student_reader", Path(__file__).with_name("readback.py")
+    )
+    reader = module_from_spec(spec)
+    spec.loader.exec_module(reader)
+    requests = {}
+    for encoded in payload:
+        requests.update(reader.extract(b64decode(encoded, validate=True)))
+    return [requests, blind(list(requests.values()), commit)]
+
+
 def blind(rows, commit):
     from mie.service.blind_coordinator import IsolatedBlindSolveCoordinator
 
@@ -15,7 +31,20 @@ def blind(rows, commit):
     results = []
     for row in rows:
         try:
-            rec = engine.solve_one(row)
+            import hashlib
+
+            from mie.service.blind_coordinator import BlindSolveRequest
+
+            typed = BlindSolveRequest.model_validate(row)
+            rec = engine.solve_one(typed)
+            canonical = json.dumps(
+                typed.model_dump(mode="json"),
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+            if rec.input_sha256 != hashlib.sha256(canonical).hexdigest():
+                raise ValueError("input hash")
             if not engine.verify_frozen_record(rec):
                 raise ValueError("prediction hash")
             results.append(rec.model_dump(mode="json"))
@@ -64,6 +93,33 @@ def author(mode, data):
             key,
         )
 
+    if mode == "construct":
+        import random
+
+        from mie.synthesis.composable_engine import _build_function_family
+
+        rng = random.Random(data["seed"])
+        pool = []
+        for _ in range(160):
+            v, linear, _, _ = _build_function_family(rng, "linear")
+            w, power, _, _ = _build_function_family(rng, "power")
+            m = int(linear.diff(v))
+            b = int(linear.subs(v, 0))
+            n = int(s.degree(power, w))
+            if 1 <= b <= 6 and 1 <= b + 2 * m <= 8:
+                # Fit a power response with zero baseline after compensating linear drift.
+                gain = s.expand(power - power.diff(w).subs(w, 0) * w)
+                signal = s.cancel(2 * gain / gain.subs(w, 1))
+                for reverse in (False, True):
+                    response = s.expand(
+                        linear.subs(v, 2 - signal if reverse else signal)
+                    )
+                    if s.simplify(signal - 2 * w**n) != 0:
+                        raise ValueError("shape")
+                    pool.append(
+                        [b, m, n, reverse, str(s.integrate(response, (w, 0, 1)))]
+                    )
+        return pool
     if mode == "features":
         from mie.synthesis.titan_priors import extract_student_features
 
@@ -259,4 +315,19 @@ def author(mode, data):
 if __name__ == "__main__":
     mode, commit = sys.argv[1:]
     data = json.load(sys.stdin)
-    print(json.dumps(blind(data, commit) if mode == "blind" else author(mode, data)))
+    if mode == "pdf":
+        result = packet(data, commit)
+    elif mode == "blind":
+        result = blind(data, commit)
+    elif mode == "written":
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "duties", Path(__file__).with_name("duties.py")
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        result = module.execute(data)
+    else:
+        result = author(mode, data)
+    print(json.dumps(result))

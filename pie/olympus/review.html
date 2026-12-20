@@ -32,8 +32,8 @@ async function show(j){
  binding=r.binding;$('details').hidden=false;$('note').value=''
  const req=JSON.parse(j.request);for(let k in req)$(k).value=req[k]
  $('hint').textContent='版本 '+req.seed+' · B4 修订 '+req.variant+' · '+r.binding.slice(0,12)
- $('info').textContent=r.state+'\n选择题结构计算 '+r.claims+'/20\n完整独立验证 '+r.verified+'/120 分\n\nTITAN 分类记录\n'+Object.entries(r.source).map(([k,v])=>k+'  '+v).join('\n')
- $('parts').textContent=r.parts.map(p=>p.id+' · '+p.marks+' 分 · '+p.comparison).join('\n')
+ $('info').textContent=r.state+'\n选择题结构计算 '+r.claims+'/20\n完整独立验证 '+r.verified+'/120 分\n\n书面题局部复算涉及 \u00a0'+r.written+'/100 分，仍需审阅。\n\n'+(r.conformance?r.conformance.titan+' · 相似度检查\n'+JSON.stringify(r.conformance.similarity)+'\n蓝图权重':'历史分类记录')+'\n'+Object.entries(r.source).map(([k,v])=>k+'  '+v).join('\n')
+ $('parts').textContent=r.parts.map(p=>p.id+' · '+p.marks+' 分 · '+p.comparison+' · '+(p.author_status||'待复核')).join('\n')
  $('history').textContent=r.history.map(x=>x.decision+' · '+x.note).join('\n')
  await preview()
 }

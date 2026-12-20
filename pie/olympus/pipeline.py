@@ -21,20 +21,21 @@ from engines import (
     service,
 )
 from press import publish, put
-from readback import extract
 
 
 def code_id():
     return digest({p.name: digest(p.read_bytes()) for p in sorted(HERE.glob("*.py"))})
 
 
-def open_batch(root):
+def open_batch(root, *, integrated=False):
     root.mkdir(parents=True, exist_ok=False)
     from engines import ARCH
 
     package = prepare()
     update = prepare(ARCH)
-    source = author()
+    from knowledge import knowledge
+
+    source = {**knowledge(), "backend": ARCH} if integrated else author()
     meta = {
         "lock": LOCK,
         "package": package,
@@ -77,7 +78,7 @@ def compare(edition, requests, records, root):
                 if got["status"] == "abstained"
                 else "HUMAN_REVIEW"
             )
-            if req["has_figure"]:
+            if req["has_figure"] and not req.get("visual_evidence"):
                 flag = "VISUAL_NOT_TRANSMITTED"
             if qid.startswith("A"):
                 item = edition["mc"][int(qid[1:]) - 1]
@@ -101,6 +102,13 @@ def compare(edition, requests, records, root):
                     "marks": part["marks"],
                     "comparison": flag,
                     "raw": got.get("status"),
+                    "exact": got.get("exact_latex") or got.get("answer_latex", ""),
+                    "units": got.get("units", ""),
+                    "proved": got.get("status") == "solved_verified"
+                    and got.get("self_verification_status") == "proved_correct"
+                    and bool(got.get("steps"))
+                    and result.get("constraint_fidelity_verified") is True
+                    and result.get("overall_status") == "solved_verified",
                     "reason": got.get("abstention_reason")
                     or result.get("abstention_reason")
                     or rec.get("error", ""),
@@ -135,6 +143,10 @@ def stage(root, meta, seed, domain="rates", variant=0):
             "engine": engine,
             "sha": meta["structured_commit"]
             if name == "canonical"
+            else meta["source"].get("ki", {}).get("commit", LOCK[engine])
+            if engine == "TITAN"
+            else meta["structured_commit"]
+            if name == "first response"
             else LOCK[engine]
             if engine != "ATHENA"
             else meta["checkout"],
@@ -182,10 +194,20 @@ def stage(root, meta, seed, domain="rates", variant=0):
         binding == verify_files(root) and edition["figures"]["B1"]["root"] == w,
         "edition drift",
     )
+    if meta.get("arm") == "A":
+        require(
+            binding == verify_files(HOME / "methods-01" / str(seed)),
+            "historical A mismatch",
+        )
     log("publication", "ATHENA", binding)
-    requests = {}
-    for i in [1, 2]:
-        requests.update(extract((root / f"exam{i}-student.pdf").read_bytes()))
+    from base64 import b64encode
+
+    from engines import ARCH
+
+    documents = [
+        b64encode((root / f"exam{i}-student.pdf").read_bytes()).decode() for i in (1, 2)
+    ]
+    requests, records = service("pdf", documents, ARCH)
     require(
         set(requests) == {q["id"] for q in edition["questions"] + edition["mc"]},
         "question mapping",
@@ -198,12 +220,12 @@ def stage(root, meta, seed, domain="rates", variant=0):
         )
     inputs = put(root / "requests.json", requests)
     log("student-only reconstruction", "ATHENA", inputs)
-    records = service("blind", list(requests.values()))
+
     freeze = put(root / "first.json", records)
     log("first response", "NEXUS", freeze)
     require(
         all(
-            rec.get("engine_commit") == LOCK["NEXUS"]
+            rec.get("engine_commit") == ARCH
             and rec.get("isolation_attestation", {}).get("isolation_breach_detected")
             is False
             for rec in records
@@ -228,7 +250,6 @@ def stage(root, meta, seed, domain="rates", variant=0):
         "feasibility": check,
         "structured": checks,
         "parts": rows,
-        "verified_marks": 0,
         "state": "REQUIRES_HUMAN_REVIEW",
         "held": True,
     }
@@ -249,7 +270,14 @@ def stage(root, meta, seed, domain="rates", variant=0):
         "registry inconsistency",
     )
     evidence["archimedes"] = arch
+    from transfer import extend
+
+    extend(root, edition, evidence, requests, records)
     log("canonical", "NEXUS", arch)
+    if "ki" in meta["source"] or meta.get("arm") == "A":
+        from conformance import score
+
+        evidence["conformance"] = score(root, edition, evidence, requests)
     report = put(root / "review.json", evidence)
     log("review", "ATHENA", report)
     return {

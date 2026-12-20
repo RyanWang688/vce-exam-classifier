@@ -11,7 +11,7 @@ from .print_review import require
 
 def recover(data):
     with pymupdf.open(stream=data, filetype="pdf") as doc:
-        pages = [p for p in doc if "graphs show two functions" in p.get_text()]
+        pages = [p for p in doc if sum(r["type"]=="f" and 4<r["rect"].width<5 for r in p.get_drawings())==12]
         require(len(pages) == 1, "expected one paired diagram")
         page = pages[0]
         text = "".join(unicodedata.normalize("NFKC", page.get_text()).split())
