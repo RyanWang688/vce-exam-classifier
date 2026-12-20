@@ -1,8 +1,8 @@
 {
- "built": "2026-12-20T13:56:18Z",
+ "built": "2026-12-20T13:59:42Z",
  "content_policy": "derived structure and statistics only; no protected question text, figures, answers, marking guides or report wording",
  "data_class": "real_derived",
- "data_version": "tki-5975196e91813328",
+ "data_version": "tki-f481c677994055a9",
  "files": {
   "blueprint_priors.json": {
    "bytes": 229285,
@@ -10,7 +10,7 @@
   },
   "curriculum_graph.json": {
    "bytes": 1043338,
-   "sha256": "f6c88aaaab82fa7ea1d0cbf2270f154f81b8d97bfa6b0f4c9f77db87746f3620"
+   "sha256": "5894850b370b475fd3eb0de7adb65c4b1d65b3746596b0b573cd04f4e5758adc"
   },
   "curriculum_profile.json": {
    "bytes": 46739,
@@ -34,11 +34,11 @@
   },
   "papers.json": {
    "bytes": 189811,
-   "sha256": "cfff38b2078eaafaa545cad824ac47522fe1ed0a18cd744a5b9dd7de7662b301"
+   "sha256": "cced4b7aa95c0d8ece1e5439e1814751077df395c14a6d3bcff8007060b18ec8"
   },
   "questions.json": {
-   "bytes": 14129791,
-   "sha256": "77d43d56790347d8d68e13008c97b797acd4ff3ac6eafed5deb9f00fba623bd8"
+   "bytes": 14313617,
+   "sha256": "69ccb4b927876f8f002c8ef3de41682bf4d6cddbcc47414195358785b77b796a"
   },
   "similarity_index.json": {
    "bytes": 4735079,
@@ -53,12 +53,12 @@
   "code_sha256": {
    "build_all.py": "a693b07eb8f8d1da01b675f4df4582b3db6351a1d7e02a70e45c4842630de1ab",
    "common.py": "2cec4906f0b354ff9220c361cf49f960272ba8527fa110851dd6a347de4752a6",
-   "corpus.py": "dc10eb50680d2000c3d6db0b565cd43d6c548df51cbacd022026a4ee0ca67c88",
+   "corpus.py": "8437501f120921a66f91215aab36df89447a498a42e7dd67c4702ae8a2a679c6",
    "curriculum.py": "3afa49eca7b81df440d5cd82d2809dcef93e238d8a2ae5feed3542e06dc12695",
    "knowledge.py": "e0ca891b3676bfc27cb148b9865245979121d8f91c13f2a45d6a5b8d06151630",
    "reports.py": "1006a969917e007ef70a95fdbfc496e5ad035c6f9d03c569e31e626899232c36",
    "service.py": "c652485234462d9bfd1cbf0ba1e70b4b814efca2c72b1549c2b002481905d9eb",
-   "vocab.py": "9d54322821746209264ae1770baa4504cf489792a46e88bc96df4e33137bb241"
+   "vocab.py": "5a9155b2179a78ebdafe965918bd90dde42bcc1fc622f47af69c2972340fbbf5"
   }
  },
  "inputs": {
@@ -499,7 +499,7 @@
     "year": "spec"
    }
   ],
-  "rules": "titan-rules-v6",
+  "rules": "titan-rules-v7",
   "study_design": {
    "document": "VCE Mathematics Study Design 2023-2027",
    "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"

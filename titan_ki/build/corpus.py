@@ -133,6 +133,16 @@ def part_text_usable(text):
     return True
 
 
+GARBAGE3_RX = re.compile(r"\\\(\s*'|\|\|\s*-|![a-z]:|\\\(\s*(?:ii|jj)\s*\\\)")
+
+
+def stem_damaged(stem):
+    """titan-rules-v7: OCR damage in the stem hides the question's set-up even when the parts read cleanly."""
+    t = (stem or "").strip()
+    hits = len(GARBAGE_RX.findall(t)) + len(GARBAGE2_RX.findall(t)) + len(GARBAGE3_RX.findall(t))
+    return hits >= 3 or (hits >= 2 and len(t) < 400)
+
+
 def text_quality(text):
     """Share of garbled OCR fragments per 100 characters (0 = clean)."""
     t = text or ""
@@ -434,7 +444,8 @@ def main():
                             "review_reasons": len(q.get("review_reasons") or []), "confidence": q.get("confidence"),
                             "human_confirmed": bool(q.get("confirmed")),
                             "text_garble_per_100_chars": text_quality(full),
-                            "text_usable": text_quality(full) < 0.5},
+                            "text_usable": text_quality(full) < 0.5 and not stem_damaged(q.get("text")),
+                            "stem_damaged": stem_damaged(q.get("text"))},
                 "observed_facility_from_bank": q.get("facility"),
             }
             qrecs.append(rec)

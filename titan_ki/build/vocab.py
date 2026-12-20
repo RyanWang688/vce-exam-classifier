@@ -8,7 +8,7 @@ as human-verified.
 
 import re
 
-RULES_VERSION = "titan-rules-v6"
+RULES_VERSION = "titan-rules-v7"
 
 # Mathematical objects. Order is irrelevant; a text can carry several.
 OBJECTS = {
