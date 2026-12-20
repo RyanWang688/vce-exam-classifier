@@ -79,7 +79,8 @@ def aos_of(subject, topic):
 
 SYM = r"([a-zA-Z])(?:_\{?([A-Za-z0-9]+)\}?)?"
 DEF_RX = re.compile(r"\b(?:let|suppose|consider|define|defined)\s+(?:the\s+\w+\s+)?\\?\(?\s*" + SYM + r"\s*(?:\\\)|\\left|\(|:|=|\s+be\b|\s+is\b)", re.I)
-FUNC_DEF_RX = re.compile(r"(?<![A-Za-z\\])" + SYM + r"\s*(?:\\left)?\(\s*[a-z]\s*(?:\\right)?\)\s*=")
+FUNC_DEF_RX = re.compile(r"(?<![A-Za-z\\])" + SYM + r"\s*(?:\\left)?\(\s*([a-z])\s*(?:\\right)?\)\s*=")
+OPENER_RX = re.compile(r"^\s*(?!(?:find|show|hence|state|determine|calculate|evaluate|sketch|explain|write|give|solve|use|verify|prove|express|what|how|which|is|does|can)\b)[A-Z\\(]", re.I)
 SHOW_RX = re.compile(r"show that[^.]*?\\?\(?\s*(?:\\displaystyle\s*)?" + SYM + r"\s*=", re.I)
 REF_RX = re.compile(r"(?:part|question)\s*\(?([a-h])\)?(?:\s*\(?\.?\s*([ivx]+)\)?)?|your answer (?:to|from|in) (?:part|question)|answer (?:to|from|in) (?:part|question)|previous part|from (?:the )?(?:previous|above)|found (?:above|in part)", re.I)
 HENCE_RX = re.compile(r"(?:^|[.?]\s+)hence\b|^\s*\\?\(?\s*hence", re.I)
@@ -97,6 +98,13 @@ def _uses(sym, sub, txt):
     return re.search(r"(?<![A-Za-z\\])" + pat, txt) is not None
 
 
+def _parent_text(parts, label):
+    if not label or "." not in label:
+        return ""
+    head = label.split(".")[0]
+    return next((p.get("text") or "" for p in parts if p.get("label") == head), "")
+
+
 def dependency_graph(stem, parts):
     """Computable part dependency graph (titan-rules-v2). Nodes: 'stem' and part labels.
 
@@ -109,6 +117,9 @@ def dependency_graph(stem, parts):
     edges = []
     defined = {}
     introduced = {}
+    stem_syms = {(m.group(1), m.group(2)) for m in DEF_RX.finditer(stem or "")} | \
+        {(m.group(1), m.group(2)) for m in FUNC_DEF_RX.finditer(stem or "")}
+    opener = None
     for k, p in enumerate(parts):
         lab, txt = p["label"], p.get("text") or ""
         if stem and stem.strip():
@@ -131,9 +142,21 @@ def dependency_graph(stem, parts):
         for (sym, sub), (src, kind) in list(defined.items()):
             if src not in (lab, lab.split(".")[0]) and _uses(sym, sub, txt):
                 edges.append([src, lab, kind])
+        # Segment context (v3): a letter part that opens with new information (a declarative sentence
+        # before its question) governs the following letter parts until the next such part.
+        top = "." not in lab
+        opens = top and OPENER_RX.search(txt) and len(re.findall(r"[.?](?:\s|$)", txt)) >= 2
+        if top and opener and not opens and not refs:
+            edges.append([opener, lab, "segment_context"])
+        if opens:
+            opener = lab
         new = [(m.group(1), m.group(2)) for m in DEF_RX.finditer(txt)]
+        # f(k)=0 is an equation, not a definition: the argument must appear on the right-hand side,
+        # and symbols already defined in the stem are not redefined by a part.
         new += [(m.group(1), m.group(2)) for m in FUNC_DEF_RX.finditer(txt)
-                if (m.group(1), m.group(2)) not in new and m.group(1) not in "xyXY" and (m.group(1), m.group(2)) not in defined]
+                if (m.group(1), m.group(2)) not in new and m.group(1) not in "xyXY" and (m.group(1), m.group(2)) not in defined
+                and (m.group(1), m.group(2)) not in stem_syms and re.search(r"\b" + re.escape(m.group(3)) + r"\b", txt[m.end():m.end() + 60])]
+        new = [k for k in new if k not in stem_syms]
         if new:
             introduced[lab] = len(new)
             for key in new:
@@ -148,7 +171,7 @@ def dependency_graph(stem, parts):
             uniq.append(e)
     depth = {n: 0 for n in nodes}
     for a2, b2, t in uniq:
-        if t not in ("context", "sub_context"):
+        if t not in ("context", "sub_context", "segment_context"):
             depth[b2] = max(depth[b2], depth.get(a2, 0) + 1)
     dependent = {b2 for a2, b2, t in uniq if t not in ("context", "sub_context")}
     return {
@@ -156,7 +179,7 @@ def dependency_graph(stem, parts):
         "longest_chain": max(depth.values()) if depth else 0,
         "no_detected_dependency": [x for x in labels if x not in dependent],
         "parts_introducing_objects": introduced,
-        "method": "titan-dependency-rules-v2",
+        "method": "titan-dependency-rules-v3",
         "semantics": "edges are a high-precision lower bound (measured recall about 0.3); a missing edge is not evidence of independence",
     }
 
@@ -264,7 +287,8 @@ def main():
                 "cognitive": cog,
                 "parts": [{"label": x.get("label"), "marks": x.get("marks"), "topic": x.get("topic"),
                            "area_of_study": aos_of(subj, x.get("topic")) if subj in ("MM", "SM", "GM") else None,
-                           "math_objects": vocab.objects(x.get("text")), "tasks": vocab.tasks(x.get("text")),
+                           "math_objects": vocab.part_objects(q.get("text"), _parent_text(parts, x.get("label")), x.get("text")),
+                           "tasks": vocab.tasks(x.get("text")),
                            "cues": vocab.cues(x.get("text"))} for x in parts],
                 "dependency": dependency_graph(q.get("text"), parts) if parts else None,
                 "visual": visual_roles(full, q.get("figures") or [], parts),

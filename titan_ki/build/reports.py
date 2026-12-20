@@ -108,6 +108,7 @@ def parse_report(path):
                 distract = sorted((v for k, v in pct.items() if k != ans), reverse=True)
                 key = ("A", r[0].strip(), "")
                 items[key] = {"type": "mc", "facility": round(pct[ans] / 100, 4), "n_options": len(pct),
+                              "facility_method": "keyed_option_share", "pct_sum": round(sum(pct.values()) + (na or 0), 2),
                               "distractor_shares_desc": [round(x / 100, 4) for x in distract],
                               "no_response_share": None if na is None else round(na / 100, 4),
                               "source_table": idx}
@@ -125,8 +126,22 @@ def parse_report(path):
             except ValueError:
                 continue
             mx = max(marks)
+            tot = sum(dist)
+            dist_mean = sum(m * d for m, d in zip(marks, dist)) / tot if tot else None
+            complete = abs(tot - 100) <= 2 and len(marks) == mx + 1
+            f_dist = round(dist_mean / mx, 4) if (mx and complete) else None
+            f_off = round(avg / mx, 4) if mx else None
+            # Published average is given to 0.1 (error <= 0.05); each percentage to 1 (error <= 0.5 points).
+            bound = 0.05 + 0.005 * sum(marks) + (abs(tot - 100) * mx / 100 if tot else 0)
+            gap = None if dist_mean is None else round(dist_mean - avg, 4)
             items[cur].update({"type": "cr", "max_mark": mx, "mean_mark": avg,
-                               "facility": round(avg / mx, 4) if mx else None,
+                               "facility": f_dist if f_dist is not None else f_off,
+                               "facility_method": "distribution" if f_dist is not None else "official_mean",
+                               "facility_from_distribution": f_dist, "facility_from_official_mean": f_off,
+                               "mean_from_distribution": None if dist_mean is None else round(dist_mean, 4),
+                               "pct_sum": round(tot, 2), "distribution_complete": complete,
+                               "mean_gap_distribution_minus_official": gap, "rounding_bound": round(bound, 4),
+                               "within_rounding": None if gap is None else abs(gap) <= bound + 1e-9,
                                "mark_distribution_pct": dict(zip(map(str, marks), dist)), "source_table": idx})
     return items, mechs
 
@@ -181,11 +196,14 @@ def main():
             if target is None and "." in lab and qmap.get((sec, num, lab.split(".")[0])):
                 # Parse merged the first roman sub-part into its letter part.
                 target, link = qmap[(sec, num, lab.split(".")[0])], "parent_part_fallback"
+            bank_marks = None
             if isinstance(target, tuple):
                 qid = target[0]["id"] + ":" + target[1]["label"]
                 pos = target[0]["question_number"]
+                bank_marks = target[1].get("marks")
             elif target:
                 qid, pos = target["id"], target["question_number"]
+                bank_marks = target.get("marks")
             else:
                 qid, pos = None, num
                 unmatched.append({"report": r["file"], "item": f"{sec}{num}{lab}"})
@@ -194,7 +212,15 @@ def main():
                 "item_id": qid, "paper": paper["sha"], "report_item": f"{'Section A ' if sec == 'A' else ''}Q{num}{lab}",
                 "subject": r["subject"], "year": int(r["year"]), "exam": r["exam"], "sitting": r["sitting"],
                 "evidence_source": "vcaa_examination_report", "population": "all VCE candidates sitting this examination",
-                "observed_facility": it["facility"], "mean_mark": it.get("mean_mark"), "max_mark": it.get("max_mark", 1),
+                "observed_facility": it["facility"], "facility_method": it.get("facility_method"),
+                "facility_from_distribution": it.get("facility_from_distribution"),
+                "facility_from_official_mean": it.get("facility_from_official_mean"),
+                "official_mean_mark": it.get("mean_mark"), "mean_from_distribution": it.get("mean_from_distribution"),
+                "pct_sum": it.get("pct_sum"), "distribution_complete": it.get("distribution_complete"),
+                "mean_gap_distribution_minus_official": it.get("mean_gap_distribution_minus_official"),
+                "rounding_bound": it.get("rounding_bound"), "within_rounding": it.get("within_rounding"),
+                "mean_mark": it.get("mean_mark"), "max_mark": it.get("max_mark", 1),
+                "bank_marks": bank_marks, "marks_agree": None if bank_marks is None else bank_marks == it.get("max_mark", 1),
                 "mark_distribution_pct": it.get("mark_distribution_pct"),
                 "mc_distractor_shares_desc": it.get("distractor_shares_desc"), "mc_no_response_share": it.get("no_response_share"),
                 "sample_size": None, "observed_discrimination": None,
@@ -202,7 +228,13 @@ def main():
                                    "observed_discrimination": "requires student-level responses; reports publish only marginal distributions"},
                 "item_position": pos, "locator": {"report_sha256": digest, "body_index": it.get("source_table")},
                 "link": link if qid else "unlinked",
-                "confidence": "high" if qid and link == "exact" else "medium",
+                "match": ("none" if not qid else "exact" if link == "exact" and bank_marks == it.get("max_mark", 1)
+                          else "medium"),
+                "match_rule": ("no Dev item with this question/part label" if not qid else
+                               "label match and bank marks equal report maximum" if link == "exact" and bank_marks == it.get("max_mark", 1)
+                               else "parent-part fallback" if link != "exact" else
+                               "label match but bank marks missing or differ from report maximum"),
+                "confidence": "none" if not qid else "high" if link == "exact" and bank_marks == it.get("max_mark", 1) else "medium",
             })
         for m in mechs:
             sec, num, lab = m["item"]
@@ -218,7 +250,10 @@ def main():
                     "items_linked": linked, "mechanism_statements": len(mechs)})
         sources.append(src)
     out = {"schema": "titan-ki/difficulty-evidence/v1", "sources": sources, "items": evidence, "unmatched_items": unmatched,
-           "notes": ["observed_facility = mean mark / max mark (constructed response) or proportion choosing the keyed option (MC).",
+           "notes": ["observed_facility = mean of the published mark distribution / max mark when the distribution is complete "
+                     "(constructed response; official average kept in facility_from_official_mean), or proportion choosing the keyed option (MC).",
+                     "within_rounding = |distribution mean - official average| <= 0.05 + 0.005*sum(marks) + |sum% - 100|*max/100. "
+                     "Gaps beyond this cannot come from rounding of the published figures; both values are kept.",
                      "Correct-answer letters, answers and report wording are not stored.",
                      "No sample sizes or item-level discrimination are published; they are null with missing_reason."]}
     print(write_json("difficulty_evidence.json", out))

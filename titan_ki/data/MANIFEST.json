@@ -1,24 +1,24 @@
 {
- "built": "2026-12-20T05:48:01Z",
+ "built": "2026-12-20T10:58:51Z",
  "content_policy": "derived structure and statistics only; no protected question text, figures, answers, marking guides or report wording",
  "data_class": "real_derived",
- "data_version": "tki-227416690a928238",
+ "data_version": "tki-9c8eb07a118fbe68",
  "files": {
   "blueprint_priors.json": {
-   "bytes": 229229,
-   "sha256": "cb338b9009d44a48f1a60fa7aaa4fab274c5b5e789ff9908364a52edcb4a7469"
+   "bytes": 229289,
+   "sha256": "2a10265cc738f1308569e7d85134e51901398fdd00e71ddfdfc0bc6a25a8d702"
   },
   "curriculum_graph.json": {
-   "bytes": 1049496,
-   "sha256": "d0d80170b355c07c58167014d7722a7ea8d7e7517c484d4834ff3004080fce7d"
+   "bytes": 1038435,
+   "sha256": "839cff1197f8134a09618424055a6cdbac3c034307d1968900e9cdcb9d94867b"
   },
   "curriculum_profile.json": {
-   "bytes": 47078,
-   "sha256": "98acb6a6886e0e3ee3b13e1426e251b65b4e2b6107e1cfaf362323755aabb5c3"
+   "bytes": 46301,
+   "sha256": "25ec918983efa6c8fd3f40bd76f7e519bc55d1221cb12d1a86f26e9221b90b64"
   },
   "difficulty_evidence.json": {
-   "bytes": 1628015,
-   "sha256": "801dcf84e1c604504e5cc39d75e776cb05ef267555fb439038db8722e37a30ad"
+   "bytes": 2091990,
+   "sha256": "9efa3aa547c85b5b4472f3623019df9edd69d33ed1d4965f1195e473e9d7b458"
   },
   "marking_patterns.json": {
    "bytes": 1196,
@@ -29,16 +29,16 @@
    "sha256": "05b65e592164a9a58e5405e3046b215afdd0770b9f56d7a3d3808c913e92b34b"
   },
   "misconception_patterns.json": {
-   "bytes": 62528,
-   "sha256": "c2199b43b5bceac0ea630901e71b1544bb4a165a54cbd4d11fc1be6ed8039ea7"
+   "bytes": 62333,
+   "sha256": "7de57479808427f357bfcb5341e22adfbb238d9bde5ef2f83133520c10abd366"
   },
   "papers.json": {
    "bytes": 189811,
-   "sha256": "0c6f8952272ef23cbbf13bd06fbe43411e4a2a34372c6f210599282e03991992"
+   "sha256": "bc487072680f4a81d126d9d6aa8f72e4d0f3f3bb765be15dc830eb2285bfac20"
   },
   "questions.json": {
-   "bytes": 13493385,
-   "sha256": "9bc2e5b157788c5277ebc1131bb77b3c1b5a4635aad7c8fe70bb1ca30fb53876"
+   "bytes": 13644736,
+   "sha256": "093df16a66c5b736b5848a6af5314a725681f3a436b509d60a5b3cf16dd98b7a"
   },
   "similarity_index.json": {
    "bytes": 4735038,
@@ -53,12 +53,12 @@
   "code_sha256": {
    "build_all.py": "a693b07eb8f8d1da01b675f4df4582b3db6351a1d7e02a70e45c4842630de1ab",
    "common.py": "2cec4906f0b354ff9220c361cf49f960272ba8527fa110851dd6a347de4752a6",
-   "corpus.py": "8fa53d1ca11279702ac7baf0ce46eac14ba7decb6717b5ff572d95391c808faf",
+   "corpus.py": "fc601030092ab6cde94c4b943698383ce79742befe7b68f3fc5b381de389ea56",
    "curriculum.py": "3afa49eca7b81df440d5cd82d2809dcef93e238d8a2ae5feed3542e06dc12695",
    "knowledge.py": "e0ca891b3676bfc27cb148b9865245979121d8f91c13f2a45d6a5b8d06151630",
-   "reports.py": "c3268ba031772052eeb566e62fc05bded17f64ae167328b2a1903ddbd5ba5862",
-   "service.py": "8edd75db640cd5af8c7e4594da9d93f8ac4cfe94501775e5b9fb28e547683327",
-   "vocab.py": "ff1760290cd4ed2eec87113d4d3a60984972b09deffe5b2629ebd75d4eb7a4fb"
+   "reports.py": "1006a969917e007ef70a95fdbfc496e5ad035c6f9d03c569e31e626899232c36",
+   "service.py": "56f68702119e79d0caf28ed593e21727ce8532d7ea0641b95e631d0bf71f6aef",
+   "vocab.py": "84d16f7aec38c5491ee564acfc0970b9f4fee9e21390613eff5b1e56cbab9f48"
   }
  },
  "inputs": {
@@ -499,7 +499,7 @@
     "year": "spec"
    }
   ],
-  "rules": "titan-rules-v1",
+  "rules": "titan-rules-v3",
   "study_design": {
    "document": "VCE Mathematics Study Design 2023-2027",
    "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"

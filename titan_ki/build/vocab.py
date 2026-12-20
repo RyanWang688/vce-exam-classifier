@@ -8,30 +8,30 @@ as human-verified.
 
 import re
 
-RULES_VERSION = "titan-rules-v1"
+RULES_VERSION = "titan-rules-v3"
 
 # Mathematical objects. Order is irrelevant; a text can carry several.
 OBJECTS = {
-    "polynomial": r"polynomial|cubic|quartic|quadratic|x\^\{?[2-4]\}?|degree [2-4n]",
+    "polynomial": r"polynomial|cubic|quartic|quadratic|parabola|x\^\{?[2-4]\}?|\)\^\{?[2-4]\}?(?![0-9])|degree [2-4n]",
     "power_function": r"power function|x\^\{?-|\\sqrt|x\^\{?\\frac|\\frac\{1\}\{x",
     "exponential": r"exponential|e\^\{|\\mathrm\{e\}\^|\be\^|\\exp",
     "logarithmic": r"logarithm|\\log|log_?e|\bln\b",
     "circular": r"circular function|\\sin|\\cos|\\tan|\bsin\b|\bcos\b|\btan\b|period|amplitude",
     "piecewise": r"piecewise|hybrid|\\begin\{cases\}",
-    "composite": r"composite|composition|\\circ|f\(g\(|g\(f\(",
+    "composite": r"composite|composition|(?<!\^\{)(?<!\^)\\circ\b|f\(g\(|g\(f\(",
     "inverse_function": r"inverse function|inverse relation|\^\{-1\}|\\text\{-1\}|f\^-1",
     "transformation": r"transformation|dilat|reflect|translat|\bmaps?\b.*onto",
     "derivative": r"derivative|differentiat|\\frac\{d|f'|f\^\{\\prime|gradient|rate of change|tangent|stationary|inflection",
-    "antiderivative_integral": r"anti-?derivative|anti-?differentiat|integra|\\int|area (under|between|of the region|bounded)|trapezium",
+    "antiderivative_integral": r"anti-?derivative|anti-?differentiat|integra|\\int|area (under|between|of the region|bounded)|trapezium rule|trapezoidal|distance travelled",
     "optimisation": r"maximum|minimum|maximi[sz]e|minimi[sz]e|optimi[sz]",
     "equation_solving": r"\bsolve\b|solution|simultaneous|literal equation|newton'?s method",
     "discrete_rv": r"discrete random variable|probability (mass )?function|\\Pr\(X *=|Pr\(X *=|probability distribution table",
     "binomial": r"binomial|bernoulli|\\mathrm\{Bi\}|\bBi\(",
     "continuous_rv": r"probability density|density function|continuous random variable",
-    "normal_distribution": r"normal(ly)? distribut|\bN\(|standard normal|\\mathrm\{N\}",
+    "normal_distribution": r"normal(ly)? distribut|(?-i:(?<![A-Za-z\\])N\s*\(\s*-?[0-9a-z\\])|standard normal|\\mathrm\{N\}\s*\\?\(|normal random|normal approximation",
     "sample_proportion": r"sample proportion|\\hat\{p\}|\\hat\{P\}|confidence interval|population proportion",
     "conditional_probability": r"conditional|given that|\\mid|Pr\s*\([^)]*\|",
-    "expectation_variance": r"mean|expected value|\\mathrm\{E\}\(|E\(X\)|variance|standard deviation|\\operatorname\{Var\}|Var\(",
+    "expectation_variance": r"\bmean\b|expected value|\\mathrm\{E\}\(|E\(X\)|variance|standard deviation|\\operatorname\{Var\}|Var\(",
     "set_logic_algebra": r"exponent law|logarithm law|index law|simplif",
     "average_value": r"average value|average rate",
     "vectors": r"vector|\\underset\{\\sim\}|\\tilde|\\mathbf\{[ijk]\}|scalar product|dot product",
@@ -41,7 +41,7 @@ OBJECTS = {
     "proof_logic": r"\bprove\b|proof|contrapositive|counter-?example|induction|for all|there exists",
     "matrices": r"matri(x|ces)|\\begin\{(b|p)matrix\}|transition",
     "recurrence_finance": r"recurrence|depreciat|interest|annuit|loan|perpetuit|amorti",
-    "networks_graphs": r"network|vertices|vertex|edges|spanning tree|eulerian|hamiltonian|critical path",
+    "networks_graphs": r"network|spanning tree|eulerian|hamiltonian|critical path|\bedges?\b.{0,80}\bvert(ex|ices)\b|\bvert(ex|ices)\b.{0,80}\bedges?\b",
     "data_statistics": r"scatterplot|regression|correlation|boxplot|histogram|time series|median|interquartile|residual",
 }
 
@@ -87,6 +87,19 @@ def _rx(group, key):
 
 def objects(text):
     return sorted(k for k in OBJECTS if _rx("o", k).search(text or ""))
+
+
+# Objects a stem sets up and its parts work on (functions, distributions, vectors ...). Operations
+# (derivative, integral, solving, optimising ...) are taken from the part's own wording only.
+ENTITY = {"polynomial", "power_function", "exponential", "logarithmic", "circular", "piecewise", "composite",
+          "inverse_function", "discrete_rv", "binomial", "continuous_rv", "normal_distribution", "sample_proportion",
+          "vectors", "complex_numbers", "differential_equation", "kinematics", "matrices", "recurrence_finance",
+          "networks_graphs", "data_statistics"}
+
+
+def part_objects(stem, parent, part):
+    """Leaf-part objects (titan-rules-v3): own wording + parent part + entities set up by the stem."""
+    return sorted(set(objects(part)) | set(objects(parent)) | (ENTITY & set(objects(stem))))
 
 
 def tasks(text):

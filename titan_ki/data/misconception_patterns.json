@@ -215,6 +215,10 @@
      43
     ],
     [
+     "polynomial",
+     35
+    ],
+    [
      "antiderivative_integral",
      29
     ],
@@ -225,10 +229,6 @@
     [
      "transformation",
      28
-    ],
-    [
-     "polynomial",
-     27
     ]
    ],
    "years": [
@@ -340,7 +340,7 @@
     ],
     [
      "polynomial",
-     14
+     15
     ],
     [
      "transformation",
@@ -392,18 +392,18 @@
     ],
     [
      "antiderivative_integral",
-     13
+     15
     ],
     [
      "power_function",
      13
     ],
     [
-     "inverse_function",
-     9
+     "polynomial",
+     12
     ],
     [
-     "vectors",
+     "inverse_function",
      9
     ]
    ],
@@ -449,6 +449,10 @@
      15
     ],
     [
+     "polynomial",
+     14
+    ],
+    [
      "optimisation",
      14
     ],
@@ -458,10 +462,6 @@
     ],
     [
      "exponential",
-     10
-    ],
-    [
-     "polynomial",
      10
     ]
    ],
@@ -560,11 +560,11 @@
      17
     ],
     [
-     "derivative",
-     8
+     "polynomial",
+     10
     ],
     [
-     "polynomial",
+     "derivative",
      8
     ],
     [
@@ -685,11 +685,11 @@
      3
     ],
     [
-     "networks_graphs",
+     "optimisation",
      3
     ],
     [
-     "optimisation",
+     "exponential",
      3
     ]
    ],
@@ -837,6 +837,10 @@
    "subject": "MM",
    "top_objects": [
     [
+     "polynomial",
+     9
+    ],
+    [
      "equation_solving",
      8
     ],
@@ -854,10 +858,6 @@
     ],
     [
      "continuous_rv",
-     5
-    ],
-    [
-     "piecewise",
      5
     ]
    ],
@@ -909,12 +909,12 @@
      6
     ],
     [
-     "expectation_variance",
-     5
+     "polynomial",
+     6
     ],
     [
-     "proof_logic",
-     4
+     "expectation_variance",
+     5
     ]
    ],
    "years": [
@@ -1026,7 +1026,7 @@
     ],
     [
      "polynomial",
-     3
+     4
     ],
     [
      "equation_solving",
@@ -1077,15 +1077,15 @@
      6
     ],
     [
+     "normal_distribution",
+     5
+    ],
+    [
      "antiderivative_integral",
      5
     ],
     [
      "conditional_probability",
-     4
-    ],
-    [
-     "sample_proportion",
      4
     ]
    ],
@@ -1244,7 +1244,7 @@
     ],
     [
      "polynomial",
-     3
+     5
     ],
     [
      "derivative",
@@ -1295,19 +1295,19 @@
    "subject": "SM",
    "top_objects": [
     [
-     "normal_distribution",
-     5
-    ],
-    [
      "expectation_variance",
      4
     ],
     [
-     "circular",
-     2
+     "normal_distribution",
+     4
     ],
     [
-     "composite",
+     "polynomial",
+     3
+    ],
+    [
+     "circular",
      2
     ],
     [
@@ -1408,6 +1408,10 @@
      4
     ],
     [
+     "polynomial",
+     4
+    ],
+    [
      "optimisation",
      3
     ],
@@ -1421,10 +1425,6 @@
     ],
     [
      "piecewise",
-     2
-    ],
-    [
-     "polynomial",
      2
     ]
    ],
@@ -1461,11 +1461,15 @@
    "subject": "SM",
    "top_objects": [
     [
-     "normal_distribution",
-     4
+     "expectation_variance",
+     3
     ],
     [
-     "expectation_variance",
+     "normal_distribution",
+     3
+    ],
+    [
+     "polynomial",
      3
     ],
     [
@@ -1474,10 +1478,6 @@
     ],
     [
      "antiderivative_integral",
-     2
-    ],
-    [
-     "polynomial",
      2
     ],
     [
@@ -1529,10 +1529,6 @@
     [
      "exponential",
      2
-    ],
-    [
-     "composite",
-     1
     ],
     [
      "circular",
@@ -1742,6 +1738,10 @@
      4
     ],
     [
+     "normal_distribution",
+     3
+    ],
+    [
      "sample_proportion",
      3
     ],
@@ -1751,10 +1751,6 @@
     ],
     [
      "piecewise",
-     2
-    ],
-    [
-     "optimisation",
      2
     ]
    ],
@@ -1845,16 +1841,16 @@
    "subject": "MM",
    "top_objects": [
     [
+     "polynomial",
+     3
+    ],
+    [
      "antiderivative_integral",
      3
     ],
     [
      "power_function",
      3
-    ],
-    [
-     "polynomial",
-     2
     ],
     [
      "derivative",
@@ -1905,15 +1901,15 @@
      5
     ],
     [
+     "polynomial",
+     4
+    ],
+    [
      "exponential",
      3
     ],
     [
      "logarithmic",
-     3
-    ],
-    [
-     "polynomial",
      3
     ],
     [
@@ -2060,7 +2056,7 @@
     ],
     [
      "expectation_variance",
-     3
+     2
     ],
     [
      "normal_distribution",
@@ -2071,11 +2067,11 @@
      1
     ],
     [
-     "composite",
+     "recurrence_finance",
      1
     ],
     [
-     "recurrence_finance",
+     "optimisation",
      1
     ]
    ],
@@ -2120,15 +2116,15 @@
      1
     ],
     [
+     "normal_distribution",
+     1
+    ],
+    [
      "sample_proportion",
      1
     ],
     [
      "average_value",
-     1
-    ],
-    [
-     "circular",
      1
     ]
    ],
@@ -2168,6 +2164,10 @@
      2
     ],
     [
+     "polynomial",
+     2
+    ],
+    [
      "power_function",
      2
     ],
@@ -2177,10 +2177,6 @@
     ],
     [
      "circular",
-     1
-    ],
-    [
-     "optimisation",
      1
     ]
    ],
@@ -2226,15 +2222,15 @@
      1
     ],
     [
-     "composite",
-     1
-    ],
-    [
      "inverse_function",
      1
     ],
     [
      "kinematics",
+     1
+    ],
+    [
+     "exponential",
      1
     ]
    ],
@@ -2278,15 +2274,15 @@
      1
     ],
     [
-     "composite",
-     1
-    ],
-    [
      "inverse_function",
      1
     ],
     [
      "kinematics",
+     1
+    ],
+    [
+     "power_function",
      1
     ]
    ],
@@ -2373,10 +2369,6 @@
      3
     ],
     [
-     "composite",
-     2
-    ],
-    [
      "networks_graphs",
      1
     ],
@@ -2416,11 +2408,11 @@
    "subject": "SM",
    "top_objects": [
     [
-     "antiderivative_integral",
-     2
+     "polynomial",
+     3
     ],
     [
-     "polynomial",
+     "antiderivative_integral",
      2
     ],
     [
@@ -2523,19 +2515,15 @@
      1
     ],
     [
-     "networks_graphs",
-     1
-    ],
-    [
-     "normal_distribution",
-     1
-    ],
-    [
      "power_function",
      1
     ],
     [
      "derivative",
+     1
+    ],
+    [
+     "exponential",
      1
     ]
    ],
@@ -2567,7 +2555,7 @@
      2
     ],
     [
-     "networks_graphs",
+     "antiderivative_integral",
      1
     ],
     [
@@ -2798,10 +2786,6 @@
      2
     ],
     [
-     "composite",
-     1
-    ],
-    [
      "recurrence_finance",
      1
     ]
@@ -2834,11 +2818,11 @@
      2
     ],
     [
-     "expectation_variance",
-     2
+     "matrices",
+     1
     ],
     [
-     "matrices",
+     "expectation_variance",
      1
     ],
     [
@@ -2875,7 +2859,7 @@
     ],
     [
      "expectation_variance",
-     3
+     2
     ],
     [
      "optimisation",
@@ -3090,14 +3074,6 @@
      1
     ],
     [
-     "networks_graphs",
-     1
-    ],
-    [
-     "normal_distribution",
-     1
-    ],
-    [
      "power_function",
      1
     ],
@@ -3107,6 +3083,10 @@
     ],
     [
      "derivative",
+     1
+    ],
+    [
+     "exponential",
      1
     ]
    ],
@@ -3166,7 +3146,7 @@
     ],
     [
      "expectation_variance",
-     2
+     1
     ],
     [
      "optimisation",
@@ -3296,7 +3276,12 @@
    "method": "titan-report-rules-v1",
    "statements": 1,
    "subject": "SM",
-   "top_objects": [],
+   "top_objects": [
+    [
+     "polynomial",
+     1
+    ]
+   ],
    "years": [
     2024
    ]
@@ -3344,10 +3329,6 @@
    "statements": 1,
    "subject": "GM",
    "top_objects": [
-    [
-     "composite",
-     1
-    ],
     [
      "data_statistics",
      1

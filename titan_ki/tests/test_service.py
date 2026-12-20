@@ -143,7 +143,7 @@ class Knowledge(unittest.TestCase):
             for a, b, t in g["edges"]:
                 self.assertIn(a, labels)
                 self.assertIn(b, labels)
-                self.assertIn(t, {"context", "sub_context", "explicit_reference", "hence", "provides_result", "uses_definition"})
+                self.assertIn(t, {"context", "sub_context", "segment_context", "explicit_reference", "hence", "provides_result", "uses_definition"})
 
     def test_out_of_scope_object_is_flagged(self):
         r = service.call("get_curriculum_constraints", {"subject": "MM", "exam": "1", "math_objects": ["derivative", "complex_numbers"]})["result"]

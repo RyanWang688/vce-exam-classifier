@@ -10,6 +10,7 @@ writes anything. Outputs are derived structure and statistics only: no
 protected question text, figures, answers or report wording.
 """
 
+import collections
 import hashlib
 import json
 import os
@@ -262,18 +263,20 @@ def get_difficulty_evidence(request):
     exam = request.get("exam")
     item = request.get("item_id")
     aos = request.get("area_of_study")
+    match = _req(request, "match", None, ["exact", "medium", "none"])
     rows = [it for it in d["items"] if it["subject"] == subj and (not exam or it["exam"] == exam)
             and (not item or (it["item_id"] or "").startswith(item))
+            and (not match or it.get("match") == match)
             and (not aos or (it.get("features") or {}).get("area_of_study") == aos)]
     missing = [{"field": "observed_discrimination", "reason": "requires student-level responses; not published"},
                {"field": "sample_size", "reason": "not published in VCAA examination reports"}]
-    if subj != "MM":
-        missing.append({"field": "items", "reason": f"{subj} reports partly unavailable (download rate-limited); see sources"})
     used = [s for s in d["sources"] if s.get("status") == "used" and s["subject"] == subj]
     nht = [s["report"] for s in used if s["sitting"] == "nht" and not s.get("items_parsed")]
     if nht:
         missing.append({"field": "nht_sittings", "reason": "NHT reports publish no score statistics", "reports": nht})
-    return {"items": rows[: int(request.get("limit", 500))], "total_items": len(rows), "aggregates": d.get("aggregates"),
+    counts = {k: sum(1 for it in rows if it.get("match") == k) for k in ("exact", "medium", "none")}
+    return {"items": rows[: int(request.get("limit", 500))], "total_items": len(rows), "match_counts": counts,
+            "aggregates": d.get("aggregates"),
             "evidence_types": {"vcaa_examination_report": "population marginal statistics (real student performance)"},
             "not_included": ["model-predicted difficulty (NEXUS)", "target difficulty (ATHENA)", "teacher ratings"],
             "notes": d["notes"]}, missing, [{"report": s["report"], "sha256": s["sha256"], "url": s["url"]} for s in used]
@@ -364,6 +367,102 @@ def check_source_similarity(request):
 
 
 # ---------------------------------------------------------------- provenance
+# ---------------------------------------------------------------- structure retrieval
+def _structure(q):
+    """Text-free structural description of a real item (what a writer can reuse without copying)."""
+    deps = sorted({e[2] for e in (q.get("dependency") or {}).get("edges", []) if e[2] not in ("context", "sub_context")})
+    labels = [p["label"] for p in q["parts"]]
+    leaves = [p for p in q["parts"] if not any(o != p["label"] and o.startswith(p["label"] + ".") for o in labels)]
+    flags = sorted(k for k, v in q["cognitive"].items() if v is True)
+    core = {
+        "question_type": q["question_type"], "marks": q["marks"],
+        "math_objects": sorted(q["math_objects"]),
+        "part_sequence": [{"marks": p.get("marks"), "tasks": p.get("tasks", []), "objects": p.get("math_objects", [])} for p in leaves],
+        "dependency_types": deps, "cues": sorted(q["cues"]), "figure": q["visual"]["figure_count"] > 0,
+        "cognitive_features": flags,
+    }
+    key = json.dumps([core["question_type"], core["math_objects"], [x["tasks"] for x in core["part_sequence"]],
+                      core["dependency_types"], "context" in core["cues"], core["figure"]], sort_keys=True)
+    core["structure_id"] = "ts:" + hashlib.sha256(key.encode()).hexdigest()[:12]
+    core["combination_id"] = "tc:" + hashlib.sha256(json.dumps([core["math_objects"], "context" in core["cues"],
+                                                                core["figure"], q["question_type"] == "multiple choice"]).encode()).hexdigest()[:12]
+    return core
+
+
+def _jac(a, b):
+    a, b = set(a), set(b)
+    return len(a & b) / len(a | b) if a | b else 1.0
+
+
+def suggest_question_structures(request):
+    """Diverse, real (attested) structures for a family, excluding combinations a writer already used."""
+    n = int(request.get("n", 8))
+    if not 1 <= n <= 50:
+        raise ServiceError("bad_request", "n must be 1..50")
+    rows = _filter_questions(dict(request, source_stratum=request.get("source_stratum", "all")))
+    if request.get("question_type") is None:
+        rows = [q for q in rows if q["question_type"] != "multiple choice"] if request.get("constructed_response_only", True) else rows
+    rows = [q for q in rows if q["math_objects"] and (q["question_type"] == "multiple choice" or q["parts"])]
+    used = set(request.get("exclude_combination_ids") or []) | set(request.get("exclude_structure_ids") or [])
+    used_objs = [set(x) for x in (request.get("exclude_object_sets") or [])]
+    papers = _papers()
+    groups = {}
+    for q in rows:
+        st = _structure(q)
+        g = groups.setdefault(st["combination_id"], {"combination_id": st["combination_id"], "math_objects": st["math_objects"],
+                                                     "context": "context" in st["cues"], "figure": st["figure"],
+                                                     "attested": collections.Counter(), "years": set(), "structures": {},
+                                                     "areas": collections.Counter()})
+        p = papers[q["paper"]]
+        g["attested"][p["stratum"]] += 1
+        if p.get("year"):
+            g["years"].add(p["year"])
+        g["areas"][q.get("area_of_study") or "unmapped"] += 1
+        sv = g["structures"].setdefault(st["structure_id"], dict(st, examples=[]))
+        if len(sv["examples"]) < 3:
+            sv["examples"].append(q["id"])
+    cand = []
+    for g in groups.values():
+        if g["combination_id"] in used or any(set(g["math_objects"]) == u for u in used_objs):
+            continue
+        strs = [v for k, v in g["structures"].items() if k not in used]
+        if not strs:
+            continue
+        vcaa = g["attested"].get("vcaa_official", 0)
+        cand.append((vcaa, sum(g["attested"].values()), g, strs))
+    # Maximal marginal relevance: attestation (VCAA first) traded against object overlap with picks and exclusions.
+    picks = []
+    pool = sorted(cand, key=lambda c: (-c[0], -c[1], c[2]["combination_id"]))
+    lam = float(request.get("diversity", 0.6))
+    maxv = max([c[0] + 0.25 * c[1] for c in pool] or [1]) or 1
+    while pool and len(picks) < n:
+        best, bi = None, None
+        for i, c in enumerate(pool):
+            rel = (c[0] + 0.25 * c[1]) / maxv
+            sim = max([_jac(c[2]["math_objects"], p[2]["math_objects"]) for p in picks] +
+                      [_jac(c[2]["math_objects"], u) for u in used_objs] + [0])
+            score = (1 - lam) * rel - lam * sim
+            if best is None or score > best:
+                best, bi = score, i
+        picks.append(pool.pop(bi))
+    out = []
+    for vcaa, tot, g, strs in picks:
+        strs.sort(key=lambda v: -len(v["examples"]))
+        out.append({"combination_id": g["combination_id"], "math_objects": g["math_objects"], "context": g["context"],
+                    "figure": g["figure"], "attested_items": dict(g["attested"]), "vcaa_attested": vcaa > 0,
+                    "years": sorted(g["years"]), "areas_of_study": dict(g["areas"]),
+                    "structures": [{k: v for k, v in x.items() if k != "combination_id"} for x in strs[:3]],
+                    "max_object_overlap_with_exclusions": round(max([_jac(g["math_objects"], u) for u in used_objs] + [0]), 3)})
+    missing = [{"field": "labels", "reason": "objects, tasks, dependencies and cues are titan-rules heuristics; see validation"}]
+    if not out:
+        missing.append({"field": "suggestions", "reason": "no attested structure left after filters and exclusions"})
+    return {"suggestions": out, "candidate_combinations": len(cand), "items_considered": len(rows),
+            "how_to_use": ["structures describe how real items combine objects, tasks, parts and dependencies; they carry no wording",
+                           "pass back combination_id / structure_id of what you used in exclude_* to get different structures next time",
+                           "vcaa_attested=false means the combination is seen only in commercial or school papers"],
+            "method": "group by object set x context x figure; rank by attestation (VCAA weighted) with maximal marginal relevance on object overlap"}, missing, []
+
+
 def get_provenance(request):
     m = _manifest()
     ident = request.get("id")
@@ -392,6 +491,7 @@ CAPABILITIES = {
     "get_difficulty_evidence": get_difficulty_evidence,
     "get_misconception_patterns": get_misconception_patterns,
     "get_marking_patterns": get_marking_patterns,
+    "suggest_question_structures": suggest_question_structures,
     "check_source_similarity": check_source_similarity,
     "get_provenance": get_provenance,
 }
