@@ -1,0 +1,271 @@
+"""Batch and local workbench share this implementation. No production path."""
+
+import json
+import re
+import subprocess
+import sys
+import time
+import traceback
+
+import pymupdf
+from engines import (
+    HERE,
+    HOME,
+    LOCK,
+    author,
+    canonical,
+    digest,
+    prepare,
+    require,
+    run,
+    service,
+)
+from press import publish, put
+from readback import extract
+
+
+def code_id():
+    return digest({p.name: digest(p.read_bytes()) for p in sorted(HERE.glob("*.py"))})
+
+
+def open_batch(root):
+    root.mkdir(parents=True, exist_ok=False)
+    package = prepare()
+    source = author()
+    meta = {
+        "lock": LOCK,
+        "package": package,
+        "code": code_id(),
+        "checkout": run(["git", "rev-parse", "HEAD"]).decode().strip(),
+        "source": source,
+    }
+    put(root / "inputs.json", meta)
+    raw = service("risk", [])
+    put(root / "negative.json", raw)
+    return meta
+
+
+def compare(edition, requests, records, root):
+    # Open the marking PDF only after the first output has been sealed.
+    with pymupdf.open(root / "exam2-teacher.pdf") as doc:
+        txt = "\n".join(p.get_text() for p in doc).split("Teacher marking guide\n")[-1]
+        keys = re.findall(r"(?m)^(\d+) ([A-E]) ", txt)
+    require([int(i) for i, _ in keys] == list(range(1, 21)), "key order")
+    answers = dict(keys)
+    rows = []
+    for (qid, req), rec in zip(requests.items(), records, strict=True):
+        require(rec["problem_id"] == req["problem_id"], "identity drift")
+        result = rec.get("solve_result", {})
+        states = {p["label"]: p for p in result.get("part_results", [])}
+        for part in req["parts"] or [{"label": "main", "marks": 1}]:
+            got = states.get(part["label"], {})
+            flag = (
+                "MISSING"
+                if not got
+                else "ABSTAIN"
+                if got["status"] == "abstained"
+                else "HUMAN_REVIEW"
+            )
+            if req["has_figure"]:
+                flag = "VISUAL_NOT_TRANSMITTED"
+            if qid.startswith("A"):
+                item = edition["mc"][int(qid[1:]) - 1]
+                require(
+                    item["key"] == answers[qid[1:]]
+                    and req["options"] == item["choices"],
+                    "PDF choice mismatch",
+                )
+                if (
+                    got.get("selected_mc_option") in list("ABCDE")
+                    and got["status"] != "abstained"
+                ):
+                    flag = (
+                        "MATCH"
+                        if got["selected_mc_option"] == answers[qid[1:]]
+                        else "CONFLICT"
+                    )
+            rows.append(
+                {
+                    "id": qid + ("." + part["label"] if req["parts"] else ""),
+                    "marks": part["marks"],
+                    "comparison": flag,
+                    "raw": got.get("status"),
+                    "reason": got.get("abstention_reason")
+                    or result.get("abstention_reason")
+                    or rec.get("error", ""),
+                }
+            )
+    require(sum(r["marks"] for r in rows) == 120, "denominator")
+    return rows
+
+
+def verify_files(root):
+    raw = (root / "edition.json").read_bytes()
+    edition = json.loads(raw)
+    for name, row in edition["publications"].items():
+        for ext, field in [("pdf", "pdf"), ("typ", "source")]:
+            require(
+                digest((root / (name + "." + ext)).read_bytes()) == row[field],
+                "changed publication",
+            )
+    return digest(raw)
+
+
+def stage(root, meta, seed, domain="rates", variant=0):
+    root.mkdir(exist_ok=False)
+    now = time.monotonic()
+    previous = digest(meta)
+
+    def log(name, engine, payload):
+        nonlocal previous, now
+        mark = time.monotonic()
+        obj = {
+            "step": name,
+            "engine": engine,
+            "sha": LOCK[engine] if engine != "ATHENA" else meta["checkout"],
+            "code": meta["code"],
+            "input": previous,
+            "output": digest(payload),
+            "utc": time.time(),
+            "seconds": mark - now,
+            "retry": 0,
+        }
+        with (root / "events.jsonl").open("ab") as f:
+            f.write(canonical(obj) + b"\n")
+        previous = digest(obj)
+        now = mark
+
+    log("curriculum", "TITAN", meta["source"])
+    import random
+
+    from longform import investigations
+
+    w = investigations(random.Random(seed + 101))[1]["root"]
+    # Check the availability of a feasible sample proportion for the designed cohort.
+    from choices import build
+
+    sample = next(
+        x
+        for x in build(random.Random(seed), meta["source"]["topics"])
+        if x["family"] == "sample"
+    )
+    task = sample["task"]
+    check = service(
+        "feasible",
+        [
+            {
+                "n": task["expr"][2],
+                "p_num": task["params"]["at"],
+                "p_den": task["expr"][2],
+            }
+        ],
+    )
+    require(len(check) == 1 and check[0]["status"] == "verified", "sample infeasible")
+    log("feasibility", "NEXUS", check)
+    edition, binding = publish(root, seed, meta["source"], domain, variant)
+    require(
+        binding == verify_files(root) and edition["figures"]["B1"]["root"] == w,
+        "edition drift",
+    )
+    log("publication", "ATHENA", binding)
+    requests = {}
+    for i in [1, 2]:
+        requests.update(extract((root / f"exam{i}-student.pdf").read_bytes()))
+    require(
+        set(requests) == {q["id"] for q in edition["questions"] + edition["mc"]},
+        "question mapping",
+    )
+    for q in edition["questions"]:
+        require(
+            [(p["id"][-1], p["marks"]) for p in q["parts"]]
+            == [(p["label"], p["marks"]) for p in requests[q["id"]]["parts"]],
+            "part mismatch",
+        )
+    inputs = put(root / "requests.json", requests)
+    log("student-only reconstruction", "ATHENA", inputs)
+    records = service("blind", list(requests.values()))
+    freeze = put(root / "first.json", records)
+    log("first response", "NEXUS", freeze)
+    require(
+        all(
+            rec.get("engine_commit") == LOCK["NEXUS"]
+            and rec.get("isolation_attestation", {}).get("isolation_breach_detected")
+            is False
+            for rec in records
+        ),
+        "missing prediction or isolation failure",
+    )
+    require(binding == verify_files(root), "edition changed")
+    rows = compare(edition, requests, records, root)
+    from exchange import migrate, structured_tasks
+
+    provisional = migrate(edition, {"state": "pending"}, 2)
+    checks = service("structured", structured_tasks(provisional, edition))
+    require(
+        [x["question_id"] for x in checks] == [x["id"] for x in edition["mc"]],
+        "proof count",
+    )
+    log("structured claims", "NEXUS", checks)
+    evidence = {
+        "binding": binding,
+        "inputs": inputs,
+        "freeze": freeze,
+        "feasibility": check,
+        "structured": checks,
+        "parts": rows,
+        "verified_marks": 0,
+        "state": "REQUIRES_HUMAN_REVIEW",
+        "held": True,
+    }
+    report = put(root / "review.json", evidence)
+    log("review", "ATHENA", report)
+    return {
+        "seed": seed,
+        "binding": binding,
+        "report": report,
+        "structured": sum(q["status"] == "verified" for q in checks),
+        "blind": {
+            v: sum(q["marks"] for q in rows if q["comparison"] == v)
+            for v in sorted({q["comparison"] for q in rows})
+        },
+    }
+
+
+def batch(folder):
+    batch = HOME / folder
+    meta = open_batch(batch)
+    results = []
+    for seed in LOCK["seeds"]:
+        start = time.monotonic()
+        root = batch / str(seed)
+        try:
+            result = stage(root, meta, seed)
+        except (
+            ValueError,
+            RuntimeError,
+            KeyError,
+            TypeError,
+            ArithmeticError,
+            IndexError,
+            OSError,
+            AssertionError,
+            ImportError,
+            subprocess.SubprocessError,
+        ) as e:
+            traceback.print_exc()
+            result = {"seed": seed, "error": str(e), "type": type(e).__name__}
+            put(root / "failure.json", result)
+        result["seconds"] = time.monotonic() - start
+        results.append(result)
+        print(result, flush=True)
+        with (batch / "progress.jsonl").open("ab") as f:
+            f.write(canonical(result) + b"\n")
+    put(batch / "summary.json", results)
+    if any("error" in row for row in results):
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    if not re.fullmatch("[a-zA-Z0-9_-]+", sys.argv[1]):
+        raise ValueError("folder")
+    batch(sys.argv[1])

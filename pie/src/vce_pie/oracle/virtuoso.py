@@ -941,6 +941,12 @@ def assemble(seed=17, focus="area", capacity=30, *, revision=None, replacements=
                 *seq(b, True)[1:],
             ],
         ),
+        **inserts(),
+    }
+
+
+def inserts():
+    return {
         "reference": book(
             "Reference sheet",
             [
