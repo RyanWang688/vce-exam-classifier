@@ -1,0 +1,21 @@
+{
+ "registered": "2026-12-21 00:15, before drawing either sample",
+ "purpose": "round 3: fix the dependency-edge and garble-filter errors found in round 2, then measure on a new sample",
+ "frame": "same as validation_v2_prereg.json, excluding every item in the round-2 tuning and test samples",
+ "targets": {
+  "dependency_rules": "errors seen in round 2 test: 'Using ...' parts treated as openers, 'Let y = ...' in a self-contained part read as a cross-part definition, implicit use of an earlier result missed",
+  "garble_filter": "4 of 40 round-2 test parts were unreadable OCR but passed text_usable"
+ },
+ "tuning_sample": {"seed": 6101, "dependency_questions": 10, "garble_parts": 40,
+                   "use": "inspect errors and change rules; round-2 samples may also be re-read for error patterns but are not re-scored as evidence"},
+ "test_sample": {"seed": 6202, "dependency_questions": 15, "garble_parts": 60,
+                 "drawn_only_after": "rules frozen and committed; tuning items excluded",
+                 "use": "scored once; no rule change after scoring"},
+ "garble_frame": "leaf parts of Methods/Specialist vcaa_official constructed-response questions, regardless of text_usable, so that both detector errors are measurable",
+ "metrics": {
+  "dependency": "edge precision and recall over non-context edges, same definition as round 2",
+  "garble": "precision and recall of text_usable=false against adjudicated 'unreadable' (a reader cannot recover the mathematical condition)"
+ },
+ "success_criterion": "dependency F1 on the test sample above round-2 test F1 (0.50); garble recall above round 2 without text_usable precision falling below 0.9",
+ "adjudicator": "Claude (TITAN) reading Dev wording before seeing rule output; not a human gold standard; PENDING_HUMAN_REVIEW"
+}
