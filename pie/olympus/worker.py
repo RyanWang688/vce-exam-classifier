@@ -120,10 +120,37 @@ def author(mode, data):
                 return x**b
         raise ValueError("unsupported expression")
 
-    if mode != "structured":
+    if mode == "arch":
+        import uuid
+
+        from mie.archimedes import verify_graph_spec
+        from mie.archimedes.registry import PersistentVerifiedRegistry
+
+        path = Path.cwd().parent / ("review-" + uuid.uuid4().hex + ".sqlite")
+        registry = PersistentVerifiedRegistry(path)
+        graph = data["graph"]
+
+        def check_plot(expr):
+            return asdict(
+                verify_graph_spec(
+                    expr=expr,
+                    var=x,
+                    trace_points=tuple(map(tuple, graph["points"])),
+                    rel_tol=0.001,
+                    claimed_y_intercept=graph["height"],
+                )
+            )
+
+        fn = read(graph["expression"])
+        trace = check_plot(fn)
+        bad = check_plot(fn + 1)
+        tasks = data["tasks"]
+    elif mode == "structured":
+        tasks = data
+    else:
         raise ValueError("mode")
     out = []
-    for row in data:
+    for row in tasks:
         op = row["op"]
         if op not in (
             "evaluate",
@@ -164,7 +191,68 @@ def author(mode, data):
             opts,
             key,
         )
-        out.append(asdict(verify(spec, registry=VerifiedQuestionRegistry())))
+        if mode == "structured":
+            out.append(asdict(verify(spec, registry=VerifiedQuestionRegistry())))
+            continue
+        from dataclasses import replace
+
+        from mie.archimedes.kernel import (
+            ObligationBundle,
+            canonical_content_hash,
+            solve_and_verify,
+        )
+
+        bundle = ObligationBundle(
+            exam_id=data["binding"],
+            question_id=row["id"],
+            part_id="a",
+            context=data["binding"],
+            prompt_text=row["prompt"],
+            expr=spec.expr,
+            var=x,
+            goal=op,
+            params=params,
+            options=opts,
+            key=key,
+            claimed_answer=spec.claimed_answer,
+            rubric=tuple(row["notes"]),
+            marks=1,
+        )
+        proof = solve_and_verify(bundle)
+        safe = asdict(proof)
+        safe.pop("proof_token", None)
+        if proof.status == "verified":
+            registry.register_proof(proof)
+            reader = PersistentVerifiedRegistry(path)
+            reader.register_proof(proof)
+            safe["stale"] = reader.grade_submission(
+                question_id=row["id"],
+                content_version=2,
+                part_id="a",
+                student_expr_raw="0",
+            )["status"]
+            safe["roundtrip"] = reader.grade_submission(
+                question_id=row["id"],
+                content_version=1,
+                part_id="a",
+                student_expr_raw=str(spec.claimed_answer),
+            )["marks_awarded"]
+            if not out:
+                changed = replace(bundle, prompt_text="different prompt")
+                if canonical_content_hash(changed) == proof.content_hash:
+                    raise ValueError("prompt binding")
+                for other in [
+                    replace(proof, proof_token="invalid"),
+                    solve_and_verify(changed),
+                ]:
+                    try:
+                        reader.register_proof(other)
+                    except ValueError:
+                        continue
+                    raise ValueError("invalid registration")
+        out.append(safe)
+    if mode == "arch":
+        return {"proofs": out, "registry": path.name, "graph": trace, "negative": bad}
     return out
 
 

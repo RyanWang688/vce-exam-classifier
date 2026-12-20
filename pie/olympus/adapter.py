@@ -123,7 +123,8 @@ class Store:
                     "verified": review["verified_marks"],
                     "parts": review["parts"],
                     "claims": sum(
-                        q["status"] == "verified" for q in review["structured"]
+                        q["status"] == "verified"
+                        for q in review.get("archimedes", {}).get("proofs", [])
                     ),
                     "history": [
                         dict(x)

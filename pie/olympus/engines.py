@@ -34,22 +34,30 @@ def require(ok, why):
         raise ValueError(why)
 
 
-def prepare():
-    # Materialise only the pinned package. No working tree or benchmark.
-    z = run(["git", "archive", "--format=zip", LOCK["NEXUS"], "engine/src/mie"])
+ARCH = "12256503bdf006021d55edb2aa0805b612a1e35b"
+
+
+def prepare(commit=LOCK["NEXUS"]):
+    require(commit in (ARCH, LOCK["NEXUS"]), "unsupported release")
+    target = HOME / commit
+    z = run(["git", "archive", "--format=zip", commit, "engine/src/mie"])
     with zipfile.ZipFile(io.BytesIO(z)) as arc:
         for item in arc.infolist():
             if item.is_dir():
                 continue
-            dest = NX / item.filename
-            require(dest.resolve().is_relative_to(NX.resolve()), "package path")
+            dest = target / item.filename
+            require(dest.resolve().is_relative_to(target.resolve()), "package path")
             dest.parent.mkdir(parents=True, exist_ok=True)
             if not dest.exists():
                 with dest.open("xb") as f:
                     f.write(arc.read(item))
             require(dest.read_bytes() == arc.read(item), "package drift")
         require(
-            {str(p.relative_to(NX).as_posix()) for p in NX.rglob("*") if p.is_file()}
+            {
+                str(p.relative_to(target).as_posix())
+                for p in target.rglob("*")
+                if p.is_file()
+            }
             == {i.filename for i in arc.infolist() if not i.is_dir()},
             "extra package files",
         )
@@ -103,11 +111,12 @@ print(json.dumps(dict(rules=dataclasses.asdict(r),topics=counts,papers=len(paper
     return result
 
 
-def service(mode, data):
+def service(mode, data, commit=LOCK["NEXUS"]):
+    require(commit in (ARCH, LOCK["NEXUS"]), "unsupported release")
     return json.loads(
         run(
-            [sys.executable, "-I", "-B", str(HERE / "worker.py"), mode, LOCK["NEXUS"]],
-            NX,
+            [sys.executable, "-I", "-B", str(HERE / "worker.py"), mode, commit],
+            HOME / commit,
             canonical(data),
             180,
         )

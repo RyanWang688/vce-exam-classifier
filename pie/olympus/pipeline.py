@@ -30,11 +30,16 @@ def code_id():
 
 def open_batch(root):
     root.mkdir(parents=True, exist_ok=False)
+    from engines import ARCH
+
     package = prepare()
+    update = prepare(ARCH)
     source = author()
     meta = {
         "lock": LOCK,
         "package": package,
+        "structured_commit": ARCH,
+        "structured_archive": update,
         "code": code_id(),
         "checkout": run(["git", "rev-parse", "HEAD"]).decode().strip(),
         "source": source,
@@ -42,6 +47,12 @@ def open_batch(root):
     put(root / "inputs.json", meta)
     raw = service("risk", [])
     put(root / "negative.json", raw)
+    current = service("risk", [], ARCH)
+    put(root / "negative-v2.json", current)
+    require(
+        len(current) == 13 and all(r["status"] == "failed" for r in current),
+        "unsafe kernel",
+    )
     return meta
 
 
@@ -122,7 +133,11 @@ def stage(root, meta, seed, domain="rates", variant=0):
         obj = {
             "step": name,
             "engine": engine,
-            "sha": LOCK[engine] if engine != "ATHENA" else meta["checkout"],
+            "sha": meta["structured_commit"]
+            if name == "canonical"
+            else LOCK[engine]
+            if engine != "ATHENA"
+            else meta["checkout"],
             "code": meta["code"],
             "input": previous,
             "output": digest(payload),
@@ -217,6 +232,24 @@ def stage(root, meta, seed, domain="rates", variant=0):
         "state": "REQUIRES_HUMAN_REVIEW",
         "held": True,
     }
+    from archimedes import postcheck
+
+    arch = postcheck(root, edition, evidence)
+    checks = arch["proofs"]
+    require(
+        [q["question_id"] for q in checks] == [q["id"] for q in edition["mc"]],
+        "canonical count",
+    )
+    require(
+        all(
+            x["status"] != "verified"
+            or (x["roundtrip"] == 1 and x["stale"] == "requires_human_review")
+            for x in checks
+        ),
+        "registry inconsistency",
+    )
+    evidence["archimedes"] = arch
+    log("canonical", "NEXUS", arch)
     report = put(root / "review.json", evidence)
     log("review", "ATHENA", report)
     return {
