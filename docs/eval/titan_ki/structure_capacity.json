@@ -1,5 +1,5 @@
 {
- "data_version": "tki-750f2969a0a73527",
+ "data_version": "tki-a9e80586751da787",
  "plan_questions_per_seed": 13,
  "stratum": "all",
  "seeds": [
@@ -8,140 +8,140 @@
    "suggested": 13,
    "short": 0,
    "vcaa_attested": 13,
-   "mean_max_jaccard_to_earlier": 0.026
+   "mean_max_jaccard_to_earlier": 0.028
   },
   {
    "seed": 2,
    "suggested": 13,
    "short": 0,
-   "vcaa_attested": 12,
-   "mean_max_jaccard_to_earlier": 0.351
+   "vcaa_attested": 11,
+   "mean_max_jaccard_to_earlier": 0.394
   },
   {
    "seed": 3,
-   "suggested": 13,
-   "short": 0,
-   "vcaa_attested": 11,
-   "mean_max_jaccard_to_earlier": 0.551
-  },
-  {
-   "seed": 4,
    "suggested": 13,
    "short": 0,
    "vcaa_attested": 12,
    "mean_max_jaccard_to_earlier": 0.556
   },
   {
+   "seed": 4,
+   "suggested": 13,
+   "short": 0,
+   "vcaa_attested": 13,
+   "mean_max_jaccard_to_earlier": 0.562
+  },
+  {
    "seed": 5,
    "suggested": 13,
    "short": 0,
-   "vcaa_attested": 11,
-   "mean_max_jaccard_to_earlier": 0.517
+   "vcaa_attested": 12,
+   "mean_max_jaccard_to_earlier": 0.562
   },
   {
    "seed": 6,
    "suggested": 13,
    "short": 0,
-   "vcaa_attested": 13,
-   "mean_max_jaccard_to_earlier": 0.517
+   "vcaa_attested": 11,
+   "mean_max_jaccard_to_earlier": 0.534
   },
   {
    "seed": 7,
    "suggested": 13,
    "short": 0,
-   "vcaa_attested": 10,
-   "mean_max_jaccard_to_earlier": 0.662
+   "vcaa_attested": 13,
+   "mean_max_jaccard_to_earlier": 0.595
   },
   {
    "seed": 8,
    "suggested": 13,
    "short": 0,
-   "vcaa_attested": 12,
-   "mean_max_jaccard_to_earlier": 0.551
+   "vcaa_attested": 11,
+   "mean_max_jaccard_to_earlier": 0.595
   },
   {
    "seed": 9,
    "suggested": 13,
    "short": 0,
-   "vcaa_attested": 12,
-   "mean_max_jaccard_to_earlier": 0.588
+   "vcaa_attested": 13,
+   "mean_max_jaccard_to_earlier": 0.484
   },
   {
    "seed": 10,
    "suggested": 13,
    "short": 0,
-   "vcaa_attested": 12,
-   "mean_max_jaccard_to_earlier": 0.49
+   "vcaa_attested": 13,
+   "mean_max_jaccard_to_earlier": 0.547
   },
   {
    "seed": 11,
    "suggested": 13,
    "short": 0,
-   "vcaa_attested": 12,
-   "mean_max_jaccard_to_earlier": 0.582
+   "vcaa_attested": 13,
+   "mean_max_jaccard_to_earlier": 0.588
   },
   {
    "seed": 12,
    "suggested": 13,
    "short": 0,
    "vcaa_attested": 13,
-   "mean_max_jaccard_to_earlier": 0.527
+   "mean_max_jaccard_to_earlier": 0.587
   },
   {
    "seed": 13,
    "suggested": 13,
    "short": 0,
    "vcaa_attested": 13,
-   "mean_max_jaccard_to_earlier": 0.588
+   "mean_max_jaccard_to_earlier": 0.544
   },
   {
    "seed": 14,
    "suggested": 13,
    "short": 0,
-   "vcaa_attested": 13,
-   "mean_max_jaccard_to_earlier": 0.579
+   "vcaa_attested": 11,
+   "mean_max_jaccard_to_earlier": 0.543
   },
   {
    "seed": 15,
    "suggested": 13,
    "short": 0,
    "vcaa_attested": 13,
-   "mean_max_jaccard_to_earlier": 0.677
+   "mean_max_jaccard_to_earlier": 0.606
   },
   {
    "seed": 16,
    "suggested": 13,
    "short": 0,
-   "vcaa_attested": 11,
-   "mean_max_jaccard_to_earlier": 0.549
+   "vcaa_attested": 10,
+   "mean_max_jaccard_to_earlier": 0.671
   },
   {
    "seed": 17,
    "suggested": 13,
    "short": 0,
    "vcaa_attested": 11,
-   "mean_max_jaccard_to_earlier": 0.671
+   "mean_max_jaccard_to_earlier": 0.614
   },
   {
    "seed": 18,
    "suggested": 13,
    "short": 0,
-   "vcaa_attested": 11,
-   "mean_max_jaccard_to_earlier": 0.582
+   "vcaa_attested": 10,
+   "mean_max_jaccard_to_earlier": 0.585
   },
   {
    "seed": 19,
    "suggested": 13,
    "short": 0,
    "vcaa_attested": 10,
-   "mean_max_jaccard_to_earlier": 0.571
+   "mean_max_jaccard_to_earlier": 0.591
   },
   {
    "seed": 20,
    "suggested": 13,
    "short": 0,
    "vcaa_attested": 9,
-   "mean_max_jaccard_to_earlier": 0.625
+   "mean_max_jaccard_to_earlier": 0.608
   }
  ],
  "note": "combination = object set x context x figure; a VCAA-attested combination occurred in at least one VCAA paper. Jaccard compares each new combination's objects with every combination already used in the same exam and area."

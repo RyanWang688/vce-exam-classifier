@@ -130,9 +130,9 @@ Same protocol (ridge λ 25, leave one year out, clip 0.05–0.95), `match=exact`
 |---|---|---|---|
 | mean only | −0.16 | −0.15 | 0.183 |
 | what the benchmark currently gets (max mark + 2 scalars) | 0.24 | 0.18 | 0.176 |
-| `features_flat` | 0.38 | 0.38 | 0.171 |
-| `features_flat`, constructed response only (n=289) | 0.36 | 0.39 | 0.186 |
-| `features_flat`, multiple choice only (n=100) | 0.06 | 0.00 | 0.162 |
+| `features_flat` | 0.37 | 0.36 | 0.172 |
+| `features_flat`, constructed response only (n=289) | 0.36 | 0.38 | 0.185 |
+| `features_flat`, multiple choice only (n=100) | −0.02 | −0.06 | 0.169 |
 
 Content labels carry some signal for constructed response and none for multiple choice. These are
 rule labels on population statistics with ~80 items per fold; this is a signal check, not a model.
@@ -198,3 +198,6 @@ Round 9 (titan-rules-v9, another 30 fresh questions): parameter 0.63 / 0.56, mod
 reasoning 0.50 / 0.50. The pre-registered precision bar for inverse reasoning (0.8) was not met; v9 is kept
 because it is no worse than v8 on that sample. Across rounds 8 and 9 the cognitive flags are rough signals
 (30-question samples), not labels.
+
+Objects on trial papers (rounds 10–11, 80 fresh parts): precision 0.71–0.77, recall 0.65–0.73 (titan-rules-v10).
+LOYO numbers in §5a move by ±0.02 between rule versions; treat differences of that size as noise.

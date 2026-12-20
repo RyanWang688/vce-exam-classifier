@@ -592,5 +592,23 @@
   },
   "verdict": "F1 drop 0.089 (< 0.10): carries over approximately, with lower precision on trial papers",
   "error_pattern": "stem entities inherited into parts that do not use them (e.g. a sample-proportion stem over an independent-events part); objects carried by unreadable equations are missed"
+ },
+ "round11_trial_objects_test": {
+  "preregistration": "docs/eval/titan_ki/validation_v10obj_prereg.json, frozen with rules in 3302c74 before sampling",
+  "seed": 9501,
+  "parts": 40,
+  "frame": 3510,
+  "v10": {
+   "precision": 0.768,
+   "recall": 0.729,
+   "f1": 0.748
+  },
+  "v9_baseline_same_sample": {
+   "precision": 0.754,
+   "recall": 0.729,
+   "f1": 0.741
+  },
+  "verdict": "PASSED (precision up, recall equal); the gain is small",
+  "pooled_trial_estimate_note": "rounds 10 and 11 together put object F1 on trial papers at roughly 0.68-0.75"
  }
 }

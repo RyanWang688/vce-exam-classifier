@@ -14,7 +14,7 @@
  ],
  "reads": "exam1-student.typ and exam2-student.typ only",
  "area_rules": "manual position-level labels (athena_methods01_manual_aos.json), rule fallback",
- "feature_rules": "titan-rules-v9 / titan-dependency-rules-v2 (same code as the Dev corpus)",
+ "feature_rules": "titan-rules-v10 / titan-dependency-rules-v2 (same code as the Dev corpus)",
  "rule_vs_manual_area_agreement": {
   "leaf_items": 650,
   "agree": 350,
