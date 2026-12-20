@@ -578,4 +578,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # Run as a script (the pinned client does this): delegate to the package module so that
+    # titan_ki.tei and titan_ki.service share one module instance and one ServiceError class.
+    sys.path.insert(0, str(HERE.parent))
+    from titan_ki import service as _pkg
+    sys.exit(_pkg.main())

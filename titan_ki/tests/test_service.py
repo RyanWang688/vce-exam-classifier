@@ -259,3 +259,18 @@ class ExamIntelligenceContract(unittest.TestCase):
                 rec = f.read()
             self.assertIn("check_originality_risk", rec)
             self.assertNotIn("blue tables", rec)
+
+
+class ScriptMode(unittest.TestCase):
+    def test_cli_as_subprocess_serves_contract_capabilities(self):
+        import subprocess
+        for cap, req in (("get_exam_spec", {"exam": "1"}), ("get_curriculum_graph", {"subject": "MM"}),
+                         ("check_originality_risk", {"candidate": {"math_objects": ["derivative"]}})):
+            r = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "titan_ki/service.py"), cap],
+                               input=json.dumps(req).encode(), capture_output=True, timeout=120)
+            self.assertEqual(r.returncode, 0, r.stderr.decode(errors="replace")[-400:])
+            self.assertEqual(json.loads(r.stdout)["status"], "ok")
+        r = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "titan_ki/service.py"), "get_exam_blueprint"],
+                           input=b'{"subject": "Physics"}', capture_output=True, timeout=120)
+        self.assertEqual(r.returncode, 2)
+        self.assertEqual(json.loads(r.stdout)["error"]["code"], "bad_request")
