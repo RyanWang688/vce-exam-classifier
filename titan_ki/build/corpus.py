@@ -90,6 +90,7 @@ TASK_CHAINS = [
      r"stationary|turning point|tangent|normal to|maximum|minimum|increasing|decreasing|rate of change at"),
     (r"show that", r"limiting|terminal velocity|long[- ]term|in the long run|as \\?\(?\s*t\s*\\to"),
     (r".", r"\bincreases? by\b|\bdecreases? by\b|than (?:in|that found in) (?:the )?previous|compared (?:with|to) (?:the|your) (?:previous|answer)"),
+    (r"show that[^.?]{0,20}probability|probability[^.?]{0,60}\bis\s*\\?\(?\s*0?\.\d", r"at least (?:one|once)|exactly (?:one|two|three|four|five|\d+) of|in a (?:random )?sample of|(?:working )?week|consecutive"),
     (r"infinitely many solutions|no solutions?|unique solution", r"infinitely many solutions|no solutions?|unique solution"),
     (r"show that[^.]*?can be (?:written|expressed)|express[^.]*?in the form", r"\\bgraph\\b|sketch|asymptote|y\s*=\s*[a-z]\s*\(|\\bfind\\b"),
 ]
@@ -97,6 +98,16 @@ TASK_CHAINS = [(re.compile(a, re.I), re.compile(b, re.I)) for a, b in TASK_CHAIN
 FEATURE_WORDS = [r"stationary points?", r"turning points?", r"points? of inflection", r"asymptotes?", r"axial intercepts|axis intercepts|x-intercepts?",
                  r"tangent", r"maximal domain", r"\brange\b"]
 # A 'show that' part that fixes the parameters of the stem's model provides them to every later leaf part.
+PARAM1_SHOW_RX = re.compile(r"show that\s*\\?\(?\s*([a-z])\s*=\s*-?\s*\\?(?:frac|\d)", re.I)
+SHOW_FORM_RX = re.compile(r"show that the [a-z ]{0,30}?(?:equation|form|rule)s? (?:of|for) \\?\(?\s*([A-Za-z])\s*\\?\)? (?:is|can)", re.I)
+
+
+def _num_grams(text):
+    w = re.findall(r"[a-z]+|\d+(?:\.\d+)?", re.sub(r"\\[a-z]+", " ", (text or "").lower()))
+    return {" ".join(w[i:i + 3]) for i in range(len(w) - 2) if any(c.isdigit() for c in " ".join(w[i:i + 3]))
+            and sum(len(x) > 3 and not x[0].isdigit() for x in w[i:i + 3]) >= 1}
+
+
 PARAM_SHOW_RX = re.compile(r"show that[^.]*?(?:\b|\\\(|\()([a-z])\s*=\s*[^,]{1,40}?(?:,|\band\b)\s*\\?\(?\s*([a-z])\s*=", re.I)
 SHOW_RX = re.compile(r"show that[^.]*?\\?\(?\s*(?:\\displaystyle\s*)?" + SYM + r"\s*=", re.I)
 REF_RX = re.compile(r"(?:part|question)\s*\(?([a-h])\)?(?:\s*\(?\.?\s*([ivx]+)\)?)?|your answer (?:to|from|in) (?:part|question)|answer (?:to|from|in) (?:part|question)|previous part|from (?:the )?(?:previous|above)|found (?:above|in part)", re.I)
@@ -140,6 +151,21 @@ def _parent_text(parts, label):
     return next((p.get("text") or "" for p in parts if p.get("label") == head), "")
 
 
+SYM_TOKEN_RX = re.compile(r"(?<![A-Za-z\\])([A-Za-z])(?:_\{?([A-Za-z0-9]+)\}?)?(?![A-Za-z])|\\(theta|alpha|beta|sigma|mu|lambda|phi|omega)\b")
+COMMON_LETTERS = set("xytiedXY")
+
+
+def _math_syms(text):
+    """Symbols written inside inline maths, minus generic variables (x, y, t) and constants (e, i, d of dx)."""
+    out = set()
+    for seg in re.findall(r"\\\((.*?)\\\)", text or "", re.S):
+        for m in SYM_TOKEN_RX.finditer(seg):
+            tok = m.group(3) or (m.group(1) + ("_" + m.group(2) if m.group(2) else ""))
+            if tok not in COMMON_LETTERS:
+                out.add(tok)
+    return out
+
+
 def dependency_graph(stem, parts):
     """Computable part dependency graph (titan-rules-v2). Nodes: 'stem' and part labels.
 
@@ -155,6 +181,7 @@ def dependency_graph(stem, parts):
     stem_syms = {(m.group(1), m.group(2)) for m in DEF_RX.finditer(stem or "")} | \
         {(m.group(1), m.group(2)) for m in FUNC_DEF_RX.finditer(stem or "")}
     opener = None
+    opener_syms = set()
     for k, p in enumerate(parts):
         lab, txt = p["label"], p.get("text") or ""
         if stem and stem.strip():
@@ -179,12 +206,18 @@ def dependency_graph(stem, parts):
                 edges.append([src, lab, kind])
         # Segment context (v3): a letter part that opens with new information (a declarative sentence
         # before its question) governs the following letter parts until the next such part.
+        # v5: an opener is a top-level part that introduces information (a declarative header with sub-parts,
+        # or a declarative sentence before its question); 'Let ...' parts are self-contained. A later part is
+        # governed by the opener only if it uses a symbol the opener introduced (absent from the stem).
         top = "." not in lab
-        opens = top and OPENER_RX.search(txt) and len(re.findall(r"[.?](?:\s|$)", txt)) >= 2
-        if top and opener and not opens and not refs:
+        has_children = any(x.startswith(lab + ".") for x in labels)
+        header = has_children and "?" not in txt and not re.search(r"\b(?:find|show|sketch|state|determine|calculate|evaluate)\b", txt, re.I)
+        opens = top and not re.match(r"\s*let\b", txt, re.I) and (header or (OPENER_RX.search(txt) and len(re.findall(r"[.?](?:\s|$)", txt)) >= 2))
+        if top and opener and not opens and not refs and (_math_syms(txt) & opener_syms):
             edges.append([opener, lab, "segment_context"])
         if opens:
             opener = lab
+            opener_syms = _math_syms(txt) - _math_syms(stem or "")
         # x and y defined inside a part ("Let y = x^2 cos x. Find dy/dx") are local to that part (v4).
         new = [(m.group(1), m.group(2)) for m in DEF_RX.finditer(txt) if m.group(1) not in "xyXY"]
         # f(k)=0 is an equation, not a definition: the argument must appear on the right-hand side,
@@ -240,6 +273,27 @@ def dependency_graph(stem, parts):
                 if src.split(".")[0] == lab.split(".")[0] and src in leaves and re.search(r"(?:state|find|determine)[^.]{0,30}values?\b", texts[src], re.I) and (src, lab) not in have:
                     edges.append([src, lab, "task_chain"])
                     have.add((src, lab))
+    # v5: 'show that k = 2' for a stem parameter, 'show that the equation of L is ...', and a later part that
+    # repeats a numerical phrase established by an earlier 'show that' part.
+    for k, lab in enumerate(labels):
+        if lab not in leaves:
+            continue
+        t = texts[lab]
+        m1 = PARAM1_SHOW_RX.search(t)
+        if m1 and stem and re.search(r"(?<![A-Za-z\\])" + m1.group(1) + r"(?![A-Za-z])", stem):
+            targets = [x for x in labels[k + 1:] if x in leaves]
+        else:
+            targets = []
+        m2 = SHOW_FORM_RX.search(t)
+        if m2:
+            targets += [x for x in labels[k + 1:] if x in leaves and m2.group(1) in _math_syms(texts[x]) | set(re.findall(r"\b([A-Z])\b", texts[x]))]
+        if re.search(r"show that", t, re.I):
+            grams = _num_grams(t)
+            targets += [x for x in labels[k + 1:] if x in chain_targets and grams & _num_grams(texts[x])]
+        for later in targets:
+            if (lab, later) not in have:
+                edges.append([lab, later, "provides_result"])
+                have.add((lab, later))
     for k, lab in enumerate(labels):
         m = PARAM_SHOW_RX.search(texts[lab])
         if m and stem and all(re.search(r"(?<![A-Za-z\\])" + v + r"(?![A-Za-z])", stem) for v in m.groups()):
@@ -262,7 +316,7 @@ def dependency_graph(stem, parts):
         "longest_chain": max(depth.values()) if depth else 0,
         "no_detected_dependency": [x for x in labels if x not in dependent],
         "parts_introducing_objects": introduced,
-        "method": "titan-dependency-rules-v4",
+        "method": "titan-dependency-rules-v5",
         "semantics": "rule-based; segment_context and task_chain edges are inferred from wording patterns; see docs/eval/titan_ki/validation.json for measured precision and recall; a missing edge is not evidence of independence",
     }
 

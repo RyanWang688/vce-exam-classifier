@@ -1048,7 +1048,7 @@
      "graph_reference",
      "multiple_representations"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
      "polynomial",
@@ -1419,7 +1419,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS4",
     "cues": [],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": false,
     "math_objects": [
      "continuous_rv",
@@ -4940,7 +4940,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 3,
+    "dependency_in_degree": 2,
     "has_figure": true,
     "math_objects": [
      "derivative",
@@ -5581,7 +5581,7 @@
     "cues": [
      "approximate_answer"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
      "data_statistics",
@@ -5660,7 +5660,7 @@
     "cues": [
      "approximate_answer"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
      "expectation_variance",
@@ -6281,7 +6281,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [],
-    "dependency_in_degree": 2,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "circular",
@@ -6359,7 +6359,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [],
-    "dependency_in_degree": 2,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "circular",
@@ -6510,7 +6510,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
      "circular",
@@ -6665,7 +6665,7 @@
     "cues": [
      "domain_condition"
     ],
-    "dependency_in_degree": 2,
+    "dependency_in_degree": 1,
     "has_figure": false,
     "math_objects": [
      "antiderivative_integral"
@@ -10500,7 +10500,7 @@
     "cues": [
      "context"
     ],
-    "dependency_in_degree": 2,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "circular",
@@ -10579,7 +10579,7 @@
      "approximate_answer",
      "context"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "circular",
@@ -12282,7 +12282,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "circular",
@@ -12359,7 +12359,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "average_value",
@@ -12439,7 +12439,7 @@
     "cues": [
      "domain_condition"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "circular",
@@ -16976,7 +16976,7 @@
      "approximate_answer",
      "domain_condition"
     ],
-    "dependency_in_degree": 2,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [],
     "question_cognitive": {
@@ -22654,7 +22654,7 @@
      "approximate_answer",
      "domain_condition"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [],
     "question_cognitive": {
@@ -25391,7 +25391,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS4",
     "cues": [],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "discrete_rv"
@@ -25464,7 +25464,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS4",
     "cues": [],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "discrete_rv",
@@ -28527,7 +28527,7 @@
     "cues": [
      "domain_condition"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "binomial",
@@ -29160,7 +29160,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "antiderivative_integral",
@@ -29480,7 +29480,7 @@
     "cues": [
      "approximate_answer"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "continuous_rv",
@@ -29560,7 +29560,7 @@
     "cues": [
      "approximate_answer"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "continuous_rv",
@@ -29638,7 +29638,7 @@
     "cues": [
      "approximate_answer"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "continuous_rv",
@@ -34897,7 +34897,7 @@
     "cues": [
      "approximate_answer"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
      "expectation_variance",
@@ -39000,7 +39000,7 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS4",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "differential_equation",
@@ -39641,7 +39641,7 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS5",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "inverse_function",
@@ -39720,7 +39720,7 @@
     "cues": [
      "context"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 2,
     "has_figure": true,
     "math_objects": [
      "inverse_function",
@@ -39799,7 +39799,7 @@
     "cues": [
      "approximate_answer"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "inverse_function",
@@ -40649,7 +40649,7 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS5",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
      "circular",
@@ -41941,7 +41941,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "complex_numbers",
@@ -42316,7 +42316,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "polynomial"
@@ -45653,7 +45653,7 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS3",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [],
     "question_cognitive": {
@@ -47606,7 +47606,7 @@
      "approximate_answer",
      "context"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": false,
     "math_objects": [
      "expectation_variance",
@@ -47843,7 +47843,7 @@
     "cues": [
      "context"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
      "expectation_variance",
@@ -48921,7 +48921,7 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS3",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "conditional_probability",
@@ -48997,7 +48997,7 @@
     "cues": [
      "explicit_dependency"
     ],
-    "dependency_in_degree": 2,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "equation_solving"
@@ -55452,7 +55452,7 @@
      "approximate_answer",
      "table_reference"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "recurrence_finance"
@@ -55984,7 +55984,7 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
      "recurrence_finance"
@@ -59828,7 +59828,7 @@
     "cues": [
      "table_reference"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "data_statistics"
@@ -59974,7 +59974,7 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS1",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [],
     "question_cognitive": {
@@ -61074,7 +61074,7 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "networks_graphs",
@@ -63044,7 +63044,7 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
      "recurrence_finance"
@@ -63117,7 +63117,7 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
      "recurrence_finance"
@@ -63194,7 +63194,7 @@
     "cues": [
      "context"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
      "recurrence_finance"
@@ -68086,7 +68086,7 @@
      "context",
      "graph_reference"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "networks_graphs"
@@ -68456,7 +68456,7 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "networks_graphs"
@@ -68529,7 +68529,7 @@
    "features": {
     "area_of_study": "VCE.GM.U34.AOS2",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "networks_graphs"

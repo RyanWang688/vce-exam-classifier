@@ -68,7 +68,7 @@
    "math_objects/tasks/cues/cognitive/dependency/visual are titan-rules-v1 heuristics, not human-verified.",
    "Questions are not independent: analyses must resample papers, not questions."
   ],
-  "rules": "titan-rules-v4",
+  "rules": "titan-rules-v5",
   "schema": "titan-ki/question-structure/v1"
  },
  "papers": [
