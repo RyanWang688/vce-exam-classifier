@@ -51,7 +51,10 @@ class TitanKI:
             for m in t.getmembers():
                 if m.name.startswith("/") or ".." in Path(m.name).parts or not (m.isfile() or m.isdir()):
                     raise TitanKIError(f"unsafe archive member {m.name}")
-            t.extractall(tmp)
+            if sys.version_info >= (3, 12):
+                t.extractall(tmp, filter="data")
+            else:
+                t.extractall(tmp)
         tmp.rename(self.home)
 
     def call(self, capability, request=None, check=True):
