@@ -143,7 +143,7 @@ class Knowledge(unittest.TestCase):
             for a, b, t in g["edges"]:
                 self.assertIn(a, labels)
                 self.assertIn(b, labels)
-                self.assertIn(t, {"context", "sub_context", "segment_context", "explicit_reference", "hence", "provides_result", "uses_definition"})
+                self.assertIn(t, {"context", "sub_context", "segment_context", "task_chain", "explicit_reference", "hence", "provides_result", "uses_definition"})
 
     def test_structure_suggestions_are_diverse_and_respect_exclusions(self):
         req = {"subject": "MM", "exam": "2", "area_of_study": "VCE.MM.U34.AOS3", "n": 6}

@@ -80,11 +80,46 @@ def aos_of(subject, topic):
 SYM = r"([a-zA-Z])(?:_\{?([A-Za-z0-9]+)\}?)?"
 DEF_RX = re.compile(r"\b(?:let|suppose|consider|define|defined)\s+(?:the\s+\w+\s+)?\\?\(?\s*" + SYM + r"\s*(?:\\\)|\\left|\(|:|=|\s+be\b|\s+is\b)", re.I)
 FUNC_DEF_RX = re.compile(r"(?<![A-Za-z\\])" + SYM + r"\s*(?:\\left)?\(\s*([a-z])\s*(?:\\right)?\)\s*=")
-OPENER_RX = re.compile(r"^\s*(?!(?:find|show|hence|state|determine|calculate|evaluate|sketch|explain|write|give|solve|use|verify|prove|express|what|how|which|is|does|can)\b)[A-Z\\(]", re.I)
+OPENER_RX = re.compile(r"^\s*(?!(?:find|show|hence|state|determine|calculate|evaluate|sketch|explain|write|give|solve|use|using|verify|prove|express|what|how|which|is|does|can|label|draw|complete)\b)[A-Z\\(]", re.I)
+# Task chains (v4): an earlier part whose result a later part needs although neither names the other.
+# (earlier-part pattern, later-part pattern); applied only to the nearest earlier part that matches.
+TASK_CHAINS = [
+    (r"anti-?derivative|antidifferentiat|integral of|\\int", r"average value|area (?:of|between|bounded|enclosed)|\\int_|definite integral|exact value of the integral"),
+    (r"second derivative|f''|f\^\{\\prime\s*\\prime\}|\\frac\{d\^\{?2", r"inflection|concav"),
+    (r"(?:find|show|determine|write down)[^.?]{0,40}(?:(?<!second )\bderivative\b|f'\s*\(|f\^\{\\prime\}|\\frac\{d[a-z]?\}\{d|gradient function)",
+     r"stationary|turning point|tangent|normal to|maximum|minimum|increasing|decreasing|rate of change at"),
+    (r"show that", r"limiting|terminal velocity|long[- ]term|in the long run|as \\?\(?\s*t\s*\\to"),
+    (r".", r"\bincreases? by\b|\bdecreases? by\b|than (?:in|that found in) (?:the )?previous|compared (?:with|to) (?:the|your) (?:previous|answer)"),
+    (r"infinitely many solutions|no solutions?|unique solution", r"infinitely many solutions|no solutions?|unique solution"),
+    (r"show that[^.]*?can be (?:written|expressed)|express[^.]*?in the form", r"\\bgraph\\b|sketch|asymptote|y\s*=\s*[a-z]\s*\(|\\bfind\\b"),
+]
+TASK_CHAINS = [(re.compile(a, re.I), re.compile(b, re.I)) for a, b in TASK_CHAINS]
+FEATURE_WORDS = [r"stationary points?", r"turning points?", r"points? of inflection", r"asymptotes?", r"axial intercepts|axis intercepts|x-intercepts?",
+                 r"tangent", r"maximal domain", r"\brange\b"]
+# A 'show that' part that fixes the parameters of the stem's model provides them to every later leaf part.
+PARAM_SHOW_RX = re.compile(r"show that[^.]*?(?:\b|\\\(|\()([a-z])\s*=\s*[^,]{1,40}?(?:,|\band\b)\s*\\?\(?\s*([a-z])\s*=", re.I)
 SHOW_RX = re.compile(r"show that[^.]*?\\?\(?\s*(?:\\displaystyle\s*)?" + SYM + r"\s*=", re.I)
 REF_RX = re.compile(r"(?:part|question)\s*\(?([a-h])\)?(?:\s*\(?\.?\s*([ivx]+)\)?)?|your answer (?:to|from|in) (?:part|question)|answer (?:to|from|in) (?:part|question)|previous part|from (?:the )?(?:previous|above)|found (?:above|in part)", re.I)
 HENCE_RX = re.compile(r"(?:^|[.?]\s+)hence\b|^\s*\\?\(?\s*hence", re.I)
 GARBAGE_RX = re.compile(r"\{\}\^\{[.,!]|\^\{[.,!|]|_\{[.,!|]|![\\'.^]|\\\.[A-Za-z]|\.\s*[|/]\s*\^|\(\.[A-Za-z0-9]['^]|\^\{[^{}]*[!|][^{}]*\}|[»«°©]")
+
+
+# v4 additions: inline math that opens with punctuation, punctuation subscripts, math holding no symbol at all.
+GARBAGE2_RX = re.compile(r"\\\(\s*[,;:.]|[_^]\{\s*[,;:]|\\\((?:\s|[-,;:.\]\[|'])+\\\)|,\s*\d\\\(|\\\(\s*d[a-z]\s*\\\)|\n\s*\d{1,2}\.\s*\n")  # bare 'dx' = lost integral; stray page/question number line
+
+
+def part_text_usable(text):
+    """Part-level readability (titan-rules-v4): False when OCR damage likely hides the mathematical condition."""
+    t = (text or "").strip()
+    if not t:
+        return False
+    hits = len(GARBAGE_RX.findall(t)) + len(GARBAGE2_RX.findall(t))
+    if hits >= 2 or (hits and len(t) < 120) or hits / max(1.0, len(t) / 100.0) >= 0.5:
+        return False
+    # a fragment: starts mid-sentence and is too short to state a task
+    if re.match(r"[a-z]", t) and len(t.split()) < 8 and "\\(" not in t:
+        return False
+    return True
 
 
 def text_quality(text):
@@ -150,7 +185,8 @@ def dependency_graph(stem, parts):
             edges.append([opener, lab, "segment_context"])
         if opens:
             opener = lab
-        new = [(m.group(1), m.group(2)) for m in DEF_RX.finditer(txt)]
+        # x and y defined inside a part ("Let y = x^2 cos x. Find dy/dx") are local to that part (v4).
+        new = [(m.group(1), m.group(2)) for m in DEF_RX.finditer(txt) if m.group(1) not in "xyXY"]
         # f(k)=0 is an equation, not a definition: the argument must appear on the right-hand side,
         # and symbols already defined in the stem are not redefined by a part.
         new += [(m.group(1), m.group(2)) for m in FUNC_DEF_RX.finditer(txt)
@@ -164,6 +200,53 @@ def dependency_graph(stem, parts):
         for m in SHOW_RX.finditer(txt):
             if len(m.group(1)) == 1 and m.group(1).lower() not in ("x", "y", "f", "g"):
                 defined[(m.group(1), m.group(2))] = (lab, "provides_result")
+    # Task chains (v4) and model-parameter 'show that' parts.
+    texts = {p["label"]: p.get("text") or "" for p in parts}
+    # Parts that define their own function or variable ("Let f(x) = ...") are self-contained for chains.
+    own = {x for x in labels if re.match(r"\s*(?:let|consider|suppose)\b", texts[x], re.I) and (DEF_RX.search(texts[x]) or FUNC_DEF_RX.search(texts[x]))}
+    leaves = [x for x in labels if not any(y.startswith(x + ".") for y in labels)]
+    chain_targets = [x for x in leaves if x not in own]
+    have = {(a2, b2) for a2, b2, t in edges if t not in ("context", "sub_context", "segment_context")}
+    for k, lab in enumerate(labels):
+        if lab not in chain_targets:
+            continue
+        for pre, post in TASK_CHAINS:
+            if not post.search(texts[lab]):
+                continue
+            for src in reversed(labels[:k]):
+                if src in leaves and pre.search(texts[src]):
+                    if (src, lab) not in have:
+                        edges.append([src, lab, "task_chain"])
+                        have.add((src, lab))
+                    break
+    # Feature chains (v4): a later part that uses a named feature (stationary point, asymptote, ...) found in an
+    # earlier part of the same question.
+    for k, lab in enumerate(labels):
+        if lab not in chain_targets:
+            continue
+        for feat in FEATURE_WORDS:
+            if not re.search(feat, texts[lab], re.I):
+                continue
+            for src in reversed(labels[:k]):
+                if src in leaves and re.search(r"(?:find|state|determine|write down)[^.?]{0,60}" + feat, texts[src], re.I):
+                    if (src, lab) not in have:
+                        edges.append([src, lab, "task_chain"])
+                        have.add((src, lab))
+                    break
+    # A sketch or graph part depends on earlier sibling sub-parts that state or find values it needs.
+    for k, lab in enumerate(labels):
+        if "." in lab and re.search(r"\bsketch|\bdraw\b|on the axes", texts[lab], re.I):
+            for src in labels[:k]:
+                if src.split(".")[0] == lab.split(".")[0] and src in leaves and re.search(r"(?:state|find|determine)[^.]{0,30}values?\b", texts[src], re.I) and (src, lab) not in have:
+                    edges.append([src, lab, "task_chain"])
+                    have.add((src, lab))
+    for k, lab in enumerate(labels):
+        m = PARAM_SHOW_RX.search(texts[lab])
+        if m and stem and all(re.search(r"(?<![A-Za-z\\])" + v + r"(?![A-Za-z])", stem) for v in m.groups()):
+            for later in labels[k + 1:]:
+                if later in leaves and (lab, later) not in have:
+                    edges.append([lab, later, "provides_result"])
+                    have.add((lab, later))
     seen, uniq = set(), []
     for e in edges:
         if tuple(e) not in seen and e[0] != e[1]:
@@ -179,8 +262,8 @@ def dependency_graph(stem, parts):
         "longest_chain": max(depth.values()) if depth else 0,
         "no_detected_dependency": [x for x in labels if x not in dependent],
         "parts_introducing_objects": introduced,
-        "method": "titan-dependency-rules-v3",
-        "semantics": "edges are a high-precision lower bound (measured recall about 0.3); a missing edge is not evidence of independence",
+        "method": "titan-dependency-rules-v4",
+        "semantics": "rule-based; segment_context and task_chain edges are inferred from wording patterns; see docs/eval/titan_ki/validation.json for measured precision and recall; a missing edge is not evidence of independence",
     }
 
 
@@ -289,6 +372,7 @@ def main():
                            "area_of_study": aos_of(subj, x.get("topic")) if subj in ("MM", "SM", "GM") else None,
                            "math_objects": vocab.part_objects(q.get("text"), _parent_text(parts, x.get("label")), x.get("text")),
                            "tasks": vocab.tasks(x.get("text")),
+                           "text_usable": part_text_usable(x.get("text")),
                            "cues": vocab.cues(x.get("text"))} for x in parts],
                 "dependency": dependency_graph(q.get("text"), parts) if parts else None,
                 "visual": visual_roles(full, q.get("figures") or [], parts),

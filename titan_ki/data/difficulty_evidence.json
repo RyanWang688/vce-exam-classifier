@@ -3777,7 +3777,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "optimisation"
@@ -4000,7 +4000,7 @@
     "cues": [
      "parameter"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 2,
     "has_figure": true,
     "math_objects": [
      "optimisation"
@@ -4076,7 +4076,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "optimisation"
@@ -4464,7 +4464,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "polynomial",
@@ -4940,7 +4940,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 2,
+    "dependency_in_degree": 3,
     "has_figure": true,
     "math_objects": [
      "derivative",
@@ -5021,7 +5021,7 @@
      "graph_reference",
      "table_reference"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 2,
     "has_figure": true,
     "math_objects": [
      "derivative",
@@ -6202,7 +6202,7 @@
     "cues": [
      "domain_condition"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 2,
     "has_figure": true,
     "math_objects": [
      "antiderivative_integral",
@@ -6665,7 +6665,7 @@
     "cues": [
      "domain_condition"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 2,
     "has_figure": false,
     "math_objects": [
      "antiderivative_integral"
@@ -9874,7 +9874,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "derivative",
@@ -9950,7 +9950,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "derivative",
@@ -10027,7 +10027,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "derivative",
@@ -11831,7 +11831,7 @@
     "cues": [
      "domain_condition"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "logarithmic"
@@ -12055,7 +12055,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "antiderivative_integral",
@@ -16192,7 +16192,7 @@
      "approximate_answer",
      "context"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "circular"
@@ -16271,7 +16271,7 @@
     "cues": [
      "context"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "average_value",
@@ -16348,7 +16348,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS1",
     "cues": [],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "circular",
@@ -16427,7 +16427,7 @@
     "cues": [
      "parameter"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "circular",
@@ -16507,7 +16507,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 3,
     "has_figure": true,
     "math_objects": [
      "circular",
@@ -23205,7 +23205,7 @@
     "cues": [
      "context"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "circular"
@@ -24944,7 +24944,7 @@
    "features": {
     "area_of_study": "VCE.MM.U34.AOS3",
     "cues": [],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": false,
     "math_objects": [
      "derivative",
@@ -26006,7 +26006,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "polynomial"
@@ -26081,7 +26081,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "derivative",
@@ -28219,7 +28219,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "derivative",
@@ -28296,7 +28296,7 @@
     "cues": [
      "table_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "derivative",
@@ -28921,7 +28921,7 @@
      "approximate_answer",
      "domain_condition"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "exponential",
@@ -30354,7 +30354,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "circular",
@@ -30755,7 +30755,7 @@
      "domain_condition",
      "graph_reference"
     ],
-    "dependency_in_degree": 1,
+    "dependency_in_degree": 0,
     "has_figure": true,
     "math_objects": [
      "antiderivative_integral",
@@ -32558,7 +32558,7 @@
      "graph_reference",
      "multiple_representations"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [],
     "question_cognitive": {
@@ -32637,7 +32637,7 @@
      "graph_reference",
      "multiple_representations"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 2,
     "has_figure": true,
     "math_objects": [
      "derivative",
@@ -32719,7 +32719,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 2,
     "has_figure": true,
     "math_objects": [],
     "question_cognitive": {
@@ -32794,7 +32794,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 2,
     "has_figure": true,
     "math_objects": [
      "conditional_probability",
@@ -33483,7 +33483,7 @@
      "approximate_answer",
      "context"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "derivative",
@@ -37720,7 +37720,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "polynomial"
@@ -37800,7 +37800,7 @@
      "graph_reference",
      "multiple_representations"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "polynomial"
@@ -38670,7 +38670,7 @@
    "features": {
     "area_of_study": "VCE.SM.U34.AOS4",
     "cues": [],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "circular",
@@ -38754,7 +38754,7 @@
      "approximate_answer",
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 2,
     "has_figure": true,
     "math_objects": [
      "circular",
@@ -40337,7 +40337,7 @@
      "graph_reference",
      "multiple_representations"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "polynomial"
@@ -45421,7 +45421,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "complex_numbers"
@@ -46047,7 +46047,7 @@
      "approximate_answer",
      "context"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": false,
     "math_objects": [
      "polynomial",
@@ -47220,7 +47220,7 @@
     "cues": [
      "exact_answer"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": false,
     "math_objects": [
      "power_function"
@@ -49232,7 +49232,7 @@
     "cues": [
      "graph_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "polynomial"
@@ -55452,7 +55452,7 @@
      "approximate_answer",
      "table_reference"
     ],
-    "dependency_in_degree": 0,
+    "dependency_in_degree": 1,
     "has_figure": true,
     "math_objects": [
      "recurrence_finance"
