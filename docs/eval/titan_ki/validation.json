@@ -573,5 +573,24 @@
   "decision_after_scoring": "v9 is kept because on this sample it is no worse than v8 on any of the three features; this decision was made after scoring and is declared as such",
   "variance_note": "the same v8 rules scored inverse_reasoning precision 1.00 / recall 0.47 on round 8 and 0.25 / 0.17 here; 30-question samples give wide intervals, so per-feature numbers should be read as rough",
   "false_positives": "inverse flags on questions whose condition text is unreadable ([EQUATION OR OBJECT: unreadable]) and on 'such that' used for a defined interval"
+ },
+ "round10_trial_paper_objects": {
+  "preregistration": "docs/eval/titan_ki/validation_r10_trial_objects_prereg.json (5a5c1ab), measurement only, no rule change",
+  "seed": 9401,
+  "parts": 40,
+  "frame": 3773,
+  "rules": "titan-rules-v9",
+  "result": {
+   "precision": 0.712,
+   "recall": 0.649,
+   "f1": 0.679
+  },
+  "reference_round6_vcaa": {
+   "precision": 0.795,
+   "recall": 0.742,
+   "f1": 0.768
+  },
+  "verdict": "F1 drop 0.089 (< 0.10): carries over approximately, with lower precision on trial papers",
+  "error_pattern": "stem entities inherited into parts that do not use them (e.g. a sample-proportion stem over an independent-events part); objects carried by unreadable equations are missed"
  }
 }
