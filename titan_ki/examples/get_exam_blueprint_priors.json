@@ -6,7 +6,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-fc2fbe7440420ee8",
+  "data_version": "tki-750f2969a0a73527",
   "data_class": "real_derived",
   "capability": "get_exam_blueprint_priors",
   "request": {
@@ -161,18 +161,18 @@
       },
       "mark_share_context": {
        "ci95_mean": [
-        0.3542,
-        0.4646
+        0.3708,
+        0.475
        ],
        "ci_method": "bootstrap over papers (papers are the resampling unit)",
        "max": 0.5,
-       "mean": 0.4125,
-       "median": 0.4,
-       "min": 0.3,
+       "mean": 0.4229,
+       "median": 0.425,
+       "min": 0.3125,
        "n": 6,
-       "q1": 0.3625,
-       "q3": 0.4875,
-       "sd": 0.0758
+       "q1": 0.375,
+       "q3": 0.5,
+       "sd": 0.0726
       },
       "mark_share_cross_aos": {
        "ci95_mean": [
@@ -191,18 +191,18 @@
       },
       "mark_share_modelling": {
        "ci95_mean": [
-        0.3062,
-        0.4417
+        0.3083,
+        0.4479
        ],
        "ci_method": "bootstrap over papers (papers are the resampling unit)",
        "max": 0.4875,
-       "mean": 0.3771,
+       "mean": 0.3792,
        "median": 0.3625,
        "min": 0.2375,
        "n": 6,
        "q1": 0.3,
-       "q3": 0.4625,
-       "sd": 0.0963
+       "q3": 0.475,
+       "sd": 0.0986
       },
       "mark_share_multi_step": {
        "ci95_mean": [
@@ -309,7 +309,7 @@
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-fc2fbe7440420ee8",
+   "manifest": "tki-750f2969a0a73527",
    "sources": [
     "VCAA Mathematical Methods examination specifications (from 2023); Study Design 2023-2027 'External assessment'"
    ]

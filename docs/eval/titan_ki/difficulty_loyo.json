@@ -1,5 +1,5 @@
 {
- "export_data_version": "tki-fc2fbe7440420ee8",
+ "export_data_version": "tki-750f2969a0a73527",
  "protocol": "Same protocol as NEXUS f7cced1 engine/benchmarks/bench_titan_ki_loyo_difficulty.py: ridge (lambda 25, intercept\nnot penalised), standardisation fitted inside each training fold, predictions clipped to [0.05, 0.95],\ntarget = observed_facility. It compares the features NEXUS currently gets (scalar entries of `features`:\nhas_figure, dependency_in_degree) with the flattened content columns in the export. No report statistic and no\nitem position is used as a feature.",
  "lambda": 25.0,
  "features_flat_columns": 61,
@@ -146,92 +146,92 @@
    "titan_flat_content": {
     "overall": {
      "n": 389,
-     "mae": 0.1718,
-     "rmse": 0.211,
-     "pearson_r": 0.3772,
-     "spearman_rho": 0.3694
+     "mae": 0.1708,
+     "rmse": 0.21,
+     "pearson_r": 0.3844,
+     "spearman_rho": 0.3753
     },
     "per_year": {
      "2021": {
       "n": 79,
-      "mae": 0.1802,
-      "rmse": 0.2263,
-      "pearson_r": 0.4426,
-      "spearman_rho": 0.4316
+      "mae": 0.1815,
+      "rmse": 0.2285,
+      "pearson_r": 0.4276,
+      "spearman_rho": 0.416
      },
      "2022": {
       "n": 79,
-      "mae": 0.1552,
-      "rmse": 0.1861,
-      "pearson_r": 0.5533,
-      "spearman_rho": 0.5165
+      "mae": 0.1508,
+      "rmse": 0.1819,
+      "pearson_r": 0.5877,
+      "spearman_rho": 0.569
      },
      "2023": {
       "n": 77,
-      "mae": 0.1769,
-      "rmse": 0.2093,
-      "pearson_r": 0.3723,
-      "spearman_rho": 0.3554
+      "mae": 0.1761,
+      "rmse": 0.2079,
+      "pearson_r": 0.3858,
+      "spearman_rho": 0.3706
      },
      "2024": {
       "n": 76,
-      "mae": 0.1662,
-      "rmse": 0.2093,
-      "pearson_r": 0.3448,
-      "spearman_rho": 0.3141
+      "mae": 0.1668,
+      "rmse": 0.209,
+      "pearson_r": 0.3479,
+      "spearman_rho": 0.3267
      },
      "2025": {
       "n": 78,
-      "mae": 0.1804,
-      "rmse": 0.2217,
-      "pearson_r": 0.2874,
-      "spearman_rho": 0.2752
+      "mae": 0.1789,
+      "rmse": 0.2198,
+      "pearson_r": 0.2924,
+      "spearman_rho": 0.2874
      }
     }
    },
    "constructed_response_only_flat": {
     "overall": {
      "n": 289,
-     "mae": 0.1889,
-     "rmse": 0.235,
-     "pearson_r": 0.348,
-     "spearman_rho": 0.3744
+     "mae": 0.1862,
+     "rmse": 0.2326,
+     "pearson_r": 0.3596,
+     "spearman_rho": 0.386
     },
     "per_year": {
      "2021": {
       "n": 59,
-      "mae": 0.2096,
-      "rmse": 0.2614,
-      "pearson_r": 0.4207,
-      "spearman_rho": 0.4404
+      "mae": 0.2053,
+      "rmse": 0.2592,
+      "pearson_r": 0.4244,
+      "spearman_rho": 0.445
      },
      "2022": {
       "n": 59,
-      "mae": 0.1474,
-      "rmse": 0.1773,
-      "pearson_r": 0.6625,
-      "spearman_rho": 0.6661
+      "mae": 0.142,
+      "rmse": 0.1733,
+      "pearson_r": 0.6863,
+      "spearman_rho": 0.6975
      },
      "2023": {
       "n": 57,
-      "mae": 0.1821,
-      "rmse": 0.217,
-      "pearson_r": 0.4211,
-      "spearman_rho": 0.4055
+      "mae": 0.181,
+      "rmse": 0.2145,
+      "pearson_r": 0.4332,
+      "spearman_rho": 0.4205
      },
      "2024": {
       "n": 56,
-      "mae": 0.186,
-      "rmse": 0.2348,
-      "pearson_r": 0.3246,
-      "spearman_rho": 0.3095
+      "mae": 0.1848,
+      "rmse": 0.2328,
+      "pearson_r": 0.3292,
+      "spearman_rho": 0.3198
      },
      "2025": {
       "n": 58,
-      "mae": 0.2197,
-      "rmse": 0.2725,
-      "pearson_r": 0.1702,
-      "spearman_rho": 0.2163
+      "mae": 0.2181,
+      "rmse": 0.2703,
+      "pearson_r": 0.1688,
+      "spearman_rho": 0.2033
      }
     }
    },
@@ -284,45 +284,45 @@
    "multiple_choice_only_flat": {
     "overall": {
      "n": 100,
-     "mae": 0.1617,
-     "rmse": 0.1922,
-     "pearson_r": 0.0958,
-     "spearman_rho": 0.0394
+     "mae": 0.1618,
+     "rmse": 0.1952,
+     "pearson_r": 0.0639,
+     "spearman_rho": -0.0044
     },
     "per_year": {
      "2021": {
       "n": 20,
-      "mae": 0.1512,
-      "rmse": 0.1948,
-      "pearson_r": 0.1524,
-      "spearman_rho": 0.1096
+      "mae": 0.1496,
+      "rmse": 0.1965,
+      "pearson_r": 0.1195,
+      "spearman_rho": 0.067
      },
      "2022": {
       "n": 20,
-      "mae": 0.1872,
-      "rmse": 0.2051,
-      "pearson_r": -0.0313,
-      "spearman_rho": 0.0995
+      "mae": 0.1888,
+      "rmse": 0.2114,
+      "pearson_r": -0.1066,
+      "spearman_rho": -0.0249
      },
      "2023": {
       "n": 20,
-      "mae": 0.1485,
-      "rmse": 0.1758,
-      "pearson_r": 0.3909,
-      "spearman_rho": 0.3361
+      "mae": 0.1449,
+      "rmse": 0.1748,
+      "pearson_r": 0.3766,
+      "spearman_rho": 0.2999
      },
      "2024": {
       "n": 20,
-      "mae": 0.1638,
-      "rmse": 0.1917,
-      "pearson_r": -0.1461,
-      "spearman_rho": -0.2235
+      "mae": 0.1682,
+      "rmse": 0.1986,
+      "pearson_r": -0.1829,
+      "spearman_rho": -0.2626
      },
      "2025": {
       "n": 20,
-      "mae": 0.1579,
-      "rmse": 0.1926,
-      "pearson_r": 0.1027,
+      "mae": 0.1574,
+      "rmse": 0.1931,
+      "pearson_r": 0.095,
       "spearman_rho": 0.0587
      }
     }
@@ -470,92 +470,92 @@
    "titan_flat_content": {
     "overall": {
      "n": 395,
-     "mae": 0.1716,
-     "rmse": 0.2108,
-     "pearson_r": 0.383,
-     "spearman_rho": 0.3742
+     "mae": 0.1708,
+     "rmse": 0.2098,
+     "pearson_r": 0.3902,
+     "spearman_rho": 0.3799
     },
     "per_year": {
      "2021": {
       "n": 79,
-      "mae": 0.1817,
-      "rmse": 0.2282,
-      "pearson_r": 0.4274,
-      "spearman_rho": 0.4309
+      "mae": 0.1829,
+      "rmse": 0.2304,
+      "pearson_r": 0.4133,
+      "spearman_rho": 0.4015
      },
      "2022": {
       "n": 79,
-      "mae": 0.1564,
-      "rmse": 0.1872,
-      "pearson_r": 0.5333,
-      "spearman_rho": 0.5093
+      "mae": 0.1522,
+      "rmse": 0.1829,
+      "pearson_r": 0.5702,
+      "spearman_rho": 0.5625
      },
      "2023": {
       "n": 78,
-      "mae": 0.1729,
-      "rmse": 0.2067,
-      "pearson_r": 0.4224,
-      "spearman_rho": 0.3921
+      "mae": 0.1723,
+      "rmse": 0.2054,
+      "pearson_r": 0.4339,
+      "spearman_rho": 0.3994
      },
      "2024": {
       "n": 81,
-      "mae": 0.1675,
-      "rmse": 0.2106,
-      "pearson_r": 0.337,
-      "spearman_rho": 0.321
+      "mae": 0.1684,
+      "rmse": 0.2101,
+      "pearson_r": 0.3412,
+      "spearman_rho": 0.3343
      },
      "2025": {
       "n": 78,
-      "mae": 0.1799,
-      "rmse": 0.2193,
-      "pearson_r": 0.2849,
-      "spearman_rho": 0.2756
+      "mae": 0.1782,
+      "rmse": 0.2172,
+      "pearson_r": 0.2904,
+      "spearman_rho": 0.2819
      }
     }
    },
    "constructed_response_only_flat": {
     "overall": {
      "n": 295,
-     "mae": 0.1885,
-     "rmse": 0.2345,
-     "pearson_r": 0.3476,
-     "spearman_rho": 0.368
+     "mae": 0.186,
+     "rmse": 0.2321,
+     "pearson_r": 0.3594,
+     "spearman_rho": 0.3788
     },
     "per_year": {
      "2021": {
       "n": 59,
-      "mae": 0.2122,
-      "rmse": 0.2642,
-      "pearson_r": 0.407,
-      "spearman_rho": 0.4374
+      "mae": 0.2087,
+      "rmse": 0.2625,
+      "pearson_r": 0.4113,
+      "spearman_rho": 0.4491
      },
      "2022": {
       "n": 59,
-      "mae": 0.1496,
-      "rmse": 0.1797,
-      "pearson_r": 0.6363,
-      "spearman_rho": 0.6516
+      "mae": 0.1442,
+      "rmse": 0.1756,
+      "pearson_r": 0.6641,
+      "spearman_rho": 0.6852
      },
      "2023": {
       "n": 58,
-      "mae": 0.1771,
-      "rmse": 0.2138,
-      "pearson_r": 0.469,
-      "spearman_rho": 0.4435
+      "mae": 0.1766,
+      "rmse": 0.2122,
+      "pearson_r": 0.4778,
+      "spearman_rho": 0.4447
      },
      "2024": {
       "n": 61,
-      "mae": 0.187,
-      "rmse": 0.2374,
-      "pearson_r": 0.3008,
-      "spearman_rho": 0.2951
+      "mae": 0.1866,
+      "rmse": 0.2357,
+      "pearson_r": 0.3044,
+      "spearman_rho": 0.2944
      },
      "2025": {
       "n": 58,
-      "mae": 0.2168,
-      "rmse": 0.266,
-      "pearson_r": 0.1672,
-      "spearman_rho": 0.1928
+      "mae": 0.2141,
+      "rmse": 0.2628,
+      "pearson_r": 0.168,
+      "spearman_rho": 0.1874
      }
     }
    },
@@ -608,45 +608,45 @@
    "multiple_choice_only_flat": {
     "overall": {
      "n": 100,
-     "mae": 0.1617,
-     "rmse": 0.1922,
-     "pearson_r": 0.0958,
-     "spearman_rho": 0.0394
+     "mae": 0.1618,
+     "rmse": 0.1952,
+     "pearson_r": 0.0639,
+     "spearman_rho": -0.0044
     },
     "per_year": {
      "2021": {
       "n": 20,
-      "mae": 0.1512,
-      "rmse": 0.1948,
-      "pearson_r": 0.1524,
-      "spearman_rho": 0.1096
+      "mae": 0.1496,
+      "rmse": 0.1965,
+      "pearson_r": 0.1195,
+      "spearman_rho": 0.067
      },
      "2022": {
       "n": 20,
-      "mae": 0.1872,
-      "rmse": 0.2051,
-      "pearson_r": -0.0313,
-      "spearman_rho": 0.0995
+      "mae": 0.1888,
+      "rmse": 0.2114,
+      "pearson_r": -0.1066,
+      "spearman_rho": -0.0249
      },
      "2023": {
       "n": 20,
-      "mae": 0.1485,
-      "rmse": 0.1758,
-      "pearson_r": 0.3909,
-      "spearman_rho": 0.3361
+      "mae": 0.1449,
+      "rmse": 0.1748,
+      "pearson_r": 0.3766,
+      "spearman_rho": 0.2999
      },
      "2024": {
       "n": 20,
-      "mae": 0.1638,
-      "rmse": 0.1917,
-      "pearson_r": -0.1461,
-      "spearman_rho": -0.2235
+      "mae": 0.1682,
+      "rmse": 0.1986,
+      "pearson_r": -0.1829,
+      "spearman_rho": -0.2626
      },
      "2025": {
       "n": 20,
-      "mae": 0.1579,
-      "rmse": 0.1926,
-      "pearson_r": 0.1027,
+      "mae": 0.1574,
+      "rmse": 0.1931,
+      "pearson_r": 0.095,
       "spearman_rho": 0.0587
      }
     }

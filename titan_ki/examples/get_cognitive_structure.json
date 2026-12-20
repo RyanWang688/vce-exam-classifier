@@ -8,7 +8,7 @@
  "response_trimmed": {
   "service": "titan-ki",
   "api_version": "1.0.0",
-  "data_version": "tki-fc2fbe7440420ee8",
+  "data_version": "tki-750f2969a0a73527",
   "data_class": "real_derived",
   "capability": "get_cognitive_structure",
   "request": {
@@ -181,7 +181,7 @@
       ],
       "hidden_condition": true,
       "interpretation": false,
-      "inverse_reasoning": false,
+      "inverse_reasoning": true,
       "modelling": true,
       "multi_step": true,
       "parameter_analysis": true,
@@ -300,7 +300,7 @@
   },
   "missing": [],
   "provenance": {
-   "manifest": "tki-fc2fbe7440420ee8",
+   "manifest": "tki-750f2969a0a73527",
    "sources": []
   },
   "read_only": true

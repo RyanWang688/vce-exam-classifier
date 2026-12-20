@@ -14,7 +14,7 @@
  ],
  "reads": "exam1-student.typ and exam2-student.typ only",
  "area_rules": "manual position-level labels (athena_methods01_manual_aos.json), rule fallback",
- "feature_rules": "titan-rules-v8 / titan-dependency-rules-v2 (same code as the Dev corpus)",
+ "feature_rules": "titan-rules-v9 / titan-dependency-rules-v2 (same code as the Dev corpus)",
  "rule_vs_manual_area_agreement": {
   "leaf_items": 650,
   "agree": 350,
@@ -105,7 +105,7 @@
       "value": 0.35,
       "vcaa_range": [
        0.325,
-       0.725
+       0.65
       ],
       "inside": true
      },
@@ -220,9 +220,9 @@
       "inside": false
      },
      "mark_share_context": {
-      "value": 0.6375,
+      "value": 0.65,
       "vcaa_range": [
-       0.3,
+       0.3125,
        0.5
       ],
       "inside": false
@@ -373,7 +373,7 @@
       "value": 0.35,
       "vcaa_range": [
        0.325,
-       0.725
+       0.65
       ],
       "inside": true
      },
@@ -488,9 +488,9 @@
       "inside": false
      },
      "mark_share_context": {
-      "value": 0.6375,
+      "value": 0.65,
       "vcaa_range": [
-       0.3,
+       0.3125,
        0.5
       ],
       "inside": false
@@ -641,7 +641,7 @@
       "value": 0.35,
       "vcaa_range": [
        0.325,
-       0.725
+       0.65
       ],
       "inside": true
      },
@@ -756,9 +756,9 @@
       "inside": false
      },
      "mark_share_context": {
-      "value": 0.6375,
+      "value": 0.65,
       "vcaa_range": [
-       0.3,
+       0.3125,
        0.5
       ],
       "inside": false
@@ -909,7 +909,7 @@
       "value": 0.35,
       "vcaa_range": [
        0.325,
-       0.725
+       0.65
       ],
       "inside": true
      },
@@ -1024,9 +1024,9 @@
       "inside": false
      },
      "mark_share_context": {
-      "value": 0.6375,
+      "value": 0.65,
       "vcaa_range": [
-       0.3,
+       0.3125,
        0.5
       ],
       "inside": false
@@ -1177,7 +1177,7 @@
       "value": 0.35,
       "vcaa_range": [
        0.325,
-       0.725
+       0.65
       ],
       "inside": true
      },
@@ -1292,9 +1292,9 @@
       "inside": false
      },
      "mark_share_context": {
-      "value": 0.6375,
+      "value": 0.65,
       "vcaa_range": [
-       0.3,
+       0.3125,
        0.5
       ],
       "inside": false
@@ -1445,7 +1445,7 @@
       "value": 0.35,
       "vcaa_range": [
        0.325,
-       0.725
+       0.65
       ],
       "inside": true
      },
@@ -1560,9 +1560,9 @@
       "inside": false
      },
      "mark_share_context": {
-      "value": 0.6375,
+      "value": 0.65,
       "vcaa_range": [
-       0.3,
+       0.3125,
        0.5
       ],
       "inside": false
@@ -1713,7 +1713,7 @@
       "value": 0.35,
       "vcaa_range": [
        0.325,
-       0.725
+       0.65
       ],
       "inside": true
      },
@@ -1828,9 +1828,9 @@
       "inside": false
      },
      "mark_share_context": {
-      "value": 0.6375,
+      "value": 0.65,
       "vcaa_range": [
-       0.3,
+       0.3125,
        0.5
       ],
       "inside": false
@@ -1981,7 +1981,7 @@
       "value": 0.35,
       "vcaa_range": [
        0.325,
-       0.725
+       0.65
       ],
       "inside": true
      },
@@ -2096,9 +2096,9 @@
       "inside": false
      },
      "mark_share_context": {
-      "value": 0.6375,
+      "value": 0.65,
       "vcaa_range": [
-       0.3,
+       0.3125,
        0.5
       ],
       "inside": false
@@ -2249,7 +2249,7 @@
       "value": 0.35,
       "vcaa_range": [
        0.325,
-       0.725
+       0.65
       ],
       "inside": true
      },
@@ -2364,9 +2364,9 @@
       "inside": false
      },
      "mark_share_context": {
-      "value": 0.6375,
+      "value": 0.65,
       "vcaa_range": [
-       0.3,
+       0.3125,
        0.5
       ],
       "inside": false
@@ -2517,7 +2517,7 @@
       "value": 0.35,
       "vcaa_range": [
        0.325,
-       0.725
+       0.65
       ],
       "inside": true
      },
@@ -2632,9 +2632,9 @@
       "inside": false
      },
      "mark_share_context": {
-      "value": 0.6375,
+      "value": 0.65,
       "vcaa_range": [
-       0.3,
+       0.3125,
        0.5
       ],
       "inside": false

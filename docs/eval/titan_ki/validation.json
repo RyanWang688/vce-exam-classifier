@@ -511,5 +511,67 @@
   },
   "verdict": "PASSED (macro-F1 0.30 -> 0.70, macro precision 0.81)",
   "remaining_weakness": "inverse_reasoning recall 0.47: unknowns found from a condition without the words 'such that'/'for which'/'if' (e.g. 'the area is 8/3. Find k') are missed"
+ },
+ "round9_cognitive_test": {
+  "preregistration": "docs/eval/titan_ki/validation_v9cog_prereg.json, frozen with rules in c5b9ff0 before sampling",
+  "seed": 9301,
+  "questions": 30,
+  "frame": 1164,
+  "v9": {
+   "parameter_analysis": {
+    "tp": 5,
+    "fp": 3,
+    "fn": 4,
+    "precision": 0.625,
+    "recall": 0.556,
+    "f1": 0.588
+   },
+   "modelling": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 3,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.667
+   },
+   "inverse_reasoning": {
+    "tp": 3,
+    "fp": 3,
+    "fn": 3,
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5
+   }
+  },
+  "v8_baseline_same_sample": {
+   "parameter_analysis": {
+    "tp": 5,
+    "fp": 5,
+    "fn": 4,
+    "precision": 0.5,
+    "recall": 0.556,
+    "f1": 0.526
+   },
+   "modelling": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 3,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.667
+   },
+   "inverse_reasoning": {
+    "tp": 1,
+    "fp": 3,
+    "fn": 5,
+    "precision": 0.25,
+    "recall": 0.167,
+    "f1": 0.2
+   }
+  },
+  "verdict": "FAILED: inverse_reasoning recall rose 0.17 -> 0.50 (criterion met) but precision is 0.50 (< 0.8). parameter_analysis F1 0.53 -> 0.59, modelling unchanged.",
+  "decision_after_scoring": "v9 is kept because on this sample it is no worse than v8 on any of the three features; this decision was made after scoring and is declared as such",
+  "variance_note": "the same v8 rules scored inverse_reasoning precision 1.00 / recall 0.47 on round 8 and 0.25 / 0.17 here; 30-question samples give wide intervals, so per-feature numbers should be read as rough",
+  "false_positives": "inverse flags on questions whose condition text is unreadable ([EQUATION OR OBJECT: unreadable]) and on 'such that' used for a defined interval"
  }
 }
