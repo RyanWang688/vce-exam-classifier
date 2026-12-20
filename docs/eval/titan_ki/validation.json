@@ -241,5 +241,138 @@
    "verdict": "part-level filter equals the question-level filter on this sample (recall 0.6, usable precision 0.964); no measured gain. Criterion (recall above round 2) not met."
   },
   "consequence": "dependency edges remain a low-recall signal (about 0.25-0.5 across independent samples); downstream users should treat a missing edge as unknown, not as independence"
+ },
+ "round3b_object_cognitive_retest": {
+  "preregistration": "docs/eval/titan_ki/validation_v3b_prereg.json, commit a3ea07c (2026-12-21 00:13 +11), before sampling; seed 6303",
+  "rules": "object and cognitive code unchanged since titan-rules-v3; no change after scoring",
+  "adjudicator": "Claude (TITAN), truth before rule output; PENDING_HUMAN_REVIEW",
+  "part_objects": {
+   "parts_scored": 38,
+   "precision": 0.692,
+   "recall": 0.662,
+   "f1": 0.677,
+   "errors_by_object_fp_fn": {
+    "power_function": [
+     4,
+     3
+    ],
+    "polynomial": [
+     4,
+     1
+    ],
+    "circular": [
+     1,
+     1
+    ],
+    "inverse_function": [
+     3,
+     0
+    ],
+    "kinematics": [
+     0,
+     3
+    ],
+    "differential_equation": [
+     0,
+     1
+    ],
+    "derivative": [
+     1,
+     1
+    ],
+    "logarithmic": [
+     1,
+     2
+    ],
+    "complex_numbers": [
+     0,
+     3
+    ],
+    "expectation_variance": [
+     0,
+     2
+    ],
+    "piecewise": [
+     3,
+     0
+    ],
+    "conditional_probability": [
+     2,
+     0
+    ],
+    "exponential": [
+     1,
+     0
+    ],
+    "binomial": [
+     0,
+     2
+    ],
+    "transformation": [
+     0,
+     1
+    ],
+    "antiderivative_integral": [
+     0,
+     3
+    ]
+   },
+   "excluded": {
+    "ocr_garbled": 2
+   },
+   "comparison": "round-2 test: precision 0.806, recall 0.784",
+   "note": "lower than round 2. Part of the gap is label convention (rational functions labelled power_function by the adjudicator; the rules call them polynomial or piecewise); kinematics/dynamics and complex numbers were missed when only implied by the stem"
+  },
+  "cognitive": {
+   "questions_scored": 19,
+   "per_feature": {
+    "multi_step": {
+     "positives": 12,
+     "predicted": 12,
+     "tp": 12,
+     "precision": 1.0,
+     "recall": 1.0
+    },
+    "parameter_analysis": {
+     "positives": 8,
+     "predicted": 4,
+     "tp": 2,
+     "precision": 0.5,
+     "recall": 0.25
+    },
+    "reasoning": {
+     "positives": 7,
+     "predicted": 6,
+     "tp": 6,
+     "precision": 1.0,
+     "recall": 0.857
+    },
+    "modelling": {
+     "positives": 5,
+     "predicted": 1,
+     "tp": 1,
+     "precision": 1.0,
+     "recall": 0.2
+    },
+    "inverse_reasoning": {
+     "positives": 10,
+     "predicted": 2,
+     "tp": 2,
+     "precision": 1.0,
+     "recall": 0.2
+    },
+    "representation_transfer": {
+     "positives": 5,
+     "predicted": 7,
+     "tp": 5,
+     "precision": 0.714,
+     "recall": 1.0
+    }
+   },
+   "excluded": {
+    "ocr_garbled_question_passing_filter": 1
+   },
+   "note": "multi_step agreement is partly circular: the adjudicator's 'three or more linked steps' coincides with the rule's 3-mark threshold on this sample. parameter_analysis, modelling and inverse_reasoning recall 0.2-0.25: these depend on meaning, not wording"
+  }
  }
 }
