@@ -33,7 +33,11 @@ def open_batch(root, *, integrated=False):
 
     package = prepare()
     update = prepare(ARCH)
+    from engines import BRIDGE
     from knowledge import knowledge
+
+    if integrated:
+        prepare(BRIDGE)
 
     source = {**knowledge(), "backend": ARCH} if integrated else author()
     meta = {
@@ -50,6 +54,13 @@ def open_batch(root, *, integrated=False):
     put(root / "negative.json", raw)
     current = service("risk", [], ARCH)
     put(root / "negative-v2.json", current)
+    if integrated:
+        newest = service("risk", [], BRIDGE)
+        put(root / "student-v2-controls.json", newest)
+        require(
+            len(newest) == 13 and all(q["status"] == "failed" for q in newest),
+            "unsafe bridge controls",
+        )
     require(
         len(current) == 13 and all(r["status"] == "failed" for r in current),
         "unsafe kernel",
@@ -278,6 +289,11 @@ def stage(root, meta, seed, domain="rates", variant=0):
         from conformance import score
 
         evidence["conformance"] = score(root, edition, evidence, requests)
+    if meta.get("shadow"):
+        from bridge import shadow
+
+        second = shadow(root, edition, evidence)
+        evidence["secondary"] = second
     report = put(root / "review.json", evidence)
     log("review", "ATHENA", report)
     return {

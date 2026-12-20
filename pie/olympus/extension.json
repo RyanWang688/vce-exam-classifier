@@ -1,0 +1,17 @@
+{
+  "scope": "Post-ABC development extension, not a replacement or unseen teacher evaluation",
+  "base": "9dd0717664ba8f7a8425a5b2ad4c06abf15fc95f",
+  "bridge": "f7cced1b33396bc67d50bdcfa0900ec4fbe8221c",
+  "seeds": [
+    677,
+    757,
+    919
+  ],
+  "marks": [
+    40,
+    20,
+    60
+  ],
+  "goals": "Minimise reuse of operator graphs across three papers without changing the three frozen arms. Count legacy and normalised text similarity too. All generated items count. Diagnostic, not a blind generalisation claim.",
+  "constant": "No seeds removed. Independent solver consumes only student PDFs. Each kernel first answer has its own file."
+}

@@ -160,7 +160,7 @@ def design(seed, ki, pool, arm):
     }
 
 
-def adapt_mc(mc, seed, ki, pool):
+def adapt_mc(mc, seed, ki, pool, previous=None):
     r = random.Random(314 + seed)
     # Compose an affine map with an integral power in either order, then choose a target.
     e = ki["exams"]["2"]
@@ -189,7 +189,15 @@ def adapt_mc(mc, seed, ki, pool):
                     0.20,
                 ],
             )[0]
-            if (reverse, op) in seen:
+            layer = (
+                r.choice(["none", "offset", "contrast", "product", "accumulation"])
+                if previous is not None
+                else "none"
+            )
+            signature = (reverse, layer, op)
+            if signature in seen or (
+                previous is not None and list(signature) in previous
+            ):
                 continue
             # After composition: either (b+mx)^n or b+mx^n. Expand to a bounded polynomial AST.
             from math import comb
@@ -199,10 +207,19 @@ def adapt_mc(mc, seed, ki, pool):
                 if reverse
                 else [b] + [0] * (n - 1) + [m]
             )
-            expr = coeff[0]
+            if layer == "offset":
+                coeff[0] += b
+                coeff[1] += m
+            elif layer == "contrast":
+                coeff[n] -= 1
+            elif layer == "product":
+                coeff = [0, *coeff]
+            elif layer == "accumulation":
+                coeff = [0, *[F(c, j + 1) for j, c in enumerate(coeff)]]
+            expr = node(coeff[0])
             for i, c in enumerate(coeff[1:], 1):
                 if c:
-                    expr = ["add", expr, ["mul", c, ["pow", "x", i]]]
+                    expr = ["add", expr, ["mul", node(c), ["pow", "x", i]]]
             val = sum(c * u**i for i, c in enumerate(coeff))
             slope = sum(i * c * u ** (i - 1) for i, c in enumerate(coeff) if i)
             avg = sum(F(c * u**i, i + 1) for i, c in enumerate(coeff))
@@ -255,7 +272,7 @@ def adapt_mc(mc, seed, ki, pool):
                     break
             if len(opts) < 5 or any(abs(v) > 5000 for v, _ in opts):
                 continue
-            seen.add((reverse, op))
+            seen.add(signature)
             break
         else:
             raise ValueError("choice synthesis exhausted")
@@ -267,6 +284,20 @@ def adapt_mc(mc, seed, ki, pool):
         }[op]
         name = "g(f(x))" if reverse else "f(g(x))"
         rule = f"({b}{m:+d}x)^{n}" if reverse else f"{b}{m:+d}x^{n}"
+        if layer == "offset":
+            name += " + f(x)"
+            rule += f" + ({b}{m:+d}x)"
+        elif layer == "contrast":
+            name += " - g(x)"
+            rule += f" - x^{n}"
+        elif layer == "product":
+            name = "x (" + name + ")"
+            rule = "x (" + rule + ")"
+        elif layer == "accumulation":
+            name = "integral_0^x " + name.replace("x", "t") + " dif t"
+            rule = " + ".join(f"({frac(c)}) x^{j}" for j, c in enumerate(coeff) if c)
+        if previous is not None:
+            item["operator_path"] = list(signature)
         why = {
             "evaluate": "Substitute the given argument.",
             "tangent_gradient": "Differentiate the composition before substituting.",

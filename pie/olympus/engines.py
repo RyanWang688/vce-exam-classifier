@@ -12,6 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LOCK = json.loads((HERE / "acceptance.json").read_text())
 HOME = Path(os.environ["LOCALAPPDATA"]) / "ATHENA-Olympus"
+BRIDGE = "f7cced1b33396bc67d50bdcfa0900ec4fbe8221c"
 NX = HOME / LOCK["NEXUS"]
 
 
@@ -38,7 +39,7 @@ ARCH = "12256503bdf006021d55edb2aa0805b612a1e35b"
 
 
 def prepare(commit=LOCK["NEXUS"]):
-    require(commit in (ARCH, LOCK["NEXUS"]), "unsupported release")
+    require(commit in (BRIDGE, ARCH, LOCK["NEXUS"]), "unsupported release")
     target = HOME / commit
     z = run(["git", "archive", "--format=zip", commit, "engine/src/mie"])
     with zipfile.ZipFile(io.BytesIO(z)) as arc:
@@ -126,7 +127,7 @@ print(json.dumps(dict(rules=dataclasses.asdict(r),topics=counts,papers=len(paper
 
 
 def service(mode, data, commit=LOCK["NEXUS"]):
-    require(commit in (ARCH, LOCK["NEXUS"]), "unsupported release")
+    require(commit in (BRIDGE, ARCH, LOCK["NEXUS"]), "unsupported release")
     return json.loads(
         run(
             [sys.executable, "-I", "-B", str(HERE / "worker.py"), mode, commit],

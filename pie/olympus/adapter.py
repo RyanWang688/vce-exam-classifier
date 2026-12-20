@@ -121,6 +121,7 @@ class Store:
                     "state": row["status"],
                     "source": edition["knowledge"]["topics"],
                     "verified": review["verified_marks"],
+                    "secondary": review.get("secondary", {}).get("verified_marks"),
                     "conformance": review.get("conformance"),
                     "written": sum(
                         p["marks"]
@@ -196,6 +197,8 @@ class Store:
                     try:
                         root = self.path / folder
                         info = open_batch(root, integrated=True)
+                        info["shadow"] = True
+                        info["source"]["avoid"] = []
                         result = stage(
                             root / "paper", info, **json.loads(row["request"])
                         )

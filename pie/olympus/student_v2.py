@@ -1,0 +1,102 @@
+"""Isolated archive adapter. Input is exclusively the two final student PDFs."""
+
+import base64
+import importlib.util
+import json
+import re
+import sys
+import uuid
+from dataclasses import asdict
+from pathlib import Path
+
+
+def one(data):
+    import pymupdf
+    from mie.archimedes.student_bridge import solve_anonymous_student_problem
+    from mie.archimedes.student_contract import SeparatedStudentProblem
+
+    spec = importlib.util.spec_from_file_location(
+        "student_reader", Path(__file__).with_name("readback.py")
+    )
+    reader = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reader)
+    original = reader.extract(data)
+    with pymupdf.open(stream=data, filetype="pdf") as doc:
+        instructions = " ".join(
+            reader.text(doc[0]).split("Instructions")[-1].split("Name")[0].split()
+        )
+    results = []
+    for request in original.values():
+        parts = []
+        labels = []
+        for p in request["parts"]:
+            refs = [
+                x
+                for x in re.findall(r"\bpart\s+\(?([a-f])\b", p["text"], re.IGNORECASE)
+                if x in labels
+            ]
+            if "preceding equations" in p["text"]:
+                refs = labels.copy()
+            parts.append({**p, "uses": refs})
+            labels.append(p["label"])
+        text = request["student_text"].removeprefix(instructions).strip()
+        text = re.sub(r"^\d+ marks? ", "", text)
+        # Preserve the entire remainder including continuation conditions in context.
+        prompt = text.split(" a. ", 1)[0] if parts else text
+        math = [
+            a.strip()
+            for a in re.split(r"[.;] ", text)
+            if re.search(r"[=∈≥≤∫^]|[a-z]\(", a)
+        ]
+        figures = []
+        graph = request.get("visual_evidence")
+        if graph and graph.get("points"):
+            figures.append(
+                {
+                    "figure_id": uuid.uuid4().hex,
+                    "kind": "curve",
+                    "trace_points": graph["points"],
+                }
+            )
+        elif graph and graph.get("discrete_table"):
+            for i, name in enumerate(["f(x)", "g(x)"]):
+                figures.append(
+                    {
+                        "figure_id": uuid.uuid4().hex,
+                        "kind": "discrete",
+                        "y_label": name,
+                        "trace_points": graph["discrete_table"][6 * i : 6 * i + 6],
+                    }
+                )
+        model = SeparatedStudentProblem(
+            problem_id=request["problem_id"],
+            exam_instructions=instructions,
+            student_stem=prompt,
+            question_context=text if parts else "",
+            mathematical_expressions=math,
+            question_parts=parts,
+            options=request["options"],
+            visual_evidence=figures,
+            marks=request["marks"],
+        )
+        if bool(model.visual_evidence) != request["has_figure"]:
+            raise ValueError("lost figure")
+        wire = model.model_dump(mode="json")
+        # The released function does not accept a v2 object directly. Do not invent its visual interpretation.
+        result = solve_anonymous_student_problem(
+            problem_id=model.problem_id,
+            student_text=model.question_context or model.student_stem,
+            parts=wire["question_parts"],
+            options=model.options,
+            has_figure=bool(figures),
+        )
+        results.append({"input": wire, "result": asdict(result)})
+    return results
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path.cwd() / "engine/src"))
+    docs = json.load(sys.stdin)
+    if len(docs) != 2:
+        raise ValueError("both papers required")
+    print(json.dumps([one(base64.b64decode(d, validate=True)) for d in docs]))
