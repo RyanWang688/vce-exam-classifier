@@ -239,26 +239,24 @@ def validate_math_object(bundle: ObligationBundle) -> tuple[bool, str]:
             return False, f"Invalid Binomial parameters: {exc}"
         return True, "Valid Binomial distribution parameters."
 
-    # 2. Continuous PDF legality: non-negative AND normalized to 1 on support!
+    # 2. Continuous PDF legality: EXACT symbolic non-negativity AND normalized to 1 on support!
     if goal in ("pdf_normalize", "pdf_mean", "pdf_variance", "pdf_tail_prob", "pdf_median") or bundle.math_object_kind == "pdf":
         if bundle.domain.kind == "reals":
             return False, "Continuous PDF requires bounded or explicit finite support interval."
         try:
             lo = sp.sympify(bundle.domain.lo)
             hi = sp.sympify(bundle.domain.hi)
+            support = bundle.domain.to_sympy_set()
+            # Strict symbolic non-negativity (NO finite sampling proof!)
+            min_val = sp.calculus.util.minimum(bundle.expr, var, support)
+            if min_val is None or not (min_val.is_real and float(min_val.evalf()) >= -1e-12):
+                return False, f"PDF symbolic minimum on {support} is {min_val} < 0 (fails non-negativity)."
             mass = sp.simplify(sp.integrate(bundle.expr, (var, lo, hi)))
-            fn = sp.lambdify(var, bundle.expr, modules=["math"])
-            nonneg = all(
-                float(fn(float(lo) + (float(hi) - float(lo)) * i / 32)) >= -1e-9
-                for i in range(33)
-            )
-            if not nonneg:
-                return False, f"PDF takes negative values on support [{lo}, {hi}]."
             if not _sym_equiv(mass, 1):
                 return False, f"PDF is NOT normalized on [{lo}, {hi}]: integral = {mass} != 1."
         except Exception as exc:
-            return False, f"PDF validity check failed: {exc}"
-        return True, "Valid normalized non-negative PDF."
+            return False, f"PDF symbolic validity check could not prove non-negativity/normalization: {exc}"
+        return True, "Valid normalized non-negative PDF (symbolic minimum >= 0 & integral == 1)."
 
     # 3. Sample proportion SE feasibility (Z3 integer count!)
     if goal == "sample_se":
@@ -364,9 +362,13 @@ def solve_and_verify(bundle: ObligationBundle) -> ObligationProof:
 
     try:
         if goal == "evaluate":
-            computed_val = sp.simplify(bundle.expr.subs(var, p["at"]))
+            pt = sp.sympify(p["at"])
+            dom_set = bundle.domain.to_sympy_set()
+            if dom_set.contains(pt) is sp.S.false:
+                return _finish("failed", "exact_symbolic_verification", "archimedes_domain_guard", "OUT_OF_DOMAIN", f"Evaluation point {var}={pt} lies outside domain {dom_set}.", obj_valid=False)
+            computed_val = sp.simplify(bundle.expr.subs(var, pt))
             answer_matches = _sym_equiv(computed_val, bundle.claimed_answer)
-            detail = f"Evaluated at {var}={p['at']}"
+            detail = f"Evaluated at {var}={pt} ∈ {dom_set}"
 
         elif goal == "differentiate":
             order = int(p.get("order", 1))
@@ -375,9 +377,13 @@ def solve_and_verify(bundle: ObligationBundle) -> ObligationProof:
             detail = f"Symbolic derivative (order={order})"
 
         elif goal == "tangent_gradient":
-            computed_val = sp.simplify(sp.diff(bundle.expr, var).subs(var, p["at"]))
+            pt = sp.sympify(p["at"])
+            dom_set = bundle.domain.to_sympy_set()
+            if dom_set.contains(pt) is sp.S.false:
+                return _finish("failed", "exact_symbolic_verification", "archimedes_domain_guard", "OUT_OF_DOMAIN", f"Tangent point {var}={pt} lies outside domain {dom_set}.", obj_valid=False)
+            computed_val = sp.simplify(sp.diff(bundle.expr, var).subs(var, pt))
             answer_matches = _sym_equiv(computed_val, bundle.claimed_answer)
-            detail = f"Tangent gradient at {var}={p['at']}"
+            detail = f"Tangent gradient at {var}={pt} ∈ {dom_set}"
 
         elif goal == "definite_integral":
             lo = sp.sympify(bundle.domain.lo if bundle.domain.kind != "reals" else p["lo"])

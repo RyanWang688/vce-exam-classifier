@@ -15,6 +15,12 @@ from mie.archimedes.kernel import (
     verify_proof_token,
 )
 from mie.archimedes.registry import PersistentVerifiedRegistry
+from mie.archimedes.student_bridge import (
+    IndependentStudentSolution,
+    normalize_pdf_math,
+    solve_anonymous_student_problem,
+    strip_exam_cover_boilerplate,
+)
 
 __all__ = [
     "KERNEL_VERSION",
@@ -22,12 +28,16 @@ __all__ = [
     "CanonicalDomain",
     "EvidenceLevel",
     "GraphVerificationResult",
+    "IndependentStudentSolution",
     "ObligationBundle",
     "ObligationProof",
     "PersistentVerifiedRegistry",
     "ProofStatus",
     "canonical_content_hash",
+    "normalize_pdf_math",
     "solve_and_verify",
+    "solve_anonymous_student_problem",
+    "strip_exam_cover_boilerplate",
     "validate_math_object",
     "verify_graph_spec",
     "verify_proof_token",

@@ -136,3 +136,46 @@ def test_property_period_is_always_positive(freq: int, amp: int) -> None:
         params={"freq": freq, "amp": amp}, claimed_answer=(-pos_period, abs(amp)),
     ))
     assert bad.status == "failed"
+
+
+def test_out_of_domain_eval_and_symbolic_pdf_nonneg_and_student_bridge() -> None:
+    from mie.archimedes import (
+        normalize_pdf_math,
+        solve_anonymous_student_problem,
+        strip_exam_cover_boilerplate,
+    )
+
+    x = sp.Symbol("x", real=True)
+
+    # Out-of-domain evaluation & tangent MUST fail!
+    assert solve_and_verify(ObligationBundle(
+        question_id="OOD1", part_id="a", expr=x**2, var=x,
+        domain=CanonicalDomain("closed", 0, 2), goal="evaluate", params={"at": 5}, claimed_answer=25,
+    )).status == "failed"
+    assert solve_and_verify(ObligationBundle(
+        question_id="OOD2", part_id="a", expr=x**2, var=x,
+        domain=CanonicalDomain("closed", 0, 2), goal="tangent_gradient", params={"at": -1}, claimed_answer=-2,
+    )).status == "failed"
+
+    # Negative PDF region MUST be rejected by exact symbolic minimum (NOT finite sampling!)
+    assert solve_and_verify(ObligationBundle(
+        question_id="PDF-NEG", part_id="a", expr=sp.Rational(3, 4) * x * (2 - x), var=x,
+        domain=CanonicalDomain("closed", -1, 2), goal="pdf_mean", claimed_answer=0,
+    )).status == "failed"
+
+    # Student-facing semantic bridge (zero teacher answers!)
+    raw_cover = "Mathematical Methods Diagrams with numbered axes are drawn to scale. Name Independent practice paper · 80 marks For f(x) = 5x+ 2 and g(x) = x ^3 , the value of f(g(4)) is"
+    assert strip_exam_cover_boilerplate(raw_cover).startswith("For f(x)")
+    assert "exp(-3*x)" in normalize_pdf_math("5e -3x + 1")
+
+    s_comp = solve_anonymous_student_problem(problem_id="S1", student_text=raw_cover, options=["320", "66", "8002", "10648", "322"])
+    assert s_comp.status == "solved" and s_comp.selected_option == "E"
+
+    s_eq = solve_anonymous_student_problem(problem_id="S2", student_text="The solution of ln(x-3) = 4 ln 6 is", options=["1296", "1299", "6561", "27", "1293"])
+    assert s_eq.status == "solved" and s_eq.selected_option == "B"
+
+    s_area = solve_anonymous_student_problem(problem_id="S3", student_text="The area under the graph of f(x) = 5x ^2 + 1 on [0, 3] is", options=["141/2", "45", "48", "138", "16"])
+    assert s_area.status == "solved" and s_area.selected_option == "C"
+
+    s_vis = solve_anonymous_student_problem(problem_id="S4", student_text="Find the area of the shaded fin.", has_figure=True)
+    assert s_vis.status == "requires_visual"
