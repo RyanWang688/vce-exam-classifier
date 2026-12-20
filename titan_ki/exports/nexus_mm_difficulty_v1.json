@@ -1,7 +1,7 @@
 {
  "schema": "titan-ki/nexus-difficulty-export/v1",
  "service_api": "1.0.0",
- "data_version": "tki-6cb434d5551b5c51",
+ "data_version": "tki-a9fd0098342e5ac8",
  "data_class": "real_derived",
  "subject": "MM",
  "total": 397,
@@ -92,7 +92,7 @@
   "No sample sizes or item-level discrimination are published; they are null with missing_reason."
  ],
  "sources": {
-  "manifest": "tki-6cb434d5551b5c51",
+  "manifest": "tki-a9fd0098342e5ac8",
   "sources": [
    {
     "report": "MM-2021-1-main.docx",
@@ -6176,7 +6176,7 @@
     "features": {
      "area_of_study": "VCE.MM.U34.AOS3",
      "cues": [],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "optimisation"
@@ -6209,7 +6209,7 @@
     "features_flat": {
      "max_mark": 3.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 1.0,
      "n_tasks": 2.0,
      "n_cues": 0.0,
@@ -6567,7 +6567,7 @@
      "cues": [
       "parameter"
      ],
-     "dependency_in_degree": 1,
+     "dependency_in_degree": 2,
      "has_figure": true,
      "math_objects": [
       "optimisation"
@@ -6600,7 +6600,7 @@
     "features_flat": {
      "max_mark": 3.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 1.0,
+     "dependency_in_degree": 2.0,
      "n_math_objects": 1.0,
      "n_tasks": 2.0,
      "n_cues": 1.0,
@@ -6698,7 +6698,7 @@
     "features": {
      "area_of_study": "VCE.MM.U34.AOS3",
      "cues": [],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "optimisation"
@@ -6731,7 +6731,7 @@
     "features_flat": {
      "max_mark": 2.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 1.0,
      "n_tasks": 2.0,
      "n_cues": 0.0,
@@ -7365,7 +7365,7 @@
      "cues": [
       "graph_reference"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "polynomial",
@@ -7400,7 +7400,7 @@
     "features_flat": {
      "max_mark": 1.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 2.0,
      "n_tasks": 1.0,
      "n_cues": 1.0,
@@ -8177,7 +8177,7 @@
      "cues": [
       "graph_reference"
      ],
-     "dependency_in_degree": 2,
+     "dependency_in_degree": 3,
      "has_figure": true,
      "math_objects": [
       "derivative",
@@ -8213,7 +8213,7 @@
     "features_flat": {
      "max_mark": 1.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 2.0,
+     "dependency_in_degree": 3.0,
      "n_math_objects": 3.0,
      "n_tasks": 1.0,
      "n_cues": 1.0,
@@ -8316,7 +8316,7 @@
       "graph_reference",
       "table_reference"
      ],
-     "dependency_in_degree": 1,
+     "dependency_in_degree": 2,
      "has_figure": true,
      "math_objects": [
       "derivative",
@@ -8352,7 +8352,7 @@
     "features_flat": {
      "max_mark": 3.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 1.0,
+     "dependency_in_degree": 2.0,
      "n_math_objects": 3.0,
      "n_tasks": 1.0,
      "n_cues": 3.0,
@@ -10337,7 +10337,7 @@
      "cues": [
       "domain_condition"
      ],
-     "dependency_in_degree": 1,
+     "dependency_in_degree": 2,
      "has_figure": true,
      "math_objects": [
       "antiderivative_integral",
@@ -10373,7 +10373,7 @@
     "features_flat": {
      "max_mark": 3.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 1.0,
+     "dependency_in_degree": 2.0,
      "n_math_objects": 3.0,
      "n_tasks": 1.0,
      "n_cues": 1.0,
@@ -11136,7 +11136,7 @@
      "cues": [
       "domain_condition"
      ],
-     "dependency_in_degree": 1,
+     "dependency_in_degree": 2,
      "has_figure": false,
      "math_objects": [
       "antiderivative_integral"
@@ -11168,7 +11168,7 @@
     "features_flat": {
      "max_mark": 3.0,
      "has_figure": 0.0,
-     "dependency_in_degree": 1.0,
+     "dependency_in_degree": 2.0,
      "n_math_objects": 1.0,
      "n_tasks": 1.0,
      "n_cues": 1.0,
@@ -16695,7 +16695,7 @@
     "features": {
      "area_of_study": "VCE.MM.U34.AOS3",
      "cues": [],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "derivative",
@@ -16728,7 +16728,7 @@
     "features_flat": {
      "max_mark": 1.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 2.0,
      "n_tasks": 1.0,
      "n_cues": 0.0,
@@ -16828,7 +16828,7 @@
      "cues": [
       "graph_reference"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "derivative",
@@ -16861,7 +16861,7 @@
     "features_flat": {
      "max_mark": 2.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 2.0,
      "n_tasks": 1.0,
      "n_cues": 1.0,
@@ -16963,7 +16963,7 @@
      "cues": [
       "graph_reference"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "derivative",
@@ -16998,7 +16998,7 @@
     "features_flat": {
      "max_mark": 4.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 3.0,
      "n_tasks": 2.0,
      "n_cues": 1.0,
@@ -20052,7 +20052,7 @@
      "cues": [
       "domain_condition"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "logarithmic"
@@ -20084,7 +20084,7 @@
     "features_flat": {
      "max_mark": 1.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 1.0,
      "n_tasks": 1.0,
      "n_cues": 1.0,
@@ -20444,7 +20444,7 @@
     "features": {
      "area_of_study": "VCE.MM.U34.AOS1",
      "cues": [],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "antiderivative_integral",
@@ -20479,7 +20479,7 @@
     "features_flat": {
      "max_mark": 1.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 4.0,
      "n_tasks": 1.0,
      "n_cues": 0.0,
@@ -27606,7 +27606,7 @@
       "approximate_answer",
       "context"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "circular"
@@ -27641,7 +27641,7 @@
     "features_flat": {
      "max_mark": 2.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 1.0,
      "n_tasks": 2.0,
      "n_cues": 2.0,
@@ -27740,7 +27740,7 @@
      "cues": [
       "context"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "average_value",
@@ -27776,7 +27776,7 @@
     "features_flat": {
      "max_mark": 1.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 3.0,
      "n_tasks": 1.0,
      "n_cues": 1.0,
@@ -27873,7 +27873,7 @@
     "features": {
      "area_of_study": "VCE.MM.U34.AOS1",
      "cues": [],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "circular",
@@ -27909,7 +27909,7 @@
     "features_flat": {
      "max_mark": 1.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 3.0,
      "n_tasks": 1.0,
      "n_cues": 0.0,
@@ -28009,7 +28009,7 @@
      "cues": [
       "parameter"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "circular",
@@ -28045,7 +28045,7 @@
     "features_flat": {
      "max_mark": 2.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 3.0,
      "n_tasks": 1.0,
      "n_cues": 1.0,
@@ -28146,7 +28146,7 @@
      "cues": [
       "graph_reference"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 3,
      "has_figure": true,
      "math_objects": [
       "circular",
@@ -28182,7 +28182,7 @@
     "features_flat": {
      "max_mark": 3.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 3.0,
      "n_math_objects": 3.0,
      "n_tasks": 1.0,
      "n_cues": 1.0,
@@ -39436,7 +39436,7 @@
      "cues": [
       "context"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "circular"
@@ -39470,7 +39470,7 @@
     "features_flat": {
      "max_mark": 1.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 1.0,
      "n_tasks": 1.0,
      "n_cues": 1.0,
@@ -41728,7 +41728,7 @@
     "features": {
      "area_of_study": "VCE.MM.U34.AOS3",
      "cues": [],
-     "dependency_in_degree": 1,
+     "dependency_in_degree": 0,
      "has_figure": false,
      "math_objects": [
       "derivative",
@@ -41761,7 +41761,7 @@
     "features_flat": {
      "max_mark": 2.0,
      "has_figure": 0.0,
-     "dependency_in_degree": 1.0,
+     "dependency_in_degree": 0.0,
      "n_math_objects": 2.0,
      "n_tasks": 1.0,
      "n_cues": 0.0,
@@ -43573,7 +43573,7 @@
      "cues": [
       "graph_reference"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "polynomial"
@@ -43605,7 +43605,7 @@
     "features_flat": {
      "max_mark": 1.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 1.0,
      "n_tasks": 0.0,
      "n_cues": 1.0,
@@ -43704,7 +43704,7 @@
      "cues": [
       "graph_reference"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "derivative",
@@ -43739,7 +43739,7 @@
     "features_flat": {
      "max_mark": 1.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 2.0,
      "n_tasks": 1.0,
      "n_cues": 1.0,
@@ -47411,7 +47411,7 @@
      "cues": [
       "graph_reference"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "derivative",
@@ -47444,7 +47444,7 @@
     "features_flat": {
      "max_mark": 2.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 2.0,
      "n_tasks": 1.0,
      "n_cues": 1.0,
@@ -47544,7 +47544,7 @@
      "cues": [
       "table_reference"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "derivative",
@@ -47575,7 +47575,7 @@
     "features_flat": {
      "max_mark": 2.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 2.0,
      "n_tasks": 0.0,
      "n_cues": 1.0,
@@ -48616,7 +48616,7 @@
       "approximate_answer",
       "domain_condition"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "exponential",
@@ -48653,7 +48653,7 @@
     "features_flat": {
      "max_mark": 1.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 2.0,
      "n_tasks": 3.0,
      "n_cues": 2.0,
@@ -51057,7 +51057,7 @@
      "cues": [
       "graph_reference"
      ],
-     "dependency_in_degree": 0,
+     "dependency_in_degree": 1,
      "has_figure": true,
      "math_objects": [
       "circular",
@@ -51093,7 +51093,7 @@
     "features_flat": {
      "max_mark": 1.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 0.0,
+     "dependency_in_degree": 1.0,
      "n_math_objects": 2.0,
      "n_tasks": 1.0,
      "n_cues": 1.0,
@@ -51739,7 +51739,7 @@
       "domain_condition",
       "graph_reference"
      ],
-     "dependency_in_degree": 1,
+     "dependency_in_degree": 0,
      "has_figure": true,
      "math_objects": [
       "antiderivative_integral",
@@ -51777,7 +51777,7 @@
     "features_flat": {
      "max_mark": 2.0,
      "has_figure": 1.0,
-     "dependency_in_degree": 1.0,
+     "dependency_in_degree": 0.0,
      "n_math_objects": 4.0,
      "n_tasks": 1.0,
      "n_cues": 3.0,

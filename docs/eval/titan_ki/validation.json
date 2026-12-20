@@ -175,5 +175,71 @@
   },
   "garble_detector": "4 of 40 sampled parts were unreadable OCR yet passed text_usable (detector recall gap)",
   "no_rule_change_after_test_scoring": true
+ },
+ "round3_independent_test": {
+  "preregistration": "docs/eval/titan_ki/validation_v3_prereg.json, commit 886eb12 at 2026-12-21 00:05 (+11); the '00:15' written inside the file is wrong, the commit time is authoritative; both samples were drawn after it",
+  "rules_frozen_at": "0125f59 (titan-rules-v4) before the test sample (seed 6202) was drawn",
+  "adjudicator": "Claude (TITAN), truth written before rule output was read; PENDING_HUMAN_REVIEW",
+  "dependency": {
+   "tuning_seed_6101": {
+    "questions": 10,
+    "true_edges": 15,
+    "precision": 1.0,
+    "recall": 0.867,
+    "f1": 0.929,
+    "note": "rules were changed on this sample"
+   },
+   "test_seed_6202": {
+    "questions": 15,
+    "true_edges": 29,
+    "predicted": 11,
+    "correct": 7,
+    "precision": 0.636,
+    "recall": 0.241,
+    "f1": 0.35,
+    "definition": "round-2 definition: segment_context edges count as dependencies",
+    "excluding_segment_edges": {
+     "precision": 0.8,
+     "recall": 0.138,
+     "f1": 0.235
+    }
+   },
+   "round2_test_reread_for_patterns_only": {
+    "f1_v3": 0.5,
+    "f1_v4": 0.743,
+    "note": "not evidence: the round-2 test was re-read for error patterns while tuning"
+   },
+   "verdict": "FAILED the pre-registered criterion (test F1 above 0.50). The v4 patterns fit the tuning sample and the re-read round-2 sample but did not generalise: most test misses are implicit uses of an earlier numerical result (a mean or variance used later, a probability used in a binomial part, a period used later) and information introduced mid-question in a part that the opener rule did not recognise. No rule change after this scoring.",
+   "error_patterns_test": [
+    "earlier numerical result reused without naming it (16e8:2, c444:B3, 940c:B2 d->e)",
+    "opener parts that start with a question word or a sentence the opener regex does not accept (940c:B2 c, c1069:B6 f)",
+    "geometry chains through named points (ccdf:9, 09fd:9)",
+    "segment edges into unrelated later parts (c444:B3 b->c, bc02:9)"
+   ]
+  },
+  "part_readability": {
+   "test_seed_6202_parts": 60,
+   "truth_unreadable": 5,
+   "part_level_v4": {
+    "tp": 3,
+    "fp": 1,
+    "fn": 2,
+    "tn": 54,
+    "unusable_precision": 0.75,
+    "unusable_recall": 0.6,
+    "usable_precision": 0.964
+   },
+   "question_level_v3_filter_same_parts": {
+    "tp": 3,
+    "fp": 1,
+    "fn": 2,
+    "tn": 54,
+    "unusable_precision": 0.75,
+    "unusable_recall": 0.6,
+    "usable_precision": 0.964
+   },
+   "verdict": "part-level filter equals the question-level filter on this sample (recall 0.6, usable precision 0.964); no measured gain. Criterion (recall above round 2) not met."
+  },
+  "consequence": "dependency edges remain a low-recall signal (about 0.25-0.5 across independent samples); downstream users should treat a missing edge as unknown, not as independence"
  }
 }

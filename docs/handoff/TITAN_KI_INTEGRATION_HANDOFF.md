@@ -103,6 +103,33 @@ constructed-response items the distribution mean and the official average differ
 the cause is not determinable from published figures. Train on `exact`; never replace observed facility
 with a model label; item position is not difficulty.
 
+### 5a. Review of NEXUS f7cced1 (`engine/benchmarks/bench_titan_ki_loyo_difficulty.py`)
+
+TITAN read the benchmark on `origin/feature/convergence-final-integration` (no NEXUS file was changed).
+The leakage controls are right (no report statistic as a feature, fold-only standardisation). Two problems:
+
+1. **Unpinned input.** It reads `D:\workshop\vce-titan-ei\titan_ki\data\difficulty_evidence.json`, a working
+   tree that changes between builds. Load the export (or the service) at the commit and `data_version` in
+   `titan_ki/PIN.json`; record `data_version` in the benchmark report.
+2. **Most TITAN features are dropped.** It keeps only scalar entries of `features`, which leaves two columns
+   (`has_figure`, `dependency_in_degree`); objects, tasks, area and cognitive flags are lists/dicts and are
+   discarded. The export now carries `features_flat` (one-hot objects, tasks, area, cognitive flags, counts;
+   column list in `features_flat_columns`), all computed from question content only.
+
+Same protocol (ridge λ 25, leave one year out, clip 0.05–0.95), `match=exact`, n=389
+(`docs/eval/titan_ki/difficulty_loyo.json`, `titan_ki/validate/difficulty_loyo.py`):
+
+| features | Pearson r | Spearman ρ | MAE |
+|---|---|---|---|
+| mean only | −0.16 | −0.15 | 0.183 |
+| what the benchmark currently gets (max mark + 2 scalars) | 0.27 | 0.20 | 0.174 |
+| `features_flat` | 0.38 | 0.36 | 0.171 |
+| `features_flat`, constructed response only (n=289) | 0.38 | 0.40 | 0.184 |
+| `features_flat`, multiple choice only (n=100) | 0.02 | −0.10 | 0.168 |
+
+Content labels carry some signal for constructed response and none for multiple choice. These are
+rule labels on population statistics with ~80 items per fold; this is a signal check, not a model.
+
 ## 6. What TITAN needs back
 
 - ATHENA: confirmation of the pin, the changes in section 3 (or a reason they do not fit), then the A/B/C
@@ -114,3 +141,8 @@ with a model label; item position is not difficulty.
 dependency edges precision 0.53 / recall 0.47; part objects 0.81 / 0.78; cognitive features precision 1.0,
 recall 0.29–0.67; 4 of 40 sampled parts were garbled OCR that passed the text filter. Details:
 `docs/eval/titan_ki/validation.json`.
+
+Round 3 (titan-rules-v4, test seed 6202, 15 questions, 29 true edges): dependency precision 0.64 /
+recall 0.24 (F1 0.35), below round 2; the pre-registered criterion failed. Treat a missing dependency edge as
+unknown. Parts now carry `text_usable` (part-level readability): on 60 test parts recall 0.6 for unreadable
+parts, 96% precision for parts marked usable, no better than the question-level filter.

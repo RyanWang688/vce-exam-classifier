@@ -36,7 +36,8 @@ def main():
     excl = set()
     for f in a.exclude:
         for v in json.load(open(f, encoding="utf8")).values():
-            excl.update(v)
+            if isinstance(v, list):
+                excl.update(v)
     excl_q = excl | {":".join(x.split(":")[:4]) for x in excl}
 
     def in_frame(q):
