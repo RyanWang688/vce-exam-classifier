@@ -4,7 +4,9 @@ TITAN is the read-only source of curriculum, examination and historical-corpus k
 It does not solve, generate, typeset or predict difficulty. Production status: **HOLD** until
 the joint acceptance of a complete 120-mark Methods exam (Exam 1 + Exam 2) passes.
 
-Baseline: branch `feature/titan-exam-intelligence`. Pin the commit in `titan_ki/PIN.json`.
+Baseline: branch `feature/titan-exam-intelligence`. Code commit `4d197e1`. Pin the **pin commit** that
+adds `titan_ki/PIN.json` naming it (the next commit on the branch, quoted in §8). Its code is identical, and every
+envelope then reports `source.code_matches_pinned_commit: true`.
 Data version: `tki-a9e80586751da787`. This is unchanged from the titan-rules-v10 build: the
 rebuild after this change was byte-identical.
 
@@ -181,3 +183,10 @@ Also needed: the call log from OLYMPUS's own run, with `TITAN_KI_CALL_LOG` set.
 - **Blueprint sample size:** 6 papers per exam, so the ranges will widen as sittings are added.
 - **OMNIVISION** (scan recognition) is a separate research line. Its RV1-val run did not meet the
   breakthrough criterion. It does not block this service.
+
+## 8. Pin
+
+- code commit: `4d197e134c28604f2f8d61c0e7c63cefee44e0f3`
+- pin commit: the commit that adds this section (see `git log -1 -- titan_ki/PIN.json`)
+- data version: `tki-a9e80586751da787`
+- verified with `titan_ki/client.py` (git archive at the pin commit, data-version check, `code_matches_pinned_commit: true`).
