@@ -918,3 +918,39 @@ class OutsideTheRealDomain(unittest.TestCase):
         self.assertFalse(E(P("2ln(x)"), P("ln(x^2)")))  # equal only where x > 0
         self.assertFalse(E(P("ln(-x)"), P("ln(x)")))
         self.assertFalse(E(P("sqrt(x-100)"), P("2*sqrt(x-100)")))  # too few real sample points: not shown equal
+
+
+class FunctionNotation(unittest.TestCase):
+    """'Find F'(x) in terms of u(x) and u'(x)': the key 'F'(x)=-4 (6-2u(x)) u'(x)' was unreadable, so every answer went to
+    the teacher. u(x) and u'(x) are now read as two quantities, only where the question asks for them."""
+
+    def setUp(self):
+        fk = M.AnswerKey(operation="d", answer="F'(x)=-4 (6-2u(x)) u'(x)", role="final", source="rubric", verified=True)
+        self.part = M.QuestionPart(id="a:I1:a", question_id="a:I1", marks=1, curriculum_nodes=("N",), answer_keys=(fk,),
+                                   text="Find $F'(x)$ in terms of $u(x)$ and $u'(x)$.")
+        self.q = M.Question(id="a:I1", assessment_id="a", number="I1", kind="short_answer",
+                            context_text="Let $u(x)=x^2$ and $F(x)=(6-2u(x))^2$.", parts=(self.part,))
+
+    def g(self, a):
+        aw, m, _det, dg = grade_part(self.q, self.part, M.PartResponse(part_id=self.part.id, final_answer=a))
+        return aw, m, [d["category"] for d in dg]
+
+    def test_equivalent_forms(self):
+        for a in ("-4(6-2u(x))u'(x)", "F'(x) = -4(6-2u(x))u'(x)", "-4(6-2u)u'", "8(u(x)-3)u'(x)", "-24u'(x) + 8u(x)u'(x)",
+                  "F′(x) = −4(6 − 2u(x))·u′(x)"):
+            self.assertEqual(self.g(a)[0], 1, a)
+
+    def test_errors_are_diagnosed(self):
+        self.assertEqual(self.g("4(6-2u(x))u'(x)")[2], ["sign_error"])
+        self.assertEqual(self.g("-4(6-2u(x))")[:2], (0, "symbolic_equivalence"))  # wrong, not abstained
+
+    def test_not_in_the_form_asked_goes_to_the_teacher(self):
+        for a in ("16x(x^2-3)", "-4(6-2x^2)(2x)", "-4(6-2x^2)u'(x)"):
+            self.assertEqual(self.g(a)[:2], (0, "abstained"), a)
+
+    def test_only_where_asked(self):
+        from olympus_platform.grading.grader import _function_notation
+
+        self.assertIsNone(_function_notation("Find the derivative of u(x) = x^2."))
+        self.assertIsNone(_function_notation("Find F'(x) in terms of x."))
+        self.assertEqual(_function_notation("Find $F'(x)$ in terms of $u(x)$ and $u'(x)$.")[0], "u")

@@ -84,6 +84,26 @@ _LABEL = re.compile(rf"^\s*(?:(?:{_LABEL_SKIP}[A-Za-z]{{2,}}|of\s+[A-Za-z](?:\^\
                     rf"(?:\s+of\s+[A-Za-z](?:\^\(?-1\)?)?)?\s*(?::|\bis\b|\bare\b)?\s*")
 
 
+_FN_REQUEST = re.compile(r"in terms of \$?\s*([a-z])\s*\(\s*x\s*\)\s*\$?\s*(?:and|,)\s*\$?\s*\1\s*'\s*\(\s*x\s*\)", re.IGNORECASE)
+
+
+def _function_notation(text: str):
+    """'Find F'(x) in terms of u(x) and u'(x)' -> ('u', value symbol, derivative symbol): two letters that appear nowhere
+    in the question, so 'u(x)' and "u'(x)" can be read as two quantities."""
+    m = _FN_REQUEST.search(text or "")
+    if not m:
+        return None
+    used = set(re.sub(r"\\[A-Za-z]+", "", text).lower())
+    free = [c for c in "pqrswzmn" if c not in used]
+    return (m.group(1), free[0], free[1]) if len(free) >= 2 else None
+
+
+def _fn_symbols(text: str, fn) -> str:
+    n, val, der = fn
+    text = re.sub(rf"(?<![A-Za-z]){n}\s*(?:'|′|’)\s*(?:\(\s*x\s*\))?", f" {der} ", text)
+    return re.sub(rf"(?<![A-Za-z]){n}(?![A-Za-z'])\s*(?:\(\s*x\s*\))?", f" {val} ", text)
+
+
 def value_pair_request(text: str) -> bool:
     """One sentence asking for exactly two values joined by one 'and' ('State the range of f and the equation of its
     asymptote', 'Find a rule for the inverse function and state its domain'), with nothing to justify, explain,
@@ -542,13 +562,24 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         return 0, "exact_match", {**detail, "choice": resp.choice, "key": question.mc_key}, diags
 
     key = _final_key(part)
+    fn = _function_notation(f"{question.context_text} {part.text}")
+    if fn is not None and key is not None:
+        # "Find F'(x) in terms of u(x) and u'(x)": u'(x) and u(x) are two quantities, not u times x
+        resp = resp.model_copy(update={"final_answer": _fn_symbols(resp.final_answer or "", fn)})
+        key = key.model_copy(update={"answer": _fn_symbols(key.answer, fn)})
     student = parse_answer(resp.final_answer)
     detail["final_parsed"] = student is not None
     if key is None:
-        return 0, "abstained", {**detail, "reason": "no final key"}, diags
+        return 0, "abstained", {**detail, "reason": "no final key", "pending_teacher_marks": part.marks}, diags
     kans = parse_answer(key.answer)
     if kans is None:
-        return 0, "abstained", {**detail, "reason": "key not machine-readable"}, diags
+        return 0, "abstained", {**detail, "reason": "key not machine-readable", "pending_teacher_marks": part.marks}, diags
+    if fn is not None and student is not None and _free(student) and _free(kans) \
+            and student.value.free_symbols - kans.value.free_symbols:
+        # '16x(x^2-3)' when the answer is asked in terms of u(x): perhaps right, but not in the form asked
+        detail.update(reason=f"the answer is not written in terms of {fn[0]}(x) and {fn[0]}'(x), as asked; the teacher decides",
+                      pending_teacher_marks=part.marks)
+        return 0, "abstained", detail, diags
     bracket = re.search(r"\([^()]*,[^()]*\)\s*$", resp.final_answer or "")
     if kans.kind == "interval" and student is not None and student.kind == "set" and len(student.value) == 2 and bracket:
         # a bare '(0, 5)' is ambiguous between a point and an interval; where an interval is asked, it is one
