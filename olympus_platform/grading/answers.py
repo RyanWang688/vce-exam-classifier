@@ -46,10 +46,14 @@ def _latex_lite(t: str) -> str:
 
 def _typst(t: str) -> str:
     t = t.replace("dif ", "d").replace("quad", ",").replace("≤", "<=").replace("≥", ">=").replace("∈", " in ").replace("−", "-")
-    t = t.replace("×", "*").replace("·", "*").replace("π", "pi").replace("√", "sqrt")
+    t = t.replace("×", "*").replace("·", "*").replace("π", "pi").replace("√", "sqrt").replace("∞", "oo")
+    t = re.sub(r"\b(?:infinity|inf)\b", "oo", t, flags=re.IGNORECASE)
+    # a function name glued to what precedes it ('3cos^3(x)', 'xcos(x)') is a product: separate it, or the parser splits
+    # 'xcos' into x*c*o*s
+    t = re.sub(r"(?<=[0-9A-Za-z)])(?<!arc)(?=(?:sin|cos|tan|ln|log|exp|sqrt)(?:\b|[\^(]|[a-z0-9]\b))", " ", t)
     # cos^3 (x) -> cos(x)^3
     t = re.sub(r"\b(sin|cos|tan)\^(\d+)\s*\(([^()]*)\)", r"(\1(\3))^\2", t)
-    t = re.sub(r"\b(sin|cos|tan)\s+([a-z0-9])\b", r"\1(\2)", t)
+    t = re.sub(r"\b(sin|cos|tan)\s*([a-z0-9])(?![\w(])", r"\1(\2)", t)  # "cos x", "cosx" -> cos(x); not "cost(x)"
     return t
 
 
@@ -65,6 +69,9 @@ def _expr(t: str):
     if re.search(r"(?<![A-Za-z])[fghuvFGHUV]'*\s*\(", t) or "'" in t:
         return None  # named function application (u(x), f'(x)) is not a product: abstain
     t = re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)  # 1,000 -> 1000
+    known = {"sin", "cos", "tan", "ln", "log", "exp", "sqrt", "pi", "abs", "oo", "Abs"}
+    if any(w not in known for w in re.findall(r"[A-Za-z]{3,}", t)):
+        return None  # an unknown word (arcsin, 'answer', ...) would be split into a product of letters
     try:
         e = parse_expr(t, local_dict=dict(FUNCS), transformations=TRANSFORMS, evaluate=True)
     except Exception:  # noqa: BLE001 - sympy raises many types; any failure means abstain
@@ -76,6 +83,11 @@ def _expr(t: str):
             return None
     for s in e.free_symbols:
         if len(s.name) > 1:
+            return None
+    named = {"sin": sp.sin, "cos": sp.cos, "tan": sp.tan, "ln": sp.log, "log": sp.log, "exp": sp.exp}
+    for word, fn in named.items():  # a function the writer named must survive parsing (never read 'cos' as c*o*s)
+        if (e.free_symbols and re.search(rf"(?<![a-z]){word}(?![a-z])", t) and not e.has(fn)
+                and not (fn is sp.exp and e.has(sp.E))):
             return None
     return e
 

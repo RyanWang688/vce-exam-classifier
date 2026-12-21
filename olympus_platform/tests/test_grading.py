@@ -206,3 +206,27 @@ class MultiDemand(unittest.TestCase):
         aw, method, diags = self.grade(t, "t=T", "8/T", crit)
         self.assertEqual((aw, method != "abstained", bool(diags)), (0, True, True), "matches nothing the criteria state")
         self.assertIn("sign_error", self.grade(t, "t=T", "-T", crit)[2])
+
+
+class StudentNotation(unittest.TestCase):
+    """Regression (found while checking model answers): '3cos^3(x)' was unreadable and 'xcos(x)' was read as
+    c*o*s*x**2, a wrong value that would have marked a correct student wrong."""
+
+    def test_glued_function_names(self):
+        import sympy as sp
+
+        from olympus_platform.grading.answers import equivalent, parse_answer
+        x = sp.Symbol("x")
+        for raw, want in [("3cos^3(x)-2cos(x)", 3 * sp.cos(x) ** 3 - 2 * sp.cos(x)), ("cos(x)(3cos^2(x)-2)", 3 * sp.cos(x) ** 3 - 2 * sp.cos(x)),
+                          ("xcos(x)", x * sp.cos(x)), ("cosx", sp.cos(x)), ("3sinx", 3 * sp.sin(x)), ("xln(x)", x * sp.log(x)),
+                          ("cos(pi)", -1), ("ln(1)", 0), ("2sqrt(3)", 2 * sp.sqrt(3))]:
+            with self.subTest(raw=raw):
+                a = parse_answer(raw)
+                self.assertIsNotNone(a)
+                self.assertEqual(sp.simplify(a.value - want), 0)
+        self.assertTrue(equivalent(parse_answer("x in (1, infinity)"), parse_answer("x>1")))
+
+    def test_unknown_words_are_unreadable_not_misread(self):
+        from olympus_platform.grading.answers import parse_answer
+        for raw in ["arcsin(x)", "the answer is 4", "cost(x)"]:
+            self.assertIsNone(parse_answer(raw), raw)
