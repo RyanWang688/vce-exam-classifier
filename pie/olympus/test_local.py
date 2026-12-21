@@ -17,7 +17,7 @@ class LocalTests(unittest.TestCase):
             t = db.account("t", "teacher")
             b = db.account("b", "teacher")
             s = db.account("s", "student")
-            request = {"domain": "rates", "seed": 401, "variant": 0}
+            request = {"domain": "rates", "seed": 401, "variant": 0, "focus": "mixed", "difficulty": "standard"}
             job = db.call(t, "generate", request)
             self.assertEqual(db.call(t, "generate", request), job)
             self.assertEqual(len(db.call(t, "list", {})), 1)

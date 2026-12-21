@@ -632,6 +632,19 @@ def solve_anonymous_student_problem(
             for pt in parts:
                 plabel = str(pt.get("label", ""))
                 ptxt = str(pt.get("text", "")).lower()
+                # D2: a domain qualifier stated inside a part restricts that part (and only that part);
+                # it is intersected with the inherited question domain and fails closed like the stem.
+                part_dom, _has_pq, part_err = parse_domain_qualifier(str(pt.get("text", "")))
+                if part_dom is None:
+                    solved_parts.append({"label": plabel, "status": "abstained", "answer": "", "category": "domain_unparsed",
+                                         "reason": part_err})
+                    continue
+                merged_dom, merge_err = combine_domains(active_domain, part_dom)
+                if merged_dom is None:
+                    solved_parts.append({"label": plabel, "status": "failed", "answer": "", "category": "domain_conflict",
+                                         "reason": merge_err})
+                    continue
+                dom_set = merged_dom.to_sympy_set()
                 if "inverse function" in ptxt and "gradient" not in ptxt and inv_expr is not None:
                     dom_rng = sp.calculus.util.function_range(fx, X, dom_set)
                     solved_parts.append({"label": plabel, "status": "solved", "answer": f"f⁻¹(x) = {inv_expr}, domain {dom_rng}"})

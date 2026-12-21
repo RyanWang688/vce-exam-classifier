@@ -9,6 +9,47 @@ import uuid
 from dataclasses import asdict
 from pathlib import Path
 
+MATH = re.compile(r"[=∈≥≤≠<>∫^]|[a-z]\(")
+
+
+def figures_from(graph, instructions):
+    """D3: forward everything the student-visible readback measured, not only the trace.
+
+    Coordinates come from vector ink measured against the printed numbered unit ticks, so a
+    verified vector readback is to scale unless the paper says otherwise; anything else stays
+    `unknown` and NEXUS treats it as a hint only.
+    """
+    if not graph:
+        return []
+    said_not = re.search(r"not (?:drawn )?to scale", instructions, re.IGNORECASE)
+    measured = graph.get("source_verified") and "unit ticks" in graph.get("extraction_method", "")
+    scale = "not_to_scale" if said_not else "to_scale" if measured else "unknown"
+    notes = list(graph.get("notes", []))
+    if graph.get("x_intercepts"):
+        notes.append("x-intercepts read: " + ", ".join(graph["x_intercepts"]))
+    for lo, hi in graph.get("shaded_intervals", []):
+        notes.append(f"shaded region for x from {lo} to {hi}")
+    if graph.get("points"):
+        return [{
+            "figure_id": uuid.uuid4().hex,
+            "kind": "curve",
+            "trace_points": graph["points"],
+            "scale_status": scale,
+            "labels": notes,
+            "claimed_y_intercept": graph.get("y_intercept"),
+        }]
+    if graph.get("discrete_table"):
+        scale = "not_to_scale" if said_not else "to_scale" if graph.get("source_verified") else "unknown"
+        return [{
+            "figure_id": uuid.uuid4().hex,
+            "kind": "discrete",
+            "y_label": name,
+            "trace_points": graph["discrete_table"][6 * i : 6 * i + 6],
+            "scale_status": scale,
+            "labels": notes,
+        } for i, name in enumerate(["f(x)", "g(x)"])]
+    return []
+
 
 def one(data, native=False):
     import pymupdf
@@ -55,28 +96,9 @@ def one(data, native=False):
         math = [
             a.strip()
             for a in re.split(r"[.;] ", prompt if native else text)
-            if re.search(r"[=∈≥≤∫^]|[a-z]\(", a)
+            if MATH.search(a)
         ]
-        figures = []
-        graph = request.get("visual_evidence")
-        if graph and graph.get("points"):
-            figures.append(
-                {
-                    "figure_id": uuid.uuid4().hex,
-                    "kind": "curve",
-                    "trace_points": graph["points"],
-                }
-            )
-        elif graph and graph.get("discrete_table"):
-            for i, name in enumerate(["f(x)", "g(x)"]):
-                figures.append(
-                    {
-                        "figure_id": uuid.uuid4().hex,
-                        "kind": "discrete",
-                        "y_label": name,
-                        "trace_points": graph["discrete_table"][6 * i : 6 * i + 6],
-                    }
-                )
+        figures = figures_from(request.get("visual_evidence"), instructions)
         model = SeparatedStudentProblem(
             problem_id=request["problem_id"],
             exam_instructions=instructions,
@@ -92,11 +114,9 @@ def one(data, native=False):
             raise ValueError("lost figure")
         if sys.argv[1:] == ["unified"]:
             for visual in model.visual_evidence:
-                if "drawn to scale" in instructions:
-                    visual.scale_status = "to_scale"
-                visual.labels = [visual.x_label, visual.y_label]
+                visual.labels = [visual.x_label, visual.y_label, *visual.labels]
             model.mathematical_expressions.extend(
-                t["text"] for t in parts if re.search(r"[=∈≥≤∫^]|[a-z]\(", t["text"])
+                t["text"] for t in parts if MATH.search(t["text"])
             )
         wire = model.model_dump(mode="json")
         # f7cced1 exposed only the scalar bridge. The newer release consumes the complete contract.

@@ -59,7 +59,7 @@ class Acceptance(unittest.TestCase):
                 self.assertEqual(send({"role": "teacher"}), 422)
             finally:
                 app.shutdown()
-        j = db.call(token, "generate", {"seed": 0, "variant": 0, "domain": "rates"})
+        j = db.call(token, "generate", {"seed": 0, "variant": 0, "domain": "rates", "focus": "mixed", "difficulty": "standard"})
         with db.db() as con:
             con.execute("update jobs set status='RUNNING'")
         db.recover()

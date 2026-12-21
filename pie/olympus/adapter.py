@@ -11,7 +11,7 @@ import uuid
 from contextlib import closing
 
 from audit import inspect
-from engines import HERE, HOME, LIVE, LOCK, canonical, digest, require
+from engines import HERE, HOME, LIVE, LOCK, UNIFIED, canonical, digest, require
 from exchange import migrate
 from pipeline import code_id, open_batch, stage
 
@@ -20,7 +20,7 @@ from http.server import ThreadingHTTPServer
 
 from studio import Studio
 
-AREA = HOME / ("studio-qualified" if LIVE else "studio")
+AREA = HOME / ("studio-unified" if UNIFIED else "studio-qualified" if LIVE else "studio")
 STATE = (
     "DRAFT",
     "GENERATED",

@@ -14,8 +14,21 @@ LOCK = json.loads((HERE / "acceptance.json").read_text())
 HOME = Path(os.environ["LOCALAPPDATA"]) / "ATHENA-Olympus"
 NATIVE = "07266220d6618fb044d26e62a22aa804cbb93de8"
 BRIDGE = "f7cced1b33396bc67d50bdcfa0900ec4fbe8221c"
-QUAL = json.loads((HERE / "qualification.json").read_bytes())
-LIVE = os.environ.get("OLYMPUS_PROFILE") == "qualification"
+PROFILE = os.environ.get("OLYMPUS_PROFILE")
+# ADR-0001 D1: the unified profile reads every engine pin from one lock; the frozen Q1
+# qualification profile keeps qualification.json untouched.
+UNIFIED = PROFILE == "unified"
+UNIFIED_LOCK = (
+    json.loads((HERE.parents[1] / "olympus_platform" / "versions.lock.json").read_bytes())
+    if UNIFIED
+    else None
+)
+QUAL = (
+    UNIFIED_LOCK["olympus"]
+    if UNIFIED
+    else json.loads((HERE / "qualification.json").read_bytes())
+)
+LIVE = PROFILE in ("qualification", "unified")
 if LIVE:
     NATIVE = BRIDGE = QUAL["nexus"]
     LOCK.update(TITAN=QUAL["titan"], NEXUS=NATIVE)
@@ -71,8 +84,22 @@ def prepare(commit=LOCK["NEXUS"]):
     return digest(z)
 
 
+def frozen_rules():
+    """Author rules frozen in the unified lock and re-audited in process (no corpus, no external paths)."""
+    from vce_pie.oracle.logos import Rules
+
+    raw = UNIFIED_LOCK["author_rules"]["rules"]
+    Rules(
+        tuple((k, tuple(v)) for k, v in raw["unary"]), tuple(map(tuple, raw["product"]))
+    ).audit()
+    return {"rules": raw, "provenance": UNIFIED_LOCK["author_rules"]["provenance"]}
+
+
 def author(legacy=True):
     require(not LIVE or not legacy, "legacy classifier disabled")
+    if UNIFIED:
+        require(not legacy, "legacy classifier disabled")
+        return frozen_rules()
     cwd = Path(os.environ["OLYMPUS_AUTHOR"])
     require(
         run(["git", "rev-parse", "HEAD"], cwd).decode().strip() == LOCK["ATHENA"],

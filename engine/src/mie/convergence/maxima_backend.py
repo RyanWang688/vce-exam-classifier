@@ -61,6 +61,7 @@ def run_maxima_batch(batch_expr: str, *, name: str = "maxima_eval", timeout_s: f
             [binary, "--very-quiet", f"--batch-string={batch_expr}"],
             capture_output=True,
             text=True,
+            encoding="utf-8",  # D6
             timeout=timeout_s,
             check=False,
         )

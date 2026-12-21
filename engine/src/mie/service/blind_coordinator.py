@@ -146,6 +146,7 @@ def _detect_engine_commit() -> str:
             ["git", "rev-parse", "HEAD"],
             capture_output=True,
             text=True,
+            encoding="utf-8",  # D6
             timeout=2.0,
             check=False,
         )

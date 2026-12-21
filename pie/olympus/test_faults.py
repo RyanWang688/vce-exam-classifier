@@ -72,7 +72,7 @@ class Faults(unittest.TestCase):
     def test_upstream_interruption(self):
         db = Store(HOME / ("outage-" + uuid.uuid4().hex))
         t = db.account("test", "teacher")
-        job = db.call(t, "generate", {"seed": 401, "variant": 0, "domain": "rates"})
+        job = db.call(t, "generate", {"seed": 401, "variant": 0, "domain": "rates", "focus": "mixed", "difficulty": "standard"})
         with patch("adapter.open_batch", side_effect=TimeoutError):
             db.work(once=True)
         self.assertEqual(db.call(t, "list", {})[0]["status"], "FAILED")

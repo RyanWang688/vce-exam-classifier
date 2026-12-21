@@ -15,7 +15,7 @@ class LiveTest(unittest.TestCase):
         db = Store(area)
         teacher = db.account("internal-check", "teacher")
         student = db.account("internal-student", "student")
-        req = {"seed": 401, "domain": "rates", "variant": 0}
+        req = {"seed": 401, "domain": "rates", "variant": 0, "focus": "mixed", "difficulty": "standard"}
         job = db.call(teacher, "generate", req)
         db.work(once=True)
         db = Store(area)

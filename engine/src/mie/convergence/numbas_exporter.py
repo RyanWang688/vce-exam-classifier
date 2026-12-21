@@ -115,6 +115,7 @@ def validate_numbas_export_with_node(payload: dict[str, Any]) -> dict[str, Any]:
         input=json.dumps(payload, ensure_ascii=False),
         capture_output=True,
         text=True,
+        encoding="utf-8",  # D6: never depend on the Windows ANSI code page
         timeout=10,
         check=False,
     )
