@@ -443,6 +443,18 @@ def _drop_approximation(raw: str):
     return _NOTE_FAILED
 
 
+_MIXED_NUMBER = re.compile(r"(?:(?<=^)|(?<=[=<>≤≥(\[{,;:+\-−]))(\s*)(\d+)\s+(\d+)\s*/\s*(\d+)"
+                           r"(?=\s*(?:$|[,;)\]}<>≤≥=+\-−]|[A-Za-z]{2,}))")
+
+
+def _mixed(m) -> str:
+    """'3 1/4' is three and a quarter. Only a proper fraction after a whole number: '3 5/4' is left as written."""
+    lead, whole, num, den = m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4))
+    if not 0 < num < den:
+        return m.group(0)
+    return f"{lead}({whole}+{num}/{den})"
+
+
 _NUMBER_WORDS = {"zero": 0, "one": 1, "once": 1, "two": 2, "twice": 2, "three": 3, "thrice": 3,
                  "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 _WHOLE_NUMBER_WORD = re.compile(r"\s*(zero|one|once|two|twice|three|thrice|four|five|six|seven|eight|nine|ten)"
@@ -461,6 +473,9 @@ def parse_answer(text: str | None) -> Answer | None:
         return Answer("expr", sp.Integer(_NUMBER_WORDS[word.group(1).lower()]))
     raw = re.sub(r"\s*\(?\s*\bexact(?:ly)?\b\s*\)?\s*\.?\s*$", "", raw, flags=re.IGNORECASE).strip() or raw  # 'λ = 4 exactly'
     raw = re.sub(r"(?<=[\d)])\s+[x×]\s+(?=[\d(])", " * ", raw)  # '1 x 2', '3 × (2/3)': a times sign between numbers
+    if re.search(r"(?:^|[=<>≤≥(\[{,;:+\-−])\s*\d+\s+\d+\s*/\s*\d+\s*[A-Za-z](?![A-Za-z])", raw):
+        return None  # '2 1/2 x': five halves of x, or one x? A person reads it
+    raw = _MIXED_NUMBER.sub(_mixed, raw)  # 'x = 3 1/4', '5 1/3 <= t', 't = 5 1/3 hours': 13/4 and 16/3, not 3/4 and 5/3
     if not re.fullmatch(r"\s*C\s*\([^()]*\)\s*", raw):  # a whole answer 'C(3, 1)' may be the point C, not 3C1
         raw = _BINOM_CALL.sub(_binom, raw)  # 'C(3,1)(1/3)', 'nCr(5, 2)', 'binom(4,2)', '(5 choose 2)': the integer
     raw = _BINOM_INFIX.sub(_binom, raw)

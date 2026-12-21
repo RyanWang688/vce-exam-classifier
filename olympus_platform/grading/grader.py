@@ -369,18 +369,23 @@ _ASKED_DIMENSION = [(re.compile(r"\b(?:energy|stored|charge)\b", re.IGNORECASE),
                                 re.IGNORECASE), "time"),
                     (re.compile(r"\b(?:distance|length|height|depth|displacement|width)\b", re.IGNORECASE), "length"),
                     (re.compile(r"\b(?:volume|litres?)\b", re.IGNORECASE), "volume"),
-                    (re.compile(r"\b(?:mass|weight)\b", re.IGNORECASE), "mass")]
+                    (re.compile(r"\b(?:mass|weight)\b", re.IGNORECASE), "mass"),
+                    (re.compile(r"\b(?:rate|speed|velocity)\b", re.IGNORECASE), "rate")]
 
 
 def _unit_mismatch(answer: str | None, question_text: str, part_text: str = "") -> str | None:
     """A unit written after a value that the question never uses, when the question does name units; or a unit of
     another kind than the one quantity the part asks for ('24 kW' or '24 hours' for the stored energy)."""
-    stated = {_UNIT_CANON[m.group(1).lower()] for m in re.finditer(r"(?<=[\d)])\s*" + _UNIT_RE.pattern, answer or "", re.IGNORECASE)}
+    found = list(re.finditer(r"(?<=[\d)])\s*" + _UNIT_RE.pattern + r"(\s*(?:/|\bper\b))?", answer or "", re.IGNORECASE))
+    stated = {_UNIT_CANON[m.group(1).lower()] for m in found}
+    kinds = {"rate" if m.group(2) else _DIMENSION.get(_UNIT_CANON[m.group(1).lower()]) for m in found}
     asked = {dim for rx, dim in _ASKED_DIMENSION if rx.search(re.sub(r"\$[^$]*\$", " ", part_text or ""))}
-    if stated and len(asked) == 1:
-        other = sorted(u for u in stated if _DIMENSION.get(u) not in (None, *asked))
-        if other:
-            return ", ".join(other)
+    if found and len(asked) == 1:
+        ok = {"rate", "power"} if asked == {"rate"} else asked  # a power in kW is a rate of energy
+        other = sorted(u for m, u in ((m, _UNIT_CANON[m.group(1).lower()]) for m in found)
+                       if ("rate" if m.group(2) else _DIMENSION.get(u)) not in (None, *ok))
+        if other or (asked != {"rate"} and "rate" in kinds):
+            return ", ".join(other) or "a rate"
     # in the question only whole words count: a single letter there is usually a variable
     named = {_UNIT_CANON[m.group(1).lower()] for m in _UNIT_RE.finditer(question_text or "") if len(m.group(1)) > 1}
     odd = sorted(stated - named)
@@ -504,6 +509,19 @@ def _in_terms_of_givens(student, kans, question, part) -> bool:
         return False
     named = set(re.findall(r"\$\s*([A-Za-z])\s*\$", f"{question.context_text} {part.text}"))
     return free <= named
+
+
+def _substituted_given(student, kans, question, part) -> str | None:
+    """The key is in terms of a quantity the question names ('C - (t-3)^2/2', C the capacity) and the answer has put a
+    number in its place ('57/4 - (t-3)^2/2'). Whether that number is right is not checked here: the teacher decides."""
+    try:
+        kfree = {str(x) for x in kans.value.free_symbols}
+        sfree = {str(x) for x in student.value.free_symbols}
+    except AttributeError:
+        return None
+    named = set(re.findall(r"\$\s*([A-Za-z])\s*\$", f"{question.context_text} {part.text}"))
+    missing = (kfree - sfree) & named
+    return ", ".join(sorted(missing)) if missing and sfree <= kfree else None
 
 
 def _first_inconsistent_step(steps):
@@ -754,6 +772,10 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
     if not correct and student.kind == "expr" and kans.kind == "expr" and _in_terms_of_givens(student, kans, question, part):
         # 't = T/4^(1/3)' when T was found earlier: right or wrong depends on that value, which a person substitutes
         detail["reason"] = "the answer is in terms of a quantity the question names, not a number; the teacher substitutes it"
+        detail["pending_teacher_marks"] = part.marks
+        return 0, "abstained", detail, diags
+    if not correct and (given := _substituted_given(student, kans, question, part)):
+        detail["reason"] = f"the key is in terms of {given}, and the answer puts a value in its place; the teacher decides"
         detail["pending_teacher_marks"] = part.marks
         return 0, "abstained", detail, diags
     if named is not None and not correct:

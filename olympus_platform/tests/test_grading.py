@@ -998,3 +998,40 @@ class WholeNumberWords(unittest.TestCase):
             self.assertEqual(P(a).value, v, a)
         for a in ("never", "none", "two or three", "twice as much", "2 exactly or 3", "exactly"):
             self.assertIsNone(P(a), a)
+
+
+class MixedNumbersAndGivens(unittest.TestCase):
+    def test_mixed_numbers_anywhere(self):
+        import sympy as sp
+
+        from olympus_platform.grading.answers import parse_answer as P
+
+        self.assertEqual(P("x = 3 1/4").value, sp.Rational(13, 4))  # was 3/4
+        self.assertEqual(P("t = 5 1/3 hours").value, sp.Rational(16, 3))
+        self.assertEqual(P("5 1/3 <= t <= 10 2/3").value[:2], (sp.Rational(16, 3), sp.Rational(32, 3)))
+        self.assertEqual(P("3 2/3 + 1").value, sp.Rational(14, 3))
+        self.assertEqual(P("-2 1/2").value, sp.Rational(-5, 2))
+        self.assertIsNone(P("2 1/2 x"))  # ambiguous
+        self.assertEqual(P("2 x 1/2").value, 1)  # a times sign
+
+    def test_a_value_put_in_place_of_a_named_quantity_goes_to_the_teacher(self):
+        fk = M.AnswerKey(operation="e", answer="C-(t-3)^2/2", role="final", source="rubric", verified=True)
+        part = M.QuestionPart(id="a:B4:d", question_id="a:B4", marks=2, curriculum_nodes=("N",), answer_keys=(fk,),
+                              text="Write a rule for stored energy with this capacity. Let $C$ be the capacity.")
+        q = M.Question(id="a:B4", assessment_id="a", number="B4", kind="short_answer", context_text="", parts=(part,))
+        for a in ("E(t) = 57/4 - (t-3)^2/2", "57/4 - (t - 3)^2 / 2"):
+            aw, m, _d, _g = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=a))
+            self.assertEqual((aw, m), (0, "abstained"), a)
+        aw, _m, _d, _g = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="C - (t-3)^2/2"))
+        self.assertEqual(aw, 2)
+
+    def test_a_rate_is_asked(self):
+        fk = M.AnswerKey(operation="m", answer="4", role="final", source="rubric", verified=True)
+        part = M.QuestionPart(id="a:I5:a", question_id="a:I5", marks=1, curriculum_nodes=("N",), answer_keys=(fk,),
+                              text="Find the mean flow rate over the entire operation.")
+        q = M.Question(id="a:I5", assessment_id="a", number="I5", kind="short_answer",
+                       context_text="A pump delivers water at $6$ litres per minute for $4$ minutes.", parts=(part,))
+        g = {a: grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=a))[:2] for a in
+             ("4", "4 L/min", "4 litres per minute", "4 minutes", "4 L")}
+        self.assertEqual([g[a][0] for a in ("4", "4 L/min", "4 litres per minute")], [1, 1, 1])
+        self.assertEqual([g[a] for a in ("4 minutes", "4 L")], [(0, "abstained")] * 2)
