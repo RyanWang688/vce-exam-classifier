@@ -1,0 +1,39 @@
+{
+  "protocol": "olympus-autonomous-teaching/1",
+  "frozen_at": "2026-12-22",
+  "baseline": {"commit": "0e08304112baac4fb304b13fc5d68d3fb59dc762",
+               "template_generator_history": "288/288 written slots across nine template-seeded papers repeated a structure"},
+  "models": {"item_authoring": "claude-sonnet-5-5 effort=high", "independent_solve": "claude-haiku-5-5 effort=high",
+             "quality_review": "claude-opus-5-5 effort=medium", "task_tagging": "claude-haiku-5-5 effort=low",
+             "handwriting_read": "claude-sonnet-5-5 effort=medium",
+             "model_comparison": "same 3 authoring slots run with haiku/sonnet/opus; routing chosen by accepted items per USD"},
+  "budget_usd": {"round_cap": 8.0, "note": "paid API calls only on OLYMPUS-generated or synthetic content"},
+  "diversity_groups": [
+    {"id": "G1", "nodes": ["VCE.MM.U34.AOS3.C05", "VCE.MM.U34.AOS1.C06"], "kind": "extended_response", "marks": 6, "technology": "cas",
+     "difficulty": "discriminating", "emphasis": "optimisation in a modelled context"},
+    {"id": "G2", "nodes": ["VCE.MM.U34.AOS2.C02", "VCE.MM.U34.AOS2.C03"], "kind": "short_answer", "marks": 4, "technology": "free",
+     "difficulty": "standard", "emphasis": "domain, range and inverse or composite functions"},
+    {"id": "G3", "nodes": ["VCE.MM.U34.AOS4.C09", "VCE.MM.U34.AOS4.C11"], "kind": "extended_response", "marks": 6, "technology": "cas",
+     "difficulty": "standard", "emphasis": "continuous random variable from a probability density function"},
+    {"id": "G4", "nodes": ["VCE.MM.U34.AOS1.C02", "VCE.MM.U34.AOS2.C04"], "kind": "extended_response", "marks": 5, "technology": "cas",
+     "difficulty": "standard", "emphasis": "periodic (circular function) model"},
+    {"id": "G5", "nodes": ["VCE.MM.U34.AOS4.C05", "VCE.MM.U34.AOS4.C20"], "kind": "extended_response", "marks": 6, "technology": "cas",
+     "difficulty": "discriminating", "emphasis": "binomial model and sample proportions"}
+  ],
+  "items_per_group": 4,
+  "diversity_rules": {
+    "signature": "(set of CAS-classified function families of the hidden definitions, ordered tuple of independently tagged part task types)",
+    "tagger": "independent model sees student text only; never the author's own task labels",
+    "duplicate_pair": "two items with identical signature",
+    "pass": "per group at most 1 duplicate pair of 6 AND mean Jaccard distance of task multisets >= 0.5",
+    "control": "the same signature applied to template-generated written questions for the same slot across seeds"
+  },
+  "item_acceptance": ["author-side CAS: all assertions true, every check recomputes its answer, grader reads every key, marks add up",
+                      "independent solver (student text only) agrees on every auto-checkable part",
+                      "reviewer verdict accept, in scope, technology fits, sound, no leak, single MC answer",
+                      "statement/show-that parts never auto-certified: teacher review",
+                      "every attempt kept; rejected items are reported, never dropped from denominators"],
+  "exam_acceptance": {"exam1": {"marks": 40, "minutes": 60, "reading": 15, "technology": "free"},
+                      "exam2": {"marks": 80, "mc_marks": 20, "written_marks": 60, "minutes": 120, "reading": 15, "technology": "cas"},
+                      "rule": "an exam is complete only when every blueprint slot holds an accepted item; a failed slot is regenerated, never removed"}
+}
