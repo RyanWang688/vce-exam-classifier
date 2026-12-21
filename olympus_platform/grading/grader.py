@@ -215,6 +215,27 @@ def required_places(text: str) -> int | None:
     return {"whole number": 0, "integer": 0, "tenth": 1, "hundredth": 2, "thousandth": 3}[re.sub(r"\s+", " ", m.group(2).lower())]
 
 
+_UNIT_CANON = {"second": "s", "seconds": "s", "sec": "s", "secs": "s", "s": "s", "minute": "min", "minutes": "min",
+               "min": "min", "mins": "min", "hour": "h", "hours": "h", "hr": "h", "hrs": "h", "h": "h", "day": "day",
+               "days": "day", "week": "week", "weeks": "week", "year": "year", "years": "year", "metre": "m", "metres": "m",
+               "meter": "m", "meters": "m", "m": "m", "centimetre": "cm", "centimetres": "cm", "cm": "cm", "mm": "mm",
+               "km": "km", "kilometre": "km", "kilometres": "km", "kg": "kg", "kilogram": "kg", "kilograms": "kg",
+               "gram": "g", "grams": "g", "g": "g", "litre": "L", "litres": "L", "liter": "L", "liters": "L", "l": "L",
+               "ml": "mL", "kwh": "kWh", "kilowatt-hour": "kWh", "kilowatt-hours": "kWh", "kw": "kW", "kilowatt": "kW",
+               "kilowatts": "kW"}
+_UNIT_RE = re.compile(r"(?<![A-Za-z])(" + "|".join(sorted(map(re.escape, _UNIT_CANON), key=len, reverse=True)) + r")(?![A-Za-z])",
+                      re.IGNORECASE)
+
+
+def _unit_mismatch(answer: str | None, question_text: str) -> str | None:
+    """A unit written after a value that the question never uses, when the question does name units."""
+    stated = {_UNIT_CANON[m.group(1).lower()] for m in re.finditer(r"(?<=[\d)])\s*" + _UNIT_RE.pattern, answer or "", re.IGNORECASE)}
+    # in the question only whole words count: a single letter there is usually a variable
+    named = {_UNIT_CANON[m.group(1).lower()] for m in _UNIT_RE.finditer(question_text or "") if len(m.group(1)) > 1}
+    odd = sorted(stated - named)
+    return ", ".join(odd) if stated and named and odd else None
+
+
 def _lhs_name(text) -> str | None:
     """The single letter a whole answer is stated for ('y = 4' -> 'y'); None for a bare value or a longer name."""
     m = re.match(r"^\s*([A-Za-z])\s*=(?!=)", text or "")
@@ -326,10 +347,10 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
     kans = parse_answer(key.answer)
     if kans is None:
         return 0, "abstained", {**detail, "reason": "key not machine-readable"}, diags
-    if kans.kind == "interval" and student is not None and student.kind == "set" and len(student.value) == 2 \
-            and re.match(r"^\s*\(", resp.final_answer or ""):
+    bracket = re.search(r"\([^()]*,[^()]*\)\s*$", resp.final_answer or "")
+    if kans.kind == "interval" and student is not None and student.kind == "set" and len(student.value) == 2 and bracket:
         # a bare '(0, 5)' is ambiguous between a point and an interval; where an interval is asked, it is one
-        alt = parse_answer("x in " + resp.final_answer.strip())
+        alt = parse_answer("x in " + bracket.group(0).strip())
         if alt is not None and alt.kind == "interval":
             student = alt
     if _numeric(kans) and not _numeric(student) and (bare := strip_units(resp.final_answer or "")) is not None:
@@ -379,6 +400,12 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         correct = len(student.value) == len(kans.value) and all(
             _safe_equiv(Answer("expr", a, student.decimals), Answer("expr", b)) for a, b in zip(student.value, kans.value, strict=True))
     places = required_places(part.text)
+    if correct and places is None and student.decimals is not None and student.decimals < 2 \
+            and not _safe_equiv(Answer(student.kind, student.value, 2), kans):
+        # '0.5' for 32/65, '2.3' for 4sqrt(3)/3: with no precision asked, one decimal place is too coarse to show the value
+        diags.append({"category": "arithmetic_or_rounding", "explanation": "The answer is rounded to one decimal place "
+                      "or fewer; give the exact value or at least two decimal places.", "confidence": "medium", "nodes": nodes})
+        correct = False
     if not correct and places == 0 and student.kind == "expr" and kans.kind == "expr" and student.decimals is None \
             and getattr(student.value, "is_Integer", False):
         # '312' for 1561/5 when the nearest whole number is asked: the integer is a rounded value
@@ -395,6 +422,12 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         correct = False
     method = "numeric_tolerance" if student.decimals is not None else "symbolic_equivalence"
     detail["final_correct"] = correct
+    wrong_unit = _unit_mismatch(resp.final_answer, f"{question.context_text} {part.text}")
+    if correct and wrong_unit:
+        # '6 minutes' where the question is in hours, '24 kW' for an amount in kWh
+        detail["reason"] = f"the value matches, but its unit ({wrong_unit}) is not the question's; the teacher decides"
+        detail["pending_teacher_marks"] = part.marks
+        return 0, "abstained", detail, diags
     names = [_lhs_name(x) for x in (resp.final_answer, key.answer)]
     if correct and all(names) and names[0] != names[1]:
         # right value for the wrong quantity: 'x = 4' when the asymptote is y = 4

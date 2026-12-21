@@ -523,7 +523,10 @@ class StudentTyping(unittest.TestCase):
         self.assertEqual(self._grade("27/7", "3.9", asked)[0], 0)
         self.assertEqual(self._grade("27/7", "3.86", asked)[0], 1)
         self.assertEqual(self._grade("27/7", "3.857", asked)[0], 1)
-        self.assertEqual(self._grade("27/7", "3.9")[0], 1)
+        self.assertEqual(self._grade("27/7", "3.9")[0], 0)  # no precision asked: one place is too coarse for 3.857...
+        self.assertEqual(self._grade("9/2", "4.5")[0], 1)  # one place that is exact
+        self.assertEqual(self._grade("32/65", "0.5")[0], 0)
+        self.assertEqual(self._grade("32/65", "0.49")[0], 1)
         self.assertEqual(self._grade("1561/5", "312", "Give the answer to the nearest whole number.")[0], 1)
 
 
@@ -562,3 +565,27 @@ class RemarksAndLabels(unittest.TestCase):
         q = M.Question(id="a:I5", assessment_id="a", number="I5", kind="short_answer", context_text="", parts=(part,))
         for final in ("4 L/min", "4 litres per minute", "4 L min^-1"):
             self.assertEqual(grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=final))[0], 1, final)
+
+
+class HeldOutProbe(unittest.TestCase):
+    """Held-out notation probe (seeds 470 and 500), after tuning on 460 and 490."""
+
+    def _grade(self, key, final, text="Find it.", context=""):
+        keys = (M.AnswerKey(operation="x", answer=key, role="final", source="rubric", verified=True),)
+        part = M.QuestionPart(id="a:B2:a", question_id="a:B2", marks=1, curriculum_nodes=("N",), answer_keys=keys, text=text)
+        q = M.Question(id="a:B2", assessment_id="a", number="B2", kind="short_answer", context_text=context, parts=(part,))
+        aw, _m, det, _d = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=final))
+        return aw, det.get("pending_teacher_marks", 0)
+
+    def test_a_unit_the_question_does_not_use(self):
+        ctx = "The depth in metres is D(t), where t is measured in hours after midnight."
+        self.assertEqual(self._grade("t=6", "t = 6 minutes", context=ctx), (0, 1))
+        self.assertEqual(self._grade("t=6", "t = 6 hours", context=ctx), (1, 0))
+        self.assertEqual(self._grade("24", "24 kW", context="The store holds E(t) kWh."), (0, 1))
+        self.assertEqual(self._grade("24", "24 kWh", context="The store holds E(t) kWh."), (1, 0))
+
+    def test_forms_marked_zero(self):
+        for key, final in (("Pr(X>t)=(1-t/10)^2", "(1-0.1t)^2"), ("t=15 (1/4)^(1/3)", "t = 15/∛4"), ("x>3", "domain = (3, inf)")):
+            self.assertEqual(self._grade(key, final), (1, 0), final)
+        self.assertEqual(self._grade("t in [4, 8]", "4 to 8 hours"), (0, 1))
+        self.assertEqual(self._grade("x/3", "0.333x"), (0, 0))

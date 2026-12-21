@@ -68,6 +68,7 @@ _ALTERNATIVES = (
     # a clock time for 'hours after midnight': '8am' -> 8, '2:30 pm' -> 14.5
     (re.compile(r"^\s*(\d{1,2})(?::(\d\d))?\s*([ap])\.?\s*m\.?\s*$", re.IGNORECASE),
      lambda m: str((int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)) + int(m.group(2) or 0) / 60)),
+    (re.compile(r"^\s*(?:from\s+)?([^\s,]+)\s+to\s+([^\s,]+)(?:\s+[A-Za-z]+)?\s*$", re.IGNORECASE), r"[\1, \2]"),  # '4 to 8 hours'
     (re.compile(r"^\s*(?:at\s+)?(\d{1,2}):(\d\d)\s*(?:hrs?|h)?\s*$", re.IGNORECASE),  # '06:00', 'at 14:30'
      lambda m: str(int(m.group(1)) + int(m.group(2)) / 60)),
 )
@@ -128,6 +129,8 @@ def _typst(t: str) -> str:
     # VCE writes the natural logarithm log_e: 'log_e(3)', 'loge 3', 'log_{e} x', 'log_(e)(x)'
     t = re.sub(r"\blog\s*_?\s*(?:\{\s*e\s*\}|\(\s*e\s*\)|e)(?![a-z])\s*", "ln", t)
     t = t.replace("²", "^2").replace("³", "^3")
+    t = re.sub(r"∛\s*(\([^()]*\)|[\w.]+)", r"(\1)^(1/3)", t)  # cube root
+    t = re.sub(r"∜\s*(\([^()]*\)|[\w.]+)", r"(\1)^(1/4)", t)
     for ch, fr in _VULGAR.items():
         t = re.sub(r"(\d)\s*" + ch, r"(\1+" + fr + ")", t)  # '2½' is 5/2
         t = t.replace(ch, "(" + fr + ")")
@@ -471,6 +474,8 @@ def same_value(a, b, decimals: int | None = None) -> bool:
     if a.is_infinite or b.is_infinite:  # interval endpoints: oo == oo, -oo == -oo, never "close to"
         return a == b
     if a.free_symbols or b.free_symbols:
+        # a decimal coefficient in an expression is the exact decimal written: '(1-0.1t)^2' is (1-t/10)^2
+        a, b = (e.xreplace({f: sp.Rational(str(f)) for f in e.atoms(sp.Float)}) for e in (a, b))
         syms = sorted(a.free_symbols | b.free_symbols, key=str)
         try:
             # simplify is the slow step; on a large expression go straight to the numeric samples below
