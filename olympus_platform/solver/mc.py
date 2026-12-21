@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 import sympy as sp
 
+from olympus_platform.solver.exact import exact
 from olympus_platform.solver.typmath import Unsupported, to_sympy
 
 WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "zero": 0, "no": 0}
@@ -28,7 +29,7 @@ class MCResult:
 
 
 def _v(s, env=None):
-    return sp.nsimplify(to_sympy(s, env or {}))
+    return exact(to_sympy(s, env or {}))
 
 
 def _rule(seg):
@@ -170,7 +171,7 @@ def solve_stem(text: str):
             raise Unsupported("recurrence outside the supported form")
         u = _v(m.group(3))
         for _ in range(target - start):
-            u = sp.nsimplify(rule.subs(sp.Symbol("U"), u))
+            u = exact(rule.subs(sp.Symbol("U"), u))
         return u, "iterate the first-order recurrence"
     m = re.search(r"\b(Two|Three|Four|Five|\d+) independent \w+ each \w+ with probability \$([^$]+)\$\. [^.]*?\bonly when "
                   r"(?:both|all|every one) \w+, and always then\.", text)
@@ -179,7 +180,7 @@ def solve_stem(text: str):
         return _v(m.group(2)) ** n, "product of independent probabilities"
     m = re.search(r"\bFind \$([^$]+)\$\.", text) or re.search(r"\bthe value of \$([^$]+)\$ is\s*$", text.strip())
     if m and env:
-        e = sp.nsimplify(sp.simplify(to_sympy(m.group(1), env).doit()))
+        e = exact(sp.simplify(to_sympy(m.group(1), env).doit()))
         if e.free_symbols:
             raise Unsupported("unknowns remain")
         return e, "evaluate with the defined functions"
@@ -201,7 +202,7 @@ def solve_mc(student_question: dict) -> MCResult:
         raise PermissionError(f"independent solver received teacher-only fields: {leaked}")
     try:
         value, how = solve_stem(student_question.get("context_text", ""))
-        value = sp.nsimplify(sp.simplify(value))
+        value = exact(sp.simplify(value))
     except (Unsupported, NotImplementedError, TypeError, ValueError, ZeroDivisionError, AttributeError, KeyError, IndexError,
             StopIteration) as e:
         return MCResult("abstained", reason=f"{type(e).__name__}: {str(e)[:120]}")

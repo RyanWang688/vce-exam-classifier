@@ -191,13 +191,47 @@ The importer keys a part by the last value in its last criterion.
 A seeded slice of the round-trip and wrong-answer fuzz now runs in the suite (`test_parser_fuzz.py`, about
 5 s).
 
+### 9. Gaming, load and an examiner's read (4bbf4a0, a881d1c, 14f3eca, this commit)
+
+**Multiple-choice labels (4bbf4a0).** "(B)", "B.", "option b" and "b" are all read as B. Anything that is not
+one of the paper's option labels is sent to the teacher; it is never scored as wrong.
+
+**Method marks for listed guesses (a881d1c).** On seed 440 B1c, working that only listed `sqrt(1)` to
+`sqrt(14)` earned 3/3. One of the listed values is the verified intermediate `sqrt(3)`. With a wrong final
+answer the same list still earned 1 mark. Two kinds of working now earn no automatic method marks:
+
+- three or more bare values, with no `=` or relation;
+- three or more different values given to the same letter.
+
+The method marks for such working go to the teacher, together with the reason. Genuine working keeps its
+marks; the regression test checks both cases. Virtual-student totals are unchanged.
+
+**Many students at once.** 120 students submitted concurrently against one store. Each was graded, given
+feedback and had mastery recomputed, in 6.6 s, with every request returning 200 or 201. Production HOLD held:
+assigning work to a non-virtual student is refused with 409.
+
+**Comparison harness (14f3eca).** A trailing note in brackets ("18/T (at t = T)") is now treated as
+commentary. Haiku on seed 460 (new templates; USD 0.016) scored 51 agree / 10 contains_key / 2 disagree.
+Haiku's B5b answer matches the new key. The two disagreements are the known I4b (two demands) and I6b (values
+given with their intervals).
+
+**Examiner review (`acceptance/paper_review.py`).** Claude Sonnet 5.5 read seeds 450 and 460 as a senior
+examiner (USD 0.227). It found one real defect: seed 460 B5d. That part asked for a time without saying that
+it uses the T from part c, so a student working with general T would be marked against a number. The prompt
+now says "Using the value of T found in part c", in both variants. The same model confirmed every MC key and
+every criterion it checked on both papers.
+
+It also noticed that split questions print their stem twice in the edition record. That is the continuation
+page, not a defect, and the review prompt now shows only what the continuation adds. The review uses the same
+guard as api_compare, so only OLYMPUS-generated papers can be sent.
+
 ## Consequences
 
-- Every change has a regression test. The suite has 138 tests, and fast acceptance passes 38/38.
+- Every change has a regression test. The suite has 142 tests, and fast acceptance passes 38/38.
 - The key-mutation sweep and the MC mutation sweep still give 0 false agreements; the MC family sweep is 1200/1200.
 - Live acceptance passed 38/38 on fresh seeds 420, 430, 440, 450 and 460.
 - Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).
-- Spend tonight is about USD 0.52.
+- Spend tonight is about USD 0.76 (0.52 + 0.016 Haiku on seed 460 + 0.227 Sonnet examiner review).
 - Open items:
   - The generator should key every demand of a multi-demand part (`pie/olympus/longform.py`). This
     would remove most of §2's teacher load.

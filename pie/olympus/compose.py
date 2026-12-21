@@ -110,9 +110,12 @@ def design(seed, ki, pool, arm, advice=None):
         f"$T={time}$ minutes.",
     )
     linear = f"{base}{jump:+d}t/T"
+    # t = T (1/n)^(1/(n-1)), written as a student would ('3', '12/sqrt(3)'), not '6 (1/2)^(1/1)'
+    equal = frac(F(time, 2)) if n == 2 else f"{time}/sqrt(3)" if n == 3 else f"{time} (1/{n})^(1/{n - 1})"
     if "average_value" in match["objects"] if match else r.random() < 0.5:
         add(
-            "The dial is moved uniformly between the same endpoints over the same duration. Compare the total delivery with the original run.",
+            # part d uses the T found in part c: say so, or a student working with general T is marked against a number
+            "The dial is moved uniformly between the same endpoints over the same duration. Using the value of $T$ found in part c, compare the total delivery with the original run.",
             f"Uniform motion gives rate ${linear}$.",
             f"The mean is ${base + jump // 2}$ {unit} per minute.",
             f"The change is ${frac(time * (base + jump // 2 - F(mu)))}$ {unit} (new minus original).",
@@ -120,10 +123,10 @@ def design(seed, ki, pool, arm, advice=None):
         target = "mean"
     else:
         add(
-            "Compare the original run with uniform dial motion between the same endpoints in the same time. At what time do their delivery rates change equally fast?",
+            "Compare the original run with uniform dial motion between the same endpoints in the same time. Using the value of $T$ found in part c, at what time do their delivery rates change equally fast?",
             f"The uniform programme gives derivative ${jump}/T$.",
-            f"Equate to ${jump * n}/T (t/T)^({n - 1})$.",
-            f"Only $t={time} (1/{n})^(1/{n - 1})$ minutes lies in the run.",
+            f"Equate to ${jump * n}/T (t/T)^({n - 1})$, so $t=T (1/{n})^(1/{n - 1})$.",
+            f"With $T={time}$, only $t={equal}$ minutes lies in the run.",
         )
         target = "derivative"
     # Solve an inverse constraint on a whole family rather than a second example.

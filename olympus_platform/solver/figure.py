@@ -15,6 +15,8 @@ from fractions import Fraction
 
 import sympy as sp
 
+from olympus_platform.solver.exact import exact
+
 POLY = re.compile(r"#place\(top\+left,polygon\(stroke:([^,]+),fill:([^,]+?),((?:\(-?[\d.]+pt,-?[\d.]+pt\),?)+)\)\)")
 PT = re.compile(r"\((-?[\d.]+)pt,(-?[\d.]+)pt\)")
 TEXT = re.compile(r"#label\((-?[\d.e]+)pt,\s*(-?[\d.e]+)pt,\s*text\(size:[\d.]+pt\)\[\$(.+?)\$\]\)")
@@ -132,7 +134,7 @@ def fit_curve(points, family: str, var):
     spread = (max(ys) - min(ys)) or 1
     if any(abs(float(expr.subs(var, x)) - v) > 0.01 * spread for x, v in points):
         return None
-    return sp.nsimplify(expr)
+    return exact(expr)
 
 
 def snap(v: float, tol: float = 0.15):

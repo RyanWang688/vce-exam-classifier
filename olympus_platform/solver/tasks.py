@@ -18,6 +18,7 @@ import re
 import sympy as sp
 
 from olympus_platform.solver import figure
+from olympus_platform.solver.exact import exact
 from olympus_platform.solver.typmath import Unsupported, to_sympy
 
 WORD_N = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "zero": 0, "no": 0}
@@ -26,7 +27,7 @@ FRACTION_WORDS = {"half": sp.Rational(1, 2), "third": sp.Rational(1, 3), "quarte
 
 
 def _fmt(v) -> str:
-    return str(sp.nsimplify(v)).replace("**", "^")
+    return str(exact(v)).replace("**", "^")
 
 
 def _R(pid, answer, comps, method, **kw):
@@ -46,7 +47,7 @@ def _math(text):
 
 
 def _val(s, st):
-    return sp.nsimplify(to_sympy(s, st.env).subs(st.solved))
+    return exact(to_sympy(s, st.env).subs(st.solved))
 
 
 def _fraction_phrase(s: str):
@@ -72,10 +73,10 @@ def _max_on(expr, v, lo, hi, lo_open=False, hi_open=False):
     if crit is not sp.S.EmptySet and not isinstance(crit, sp.FiniteSet):
         return None
     crit = [] if crit is sp.S.EmptySet else list(crit)
-    cands = [(sp.nsimplify(sp.simplify(expr.subs(v, c))), c, True) for c in crit]
+    cands = [(exact(sp.simplify(expr.subs(v, c))), c, True) for c in crit]
     for b, opn in ((lo, lo_open), (hi, hi_open)):
         if b.is_finite:
-            cands.append((sp.nsimplify(sp.simplify(sp.limit(expr, v, b))), b, not opn))
+            cands.append((exact(sp.simplify(sp.limit(expr, v, b))), b, not opn))
     if not cands:
         return None
     best = max(cands, key=lambda c: float(c[0]))
@@ -141,8 +142,8 @@ def area_on_curve(text, st, pid):
     signed = sp.expand((x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2)) / 2)
     shaded = [s for p in st.extra.get("figures", []) for s in p.shaded]
     if shaded:
-        lo = sp.nsimplify(round(min(u for u, _ in shaded[0]), 6))
-        hi = sp.nsimplify(round(max(u for u, _ in shaded[0]), 6))
+        lo = exact(round(min(u for u, _ in shaded[0]), 6))
+        hi = exact(round(max(u for u, _ in shaded[0]), 6))
     else:
         lo, hi = -sp.oo, sp.oo
     mid = (lo + hi) / 2 if lo.is_finite and hi.is_finite else 1
@@ -253,7 +254,7 @@ def accumulation(text, st, pid):
             return _A(pid, "never reaches capacity")
         return _R(pid, f"t={_fmt(roots[0])}", {"time": [f"t={_fmt(roots[0])}"]}, "first root of E(t)=capacity")
     if "average" in low:
-        avg = sp.nsimplify(sp.integrate(E, (t, 0, T)) / T)
+        avg = exact(sp.integrate(E, (t, 0, T)) / T)
         return _R(pid, _fmt(avg), {"average": [_fmt(avg)]}, "mean value of E over the interval")
     m = re.search(r"\$([A-Z])\(t\)\$", text)
     if m and re.search(r"\b(write|find)\b", low):
@@ -376,19 +377,19 @@ def probability(text, st, pid):
     if d and w and a:
         dens, var, lo, hi = d
         t0, extra = _val(w.group(1), st), _val(a.group(1), st)
-        p = sp.nsimplify(sp.integrate(dens, (var, t0 + extra, hi)) / sp.integrate(dens, (var, t0, hi)))
+        p = exact(sp.integrate(dens, (var, t0 + extra, hi)) / sp.integrate(dens, (var, t0, hi)))
         return _R(pid, _fmt(p), {"probability": [_fmt(p)]}, "conditional probability Pr(X>a+b | X>a) from the density")
     if d and re.search(r"two independent", low) and re.search(r"first to (arrive|finish|occur)|whichever is (first|earlier)|minimum", low) and "mean" in low:
         dens, var, lo, hi = d
         tt = sp.Symbol("t")
         surv = sp.integrate(dens, (var, tt, hi))
-        emin = sp.nsimplify(lo + sp.integrate(surv**2, (tt, lo, hi)))
-        ex = sp.nsimplify(sp.integrate(var * dens, (var, lo, hi)))
+        emin = exact(lo + sp.integrate(surv**2, (tt, lo, hi)))
+        ex = exact(sp.integrate(var * dens, (var, lo, hi)))
         st.extra["order"] = {"E_min": emin, "E_X": ex}
         return _R(pid, f"E(Y)={_fmt(emin)}", {"E_min": [_fmt(emin)]}, "E(min) = lo + integral of the squared survival function")
     if "order" in st.extra and re.search(r"(exactly )?the same delay|identical (delays|times)|same (delay|time)", low):
         o = st.extra["order"]
-        diff = sp.nsimplify(o["E_X"] - o["E_min"])
+        diff = exact(o["E_X"] - o["E_min"])
         return _R(pid, f"same delay: mean {_fmt(o['E_X'])} vs independent {_fmt(o['E_min'])}; benefit lost {_fmt(diff)}",
                   {"E_same": [_fmt(o["E_X"])], "E_independent": [_fmt(o["E_min"])], "difference": [_fmt(diff)]},
                   "identical delays make the minimum equal to X; compare means")
@@ -397,7 +398,7 @@ def probability(text, st, pid):
         dens, var, lo, hi = d
         c = _val(m.group(3), st)
         p = sp.integrate(dens, (var, c, hi)) if m.group(2).startswith(">") else sp.integrate(dens, (var, lo, c))
-        p = sp.nsimplify(sp.simplify(p))
+        p = exact(sp.simplify(p))
         return _R(pid, _fmt(p), {"probability": [_fmt(p)]}, "integrate the density")
     b = st.extra.get("binom")
     if b:
@@ -410,13 +411,13 @@ def probability(text, st, pid):
             return sum(pmf(i) for i in ks)
         m = re.search(r"\$Pr\(\s*X\s*(=|>=|<=|>|<)\s*(\d+)\s*\)\$", text)
         if m:
-            v = sp.nsimplify(pr(m.group(1), int(m.group(2))))
+            v = exact(pr(m.group(1), int(m.group(2))))
             return _R(pid, _fmt(v), {"probability": [_fmt(v)]}, "binomial probability")
         g = re.search(r"given that there (?:is|are) at least (\w+) success", low)
         e = re.search(r"exactly (\w+) success", low)
         if g and e and g.group(1) in WORD_N and e.group(1) in WORD_N:
             lo_, k_ = WORD_N[g.group(1)], WORD_N[e.group(1)]
-            v = sp.nsimplify(pr("=", k_) / pr(">=", lo_)) if k_ >= lo_ else sp.Integer(0)
+            v = exact(pr("=", k_) / pr(">=", lo_)) if k_ >= lo_ else sp.Integer(0)
             return _R(pid, _fmt(v), {"probability": [_fmt(v)]}, "conditional binomial probability")
     return None
 
@@ -496,7 +497,7 @@ def kinematics(text, st, pid):
         return _R(pid, txt, {"times": [txt]}, "v(t)=0 on the domain")
     if "displacement over each" in low:
         cuts = [lo, *[r for r in rest if lo < r < hi], hi]
-        disp = [sp.nsimplify(sp.integrate(v.expr, (t, a, b))) for a, b in itertools.pairwise(cuts)]
+        disp = [exact(sp.integrate(v.expr, (t, a, b))) for a, b in itertools.pairwise(cuts)]
         txt = ", ".join(_fmt(d) for d in disp)
         return _R(pid, txt, {"displacements": [txt]}, "integrate v between consecutive instants of rest")
     if re.search(r"how many times[^.?]*starting position", low):
@@ -519,7 +520,7 @@ def evaluate(text, st, pid):
     if not m or "Pr(" in m.group(1):
         return None
     e = to_sympy(m.group(1), st.env).subs(st.solved)
-    e = sp.nsimplify(sp.simplify(e.doit()))
+    e = exact(sp.simplify(e.doit()))
     if e.free_symbols:
         return _A(pid, f"unknowns remain: {sorted(map(str, e.free_symbols))}")
     return _R(pid, _fmt(e), {"value": [_fmt(e)]}, "substitute the established constants and evaluate")
@@ -589,7 +590,7 @@ def stages(text, st, pid):
         return _A(pid, "the part changes a stage in a way that was not read")
     total = sum(r * d for r, d in cur)
     time = sum(d for _, d in cur)
-    mean = sp.nsimplify(total / time)
+    mean = exact(total / time)
     return _R(pid, _fmt(mean), {"mean": [_fmt(mean)]}, "total delivered divided by total time")
 
 
@@ -614,7 +615,7 @@ def shifted_threshold(text, st, pid):
     tstar = mx[1]
     if not (tstar - need / 2 >= lo and tstar + need / 2 <= hi):
         return _A(pid, "a centred window of the required length does not fit in the domain")
-    d = sp.nsimplify(sp.simplify(f.expr.subs(v, tstar + need / 2) - thr["level"]))
+    d = exact(sp.simplify(f.expr.subs(v, tstar + need / 2) - thr["level"]))
     if d < 0:
         return _A(pid, "no non-negative error allows the required interval")
     vr = sp.Symbol(v.name, real=True)  # check: at this d the safe set is one interval of exactly the required length

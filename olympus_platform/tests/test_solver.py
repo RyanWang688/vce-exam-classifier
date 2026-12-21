@@ -114,3 +114,22 @@ class Adjudication(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExactValues(unittest.TestCase):
+    """sympy's nsimplify turned 1561/5 into a product of fractional powers, so a correct MC key went unconfirmed."""
+
+    def test_rationals_are_left_alone(self):
+        import sympy as sp
+
+        from olympus_platform.solver.exact import exact
+        from olympus_platform.solver.mc import solve_mc
+
+        self.assertEqual(exact(sp.Rational(1561, 5)), sp.Rational(1561, 5))
+        self.assertEqual(exact(312.2), sp.Rational(1561, 5))
+        self.assertEqual(exact(1.4142135623730951), sp.sqrt(2))
+        changed = [r for q in (1, 2, 3, 5) for p in range(-3000, 3000, 7) if exact(r := sp.Rational(p, q)) != r]
+        self.assertEqual(changed, [])
+        r = solve_mc({"context_text": "The mean value of $f(x)=6x^4+5$ on $[0,4]$ is",
+                      "options": ["A. 6244/5", "B. 1541", "C. 1561/5", "D. 773", "E. 1536/5"]})
+        self.assertEqual((r.status, r.choice), ("solved", "C"))

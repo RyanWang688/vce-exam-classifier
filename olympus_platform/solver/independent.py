@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 import sympy as sp
 
 from olympus_platform.solver import tasks
+from olympus_platform.solver.exact import exact
 from olympus_platform.solver.figure import strip_figures
 from olympus_platform.solver.typmath import Unsupported, equation, to_sympy
 
@@ -119,7 +120,7 @@ def _read(text: str, st: State, carry: bool = True):
 
 
 def _fmt(v) -> str:
-    return str(sp.nsimplify(v)).replace("**", "^")
+    return str(exact(v)).replace("**", "^")
 
 
 def _nonneg_poly(expr, var, lo, hi) -> str:
@@ -294,7 +295,7 @@ def _argmax(expr, v, lo, hi):
     if not isinstance(crit, sp.FiniteSet):
         return None, None
     cands |= set(crit)
-    vals = {c: sp.nsimplify(sp.simplify(expr.subs(v, c))) for c in cands}
+    vals = {c: exact(sp.simplify(expr.subs(v, c))) for c in cands}
     best = max(vals.values(), key=lambda z: float(z))
     winners = [c for c, z in vals.items() if sp.simplify(z - best) == 0]
     return (winners[0], best) if len(winners) == 1 else (None, None)

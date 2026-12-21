@@ -21,6 +21,7 @@ from fractions import Fraction
 import sympy as sp
 
 from olympus_platform.learner import models as M
+from olympus_platform.solver.exact import exact
 
 ENGINE = "olympus-itemgen/1"
 x, t, k = sp.symbols("x t k")
@@ -28,7 +29,7 @@ x, t, k = sp.symbols("x t k")
 
 def _q(v) -> str:
     """Exact value as plain text the grader and solver both read (1/18, -3, 2*pi/5, ...)."""
-    s = str(sp.nsimplify(v)).replace("**", "^")
+    s = str(exact(v)).replace("**", "^")
     return re.sub(r"exp\(([^()]*)\)", r"e^(\1)", s)
 
 
