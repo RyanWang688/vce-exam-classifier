@@ -49,7 +49,7 @@ def solve_stem(text: str):
 
     st = State()
     _read(text, st)
-    env, segs = st.env, re.findall(r"\$([^$]+)\$", text)
+    env, _segs = st.env, re.findall(r"\$([^$]+)\$", text)
     x = sp.Symbol("x")
     low = text.lower()
 

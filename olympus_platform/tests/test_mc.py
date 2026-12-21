@@ -14,13 +14,13 @@ STEMS = [
     ("For $f(x)=2x^4+2$, the gradient of the chord joining the points at $x=0$ and $x=5$ is", 250),
     ("Let $f(x)=2+3x$, $g(x)=x^4$ and $h(x)=f(g(x)) - g(x)$. Find the mean value of $h$ on $[0,1]$.", sp.Rational(12, 5)),
     ("Let $f(x)=1+2x$, $g(x)=x^3$ and $h(x)=f(g(x)) + f(x)$. Find $integral_0^1 h(x) dif x$.", sp.Rational(7, 2)),
-    ("A bag holds $2$ blue and $5$ green beads. Two are drawn without replacement. Given that the first is blue, the "
-     "probability that the second is blue is", sp.Rational(1, 6)),
+    (("A bag holds $2$ blue and $5$ green beads. Two are drawn without replacement. Given that the first is blue, the "
+     "probability that the second is blue is"), sp.Rational(1, 6)),
     ("A normal variable has mean $3$ and standard deviation $3$. Its standardised value at $6$ is", 1),
     ("A variable has density $2x/16$ for $0<=x<=4$ and zero elsewhere. Its mean is", sp.Rational(8, 3)),
     ("The local rate of change of $y=6x^4+3$ at $x=2$ is", 192),
-    ("A random sample of $30$ items contains $4$ defects. A second sample of $60$ items contains $2$ defects. The combined "
-     "sample proportion of defects is", sp.Rational(1, 15)),
+    (("A random sample of $30$ items contains $4$ defects. A second sample of $60$ items contains $2$ defects. The combined "
+     "sample proportion of defects is"), sp.Rational(1, 15)),
     ("Let $f(x)=5-2x$, $g(x)=x^2$ and $h(x)=f(g(x))$. Find $h'(2)$.", -8),
     ("The slope of the normal to $y=4x^3+5$ at $x=5$ is", sp.Rational(-1, 300)),
     ("The graph $y=x^2$ is translated $2$ units right and $1$ units up. Its new height at $x=4$ is", 5),
