@@ -42,7 +42,7 @@ class VerificationEvidence(Proof):
 
 
 class ExamBundle(Record):
-    protocol: Literal["olympus-qualification/1"]
+    protocol: Literal["olympus-qualification/1", "olympus-unified/1"]
     production: Literal["HOLD"]
     edition: str
     papers: tuple[Envelope, Envelope]

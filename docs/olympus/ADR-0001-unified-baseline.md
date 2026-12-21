@@ -109,3 +109,22 @@ source branches, worktrees or frozen assets were changed.
   reports stay unpublished until approved. Production stays on HOLD until independent acceptance.
 - **Version control.** No force push. Engine source branches are frozen; changes happen only on the
   unified branch.
+
+## 7. P1 results (contracts, pins, defects)
+
+| id | status | change | evidence |
+|---|---|---|---|
+| D1 | fixed for the unified profile | `olympus_platform/versions.lock.json` is the single pin source for `OLYMPUS_PROFILE=unified`: TITAN `3329e29` / `tki-6a8ea31066886d26`, NEXUS and ATHENA from unified commit `b4b2033`, runtime lock hash. The profile has its own store (`studio-unified`) and launcher (`pie/olympus/start-unified.cmd`), and accepts bundle protocol `olympus-unified/1`. The Q1 `qualification.json` is unchanged. | real calls: TITAN acquisition returns the new data version; the NEXUS archive is prepared from `b4b2033` |
+| D1b | fixed | Author rules no longer need the ATHENA corpus role, the ATHENA worktree, or the unmanaged `%LOCALAPPDATA%\athena-publishing-1` and `%TEMP%\athena-oracle-ii-runtime` search paths. The formula-sheet derivative rules are frozen in the lock and re-checked by ATHENA's own `Rules.audit()` at load. | `test_unified_p1.UnifiedLock` |
+| D2 | fixed | NEXUS: a part's own domain qualifier is intersected with the inherited domain; an empty intersection fails closed with `domain_conflict`, and an unparsable qualifier makes that part abstain. OLYMPUS: condition capture now includes `<`, `>` and `≠`. | `engine/tests/test_unified_p1_defects.py`: the conflict case returned `solved` before the fix |
+| D3 | fixed | Figure readback now forwards the y-intercept, x-intercepts, shading, notes and a scale status. The status is `to_scale` only for a vector readback measured against printed unit ticks, and the paper's own "not to scale" wins. | `test_unified_p1.FigureEvidence`; live run: 4 figures carried scale status, no contradiction |
+| D5 | fixed | `test_local`, `test_faults`, `test_live` and `test_acceptance` send the current request contract. | `test_local` and `test_faults` pass |
+| D6 | fixed | Production subprocess calls declare UTF-8. | NEXUS suite passes without `PYTHONUTF8` |
+| runtime | done | One runtime from `olympus_platform/requirements.lock.txt`: 48 packages, Python 3.13.18. | TITAN 24/24, NEXUS 24/24, OLYMPUS contract, evidence, local, faults and unified tests pass |
+
+**Live unified run** (`test_qualification.test_live`, seed 401, rates, sin, stretch): **passes** (195 s): generate, item review, trial grade, single-item replacement, student refused, approve/publish/assign refused, bundle sealed as `olympus-unified/1`, HOLD. The full
+pipeline ran for real: TITAN priors, ATHENA authoring, NEXUS proofs, Typst PDFs, student-PDF
+readback, independent solving and bundle seal.
+
+**Independent solving is unchanged at 2/120** (two MC items matched; 31 abstained). P1 repairs
+how evidence is passed; it does not improve the solver. D4 remains the main quality gap. Production: HOLD.

@@ -926,7 +926,10 @@
   "additionalProperties": false,
   "properties": {
     "protocol": {
-      "const": "olympus-qualification/1",
+      "enum": [
+        "olympus-qualification/1",
+        "olympus-unified/1"
+      ],
       "title": "Protocol",
       "type": "string"
     },

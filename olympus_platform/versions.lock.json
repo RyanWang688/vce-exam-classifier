@@ -1,0 +1,106 @@
+{
+ "schema": "olympus-unified-versions/1",
+ "note": "Single source of engine pins for OLYMPUS_PROFILE=unified (ADR-0001 D1). Pins must name commits that contain the code; this file is committed after them. Q1 records keep pie/olympus/qualification.json.",
+ "olympus": {
+  "version": "olympus-unified/1",
+  "baseline": "b4b203320d1d52a6c0f4c636c767476a060c265c",
+  "titan": "3329e291d642f3bc6dae098d92e4a45bc660ef24",
+  "code": "98d666538a2516ca11f29af28dae4467e6b25884",
+  "data": "tki-6a8ea31066886d26",
+  "api": "1.1.0",
+  "knowledge": "titan-exam-intelligence/v1",
+  "nexus": "b4b203320d1d52a6c0f4c636c767476a060c265c",
+  "math": "nexus-math-service/v1",
+  "student": "student-problem-input/v2",
+  "uv_blob": "9b64ea092abd2e94785f40ada598549e157cf1fa",
+  "python": "3.13.18",
+  "sympy": "1.14.0",
+  "pydantic": "2.14.4",
+  "typst": "0.14.2",
+  "z3": "5.5.0.0",
+  "pdf": "2.3",
+  "curriculum": "vcaa-mathematics-sd-2023-2027",
+  "study": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84",
+  "spec": "2bfa57f43960e5af74d452642ed077891cad923d1430d0ac0957e88262951e54",
+  "seeds": [],
+  "exhibit": null,
+  "arms": {
+   "U": "Unified profile: TITAN 3329e29 knowledge, NEXUS from the unified branch, frozen audited author rules. Not a Q1 arm."
+  },
+  "retry": "Keep all attempts. Allow one deterministic author retry at seed + 10000 on preflight or explicit author conflict only. Never select against independent scores.",
+  "metrics": "Both full-paper TITAN leave-one-out limits must pass. Compare distinct task and top-task share with six-paper historical envelopes. Report repeated structural fingerprints excluding numbers and wording against previous in arm, and solution-path and dependency sensitivity separately. No empirical across-paper originality cutoff available. Require reduced reuse vs A, zero high-risk items and external review. Compare written facility against same-exam observed official sd2023 support. Missing MC predictor or teacher time trial blocks difficulty qualification.",
+  "gate": "Each paper requires 120/120 independent, no missing evidence, no unresolved author proof, no unconfirmed reconstruction, real VCE review, HOLD. Internal exposed after first execution. No substitution of exhibit."
+ },
+ "engines": {
+  "TITAN": {
+   "commit": "3329e291d642f3bc6dae098d92e4a45bc660ef24",
+   "code_commit": "98d666538a2516ca11f29af28dae4467e6b25884",
+   "data_version": "tki-6a8ea31066886d26",
+   "api": "1.1.0",
+   "contract": "titan-exam-intelligence/v1",
+   "source_branch": "feature/titan-exam-intelligence"
+  },
+  "NEXUS": {
+   "commit": "b4b203320d1d52a6c0f4c636c767476a060c265c",
+   "handoff_commit": "34417fbff414d15df1c5210ca0676e67e9c42ad1",
+   "code_baseline": "b10ce192a441e6aa6f1b2d19adb42351bbc8e6d4",
+   "contracts": [
+    "nexus-math-service/v1",
+    "student-problem-input/v2"
+   ],
+   "changes_since_handoff": [
+    "D2 per-part domain",
+    "D6 explicit UTF-8"
+   ]
+  },
+  "ATHENA": {
+   "commit": "b4b203320d1d52a6c0f4c636c767476a060c265c",
+   "source": "in-tree pie/src (OLYMPUS 4ecc653, contains ATHENA e121f5d)",
+   "corpus_role_required": false
+  },
+  "OLYMPUS": {
+   "commit": "b4b203320d1d52a6c0f4c636c767476a060c265c",
+   "profile": "unified",
+   "store": "%LOCALAPPDATA%/ATHENA-Olympus/studio-unified"
+  }
+ },
+ "runtime": {
+  "python": "3.13.18",
+  "lock": "olympus_platform/requirements.lock.txt",
+  "lock_sha256": "f84e0acfbfe2de7eaad8e409e0bb954dd6309eac75ce3e9b565d181445478aae",
+  "packages": 48
+ },
+ "author_rules": {
+  "rules": {
+   "unary": [
+    [
+     "cos",
+     [
+      "sin",
+      -1
+     ]
+    ],
+    [
+     "sin",
+     [
+      "cos",
+      1
+     ]
+    ]
+   ],
+   "product": [
+    [
+     "u",
+     "v",
+     1
+    ],
+    [
+     "v",
+     "u",
+     1
+    ]
+   ]
+  },
+  "provenance": "ATHENA learns these rules by reading the VCAA formula sheet (d/dx sin(ax) = a cos(ax), d/dx cos(ax) = -a sin(ax), d/dx(uv) = u dv/dx + v du/dx) from 36 ATHENA-role corpus objects on every run. The unified profile freezes the same values, written by Claude from the published formula sheet, and re-runs ATHENA's own Rules.audit() gate (series-coefficient and product-rule checks) at load. No corpus access, no ATHENA role, no external search paths. The audit is necessary, not exhaustive: it cannot detect extra u*du-type product terms, so the value here is fixed and reviewed rather than learned."
+ }
+}
