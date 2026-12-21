@@ -53,7 +53,8 @@ MIGRATIONS = [
     """,
 ]
 
-STUDENT_HIDDEN_PART_FIELDS = ("rubric", "solution", "verification")
+STUDENT_HIDDEN_PART_FIELDS = ("rubric", "solution", "verification", "answer_keys")
+STUDENT_HIDDEN_QUESTION_FIELDS = ("mc_key", "distractors")
 PRODUCTION = "HOLD"
 
 
@@ -372,6 +373,8 @@ class Store:
         for q in qs:
             d = q.model_dump(mode="json")
             if actor.role == "student":
+                for k in STUDENT_HIDDEN_QUESTION_FIELDS:
+                    d.pop(k, None)
                 for p in d["parts"]:
                     for k in STUDENT_HIDDEN_PART_FIELDS:
                         p.pop(k, None)
@@ -382,6 +385,12 @@ class Store:
         """Full questions for engine use (grading). Never hand the result to a student-facing view."""
         with closing(self._db()) as db:
             return self._questions(db, assessment_id)
+
+    def submission_internal(self, submission_id: str) -> M.StudentSubmission:
+        """For the grading engine only."""
+        with closing(self._db()) as db:
+            sub, _ = self._get(db, "submission", submission_id)
+        return sub
 
     def assign(self, actor: Actor, assessment_id: str, student_ids, due: str | None = None):
         self._need(actor, "teacher")

@@ -1,0 +1,217 @@
+"""Grade one part of a student submission and diagnose errors.
+
+Policy (every result is PROVISIONAL until a teacher confirms):
+- MC: the chosen label against the key; a wrong choice is diagnosed from the designed distractor note.
+- Written, final answer: compared with the rubric's stated result. Full marks are awarded only when that
+  stated result was cross-checked against a NEXUS-verified value (`key.verified`). Otherwise the
+  comparison is recorded but nothing is awarded (`untrusted_key`) and the part goes to the teacher.
+- Method marks, when the final answer is wrong: one mark per distinct NEXUS-verified intermediate
+  value that appears in the student's working, capped at marks - 1.
+- Unparsable answers or a missing key give method=abstained, awarded 0: never a guess.
+- 'Show that' parts need working that reaches a verified intermediate; the final line alone earns nothing.
+- A correct final answer earns full marks only when the prompt asks for one thing and, for parts that
+  require working (or carry 3+ marks), the working contains a verified intermediate; otherwise the answer
+  mark is awarded and the rest is flagged for the teacher.
+- An 'exact' question answered with decimals earns no answer mark (diagnosed as exact_answer_required).
+"""
+
+from __future__ import annotations
+
+import itertools
+import re
+
+import sympy as sp
+
+from olympus_platform.learner import models as M
+
+from .answers import Answer, equivalent, parse_answer, same_value, values
+
+GRADER = "olympus-grader/1"
+MULTI_REQUEST = re.compile(r"\b(?:state|find|give|write down|determine)\b[^.?]*\band\b[^.?]*\b(?:the|its|state|find)\b", re.IGNORECASE)
+WORKING_REQUIRED = re.compile(r"show (?:your )?working|show that|justify|explain", re.IGNORECASE)
+
+DISTRACTOR_CATEGORIES = [
+    (r"sign|negat", "sign_error"),
+    (r"chain|inner", "chain_rule_omitted"),
+    (r"exponent|power", "power_rule_misapplied"),
+    (r"tangent|gradient", "wrong_operation_gradient"),
+    (r"evaluat|substitut", "wrong_operation_evaluate"),
+    (r"interval|length|divide", "average_value_misapplied"),
+    (r"limit|bound", "limits_misapplied"),
+    (r"complement|1 ?-", "complement_error"),
+]
+
+
+def _distractor_category(note: str) -> str:
+    for rx, cat in DISTRACTOR_CATEGORIES:
+        if re.search(rx, note or "", re.IGNORECASE):
+            return cat
+    return "distractor_selected"
+
+
+def _final_key(part: M.QuestionPart):
+    for k in part.answer_keys:
+        if k.role == "final":
+            return k
+    return None
+
+
+def _diagnose_value(student: Answer, key: Answer, part: M.QuestionPart) -> tuple[str, str, str]:
+    """(category, explanation, confidence) for a wrong final answer."""
+    sv, kv = values(student), values(key)
+    if student.kind == "interval" and key.kind == "interval":
+        a, b = student.value, key.value
+        if same_value(a[0], b[0]) and same_value(a[1], b[1]):
+            return "endpoint_inclusion", "Correct endpoints, but open/closed ends differ from the required set.", "high"
+        return "interval_wrong", "The interval's endpoints differ from the required ones.", "medium"
+    if student.kind in ("set", "tuple") or key.kind in ("set", "tuple"):
+        ss = [x for x in sv]
+        extra = [x for x in ss if not any(same_value(x, y) for y in kv)]
+        missing = [y for y in kv if not any(same_value(x, y) for x in ss)]
+        if extra and not missing:
+            return ("domain_restriction_ignored",
+                    "Includes values outside the required set; check the stated domain or conditions.", "medium")
+        if missing and not extra:
+            return "missing_solutions", "Some required values are missing.", "medium"
+        return "solution_set_wrong", "The set of values differs from the required one.", "low"
+    if len(sv) == 1 and len(kv) == 1:
+        s, k = sv[0], kv[0]
+        if same_value(s, -k) and not same_value(k, 0):
+            return "sign_error", "The answer has the opposite sign.", "high"
+        try:
+            ratio = sp.simplify(s / k) if k != 0 else None
+        except Exception:  # noqa: BLE001 - sympy raises many types; any failure means abstain
+            ratio = None
+        if ratio is not None and ratio.is_number and ratio.is_rational and ratio != 1:
+            return "constant_factor_error", f"The answer is {ratio} times the required value (coefficient or factor slip).", "medium"
+        if ratio is not None and not ratio.is_number and part.answer_keys and any(
+                k_.operation in ("differentiate", "tangent_gradient") for k_ in part.answer_keys):
+            return "chain_rule_or_factor_omitted", "Differs by a non-constant factor, typical of a missing inner derivative.", "low"
+        try:
+            vs, vk = complex(sp.N(s)), complex(sp.N(k))
+            if vk != 0 and abs(vs - vk) / abs(vk) < 0.05:
+                return "arithmetic_or_rounding", "Close to the required value: arithmetic or premature rounding.", "low"
+        except (TypeError, ValueError):
+            pass
+    return "unclassified", "Incorrect; no common error pattern recognised.", "low"
+
+
+def _step_values(steps):
+    out = []
+    for st in steps:
+        for seg in re.split(r"(?<![<>!=])=(?!=)", st.text):
+            a = parse_answer(seg)
+            if a is not None:
+                out.append((st.index, a))
+    return out
+
+
+def _first_inconsistent_step(steps):
+    """First working line whose own '=' chain is not an identity (only for lines without unknown functions)."""
+    for st in steps:
+        segs = [s for s in re.split(r"(?<![<>!=])=(?!=)", st.text) if s.strip()]
+        if len(segs) < 2:
+            continue
+        parsed = [parse_answer(s) for s in segs]
+        if any(p is None or p.kind != "expr" for p in parsed):
+            continue
+        for a, b in itertools.pairwise(parsed):
+            if not same_value(a.value, b.value):
+                return st.index
+    return None
+
+
+def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse):
+    detail: dict = {"grader": GRADER}
+    diags: list[dict] = []
+    nodes = part.curriculum_nodes
+
+    if question.kind == "multiple_choice":
+        if not question.mc_key or not resp.choice:
+            return 0, "abstained", {**detail, "reason": "no key or no choice"}, diags
+        if resp.choice.strip().upper() == question.mc_key:
+            return part.marks, "exact_match", {**detail, "choice": resp.choice}, diags
+        note = question.distractors.get(resp.choice.strip().upper(), "")
+        diags.append({"category": _distractor_category(note), "explanation": note or "Chose a distractor.",
+                      "confidence": "medium" if note else "low", "nodes": nodes})
+        return 0, "exact_match", {**detail, "choice": resp.choice, "key": question.mc_key}, diags
+
+    key = _final_key(part)
+    student = parse_answer(resp.final_answer)
+    detail["final_parsed"] = student is not None
+    if key is None:
+        return 0, "abstained", {**detail, "reason": "no final key"}, diags
+    kans = parse_answer(key.answer)
+    if kans is None:
+        return 0, "abstained", {**detail, "reason": "key not machine-readable"}, diags
+    detail["key_trusted"] = key.verified
+
+    steps = resp.steps
+    stepvals = _step_values(steps)
+    inter = [k for k in part.answer_keys if k.role == "intermediate" and k.verified]
+    hits = []
+    for k in inter:
+        ka = parse_answer(k.answer)
+        seen = ka is not None and any(equivalent(sa, ka) for _, sa in stepvals)
+        if seen and not any(equivalent(ka, parse_answer(h.answer)) for h in hits):
+            hits.append(k)
+    detail["method_evidence"] = [k.answer for k in hits]
+    bad_step = _first_inconsistent_step(steps)
+    if bad_step is not None:
+        detail["first_inconsistent_step"] = bad_step
+        diags.append({"category": "invalid_step", "explanation": f"Working line {bad_step} states an equality that does not hold.",
+                      "confidence": "medium", "step": bad_step, "nodes": nodes})
+
+    if student is None:
+        if hits and key.verified:
+            return min(len(hits), part.marks - 1), "rubric_step", {**detail, "reason": "final answer unreadable"}, diags
+        return 0, "abstained", {**detail, "reason": "final answer unreadable"}, diags
+
+    correct = equivalent(student, kans)
+    exact_needed = bool(re.search(r"\bexact", part.text, re.IGNORECASE))
+    if correct and exact_needed and student.decimals is not None:
+        diags.append({"category": "exact_answer_required", "explanation": "An exact value was required; a decimal was given.",
+                      "confidence": "high", "nodes": nodes})
+        correct = False
+    method = "numeric_tolerance" if student.decimals is not None else "symbolic_equivalence"
+    detail["final_correct"] = correct
+
+    if not key.verified:
+        detail["reason"] = "untrusted_key: rubric result not cross-checked by NEXUS"
+        return 0, "abstained", detail, diags
+
+    if correct:
+        if part.show_that and not hits and len(steps) < 2:
+            detail["reason"] = "show-that needs working"
+            return 0, "rubric_step", detail, diags
+        awarded = part.marks
+        if part.marks > 1 and MULTI_REQUEST.search(part.text):
+            awarded = part.marks - 1
+            detail["review"] = "prompt asks for more than the checked result; remaining mark is the teacher's"
+        if part.marks > 1 and (WORKING_REQUIRED.search(part.text) or part.marks >= 3) and not hits:
+            awarded = min(awarded, 1)
+            detail["review"] = "working required for method marks; none matched a verified intermediate"
+        return awarded, method, detail, diags
+
+    cat, why, conf = _diagnose_value(student, kans, part)
+    diags.append({"category": cat, "explanation": why, "confidence": conf, "nodes": nodes,
+                  "step": bad_step if bad_step is not None else (steps[-1].index if steps else None)})
+    awarded = min(len(hits), max(part.marks - 1, 0))
+    return awarded, ("rubric_step" if awarded else method), detail, diags
+
+
+def grade_submission(store_questions, sub: M.StudentSubmission, engine: str = GRADER):
+    """Returns (MarkingEvidence list, ErrorDiagnosis list) for every response in the submission."""
+    parts = {p.id: (q, p) for q in store_questions for p in q.parts}
+    evid, diag = [], []
+    for r in sub.responses:
+        q, p = parts[r.part_id]
+        awarded, method, detail, ds = grade_part(q, p, r)
+        eid = f"{sub.id}:{p.id}:m"
+        evid.append(M.MarkingEvidence(id=eid, school_id=sub.school_id, submission_id=sub.id, part_id=p.id,
+                                      awarded=float(awarded), available=p.marks, method=method, detail=detail, engine=engine))
+        for i, d in enumerate(ds):
+            diag.append(M.ErrorDiagnosis(id=f"{sub.id}:{p.id}:d{i}", school_id=sub.school_id, submission_id=sub.id, part_id=p.id,
+                                         category=d["category"], step_index=d.get("step"), curriculum_nodes=tuple(d.get("nodes") or ()),
+                                         explanation=d["explanation"], confidence=d["confidence"], evidence=(eid,)))
+    return evid, diag

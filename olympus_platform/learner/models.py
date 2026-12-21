@@ -63,6 +63,21 @@ class Rubric(Strict):
     marks: int
 
 
+class AnswerKey(Strict):
+    """A machine-checked reference result (teacher-only). role=final is the part's answer; intermediate
+    keys are verified sub-results a correct method passes through (used for method marks)."""
+
+    operation: str
+    answer: str  # sympy-parsable; sets/tuples as "(1, 3, 4)"
+    expr: str = ""
+    params: dict = Field(default_factory=dict)
+    domain: dict = Field(default_factory=dict)
+    role: Literal["final", "intermediate"] = "final"
+    source: Literal["engine", "rubric", "mc_key"] = "engine"
+    verified: bool = False  # engine: NEXUS proof verified; rubric: stated result equals a verified engine value
+    engine: str = ""
+
+
 class QuestionPart(Strict):
     id: str
     question_id: str
@@ -75,6 +90,8 @@ class QuestionPart(Strict):
     rubric: tuple[Rubric, ...] = ()
     solution: tuple[str, ...] = ()
     verification: Literal["verified", "unverified", "manual", "failed"] = "unverified"
+    answer_keys: tuple[AnswerKey, ...] = ()
+    show_that: bool = False
 
 
 class Question(Strict):
@@ -84,6 +101,8 @@ class Question(Strict):
     kind: Literal["multiple_choice", "short_answer", "extended_response"]
     context_text: str
     options: tuple[str, ...] = ()
+    mc_key: str | None = None  # teacher-only
+    distractors: dict[str, str] = Field(default_factory=dict)  # teacher-only: option label -> designed misconception
     curriculum_area: str | None = None
     difficulty_target: str | None = None
     origin: Literal["olympus_generated", "teacher_authored", "authorised_source"] = "olympus_generated"

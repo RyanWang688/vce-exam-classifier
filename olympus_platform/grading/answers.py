@@ -1,0 +1,230 @@
+"""Parse and compare mathematical answers (student text, rubric math, engine results).
+
+Accepts plain text, light LaTeX and Typst math. Returns None (abstain) rather than guessing:
+anything with an unknown function, an integral sign, or several named assignments that
+cannot be lined up is left to the teacher.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from fractions import Fraction
+
+import sympy as sp
+from sympy.parsing.sympy_parser import (
+    convert_xor,
+    implicit_multiplication_application,
+    parse_expr,
+    standard_transformations,
+)
+
+TRANSFORMS = (*standard_transformations, implicit_multiplication_application, convert_xor)
+FUNCS = {"sin": sp.sin, "cos": sp.cos, "tan": sp.tan, "exp": sp.exp, "log": sp.log, "ln": sp.log, "sqrt": sp.sqrt,
+         "e": sp.E, "pi": sp.pi, "E": sp.E, "abs": sp.Abs}
+ALLOWED_FUNCS = {sp.sin, sp.cos, sp.tan, sp.exp, sp.log, sp.Abs}
+
+
+@dataclass(frozen=True)
+class Answer:
+    kind: str  # expr | set | interval | tuple
+    value: object
+    decimals: int | None = None  # smallest number of decimal places the writer used (None = exact)
+
+
+def _latex_lite(t: str) -> str:
+    t = t.replace("\\left", "").replace("\\right", "").replace("\\,", " ").replace("\\cdot", "*").replace("\\times", "*")
+    for _ in range(4):
+        t = re.sub(r"\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}", r"((\1)/(\2))", t)
+        t = re.sub(r"\\sqrt\{([^{}]*)\}", r"sqrt(\1)", t)
+    t = re.sub(r"\^\{([^{}]*)\}", r"^(\1)", t)
+    t = t.replace("\\pi", "pi").replace("\\ln", "ln").replace("\\sin", "sin").replace("\\cos", "cos").replace("\\tan", "tan")
+    t = t.replace("\\infty", "oo").replace("\\in", " in ").replace("\\leq", "<=").replace("\\geq", ">=").replace("\\le", "<=").replace("\\ge", ">=")
+    t = t.replace("\\{", "{").replace("\\}", "}")
+    return t.replace("\\", " ")
+
+
+def _typst(t: str) -> str:
+    t = t.replace("dif ", "d").replace("quad", ",").replace("≤", "<=").replace("≥", ">=").replace("∈", " in ").replace("−", "-")
+    t = t.replace("×", "*").replace("·", "*").replace("π", "pi").replace("√", "sqrt")
+    # cos^3 (x) -> cos(x)^3
+    t = re.sub(r"\b(sin|cos|tan)\^(\d+)\s*\(([^()]*)\)", r"(\1(\3))^\2", t)
+    t = re.sub(r"\b(sin|cos|tan)\s+([a-z0-9])\b", r"\1(\2)", t)
+    return t
+
+
+def _decimals(t: str) -> int | None:
+    ds = [len(m) for m in re.findall(r"\d\.(\d+)", t)]
+    return min(ds) if ds else None
+
+
+def _expr(t: str):
+    t = t.strip().rstrip(".").strip()
+    if not t or re.search(r"integral|\\int|∫|lim", t):
+        return None
+    if re.search(r"(?<![A-Za-z])[fghuvFGHUV]'*\s*\(", t) or "'" in t:
+        return None  # named function application (u(x), f'(x)) is not a product: abstain
+    t = re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)  # 1,000 -> 1000
+    try:
+        e = parse_expr(t, local_dict=dict(FUNCS), transformations=TRANSFORMS, evaluate=True)
+    except Exception:  # noqa: BLE001 - sympy raises many types; any failure means abstain
+        return None
+    if not isinstance(e, sp.Expr):
+        return None
+    for f in e.atoms(sp.Function):
+        if f.func not in ALLOWED_FUNCS and not isinstance(f, sp.Abs):
+            return None
+    for s in e.free_symbols:
+        if len(s.name) > 1:
+            return None
+    return e
+
+
+def _strip_lhs(t: str) -> str:
+    """'Pr(X=1)=1/4' -> '1/4'; 'k = 2/5' -> '2/5' (rightmost '=' outside brackets)."""
+    depth, cut = 0, -1
+    for i, ch in enumerate(t):
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "=" and depth == 0 and t[i - 1:i] not in ("<", ">", "!") and t[i + 1:i + 2] != "=":
+            cut = i
+    return t[cut + 1:] if cut >= 0 else t
+
+
+def parse_answer(text: str | None) -> Answer | None:
+    if text is None:
+        return None
+    raw = str(text).strip()
+    if not raw:
+        return None
+    dec = _decimals(raw)
+    t = _typst(_latex_lite(raw)).strip().rstrip(".")
+    t = re.sub(r"\s+(or|and)\s+", ", ", t)
+    t = re.sub(r",\s*,", ",", t).strip().strip(",")
+    pieces = [x for x in t.split(",") if x.strip()]
+    lhs = {m.group(1) for x in pieces if (m := re.match(r"^\s*([A-Za-z])\s*=(?!=)", x))}
+    if len(pieces) > 1 and len(lhs) == 1 and all(re.match(r"^\s*[A-Za-z]\s*=", x) for x in pieces):
+        t = ", ".join(_strip_lhs(x) for x in pieces)
+    # several named assignments "A=1/3, B=-1/3" -> tuple in order
+    names = re.findall(r"(?:^|,)\s*([A-Za-z]\w*)\s*=", t)
+    if len(names) > 1 and len(set(names)) > 1:
+        vals = [_expr(_strip_lhs(x)) for x in t.split(",")]
+        return Answer("tuple", tuple(vals), dec) if all(v is not None for v in vals) else None
+    # x in {1, 3, 4} | x in [a, b]
+    m = re.match(r"^\s*(?:[a-zA-Z]\s*in\s*)?([\[\(])\s*([^,\[\]\(\)]+)\s*,\s*([^,\[\]\(\)]+)\s*([\]\)])\s*$", t)
+    if m and re.match(r"^\s*[a-zA-Z]\s*in", t):
+        lo, hi = _expr(m.group(2)), _expr(m.group(3))
+        if lo is None or hi is None:
+            return None
+        return Answer("interval", (lo, hi, m.group(1) == "[", m.group(4) == "]"), dec)
+    # a < x < b, a <= x <= b, x > a
+    m = re.match(r"^\s*(.+?)\s*(<=|<)\s*[a-zA-Z]\s*(<=|<)\s*(.+?)\s*$", t)
+    if m:
+        lo, hi = _expr(m.group(1)), _expr(m.group(4))
+        if lo is None or hi is None:
+            return None
+        return Answer("interval", (lo, hi, m.group(2) == "<=", m.group(3) == "<="), dec)
+    m = re.match(r"^\s*[a-zA-Z]\s*(>=|>|<=|<)\s*(.+?)\s*$", t)
+    if m:
+        v = _expr(m.group(2))
+        if v is None:
+            return None
+        if m.group(1) in (">", ">="):
+            return Answer("interval", (v, sp.oo, m.group(1) == ">=", False), dec)
+        return Answer("interval", (-sp.oo, v, False, m.group(1) == "<="), dec)
+    t = re.sub(r"^\s*[a-zA-Z]\s*in\s*", "", t)
+    t = _strip_lhs(t)
+    body = t.strip()
+    if body.startswith("{") and body.endswith("}") or body.startswith("(") and body.endswith(")") and "," in body and body.count("(") == 1:
+        body = body[1:-1]
+    elif body.startswith("(") and body.endswith(",)"):
+        body = body[1:-2]
+    if "," in body:
+        parts = [_expr(_strip_lhs(x)) for x in body.split(",") if x.strip()]
+        if not parts or any(v is None for v in parts):
+            return None
+        return Answer("set", tuple(parts), dec) if len(parts) > 1 else Answer("expr", parts[0], dec)
+    e = _expr(body)
+    return Answer("expr", e, dec) if e is not None else None
+
+
+def _num(e):
+    try:
+        v = complex(sp.N(e, 30))
+    except (TypeError, ValueError):
+        return None
+    return v if abs(v.imag) < 1e-12 else None
+
+
+def same_value(a, b, decimals: int | None = None) -> bool:
+    """Exact symbolic equality; numeric tolerance only when the writer used decimals."""
+    if a is None or b is None:
+        return False
+    a, b = sp.sympify(a), sp.sympify(b)
+    if a.free_symbols or b.free_symbols:
+        syms = sorted(a.free_symbols | b.free_symbols, key=str)
+        try:
+            if sp.simplify(a - b) == 0:
+                return True
+        except Exception:  # noqa: BLE001, S110 - simplify failure falls through to sampling
+            pass
+        rng = [Fraction(1, 3), Fraction(7, 5), Fraction(-2, 7), Fraction(5, 2), Fraction(11, 13)]
+        for k in range(4):
+            sub = {s: sp.Rational(rng[(i + k) % len(rng)].numerator, rng[(i + k) % len(rng)].denominator) for i, s in enumerate(syms)}
+            va, vb = _num(a.subs(sub)), _num(b.subs(sub))
+            if va is None or vb is None or abs(va - vb) > 1e-9 * max(1, abs(vb)):
+                return False
+        return True
+    va, vb = _num(a), _num(b)
+    if va is None or vb is None:
+        return False
+    if decimals is not None:
+        return abs(va - vb) <= 0.5 * 10 ** (-decimals) + 1e-12
+    try:
+        return sp.nsimplify(a - b) == 0 or abs(va - vb) < 1e-12
+    except Exception:  # noqa: BLE001 - sympy raises many types; any failure means abstain
+        return abs(va - vb) < 1e-12
+
+
+def equivalent(student: Answer | None, key: Answer | None) -> bool:
+    if student is None or key is None:
+        return False
+    d = student.decimals
+    if key.kind == "expr" and student.kind in ("set", "tuple") and len(student.value) == 1:
+        student = Answer("expr", student.value[0], d)
+    if student.kind == "expr" and key.kind in ("set", "tuple") and len(key.value) == 1:
+        key = Answer("expr", key.value[0])
+    if student.kind != key.kind:
+        if {student.kind, key.kind} == {"set", "tuple"}:
+            pass
+        else:
+            return False
+    if student.kind == "expr":
+        return same_value(student.value, key.value, d)
+    if student.kind == "interval":
+        a, b = student.value, key.value
+        return same_value(a[0], b[0], d) and same_value(a[1], b[1], d) and a[2] == b[2] and a[3] == b[3]
+    sv, kv = list(student.value), list(key.value)
+    if len(sv) != len(kv):
+        return False
+    if student.kind == "tuple" and key.kind == "tuple":
+        return all(same_value(x, y, d) for x, y in zip(sv, kv, strict=True))
+    used = set()
+    for x in sv:
+        hit = next((j for j, y in enumerate(kv) if j not in used and same_value(x, y, d)), None)
+        if hit is None:
+            return False
+        used.add(hit)
+    return True
+
+
+def values(ans: Answer | None):
+    if ans is None:
+        return []
+    if ans.kind == "expr":
+        return [ans.value]
+    if ans.kind in ("set", "tuple"):
+        return list(ans.value)
+    return []

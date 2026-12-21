@@ -1,0 +1,145 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from olympus_platform.grading import service as G
+from olympus_platform.grading.grader import grade_part
+from olympus_platform.learner import importers as I
+from olympus_platform.learner import models as M
+from olympus_platform.learner.store import Actor, Store
+
+SYS = Actor("system", "system", "s1")
+
+
+def write_paper(root: Path):
+    """Original fixture: two MC items, a derivative, a tangent, a solve with a domain, an 'exact' probability."""
+    def part(pid, marks, text):
+        return {"id": pid, "marks": marks, "text": text, "obligations": [],
+                "rubric": [{"description": "r", "marks": marks}], "solution": [{"working": "w"}]}
+    exam = {"paper_id": "MM-2-G", "version": 1, "blueprint": {"marks": 11, "minutes": 30, "technology": True}, "questions": [
+        {"id": "A1", "context": {"text": "Let f(x) = x^3. Find f'(2)."}, "dependencies": {},
+         "options": [{"label": x, "expression": {"op": "integer", "args": [], "value": v}} for x, v in zip("ABCDE", [12, 8, 6, -12, 4], strict=True)],
+         "parts": [part("A1.a", 1, "Let f(x) = x^3. Find f'(2).")]},
+        {"id": "B1", "context": {"text": "Let g(x) = e^(2x) + 1."},
+         "dependencies": {"prerequisites": {"B1a": [], "B1b": ["B1a"]}},
+         "parts": [part("B1a", 1, "Find g'(x)."), part("B1b", 2, "Find the equation of the tangent to the graph of g at x = 0.")]},
+        {"id": "B2", "context": {"text": "Let h(x) = (x - 1)(x - 3)(x - 5) for x ∈ [0, 4]."}, "dependencies": {},
+         "parts": [part("B2a", 2, "Solve h(x) = 0."), part("B2b", 2, "Find Pr(Y > 1) exactly, where Y ~ Bi(2, 1/2)."),
+                   part("B2c", 3, "Find the value of the parameter m.")]},
+    ]}
+    root.joinpath("bundle.json").write_text(json.dumps({"protocol": "olympus-unified/1", "production": "HOLD", "papers": [{"exam": exam}]}), encoding="utf-8")
+    root.joinpath("qualification.json").write_text(json.dumps({"parts": []}), encoding="utf-8")
+
+    def task(op, ans, ok=True):
+        return {"operation": op, "expr": "", "params": {}, "domain": {}, "proof": {"verified_answer_expr": ans, "status": "verified" if ok else "unverified", "backend": "nexus-test"}}
+    root.joinpath("written.json").write_text(json.dumps([
+        {"id": "B1a", "marks": 1, "status": "SUBCLAIMS_CHECKED", "tasks": [task("differentiate", "2*exp(2*x)")]},
+        {"id": "B1b", "marks": 2, "status": "SUBCLAIMS_CHECKED", "tasks": [task("tangent_gradient", "2"), task("evaluate", "2*x + 2")]},
+        {"id": "B2a", "marks": 2, "status": "SUBCLAIMS_CHECKED", "tasks": [task("solve_equation", "(1, 3)")]},
+        {"id": "B2b", "marks": 2, "status": "SUBCLAIMS_CHECKED", "tasks": [task("binomial_prob", "1/4")]},
+        {"id": "B2c", "marks": 3, "status": "SUBCLAIMS_CHECKED", "tasks": [task("evaluate", "7")]},
+    ]), encoding="utf-8")
+    root.joinpath("edition.json").write_text(json.dumps({
+        "mc": [{"id": "A1", "key": "A", "notes": ["", "Use the tangent gradient", "Divide by the exponent", "Reverse the sign", "Evaluate f"],
+                "task": {"op": "differentiate", "answer": 12}}],
+        "questions": [{"id": "B1", "parts": [{"id": "B1a", "criteria": ["$g'(x) = 2 e^(2x)$"]},
+                                             {"id": "B1b", "criteria": ["Gradient $g'(0)=2$.", "$y = 2x + 2$"]}]},
+                      {"id": "B2", "parts": [{"id": "B2a", "criteria": ["$x in {1, 3}$"]},
+                                             {"id": "B2b", "criteria": ["$1/4$"]},
+                                             {"id": "B2c", "criteria": ["$m = 9$"]}]}]}), encoding="utf-8")
+
+
+class Grading(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.root = Path(cls.tmp.name)
+        write_paper(cls.root)
+        ((cls.a, cls.qs),) = I.assessments_from_bundle(cls.root, "s1", "t1")
+        cls.parts = {p.id.split(":")[1]: (q, p) for q in cls.qs for p in q.parts}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def g(self, pid, final="", steps=(), choice=None):
+        q, p = self.parts[pid]
+        r = M.PartResponse(part_id=p.id, final_answer=final, choice=choice,
+                           steps=tuple(M.WorkingStep(index=i, text=t) for i, t in enumerate(steps)))
+        return grade_part(q, p, r)
+
+    def test_keys_imported_and_crosschecked(self):
+        _q, p = self.parts["B2c"]
+        final = next(k for k in p.answer_keys if k.role == "final")
+        self.assertFalse(final.verified, "stated m = 9 is not backed by the verified value 7")
+        self.assertTrue(next(k for k in self.parts["B1b"][1].answer_keys if k.role == "final").verified)
+        self.assertEqual(self.parts["A1.a"][0].mc_key, "A")
+
+    def test_mc(self):
+        self.assertEqual(self.g("A1.a", choice="A")[0], 1)
+        awarded, _, _, d = self.g("A1.a", choice="D")
+        self.assertEqual((awarded, d[0]["category"]), (0, "sign_error"))
+        self.assertEqual(self.g("A1.a", choice="B")[3][0]["category"], "wrong_operation_gradient")
+
+    def test_symbolic_and_factor_diagnosis(self):
+        self.assertEqual(self.g("B1a", "2e^{2x}")[0], 1)
+        self.assertEqual(self.g("B1a", "2 \\exp(2x)")[0], 1)
+        awarded, _, _, d = self.g("B1a", "e^(2x)")
+        self.assertEqual(awarded, 0)
+        self.assertEqual(d[-1]["category"], "constant_factor_error")
+
+    def test_method_marks_from_verified_intermediate(self):
+        self.assertEqual(self.g("B1b", "y = 2x + 2")[0], 2)
+        awarded, method, detail, _d = self.g("B1b", "y = 2x + 1", steps=["g'(x) = 2e^(2x)", "g'(0) = 2"])
+        self.assertEqual((awarded, method), (1, "rubric_step"))
+        self.assertEqual(detail["method_evidence"], ["2"])
+        self.assertEqual(self.g("B1b", "y = 2x + 1")[0], 0)
+
+    def test_domain_diagnosis(self):
+        self.assertEqual(self.g("B2a", "x = 3 or x = 1")[0], 2)
+        awarded, _, _, d = self.g("B2a", "x = 1, 3, 5")
+        self.assertEqual((awarded, d[-1]["category"]), (0, "domain_restriction_ignored"))
+
+    def test_exact_required(self):
+        self.assertEqual(self.g("B2b", "1/4")[0], 2)
+        awarded, _, _, d = self.g("B2b", "0.25")
+        self.assertEqual((awarded, d[0]["category"]), (0, "exact_answer_required"))
+
+    def test_abstain_and_untrusted(self):
+        self.assertEqual(self.g("B1a", "the derivative is big")[1], "abstained")
+        awarded, method, detail, _ = self.g("B2c", "m = 9")
+        self.assertEqual((awarded, method), (0, "abstained"))
+        self.assertIn("untrusted_key", detail["reason"])
+
+    def test_invalid_step_located(self):
+        _, _, detail, d = self.g("B1b", "y = 2x + 2", steps=["g'(0) = 2", "2 + 2 = 5"])
+        self.assertEqual(detail["first_inconsistent_step"], 1)
+        self.assertIn("invalid_step", [x["category"] for x in d])
+
+    def test_store_pipeline(self):
+        with tempfile.TemporaryDirectory() as td:
+            s = Store(Path(td) / "l.sqlite")
+            s.add_school(SYS, "s1", "S")
+            t = s.add_user(SYS, "t1", "s1", "teacher", ["12A"])
+            s.add_student(t, M.StudentProfile(id="v1", school_id="s1", class_ids=("12A",), display_name="V", labels={"kind": "virtual"}))
+            stu = s.add_user(SYS, "u1", "s1", "student", ["12A"], student_id="v1")
+            s.add_assessment(t, self.a, self.qs)
+            s.review_assessment(t, self.a.id, "ok")
+            s.publish_assessment(t, self.a.id, [p.id for q in self.qs for p in q.parts if p.verification != "verified"], "pilot")
+            s.assign(t, self.a.id, ["v1"])
+            sub = M.StudentSubmission(id="sub1", school_id="s1", student_id="v1", assessment_id=self.a.id, responses=(
+                M.PartResponse(part_id=self.parts["B1a"][1].id, final_answer="e^(2x)"),
+                M.PartResponse(part_id=self.parts["A1.a"][1].id, choice="A")))
+            s.submit(stu, sub)
+            out = G.grade(s, SYS, "sub1")
+            self.assertEqual((out["awarded"], out["available"]), (1, 2))
+            self.assertIn("constant_factor_error", out["diagnoses"])
+            self.assertEqual(s.records(stu, "marking_evidence", "v1"), [])
+            self.assertEqual(len(s.records(t, "marking_evidence", "v1")), 2)
+            with self.assertRaises(PermissionError):
+                G.grade(s, t, "sub1")
+
+
+if __name__ == "__main__":
+    unittest.main()

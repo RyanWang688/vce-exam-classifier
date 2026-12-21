@@ -68,6 +68,93 @@ def _verification(qual: dict) -> dict:
     return out
 
 
+def _sym(x) -> str:
+    """OLYMPUS prefix list (["div", 8, 5]) -> sympy text."""
+    if isinstance(x, list) and x:
+        op, args = x[0], [_sym(a) for a in x[1:]]
+        if op in BIN:
+            return "(" + BIN[op].replace("^", "**").join(args) + ")"
+        return f"{op}({', '.join(args)})"
+    return str(x)
+
+
+def _crosscheck(stated, verified, equivalent) -> bool:
+    """The rubric's stated result is machine-backed when it equals a verified engine value, when each of its
+    listed values is a verified value, or (intervals) when both finite endpoints are verified values."""
+    from olympus_platform.grading.answers import same_value, values
+
+    if stated is None:
+        return False
+    verified = [v for v in verified if v is not None]
+    if any(equivalent(stated, v) for v in verified):
+        return True
+    pool = [x for v in verified for x in values(v)]
+    if stated.kind in ("set", "tuple"):
+        return bool(pool) and all(any(same_value(x, y) for y in pool) for x in stated.value)
+    if stated.kind == "interval":
+        ends = [e for e in stated.value[:2] if e.is_finite]
+        return bool(ends) and all(any(same_value(e, y) for y in pool) for e in ends)
+    return False
+
+
+def _stated_result(criteria) -> str | None:
+    """The last inline math segment of the last marking criterion (the author's stated result)."""
+    import re
+
+    for c in criteria[-1:]:
+        m = re.findall(r"\$([^$]+)\$", c)
+        if m:
+            return m[-1]
+        nums = re.findall(r"(?:is|=)\s*(-?[0-9][0-9./]*)\s*\.?$", c.strip())
+        if nums:
+            return nums[-1]
+    return None
+
+
+def _answer_keys(paper_dir: Path) -> dict:
+    """Teacher-only keys: NEXUS-verified author results per written part, and MC keys."""
+    out = {}
+    wp = paper_dir / "written.json"
+    if wp.exists():
+        for p in json.loads(wp.read_bytes()):
+            tasks = [t for t in p.get("tasks") or [] if (t.get("proof") or {}).get("verified_answer_expr") is not None]
+            ks = []
+            for i, t in enumerate(tasks):
+                pr = t["proof"]
+                ks.append(M.AnswerKey(
+                    operation=t["operation"], answer=str(pr["verified_answer_expr"]), expr=str(t.get("expr") or ""),
+                    params={k: str(v) for k, v in (t.get("params") or {}).items()}, domain=t.get("domain") or {},
+                    role="final" if i == len(tasks) - 1 else "intermediate",
+                    verified=pr.get("status") == "verified", engine=str(pr.get("backend", "")),
+                ))
+            out[_norm(p["id"])] = [k.model_copy(update={"role": "intermediate"}) for k in ks]
+    ep = paper_dir / "edition.json"
+    if ep.exists():
+        ed = json.loads(ep.read_bytes())
+        from olympus_platform.grading.answers import equivalent, parse_answer
+
+        for q in ed.get("questions") or []:
+            for p in q.get("parts") or []:
+                ks = list(out.get(_norm(p["id"]), []))
+                stated = _stated_result(p.get("criteria") or [])
+                if stated:
+                    sa = parse_answer(stated)
+                    match = _crosscheck(sa, [parse_answer(k.answer) for k in ks if k.verified], equivalent)
+                    ks.append(M.AnswerKey(operation="stated_result", answer=stated, role="final", source="rubric",
+                                          verified=bool(match), engine="nexus-crosscheck" if match else "rubric-text"))
+                out[_norm(p["id"])] = tuple(ks)
+        for m in ed.get("mc") or []:
+            out[("mc", m["id"])] = m.get("key")
+            labels = "ABCDE"
+            out[("mcd", m["id"])] = {labels[i]: n for i, n in enumerate(m.get("notes") or []) if labels[i] != m.get("key")}
+            task = m.get("task") or {}
+            if "answer" in task:
+                out[_norm(m["id"] + ".a")] = (M.AnswerKey(operation=str(task.get("op", "")), answer=_sym(task["answer"]),
+                                                          role="final", source="mc_key", verified=False,
+                                                          engine="athena-mc-key"),)
+    return out
+
+
 def classify(subject, context, parts):
     from titan_ki import service
 
@@ -87,6 +174,7 @@ def assessments_from_bundle(paper_dir: str | Path, school_id: str, created_by: s
         raise ValueError("bundle is not on HOLD")
     qual = json.loads((paper_dir / "qualification.json").read_bytes()) if (paper_dir / "qualification.json").exists() else {}
     ver = _verification(qual)
+    keys = _answer_keys(paper_dir)
     bsha = hashlib.sha256(raw).hexdigest()
     result = []
     for paper in bundle["papers"]:
@@ -109,12 +197,16 @@ def assessments_from_bundle(paper_dir: str | Path, school_id: str, created_by: s
                     rubric=tuple(M.Rubric(description=r["description"], marks=int(r["marks"])) for r in p.get("rubric", [])),
                     solution=tuple(s.get("working", "") for s in p.get("solution", [])),
                     verification=v,
+                    answer_keys=keys.get(_norm(p["id"]), ()),
+                    show_that="show that" in (p.get("text") or "").lower(),
                 ))
             opts = tuple(f"{o.get('label', '?')}. {expr_text(o['expression'])}" for o in q.get("options") or ())
             questions.append(M.Question(
                 id=f"{aid}:{q['id']}", assessment_id=aid, number=q["id"],
                 kind="multiple_choice" if q.get("options") else ("extended_response" if len(parts) > 1 else "short_answer"),
                 context_text=ctx, options=opts,
+                mc_key=keys.get(("mc", q["id"])),
+                distractors=keys.get(("mcd", q["id"])) or {},
                 curriculum_area=(q.get("curriculum") or {}).get("area"),
                 difficulty_target=(q.get("difficulty") or {}).get("target"),
                 parts=tuple(parts),
