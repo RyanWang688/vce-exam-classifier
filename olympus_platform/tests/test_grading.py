@@ -812,3 +812,25 @@ class RedTeamForms(unittest.TestCase):
         self.assertIsNone(mc_by_value("2/3 (approximately 1, C)", opts))
         self.assertEqual(mc_by_value("-59", opts), "B")
         self.assertEqual(mc_by_value("D. 2/3", opts), "D")
+
+
+class GraderNeverCrashes(unittest.TestCase):
+    def test_pair_read_from_a_sentence_with_an_approximation(self):
+        from olympus_platform.grading.answers import Answer
+        from olympus_platform.grading.grader import _claims_more
+
+        self.assertIsInstance(_claims_more(" ≈ 1.5", Answer("tuple", (1, 2), None)), bool)  # raised AttributeError
+
+    def test_a_part_that_raises_goes_to_the_teacher(self):
+        from unittest import mock
+
+        from olympus_platform.grading import grader as G
+
+        keys = (M.AnswerKey(operation="x", answer="3", role="final", source="rubric", verified=True),)
+        part = M.QuestionPart(id="a:B1:a", question_id="a:B1", marks=2, curriculum_nodes=("N",), answer_keys=keys, text="Find it.")
+        q = M.Question(id="a:B1", assessment_id="a", number="B1", kind="short_answer", context_text="", parts=(part,))
+        sub = M.StudentSubmission(id="s", school_id="s", student_id="v", assessment_id="a",
+                                  responses=(M.PartResponse(part_id=part.id, final_answer="3"),))
+        with mock.patch.object(G, "grade_part", side_effect=RuntimeError("boom")), self.assertLogs("olympus.grader", "ERROR"):
+            ev, _ = G.grade_submission([q], sub)
+        self.assertEqual((ev[0].method, ev[0].detail["pending_teacher_marks"]), ("abstained", 2))

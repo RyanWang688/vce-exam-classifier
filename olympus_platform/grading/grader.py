@@ -18,6 +18,7 @@ Policy (every result is PROVISIONAL until a teacher confirms):
 from __future__ import annotations
 
 import itertools
+import logging
 import re
 import time
 
@@ -178,6 +179,7 @@ def _diagnose_value(student: Answer, key: Answer, part: M.QuestionPart) -> tuple
     return "unclassified", "Incorrect; no common error pattern recognised.", "low"
 
 
+log = logging.getLogger("olympus.grader")
 GRADE_BUDGET_S = 30.0  # wall-clock seconds for one submission; an ordinary paper grades in well under a second
 MAX_STEP_VALUES = 60  # distinct values from one part's working that are compared with the keys
 MAX_SEGMENTS = 12  # '='-separated pieces read from one working line
@@ -322,8 +324,8 @@ def _claims_more(rest: str, value) -> bool:
             v, note = complex(sp.N(value.value)).real, m.group(1)
             places = len(note.split(".")[1]) if "." in note else 0
             return "" if abs(v - float(note)) <= 0.5 * 10 ** -places + 1e-9 else m.group(0)
-        except (TypeError, ValueError):
-            return m.group(0)
+        except (TypeError, ValueError, AttributeError):
+            return m.group(0)  # a pair or set read from the sentence has no single value to approximate
     left = _APPROX_CLAUSE.sub(consistent, rest or "")
     return bool(re.search(r"[\d=<>≤≥]", left) or HEDGE.search(left))
 
@@ -699,7 +701,13 @@ def grade_submission(store_questions, sub: M.StudentSubmission, engine: str = GR
             detail = {"grader": GRADER, "reason": "grading time limit for this submission reached; the teacher marks this part",
                       "pending_teacher_marks": p.marks}
         else:
-            awarded, method, detail, ds = grade_part(q, p, r)
+            try:
+                awarded, method, detail, ds = grade_part(q, p, r)
+            except Exception as e:
+                log.exception("grading %s failed", p.id)
+                awarded, method, ds = 0, "abstained", []
+                detail = {"grader": GRADER, "reason": f"the grader could not process this response ({type(e).__name__}); "
+                          "the teacher marks it", "pending_teacher_marks": p.marks}
         eid = f"{sub.id}:{p.id}:m"
         evid.append(M.MarkingEvidence(id=eid, school_id=sub.school_id, submission_id=sub.id, part_id=p.id,
                                       awarded=float(awarded), available=p.marks, method=method, detail=detail, engine=engine))
