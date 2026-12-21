@@ -100,8 +100,11 @@ for USD 0.023. Only generated keys were sent.
 
 - Correct forms read as equivalent: 509/552 before, 539/552 after.
 - Wrong forms accepted: none.
-- What is left (`T=t`, `16 div 3`, `k=-1 only`, a repeated root in a key) is unreadable or abstains,
-  so it goes to the teacher. It is never mis-marked.
+- What is left (`T=t`, `16 div 3`, `k=-1 only`) is unreadable or abstains, so it goes to the teacher.
+  It is never mis-marked.
+- The probe was not always right. For seed 410 I6b it offered `-11/6, 9/2` as equivalent to the key
+  `-11/6, 9/2, -11/6`. That key is three successive displacements, so the platform was right to reject
+  the shorter answer. The probe's "equivalent" forms are only leads, and each one is checked by hand.
 
 ### 4. Diagnosis (e07cb05)
 
@@ -127,4 +130,5 @@ This caused the only live-acceptance failure tonight (seed 410, check 10).
 - Open items:
   - The generator should key every demand of a multi-demand part (`pie/olympus/longform.py`). This
     would remove most of §2's teacher load.
-  - A key containing a repeated root (seed 410 I6b) should be de-duplicated at the source.
+  - An ordered answer such as successive displacements (seed 410 I6b) is compared as a multiset, so
+    the right values in the wrong order would be accepted. Ordered keys should be marked as ordered.
