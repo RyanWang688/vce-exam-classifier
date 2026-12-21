@@ -100,7 +100,8 @@ def design(seed, ki, pool, arm, advice=None):
             + " Determine the greatest magnitude of the rate of change of the delivery rate, in terms of $T$. Justify the time at which this occurs.",
             f"The rate is ${response}$.",
             f"Its derivative is ${jump * n}/T (t/T)^({n - 1})$.",
-            f"The magnitude increases to ${abs(jump * n)}/T$ {unit} per minute squared at $t=T$.",
+            # the stated result (last value of the last criterion) must be what the part asks for: the greatest magnitude
+            f"The magnitude increases on the run, so at $t=T$ it reaches its greatest value ${abs(jump * n)}/T$ {unit} per minute squared.",
         )
     add(
         f"The total {quantity} delivered is ${total}$ {unit}. Determine $T$.",

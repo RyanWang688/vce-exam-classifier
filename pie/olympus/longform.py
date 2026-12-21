@@ -134,7 +134,8 @@ def delays(r):
                 "A manager claims the same benefit if both shuttles experience exactly the same delay. Assess this claim quantitatively.",
                 "With identical delays $Y=X$.",
                 f"$E(X)=integral_0^{b} x f(x) dif x={b}/3$ minutes.",
-                f"The claimed saving of ${2 * b}/15$ minutes disappears.",
+                # state the conclusion last: it, not the rejected saving, is the part's result
+                f"The claimed saving of ${2 * b}/15$ minutes disappears: with identical delays the saving is $0$ minutes.",
             ),
         ],
         3,
