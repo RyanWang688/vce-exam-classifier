@@ -105,6 +105,16 @@ HEDGE = re.compile(r"\b(?:or|maybe|perhaps|possibly|probably|unless|otherwise|ei
                    re.IGNORECASE)
 
 
+def _restates(head: str, remark: str) -> bool:
+    """'(i.e. 1/32)', '(that is, k = 2)': the remark states the same value as the answer before it."""
+    body = re.sub(r"^\s*(?:i\.?\s*e\.?|e\.?\s*g\.?|that is|so|which is|giving)\s*,?\s*", "", remark, flags=re.IGNORECASE)
+    a, b = parse_answer(head), parse_answer(body)
+    try:
+        return a is not None and b is not None and bool(equivalent(a, b))
+    except Exception:  # noqa: BLE001 - an unreadable restatement is not a restatement
+        return False
+
+
 def _remark(text: str) -> bool:
     if HEDGE.search(text):
         return False  # not a harmless remark: it hedges or states another value, so a person reads the answer
@@ -140,6 +150,10 @@ def answer_head(text: str) -> tuple[str, str] | None:
     t = (text or "").strip()
     m = _QUALIFIER.search(t)
     head, rest = (t[:m.start()], t[m.start():]) if m and m.start() > 0 else (t, "")
+    lead = _LEADING_WORDS.match(head)
+    if lead and (HEDGE.search(lead.group(0)) or re.search(r"\b(?:least|most|more|less|than|over|under|nearly|almost|around|"
+                                                          r"between|within|up|roughly|about|approx\w*)\b", lead.group(0), re.IGNORECASE)):
+        return None  # 'at least 2', 'about 3': not a committed value
     head = _LEADING_WORDS.sub("", head, count=1).strip()
     return (head, rest) if head and head != t else None
 
@@ -426,13 +440,18 @@ def parse_answer(text: str | None) -> Answer | None:
     if not raw or len(raw) > 2 * MAX_INPUT:
         return None
     raw = re.sub(r"^\$([^$]+)\$$", r"\1", raw).strip()  # inline maths delimiters '$12$'
+    if "≠" in raw or "!=" in raw or "=/=" in raw:
+        return None  # 'x = 4 (x ≠ 0)' was read as 4*(x != 0) = 0: a condition is not a value, a person reads it
     raw = _NOTE_TAIL.sub("", raw).strip() or raw  # '(3 dp)' first: it is not an approximation note
     raw = _drop_approximation(raw)
     if raw is _NOTE_FAILED:
         return None
     m = _REMARK_TAIL.search(raw)
     if m and m.start() > 0 and _remark(m.group(1)) and not re.search(r"(?:[<>≤≥=∈]|\bin)\s*$", raw[:m.start()]):
-        raw = raw[:m.start()].strip()
+        if not re.search(r"[\d=<>≤≥]", m.group(1)) or _restates(raw[:m.start()], m.group(1)):
+            raw = raw[:m.start()].strip()
+        else:
+            return None  # '(approximately y = 3 - x^2/5)', '(2 if counting the endpoint)': a second answer, read by a person
     raw = _LABEL_HEAD.sub("", raw, count=1).strip() or raw
     raw = re.sub(r"\s+only\s*\.?\s*$", "", raw, flags=re.IGNORECASE).strip() or raw  # 'k = -1 only'
     raw = re.sub(r"\s+for\s+[^,;]*[<>≤≥][^,;]*$", lambda m: m.group(0) if HEDGE.search(m.group(0)) else "",

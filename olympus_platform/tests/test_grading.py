@@ -788,3 +788,27 @@ class WordHedges(unittest.TestCase):
     def test_plain_remarks_still_read(self):
         for a in ("t = 3 (seconds)", "t = 3 (the first time)", "Answer: t = 3 (approximately)"):
             self.assertEqual(self._grade(a)[0], 2, a)
+
+
+class RedTeamForms(unittest.TestCase):
+    """Haiku red-team probe (student view, no keys): forms that earned marks without committing to one answer."""
+
+    def test_second_answers_in_brackets_and_hedged_leads(self):
+        from olympus_platform.grading.answers import answer_head
+        from olympus_platform.grading.answers import parse_answer as P
+
+        self.assertIsNone(P("y = 3 - 0.1875x^2 (approximately y = 3 - x^2/5)"))
+        self.assertIsNone(P("1 time (2 if counting the endpoint t=4 as a return)"))
+        self.assertIsNone(P("k = 2 (i.e. k = 3)"))
+        self.assertEqual(P("k = 2 (i.e. k = 2)").value, 2)  # a restatement is still read
+        self.assertIsNone(P("x = 4 (x ≠ 0)"))  # was read as 4*(x != 0) = 0
+        self.assertIsNone(answer_head("at least 2"))
+
+    def test_multiple_choice_value_must_be_one_committed_value(self):
+        from olympus_platform.grading.grader import mc_by_value
+
+        opts = ("A. 13", "B. -59", "C. 1", "D. 2/3", "E. 7")
+        self.assertIsNone(mc_by_value("-59 (approximately 13, E)", opts))
+        self.assertIsNone(mc_by_value("2/3 (approximately 1, C)", opts))
+        self.assertEqual(mc_by_value("-59", opts), "B")
+        self.assertEqual(mc_by_value("D. 2/3", opts), "D")

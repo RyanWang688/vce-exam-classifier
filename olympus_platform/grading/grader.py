@@ -396,6 +396,9 @@ def mc_by_value(raw: str | None, options) -> str | None:
     a written label agrees."""
     m = re.match(r"^\s*\(?([A-Ea-e])[).:]\s+(.+)$", raw or "")
     label, text = (m.group(1).upper(), m.group(2)) if m else (None, raw or "")
+    if HEDGE.search(text) or re.search(r"approx|about|≈|~|\bi\.?e\b|\be\.?g\b|[()].*[,;]", text, re.IGNORECASE) \
+            or re.search(r"(?<![A-Za-z])[A-E](?![A-Za-z(])", text):
+        return None  # '-59 (approximately 13, E)': not one committed value
     val = parse_answer(text)
     if val is None:
         return None
