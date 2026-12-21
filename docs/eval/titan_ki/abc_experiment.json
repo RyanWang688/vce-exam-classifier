@@ -1,0 +1,133 @@
+{
+ "athena_code": "olympus-8b9f456",
+ "seeds": [
+  401,
+  479,
+  523,
+  607,
+  641,
+  709,
+  787,
+  829,
+  887,
+  953
+ ],
+ "titan_data_version": "tki-6cb434d5551b5c51",
+ "vcaa_section_a_area_share": {
+  "VCE.MM.U34.AOS1": 0.3083,
+  "VCE.MM.U34.AOS2": 0.15,
+  "VCE.MM.U34.AOS3": 0.3,
+  "VCE.MM.U34.AOS4": 0.2417
+ },
+ "vcaa_section_a_items": 120,
+ "inputs": {
+  "A_no_titan": {
+   "Functions": 1,
+   "Algebra": 1,
+   "Calculus": 1,
+   "Probability": 1,
+   "Statistics": 1
+  },
+  "A0_titan_v0_counts": {
+   "Algebra, number and structure": 30,
+   "Calculus: anti-differentiation and integration": 16,
+   "Calculus: differentiation": 82,
+   "Functions, relations and graphs": 229,
+   "Probability: continuous random variables": 5,
+   "Probability: discrete random variables": 31,
+   "Statistics: sample proportions and confidence intervals": 14
+  },
+  "B_titan_ki_v1_blueprint": {
+   "Functions, relations and graphs": 281,
+   "Algebra, number and structure": 110,
+   "Calculus": 388,
+   "Probability": 166,
+   "Statistics": 55
+  },
+  "C_calculus_halved": {
+   "Functions, relations and graphs": 281,
+   "Algebra, number and structure": 110,
+   "Calculus": 194,
+   "Probability": 166,
+   "Statistics": 55
+  }
+ },
+ "arms": {
+  "A_no_titan": {
+   "distinct_family_sets": 1,
+   "items_per_paper": 20,
+   "area_share_mean": {
+    "VCE.MM.U34.AOS1": 0.25,
+    "VCE.MM.U34.AOS2": 0.15,
+    "VCE.MM.U34.AOS3": 0.25,
+    "VCE.MM.U34.AOS4": 0.35
+   },
+   "l1_to_vcaa_section_a": 0.2166,
+   "mean_position_by_area": {
+    "VCE.MM.U34.AOS1": 10.54,
+    "VCE.MM.U34.AOS2": 9.97,
+    "VCE.MM.U34.AOS3": 10.44,
+    "VCE.MM.U34.AOS4": 10.74
+   }
+  },
+  "A0_titan_v0_counts": {
+   "distinct_family_sets": 1,
+   "items_per_paper": 20,
+   "area_share_mean": {
+    "VCE.MM.U34.AOS1": 0.25,
+    "VCE.MM.U34.AOS2": 0.15,
+    "VCE.MM.U34.AOS3": 0.25,
+    "VCE.MM.U34.AOS4": 0.35
+   },
+   "l1_to_vcaa_section_a": 0.2166,
+   "mean_position_by_area": {
+    "VCE.MM.U34.AOS1": 7.9,
+    "VCE.MM.U34.AOS2": 10.1,
+    "VCE.MM.U34.AOS3": 9.18,
+    "VCE.MM.U34.AOS4": 13.47
+   }
+  },
+  "B_titan_ki_v1_blueprint": {
+   "distinct_family_sets": 1,
+   "items_per_paper": 20,
+   "area_share_mean": {
+    "VCE.MM.U34.AOS1": 0.25,
+    "VCE.MM.U34.AOS2": 0.15,
+    "VCE.MM.U34.AOS3": 0.25,
+    "VCE.MM.U34.AOS4": 0.35
+   },
+   "l1_to_vcaa_section_a": 0.2166,
+   "mean_position_by_area": {
+    "VCE.MM.U34.AOS1": 9.98,
+    "VCE.MM.U34.AOS2": 11.03,
+    "VCE.MM.U34.AOS3": 7.86,
+    "VCE.MM.U34.AOS4": 12.53
+   }
+  },
+  "C_calculus_halved": {
+   "distinct_family_sets": 1,
+   "items_per_paper": 20,
+   "area_share_mean": {
+    "VCE.MM.U34.AOS1": 0.25,
+    "VCE.MM.U34.AOS2": 0.15,
+    "VCE.MM.U34.AOS3": 0.25,
+    "VCE.MM.U34.AOS4": 0.35
+   },
+   "l1_to_vcaa_section_a": 0.2166,
+   "mean_position_by_area": {
+    "VCE.MM.U34.AOS1": 9.12,
+    "VCE.MM.U34.AOS2": 10.1,
+    "VCE.MM.U34.AOS3": 10.02,
+    "VCE.MM.U34.AOS4": 12
+   }
+  }
+ },
+ "family_set_identical_to_A": {
+  "A_no_titan": true,
+  "A0_titan_v0_counts": true,
+  "B_titan_ki_v1_blueprint": true,
+  "C_calculus_halved": true
+ },
+ "finding": "Section A always contains each of the 20 families exactly once; TITAN weights only reorder items (choices.build sorts the schedule by weight). Area shares cannot move with TITAN input in the pinned code.",
+ "long_form": "Exam 1 and Exam 2 Section B take no TITAN input in pipeline.py/press.py at the pinned commit"
+}

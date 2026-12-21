@@ -1,0 +1,3103 @@
+{
+ "batch": "methods-01",
+ "seeds": [
+  "401",
+  "479",
+  "523",
+  "607",
+  "641",
+  "709",
+  "787",
+  "829",
+  "887",
+  "953"
+ ],
+ "reads": "exam1-student.typ and exam2-student.typ only",
+ "area_rules": "manual position-level labels (athena_methods01_manual_aos.json), rule fallback",
+ "feature_rules": "titan-rules-v10 / titan-dependency-rules-v2 (same code as the Dev corpus)",
+ "rule_vs_manual_area_agreement": {
+  "leaf_items": 650,
+  "agree": 350,
+  "rate": 0.5385,
+  "unlabelled_manual": null
+ },
+ "blueprint_conformance": {
+  "reference": {
+   "1": "bp:MM:E1:vcaa_official:sd2023",
+   "2": "bp:MM:E2:vcaa_official:sd2023"
+  },
+  "reference_area_labels": "corpus labels (TITAN classifier on LaTeX text)",
+  "papers": {
+   "401/E1": {
+    "outside": [
+     "questions",
+     "cr_questions",
+     "mark_share_with_figure",
+     "mark_share_multi_step",
+     "mark_share_reasoning"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 40,
+      "vcaa_range": [
+       40,
+       40
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "mc_questions": {
+      "value": 0,
+      "vcaa_range": [
+       0,
+       0
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "cr_leaf_parts": {
+      "value": 22,
+      "vcaa_range": [
+       20,
+       23
+      ],
+      "inside": true
+     },
+     "mark_share_with_figure": {
+      "value": 0.1,
+      "vcaa_range": [
+       0.35,
+       0.475
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.275,
+      "vcaa_range": [
+       0.0,
+       0.3
+      ],
+      "inside": true
+     },
+     "mark_share_multi_step": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.45,
+       0.775
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.35,
+      "vcaa_range": [
+       0.325,
+       0.65
+      ],
+      "inside": true
+     },
+     "mark_share_reasoning": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.2,
+       0.3
+      ],
+      "inside": false
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.1429,
+      "vcaa_range": [
+       0.0,
+       0.375
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.175,
+       0.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.175,
+      "vcaa_range": [
+       0.0,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.4,
+      "vcaa_range": [
+       0.3,
+       0.475
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.225,
+      "vcaa_range": [
+       0.125,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "401/E2": {
+    "outside": [
+     "cr_leaf_parts",
+     "mark_share_with_figure",
+     "mark_share_context",
+     "mark_share_multi_step",
+     "mark_share_parameter"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 80,
+      "vcaa_range": [
+       80,
+       80
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 25,
+      "vcaa_range": [
+       24,
+       25
+      ],
+      "inside": true
+     },
+     "mc_questions": {
+      "value": 20,
+      "vcaa_range": [
+       20,
+       20
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 5,
+      "vcaa_range": [
+       4,
+       5
+      ],
+      "inside": true
+     },
+     "cr_leaf_parts": {
+      "value": 23,
+      "vcaa_range": [
+       35,
+       40
+      ],
+      "inside": false
+     },
+     "mark_share_with_figure": {
+      "value": 0.125,
+      "vcaa_range": [
+       0.175,
+       0.8125
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.65,
+      "vcaa_range": [
+       0.3125,
+       0.5
+      ],
+      "inside": false
+     },
+     "mark_share_multi_step": {
+      "value": 0.75,
+      "vcaa_range": [
+       0.1375,
+       0.5625
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.1625,
+      "vcaa_range": [
+       0.4625,
+       0.8375
+      ],
+      "inside": false
+     },
+     "mark_share_reasoning": {
+      "value": 0.5875,
+      "vcaa_range": [
+       0.2875,
+       0.75
+      ],
+      "inside": true
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.2,
+       1.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.225,
+       0.3625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.1125,
+      "vcaa_range": [
+       0.0625,
+       0.15
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.3,
+       0.4625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.2375,
+      "vcaa_range": [
+       0.1875,
+       0.2625
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "479/E1": {
+    "outside": [
+     "questions",
+     "cr_questions",
+     "mark_share_with_figure",
+     "mark_share_multi_step",
+     "mark_share_reasoning"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 40,
+      "vcaa_range": [
+       40,
+       40
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "mc_questions": {
+      "value": 0,
+      "vcaa_range": [
+       0,
+       0
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "cr_leaf_parts": {
+      "value": 22,
+      "vcaa_range": [
+       20,
+       23
+      ],
+      "inside": true
+     },
+     "mark_share_with_figure": {
+      "value": 0.1,
+      "vcaa_range": [
+       0.35,
+       0.475
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.275,
+      "vcaa_range": [
+       0.0,
+       0.3
+      ],
+      "inside": true
+     },
+     "mark_share_multi_step": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.45,
+       0.775
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.35,
+      "vcaa_range": [
+       0.325,
+       0.65
+      ],
+      "inside": true
+     },
+     "mark_share_reasoning": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.2,
+       0.3
+      ],
+      "inside": false
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.1429,
+      "vcaa_range": [
+       0.0,
+       0.375
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.175,
+       0.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.175,
+      "vcaa_range": [
+       0.0,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.4,
+      "vcaa_range": [
+       0.3,
+       0.475
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.225,
+      "vcaa_range": [
+       0.125,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "479/E2": {
+    "outside": [
+     "cr_leaf_parts",
+     "mark_share_with_figure",
+     "mark_share_context",
+     "mark_share_multi_step",
+     "mark_share_parameter"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 80,
+      "vcaa_range": [
+       80,
+       80
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 25,
+      "vcaa_range": [
+       24,
+       25
+      ],
+      "inside": true
+     },
+     "mc_questions": {
+      "value": 20,
+      "vcaa_range": [
+       20,
+       20
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 5,
+      "vcaa_range": [
+       4,
+       5
+      ],
+      "inside": true
+     },
+     "cr_leaf_parts": {
+      "value": 23,
+      "vcaa_range": [
+       35,
+       40
+      ],
+      "inside": false
+     },
+     "mark_share_with_figure": {
+      "value": 0.125,
+      "vcaa_range": [
+       0.175,
+       0.8125
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.65,
+      "vcaa_range": [
+       0.3125,
+       0.5
+      ],
+      "inside": false
+     },
+     "mark_share_multi_step": {
+      "value": 0.75,
+      "vcaa_range": [
+       0.1375,
+       0.5625
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.1625,
+      "vcaa_range": [
+       0.4625,
+       0.8375
+      ],
+      "inside": false
+     },
+     "mark_share_reasoning": {
+      "value": 0.5875,
+      "vcaa_range": [
+       0.2875,
+       0.75
+      ],
+      "inside": true
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.2,
+       1.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.225,
+       0.3625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.1125,
+      "vcaa_range": [
+       0.0625,
+       0.15
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.3,
+       0.4625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.2375,
+      "vcaa_range": [
+       0.1875,
+       0.2625
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "523/E1": {
+    "outside": [
+     "questions",
+     "cr_questions",
+     "mark_share_with_figure",
+     "mark_share_multi_step",
+     "mark_share_reasoning"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 40,
+      "vcaa_range": [
+       40,
+       40
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "mc_questions": {
+      "value": 0,
+      "vcaa_range": [
+       0,
+       0
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "cr_leaf_parts": {
+      "value": 22,
+      "vcaa_range": [
+       20,
+       23
+      ],
+      "inside": true
+     },
+     "mark_share_with_figure": {
+      "value": 0.1,
+      "vcaa_range": [
+       0.35,
+       0.475
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.275,
+      "vcaa_range": [
+       0.0,
+       0.3
+      ],
+      "inside": true
+     },
+     "mark_share_multi_step": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.45,
+       0.775
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.35,
+      "vcaa_range": [
+       0.325,
+       0.65
+      ],
+      "inside": true
+     },
+     "mark_share_reasoning": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.2,
+       0.3
+      ],
+      "inside": false
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.1429,
+      "vcaa_range": [
+       0.0,
+       0.375
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.175,
+       0.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.175,
+      "vcaa_range": [
+       0.0,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.4,
+      "vcaa_range": [
+       0.3,
+       0.475
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.225,
+      "vcaa_range": [
+       0.125,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "523/E2": {
+    "outside": [
+     "cr_leaf_parts",
+     "mark_share_with_figure",
+     "mark_share_context",
+     "mark_share_multi_step",
+     "mark_share_parameter"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 80,
+      "vcaa_range": [
+       80,
+       80
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 25,
+      "vcaa_range": [
+       24,
+       25
+      ],
+      "inside": true
+     },
+     "mc_questions": {
+      "value": 20,
+      "vcaa_range": [
+       20,
+       20
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 5,
+      "vcaa_range": [
+       4,
+       5
+      ],
+      "inside": true
+     },
+     "cr_leaf_parts": {
+      "value": 23,
+      "vcaa_range": [
+       35,
+       40
+      ],
+      "inside": false
+     },
+     "mark_share_with_figure": {
+      "value": 0.125,
+      "vcaa_range": [
+       0.175,
+       0.8125
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.65,
+      "vcaa_range": [
+       0.3125,
+       0.5
+      ],
+      "inside": false
+     },
+     "mark_share_multi_step": {
+      "value": 0.75,
+      "vcaa_range": [
+       0.1375,
+       0.5625
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.1625,
+      "vcaa_range": [
+       0.4625,
+       0.8375
+      ],
+      "inside": false
+     },
+     "mark_share_reasoning": {
+      "value": 0.5875,
+      "vcaa_range": [
+       0.2875,
+       0.75
+      ],
+      "inside": true
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.2,
+       1.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.225,
+       0.3625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.1125,
+      "vcaa_range": [
+       0.0625,
+       0.15
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.3,
+       0.4625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.2375,
+      "vcaa_range": [
+       0.1875,
+       0.2625
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "607/E1": {
+    "outside": [
+     "questions",
+     "cr_questions",
+     "mark_share_with_figure",
+     "mark_share_multi_step",
+     "mark_share_reasoning"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 40,
+      "vcaa_range": [
+       40,
+       40
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "mc_questions": {
+      "value": 0,
+      "vcaa_range": [
+       0,
+       0
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "cr_leaf_parts": {
+      "value": 22,
+      "vcaa_range": [
+       20,
+       23
+      ],
+      "inside": true
+     },
+     "mark_share_with_figure": {
+      "value": 0.1,
+      "vcaa_range": [
+       0.35,
+       0.475
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.275,
+      "vcaa_range": [
+       0.0,
+       0.3
+      ],
+      "inside": true
+     },
+     "mark_share_multi_step": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.45,
+       0.775
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.35,
+      "vcaa_range": [
+       0.325,
+       0.65
+      ],
+      "inside": true
+     },
+     "mark_share_reasoning": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.2,
+       0.3
+      ],
+      "inside": false
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.1429,
+      "vcaa_range": [
+       0.0,
+       0.375
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.175,
+       0.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.175,
+      "vcaa_range": [
+       0.0,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.4,
+      "vcaa_range": [
+       0.3,
+       0.475
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.225,
+      "vcaa_range": [
+       0.125,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "607/E2": {
+    "outside": [
+     "cr_leaf_parts",
+     "mark_share_with_figure",
+     "mark_share_context",
+     "mark_share_multi_step",
+     "mark_share_parameter"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 80,
+      "vcaa_range": [
+       80,
+       80
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 25,
+      "vcaa_range": [
+       24,
+       25
+      ],
+      "inside": true
+     },
+     "mc_questions": {
+      "value": 20,
+      "vcaa_range": [
+       20,
+       20
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 5,
+      "vcaa_range": [
+       4,
+       5
+      ],
+      "inside": true
+     },
+     "cr_leaf_parts": {
+      "value": 23,
+      "vcaa_range": [
+       35,
+       40
+      ],
+      "inside": false
+     },
+     "mark_share_with_figure": {
+      "value": 0.125,
+      "vcaa_range": [
+       0.175,
+       0.8125
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.65,
+      "vcaa_range": [
+       0.3125,
+       0.5
+      ],
+      "inside": false
+     },
+     "mark_share_multi_step": {
+      "value": 0.75,
+      "vcaa_range": [
+       0.1375,
+       0.5625
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.1625,
+      "vcaa_range": [
+       0.4625,
+       0.8375
+      ],
+      "inside": false
+     },
+     "mark_share_reasoning": {
+      "value": 0.5875,
+      "vcaa_range": [
+       0.2875,
+       0.75
+      ],
+      "inside": true
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.2,
+       1.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.225,
+       0.3625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.1125,
+      "vcaa_range": [
+       0.0625,
+       0.15
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.3,
+       0.4625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.2375,
+      "vcaa_range": [
+       0.1875,
+       0.2625
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "641/E1": {
+    "outside": [
+     "questions",
+     "cr_questions",
+     "mark_share_with_figure",
+     "mark_share_multi_step",
+     "mark_share_reasoning"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 40,
+      "vcaa_range": [
+       40,
+       40
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "mc_questions": {
+      "value": 0,
+      "vcaa_range": [
+       0,
+       0
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "cr_leaf_parts": {
+      "value": 22,
+      "vcaa_range": [
+       20,
+       23
+      ],
+      "inside": true
+     },
+     "mark_share_with_figure": {
+      "value": 0.1,
+      "vcaa_range": [
+       0.35,
+       0.475
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.275,
+      "vcaa_range": [
+       0.0,
+       0.3
+      ],
+      "inside": true
+     },
+     "mark_share_multi_step": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.45,
+       0.775
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.35,
+      "vcaa_range": [
+       0.325,
+       0.65
+      ],
+      "inside": true
+     },
+     "mark_share_reasoning": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.2,
+       0.3
+      ],
+      "inside": false
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.1429,
+      "vcaa_range": [
+       0.0,
+       0.375
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.175,
+       0.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.175,
+      "vcaa_range": [
+       0.0,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.4,
+      "vcaa_range": [
+       0.3,
+       0.475
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.225,
+      "vcaa_range": [
+       0.125,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "641/E2": {
+    "outside": [
+     "cr_leaf_parts",
+     "mark_share_with_figure",
+     "mark_share_context",
+     "mark_share_multi_step",
+     "mark_share_parameter"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 80,
+      "vcaa_range": [
+       80,
+       80
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 25,
+      "vcaa_range": [
+       24,
+       25
+      ],
+      "inside": true
+     },
+     "mc_questions": {
+      "value": 20,
+      "vcaa_range": [
+       20,
+       20
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 5,
+      "vcaa_range": [
+       4,
+       5
+      ],
+      "inside": true
+     },
+     "cr_leaf_parts": {
+      "value": 23,
+      "vcaa_range": [
+       35,
+       40
+      ],
+      "inside": false
+     },
+     "mark_share_with_figure": {
+      "value": 0.125,
+      "vcaa_range": [
+       0.175,
+       0.8125
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.65,
+      "vcaa_range": [
+       0.3125,
+       0.5
+      ],
+      "inside": false
+     },
+     "mark_share_multi_step": {
+      "value": 0.75,
+      "vcaa_range": [
+       0.1375,
+       0.5625
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.1625,
+      "vcaa_range": [
+       0.4625,
+       0.8375
+      ],
+      "inside": false
+     },
+     "mark_share_reasoning": {
+      "value": 0.5875,
+      "vcaa_range": [
+       0.2875,
+       0.75
+      ],
+      "inside": true
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.2,
+       1.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.225,
+       0.3625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.1125,
+      "vcaa_range": [
+       0.0625,
+       0.15
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.3,
+       0.4625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.2375,
+      "vcaa_range": [
+       0.1875,
+       0.2625
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "709/E1": {
+    "outside": [
+     "questions",
+     "cr_questions",
+     "mark_share_with_figure",
+     "mark_share_multi_step",
+     "mark_share_reasoning"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 40,
+      "vcaa_range": [
+       40,
+       40
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "mc_questions": {
+      "value": 0,
+      "vcaa_range": [
+       0,
+       0
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "cr_leaf_parts": {
+      "value": 22,
+      "vcaa_range": [
+       20,
+       23
+      ],
+      "inside": true
+     },
+     "mark_share_with_figure": {
+      "value": 0.1,
+      "vcaa_range": [
+       0.35,
+       0.475
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.275,
+      "vcaa_range": [
+       0.0,
+       0.3
+      ],
+      "inside": true
+     },
+     "mark_share_multi_step": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.45,
+       0.775
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.35,
+      "vcaa_range": [
+       0.325,
+       0.65
+      ],
+      "inside": true
+     },
+     "mark_share_reasoning": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.2,
+       0.3
+      ],
+      "inside": false
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.1429,
+      "vcaa_range": [
+       0.0,
+       0.375
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.175,
+       0.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.175,
+      "vcaa_range": [
+       0.0,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.4,
+      "vcaa_range": [
+       0.3,
+       0.475
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.225,
+      "vcaa_range": [
+       0.125,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "709/E2": {
+    "outside": [
+     "cr_leaf_parts",
+     "mark_share_with_figure",
+     "mark_share_context",
+     "mark_share_multi_step",
+     "mark_share_parameter"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 80,
+      "vcaa_range": [
+       80,
+       80
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 25,
+      "vcaa_range": [
+       24,
+       25
+      ],
+      "inside": true
+     },
+     "mc_questions": {
+      "value": 20,
+      "vcaa_range": [
+       20,
+       20
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 5,
+      "vcaa_range": [
+       4,
+       5
+      ],
+      "inside": true
+     },
+     "cr_leaf_parts": {
+      "value": 23,
+      "vcaa_range": [
+       35,
+       40
+      ],
+      "inside": false
+     },
+     "mark_share_with_figure": {
+      "value": 0.125,
+      "vcaa_range": [
+       0.175,
+       0.8125
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.65,
+      "vcaa_range": [
+       0.3125,
+       0.5
+      ],
+      "inside": false
+     },
+     "mark_share_multi_step": {
+      "value": 0.75,
+      "vcaa_range": [
+       0.1375,
+       0.5625
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.1625,
+      "vcaa_range": [
+       0.4625,
+       0.8375
+      ],
+      "inside": false
+     },
+     "mark_share_reasoning": {
+      "value": 0.5875,
+      "vcaa_range": [
+       0.2875,
+       0.75
+      ],
+      "inside": true
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.2,
+       1.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.225,
+       0.3625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.1125,
+      "vcaa_range": [
+       0.0625,
+       0.15
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.3,
+       0.4625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.2375,
+      "vcaa_range": [
+       0.1875,
+       0.2625
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "787/E1": {
+    "outside": [
+     "questions",
+     "cr_questions",
+     "mark_share_with_figure",
+     "mark_share_multi_step",
+     "mark_share_reasoning"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 40,
+      "vcaa_range": [
+       40,
+       40
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "mc_questions": {
+      "value": 0,
+      "vcaa_range": [
+       0,
+       0
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "cr_leaf_parts": {
+      "value": 22,
+      "vcaa_range": [
+       20,
+       23
+      ],
+      "inside": true
+     },
+     "mark_share_with_figure": {
+      "value": 0.1,
+      "vcaa_range": [
+       0.35,
+       0.475
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.275,
+      "vcaa_range": [
+       0.0,
+       0.3
+      ],
+      "inside": true
+     },
+     "mark_share_multi_step": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.45,
+       0.775
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.35,
+      "vcaa_range": [
+       0.325,
+       0.65
+      ],
+      "inside": true
+     },
+     "mark_share_reasoning": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.2,
+       0.3
+      ],
+      "inside": false
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.1429,
+      "vcaa_range": [
+       0.0,
+       0.375
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.175,
+       0.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.175,
+      "vcaa_range": [
+       0.0,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.4,
+      "vcaa_range": [
+       0.3,
+       0.475
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.225,
+      "vcaa_range": [
+       0.125,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "787/E2": {
+    "outside": [
+     "cr_leaf_parts",
+     "mark_share_with_figure",
+     "mark_share_context",
+     "mark_share_multi_step",
+     "mark_share_parameter"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 80,
+      "vcaa_range": [
+       80,
+       80
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 25,
+      "vcaa_range": [
+       24,
+       25
+      ],
+      "inside": true
+     },
+     "mc_questions": {
+      "value": 20,
+      "vcaa_range": [
+       20,
+       20
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 5,
+      "vcaa_range": [
+       4,
+       5
+      ],
+      "inside": true
+     },
+     "cr_leaf_parts": {
+      "value": 23,
+      "vcaa_range": [
+       35,
+       40
+      ],
+      "inside": false
+     },
+     "mark_share_with_figure": {
+      "value": 0.125,
+      "vcaa_range": [
+       0.175,
+       0.8125
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.65,
+      "vcaa_range": [
+       0.3125,
+       0.5
+      ],
+      "inside": false
+     },
+     "mark_share_multi_step": {
+      "value": 0.75,
+      "vcaa_range": [
+       0.1375,
+       0.5625
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.1625,
+      "vcaa_range": [
+       0.4625,
+       0.8375
+      ],
+      "inside": false
+     },
+     "mark_share_reasoning": {
+      "value": 0.5875,
+      "vcaa_range": [
+       0.2875,
+       0.75
+      ],
+      "inside": true
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.2,
+       1.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.225,
+       0.3625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.1125,
+      "vcaa_range": [
+       0.0625,
+       0.15
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.3,
+       0.4625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.2375,
+      "vcaa_range": [
+       0.1875,
+       0.2625
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "829/E1": {
+    "outside": [
+     "questions",
+     "cr_questions",
+     "mark_share_with_figure",
+     "mark_share_multi_step",
+     "mark_share_reasoning"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 40,
+      "vcaa_range": [
+       40,
+       40
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "mc_questions": {
+      "value": 0,
+      "vcaa_range": [
+       0,
+       0
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "cr_leaf_parts": {
+      "value": 22,
+      "vcaa_range": [
+       20,
+       23
+      ],
+      "inside": true
+     },
+     "mark_share_with_figure": {
+      "value": 0.1,
+      "vcaa_range": [
+       0.35,
+       0.475
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.275,
+      "vcaa_range": [
+       0.0,
+       0.3
+      ],
+      "inside": true
+     },
+     "mark_share_multi_step": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.45,
+       0.775
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.35,
+      "vcaa_range": [
+       0.325,
+       0.65
+      ],
+      "inside": true
+     },
+     "mark_share_reasoning": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.2,
+       0.3
+      ],
+      "inside": false
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.1429,
+      "vcaa_range": [
+       0.0,
+       0.375
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.175,
+       0.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.175,
+      "vcaa_range": [
+       0.0,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.4,
+      "vcaa_range": [
+       0.3,
+       0.475
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.225,
+      "vcaa_range": [
+       0.125,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "829/E2": {
+    "outside": [
+     "cr_leaf_parts",
+     "mark_share_with_figure",
+     "mark_share_context",
+     "mark_share_multi_step",
+     "mark_share_parameter"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 80,
+      "vcaa_range": [
+       80,
+       80
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 25,
+      "vcaa_range": [
+       24,
+       25
+      ],
+      "inside": true
+     },
+     "mc_questions": {
+      "value": 20,
+      "vcaa_range": [
+       20,
+       20
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 5,
+      "vcaa_range": [
+       4,
+       5
+      ],
+      "inside": true
+     },
+     "cr_leaf_parts": {
+      "value": 23,
+      "vcaa_range": [
+       35,
+       40
+      ],
+      "inside": false
+     },
+     "mark_share_with_figure": {
+      "value": 0.125,
+      "vcaa_range": [
+       0.175,
+       0.8125
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.65,
+      "vcaa_range": [
+       0.3125,
+       0.5
+      ],
+      "inside": false
+     },
+     "mark_share_multi_step": {
+      "value": 0.75,
+      "vcaa_range": [
+       0.1375,
+       0.5625
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.1625,
+      "vcaa_range": [
+       0.4625,
+       0.8375
+      ],
+      "inside": false
+     },
+     "mark_share_reasoning": {
+      "value": 0.5875,
+      "vcaa_range": [
+       0.2875,
+       0.75
+      ],
+      "inside": true
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.2,
+       1.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.225,
+       0.3625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.1125,
+      "vcaa_range": [
+       0.0625,
+       0.15
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.3,
+       0.4625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.2375,
+      "vcaa_range": [
+       0.1875,
+       0.2625
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "887/E1": {
+    "outside": [
+     "questions",
+     "cr_questions",
+     "mark_share_with_figure",
+     "mark_share_multi_step",
+     "mark_share_reasoning"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 40,
+      "vcaa_range": [
+       40,
+       40
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "mc_questions": {
+      "value": 0,
+      "vcaa_range": [
+       0,
+       0
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "cr_leaf_parts": {
+      "value": 22,
+      "vcaa_range": [
+       20,
+       23
+      ],
+      "inside": true
+     },
+     "mark_share_with_figure": {
+      "value": 0.1,
+      "vcaa_range": [
+       0.35,
+       0.475
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.275,
+      "vcaa_range": [
+       0.0,
+       0.3
+      ],
+      "inside": true
+     },
+     "mark_share_multi_step": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.45,
+       0.775
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.35,
+      "vcaa_range": [
+       0.325,
+       0.65
+      ],
+      "inside": true
+     },
+     "mark_share_reasoning": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.2,
+       0.3
+      ],
+      "inside": false
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.1429,
+      "vcaa_range": [
+       0.0,
+       0.375
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.175,
+       0.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.175,
+      "vcaa_range": [
+       0.0,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.4,
+      "vcaa_range": [
+       0.3,
+       0.475
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.225,
+      "vcaa_range": [
+       0.125,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "887/E2": {
+    "outside": [
+     "cr_leaf_parts",
+     "mark_share_with_figure",
+     "mark_share_context",
+     "mark_share_multi_step",
+     "mark_share_parameter"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 80,
+      "vcaa_range": [
+       80,
+       80
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 25,
+      "vcaa_range": [
+       24,
+       25
+      ],
+      "inside": true
+     },
+     "mc_questions": {
+      "value": 20,
+      "vcaa_range": [
+       20,
+       20
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 5,
+      "vcaa_range": [
+       4,
+       5
+      ],
+      "inside": true
+     },
+     "cr_leaf_parts": {
+      "value": 23,
+      "vcaa_range": [
+       35,
+       40
+      ],
+      "inside": false
+     },
+     "mark_share_with_figure": {
+      "value": 0.125,
+      "vcaa_range": [
+       0.175,
+       0.8125
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.65,
+      "vcaa_range": [
+       0.3125,
+       0.5
+      ],
+      "inside": false
+     },
+     "mark_share_multi_step": {
+      "value": 0.75,
+      "vcaa_range": [
+       0.1375,
+       0.5625
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.1625,
+      "vcaa_range": [
+       0.4625,
+       0.8375
+      ],
+      "inside": false
+     },
+     "mark_share_reasoning": {
+      "value": 0.5875,
+      "vcaa_range": [
+       0.2875,
+       0.75
+      ],
+      "inside": true
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.2,
+       1.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.225,
+       0.3625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.1125,
+      "vcaa_range": [
+       0.0625,
+       0.15
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.3,
+       0.4625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.2375,
+      "vcaa_range": [
+       0.1875,
+       0.2625
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "953/E1": {
+    "outside": [
+     "questions",
+     "cr_questions",
+     "mark_share_with_figure",
+     "mark_share_multi_step",
+     "mark_share_reasoning"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 40,
+      "vcaa_range": [
+       40,
+       40
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "mc_questions": {
+      "value": 0,
+      "vcaa_range": [
+       0,
+       0
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 7,
+      "vcaa_range": [
+       8,
+       9
+      ],
+      "inside": false
+     },
+     "cr_leaf_parts": {
+      "value": 22,
+      "vcaa_range": [
+       20,
+       23
+      ],
+      "inside": true
+     },
+     "mark_share_with_figure": {
+      "value": 0.1,
+      "vcaa_range": [
+       0.35,
+       0.475
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.275,
+      "vcaa_range": [
+       0.0,
+       0.3
+      ],
+      "inside": true
+     },
+     "mark_share_multi_step": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.45,
+       0.775
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.35,
+      "vcaa_range": [
+       0.325,
+       0.65
+      ],
+      "inside": true
+     },
+     "mark_share_reasoning": {
+      "value": 0.15,
+      "vcaa_range": [
+       0.2,
+       0.3
+      ],
+      "inside": false
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.1429,
+      "vcaa_range": [
+       0.0,
+       0.375
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.175,
+       0.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.175,
+      "vcaa_range": [
+       0.0,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.4,
+      "vcaa_range": [
+       0.3,
+       0.475
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.225,
+      "vcaa_range": [
+       0.125,
+       0.275
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   },
+   "953/E2": {
+    "outside": [
+     "cr_leaf_parts",
+     "mark_share_with_figure",
+     "mark_share_context",
+     "mark_share_multi_step",
+     "mark_share_parameter"
+    ],
+    "metrics": {
+     "total_marks": {
+      "value": 80,
+      "vcaa_range": [
+       80,
+       80
+      ],
+      "inside": true
+     },
+     "questions": {
+      "value": 25,
+      "vcaa_range": [
+       24,
+       25
+      ],
+      "inside": true
+     },
+     "mc_questions": {
+      "value": 20,
+      "vcaa_range": [
+       20,
+       20
+      ],
+      "inside": true
+     },
+     "cr_questions": {
+      "value": 5,
+      "vcaa_range": [
+       4,
+       5
+      ],
+      "inside": true
+     },
+     "cr_leaf_parts": {
+      "value": 23,
+      "vcaa_range": [
+       35,
+       40
+      ],
+      "inside": false
+     },
+     "mark_share_with_figure": {
+      "value": 0.125,
+      "vcaa_range": [
+       0.175,
+       0.8125
+      ],
+      "inside": false
+     },
+     "mark_share_context": {
+      "value": 0.65,
+      "vcaa_range": [
+       0.3125,
+       0.5
+      ],
+      "inside": false
+     },
+     "mark_share_multi_step": {
+      "value": 0.75,
+      "vcaa_range": [
+       0.1375,
+       0.5625
+      ],
+      "inside": false
+     },
+     "mark_share_parameter": {
+      "value": 0.1625,
+      "vcaa_range": [
+       0.4625,
+       0.8375
+      ],
+      "inside": false
+     },
+     "mark_share_reasoning": {
+      "value": 0.5875,
+      "vcaa_range": [
+       0.2875,
+       0.75
+      ],
+      "inside": true
+     },
+     "cr_mean_longest_dependency_chain": {
+      "value": 0.2,
+      "vcaa_range": [
+       0.2,
+       1.4
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS1]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.225,
+       0.3625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS2]": {
+      "value": 0.1125,
+      "vcaa_range": [
+       0.0625,
+       0.15
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS3]": {
+      "value": 0.325,
+      "vcaa_range": [
+       0.3,
+       0.4625
+      ],
+      "inside": true
+     },
+     "aos_share[VCE.MM.U34.AOS4]": {
+      "value": 0.2375,
+      "vcaa_range": [
+       0.1875,
+       0.2625
+      ],
+      "inside": true
+     },
+     "aos_share[unmapped]": {
+      "value": 0.0
+     }
+    }
+   }
+  },
+  "outside_count_by_metric": {
+   "questions": 10,
+   "cr_questions": 10,
+   "mark_share_with_figure": 20,
+   "mark_share_multi_step": 20,
+   "mark_share_reasoning": 10,
+   "cr_leaf_parts": 10,
+   "mark_share_context": 10,
+   "mark_share_parameter": 10
+  }
+ },
+ "historical_similarity": {
+  "items": 320,
+  "verdicts": {
+   "no_close_match": 300,
+   "similar": 20
+  },
+  "flagged": [
+   {
+    "paper": "401/E2",
+    "question": 1,
+    "verdict": "similar",
+    "shingle": 0.281,
+    "word": 1.0,
+    "dev_item": "tq:87a4132c349d:Section1:1"
+   },
+   {
+    "paper": "479/E2",
+    "question": 1,
+    "verdict": "similar",
+    "shingle": 0.281,
+    "word": 1.0,
+    "dev_item": "tq:87a4132c349d:Section1:1"
+   },
+   {
+    "paper": "523/E2",
+    "question": 18,
+    "verdict": "similar",
+    "shingle": 0.281,
+    "word": 1.0,
+    "dev_item": "tq:87a4132c349d:Section1:1"
+   },
+   {
+    "paper": "607/E2",
+    "question": 1,
+    "verdict": "similar",
+    "shingle": 0.281,
+    "word": 1.0,
+    "dev_item": "tq:87a4132c349d:Section1:1"
+   },
+   {
+    "paper": "641/E2",
+    "question": 13,
+    "verdict": "similar",
+    "shingle": 0.281,
+    "word": 1.0,
+    "dev_item": "tq:87a4132c349d:Section1:1"
+   },
+   {
+    "paper": "709/E2",
+    "question": 16,
+    "verdict": "similar",
+    "shingle": 0.281,
+    "word": 1.0,
+    "dev_item": "tq:87a4132c349d:Section1:1"
+   },
+   {
+    "paper": "787/E2",
+    "question": 7,
+    "verdict": "similar",
+    "shingle": 0.281,
+    "word": 1.0,
+    "dev_item": "tq:87a4132c349d:Section1:1"
+   },
+   {
+    "paper": "829/E2",
+    "question": 3,
+    "verdict": "similar",
+    "shingle": 0.281,
+    "word": 1.0,
+    "dev_item": "tq:87a4132c349d:Section1:1"
+   },
+   {
+    "paper": "887/E2",
+    "question": 17,
+    "verdict": "similar",
+    "shingle": 0.281,
+    "word": 1.0,
+    "dev_item": "tq:87a4132c349d:Section1:1"
+   },
+   {
+    "paper": "953/E2",
+    "question": 1,
+    "verdict": "similar",
+    "shingle": 0.281,
+    "word": 1.0,
+    "dev_item": "tq:87a4132c349d:Section1:1"
+   },
+   {
+    "paper": "401/E2",
+    "question": 17,
+    "verdict": "similar",
+    "shingle": 0.25,
+    "word": 0.0,
+    "dev_item": "tq:e3e5a8d5abc2:SectionA:2"
+   },
+   {
+    "paper": "479/E2",
+    "question": 2,
+    "verdict": "similar",
+    "shingle": 0.25,
+    "word": 0.0,
+    "dev_item": "tq:e3e5a8d5abc2:SectionA:2"
+   },
+   {
+    "paper": "523/E2",
+    "question": 3,
+    "verdict": "similar",
+    "shingle": 0.25,
+    "word": 0.0,
+    "dev_item": "tq:e3e5a8d5abc2:SectionA:2"
+   },
+   {
+    "paper": "607/E2",
+    "question": 5,
+    "verdict": "similar",
+    "shingle": 0.25,
+    "word": 0.0,
+    "dev_item": "tq:e3e5a8d5abc2:SectionA:2"
+   },
+   {
+    "paper": "641/E2",
+    "question": 2,
+    "verdict": "similar",
+    "shingle": 0.25,
+    "word": 0.0,
+    "dev_item": "tq:e3e5a8d5abc2:SectionA:2"
+   },
+   {
+    "paper": "709/E2",
+    "question": 2,
+    "verdict": "similar",
+    "shingle": 0.25,
+    "word": 0.0,
+    "dev_item": "tq:e3e5a8d5abc2:SectionA:2"
+   },
+   {
+    "paper": "787/E2",
+    "question": 2,
+    "verdict": "similar",
+    "shingle": 0.25,
+    "word": 0.0,
+    "dev_item": "tq:e3e5a8d5abc2:SectionA:2"
+   },
+   {
+    "paper": "829/E2",
+    "question": 2,
+    "verdict": "similar",
+    "shingle": 0.25,
+    "word": 0.0,
+    "dev_item": "tq:e3e5a8d5abc2:SectionA:2"
+   },
+   {
+    "paper": "887/E2",
+    "question": 4,
+    "verdict": "similar",
+    "shingle": 0.25,
+    "word": 0.0,
+    "dev_item": "tq:e3e5a8d5abc2:SectionA:2"
+   },
+   {
+    "paper": "953/E2",
+    "question": 2,
+    "verdict": "similar",
+    "shingle": 0.25,
+    "word": 0.0,
+    "dev_item": "tq:e3e5a8d5abc2:SectionA:2"
+   }
+  ],
+  "note": "Typst wording vs LaTeX-parsed Dev text: notation differences lower scores; verdicts are a screen, not a clearance"
+ },
+ "internal_repetition": {
+  "items": 320,
+  "within_paper_pairs_near_duplicate(>=0.6)": 0,
+  "within_paper_pairs": 3210,
+  "cross_paper_pairs_near_duplicate(>=0.6)": 1440,
+  "cross_paper_pairs": 47830,
+  "number_normalised_templates": 53,
+  "templates_by_number_of_seeds_using_them": {
+   "1": 14,
+   "2": 2,
+   "3": 3,
+   "4": 5,
+   "5": 2,
+   "6": 1,
+   "7": 1,
+   "10": 25
+  },
+  "share_of_items_whose_template_recurs_in_all_seeds": 0.7812,
+  "same_position_similarity": [
+   {
+    "exam": "1",
+    "question": "B1",
+    "mean_shingle_jaccard_across_seeds": 0.843
+   },
+   {
+    "exam": "1",
+    "question": "B2",
+    "mean_shingle_jaccard_across_seeds": 0.869
+   },
+   {
+    "exam": "1",
+    "question": "B3",
+    "mean_shingle_jaccard_across_seeds": 1.0
+   },
+   {
+    "exam": "1",
+    "question": "B4",
+    "mean_shingle_jaccard_across_seeds": 1.0
+   },
+   {
+    "exam": "1",
+    "question": "B5",
+    "mean_shingle_jaccard_across_seeds": 1.0
+   },
+   {
+    "exam": "1",
+    "question": "B6",
+    "mean_shingle_jaccard_across_seeds": 0.794
+   },
+   {
+    "exam": "1",
+    "question": "B7",
+    "mean_shingle_jaccard_across_seeds": 0.856
+   },
+   {
+    "exam": "2",
+    "question": "A1",
+    "mean_shingle_jaccard_across_seeds": 0.224
+   },
+   {
+    "exam": "2",
+    "question": "A10",
+    "mean_shingle_jaccard_across_seeds": 0.035
+   },
+   {
+    "exam": "2",
+    "question": "A11",
+    "mean_shingle_jaccard_across_seeds": 0.135
+   },
+   {
+    "exam": "2",
+    "question": "A12",
+    "mean_shingle_jaccard_across_seeds": 0.047
+   },
+   {
+    "exam": "2",
+    "question": "A13",
+    "mean_shingle_jaccard_across_seeds": 0.058
+   },
+   {
+    "exam": "2",
+    "question": "A14",
+    "mean_shingle_jaccard_across_seeds": 0.092
+   },
+   {
+    "exam": "2",
+    "question": "A15",
+    "mean_shingle_jaccard_across_seeds": 0.106
+   },
+   {
+    "exam": "2",
+    "question": "A16",
+    "mean_shingle_jaccard_across_seeds": 0.069
+   },
+   {
+    "exam": "2",
+    "question": "A17",
+    "mean_shingle_jaccard_across_seeds": 0.048
+   },
+   {
+    "exam": "2",
+    "question": "A18",
+    "mean_shingle_jaccard_across_seeds": 0.067
+   },
+   {
+    "exam": "2",
+    "question": "A19",
+    "mean_shingle_jaccard_across_seeds": 0.026
+   },
+   {
+    "exam": "2",
+    "question": "A2",
+    "mean_shingle_jaccard_across_seeds": 0.357
+   },
+   {
+    "exam": "2",
+    "question": "A20",
+    "mean_shingle_jaccard_across_seeds": 0.068
+   },
+   {
+    "exam": "2",
+    "question": "A3",
+    "mean_shingle_jaccard_across_seeds": 0.084
+   },
+   {
+    "exam": "2",
+    "question": "A4",
+    "mean_shingle_jaccard_across_seeds": 0.09
+   },
+   {
+    "exam": "2",
+    "question": "A5",
+    "mean_shingle_jaccard_across_seeds": 0.023
+   },
+   {
+    "exam": "2",
+    "question": "A6",
+    "mean_shingle_jaccard_across_seeds": 0.213
+   },
+   {
+    "exam": "2",
+    "question": "A7",
+    "mean_shingle_jaccard_across_seeds": 0.123
+   },
+   {
+    "exam": "2",
+    "question": "A8",
+    "mean_shingle_jaccard_across_seeds": 0.055
+   },
+   {
+    "exam": "2",
+    "question": "A9",
+    "mean_shingle_jaccard_across_seeds": 0.111
+   },
+   {
+    "exam": "2",
+    "question": "B1",
+    "mean_shingle_jaccard_across_seeds": 1.0
+   },
+   {
+    "exam": "2",
+    "question": "B2",
+    "mean_shingle_jaccard_across_seeds": 0.956
+   },
+   {
+    "exam": "2",
+    "question": "B3",
+    "mean_shingle_jaccard_across_seeds": 1.0
+   },
+   {
+    "exam": "2",
+    "question": "B4",
+    "mean_shingle_jaccard_across_seeds": 0.948
+   },
+   {
+    "exam": "2",
+    "question": "B5",
+    "mean_shingle_jaccard_across_seeds": 1.0
+   }
+  ],
+  "distinct_structures_per_position": {
+   "E1Q1": 1,
+   "E1Q2": 1,
+   "E1Q3": 1,
+   "E1Q4": 1,
+   "E1Q5": 1,
+   "E1Q6": 1,
+   "E1Q7": 1,
+   "E2Q1": 5,
+   "E2Q2": 5,
+   "E2Q3": 8,
+   "E2Q4": 8,
+   "E2Q5": 10,
+   "E2Q6": 5,
+   "E2Q7": 8,
+   "E2Q8": 7,
+   "E2Q9": 4,
+   "E2Q10": 6,
+   "E2Q11": 5,
+   "E2Q12": 5,
+   "E2Q13": 8,
+   "E2Q14": 5,
+   "E2Q15": 7,
+   "E2Q16": 6,
+   "E2Q17": 5,
+   "E2Q18": 6,
+   "E2Q19": 6,
+   "E2Q20": 7
+  }
+ }
+}

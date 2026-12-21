@@ -1,0 +1,516 @@
+{
+ "request": {
+  "id": "bp:MM:E2:vcaa_official:sd2023"
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.1.0",
+  "data_version": "tki-6a8ea31066886d26",
+  "data_class": "real_derived",
+  "capability": "get_provenance",
+  "request": {
+   "id": "bp:MM:E2:vcaa_official:sd2023"
+  },
+  "status": "ok",
+  "result": {
+   "data_version": "tki-6a8ea31066886d26",
+   "built": "2026-12-20T22:35:26Z",
+   "inputs": {
+    "cc1": {
+     "catalog_entries": 487,
+     "release": "cc1-d7190edc0269-40731c7fc171",
+     "role": "TITAN"
+    },
+    "parse_bank": {
+     "index_html": "e84fec201a5abfe7db3ce60fd22ea2949026c01e776eb4e7597ebc5dc60cab11",
+     "manifest_sha256": "13ce5bd1338dc790a0bca2c45b9401d2dd68632ff25427ea788aa01f159ca581",
+     "name": "apex3-dev",
+     "run_id": "7ac82d5-2026-12-13T025729667Z-22432",
+     "split_sha256": "40731c7fc1717bee89ad5d9f81d05b3d20e4a29597b6e1aadccb89c8925efc38"
+    },
+    "reports": [
+     {
+      "exam": "1",
+      "sha256": "990d64fdd3059188294c4b0769afb72fc162c463e2a3c813c8e57a8633abbd14",
+      "sitting": "main",
+      "status": "ok",
+      "subject": "MM",
+      "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2021/2021mathmethods1-report.docx",
+      "year": "2021"
+     },
+     {
+      "exam": "2",
+      "sha256": "994a0e27d5bb3ebc1c8d7e2bbd92cb40ec671698afbc2e07c272cef01789c12b",
+      "sitting": "main",
+      "status": "ok",
+      "subject": "MM",
+      "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2021/2021mathmethods2-report.docx",
+      "year": "2021"
+     },
+     {
+      "exam": "1",
+      "sha256": "267d0db5b167458504b60451ab52b394d58da66ec631a87846241c9e8ae26115",
+      "sitting": "main",
+      "status": "ok",
+      "subject": "MM",
+      "url": "https://www.vcaa.vic.edu.au/sites/default/files/Documents/exams/mathematics/2022/2022mm1-report.docx",
+      "year": "2022"
+     },
+     "... 44 more"
+    ],
+    "rules": "titan-rules-v10",
+    "study_design": {
+     "document": "VCE Mathematics Study Design 2023-2027",
+     "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+    }
+   },
+   "files": {
+    "blueprint_priors.json": {
+     "bytes": 229362,
+     "sha256": "2937d6d7b394364fd442139a055c39c4aafa61be6cb8987207f1bef44d53e61c"
+    },
+    "curriculum_graph.json": {
+     "bytes": 1046032,
+     "sha256": "9d157df591abb79775eda749f7db80ef5d59f6e2dc7dd0922720a6b72a84beda"
+    },
+    "curriculum_profile.json": {
+     "bytes": 46832,
+     "sha256": "cc7180c7935e518ac621990f3a607d3a7a4708b8714127d1fe15464768c4c8d3"
+    },
+    "dependency_reference.json": {
+     "bytes": 36647,
+     "sha256": "3ad73bf82afce218750164ffc0a2da2f460b40966a40fe544beac0d3a403e25b"
+    },
+    "difficulty_evidence.json": {
+     "bytes": 2093934,
+     "sha256": "19f15d36e8db433a96dfd66fe6141c33055346c5f1c610c9306da58d0da4de5d"
+    },
+    "marking_patterns.json": {
+     "bytes": 1196,
+     "sha256": "09be91a870dfad610b3fb4e8487b4a5926da5b416e05615c50c089d294284e44"
+    },
+    "misconception_evidence.json": {
+     "bytes": 294870,
+     "sha256": "05b65e592164a9a58e5405e3046b215afdd0770b9f56d7a3d3808c913e92b34b"
+    },
+    "misconception_patterns.json": {
+     "bytes": 62284,
+     "sha256": "5087c2e3b3c0eadda4668b77319bae9872e443f54bfb9ad3143e96b02326bce0"
+    },
+    "papers.json": {
+     "bytes": 189812,
+     "sha256": "09f4fae7ba5f0a867895a6b90e3511f2934df759c1a79a617453dc8ea0946abf"
+    },
+    "questions.json": {
+     "bytes": 14332656,
+     "sha256": "aff7c82e21187fe2a98cc1a267c018411fd646fd3714ff7acb9ac629014bf118"
+    },
+    "similarity_index.json": {
+     "bytes": 4735079,
+     "sha256": "0f067db8e2c1cd790c76d0c61d366b4073b920aba994f85dc810af37406fb9b8"
+    },
+    "visual_priors.json": {
+     "bytes": 42986,
+     "sha256": "7de5c83db256b1b675a8e93ed9d00e5974addf13978cc938aa1c9b56bf09cd65"
+    }
+   },
+   "generator": {
+    "code_sha256": {
+     "build_all.py": "124701ed0ee44e51a7d16286a48929237e1488af58eb9b8f7188026b0dd5214e",
+     "common.py": "2cec4906f0b354ff9220c361cf49f960272ba8527fa110851dd6a347de4752a6",
+     "corpus.py": "bb04c1ed92563a6917281ddae3409550f86c2df39dbe205220a38e5ef941214d",
+     "curriculum.py": "3afa49eca7b81df440d5cd82d2809dcef93e238d8a2ae5feed3542e06dc12695",
+     "dep_lr.py": "79789fa2d082d9b8c5f4e0b6248d5ea35dba8fbfe107d453986f75c020d97108",
+     "dep_reference.py": "25bd0911890cf04508f62ee0fff76c7725ba9ad5167d450d39a1eed9d29e3ce9",
+     "knowledge.py": "e0ca891b3676bfc27cb148b9865245979121d8f91c13f2a45d6a5b8d06151630",
+     "reports.py": "1006a969917e007ef70a95fdbfc496e5ad035c6f9d03c569e31e626899232c36",
+     "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
+     "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851",
+     "vocab.py": "c452c2b68428c51f2361ee6b83be132e977e12bc483a0a94ba2c8870ac861541"
+    }
+   },
+   "blueprint": {
+    "curriculum_era": "sd2023",
+    "evidence": "derived from Dev parse features (titan-rules-v1); area shares from TITAN classifier topics",
+    "exam": "2",
+    "id": "bp:MM:E2:vcaa_official:sd2023",
+    "metrics": {
+     "aos_mark_share": {
+      "VCE.MM.U34.AOS1": {
+       "ci95_mean": [
+        0.2458,
+        0.3187
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 0.3625,
+       "mean": 0.2812,
+       "median": 0.2625,
+       "min": 0.225,
+       "n": 6,
+       "q1": 0.2375,
+       "q3": 0.3125,
+       "sd": 0.0511
+      },
+      "VCE.MM.U34.AOS2": {
+       "ci95_mean": [
+        0.0854,
+        0.1333
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 0.15,
+       "mean": 0.1104,
+       "median": 0.1125,
+       "min": 0.0625,
+       "n": 6,
+       "q1": 0.075,
+       "q3": 0.1375,
+       "sd": 0.0348
+      },
+      "VCE.MM.U34.AOS3": {
+       "ci95_mean": [
+        0.3354,
+        0.4354
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 0.4625,
+       "mean": 0.3875,
+       "median": 0.3625,
+       "min": 0.3,
+       "n": 6,
+       "q1": 0.3125,
+       "q3": 0.45,
+       "sd": 0.072
+      },
+      "VCE.MM.U34.AOS4": {
+       "ci95_mean": [
+        0.1958,
+        0.2458
+       ],
+       "ci_method": "bootstrap over papers (papers are the resampling unit)",
+       "max": 0.2625,
+       "mean": 0.2208,
+       "median": 0.2,
+       "min": 0.1875,
+       "n": 6,
+       "q1": 0.1875,
+       "q3": 0.2625,
+       "sd": 0.0351
+      }
+     },
+     "cr_leaf_parts": {
+      "ci95_mean": [
+       36.3333,
+       38.6667
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 40,
+      "mean": 37.5,
+      "median": 37,
+      "min": 35,
+      "n": 6,
+      "q1": 37,
+      "q3": 38,
+      "sd": 1.6432
+     },
+     "cr_mean_longest_dependency_chain": {
+      "ci95_mean": [
+       0.3833,
+       1.0
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 1.4,
+      "mean": 0.6833,
+      "median": 0.5,
+      "min": 0.2,
+      "n": 6,
+      "q1": 0.4,
+      "q3": 1.0,
+      "sd": 0.4401
+     },
+     "cr_mean_marks_per_question": {
+      "ci95_mean": [
+       12.0,
+       14.0
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 15.0,
+      "mean": 13.0,
+      "median": 12.0,
+      "min": 12.0,
+      "n": 6,
+      "q1": 12.0,
+      "q3": 15.0,
+      "sd": 1.5492
+     },
+     "cr_questions": {
+      "ci95_mean": [
+       4.3333,
+       5.0
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 5,
+      "mean": 4.6667,
+      "median": 5,
+      "min": 4,
+      "n": 6,
+      "q1": 4,
+      "q3": 5,
+      "sd": 0.5164
+     },
+     "cr_share_with_explicit_dependency": {
+      "ci95_mean": [
+       0.45,
+       0.85
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 1.0,
+      "mean": 0.65,
+      "median": 0.5,
+      "min": 0.4,
+      "n": 6,
+      "q1": 0.4,
+      "q3": 1.0,
+      "sd": 0.2811
+     },
+     "mark_share_context": {
+      "ci95_mean": [
+       0.3708,
+       0.475
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 0.5,
+      "mean": 0.4229,
+      "median": 0.425,
+      "min": 0.3125,
+      "n": 6,
+      "q1": 0.375,
+      "q3": 0.5,
+      "sd": 0.0726
+     },
+     "mark_share_cross_aos": {
+      "ci95_mean": [
+       0.625,
+       0.8
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 0.8125,
+      "mean": 0.7375,
+      "median": 0.775,
+      "min": 0.4625,
+      "n": 6,
+      "q1": 0.775,
+      "q3": 0.8,
+      "sd": 0.1356
+     },
+     "mark_share_modelling": {
+      "ci95_mean": [
+       0.3083,
+       0.4479
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 0.4875,
+      "mean": 0.3792,
+      "median": 0.3625,
+      "min": 0.2375,
+      "n": 6,
+      "q1": 0.3,
+      "q3": 0.475,
+      "sd": 0.0986
+     },
+     "mark_share_multi_step": {
+      "ci95_mean": [
+       0.2,
+       0.4438
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 0.5625,
+      "mean": 0.3208,
+      "median": 0.275,
+      "min": 0.1375,
+      "n": 6,
+      "q1": 0.15,
+      "q3": 0.4625,
+      "sd": 0.1695
+     },
+     "mark_share_parameter": {
+      "ci95_mean": [
+       0.55,
+       0.7687
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 0.8375,
+      "mean": 0.6583,
+      "median": 0.6375,
+      "min": 0.4625,
+      "n": 6,
+      "q1": 0.525,
+      "q3": 0.825,
+      "sd": 0.1526
+     },
+     "mark_share_reasoning": {
+      "ci95_mean": [
+       0.3958,
+       0.6375
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 0.75,
+      "mean": 0.5208,
+      "median": 0.5,
+      "min": 0.2875,
+      "n": 6,
+      "q1": 0.375,
+      "q3": 0.6125,
+      "sd": 0.1693
+     },
+     "mark_share_representation_transfer": {
+      "ci95_mean": [
+       0.4458,
+       0.6458
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 0.75,
+      "mean": 0.5521,
+      "median": 0.575,
+      "min": 0.3375,
+      "n": 6,
+      "q1": 0.4625,
+      "q3": 0.6,
+      "sd": 0.1395
+     },
+     "mark_share_with_figure": {
+      "ci95_mean": [
+       0.4083,
+       0.7417
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 0.8125,
+      "mean": 0.5896,
+      "median": 0.6,
+      "min": 0.175,
+      "n": 6,
+      "q1": 0.5125,
+      "q3": 0.8125,
+      "sd": 0.236
+     },
+     "mc_questions": {
+      "ci95_mean": [
+       20.0,
+       20.0
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 20,
+      "mean": 20.0,
+      "median": 20,
+      "min": 20,
+      "n": 6,
+      "q1": 20,
+      "q3": 20,
+      "sd": 0.0
+     },
+     "mean_observed_facility": {
+      "ci95_mean": [
+       0.4799,
+       0.566
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 0.5659636363636363,
+      "mean": 0.5258,
+      "median": 0.5317316666666667,
+      "min": 0.47985263157894736,
+      "n": 3,
+      "q1": 0.47985263157894736,
+      "q3": 0.5659636363636363,
+      "sd": 0.0434
+     },
+     "position_aos_marks_pooled": {
+      "first": {
+       "VCE.MM.U34.AOS1": 91,
+       "VCE.MM.U34.AOS2": 29,
+       "VCE.MM.U34.AOS3": 46,
+       "VCE.MM.U34.AOS4": 29
+      },
+      "last": {
+       "VCE.MM.U34.AOS1": 66,
+       "VCE.MM.U34.AOS3": 27,
+       "VCE.MM.U34.AOS4": 40
+      },
+      "middle": {
+       "VCE.MM.U34.AOS1": 24,
+       "VCE.MM.U34.AOS2": 14,
+       "VCE.MM.U34.AOS3": 73,
+       "VCE.MM.U34.AOS4": 41
+      }
+     },
+     "questions": {
+      "ci95_mean": [
+       24.3333,
+       25.0
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 25,
+      "mean": 24.6667,
+      "median": 25,
+      "min": 24,
+      "n": 6,
+      "q1": 24,
+      "q3": 25,
+      "sd": 0.5164
+     },
+     "total_marks": {
+      "ci95_mean": [
+       80.0,
+       80.0
+      ],
+      "ci_method": "bootstrap over papers (papers are the resampling unit)",
+      "max": 80,
+      "mean": 80.0,
+      "median": 80,
+      "min": 80,
+      "n": 6,
+      "q1": 80,
+      "q3": 80,
+      "sd": 0.0
+     }
+    },
+    "missing_rate": 0.0,
+    "official_constraints": {
+     "format": "Section A 20 MC x 1 mark; Section B 60 marks short/extended, multi-stage of increasing complexity",
+     "outcomes": "all outcomes, emphasis on Outcome 2",
+     "technology": "CAS assumed",
+     "total_marks": 80,
+     "writing_minutes": 120
+    },
+    "papers_complete": 6,
+    "papers_in_stratum": 6,
+    "source_stratum": "vcaa_official",
+    "subject": "MM"
+   }
+  },
+  "missing": [],
+  "provenance": {
+   "manifest": "tki-6a8ea31066886d26",
+   "sources": []
+  },
+  "read_only": true,
+  "contract_version": "titan-ki/1.0 (served alongside titan-exam-intelligence/v1)",
+  "source": {
+   "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
+   "branch": "feature/titan-exam-intelligence",
+   "code_sha256": {
+    "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
+    "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
+   },
+   "code_matches_pinned_commit": true,
+   "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
+  },
+  "scope": {},
+  "data_quality": {
+   "labels": {},
+   "human_confirmed": false,
+   "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+   "flags": [
+    "v1.0 capability: labels carry the measured quality listed in get_provenance"
+   ]
+  }
+ }
+}

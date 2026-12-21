@@ -1,0 +1,167 @@
+{
+ "calls_logged": 35,
+ "olympus_commit": "d6f5584",
+ "olympus_protocol_pin": {
+  "data": "see ki_protocol.json",
+  "titan": "c0a6d3e1ebc04c6b339612ffa1946b33e23f4a43"
+ },
+ "steps": {
+  "acquire_v1_0": {
+   "areas_exam2": {
+    "VCE.MM.U34.AOS1": "Functions, relations and graphs",
+    "VCE.MM.U34.AOS2": "Algebra, number and structure",
+    "VCE.MM.U34.AOS3": "Calculus",
+    "VCE.MM.U34.AOS4": "Data analysis, probability and statistics"
+   },
+   "blueprint_total_marks": {
+    "1": 40.0,
+    "2": 80.0
+   },
+   "exams": [
+    "1",
+    "2"
+   ],
+   "ok": true
+  },
+  "contract_v1": {
+   "check_blueprint_conformance": [
+    {
+     "exam": "1",
+     "paper": "dbc50403c7c7",
+     "sitting": "main",
+     "verdict": "within_real_paper_variation",
+     "year": 2023
+    },
+    {
+     "exam": "1",
+     "paper": "d23a09f61e4c",
+     "sitting": "nht",
+     "verdict": "within_real_paper_variation",
+     "year": 2023
+    },
+    {
+     "exam": "1",
+     "paper": "7a4ef92b8c4d",
+     "sitting": "main",
+     "verdict": "within_real_paper_variation",
+     "year": 2024
+    },
+    {
+     "exam": "1",
+     "paper": "538ef5971314",
+     "sitting": "nht",
+     "verdict": "within_real_paper_variation",
+     "year": 2024
+    },
+    {
+     "exam": "1",
+     "paper": "ff9f37e27e57",
+     "sitting": "main",
+     "verdict": "within_real_paper_variation",
+     "year": 2025
+    },
+    {
+     "exam": "1",
+     "paper": "f9eace129a6f",
+     "sitting": "nht",
+     "verdict": "within_real_paper_variation",
+     "year": 2026
+    },
+    {
+     "exam": "2",
+     "paper": "14413c19382d",
+     "sitting": "main",
+     "verdict": "within_real_paper_variation",
+     "year": 2023
+    },
+    {
+     "exam": "2",
+     "paper": "ad7ac2359916",
+     "sitting": "nht",
+     "verdict": "within_real_paper_variation",
+     "year": 2023
+    },
+    {
+     "exam": "2",
+     "paper": "1449adba0a54",
+     "sitting": "main",
+     "verdict": "within_real_paper_variation",
+     "year": 2024
+    },
+    {
+     "exam": "2",
+     "paper": "940c32f4e23f",
+     "sitting": "nht",
+     "verdict": "within_real_paper_variation",
+     "year": 2024
+    },
+    {
+     "exam": "2",
+     "paper": "c444350da379",
+     "sitting": "main",
+     "verdict": "within_real_paper_variation",
+     "year": 2025
+    },
+    {
+     "exam": "2",
+     "paper": "a3d9b0627b4e",
+     "sitting": "nht",
+     "verdict": "within_real_paper_variation",
+     "year": 2026
+    }
+   ],
+   "check_originality_risk": {
+    "level": "none",
+    "ok": true,
+    "risk": "low"
+   },
+   "get_curriculum": {
+    "contract": "titan-exam-intelligence/v1",
+    "missing": 2,
+    "ok": true,
+    "status": "ok"
+   },
+   "get_difficulty_evidence": {
+    "contract": "titan-exam-intelligence/v1",
+    "missing": 3,
+    "ok": true,
+    "status": "ok"
+   },
+   "get_exam_blueprint1": {
+    "contract": "titan-exam-intelligence/v1",
+    "missing": 1,
+    "ok": true,
+    "status": "ok"
+   },
+   "get_exam_blueprint2": {
+    "contract": "titan-exam-intelligence/v1",
+    "missing": 1,
+    "ok": true,
+    "status": "ok"
+   },
+   "get_exam_spec": {
+    "contract": "titan-exam-intelligence/v1",
+    "missing": 0,
+    "ok": true,
+    "status": "ok"
+   },
+   "get_question_design_priors2": {
+    "contract": "titan-exam-intelligence/v1",
+    "missing": 0,
+    "ok": true,
+    "status": "ok"
+   }
+  }
+ },
+ "titan_data_version": "tki-6a8ea31066886d26",
+ "titan_source": {
+  "branch": "feature/titan-exam-intelligence",
+  "code_matches_pinned_commit": true,
+  "code_sha256": {
+   "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
+   "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
+  },
+  "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
+  "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
+ }
+}

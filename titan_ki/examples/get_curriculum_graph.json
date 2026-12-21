@@ -1,0 +1,1685 @@
+{
+ "request": {
+  "subject": "MM",
+  "unit": "U34",
+  "dependencies_of": "VCE.MM.U34.AOS3.C03",
+  "include_profile": true
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.1.0",
+  "data_version": "tki-6a8ea31066886d26",
+  "data_class": "real_derived",
+  "capability": "get_curriculum_graph",
+  "request": {
+   "subject": "MM",
+   "unit": "U34",
+   "dependencies_of": "VCE.MM.U34.AOS3.C03",
+   "include_profile": true
+  },
+  "status": "ok",
+  "result": {
+   "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+   "nodes": {
+    "VCE.MM.U34": {
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "id": "VCE.MM.U34",
+     "name": "Units 3 and 4: Mathematical Methods",
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1978,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "unit",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS1": {
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "id": "VCE.MM.U34.AOS1",
+     "name": "Functions, relations and graphs",
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1984,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "area_of_study",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS1.C01": {
+     "area_of_study": "VCE.MM.U34.AOS1",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS1.C01",
+     "level": 1,
+     "math_objects": [
+      "polynomial"
+     ],
+     "name": "graphs of polynomial functions and their key features",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1987,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS1.C02": {
+     "area_of_study": "VCE.MM.U34.AOS1",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS1.C02",
+     "level": 1,
+     "math_objects": [
+      "circular",
+      "exponential",
+      "logarithmic",
+      "... 1 more"
+     ],
+     "name": "graphs of the following functions: power functions, ; exponential …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1988,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS1.C03": {
+     "area_of_study": "VCE.MM.U34.AOS1",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS1.C03",
+     "level": 1,
+     "math_objects": [
+      "transformation"
+     ],
+     "name": "transformation from to , where and , , and …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1989,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS1.C04": {
+     "area_of_study": "VCE.MM.U34.AOS1",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS1.C04",
+     "level": 1,
+     "math_objects": [
+      "transformation"
+     ],
+     "name": "the relation between the graph of an original function …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1990,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS1.C05": {
+     "area_of_study": "VCE.MM.U34.AOS1",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS1.C05",
+     "level": 1,
+     "math_objects": [
+      "composite"
+     ],
+     "name": "graphs of sum, difference, product and composite functions involving …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1991,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS1.C06": {
+     "area_of_study": "VCE.MM.U34.AOS1",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS1.C06",
+     "level": 1,
+     "math_objects": [
+      "exponential",
+      "logarithmic",
+      "piecewise",
+      "... 2 more"
+     ],
+     "name": "modelling of practical situations using polynomial, power, circular, exponential …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1992,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS2": {
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "id": "VCE.MM.U34.AOS2",
+     "name": "Algebra, number and structure",
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1994,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "area_of_study",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS2.C01": {
+     "area_of_study": "VCE.MM.U34.AOS2",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS2.C01",
+     "level": 1,
+     "math_objects": [
+      "equation_solving",
+      "polynomial"
+     ],
+     "name": "solution of polynomial equations with real coefficients of degree …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1997,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS2.C02": {
+     "area_of_study": "VCE.MM.U34.AOS2",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS2.C02",
+     "level": 1,
+     "math_objects": [
+      "equation_solving",
+      "exponential",
+      "inverse_function",
+      "... 2 more"
+     ],
+     "name": "functions and their inverses, including conditions for the existence …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1998,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS2.C03": {
+     "area_of_study": "VCE.MM.U34.AOS2",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS2.C03",
+     "level": 1,
+     "math_objects": [
+      "composite"
+     ],
+     "name": "composition of functions, where composite g, f∘g, is defined …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1999,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS2.C04": {
+     "area_of_study": "VCE.MM.U34.AOS2",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS2.C04",
+     "level": 1,
+     "math_objects": [
+      "equation_solving"
+     ],
+     "name": "solution of equations of the form over a specified …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2000,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS2.C05": {
+     "area_of_study": "VCE.MM.U34.AOS2",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS2.C05",
+     "level": 1,
+     "math_objects": [
+      "equation_solving"
+     ],
+     "name": "solution of literal equations and general solution of equations …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2001,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS2.C06": {
+     "area_of_study": "VCE.MM.U34.AOS2",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS2.C06",
+     "level": 1,
+     "math_objects": [
+      "equation_solving"
+     ],
+     "name": "solution of simple systems of simultaneous linear equations, including …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2002,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS3": {
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "id": "VCE.MM.U34.AOS3",
+     "name": "Calculus",
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2004,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "area_of_study",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS3.C01": {
+     "area_of_study": "VCE.MM.U34.AOS3",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS3.C01",
+     "level": 1,
+     "math_objects": [
+      "antiderivative_integral",
+      "derivative"
+     ],
+     "name": "deducing the graph of the derivative function from the …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2007,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS3.C02": {
+     "area_of_study": "VCE.MM.U34.AOS3",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS3.C02",
+     "level": 1,
+     "math_objects": [
+      "circular",
+      "derivative",
+      "expectation_variance",
+      "... 1 more"
+     ],
+     "name": "derivatives of xn for , ex, loge(x), sin(x), cosx …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2008,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS3.C03": {
+     "area_of_study": "VCE.MM.U34.AOS3",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS3.C03",
+     "level": 1,
+     "math_objects": [
+      "derivative",
+      "exponential",
+      "logarithmic",
+      "... 3 more"
+     ],
+     "name": "derivatives of , , and (f∘g)(x) where and are …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2009,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS3.C04": {
+     "area_of_study": "VCE.MM.U34.AOS3",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS3.C04",
+     "level": 1,
+     "math_objects": [
+      "derivative"
+     ],
+     "name": "application of differentiation to graph sketching and identification of …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2010,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS3.C05": {
+     "area_of_study": "VCE.MM.U34.AOS3",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS3.C05",
+     "level": 1,
+     "math_objects": [
+      "optimisation"
+     ],
+     "name": "identification of local maximum/minimum values over an interval and …",
+     "operations": [
+      "optimise"
+     ],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2011,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS3.C06": {
+     "area_of_study": "VCE.MM.U34.AOS3",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS3.C06",
+     "level": 1,
+     "math_objects": [
+      "antiderivative_integral",
+      "derivative",
+      "polynomial"
+     ],
+     "name": "anti-derivatives of polynomial functions and functions of the form …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2012,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS3.C07": {
+     "area_of_study": "VCE.MM.U34.AOS3",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS3.C07",
+     "level": 1,
+     "math_objects": [
+      "antiderivative_integral"
+     ],
+     "name": "informal consideration of the definite integral as a limiting …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2013,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS3.C08": {
+     "area_of_study": "VCE.MM.U34.AOS3",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS3.C08",
+     "level": 1,
+     "math_objects": [
+      "antiderivative_integral",
+      "derivative"
+     ],
+     "name": "anti-differentiation by recognition that implies and informal treatment of …",
+     "operations": [
+      "integrate"
+     ],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2014,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS3.C09": {
+     "area_of_study": "VCE.MM.U34.AOS3",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS3.C09",
+     "level": 1,
+     "math_objects": [
+      "antiderivative_integral",
+      "derivative"
+     ],
+     "name": "properties of anti-derivatives and definite integrals",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2015,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS3.C10": {
+     "area_of_study": "VCE.MM.U34.AOS3",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS3.C10",
+     "level": 1,
+     "math_objects": [
+      "antiderivative_integral",
+      "average_value",
+      "derivative"
+     ],
+     "name": "application of integration to problems involving finding a function …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2016,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS4": {
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "id": "VCE.MM.U34.AOS4",
+     "name": "Data analysis, probability and statistics",
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2018,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "area_of_study",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS4.C01": {
+     "area_of_study": "VCE.MM.U34.AOS4",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS4.C01",
+     "level": 1,
+     "math_objects": [
+      "continuous_rv"
+     ],
+     "name": "random variables, including the concept of a random variable …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2021,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS4.C02": {
+     "area_of_study": "VCE.MM.U34.AOS4",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS4.C02",
+     "level": 1,
+     "math_objects": [
+      "discrete_rv"
+     ],
+     "name": "discrete random variables",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2022,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "VCE.MM.U34.AOS4.C03": {
+     "area_of_study": "VCE.MM.U34.AOS4",
+     "confidence": "high",
+     "curriculum_version": "vcaa-mathematics-sd-2023-2027",
+     "evidence": "official-structure",
+     "group": null,
+     "id": "VCE.MM.U34.AOS4.C03",
+     "level": 2,
+     "math_objects": [
+      "discrete_rv"
+     ],
+     "name": "specification of probability distributions for discrete random variables using …",
+     "operations": [],
+     "source": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 2023,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+     },
+     "subject": "MM",
+     "type": "content",
+     "unit": "U34"
+    },
+    "...": "92 more keys"
+   },
+   "edges": [
+    [
+     "VCE.MM.U34",
+     "contains",
+     "VCE.MM.U34.AOS1"
+    ],
+    [
+     "VCE.MM.U34.AOS1",
+     "contains",
+     "VCE.MM.U34.AOS1.C01"
+    ],
+    [
+     "VCE.MM.U34.AOS1",
+     "contains",
+     "VCE.MM.U34.AOS1.C02"
+    ],
+    "... 118 more"
+   ],
+   "historical_profile": {
+    "VCE.MM.U34.AOS1.C01": {
+     "by_stratum": {
+      "commercial_trial": 221,
+      "school_or_teacher": 9,
+      "unknown": 2,
+      "vcaa_official": 39
+     },
+     "co_assessed_objects": [
+      [
+       "polynomial",
+       271
+      ],
+      [
+       "derivative",
+       66
+      ],
+      [
+       "power_function",
+       47
+      ],
+      "... 5 more"
+     ],
+     "marks": 786,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 148,
+     "question_types": {
+      "extended response": 56,
+      "multiple choice": 191,
+      "short answer": 24
+     },
+     "questions": 271
+    },
+    "VCE.MM.U34.AOS1.C02": {
+     "by_stratum": {
+      "commercial_trial": 526,
+      "school_or_teacher": 16,
+      "unknown": 5,
+      "vcaa_official": 79
+     },
+     "co_assessed_objects": [
+      [
+       "circular",
+       338
+      ],
+      [
+       "power_function",
+       186
+      ],
+      [
+       "logarithmic",
+       150
+      ],
+      "... 5 more"
+     ],
+     "marks": 3695,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 236,
+     "question_types": {
+      "extended response": 199,
+      "multiple choice": 365,
+      "short answer": 62
+     },
+     "questions": 626
+    },
+    "VCE.MM.U34.AOS1.C04": {
+     "by_stratum": {
+      "commercial_trial": 151,
+      "school_or_teacher": 3,
+      "unknown": 2,
+      "vcaa_official": 20
+     },
+     "co_assessed_objects": [
+      [
+       "transformation",
+       176
+      ],
+      [
+       "circular",
+       54
+      ],
+      [
+       "power_function",
+       35
+      ],
+      "... 5 more"
+     ],
+     "marks": 660,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 131,
+     "question_types": {
+      "extended response": 52,
+      "multiple choice": 110,
+      "short answer": 14
+     },
+     "questions": 176
+    },
+    "VCE.MM.U34.AOS1.C05": {
+     "by_stratum": {
+      "commercial_trial": 46,
+      "school_or_teacher": 2,
+      "vcaa_official": 12
+     },
+     "co_assessed_objects": [
+      [
+       "composite",
+       60
+      ],
+      [
+       "polynomial",
+       29
+      ],
+      [
+       "power_function",
+       19
+      ],
+      "... 5 more"
+     ],
+     "marks": 194,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 57,
+     "question_types": {
+      "extended response": 20,
+      "multiple choice": 29,
+      "short answer": 11
+     },
+     "questions": 60
+    },
+    "VCE.MM.U34.AOS1.C06": {
+     "by_stratum": {
+      "commercial_trial": 95,
+      "school_or_teacher": 1,
+      "vcaa_official": 16
+     },
+     "co_assessed_objects": [
+      [
+       "polynomial",
+       83
+      ],
+      [
+       "transformation",
+       69
+      ],
+      [
+       "exponential",
+       42
+      ],
+      "... 5 more"
+     ],
+     "marks": 780,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 91,
+     "question_types": {
+      "extended response": 64,
+      "multiple choice": 40,
+      "short answer": 8
+     },
+     "questions": 112
+    },
+    "VCE.MM.U34.AOS2.C01": {
+     "by_stratum": {
+      "commercial_trial": 92,
+      "school_or_teacher": 6,
+      "unknown": 3,
+      "vcaa_official": 20
+     },
+     "co_assessed_objects": [
+      [
+       "polynomial",
+       121
+      ],
+      [
+       "equation_solving",
+       42
+      ],
+      [
+       "inverse_function",
+       21
+      ],
+      "... 5 more"
+     ],
+     "marks": 375,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 90,
+     "question_types": {
+      "extended response": 24,
+      "multiple choice": 76,
+      "short answer": 21
+     },
+     "questions": 121
+    },
+    "VCE.MM.U34.AOS2.C02": {
+     "by_stratum": {
+      "commercial_trial": 132,
+      "school_or_teacher": 3,
+      "vcaa_official": 19
+     },
+     "co_assessed_objects": [
+      [
+       "inverse_function",
+       103
+      ],
+      [
+       "power_function",
+       68
+      ],
+      [
+       "logarithmic",
+       57
+      ],
+      "... 5 more"
+     ],
+     "marks": 362,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 124,
+     "question_types": {
+      "extended response": 15,
+      "multiple choice": 110,
+      "short answer": 29
+     },
+     "questions": 154
+    },
+    "VCE.MM.U34.AOS2.C03": {
+     "by_stratum": {
+      "commercial_trial": 2
+     },
+     "co_assessed_objects": [
+      [
+       "composite",
+       2
+      ],
+      [
+       "circular",
+       1
+      ],
+      [
+       "derivative",
+       1
+      ],
+      "... 1 more"
+     ],
+     "marks": 3,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 2,
+     "question_types": {
+      "multiple choice": 1,
+      "short answer": 1
+     },
+     "questions": 2
+    },
+    "VCE.MM.U34.AOS2.C06": {
+     "by_stratum": {
+      "commercial_trial": 205,
+      "school_or_teacher": 7,
+      "unknown": 3,
+      "vcaa_official": 31
+     },
+     "co_assessed_objects": [
+      [
+       "equation_solving",
+       246
+      ],
+      [
+       "circular",
+       93
+      ],
+      [
+       "logarithmic",
+       28
+      ],
+      "... 5 more"
+     ],
+     "marks": 569,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 180,
+     "question_types": {
+      "extended response": 18,
+      "multiple choice": 129,
+      "short answer": 99
+     },
+     "questions": 246
+    },
+    "VCE.MM.U34.AOS3.C02": {
+     "by_stratum": {
+      "commercial_trial": 106,
+      "school_or_teacher": 5,
+      "vcaa_official": 19
+     },
+     "co_assessed_objects": [
+      [
+       "circular",
+       105
+      ],
+      [
+       "derivative",
+       81
+      ],
+      [
+       "logarithmic",
+       60
+      ],
+      "... 5 more"
+     ],
+     "marks": 445,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 100,
+     "question_types": {
+      "extended response": 31,
+      "multiple choice": 66,
+      "short answer": 33
+     },
+     "questions": 130
+    },
+    "VCE.MM.U34.AOS3.C03": {
+     "by_stratum": {
+      "commercial_trial": 133,
+      "school_or_teacher": 6,
+      "unknown": 1,
+      "vcaa_official": 27
+     },
+     "co_assessed_objects": [
+      [
+       "derivative",
+       112
+      ],
+      [
+       "polynomial",
+       107
+      ],
+      [
+       "power_function",
+       107
+      ],
+      "... 5 more"
+     ],
+     "marks": 690,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 126,
+     "question_types": {
+      "extended response": 46,
+      "multiple choice": 79,
+      "short answer": 42
+     },
+     "questions": 167
+    },
+    "VCE.MM.U34.AOS3.C04": {
+     "by_stratum": {
+      "commercial_trial": 187,
+      "school_or_teacher": 4,
+      "unknown": 1,
+      "vcaa_official": 31
+     },
+     "co_assessed_objects": [
+      [
+       "derivative",
+       223
+      ],
+      [
+       "exponential",
+       32
+      ],
+      [
+       "power_function",
+       31
+      ],
+      "... 5 more"
+     ],
+     "marks": 421,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 141,
+     "question_types": {
+      "extended response": 17,
+      "multiple choice": 173,
+      "short answer": 33
+     },
+     "questions": 223
+    },
+    "VCE.MM.U34.AOS3.C05": {
+     "by_stratum": {
+      "commercial_trial": 114,
+      "school_or_teacher": 3,
+      "unknown": 1,
+      "vcaa_official": 21
+     },
+     "co_assessed_objects": [
+      [
+       "optimisation",
+       139
+      ],
+      [
+       "polynomial",
+       35
+      ],
+      [
+       "derivative",
+       35
+      ],
+      "... 5 more"
+     ],
+     "marks": 598,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 107,
+     "question_types": {
+      "extended response": 42,
+      "multiple choice": 81,
+      "short answer": 16
+     },
+     "questions": 139
+    },
+    "VCE.MM.U34.AOS3.C06": {
+     "by_stratum": {
+      "commercial_trial": 231,
+      "school_or_teacher": 10,
+      "unknown": 4,
+      "vcaa_official": 41
+     },
+     "co_assessed_objects": [
+      [
+       "polynomial",
+       286
+      ],
+      [
+       "derivative",
+       217
+      ],
+      [
+       "antiderivative_integral",
+       103
+      ],
+      "... 5 more"
+     ],
+     "marks": 1078,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 151,
+     "question_types": {
+      "extended response": 77,
+      "multiple choice": 156,
+      "short answer": 53
+     },
+     "questions": 286
+    },
+    "VCE.MM.U34.AOS3.C07": {
+     "by_stratum": {
+      "commercial_trial": 196,
+      "school_or_teacher": 2,
+      "vcaa_official": 25
+     },
+     "co_assessed_objects": [
+      [
+       "antiderivative_integral",
+       223
+      ],
+      [
+       "circular",
+       33
+      ],
+      [
+       "logarithmic",
+       33
+      ],
+      "... 5 more"
+     ],
+     "marks": 485,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 140,
+     "question_types": {
+      "extended response": 30,
+      "multiple choice": 173,
+      "short answer": 20
+     },
+     "questions": 223
+    },
+    "VCE.MM.U34.AOS3.C09": {
+     "by_stratum": {
+      "commercial_trial": 79,
+      "school_or_teacher": 3,
+      "vcaa_official": 17
+     },
+     "co_assessed_objects": [
+      [
+       "antiderivative_integral",
+       99
+      ],
+      [
+       "derivative",
+       99
+      ],
+      [
+       "circular",
+       28
+      ],
+      "... 5 more"
+     ],
+     "marks": 532,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 88,
+     "question_types": {
+      "extended response": 44,
+      "multiple choice": 33,
+      "short answer": 22
+     },
+     "questions": 99
+    },
+    "VCE.MM.U34.AOS3.C10": {
+     "by_stratum": {
+      "commercial_trial": 117,
+      "school_or_teacher": 2,
+      "unknown": 1,
+      "vcaa_official": 21
+     },
+     "co_assessed_objects": [
+      [
+       "average_value",
+       141
+      ],
+      [
+       "derivative",
+       82
+      ],
+      [
+       "circular",
+       43
+      ],
+      "... 5 more"
+     ],
+     "marks": 483,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 113,
+     "question_types": {
+      "extended response": 35,
+      "multiple choice": 96,
+      "short answer": 10
+     },
+     "questions": 141
+    },
+    "VCE.MM.U34.AOS4.C04": {
+     "by_stratum": {
+      "commercial_trial": 41,
+      "vcaa_official": 9
+     },
+     "co_assessed_objects": [
+      [
+       "discrete_rv",
+       50
+      ],
+      [
+       "expectation_variance",
+       50
+      ],
+      [
+       "polynomial",
+       6
+      ],
+      "... 5 more"
+     ],
+     "marks": 114,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 49,
+     "question_types": {
+      "extended response": 12,
+      "multiple choice": 31,
+      "short answer": 7
+     },
+     "questions": 50
+    },
+    "VCE.MM.U34.AOS4.C05": {
+     "by_stratum": {
+      "commercial_trial": 11,
+      "vcaa_official": 3
+     },
+     "co_assessed_objects": [
+      [
+       "binomial",
+       14
+      ],
+      [
+       "discrete_rv",
+       14
+      ],
+      [
+       "expectation_variance",
+       7
+      ],
+      "... 1 more"
+     ],
+     "marks": 18,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 14,
+     "question_types": {
+      "multiple choice": 12,
+      "short answer": 2
+     },
+     "questions": 14
+    },
+    "VCE.MM.U34.AOS4.C06": {
+     "by_stratum": {
+      "commercial_trial": 21,
+      "school_or_teacher": 1,
+      "vcaa_official": 2
+     },
+     "co_assessed_objects": [
+      [
+       "discrete_rv",
+       24
+      ],
+      [
+       "polynomial",
+       5
+      ],
+      [
+       "data_statistics",
+       4
+      ],
+      "... 1 more"
+     ],
+     "marks": 33,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 22,
+     "question_types": {
+      "extended response": 1,
+      "multiple choice": 21,
+      "short answer": 2
+     },
+     "questions": 24
+    },
+    "VCE.MM.U34.AOS4.C11": {
+     "by_stratum": {
+      "commercial_trial": 45,
+      "school_or_teacher": 1,
+      "vcaa_official": 9
+     },
+     "co_assessed_objects": [
+      [
+       "continuous_rv",
+       55
+      ],
+      [
+       "expectation_variance",
+       55
+      ],
+      [
+       "piecewise",
+       37
+      ],
+      "... 5 more"
+     ],
+     "marks": 270,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 53,
+     "question_types": {
+      "extended response": 26,
+      "multiple choice": 22,
+      "short answer": 7
+     },
+     "questions": 55
+    },
+    "VCE.MM.U34.AOS4.C12": {
+     "by_stratum": {
+      "commercial_trial": 40,
+      "vcaa_official": 5
+     },
+     "co_assessed_objects": [
+      [
+       "continuous_rv",
+       45
+      ],
+      [
+       "normal_distribution",
+       45
+      ],
+      [
+       "expectation_variance",
+       43
+      ],
+      "... 5 more"
+     ],
+     "marks": 385,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 44,
+     "question_types": {
+      "extended response": 23,
+      "multiple choice": 19,
+      "short answer": 3
+     },
+     "questions": 45
+    },
+    "VCE.MM.U34.AOS4.C13": {
+     "by_stratum": {
+      "commercial_trial": 82,
+      "school_or_teacher": 2,
+      "vcaa_official": 11
+     },
+     "co_assessed_objects": [
+      [
+       "continuous_rv",
+       95
+      ],
+      [
+       "piecewise",
+       60
+      ],
+      [
+       "circular",
+       19
+      ],
+      "... 5 more"
+     ],
+     "marks": 367,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 88,
+     "question_types": {
+      "extended response": 26,
+      "multiple choice": 55,
+      "short answer": 14
+     },
+     "questions": 95
+    },
+    "VCE.MM.U34.AOS4.C14": {
+     "by_stratum": {
+      "commercial_trial": 61,
+      "school_or_teacher": 3,
+      "unknown": 2,
+      "vcaa_official": 22
+     },
+     "co_assessed_objects": [
+      [
+       "conditional_probability",
+       88
+      ],
+      [
+       "continuous_rv",
+       13
+      ],
+      [
+       "discrete_rv",
+       10
+      ],
+      "... 5 more"
+     ],
+     "marks": 294,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 81,
+     "question_types": {
+      "extended response": 23,
+      "multiple choice": 49,
+      "short answer": 16
+     },
+     "questions": 88
+    },
+    "VCE.MM.U34.AOS4.C18": {
+     "by_stratum": {
+      "commercial_trial": 44,
+      "school_or_teacher": 3,
+      "unknown": 1,
+      "vcaa_official": 13
+     },
+     "co_assessed_objects": [
+      [
+       "sample_proportion",
+       61
+      ],
+      [
+       "conditional_probability",
+       4
+      ],
+      [
+       "power_function",
+       3
+      ],
+      "... 5 more"
+     ],
+     "marks": 116,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 52,
+     "question_types": {
+      "extended response": 7,
+      "multiple choice": 45,
+      "short answer": 9
+     },
+     "questions": 61
+    },
+    "VCE.MM.U34.AOS4.C19": {
+     "by_stratum": {
+      "commercial_trial": 13,
+      "vcaa_official": 2
+     },
+     "co_assessed_objects": [
+      [
+       "binomial",
+       15
+      ],
+      [
+       "conditional_probability",
+       3
+      ],
+      [
+       "polynomial",
+       2
+      ],
+      "... 2 more"
+     ],
+     "marks": 21,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 15,
+     "question_types": {
+      "extended response": 1,
+      "multiple choice": 13,
+      "short answer": 1
+     },
+     "questions": 15
+    },
+    "VCE.MM.U34.AOS4.C20": {
+     "by_stratum": {
+      "commercial_trial": 214,
+      "school_or_teacher": 5,
+      "unknown": 1,
+      "vcaa_official": 22
+     },
+     "co_assessed_objects": [
+      [
+       "expectation_variance",
+       242
+      ],
+      [
+       "normal_distribution",
+       153
+      ],
+      [
+       "conditional_probability",
+       37
+      ],
+      "... 5 more"
+     ],
+     "marks": 849,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 163,
+     "question_types": {
+      "extended response": 55,
+      "multiple choice": 157,
+      "short answer": 30
+     },
+     "questions": 242
+    },
+    "VCE.MM.U34.AOS4.C21": {
+     "by_stratum": {
+      "commercial_trial": 19,
+      "vcaa_official": 4
+     },
+     "co_assessed_objects": [
+      [
+       "expectation_variance",
+       23
+      ],
+      [
+       "sample_proportion",
+       23
+      ],
+      [
+       "conditional_probability",
+       5
+      ],
+      "... 5 more"
+     ],
+     "marks": 129,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 21,
+     "question_types": {
+      "extended response": 11,
+      "multiple choice": 6,
+      "short answer": 6
+     },
+     "questions": 23
+    },
+    "VCE.MM.U34.AOS4.C22": {
+     "by_stratum": {
+      "commercial_trial": 66,
+      "school_or_teacher": 2,
+      "vcaa_official": 11
+     },
+     "co_assessed_objects": [
+      [
+       "normal_distribution",
+       79
+      ],
+      [
+       "sample_proportion",
+       62
+      ],
+      [
+       "expectation_variance",
+       55
+      ],
+      "... 5 more"
+     ],
+     "marks": 871,
+     "method": "top-1 rule mapping (titan-rules-v1), confidence low",
+     "papers": 70,
+     "question_types": {
+      "extended response": 59,
+      "multiple choice": 18,
+      "short answer": 2
+     },
+     "questions": 79
+    }
+   },
+   "dependencies": {
+    "contained_in": [
+     "VCE.MM.U34.AOS3"
+    ],
+    "contains": [],
+    "prerequisite_candidates": [
+     {
+      "confidence": "low",
+      "from": "VCE.MM.U1.AOS1.C02",
+      "method": "titan-rules-v10",
+      "relation": "prerequisite_candidate",
+      "shared_objects": [
+       "derivative"
+      ],
+      "to": "VCE.MM.U34.AOS3.C03"
+     },
+     {
+      "confidence": "low",
+      "from": "VCE.MM.U1.AOS1.C03",
+      "method": "titan-rules-v10",
+      "relation": "prerequisite_candidate",
+      "shared_objects": [
+       "power_function",
+       "transformation"
+      ],
+      "to": "VCE.MM.U34.AOS3.C03"
+     },
+     {
+      "confidence": "low",
+      "from": "VCE.MM.U1.AOS1.C04",
+      "method": "titan-rules-v10",
+      "relation": "prerequisite_candidate",
+      "shared_objects": [
+       "polynomial"
+      ],
+      "to": "VCE.MM.U34.AOS3.C03"
+     },
+     "... 23 more"
+    ],
+    "leads_to_candidates": []
+   }
+  },
+  "missing": [
+   {
+    "reason": "official source not yet obtained (P2)",
+    "scope": "Victorian Curriculum Mathematics Years 7-10"
+   },
+   {
+    "reason": "out of P0/P1 scope",
+    "scope": "Foundation Mathematics"
+   }
+  ],
+  "provenance": {
+   "manifest": "tki-6a8ea31066886d26",
+   "sources": [
+    {
+     "locator": "zero-based child index of word/document.xml body",
+     "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84",
+     "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-10/2023MathematicsSD.docx"
+    }
+   ]
+  },
+  "read_only": true,
+  "contract_version": "titan-ki/1.0 (served alongside titan-exam-intelligence/v1)",
+  "source": {
+   "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
+   "branch": "feature/titan-exam-intelligence",
+   "code_sha256": {
+    "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
+    "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
+   },
+   "code_matches_pinned_commit": true,
+   "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
+  },
+  "scope": {},
+  "data_quality": {
+   "labels": {},
+   "human_confirmed": false,
+   "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+   "flags": [
+    "v1.0 capability: labels carry the measured quality listed in get_provenance"
+   ]
+  }
+ }
+}

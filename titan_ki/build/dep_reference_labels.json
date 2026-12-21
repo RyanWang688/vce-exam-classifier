@@ -1,0 +1,912 @@
+{
+ "schema": "titan-ki/dep-reference-labels/v1",
+ "scope": "VCAA official Mathematical Methods, Study Design 2023, constructed-response questions with >= 2 leaf parts",
+ "definition": "leaf edge (a, b): leaf b needs a result, object or definition produced in earlier leaf a; context shared through the stem is excluded",
+ "adjudicator": "Claude (TITAN) from question wording; PENDING_HUMAN_REVIEW",
+ "content": "question ids and part labels only",
+ "labels": {
+  "tq:14413c19382d:SectionB:1": {
+   "edges": [
+    [
+     "c.i",
+     "c.ii"
+    ],
+    [
+     "c.ii",
+     "c.iii"
+    ],
+    [
+     "b",
+     "d"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:14413c19382d:SectionB:2": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "a",
+     "c"
+    ],
+    [
+     "a",
+     "d.i"
+    ],
+    [
+     "a",
+     "d.ii"
+    ],
+    [
+     "d.i",
+     "d.ii"
+    ],
+    [
+     "a",
+     "d.iii"
+    ],
+    [
+     "d.i",
+     "d.iii"
+    ],
+    [
+     "d.ii",
+     "d.iii"
+    ]
+   ],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:14413c19382d:SectionB:3": {
+   "edges": [
+    [
+     "b",
+     "c.i"
+    ],
+    [
+     "c.i",
+     "c.ii"
+    ],
+    [
+     "d",
+     "e"
+    ],
+    [
+     "d",
+     "f"
+    ],
+    [
+     "d",
+     "g"
+    ],
+    [
+     "f",
+     "g"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:14413c19382d:SectionB:4": {
+   "edges": [
+    [
+     "c",
+     "d"
+    ],
+    [
+     "c",
+     "e"
+    ],
+    [
+     "e",
+     "f"
+    ],
+    [
+     "e",
+     "g"
+    ],
+    [
+     "h",
+     "i"
+    ],
+    [
+     "h",
+     "j"
+    ],
+    [
+     "i",
+     "j"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:14413c19382d:SectionB:5": {
+   "edges": [
+    [
+     "b",
+     "c.i"
+    ],
+    [
+     "c.i",
+     "c.ii"
+    ],
+    [
+     "d",
+     "e"
+    ],
+    [
+     "d",
+     "f"
+    ],
+    [
+     "e",
+     "f"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:1449adba0a54:SectionB:1": {
+   "edges": [
+    [
+     "a",
+     "b.i"
+    ],
+    [
+     "a",
+     "b.ii"
+    ],
+    [
+     "c.i",
+     "c.ii"
+    ],
+    [
+     "c.i",
+     "c.iii"
+    ],
+    [
+     "c.i",
+     "c.iv"
+    ],
+    [
+     "c.ii",
+     "d.i"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:1449adba0a54:SectionB:2": {
+   "edges": [
+    [
+     "c.i",
+     "c.ii"
+    ],
+    [
+     "f.i",
+     "f.iii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:1449adba0a54:SectionB:3": {
+   "edges": [
+    [
+     "a.i",
+     "a.ii"
+    ],
+    [
+     "b.iii",
+     "b.iv"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:1449adba0a54:SectionB:4": {
+   "edges": [
+    [
+     "a",
+     "b.iii"
+    ],
+    [
+     "c.i",
+     "c.ii"
+    ],
+    [
+     "a",
+     "d.i"
+    ],
+    [
+     "a",
+     "d.ii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:1449adba0a54:SectionB:5": {
+   "edges": [
+    [
+     "b.ii",
+     "b.iii"
+    ],
+    [
+     "b.iii",
+     "b.iv"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:538ef5971314:-:1": {
+   "edges": [],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:538ef5971314:-:2": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:538ef5971314:-:3": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:538ef5971314:-:4": {
+   "edges": [],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:538ef5971314:-:5": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:538ef5971314:-:6": {
+   "edges": [],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:538ef5971314:-:7": {
+   "edges": [],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:538ef5971314:-:8": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:538ef5971314:-:9": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "a",
+     "d"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:7a4ef92b8c4d:-:1": {
+   "edges": [],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:7a4ef92b8c4d:-:3": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:7a4ef92b8c4d:-:4": {
+   "edges": [],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:7a4ef92b8c4d:-:5": {
+   "edges": [],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:7a4ef92b8c4d:-:7": {
+   "edges": [
+    [
+     "b.ii",
+     "b.iii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:7a4ef92b8c4d:-:8": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "d"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:940c32f4e23f:SectionB:1": {
+   "edges": [
+    [
+     "d.i",
+     "d.ii"
+    ],
+    [
+     "d.ii",
+     "d.iii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:940c32f4e23f:SectionB:2": {
+   "edges": [
+    [
+     "c",
+     "d"
+    ],
+    [
+     "c",
+     "e"
+    ],
+    [
+     "d",
+     "e"
+    ],
+    [
+     "c",
+     "g.i"
+    ],
+    [
+     "g.ii",
+     "g.iii"
+    ]
+   ],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:940c32f4e23f:SectionB:3": {
+   "edges": [
+    [
+     "d.ii",
+     "d.iii"
+    ],
+    [
+     "e.i",
+     "e.ii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:940c32f4e23f:SectionB:4": {
+   "edges": [
+    [
+     "b",
+     "c"
+    ],
+    [
+     "b",
+     "d"
+    ],
+    [
+     "d",
+     "e"
+    ],
+    [
+     "b",
+     "f"
+    ],
+    [
+     "e",
+     "f"
+    ],
+    [
+     "b",
+     "g"
+    ],
+    [
+     "e",
+     "g"
+    ],
+    [
+     "e",
+     "h"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:940c32f4e23f:SectionB:5": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "d.i",
+     "d.ii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:a3d9b0627b4e:SectionB:1": {
+   "edges": [
+    [
+     "c",
+     "d"
+    ],
+    [
+     "c",
+     "e.ii"
+    ],
+    [
+     "e.i",
+     "e.ii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:a3d9b0627b4e:SectionB:2": {
+   "edges": [
+    [
+     "e.i",
+     "e.ii"
+    ],
+    [
+     "f.i",
+     "f.ii"
+    ],
+    [
+     "f.i",
+     "f.iii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:a3d9b0627b4e:SectionB:3": {
+   "edges": [
+    [
+     "c.i",
+     "c.ii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:a3d9b0627b4e:SectionB:4": {
+   "edges": [
+    [
+     "f.i",
+     "f.ii"
+    ],
+    [
+     "a",
+     "f.iii"
+    ],
+    [
+     "f.i",
+     "f.iii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:ad7ac2359916:SectionB:1": {
+   "edges": [
+    [
+     "b",
+     "d"
+    ],
+    [
+     "a",
+     "f"
+    ],
+    [
+     "a",
+     "g"
+    ],
+    [
+     "b",
+     "h"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:ad7ac2359916:SectionB:2": {
+   "edges": [
+    [
+     "d",
+     "e"
+    ],
+    [
+     "d",
+     "f"
+    ],
+    [
+     "d",
+     "g"
+    ],
+    [
+     "g",
+     "h"
+    ]
+   ],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:ad7ac2359916:SectionB:3": {
+   "edges": [
+    [
+     "e",
+     "f"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:ad7ac2359916:SectionB:4": {
+   "edges": [
+    [
+     "a",
+     "c"
+    ],
+    [
+     "b",
+     "c"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:ad7ac2359916:SectionB:5": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "c.i",
+     "c.ii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:c444350da379:SectionB:1": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "a",
+     "c"
+    ],
+    [
+     "a",
+     "e"
+    ]
+   ],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:c444350da379:SectionB:2": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "a",
+     "c"
+    ],
+    [
+     "d.i",
+     "d.ii"
+    ],
+    [
+     "a",
+     "e"
+    ],
+    [
+     "f.i",
+     "f.ii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:c444350da379:SectionB:3": {
+   "edges": [
+    [
+     "a.i",
+     "a.ii"
+    ],
+    [
+     "b.i",
+     "b.ii"
+    ],
+    [
+     "b.i",
+     "b.iii"
+    ]
+   ],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:c444350da379:SectionB:4": {
+   "edges": [
+    [
+     "a",
+     "d"
+    ],
+    [
+     "d",
+     "e.i"
+    ],
+    [
+     "d",
+     "e.ii"
+    ],
+    [
+     "e.i",
+     "e.ii"
+    ],
+    [
+     "f.i",
+     "f.ii"
+    ],
+    [
+     "f.i",
+     "f.iii"
+    ],
+    [
+     "g.i",
+     "g.ii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:d23a09f61e4c:-:1": {
+   "edges": [],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:d23a09f61e4c:-:3": {
+   "edges": [
+    [
+     "a",
+     "c"
+    ]
+   ],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:d23a09f61e4c:-:4": {
+   "edges": [],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:d23a09f61e4c:-:5": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:d23a09f61e4c:-:6": {
+   "edges": [],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:d23a09f61e4c:-:7": {
+   "edges": [
+    [
+     "a",
+     "c"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:d23a09f61e4c:-:8": {
+   "edges": [
+    [
+     "c",
+     "d"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:dbc50403c7c7:-:1": {
+   "edges": [],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:dbc50403c7c7:-:3": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:dbc50403c7c7:-:5": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:dbc50403c7c7:-:6": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:dbc50403c7c7:-:7": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "a",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:dbc50403c7c7:-:8": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "a",
+     "c"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:dbc50403c7c7:-:9": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "a",
+     "c"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:f9eace129a6f:-:1": {
+   "edges": [],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:f9eace129a6f:-:3": {
+   "edges": [],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:f9eace129a6f:-:4": {
+   "edges": [],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:f9eace129a6f:-:5": {
+   "edges": [
+    [
+     "b",
+     "c"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:f9eace129a6f:-:7": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:f9eace129a6f:-:8": {
+   "edges": [],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:f9eace129a6f:-:9": {
+   "edges": [
+    [
+     "a",
+     "b.i"
+    ],
+    [
+     "a",
+     "b.ii"
+    ],
+    [
+     "b.i",
+     "b.ii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:ff9f37e27e57:-:1": {
+   "edges": [],
+   "source": "rounds2-4 validation truth"
+  },
+  "tq:ff9f37e27e57:-:3": {
+   "edges": [],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:ff9f37e27e57:-:4": {
+   "edges": [],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:ff9f37e27e57:-:5": {
+   "edges": [],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:ff9f37e27e57:-:6": {
+   "edges": [],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:ff9f37e27e57:-:7": {
+   "edges": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "b",
+     "d.i"
+    ],
+    [
+     "b",
+     "d.ii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:ff9f37e27e57:-:8": {
+   "edges": [],
+   "source": "reference labelling 2026-12-21"
+  },
+  "tq:ff9f37e27e57:-:9": {
+   "edges": [
+    [
+     "b.i",
+     "b.ii"
+    ]
+   ],
+   "source": "reference labelling 2026-12-21"
+  }
+ }
+}

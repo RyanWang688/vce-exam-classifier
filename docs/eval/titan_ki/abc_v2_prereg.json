@@ -1,0 +1,35 @@
+{
+ "title": "Joint A/B/C v2: does TITAN knowledge change Methods exam generation decisions?",
+ "status": "TITAN side frozen; generation side to be confirmed by Codex (OLYMPUS integration owner) before any arm is run",
+ "contract": "titan-exam-intelligence/v1",
+ "data_version": "tki-a9e80586751da787",
+ "generator": "Codex's unified OLYMPUS generation system (one system for all arms)",
+ "controls": ["same generation budget per exam", "same seeds per arm", "same teacher-review conditions and reviewers blind to arm",
+              "same solver/verification and grading", "Methods Exam 1 (40) and Exam 2 (80) per seed"],
+ "seeds_proposed": [401, 479, 523, 607, 641],
+ "arms": {
+  "A": {"titan_capabilities": ["get_curriculum", "get_exam_spec"], "meaning": "curriculum and fixed specification only"},
+  "B": {"titan_capabilities": ["get_curriculum", "get_exam_spec", "get_exam_blueprint", "get_question_design_priors"],
+        "meaning": "plus TITAN historical structure and cognitive features"},
+  "C": {"titan_capabilities": ["get_curriculum", "get_exam_spec", "get_exam_blueprint", "get_question_design_priors", "get_difficulty_evidence"],
+        "meaning": "plus real facility, and Gemini's difficulty prediction built from it"}
+ },
+ "metrics": {
+  "coverage": "check_blueprint_conformance verdict, official violations, area-share L1 to real-paper mean",
+  "object_diversity": "distinct objects, distinct object sets, mean pairwise object-set Jaccard",
+  "dependency_structure": "CR mean longest chain, edges per CR question (generator-declared edges)",
+  "difficulty_closeness": "|mean predicted facility - VCAA 2023+ mean facility| per exam (arm C; A/B where Gemini scores them post hoc)",
+  "distractor_quality": "share of MC distractors tagged with a mechanism attested in VCAA reports; teacher rating if collected",
+  "originality": "check_originality_risk counts (low/medium/high) per exam"
+ },
+ "primary_test": {
+  "decision_change": "mean per-slot plan distance (area, object set, marks) between B and A at the same seed must exceed the mean A-vs-A distance across seeds, for both exams",
+  "coverage": "B must not have more official violations than A and its area L1 must be no larger than A's on at least 4 of 5 seeds",
+  "C_specific": "C must reduce the difficulty gap versus B on at least 4 of 5 seeds without increasing official violations"
+ },
+ "reporting": ["every seed and exam, including failures and ties", "statistics or log changes alone do not count as integration",
+               "no originality clearance from absence of matches", "Production HOLD regardless of outcome"],
+ "scorer": "titan_ki/validate/abc_score.py (TITAN); input format in its docstring and docs/handoff/TITAN_EXAM_INTELLIGENCE_V1_GUIDE.md section 6",
+ "scorer_sanity": "real VCAA papers as stand-in arms give A-vs-A 0.74 and A-vs-B 0.71: no false decision change",
+ "frozen_at": "this file's commit, before any arm output is seen"
+}

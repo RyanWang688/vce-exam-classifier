@@ -1,0 +1,10 @@
+{
+ "registered": "2026-12-21, frozen together with the rule change, before sampling",
+ "rule": "titan-rules-v7: a question is text_usable=false also when its stem alone carries OCR damage (>=3 damage markers, or >=2 in a stem under 400 characters); new markers: maths opening with a quote, '||-', '!x:', doubled-letter variables",
+ "design": {
+   "stratum_added": "questions flagged by v7 but not by v6: 40 sampled (seed 9101); measures the precision of the added exclusions",
+   "stratum_unflagged": "questions flagged by neither: 40 sampled (seed 9102); measures the remaining miss rate"},
+ "truth": "unusable = a reader cannot recover a mathematical condition of the question from the text",
+ "success_criterion": "at least 32 of 40 added exclusions are truly unusable (precision >= 0.8)",
+ "adjudicator": "Claude (TITAN), judged before seeing which stratum an item came from is not possible here, so strata are judged in one shuffled list; PENDING_HUMAN_REVIEW"
+}

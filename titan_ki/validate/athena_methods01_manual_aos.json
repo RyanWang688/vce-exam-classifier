@@ -1,0 +1,41 @@
+{
+ "adjudicator": "Claude (TITAN), from student papers of seed 401; not a human gold standard",
+ "why": "TITAN ruleTopic on Typst wording mislabels most parts (e.g. normal-distribution and variance items as Functions); the ten seeds share one structure, so position-level labels apply to all seeds",
+ "mc_family_patterns": [
+  ["value of \\$f\\(g\\(", "VCE.MM.U34.AOS1", "composition"],
+  ["^The solution of \\$ln", "VCE.MM.U34.AOS2", "log equation"],
+  ["local rate of change", "VCE.MM.U34.AOS3", "instantaneous rate"],
+  ["^The period of", "VCE.MM.U34.AOS1", "period"],
+  ["standardised value", "VCE.MM.U34.AOS4", "normal standardisation"],
+  ["slope of the normal", "VCE.MM.U34.AOS3", "normal line"],
+  ["area under the graph", "VCE.MM.U34.AOS3", "definite integral"],
+  ["repeated real zero", "VCE.MM.U34.AOS2", "discriminant parameter"],
+  ["variance of", "VCE.MM.U34.AOS4", "variance transform"],
+  ["minimum value of", "VCE.MM.U34.AOS1", "quadratic vertex"],
+  ["without replacement", "VCE.MM.U34.AOS4", "conditional probability"],
+  ["exactly one success", "VCE.MM.U34.AOS4", "binomial"],
+  ["mean value of", "VCE.MM.U34.AOS3", "average value"],
+  ["sequence starts", "VCE.MM.U34.AOS2", "iteration"],
+  ["gradient of the chord", "VCE.MM.U34.AOS3", "secant"],
+  ["is translated", "VCE.MM.U34.AOS1", "transformation"],
+  ["preimage", "VCE.MM.U34.AOS1", "inverse"],
+  ["random sample", "VCE.MM.U34.AOS4", "sample proportion"],
+  ["has density", "VCE.MM.U34.AOS4", "pdf mean"],
+  ["independent switches", "VCE.MM.U34.AOS4", "independence"]
+ ],
+ "cr_parts": {
+  "1:1": {"a": "VCE.MM.U34.AOS1", "b": "VCE.MM.U34.AOS1", "c": "VCE.MM.U34.AOS1"},
+  "1:2": {"a": "VCE.MM.U34.AOS2", "b": "VCE.MM.U34.AOS2", "c": "VCE.MM.U34.AOS2"},
+  "1:3": {"a": "VCE.MM.U34.AOS4", "b": "VCE.MM.U34.AOS4", "c": "VCE.MM.U34.AOS4"},
+  "1:4": {"a": "VCE.MM.U34.AOS1", "b": "VCE.MM.U34.AOS1", "c": "VCE.MM.U34.AOS3"},
+  "1:5": {"a": "VCE.MM.U34.AOS3", "b": "VCE.MM.U34.AOS3", "c": "VCE.MM.U34.AOS3"},
+  "1:6": {"a": "VCE.MM.U34.AOS2", "b": "VCE.MM.U34.AOS3", "c": "VCE.MM.U34.AOS3"},
+  "1:7": {"a": "VCE.MM.U34.AOS3", "b": "VCE.MM.U34.AOS3", "c": "VCE.MM.U34.AOS4", "d": "VCE.MM.U34.AOS4"},
+  "2:1": {"a": "VCE.MM.U34.AOS1", "b": "VCE.MM.U34.AOS1", "c": "VCE.MM.U34.AOS3", "d": "VCE.MM.U34.AOS3"},
+  "2:2": {"a": "VCE.MM.U34.AOS1", "b": "VCE.MM.U34.AOS1", "c": "VCE.MM.U34.AOS3", "d": "VCE.MM.U34.AOS1"},
+  "2:3": {"a": "VCE.MM.U34.AOS4", "b": "VCE.MM.U34.AOS4", "c": "VCE.MM.U34.AOS4", "d": "VCE.MM.U34.AOS4", "e": "VCE.MM.U34.AOS4"},
+  "2:4": {"a": "VCE.MM.U34.AOS3", "b": "VCE.MM.U34.AOS3", "c": "VCE.MM.U34.AOS3", "d": "VCE.MM.U34.AOS1", "e": "VCE.MM.U34.AOS3"},
+  "2:5": {"a": "VCE.MM.U34.AOS3", "b": "VCE.MM.U34.AOS1", "c": "VCE.MM.U34.AOS2", "d": "VCE.MM.U34.AOS2", "e": "VCE.MM.U34.AOS1"}
+ },
+ "uncertain": ["E1 Q2 weighted mean flow (algebra vs calculus average value)", "MC quadratic minimum (functions vs algebra)", "MC iteration (algebra)", "E2 Q2d and Q5e (functions vs algebra)"]
+}

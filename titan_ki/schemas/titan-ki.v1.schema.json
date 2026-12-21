@@ -1,0 +1,479 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "vce-exam-classifier/titan-ki/v1",
+ "title": "TITAN Exam Knowledge Service v1 (read-only)",
+ "description": "Envelope and request contracts for every titan-ki capability. Minor versions only add optional fields; a breaking change is v2. Results are derived structure and statistics: never protected question text, figures, answers, marking guides or report wording.",
+ "type": "object",
+ "required": [
+  "service",
+  "api_version",
+  "data_version",
+  "data_class",
+  "capability",
+  "request",
+  "status",
+  "result",
+  "missing",
+  "provenance",
+  "read_only"
+ ],
+ "properties": {
+  "service": {
+   "const": "titan-ki"
+  },
+  "api_version": {
+   "type": "string",
+   "pattern": "^1\\.\\d+\\.\\d+$"
+  },
+  "data_version": {
+   "type": "string",
+   "pattern": "^tki-[0-9a-f]{16}$",
+   "description": "hash of all data file digests in data/MANIFEST.json"
+  },
+  "data_class": {
+   "enum": [
+    "real_derived",
+    "test_fixture"
+   ],
+   "description": "test_fixture marks synthetic test data; real_derived is built from authorised sources"
+  },
+  "capability": {
+   "enum": [
+    "get_curriculum_graph",
+    "get_curriculum_constraints",
+    "get_exam_blueprint_priors",
+    "get_question_family_features",
+    "get_cognitive_structure",
+    "get_visual_design_priors",
+    "get_difficulty_evidence",
+    "get_misconception_patterns",
+    "get_marking_patterns",
+    "check_source_similarity",
+    "get_provenance",
+    "suggest_question_structures",
+    "get_curriculum",
+    "get_exam_spec",
+    "get_exam_blueprint",
+    "get_question_design_priors",
+    "check_blueprint_conformance",
+    "check_originality_risk"
+   ]
+  },
+  "request": {
+   "type": "object",
+   "description": "echo of the request; check_source_similarity never echoes text"
+  },
+  "status": {
+   "enum": [
+    "ok",
+    "empty"
+   ]
+  },
+  "result": {
+   "type": [
+    "object",
+    "array"
+   ]
+  },
+  "missing": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "reason"
+    ],
+    "properties": {
+     "field": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     }
+    }
+   },
+   "description": "explicitly missing or weak evidence; never silently dropped"
+  },
+  "provenance": {
+   "type": "object",
+   "required": [
+    "manifest",
+    "sources"
+   ]
+  },
+  "read_only": {
+   "const": true
+  }
+ },
+ "$defs": {
+  "Subject": {
+   "enum": [
+    "MM",
+    "SM",
+    "GM"
+   ],
+   "description": "MM Mathematical Methods, SM Specialist Mathematics, GM General Mathematics"
+  },
+  "Exam": {
+   "enum": [
+    "1",
+    "2"
+   ]
+  },
+  "Stratum": {
+   "enum": [
+    "vcaa_official",
+    "commercial_trial",
+    "school_or_teacher",
+    "unknown",
+    "all"
+   ]
+  },
+  "Era": {
+   "enum": [
+    "sd2023",
+    "sd2016",
+    "pre2016",
+    "unknown",
+    "all"
+   ]
+  },
+  "AreaOfStudy": {
+   "type": "string",
+   "pattern": "^VCE\\.(MM|SM|GM)\\.U34\\.AOS[1-6]$"
+  },
+  "MathObject": {
+   "type": "string",
+   "description": "titan-rules-v1 object vocabulary, e.g. polynomial, exponential, circular, composite, inverse_function, derivative, antiderivative_integral, binomial, continuous_rv, normal_distribution, sample_proportion"
+  },
+  "ItemId": {
+   "type": "string",
+   "pattern": "^tq:[0-9a-f]{12}:[^:]+:[^:]+(:[a-z](\\.[ivx]+)?)?(#\\d+)?$",
+   "description": "tq:<paper sha12>:<section>:<question>[:<part>] — stable across rebuilds of the same parse bank"
+  },
+  "ErrorEnvelope": {
+   "type": "object",
+   "required": [
+    "service",
+    "status",
+    "error"
+   ],
+   "properties": {
+    "status": {
+     "const": "error"
+    },
+    "error": {
+     "type": "object",
+     "required": [
+      "code",
+      "message"
+     ],
+     "properties": {
+      "code": {
+       "enum": [
+        "bad_request",
+        "unknown_capability",
+        "integrity",
+        "bad_json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "requests": {
+   "type": "object",
+   "properties": {
+    "get_curriculum_graph": {
+     "type": "object",
+     "properties": {
+      "subject": {
+       "$ref": "#/$defs/Subject"
+      },
+      "unit": {
+       "enum": [
+        "U1",
+        "U2",
+        "U34"
+       ]
+      },
+      "node_ids": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "include_derived": {
+       "type": "boolean"
+      },
+      "include_profile": {
+       "type": "boolean"
+      },
+      "dependencies_of": {
+       "type": "string"
+      }
+     }
+    },
+    "get_curriculum_constraints": {
+     "type": "object",
+     "properties": {
+      "subject": {
+       "$ref": "#/$defs/Subject"
+      },
+      "exam": {
+       "$ref": "#/$defs/Exam"
+      },
+      "math_objects": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/MathObject"
+       }
+      }
+     }
+    },
+    "get_exam_blueprint_priors": {
+     "type": "object",
+     "properties": {
+      "subject": {
+       "$ref": "#/$defs/Subject"
+      },
+      "exam": {
+       "$ref": "#/$defs/Exam"
+      },
+      "source_stratum": {
+       "$ref": "#/$defs/Stratum",
+       "default": "vcaa_official"
+      },
+      "curriculum_era": {
+       "$ref": "#/$defs/Era",
+       "default": "sd2023"
+      }
+     }
+    },
+    "get_question_family_features": {
+     "type": "object",
+     "properties": {
+      "subject": {
+       "$ref": "#/$defs/Subject"
+      },
+      "exam": {
+       "$ref": "#/$defs/Exam"
+      },
+      "source_stratum": {
+       "$ref": "#/$defs/Stratum",
+       "default": "vcaa_official"
+      },
+      "curriculum_era": {
+       "$ref": "#/$defs/Era",
+       "default": "all"
+      },
+      "area_of_study": {
+       "$ref": "#/$defs/AreaOfStudy"
+      },
+      "math_objects": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/MathObject"
+       }
+      },
+      "question_type": {
+       "enum": [
+        "multiple choice",
+        "short answer",
+        "extended response"
+       ]
+      },
+      "exclude_quality_flags": {
+       "type": "boolean"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "get_cognitive_structure": {
+     "type": "object",
+     "properties": {
+      "item_id": {
+       "$ref": "#/$defs/ItemId"
+      },
+      "item_ids": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/ItemId"
+       }
+      },
+      "limit": {
+       "type": "integer"
+      }
+     },
+     "description": "either ids or the get_question_family_features filters"
+    },
+    "get_visual_design_priors": {
+     "type": "object",
+     "properties": {
+      "subject": {
+       "$ref": "#/$defs/Subject"
+      },
+      "exam": {
+       "$ref": "#/$defs/Exam"
+      },
+      "source_stratum": {
+       "$ref": "#/$defs/Stratum"
+      },
+      "area_of_study": {
+       "$ref": "#/$defs/AreaOfStudy"
+      }
+     }
+    },
+    "get_difficulty_evidence": {
+     "type": "object",
+     "properties": {
+      "subject": {
+       "$ref": "#/$defs/Subject"
+      },
+      "exam": {
+       "$ref": "#/$defs/Exam"
+      },
+      "item_id": {
+       "type": "string"
+      },
+      "area_of_study": {
+       "$ref": "#/$defs/AreaOfStudy"
+      },
+      "limit": {
+       "type": "integer"
+      },
+      "match": {
+       "enum": [
+        "exact",
+        "medium",
+        "none"
+       ],
+       "description": "exact: label match and bank marks equal the report maximum; medium: parent-part fallback; none: no Dev item found"
+      }
+     }
+    },
+    "get_misconception_patterns": {
+     "type": "object",
+     "properties": {
+      "subject": {
+       "$ref": "#/$defs/Subject"
+      },
+      "mechanism": {
+       "type": "string"
+      },
+      "math_objects": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/MathObject"
+       }
+      },
+      "area_of_study": {
+       "$ref": "#/$defs/AreaOfStudy"
+      }
+     }
+    },
+    "get_marking_patterns": {
+     "type": "object",
+     "properties": {
+      "subject": {
+       "$ref": "#/$defs/Subject"
+      }
+     }
+    },
+    "check_source_similarity": {
+     "type": "object",
+     "required": [
+      "text"
+     ],
+     "properties": {
+      "text": {
+       "type": "string",
+       "minLength": 1
+      },
+      "threshold": {
+       "type": "number",
+       "default": 0.25
+      },
+      "top": {
+       "type": "integer",
+       "default": 5
+      }
+     }
+    },
+    "get_provenance": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "description": "item id (tq:...), curriculum node (VCE....) or blueprint (bp:...)"
+      }
+     }
+    },
+    "suggest_question_structures": {
+     "type": "object",
+     "properties": {
+      "subject": {
+       "$ref": "#/$defs/Subject"
+      },
+      "exam": {
+       "$ref": "#/$defs/Exam"
+      },
+      "area_of_study": {
+       "$ref": "#/$defs/AreaOfStudy"
+      },
+      "math_objects": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/MathObject"
+       }
+      },
+      "source_stratum": {
+       "$ref": "#/$defs/Stratum"
+      },
+      "curriculum_era": {
+       "$ref": "#/$defs/Era"
+      },
+      "n": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 50
+      },
+      "diversity": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "exclude_combination_ids": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^tc:[0-9a-f]{12}$"
+       }
+      },
+      "exclude_structure_ids": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^ts:[0-9a-f]{12}$"
+       }
+      },
+      "exclude_object_sets": {
+       "type": "array",
+       "items": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/MathObject"
+        }
+       }
+      },
+      "constructed_response_only": {
+       "type": "boolean"
+      }
+     }
+    }
+   }
+  }
+ }
+}

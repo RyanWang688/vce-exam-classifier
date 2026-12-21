@@ -1,0 +1,165 @@
+{
+ "request": {
+  "candidate": {
+   "question_type": "extended response",
+   "math_objects": [
+    "derivative",
+    "polynomial",
+    "optimisation"
+   ],
+   "parts": [
+    {
+     "marks": 1,
+     "tasks": [
+      "state_write"
+     ]
+    },
+    {
+     "marks": 2,
+     "tasks": [
+      "differentiate"
+     ]
+    },
+    {
+     "marks": 3,
+     "tasks": [
+      "find_determine"
+     ]
+    }
+   ],
+   "solution_operations": [
+    "differentiate",
+    "solve_equation"
+   ]
+  }
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.1.0",
+  "data_version": "tki-6a8ea31066886d26",
+  "data_class": "real_derived",
+  "capability": "check_originality_risk",
+  "request": {
+   "candidate": {
+    "question_type": "extended response",
+    "math_objects": [
+     "derivative",
+     "polynomial",
+     "optimisation"
+    ],
+    "parts": [
+     {
+      "marks": 1,
+      "tasks": [
+       "state_write"
+      ]
+     },
+     {
+      "marks": 2,
+      "tasks": [
+       "differentiate"
+      ]
+     },
+     {
+      "marks": 3,
+      "tasks": [
+       "find_determine"
+      ]
+     }
+    ],
+    "solution_operations": [
+     "differentiate",
+     "solve_equation"
+    ]
+   }
+  },
+  "status": "ok",
+  "result": {
+   "risk": "low",
+   "reasons": [],
+   "text_evidence": null,
+   "structure_evidence": {
+    "level": "none",
+    "pattern_frequency_in_corpus": 1,
+    "matches": [
+     {
+      "item_id": "tq:4aadb92e23b6:SectionB:1",
+      "score": 0.5667,
+      "object_jaccard": 1.0,
+      "task_sequence_similarity": 0.333,
+      "same_part_marks": false,
+      "solution_path_similarity": 0.0
+     },
+     {
+      "item_id": "tq:a6ec81ad2683:SectionB:1",
+      "score": 0.55,
+      "object_jaccard": 1.0,
+      "task_sequence_similarity": 0.286,
+      "same_part_marks": false,
+      "solution_path_similarity": 0.0
+     },
+     {
+      "item_id": "tq:de5c2a16314c:Section2:3",
+      "score": 0.5375,
+      "object_jaccard": 1.0,
+      "task_sequence_similarity": 0.25,
+      "same_part_marks": false,
+      "solution_path_similarity": 0.0
+     },
+     "... 2 more"
+    ]
+   },
+   "policy": "evidence only: item ids and overlap scores; no source wording, figures or answers are returned",
+   "method": "objects Jaccard 0.45 + leaf-part task-sequence LCS 0.35 + part marks 0.10 + solution-path LCS 0.10; text via titan-sim-v4: 3-word shingles (numbers->0) + content-word set, 32 perms each; word criterion needs >= 8 content words"
+  },
+  "missing": [],
+  "provenance": {
+   "manifest": "tki-6a8ea31066886d26",
+   "sources": []
+  },
+  "read_only": true,
+  "contract_version": "titan-exam-intelligence/v1",
+  "source": {
+   "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
+   "branch": "feature/titan-exam-intelligence",
+   "code_sha256": {
+    "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
+    "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
+   },
+   "code_matches_pinned_commit": true,
+   "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
+  },
+  "scope": {
+   "corpus": "all authorised Dev items (all strata)"
+  },
+  "data_quality": {
+   "labels": {
+    "math_objects": {
+     "vcaa": {
+      "precision": 0.795,
+      "recall": 0.742,
+      "round": "round6_objects_test",
+      "parts": 40
+     },
+     "trial": {
+      "precision": 0.768,
+      "recall": 0.729,
+      "round": "round11_trial_objects_test",
+      "parts": 40
+     },
+     "confidence": "medium"
+    },
+    "tasks": {
+     "confidence": "medium",
+     "note": "command-word rules; not separately validated after titan-rules-v3"
+    }
+   },
+   "human_confirmed": false,
+   "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+   "flags": [
+    "structure labels of real items are rules; a low risk is not an originality clearance",
+    "candidate text is fingerprinted in memory and never stored or echoed"
+   ]
+  }
+ }
+}

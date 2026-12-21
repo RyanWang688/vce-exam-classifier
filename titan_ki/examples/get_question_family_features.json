@@ -1,0 +1,227 @@
+{
+ "request": {
+  "subject": "MM",
+  "area_of_study": "VCE.MM.U34.AOS3",
+  "math_objects": [
+   "derivative",
+   "exponential"
+  ]
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.1.0",
+  "data_version": "tki-6a8ea31066886d26",
+  "data_class": "real_derived",
+  "capability": "get_question_family_features",
+  "request": {
+   "subject": "MM",
+   "area_of_study": "VCE.MM.U34.AOS3",
+   "math_objects": [
+    "derivative",
+    "exponential"
+   ]
+  },
+  "status": "ok",
+  "result": {
+   "questions": 28,
+   "papers": 25,
+   "marks_distribution": {
+    "1": 5,
+    "10": 2,
+    "12": 2,
+    "14": 1,
+    "15": 1,
+    "16": 1,
+    "18": 1,
+    "20": 1,
+    "3": 3,
+    "4": 6,
+    "5": 1,
+    "6": 1,
+    "8": 1,
+    "9": 2
+   },
+   "parts_distribution": {
+    "0": 6,
+    "2": 9,
+    "4": 2,
+    "6": 2,
+    "7": 1,
+    "8": 1,
+    "9": 2,
+    "10": 2,
+    "11": 1,
+    "13": 1,
+    "17": 1
+   },
+   "task_counts": {
+    "find_determine": 21,
+    "show_that": 9,
+    "state_write": 8,
+    "optimise": 6,
+    "choose_option": 5,
+    "hence": 3,
+    "explain_justify": 2,
+    "sketch_draw": 2,
+    "solve": 2,
+    "model_context": 1,
+    "differentiate": 1
+   },
+   "object_counts": {
+    "derivative": 28,
+    "exponential": 28,
+    "antiderivative_integral": 10,
+    "logarithmic": 10,
+    "circular": 7,
+    "polynomial": 6,
+    "inverse_function": 6,
+    "optimisation": 6,
+    "transformation": 4,
+    "equation_solving": 4,
+    "average_value": 2,
+    "matrices": 2,
+    "conditional_probability": 2,
+    "set_logic_algebra": 2,
+    "composite": 1,
+    "kinematics": 1,
+    "power_function": 1,
+    "continuous_rv": 1,
+    "piecewise": 1
+   },
+   "object_combinations": [
+    {
+     "objects": [
+      "derivative",
+      "exponential"
+     ],
+     "questions": 5
+    },
+    {
+     "objects": [
+      "antiderivative_integral",
+      "derivative",
+      "exponential",
+      "... 2 more"
+     ],
+     "questions": 3
+    },
+    {
+     "objects": [
+      "derivative",
+      "exponential",
+      "logarithmic",
+      "... 1 more"
+     ],
+     "questions": 3
+    },
+    "... 12 more"
+   ],
+   "cognitive_rates": {
+    "direct_recall": {
+     "k": 3,
+     "n": 28,
+     "rate": 0.1071
+    },
+    "procedural": {
+     "k": 11,
+     "n": 28,
+     "rate": 0.3929
+    },
+    "multi_step": {
+     "k": 12,
+     "n": 28,
+     "rate": 0.4286
+    },
+    "representation_transfer": {
+     "k": 13,
+     "n": 28,
+     "rate": 0.4643
+    },
+    "parameter_analysis": {
+     "k": 13,
+     "n": 28,
+     "rate": 0.4643
+    },
+    "modelling": {
+     "k": 2,
+     "n": 28,
+     "rate": 0.0714
+    },
+    "reasoning": {
+     "k": 11,
+     "n": 28,
+     "rate": 0.3929
+    },
+    "hidden_condition": {
+     "k": 12,
+     "n": 28,
+     "rate": 0.4286
+    },
+    "interpretation": {
+     "k": 2,
+     "n": 28,
+     "rate": 0.0714
+    },
+    "inverse_reasoning": {
+     "k": 12,
+     "n": 28,
+     "rate": 0.4286
+    }
+   },
+   "figure_rate": {
+    "k": 11,
+    "n": 28,
+    "rate": 0.3929
+   },
+   "explicit_dependency_rate": {
+    "k": 12,
+    "n": 22,
+    "rate": 0.5455
+   },
+   "example_item_ids": [
+    "tq:11101867d452:-:10",
+    "tq:18b6fa7a7ef3:-:1",
+    "tq:21ceff2f943a:SectionB:5",
+    "... 17 more"
+   ],
+   "method": "titan-rules-v1 features over parser output; counts per question, papers are clusters"
+  },
+  "missing": [],
+  "provenance": {
+   "manifest": "tki-6a8ea31066886d26",
+   "sources": [
+    {
+     "questions": "papers.json/questions.json manifest",
+     "bank": {
+      "index_html": "e84fec201a5abfe7db3ce60fd22ea2949026c01e776eb4e7597ebc5dc60cab11",
+      "manifest_sha256": "13ce5bd1338dc790a0bca2c45b9401d2dd68632ff25427ea788aa01f159ca581",
+      "name": "apex3-dev",
+      "run_id": "7ac82d5-2026-12-13T025729667Z-22432",
+      "split_sha256": "40731c7fc1717bee89ad5d9f81d05b3d20e4a29597b6e1aadccb89c8925efc38"
+     }
+    }
+   ]
+  },
+  "read_only": true,
+  "contract_version": "titan-ki/1.0 (served alongside titan-exam-intelligence/v1)",
+  "source": {
+   "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
+   "branch": "feature/titan-exam-intelligence",
+   "code_sha256": {
+    "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
+    "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
+   },
+   "code_matches_pinned_commit": true,
+   "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
+  },
+  "scope": {},
+  "data_quality": {
+   "labels": {},
+   "human_confirmed": false,
+   "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+   "flags": [
+    "v1.0 capability: labels carry the measured quality listed in get_provenance"
+   ]
+  }
+ }
+}

@@ -1,0 +1,174 @@
+{
+ "request": {
+  "paper": {
+   "subject": "MM",
+   "exam": "2",
+   "items": "<25 structure-only items of a real VCAA paper>"
+  }
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.1.0",
+  "data_version": "tki-6a8ea31066886d26",
+  "data_class": "real_derived",
+  "capability": "check_blueprint_conformance",
+  "request": {
+   "paper": {
+    "subject": "MM",
+    "exam": "2",
+    "items": "<25 structure-only items of a real VCAA paper>"
+   }
+  },
+  "status": "ok",
+  "result": {
+   "metrics": {
+    "total_marks": 80,
+    "questions": 25,
+    "mc_questions": 20,
+    "cr_questions": 5,
+    "mark_share_with_figure": 0.6,
+    "mark_share_context": 0.5,
+    "mark_share_multi_step": 0.275,
+    "cr_mean_longest_dependency_chain": 1.6,
+    "aos_mark_share": {
+     "VCE.MM.U34.AOS1": 0.2625,
+     "VCE.MM.U34.AOS2": 0.15,
+     "VCE.MM.U34.AOS3": 0.3625,
+     "VCE.MM.U34.AOS4": 0.225
+    },
+    "cognitive_mark_share": {
+     "direct_recall": 0.15,
+     "hidden_condition": 0.85,
+     "interpretation": 0.15,
+     "inverse_reasoning": 0.825,
+     "modelling": 0.4875,
+     "multi_step": 0.275,
+     "parameter_analysis": 0.825,
+     "procedural": 0.4875,
+     "reasoning": 0.2875,
+     "representation_transfer": 0.6
+    },
+    "distinct_tasks": 9,
+    "top_task_question_share": 0.8,
+    "cr_mean_leaf_parts": 7.6,
+    "cr_max_marks_question": 15,
+    "areas_covered": [
+     "VCE.MM.U34.AOS1",
+     "VCE.MM.U34.AOS2",
+     "VCE.MM.U34.AOS3",
+     "... 1 more"
+    ]
+   },
+   "findings": [],
+   "summary": {
+    "official_violations": 0,
+    "outside_historical_range": 0,
+    "warnings": 0,
+    "aos_l1_to_historical_mean": 0.0875,
+    "not_assessed": [
+     "dependency_density"
+    ],
+    "verdict": "within_real_paper_variation",
+    "real_paper_max_warnings": 3,
+    "real_paper_max_aos_l1": 0.295
+   },
+   "calibration_real_papers_leave_one_out": [
+    {
+     "paper": "14413c19382d",
+     "year": 2023,
+     "sitting": "main",
+     "warnings": 1,
+     "outside_historical_range": 3,
+     "aos_l1_to_historical_mean": 0.105
+    },
+    {
+     "paper": "ad7ac2359916",
+     "year": 2023,
+     "sitting": "nht",
+     "warnings": 2,
+     "outside_historical_range": 4,
+     "aos_l1_to_historical_mean": 0.165
+    },
+    {
+     "paper": "1449adba0a54",
+     "year": 2024,
+     "sitting": "main",
+     "warnings": 2,
+     "outside_historical_range": 5,
+     "aos_l1_to_historical_mean": 0.295
+    },
+    "... 3 more"
+   ],
+   "reference_papers": 6,
+   "fields_used": [
+    "question_type",
+    "marks",
+    "area_of_study",
+    "... 9 more"
+   ]
+  },
+  "missing": [],
+  "provenance": {
+   "manifest": "tki-6a8ea31066886d26",
+   "sources": [
+    {
+     "report": "MM-spec",
+     "sha256": "2bfa57f43960e5af74d452642ed077891cad923d1430d0ac0957e88262951e54"
+    }
+   ]
+  },
+  "read_only": true,
+  "contract_version": "titan-exam-intelligence/v1",
+  "source": {
+   "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
+   "branch": "feature/titan-exam-intelligence",
+   "code_sha256": {
+    "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
+    "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
+   },
+   "code_matches_pinned_commit": true,
+   "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
+  },
+  "scope": {
+   "subject": "MM",
+   "exam": "2"
+  },
+  "data_quality": {
+   "labels": {
+    "area_of_study": {
+     "confidence": "medium",
+     "note": "TITAN classifier topic mapped to area of study; per-part where marks allow"
+    },
+    "part_dependency_edges": {
+     "precision": 0.545,
+     "recall": 0.2,
+     "round": "round4_independent_test",
+     "questions": 20,
+     "confidence": "low",
+     "semantics": "detected edges are a lower bound; an undetected edge is NOT evidence of independence",
+     "round12_trial_test": {
+      "precision": 0.765,
+      "recall": 0.26,
+      "f1": 0.388,
+      "questions": 20
+     },
+     "reference_set_55": {
+      "precision": 0.518,
+      "recall": 0.254,
+      "f1": 0.341
+     }
+    },
+    "tasks": {
+     "confidence": "medium",
+     "note": "command-word rules; not separately validated after titan-rules-v3"
+    }
+   },
+   "human_confirmed": false,
+   "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+   "flags": [
+    "outside_historical_range is evidence for review, not a failure",
+    "calibration: see docs/eval/titan_ki/tei_calibration.json (real papers, leave-one-out)"
+   ]
+  }
+ }
+}

@@ -1,0 +1,597 @@
+{
+ "request": {
+  "subject": "MM",
+  "exam": "2",
+  "area_of_study": "VCE.MM.U34.AOS3",
+  "n": 4,
+  "exclude_object_sets": [
+   [
+    "derivative",
+    "optimisation",
+    "polynomial"
+   ]
+  ]
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.1.0",
+  "data_version": "tki-6a8ea31066886d26",
+  "data_class": "real_derived",
+  "capability": "suggest_question_structures",
+  "request": {
+   "subject": "MM",
+   "exam": "2",
+   "area_of_study": "VCE.MM.U34.AOS3",
+   "n": 4,
+   "exclude_object_sets": [
+    [
+     "derivative",
+     "optimisation",
+     "polynomial"
+    ]
+   ]
+  },
+  "status": "ok",
+  "result": {
+   "suggestions": [
+    {
+     "combination_id": "tc:abf7d355a7c7",
+     "math_objects": [
+      "antiderivative_integral",
+      "derivative",
+      "exponential",
+      "... 2 more"
+     ],
+     "context": false,
+     "figure": true,
+     "attested_items": {
+      "vcaa_official": 3,
+      "commercial_trial": 1
+     },
+     "vcaa_attested": true,
+     "years": [
+      2019,
+      2022,
+      2024
+     ],
+     "areas_of_study": {
+      "VCE.MM.U34.AOS1": 3,
+      "VCE.MM.U34.AOS3": 1
+     },
+     "structures": [
+      {
+       "question_type": "extended response",
+       "marks": 10,
+       "math_objects": [
+        "antiderivative_integral",
+        "derivative",
+        "exponential",
+        "... 2 more"
+       ],
+       "part_sequence": [
+        {
+         "marks": 1,
+         "tasks": [
+          "find_determine"
+         ],
+         "objects": [
+          "exponential",
+          "inverse_function",
+          "logarithmic"
+         ]
+        },
+        {
+         "marks": 2,
+         "tasks": [
+          "find_determine"
+         ],
+         "objects": [
+          "derivative",
+          "exponential",
+          "logarithmic"
+         ]
+        },
+        {
+         "marks": 1,
+         "tasks": [
+          "show_that"
+         ],
+         "objects": [
+          "exponential",
+          "logarithmic"
+         ]
+        },
+        "... 4 more"
+       ],
+       "dependency_types": [
+        "task_chain",
+        "uses_definition"
+       ],
+       "cues": [
+        "graph_reference",
+        "multiple_representations",
+        "parameter"
+       ],
+       "figure": true,
+       "cognitive_features": [
+        "inverse_reasoning",
+        "parameter_analysis",
+        "procedural",
+        "... 2 more"
+       ],
+       "structure_id": "ts:3c034e52a66c",
+       "examples": [
+        "tq:21ceff2f943a:SectionB:5"
+       ]
+      },
+      {
+       "question_type": "extended response",
+       "marks": 10,
+       "math_objects": [
+        "antiderivative_integral",
+        "derivative",
+        "exponential",
+        "... 2 more"
+       ],
+       "part_sequence": [
+        {
+         "marks": 1,
+         "tasks": [
+          "state_write"
+         ],
+         "objects": [
+          "logarithmic"
+         ]
+        },
+        {
+         "marks": 2,
+         "tasks": [
+          "find_determine"
+         ],
+         "objects": [
+          "derivative",
+          "logarithmic"
+         ]
+        },
+        {
+         "marks": 1,
+         "tasks": [
+          "state_write"
+         ],
+         "objects": [
+          "logarithmic"
+         ]
+        },
+        "... 4 more"
+       ],
+       "dependency_types": [
+        "task_chain"
+       ],
+       "cues": [
+        "domain_condition",
+        "graph_reference",
+        "parameter"
+       ],
+       "figure": true,
+       "cognitive_features": [
+        "hidden_condition",
+        "inverse_reasoning",
+        "multi_step",
+        "... 3 more"
+       ],
+       "structure_id": "ts:e789e8d99aef",
+       "examples": [
+        "tq:499bf79a2290:SectionB:4"
+       ]
+      },
+      {
+       "question_type": "extended response",
+       "marks": 12,
+       "math_objects": [
+        "antiderivative_integral",
+        "derivative",
+        "exponential",
+        "... 2 more"
+       ],
+       "part_sequence": [
+        {
+         "marks": 2,
+         "tasks": [
+          "show_that"
+         ],
+         "objects": [
+          "exponential",
+          "inverse_function",
+          "logarithmic"
+         ]
+        },
+        {
+         "marks": 2,
+         "tasks": [
+          "find_determine"
+         ],
+         "objects": [
+          "antiderivative_integral",
+          "exponential",
+          "inverse_function"
+         ]
+        },
+        {
+         "marks": 1,
+         "tasks": [
+          "find_determine"
+         ],
+         "objects": [
+          "derivative",
+          "exponential"
+         ]
+        },
+        "... 4 more"
+       ],
+       "dependency_types": [
+        "provides_result",
+        "uses_definition"
+       ],
+       "cues": [
+        "approximate_answer",
+        "domain_condition",
+        "graph_reference",
+        "... 3 more"
+       ],
+       "figure": true,
+       "cognitive_features": [
+        "hidden_condition",
+        "multi_step",
+        "parameter_analysis",
+        "... 2 more"
+       ],
+       "structure_id": "ts:83da4f36d2e9",
+       "examples": [
+        "tq:940c32f4e23f:SectionB:5"
+       ]
+      }
+     ],
+     "max_object_overlap_with_exclusions": 0.143
+    },
+    {
+     "combination_id": "tc:4a77fb720739",
+     "math_objects": [
+      "antiderivative_integral",
+      "derivative",
+      "polynomial"
+     ],
+     "context": false,
+     "figure": true,
+     "attested_items": {
+      "commercial_trial": 6,
+      "vcaa_official": 2
+     },
+     "vcaa_attested": true,
+     "years": [
+      2002,
+      2012,
+      2017,
+      "... 5 more"
+     ],
+     "areas_of_study": {
+      "VCE.MM.U34.AOS3": 5,
+      "VCE.MM.U34.AOS2": 2,
+      "VCE.MM.U34.AOS1": 1
+     },
+     "structures": [
+      {
+       "question_type": "extended response",
+       "marks": 13,
+       "math_objects": [
+        "antiderivative_integral",
+        "derivative",
+        "polynomial"
+       ],
+       "part_sequence": [
+        {
+         "marks": 2,
+         "tasks": [
+          "find_determine",
+          "state_write"
+         ],
+         "objects": [
+          "derivative",
+          "polynomial"
+         ]
+        },
+        {
+         "marks": 2,
+         "tasks": [],
+         "objects": [
+          "derivative",
+          "polynomial"
+         ]
+        },
+        {
+         "marks": 2,
+         "tasks": [
+          "find_determine",
+          "state_write"
+         ],
+         "objects": [
+          "derivative",
+          "polynomial"
+         ]
+        },
+        "... 4 more"
+       ],
+       "dependency_types": [
+        "task_chain",
+        "uses_definition"
+       ],
+       "cues": [
+        "exact_answer",
+        "graph_reference",
+        "parameter"
+       ],
+       "figure": true,
+       "cognitive_features": [
+        "parameter_analysis",
+        "procedural",
+        "representation_transfer"
+       ],
+       "structure_id": "ts:3c0e3fe54240",
+       "examples": [
+        "tq:04c14c8645c5:SectionB:1"
+       ]
+      },
+      {
+       "question_type": "extended response",
+       "marks": 11,
+       "math_objects": [
+        "antiderivative_integral",
+        "derivative",
+        "polynomial"
+       ],
+       "part_sequence": [
+        {
+         "marks": 1,
+         "tasks": [
+          "state_write"
+         ],
+         "objects": []
+        },
+        {
+         "marks": 2,
+         "tasks": [
+          "find_determine"
+         ],
+         "objects": [
+          "derivative"
+         ]
+        },
+        {
+         "marks": 1,
+         "tasks": [
+          "find_determine"
+         ],
+         "objects": []
+        },
+        "... 3 more"
+       ],
+       "dependency_types": [
+        "hence",
+        "uses_definition"
+       ],
+       "cues": [
+        "approximate_answer",
+        "domain_condition",
+        "explicit_dependency",
+        "... 2 more"
+       ],
+       "figure": true,
+       "cognitive_features": [
+        "hidden_condition",
+        "inverse_reasoning",
+        "multi_step",
+        "... 2 more"
+       ],
+       "structure_id": "ts:237fdad6a336",
+       "examples": [
+        "tq:14413c19382d:SectionB:1"
+       ]
+      },
+      {
+       "question_type": "extended response",
+       "marks": 16,
+       "math_objects": [
+        "antiderivative_integral",
+        "derivative",
+        "polynomial"
+       ],
+       "part_sequence": [
+        {
+         "marks": 1,
+         "tasks": [
+          "state_write"
+         ],
+         "objects": [
+          "derivative",
+          "polynomial"
+         ]
+        },
+        {
+         "marks": 1,
+         "tasks": [
+          "show_that"
+         ],
+         "objects": [
+          "derivative",
+          "polynomial"
+         ]
+        },
+        {
+         "marks": 2,
+         "tasks": [
+          "state_write"
+         ],
+         "objects": [
+          "derivative",
+          "polynomial"
+         ]
+        },
+        "... 7 more"
+       ],
+       "dependency_types": [
+        "explicit_reference",
+        "task_chain",
+        "uses_definition"
+       ],
+       "cues": [
+        "approximate_answer",
+        "explicit_dependency",
+        "graph_reference",
+        "... 1 more"
+       ],
+       "figure": true,
+       "cognitive_features": [
+        "parameter_analysis",
+        "procedural",
+        "reasoning",
+        "... 1 more"
+       ],
+       "structure_id": "ts:cbfa006aa552",
+       "examples": [
+        "tq:53ad1a73b2d5:SectionB:1"
+       ]
+      }
+     ],
+     "max_object_overlap_with_exclusions": 0.5
+    },
+    {
+     "combination_id": "tc:d2a37a728a2b",
+     "math_objects": [
+      "circular",
+      "conditional_probability",
+      "continuous_rv",
+      "... 7 more"
+     ],
+     "context": true,
+     "figure": false,
+     "attested_items": {
+      "vcaa_official": 1
+     },
+     "vcaa_attested": true,
+     "years": [
+      2023
+     ],
+     "areas_of_study": {
+      "VCE.MM.U34.AOS4": 1
+     },
+     "structures": [
+      {
+       "question_type": "extended response",
+       "marks": 15,
+       "math_objects": [
+        "circular",
+        "conditional_probability",
+        "continuous_rv",
+        "... 7 more"
+       ],
+       "part_sequence": [
+        {
+         "marks": 1,
+         "tasks": [
+          "find_determine"
+         ],
+         "objects": [
+          "normal_distribution"
+         ]
+        },
+        {
+         "marks": 1,
+         "tasks": [
+          "find_determine",
+          "optimise",
+          "state_write"
+         ],
+         "objects": [
+          "normal_distribution",
+          "optimisation"
+         ]
+        },
+        {
+         "marks": 1,
+         "tasks": [
+          "find_determine",
+          "state_write"
+         ],
+         "objects": [
+          "normal_distribution"
+         ]
+        },
+        "... 7 more"
+       ],
+       "dependency_types": [
+        "uses_definition"
+       ],
+       "cues": [
+        "approximate_answer",
+        "context",
+        "domain_condition",
+        "... 2 more"
+       ],
+       "figure": false,
+       "cognitive_features": [
+        "hidden_condition",
+        "inverse_reasoning",
+        "modelling",
+        "... 3 more"
+       ],
+       "structure_id": "ts:eed3b31cce12",
+       "examples": [
+        "tq:14413c19382d:SectionB:4"
+       ]
+      }
+     ],
+     "max_object_overlap_with_exclusions": 0.083
+    },
+    "... 1 more"
+   ],
+   "candidate_combinations": 306,
+   "items_considered": 397,
+   "how_to_use": [
+    "structures describe how real items combine objects, tasks, parts and dependencies; they carry no wording",
+    "pass back combination_id / structure_id of what you used in exclude_* to get different structures next time",
+    "vcaa_attested=false means the combination is seen only in commercial or school papers"
+   ],
+   "method": "group by object set x context x figure; rank by attestation (VCAA weighted) with maximal marginal relevance on object overlap"
+  },
+  "missing": [
+   {
+    "field": "labels",
+    "reason": "objects, tasks, dependencies and cues are titan-rules heuristics; see validation"
+   }
+  ],
+  "provenance": {
+   "manifest": "tki-6a8ea31066886d26",
+   "sources": []
+  },
+  "read_only": true,
+  "contract_version": "titan-ki/1.0 (served alongside titan-exam-intelligence/v1)",
+  "source": {
+   "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
+   "branch": "feature/titan-exam-intelligence",
+   "code_sha256": {
+    "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
+    "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
+   },
+   "code_matches_pinned_commit": true,
+   "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
+  },
+  "scope": {},
+  "data_quality": {
+   "labels": {},
+   "human_confirmed": false,
+   "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+   "flags": [
+    "v1.0 capability: labels carry the measured quality listed in get_provenance"
+   ]
+  }
+ }
+}

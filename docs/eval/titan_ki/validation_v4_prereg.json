@@ -1,0 +1,11 @@
+{
+ "registered": "2026-12-21, before drawing either sample (commit time is authoritative)",
+ "purpose": "round 4: target the round-3 test failure (implicit reuse of an earlier numerical result) with rules v5, measured on a larger fresh test",
+ "frame": "as round 2/3 dependency frame, excluding every item of every earlier sample (round 2, round 3 tuning/test, round 3b)",
+ "tuning_sample": {"seed": 7101, "dependency_questions": 10},
+ "test_sample": {"seed": 7202, "dependency_questions": 20, "drawn_only_after": "rules v5 frozen and committed", "use": "scored once"},
+ "metric": "edge precision/recall/F1, round-2 definition (segment_context edges count)",
+ "success_criterion": "test F1 >= 0.50 and precision >= 0.6",
+ "comparison": "v4 (frozen 0125f59) is scored on the same test sample as a baseline",
+ "adjudicator": "Claude (TITAN), truth before rule output; PENDING_HUMAN_REVIEW"
+}

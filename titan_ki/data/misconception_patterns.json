@@ -1,0 +1,3382 @@
+{
+ "mc_distractor_attraction": {
+  "VCE.GM.U34.AOS1": {
+   "ci95_mean": [
+    0.1327,
+    0.1717
+   ],
+   "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
+   "max": 0.39,
+   "mean": 0.1519,
+   "median": 0.15,
+   "min": 0.04,
+   "n": 48,
+   "q1": 0.1,
+   "q3": 0.19,
+   "sd": 0.0712
+  },
+  "VCE.GM.U34.AOS2": {
+   "ci95_mean": [
+    0.1635,
+    0.2122
+   ],
+   "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
+   "max": 0.54,
+   "mean": 0.1876,
+   "median": 0.17,
+   "min": 0.04,
+   "n": 72,
+   "q1": 0.11,
+   "q3": 0.23,
+   "sd": 0.1045
+  },
+  "VCE.MM.U34.AOS1": {
+   "ci95_mean": [
+    0.1753,
+    0.227
+   ],
+   "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
+   "max": 0.32,
+   "mean": 0.2017,
+   "median": 0.21,
+   "min": 0.04,
+   "n": 30,
+   "q1": 0.16,
+   "q3": 0.25,
+   "sd": 0.0727
+  },
+  "VCE.MM.U34.AOS2": {
+   "ci95_mean": [
+    0.15,
+    0.2356
+   ],
+   "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
+   "max": 0.32,
+   "mean": 0.1922,
+   "median": 0.19,
+   "min": 0.1,
+   "n": 9,
+   "q1": 0.15,
+   "q3": 0.22,
+   "sd": 0.07
+  },
+  "VCE.MM.U34.AOS3": {
+   "ci95_mean": [
+    0.1869,
+    0.2586
+   ],
+   "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
+   "max": 0.51,
+   "mean": 0.2223,
+   "median": 0.2,
+   "min": 0.05,
+   "n": 35,
+   "q1": 0.14,
+   "q3": 0.27,
+   "sd": 0.1103
+  },
+  "VCE.MM.U34.AOS4": {
+   "ci95_mean": [
+    0.1558,
+    0.2073
+   ],
+   "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
+   "max": 0.37,
+   "mean": 0.1812,
+   "median": 0.18,
+   "min": 0.04,
+   "n": 26,
+   "q1": 0.15,
+   "q3": 0.2,
+   "sd": 0.0681
+  },
+  "VCE.SM.U34.AOS1": {
+   "max": 0.2,
+   "mean": 0.2,
+   "median": 0.2,
+   "min": 0.2,
+   "n": 1,
+   "q1": 0.2,
+   "q3": 0.2,
+   "sd": null
+  },
+  "VCE.SM.U34.AOS2": {
+   "ci95_mean": [
+    0.1758,
+    0.3092
+   ],
+   "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
+   "max": 0.44,
+   "mean": 0.24,
+   "median": 0.2,
+   "min": 0.08,
+   "n": 12,
+   "q1": 0.15,
+   "q3": 0.37,
+   "sd": 0.1242
+  },
+  "VCE.SM.U34.AOS3": {
+   "ci95_mean": [
+    0.1486,
+    0.3014
+   ],
+   "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
+   "max": 0.42,
+   "mean": 0.2171,
+   "median": 0.14,
+   "min": 0.12,
+   "n": 7,
+   "q1": 0.13,
+   "q3": 0.29,
+   "sd": 0.1195
+  },
+  "VCE.SM.U34.AOS4": {
+   "ci95_mean": [
+    0.1789,
+    0.3044
+   ],
+   "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
+   "max": 0.63,
+   "mean": 0.2361,
+   "median": 0.17,
+   "min": 0.1,
+   "n": 18,
+   "q1": 0.15,
+   "q3": 0.29,
+   "sd": 0.1397
+  },
+  "VCE.SM.U34.AOS5": {
+   "ci95_mean": [
+    0.1533,
+    0.2833
+   ],
+   "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
+   "max": 0.49,
+   "mean": 0.2117,
+   "median": 0.17,
+   "min": 0.1,
+   "n": 12,
+   "q1": 0.14,
+   "q3": 0.28,
+   "sd": 0.118
+  },
+  "VCE.SM.U34.AOS6": {
+   "ci95_mean": [
+    0.1663,
+    0.2238
+   ],
+   "ci_method": "bootstrap over items; ignores within-paper correlation, so the interval is too narrow",
+   "max": 0.25,
+   "mean": 0.195,
+   "median": 0.2,
+   "min": 0.14,
+   "n": 8,
+   "q1": 0.16,
+   "q3": 0.24,
+   "sd": 0.0441
+  }
+ },
+ "notes": [
+  "Mechanism statistics are counts of report statements, not error rates among students.",
+  "Distractor attraction = share choosing the most popular wrong option (letters not stored)."
+ ],
+ "patterns": [
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 27,
+    "VCE.MM.U34.AOS2": 14,
+    "VCE.MM.U34.AOS3": 25,
+    "VCE.MM.U34.AOS4": 25
+   },
+   "distinct_items": 83,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:1:b",
+    "tq:14413c19382d:SectionB:1:d",
+    "tq:14413c19382d:SectionB:2:d.i",
+    "tq:14413c19382d:SectionB:2:d.ii",
+    "tq:14413c19382d:SectionB:3:h",
+    "tq:14413c19382d:SectionB:4",
+    "tq:14413c19382d:SectionB:4:b",
+    "tq:14413c19382d:SectionB:4:d"
+   ],
+   "id": "mis:MM:unspecified",
+   "mechanism": "unspecified",
+   "method": "titan-report-rules-v1",
+   "statements": 91,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "derivative",
+     45
+    ],
+    [
+     "optimisation",
+     43
+    ],
+    [
+     "polynomial",
+     34
+    ],
+    [
+     "antiderivative_integral",
+     32
+    ],
+    [
+     "circular",
+     28
+    ],
+    [
+     "transformation",
+     28
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 18,
+    "VCE.MM.U34.AOS2": 6,
+    "VCE.MM.U34.AOS3": 15,
+    "VCE.MM.U34.AOS4": 14
+   },
+   "distinct_items": 53,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:1:c.ii",
+    "tq:14413c19382d:SectionB:1:c.iii",
+    "tq:14413c19382d:SectionB:2:c",
+    "tq:14413c19382d:SectionB:3:a",
+    "tq:14413c19382d:SectionB:4",
+    "tq:14413c19382d:SectionB:4:e",
+    "tq:14413c19382d:SectionB:4:f",
+    "tq:14413c19382d:SectionB:5:a"
+   ],
+   "id": "mis:MM:common_wrong_value",
+   "mechanism": "common_wrong_value",
+   "method": "titan-report-rules-v1",
+   "statements": 53,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "derivative",
+     35
+    ],
+    [
+     "antiderivative_integral",
+     32
+    ],
+    [
+     "optimisation",
+     31
+    ],
+    [
+     "circular",
+     23
+    ],
+    [
+     "transformation",
+     20
+    ],
+    [
+     "exponential",
+     18
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 20,
+    "VCE.MM.U34.AOS2": 2,
+    "VCE.MM.U34.AOS3": 12,
+    "VCE.MM.U34.AOS4": 11
+   },
+   "distinct_items": 43,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:2:a",
+    "tq:14413c19382d:SectionB:3:d",
+    "tq:14413c19382d:SectionB:4:a",
+    "tq:1449adba0a54:SectionB:1:c.iii",
+    "tq:1449adba0a54:SectionB:2:b",
+    "tq:1449adba0a54:SectionB:4:a",
+    "tq:499bf79a2290:SectionB:1:c",
+    "tq:499bf79a2290:SectionB:2:b"
+   ],
+   "id": "mis:MM:wrong_quantity_or_substitution",
+   "mechanism": "wrong_quantity_or_substitution",
+   "method": "titan-report-rules-v1",
+   "statements": 45,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "derivative",
+     26
+    ],
+    [
+     "antiderivative_integral",
+     23
+    ],
+    [
+     "optimisation",
+     20
+    ],
+    [
+     "circular",
+     15
+    ],
+    [
+     "polynomial",
+     15
+    ],
+    [
+     "transformation",
+     13
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS1": 1,
+    "VCE.SM.U34.AOS2": 5,
+    "VCE.SM.U34.AOS3": 5,
+    "VCE.SM.U34.AOS4": 14,
+    "VCE.SM.U34.AOS5": 16,
+    "VCE.SM.U34.AOS6": 4
+   },
+   "distinct_items": 41,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:07c549b0af0d:SectionB:1:c",
+    "tq:07c549b0af0d:SectionB:1:d.i",
+    "tq:07c549b0af0d:SectionB:1:d.ii",
+    "tq:07c549b0af0d:SectionB:3:b.iii",
+    "tq:07c549b0af0d:SectionB:5:a",
+    "tq:07c549b0af0d:SectionB:5:b.ii",
+    "tq:07c549b0af0d:SectionB:5:d",
+    "tq:585deac9d6bc:SectionB:2:b"
+   ],
+   "id": "mis:SM:unspecified",
+   "mechanism": "unspecified",
+   "method": "titan-report-rules-v1",
+   "statements": 45,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "kinematics",
+     18
+    ],
+    [
+     "optimisation",
+     15
+    ],
+    [
+     "antiderivative_integral",
+     15
+    ],
+    [
+     "vectors",
+     9
+    ],
+    [
+     "conditional_probability",
+     8
+    ],
+    [
+     "polynomial",
+     8
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 8,
+    "VCE.MM.U34.AOS2": 10,
+    "VCE.MM.U34.AOS3": 14,
+    "VCE.MM.U34.AOS4": 7
+   },
+   "distinct_items": 36,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:3:c.i",
+    "tq:14413c19382d:SectionB:3:c.ii",
+    "tq:1449adba0a54:SectionB:2:b",
+    "tq:499bf79a2290:SectionB:2:b",
+    "tq:499bf79a2290:SectionB:4:c",
+    "tq:7a4ef92b8c4d:-:3:b",
+    "tq:7a4ef92b8c4d:-:4:a",
+    "tq:7a4ef92b8c4d:-:4:b"
+   ],
+   "id": "mis:MM:algebraic_manipulation",
+   "mechanism": "algebraic_manipulation",
+   "method": "titan-report-rules-v1",
+   "statements": 39,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "derivative",
+     18
+    ],
+    [
+     "equation_solving",
+     15
+    ],
+    [
+     "polynomial",
+     14
+    ],
+    [
+     "optimisation",
+     14
+    ],
+    [
+     "antiderivative_integral",
+     11
+    ],
+    [
+     "exponential",
+     10
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 10,
+    "VCE.MM.U34.AOS2": 2,
+    "VCE.MM.U34.AOS3": 13
+   },
+   "distinct_items": 22,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:3:e",
+    "tq:14413c19382d:SectionB:5:b",
+    "tq:1449adba0a54:SectionB:2:a",
+    "tq:1449adba0a54:SectionB:3:b.i",
+    "tq:1449adba0a54:SectionB:5:d",
+    "tq:499bf79a2290:SectionB:4:a",
+    "tq:499bf79a2290:SectionB:4:d",
+    "tq:753e2e9906da:SectionB:1:f.i"
+   ],
+   "id": "mis:MM:domain_or_restriction",
+   "mechanism": "domain_or_restriction",
+   "method": "titan-report-rules-v1",
+   "statements": 25,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "derivative",
+     14
+    ],
+    [
+     "antiderivative_integral",
+     12
+    ],
+    [
+     "polynomial",
+     11
+    ],
+    [
+     "circular",
+     10
+    ],
+    [
+     "optimisation",
+     9
+    ],
+    [
+     "equation_solving",
+     8
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 10,
+    "VCE.MM.U34.AOS2": 2,
+    "VCE.MM.U34.AOS3": 8,
+    "VCE.MM.U34.AOS4": 4
+   },
+   "distinct_items": 20,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:1:c.ii",
+    "tq:14413c19382d:SectionB:5:c.ii",
+    "tq:14413c19382d:SectionB:5:f",
+    "tq:1449adba0a54:SectionB:5",
+    "tq:7a4ef92b8c4d:-:3:b",
+    "tq:7a4ef92b8c4d:-:7:a",
+    "tq:7a4ef92b8c4d:-:8:b",
+    "tq:bb93549b52ef:-:2:b"
+   ],
+   "id": "mis:MM:area_or_integral_setup",
+   "mechanism": "area_or_integral_setup",
+   "method": "titan-report-rules-v1",
+   "statements": 24,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "antiderivative_integral",
+     17
+    ],
+    [
+     "polynomial",
+     10
+    ],
+    [
+     "derivative",
+     8
+    ],
+    [
+     "power_function",
+     8
+    ],
+    [
+     "transformation",
+     8
+    ],
+    [
+     "exponential",
+     6
+    ]
+   ],
+   "years": [
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 4,
+    "VCE.MM.U34.AOS2": 3,
+    "VCE.MM.U34.AOS3": 15,
+    "VCE.MM.U34.AOS4": 1
+   },
+   "distinct_items": 22,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:3:d",
+    "tq:499bf79a2290:SectionB:2:e",
+    "tq:538ef5971314:-:1:b",
+    "tq:753e2e9906da:SectionB:5:e.i",
+    "tq:7a4ef92b8c4d:-:1:b",
+    "tq:7a4ef92b8c4d:-:6",
+    "tq:7a4ef92b8c4d:-:7:a",
+    "tq:7a4ef92b8c4d:-:7:b.iii"
+   ],
+   "id": "mis:MM:derivative_or_tangent_concept",
+   "mechanism": "derivative_or_tangent_concept",
+   "method": "titan-report-rules-v1",
+   "statements": 23,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "derivative",
+     15
+    ],
+    [
+     "optimisation",
+     11
+    ],
+    [
+     "circular",
+     11
+    ],
+    [
+     "antiderivative_integral",
+     10
+    ],
+    [
+     "polynomial",
+     6
+    ],
+    [
+     "equation_solving",
+     5
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.GM.U34.AOS1": 7,
+    "VCE.GM.U34.AOS2": 13
+   },
+   "distinct_items": 20,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1180023cf8ec:-:10:b",
+    "tq:1180023cf8ec:-:11:a.ii",
+    "tq:1180023cf8ec:-:12:c",
+    "tq:1180023cf8ec:-:13:b.ii",
+    "tq:1180023cf8ec:-:1:e",
+    "tq:1180023cf8ec:-:2:b",
+    "tq:1180023cf8ec:-:3",
+    "tq:1180023cf8ec:-:3:e"
+   ],
+   "id": "mis:GM:unspecified",
+   "mechanism": "unspecified",
+   "method": "titan-report-rules-v1",
+   "statements": 23,
+   "subject": "GM",
+   "top_objects": [
+    [
+     "matrices",
+     8
+    ],
+    [
+     "data_statistics",
+     7
+    ],
+    [
+     "recurrence_finance",
+     5
+    ],
+    [
+     "expectation_variance",
+     3
+    ],
+    [
+     "optimisation",
+     3
+    ],
+    [
+     "exponential",
+     3
+    ]
+   ],
+   "years": [
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 11,
+    "VCE.MM.U34.AOS3": 8,
+    "VCE.MM.U34.AOS4": 1
+   },
+   "distinct_items": 20,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:3:a",
+    "tq:14413c19382d:SectionB:5:b",
+    "tq:1449adba0a54:SectionB:1:c.iii",
+    "tq:1449adba0a54:SectionB:3:b.i",
+    "tq:753e2e9906da:SectionB:1:b",
+    "tq:7a4ef92b8c4d:-:1:a",
+    "tq:7a4ef92b8c4d:-:1:b",
+    "tq:7a4ef92b8c4d:-:3:a"
+   ],
+   "id": "mis:MM:notation_or_communication",
+   "mechanism": "notation_or_communication",
+   "method": "titan-report-rules-v1",
+   "statements": 20,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "derivative",
+     9
+    ],
+    [
+     "antiderivative_integral",
+     9
+    ],
+    [
+     "circular",
+     9
+    ],
+    [
+     "optimisation",
+     7
+    ],
+    [
+     "power_function",
+     7
+    ],
+    [
+     "polynomial",
+     6
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 18
+   },
+   "distinct_items": 14,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:2:d.iii",
+    "tq:14413c19382d:SectionB:5:f",
+    "tq:499bf79a2290:SectionB:2:b",
+    "tq:7a4ef92b8c4d:-:3:a",
+    "tq:7a4ef92b8c4d:-:3:b",
+    "tq:bb93549b52ef:-:6:a",
+    "tq:c444350da379:SectionB:1:b",
+    "tq:c444350da379:SectionB:4:f.ii"
+   ],
+   "id": "mis:MM:graph_reading_or_sketching",
+   "mechanism": "graph_reading_or_sketching",
+   "method": "titan-report-rules-v1",
+   "statements": 18,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "circular",
+     8
+    ],
+    [
+     "power_function",
+     7
+    ],
+    [
+     "derivative",
+     6
+    ],
+    [
+     "polynomial",
+     5
+    ],
+    [
+     "transformation",
+     5
+    ],
+    [
+     "antiderivative_integral",
+     5
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 5,
+    "VCE.MM.U34.AOS2": 6,
+    "VCE.MM.U34.AOS3": 2,
+    "VCE.MM.U34.AOS4": 5
+   },
+   "distinct_items": 15,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:3:f",
+    "tq:14413c19382d:SectionB:4:e",
+    "tq:14413c19382d:SectionB:4:f",
+    "tq:499bf79a2290:SectionB:2:c",
+    "tq:7a4ef92b8c4d:-:2",
+    "tq:bb93549b52ef:-:3",
+    "tq:c444350da379:SectionB:3:b.ii",
+    "tq:c444350da379:SectionB:3:b.iii"
+   ],
+   "id": "mis:MM:method_selection",
+   "mechanism": "method_selection",
+   "method": "titan-report-rules-v1",
+   "statements": 18,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "polynomial",
+     9
+    ],
+    [
+     "equation_solving",
+     8
+    ],
+    [
+     "optimisation",
+     8
+    ],
+    [
+     "antiderivative_integral",
+     8
+    ],
+    [
+     "circular",
+     6
+    ],
+    [
+     "continuous_rv",
+     5
+    ]
+   ],
+   "years": [
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 8,
+    "VCE.MM.U34.AOS3": 4,
+    "VCE.MM.U34.AOS4": 4
+   },
+   "distinct_items": 16,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1449adba0a54:SectionB:1:c.iii",
+    "tq:1449adba0a54:SectionB:2:c.ii",
+    "tq:499bf79a2290:SectionB:2:c",
+    "tq:7a4ef92b8c4d:-:1:a",
+    "tq:7a4ef92b8c4d:-:1:b",
+    "tq:7a4ef92b8c4d:-:4:a",
+    "tq:7a4ef92b8c4d:-:4:b",
+    "tq:7a4ef92b8c4d:-:5:c.i"
+   ],
+   "id": "mis:MM:exact_vs_approximate",
+   "mechanism": "exact_vs_approximate",
+   "method": "titan-report-rules-v1",
+   "statements": 16,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "circular",
+     9
+    ],
+    [
+     "derivative",
+     8
+    ],
+    [
+     "antiderivative_integral",
+     8
+    ],
+    [
+     "optimisation",
+     6
+    ],
+    [
+     "polynomial",
+     6
+    ],
+    [
+     "expectation_variance",
+     5
+    ]
+   ],
+   "years": [
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS1": 1,
+    "VCE.SM.U34.AOS2": 2,
+    "VCE.SM.U34.AOS3": 6,
+    "VCE.SM.U34.AOS4": 4,
+    "VCE.SM.U34.AOS6": 1
+   },
+   "distinct_items": 14,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:07c549b0af0d:SectionB:2:a.ii",
+    "tq:585deac9d6bc:SectionB:2:a",
+    "tq:64d7f5f7d512:-:1:a",
+    "tq:64d7f5f7d512:-:1:b",
+    "tq:64d7f5f7d512:-:6:c",
+    "tq:64d7f5f7d512:-:8:a",
+    "tq:64d7f5f7d512:-:9:b",
+    "tq:9fc837046cdb:-:8:b"
+   ],
+   "id": "mis:SM:algebraic_manipulation",
+   "mechanism": "algebraic_manipulation",
+   "method": "titan-report-rules-v1",
+   "statements": 14,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "complex_numbers",
+     6
+    ],
+    [
+     "polynomial",
+     5
+    ],
+    [
+     "equation_solving",
+     4
+    ],
+    [
+     "conditional_probability",
+     3
+    ],
+    [
+     "power_function",
+     3
+    ],
+    [
+     "derivative",
+     2
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 2,
+    "VCE.MM.U34.AOS2": 3,
+    "VCE.MM.U34.AOS3": 6,
+    "VCE.MM.U34.AOS4": 1
+   },
+   "distinct_items": 10,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:1:c.i",
+    "tq:14413c19382d:SectionB:3:b",
+    "tq:499bf79a2290:SectionB:4:d",
+    "tq:753e2e9906da:SectionB:3:b.i",
+    "tq:7a4ef92b8c4d:-:6",
+    "tq:7a4ef92b8c4d:-:8:b",
+    "tq:dbc50403c7c7:-:1:a",
+    "tq:e205db558a37:-:8:a"
+   ],
+   "id": "mis:MM:logarithm_or_exponent_rules",
+   "mechanism": "logarithm_or_exponent_rules",
+   "method": "titan-report-rules-v1",
+   "statements": 12,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "derivative",
+     8
+    ],
+    [
+     "antiderivative_integral",
+     5
+    ],
+    [
+     "exponential",
+     4
+    ],
+    [
+     "logarithmic",
+     4
+    ],
+    [
+     "polynomial",
+     4
+    ],
+    [
+     "equation_solving",
+     3
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS3": 2,
+    "VCE.MM.U34.AOS4": 9
+   },
+   "distinct_items": 11,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1449adba0a54:SectionB:4:d.i",
+    "tq:499bf79a2290:SectionB:3:a.iv",
+    "tq:753e2e9906da:SectionB:4:g",
+    "tq:7a4ef92b8c4d:-:4:a",
+    "tq:c444350da379:SectionB:3:a.i",
+    "tq:c444350da379:SectionB:3:a.ii",
+    "tq:dbc50403c7c7:-:8:c",
+    "tq:e205db558a37:-:6:c"
+   ],
+   "id": "mis:MM:distribution_model_choice",
+   "mechanism": "distribution_model_choice",
+   "method": "titan-report-rules-v1",
+   "statements": 11,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "expectation_variance",
+     8
+    ],
+    [
+     "continuous_rv",
+     7
+    ],
+    [
+     "piecewise",
+     6
+    ],
+    [
+     "normal_distribution",
+     5
+    ],
+    [
+     "antiderivative_integral",
+     5
+    ],
+    [
+     "conditional_probability",
+     4
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 2,
+    "VCE.SM.U34.AOS3": 3,
+    "VCE.SM.U34.AOS4": 1,
+    "VCE.SM.U34.AOS5": 4,
+    "VCE.SM.U34.AOS6": 1
+   },
+   "distinct_items": 11,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:07c549b0af0d:SectionB:3:a.ii",
+    "tq:07c549b0af0d:SectionB:4:c",
+    "tq:585deac9d6bc:SectionB:1:b.i",
+    "tq:585deac9d6bc:SectionB:5:a",
+    "tq:585deac9d6bc:SectionB:5:b",
+    "tq:585deac9d6bc:SectionB:6:f",
+    "tq:64d7f5f7d512:-:1:c",
+    "tq:8968e5bec479:SectionB:1:d.i"
+   ],
+   "id": "mis:SM:wrong_quantity_or_substitution",
+   "mechanism": "wrong_quantity_or_substitution",
+   "method": "titan-report-rules-v1",
+   "statements": 11,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "antiderivative_integral",
+     5
+    ],
+    [
+     "polynomial",
+     4
+    ],
+    [
+     "vectors",
+     4
+    ],
+    [
+     "optimisation",
+     3
+    ],
+    [
+     "power_function",
+     3
+    ],
+    [
+     "complex_numbers",
+     3
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 5,
+    "VCE.MM.U34.AOS3": 4,
+    "VCE.MM.U34.AOS4": 1
+   },
+   "distinct_items": 10,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:5:c.ii",
+    "tq:1449adba0a54:SectionB:5:b.iii",
+    "tq:538ef5971314:-:1:b",
+    "tq:753e2e9906da:SectionB:5:b",
+    "tq:7a4ef92b8c4d:-:1:a",
+    "tq:7a4ef92b8c4d:-:3:b",
+    "tq:c444350da379:SectionB:4:a",
+    "tq:dbc50403c7c7:-:9:b"
+   ],
+   "id": "mis:MM:incomplete_final_answer",
+   "mechanism": "incomplete_final_answer",
+   "method": "titan-report-rules-v1",
+   "statements": 10,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "polynomial",
+     6
+    ],
+    [
+     "antiderivative_integral",
+     5
+    ],
+    [
+     "circular",
+     5
+    ],
+    [
+     "derivative",
+     5
+    ],
+    [
+     "optimisation",
+     3
+    ],
+    [
+     "exponential",
+     3
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 2,
+    "VCE.MM.U34.AOS2": 2,
+    "VCE.MM.U34.AOS3": 3,
+    "VCE.MM.U34.AOS4": 3
+   },
+   "distinct_items": 10,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1449adba0a54:SectionB:3:a.i",
+    "tq:499bf79a2290:SectionB:5:b",
+    "tq:7a4ef92b8c4d:-:2",
+    "tq:7a4ef92b8c4d:-:3:b",
+    "tq:bb93549b52ef:-:3",
+    "tq:bb93549b52ef:-:5:b",
+    "tq:c444350da379:SectionB:3:b.ii",
+    "tq:c444350da379:SectionB:3:b.iii"
+   ],
+   "id": "mis:MM:insufficient_reasoning_or_working",
+   "mechanism": "insufficient_reasoning_or_working",
+   "method": "titan-report-rules-v1",
+   "statements": 10,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "equation_solving",
+     5
+    ],
+    [
+     "polynomial",
+     5
+    ],
+    [
+     "derivative",
+     3
+    ],
+    [
+     "antiderivative_integral",
+     3
+    ],
+    [
+     "expectation_variance",
+     3
+    ],
+    [
+     "circular",
+     2
+    ]
+   ],
+   "years": [
+    2022,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 2,
+    "VCE.SM.U34.AOS3": 2,
+    "VCE.SM.U34.AOS5": 2,
+    "VCE.SM.U34.AOS6": 4
+   },
+   "distinct_items": 10,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:07c549b0af0d:SectionB:4:c",
+    "tq:07c549b0af0d:SectionB:6:c.iii",
+    "tq:585deac9d6bc:SectionB:2:a",
+    "tq:64d7f5f7d512:-:1:b",
+    "tq:64d7f5f7d512:-:3:b",
+    "tq:64d7f5f7d512:-:3:c",
+    "tq:64d7f5f7d512:-:6:c",
+    "tq:8968e5bec479:SectionB:5:a"
+   ],
+   "id": "mis:SM:insufficient_reasoning_or_working",
+   "mechanism": "insufficient_reasoning_or_working",
+   "method": "titan-report-rules-v1",
+   "statements": 10,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "expectation_variance",
+     4
+    ],
+    [
+     "normal_distribution",
+     4
+    ],
+    [
+     "kinematics",
+     3
+    ],
+    [
+     "polynomial",
+     3
+    ],
+    [
+     "circular",
+     2
+    ],
+    [
+     "optimisation",
+     2
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 4,
+    "VCE.SM.U34.AOS4": 3,
+    "VCE.SM.U34.AOS5": 3
+   },
+   "distinct_items": 9,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:585deac9d6bc:SectionB:1:b.i",
+    "tq:64d7f5f7d512:-:5",
+    "tq:8968e5bec479:SectionB:1:d.ii",
+    "tq:8968e5bec479:SectionB:5:c",
+    "tq:ccdfa3a77f5f:-:5",
+    "tq:ccdfa3a77f5f:-:9:e",
+    "tq:d3046985e238:-:10:b",
+    "tq:d3046985e238:-:4"
+   ],
+   "id": "mis:SM:area_or_integral_setup",
+   "mechanism": "area_or_integral_setup",
+   "method": "titan-report-rules-v1",
+   "statements": 10,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "antiderivative_integral",
+     4
+    ],
+    [
+     "polynomial",
+     3
+    ],
+    [
+     "derivative",
+     2
+    ],
+    [
+     "power_function",
+     2
+    ],
+    [
+     "vectors",
+     2
+    ],
+    [
+     "circular",
+     1
+    ]
+   ],
+   "years": [
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 7,
+    "VCE.SM.U34.AOS4": 1,
+    "VCE.SM.U34.AOS5": 1
+   },
+   "distinct_items": 7,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:07c549b0af0d:SectionB:1:b",
+    "tq:07c549b0af0d:SectionB:1:c",
+    "tq:585deac9d6bc:SectionB:1:a",
+    "tq:585deac9d6bc:SectionB:4:b",
+    "tq:64d7f5f7d512:-:3:c",
+    "tq:64d7f5f7d512:-:8:b",
+    "tq:9fc837046cdb:-:9:c"
+   ],
+   "id": "mis:SM:graph_reading_or_sketching",
+   "mechanism": "graph_reading_or_sketching",
+   "method": "titan-report-rules-v1",
+   "statements": 9,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "derivative",
+     4
+    ],
+    [
+     "polynomial",
+     4
+    ],
+    [
+     "optimisation",
+     3
+    ],
+    [
+     "conditional_probability",
+     2
+    ],
+    [
+     "antiderivative_integral",
+     2
+    ],
+    [
+     "piecewise",
+     2
+    ]
+   ],
+   "years": [
+    2021,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 2,
+    "VCE.SM.U34.AOS3": 1,
+    "VCE.SM.U34.AOS4": 2,
+    "VCE.SM.U34.AOS5": 1,
+    "VCE.SM.U34.AOS6": 3
+   },
+   "distinct_items": 8,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:07c549b0af0d:SectionB:6:a",
+    "tq:64d7f5f7d512:-:3:c",
+    "tq:64d7f5f7d512:-:6:c",
+    "tq:64d7f5f7d512:-:9:b",
+    "tq:8968e5bec479:SectionB:1:b",
+    "tq:8968e5bec479:SectionB:2:b",
+    "tq:8968e5bec479:SectionB:5:c",
+    "tq:d3046985e238:-:4"
+   ],
+   "id": "mis:SM:method_selection",
+   "mechanism": "method_selection",
+   "method": "titan-report-rules-v1",
+   "statements": 9,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "kinematics",
+     4
+    ],
+    [
+     "expectation_variance",
+     3
+    ],
+    [
+     "normal_distribution",
+     3
+    ],
+    [
+     "polynomial",
+     3
+    ],
+    [
+     "optimisation",
+     2
+    ],
+    [
+     "antiderivative_integral",
+     2
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.GM.U34.AOS1": 3,
+    "VCE.GM.U34.AOS2": 6
+   },
+   "distinct_items": 9,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1180023cf8ec:-:10:a",
+    "tq:1180023cf8ec:-:3:b",
+    "tq:1180023cf8ec:-:3:d",
+    "tq:1180023cf8ec:-:5:d",
+    "tq:1180023cf8ec:-:6:b",
+    "tq:9144752f2e1c:-:11:a",
+    "tq:94597fa76d99:-:8:a.ii",
+    "tq:fefb59ae50ec:-:3:c"
+   ],
+   "id": "mis:GM:derivative_or_tangent_concept",
+   "mechanism": "derivative_or_tangent_concept",
+   "method": "titan-report-rules-v1",
+   "statements": 9,
+   "subject": "GM",
+   "top_objects": [
+    [
+     "data_statistics",
+     3
+    ],
+    [
+     "matrices",
+     3
+    ],
+    [
+     "recurrence_finance",
+     3
+    ],
+    [
+     "exponential",
+     2
+    ],
+    [
+     "circular",
+     1
+    ]
+   ],
+   "years": [
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 5,
+    "VCE.MM.U34.AOS3": 3
+   },
+   "distinct_items": 8,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:7a4ef92b8c4d:-:1:a",
+    "tq:7a4ef92b8c4d:-:3:b",
+    "tq:7a4ef92b8c4d:-:8:a",
+    "tq:7a4ef92b8c4d:-:8:b",
+    "tq:dbc50403c7c7:-:7:c",
+    "tq:ff9f37e27e57:-:1:a",
+    "tq:ff9f37e27e57:-:7:c",
+    "tq:ff9f37e27e57:-:7:d.ii"
+   ],
+   "id": "mis:MM:sign_error",
+   "mechanism": "sign_error",
+   "method": "titan-report-rules-v1",
+   "statements": 8,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "derivative",
+     5
+    ],
+    [
+     "polynomial",
+     4
+    ],
+    [
+     "power_function",
+     4
+    ],
+    [
+     "antiderivative_integral",
+     2
+    ],
+    [
+     "circular",
+     2
+    ],
+    [
+     "conditional_probability",
+     2
+    ]
+   ],
+   "years": [
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 3,
+    "VCE.SM.U34.AOS3": 2,
+    "VCE.SM.U34.AOS4": 3
+   },
+   "distinct_items": 8,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:07c549b0af0d:SectionB:1:c",
+    "tq:585deac9d6bc:SectionB:1:a",
+    "tq:585deac9d6bc:SectionB:2:b",
+    "tq:8968e5bec479:SectionB:2:b",
+    "tq:9fc837046cdb:-:1",
+    "tq:ccdfa3a77f5f:-:7",
+    "tq:d3046985e238:-:10:b",
+    "tq:d3046985e238:-:4"
+   ],
+   "id": "mis:SM:derivative_or_tangent_concept",
+   "mechanism": "derivative_or_tangent_concept",
+   "method": "titan-report-rules-v1",
+   "statements": 8,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "derivative",
+     3
+    ],
+    [
+     "conditional_probability",
+     2
+    ],
+    [
+     "antiderivative_integral",
+     2
+    ],
+    [
+     "power_function",
+     2
+    ],
+    [
+     "complex_numbers",
+     2
+    ],
+    [
+     "exponential",
+     2
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 2,
+    "VCE.SM.U34.AOS3": 2,
+    "VCE.SM.U34.AOS4": 3,
+    "VCE.SM.U34.AOS5": 1
+   },
+   "distinct_items": 8,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:585deac9d6bc:SectionB:1:d.ii",
+    "tq:585deac9d6bc:SectionB:2:a",
+    "tq:585deac9d6bc:SectionB:4:c.iv",
+    "tq:64d7f5f7d512:-:5",
+    "tq:64d7f5f7d512:-:7",
+    "tq:8968e5bec479:SectionB:1:c.ii",
+    "tq:8968e5bec479:SectionB:2:a.ii",
+    "tq:d3046985e238:-:8"
+   ],
+   "id": "mis:SM:sign_error",
+   "mechanism": "sign_error",
+   "method": "titan-report-rules-v1",
+   "statements": 8,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "antiderivative_integral",
+     3
+    ],
+    [
+     "kinematics",
+     2
+    ],
+    [
+     "complex_numbers",
+     2
+    ],
+    [
+     "derivative",
+     2
+    ],
+    [
+     "polynomial",
+     1
+    ],
+    [
+     "conditional_probability",
+     1
+    ]
+   ],
+   "years": [
+    2022,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS4": 7
+   },
+   "distinct_items": 7,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:4:c",
+    "tq:1449adba0a54:SectionB:4:c.ii",
+    "tq:bb93549b52ef:-:4:c",
+    "tq:dbc50403c7c7:-:8:c",
+    "tq:e205db558a37:-:6:a",
+    "tq:f6c06d4375b9:-:6:b.ii",
+    "tq:ff9f37e27e57:-:4:a"
+   ],
+   "id": "mis:MM:probability_setup",
+   "mechanism": "probability_setup",
+   "method": "titan-report-rules-v1",
+   "statements": 7,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "conditional_probability",
+     5
+    ],
+    [
+     "expectation_variance",
+     4
+    ],
+    [
+     "normal_distribution",
+     3
+    ],
+    [
+     "sample_proportion",
+     3
+    ],
+    [
+     "continuous_rv",
+     3
+    ],
+    [
+     "piecewise",
+     2
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS3": 1,
+    "VCE.SM.U34.AOS4": 1,
+    "VCE.SM.U34.AOS5": 3,
+    "VCE.SM.U34.AOS6": 2
+   },
+   "distinct_items": 7,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:07c549b0af0d:SectionB:4:c",
+    "tq:07c549b0af0d:SectionB:6:c.iii",
+    "tq:585deac9d6bc:SectionB:2:a",
+    "tq:585deac9d6bc:SectionB:4",
+    "tq:64d7f5f7d512:-:4:b",
+    "tq:64d7f5f7d512:-:7",
+    "tq:8968e5bec479:SectionB:6:e"
+   ],
+   "id": "mis:SM:incomplete_final_answer",
+   "mechanism": "incomplete_final_answer",
+   "method": "titan-report-rules-v1",
+   "statements": 7,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "kinematics",
+     3
+    ],
+    [
+     "optimisation",
+     3
+    ],
+    [
+     "vectors",
+     3
+    ],
+    [
+     "circular",
+     2
+    ],
+    [
+     "expectation_variance",
+     2
+    ],
+    [
+     "normal_distribution",
+     2
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 2,
+    "VCE.MM.U34.AOS2": 1,
+    "VCE.MM.U34.AOS3": 2,
+    "VCE.MM.U34.AOS4": 1
+   },
+   "distinct_items": 6,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:1:c.ii",
+    "tq:753e2e9906da:SectionB:2:f",
+    "tq:7a4ef92b8c4d:-:3:b",
+    "tq:7a4ef92b8c4d:-:4:b",
+    "tq:7a4ef92b8c4d:-:8:d",
+    "tq:e205db558a37:-:5:b"
+   ],
+   "id": "mis:MM:partial_solution_set",
+   "mechanism": "partial_solution_set",
+   "method": "titan-report-rules-v1",
+   "statements": 6,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "polynomial",
+     3
+    ],
+    [
+     "antiderivative_integral",
+     3
+    ],
+    [
+     "power_function",
+     3
+    ],
+    [
+     "derivative",
+     2
+    ],
+    [
+     "transformation",
+     1
+    ],
+    [
+     "binomial",
+     1
+    ]
+   ],
+   "years": [
+    2021,
+    2023,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 4,
+    "VCE.MM.U34.AOS2": 1,
+    "VCE.MM.U34.AOS3": 1
+   },
+   "distinct_items": 5,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:1:c.i",
+    "tq:499bf79a2290:SectionB:4:d",
+    "tq:753e2e9906da:SectionB:3:b.i",
+    "tq:c444350da379:SectionB:1:d",
+    "tq:c444350da379:SectionB:4:d"
+   ],
+   "id": "mis:MM:technology_use_or_interpretation",
+   "mechanism": "technology_use_or_interpretation",
+   "method": "titan-report-rules-v1",
+   "statements": 6,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "derivative",
+     6
+    ],
+    [
+     "antiderivative_integral",
+     5
+    ],
+    [
+     "polynomial",
+     4
+    ],
+    [
+     "exponential",
+     3
+    ],
+    [
+     "logarithmic",
+     3
+    ],
+    [
+     "inverse_function",
+     2
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 5,
+    "VCE.MM.U34.AOS3": 1
+   },
+   "distinct_items": 6,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:7a4ef92b8c4d:-:5:b",
+    "tq:7a4ef92b8c4d:-:7:b.ii",
+    "tq:bb93549b52ef:-:6:a",
+    "tq:bb93549b52ef:-:6:c.i",
+    "tq:bb93549b52ef:-:6:c.ii",
+    "tq:c444350da379:SectionB:1:e"
+   ],
+   "id": "mis:MM:transformation_order",
+   "mechanism": "transformation_order",
+   "method": "titan-report-rules-v1",
+   "statements": 6,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "transformation",
+     5
+    ],
+    [
+     "circular",
+     4
+    ],
+    [
+     "derivative",
+     2
+    ],
+    [
+     "optimisation",
+     2
+    ],
+    [
+     "expectation_variance",
+     1
+    ],
+    [
+     "sample_proportion",
+     1
+    ]
+   ],
+   "years": [
+    2022,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 2,
+    "VCE.MM.U34.AOS2": 2,
+    "VCE.MM.U34.AOS3": 1,
+    "VCE.MM.U34.AOS4": 1
+   },
+   "distinct_items": 6,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1449adba0a54:SectionB:3:b.iv",
+    "tq:1449adba0a54:SectionB:5",
+    "tq:7a4ef92b8c4d:-:2",
+    "tq:7a4ef92b8c4d:-:6",
+    "tq:ff9f37e27e57:-:3:b",
+    "tq:ff9f37e27e57:-:6:b"
+   ],
+   "id": "mis:MM:missing_or_extra_solutions",
+   "mechanism": "missing_or_extra_solutions",
+   "method": "titan-report-rules-v1",
+   "statements": 6,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "equation_solving",
+     4
+    ],
+    [
+     "circular",
+     3
+    ],
+    [
+     "derivative",
+     2
+    ],
+    [
+     "optimisation",
+     1
+    ],
+    [
+     "polynomial",
+     1
+    ],
+    [
+     "transformation",
+     1
+    ]
+   ],
+   "years": [
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.GM.U34.AOS1": 5,
+    "VCE.GM.U34.AOS2": 1
+   },
+   "distinct_items": 6,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1180023cf8ec:-:1:d",
+    "tq:9144752f2e1c:-:2:a",
+    "tq:94597fa76d99:-:5:a",
+    "tq:fefb59ae50ec:-:1:d",
+    "tq:fefb59ae50ec:-:3:e",
+    "tq:fefb59ae50ec:-:5:b"
+   ],
+   "id": "mis:GM:exact_vs_approximate",
+   "mechanism": "exact_vs_approximate",
+   "method": "titan-report-rules-v1",
+   "statements": 6,
+   "subject": "GM",
+   "top_objects": [
+    [
+     "data_statistics",
+     5
+    ],
+    [
+     "expectation_variance",
+     2
+    ],
+    [
+     "normal_distribution",
+     1
+    ],
+    [
+     "recurrence_finance",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ]
+   ],
+   "years": [
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 2,
+    "VCE.MM.U34.AOS3": 1,
+    "VCE.MM.U34.AOS4": 2
+   },
+   "distinct_items": 5,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:2:b",
+    "tq:14413c19382d:SectionB:3:e",
+    "tq:e205db558a37:-:4:b",
+    "tq:e205db558a37:-:6:c",
+    "tq:f6c06d4375b9:-:6:b.ii"
+   ],
+   "id": "mis:MM:parameter_range",
+   "mechanism": "parameter_range",
+   "method": "titan-report-rules-v1",
+   "statements": 5,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "polynomial",
+     2
+    ],
+    [
+     "derivative",
+     2
+    ],
+    [
+     "power_function",
+     1
+    ],
+    [
+     "conditional_probability",
+     1
+    ],
+    [
+     "normal_distribution",
+     1
+    ],
+    [
+     "sample_proportion",
+     1
+    ]
+   ],
+   "years": [
+    2021,
+    2022,
+    2023
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 2,
+    "VCE.MM.U34.AOS3": 2,
+    "VCE.MM.U34.AOS4": 1
+   },
+   "distinct_items": 5,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:5:f",
+    "tq:7a4ef92b8c4d:-:3:b",
+    "tq:bb93549b52ef:-:8:c",
+    "tq:d23a09f61e4c:-:2",
+    "tq:dbc50403c7c7:-:8:c"
+   ],
+   "id": "mis:MM:integration_constant_or_bounds",
+   "mechanism": "integration_constant_or_bounds",
+   "method": "titan-report-rules-v1",
+   "statements": 5,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "antiderivative_integral",
+     3
+    ],
+    [
+     "conditional_probability",
+     2
+    ],
+    [
+     "polynomial",
+     2
+    ],
+    [
+     "power_function",
+     2
+    ],
+    [
+     "average_value",
+     1
+    ],
+    [
+     "circular",
+     1
+    ]
+   ],
+   "years": [
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS1": 1,
+    "VCE.SM.U34.AOS2": 1,
+    "VCE.SM.U34.AOS3": 1,
+    "VCE.SM.U34.AOS5": 1,
+    "VCE.SM.U34.AOS6": 1
+   },
+   "distinct_items": 5,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:07c549b0af0d:SectionB:1:c",
+    "tq:07c549b0af0d:SectionB:5:b.i",
+    "tq:64d7f5f7d512:-:6:b",
+    "tq:9fc837046cdb:-:8:a",
+    "tq:ccdfa3a77f5f:-:8"
+   ],
+   "id": "mis:SM:partial_solution_set",
+   "mechanism": "partial_solution_set",
+   "method": "titan-report-rules-v1",
+   "statements": 5,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "conditional_probability",
+     3
+    ],
+    [
+     "derivative",
+     2
+    ],
+    [
+     "optimisation",
+     1
+    ],
+    [
+     "kinematics",
+     1
+    ],
+    [
+     "exponential",
+     1
+    ],
+    [
+     "proof_logic",
+     1
+    ]
+   ],
+   "years": [
+    2021,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS1": 1,
+    "VCE.SM.U34.AOS4": 1,
+    "VCE.SM.U34.AOS5": 3
+   },
+   "distinct_items": 4,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:8968e5bec479:SectionB:5:a",
+    "tq:ccdfa3a77f5f:-:8",
+    "tq:ccdfa3a77f5f:-:9:e",
+    "tq:d3046985e238:-:4"
+   ],
+   "id": "mis:SM:logarithm_or_exponent_rules",
+   "mechanism": "logarithm_or_exponent_rules",
+   "method": "titan-report-rules-v1",
+   "statements": 5,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "vectors",
+     2
+    ],
+    [
+     "antiderivative_integral",
+     1
+    ],
+    [
+     "polynomial",
+     1
+    ],
+    [
+     "kinematics",
+     1
+    ],
+    [
+     "derivative",
+     1
+    ],
+    [
+     "exponential",
+     1
+    ]
+   ],
+   "years": [
+    2022,
+    2023
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 1,
+    "VCE.SM.U34.AOS4": 1,
+    "VCE.SM.U34.AOS5": 2,
+    "VCE.SM.U34.AOS6": 1
+   },
+   "distinct_items": 5,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:585deac9d6bc:SectionB:1:d.i",
+    "tq:8968e5bec479:SectionB:3:b.i",
+    "tq:8968e5bec479:SectionB:4:a",
+    "tq:9fc837046cdb:-:4:b",
+    "tq:9fc837046cdb:-:5:b"
+   ],
+   "id": "mis:SM:common_wrong_value",
+   "mechanism": "common_wrong_value",
+   "method": "titan-report-rules-v1",
+   "statements": 5,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "antiderivative_integral",
+     3
+    ],
+    [
+     "kinematics",
+     3
+    ],
+    [
+     "circular",
+     2
+    ],
+    [
+     "derivative",
+     2
+    ],
+    [
+     "logarithmic",
+     2
+    ],
+    [
+     "vectors",
+     2
+    ]
+   ],
+   "years": [
+    2022,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.GM.U34.AOS1": 4,
+    "VCE.GM.U34.AOS2": 1
+   },
+   "distinct_items": 5,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1180023cf8ec:-:3:b",
+    "tq:fefb59ae50ec:-:14:d",
+    "tq:fefb59ae50ec:-:2:a.i",
+    "tq:fefb59ae50ec:-:3:c",
+    "tq:fefb59ae50ec:-:3:d"
+   ],
+   "id": "mis:GM:wrong_quantity_or_substitution",
+   "mechanism": "wrong_quantity_or_substitution",
+   "method": "titan-report-rules-v1",
+   "statements": 5,
+   "subject": "GM",
+   "top_objects": [
+    [
+     "data_statistics",
+     3
+    ],
+    [
+     "networks_graphs",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ],
+    [
+     "exponential",
+     1
+    ]
+   ],
+   "years": [
+    2023,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 1,
+    "VCE.SM.U34.AOS3": 1,
+    "VCE.SM.U34.AOS4": 1,
+    "VCE.SM.U34.AOS5": 1
+   },
+   "distinct_items": 4,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:07c549b0af0d:SectionB:3:a.ii",
+    "tq:585deac9d6bc:SectionB:5:a",
+    "tq:64d7f5f7d512:-:3:c",
+    "tq:9fc837046cdb:-:8:a"
+   ],
+   "id": "mis:SM:notation_or_communication",
+   "mechanism": "notation_or_communication",
+   "method": "titan-report-rules-v1",
+   "statements": 4,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "polynomial",
+     3
+    ],
+    [
+     "antiderivative_integral",
+     2
+    ],
+    [
+     "power_function",
+     2
+    ],
+    [
+     "derivative",
+     1
+    ],
+    [
+     "inverse_function",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ]
+   ],
+   "years": [
+    2021,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 1,
+    "VCE.SM.U34.AOS6": 3
+   },
+   "distinct_items": 4,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:585deac9d6bc:SectionB:6",
+    "tq:64d7f5f7d512:-:6:b",
+    "tq:ccdfa3a77f5f:-:6:b",
+    "tq:d3046985e238:-:3:a"
+   ],
+   "id": "mis:SM:distribution_model_choice",
+   "mechanism": "distribution_model_choice",
+   "method": "titan-report-rules-v1",
+   "statements": 4,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "expectation_variance",
+     4
+    ],
+    [
+     "normal_distribution",
+     3
+    ],
+    [
+     "sample_proportion",
+     2
+    ],
+    [
+     "circular",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ]
+   ],
+   "years": [
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS4": 1,
+    "VCE.SM.U34.AOS5": 3
+   },
+   "distinct_items": 3,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:585deac9d6bc:SectionB:5:a",
+    "tq:9fc837046cdb:-:1",
+    "tq:ccdfa3a77f5f:-:9:e"
+   ],
+   "id": "mis:SM:line_geometry",
+   "mechanism": "line_geometry",
+   "method": "titan-report-rules-v1",
+   "statements": 4,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "vectors",
+     3
+    ],
+    [
+     "antiderivative_integral",
+     1
+    ],
+    [
+     "power_function",
+     1
+    ],
+    [
+     "derivative",
+     1
+    ],
+    [
+     "exponential",
+     1
+    ]
+   ],
+   "years": [
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.GM.U34.AOS2": 3
+   },
+   "distinct_items": 3,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1180023cf8ec:-:5:b",
+    "tq:1180023cf8ec:-:5:d",
+    "tq:fefb59ae50ec:-:13:a"
+   ],
+   "id": "mis:GM:common_wrong_value",
+   "mechanism": "common_wrong_value",
+   "method": "titan-report-rules-v1",
+   "statements": 4,
+   "subject": "GM",
+   "top_objects": [
+    [
+     "recurrence_finance",
+     2
+    ],
+    [
+     "antiderivative_integral",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ]
+   ],
+   "years": [
+    2023,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS3": 1,
+    "VCE.MM.U34.AOS4": 2
+   },
+   "distinct_items": 3,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:bb93549b52ef:-:4:c",
+    "tq:dbc50403c7c7:-:4",
+    "tq:dbc50403c7c7:-:8:c"
+   ],
+   "id": "mis:MM:conditional_probability",
+   "mechanism": "conditional_probability",
+   "method": "titan-report-rules-v1",
+   "statements": 3,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "conditional_probability",
+     2
+    ],
+    [
+     "antiderivative_integral",
+     1
+    ],
+    [
+     "power_function",
+     1
+    ],
+    [
+     "continuous_rv",
+     1
+    ],
+    [
+     "expectation_variance",
+     1
+    ],
+    [
+     "piecewise",
+     1
+    ]
+   ],
+   "years": [
+    2022,
+    2023
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 2,
+    "VCE.MM.U34.AOS2": 1
+   },
+   "distinct_items": 3,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:499bf79a2290:SectionB:4:d",
+    "tq:c444350da379:SectionB:2:e",
+    "tq:dbc50403c7c7:-:7:c"
+   ],
+   "id": "mis:MM:inverse_or_composite_function",
+   "mechanism": "inverse_or_composite_function",
+   "method": "titan-report-rules-v1",
+   "statements": 3,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "antiderivative_integral",
+     3
+    ],
+    [
+     "inverse_function",
+     3
+    ],
+    [
+     "derivative",
+     2
+    ],
+    [
+     "exponential",
+     2
+    ],
+    [
+     "logarithmic",
+     2
+    ],
+    [
+     "polynomial",
+     1
+    ]
+   ],
+   "years": [
+    2022,
+    2023,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 2,
+    "VCE.SM.U34.AOS5": 1
+   },
+   "distinct_items": 3,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:07c549b0af0d:SectionB:1:d.ii",
+    "tq:8968e5bec479:SectionB:1:c.ii",
+    "tq:8968e5bec479:SectionB:4:b.ii"
+   ],
+   "id": "mis:SM:parameter_range",
+   "mechanism": "parameter_range",
+   "method": "titan-report-rules-v1",
+   "statements": 3,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "optimisation",
+     2
+    ],
+    [
+     "conditional_probability",
+     1
+    ],
+    [
+     "derivative",
+     1
+    ],
+    [
+     "antiderivative_integral",
+     1
+    ],
+    [
+     "polynomial",
+     1
+    ],
+    [
+     "circular",
+     1
+    ]
+   ],
+   "years": [
+    2021,
+    2022
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS4": 1,
+    "VCE.SM.U34.AOS5": 1,
+    "VCE.SM.U34.AOS6": 1
+   },
+   "distinct_items": 3,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:64d7f5f7d512:-:6:b",
+    "tq:8968e5bec479:SectionB:4:a",
+    "tq:ccdfa3a77f5f:-:5"
+   ],
+   "id": "mis:SM:probability_setup",
+   "mechanism": "probability_setup",
+   "method": "titan-report-rules-v1",
+   "statements": 3,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "circular",
+     2
+    ],
+    [
+     "kinematics",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ],
+    [
+     "vectors",
+     1
+    ],
+    [
+     "antiderivative_integral",
+     1
+    ],
+    [
+     "logarithmic",
+     1
+    ]
+   ],
+   "years": [
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.GM.U34.AOS1": 2,
+    "VCE.GM.U34.AOS2": 1
+   },
+   "distinct_items": 3,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1180023cf8ec:-:2:c.ii",
+    "tq:1180023cf8ec:-:6:b",
+    "tq:fefb59ae50ec:-:3:a"
+   ],
+   "id": "mis:GM:insufficient_reasoning_or_working",
+   "mechanism": "insufficient_reasoning_or_working",
+   "method": "titan-report-rules-v1",
+   "statements": 3,
+   "subject": "GM",
+   "top_objects": [
+    [
+     "data_statistics",
+     2
+    ],
+    [
+     "recurrence_finance",
+     1
+    ]
+   ],
+   "years": [
+    2023,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.GM.U34.AOS1": 2,
+    "VCE.GM.U34.AOS2": 1
+   },
+   "distinct_items": 3,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1180023cf8ec:-:1:d",
+    "tq:94597fa76d99:-:5:a",
+    "tq:fefb59ae50ec:-:8:a"
+   ],
+   "id": "mis:GM:notation_or_communication",
+   "mechanism": "notation_or_communication",
+   "method": "titan-report-rules-v1",
+   "statements": 3,
+   "subject": "GM",
+   "top_objects": [
+    [
+     "data_statistics",
+     2
+    ],
+    [
+     "matrices",
+     1
+    ],
+    [
+     "expectation_variance",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ]
+   ],
+   "years": [
+    2023,
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.GM.U34.AOS1": 3
+   },
+   "distinct_items": 3,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1180023cf8ec:-:1:d",
+    "tq:94597fa76d99:-:1:c.i",
+    "tq:94597fa76d99:-:5:a"
+   ],
+   "id": "mis:GM:technology_use_or_interpretation",
+   "mechanism": "technology_use_or_interpretation",
+   "method": "titan-report-rules-v1",
+   "statements": 3,
+   "subject": "GM",
+   "top_objects": [
+    [
+     "data_statistics",
+     3
+    ],
+    [
+     "expectation_variance",
+     2
+    ],
+    [
+     "optimisation",
+     1
+    ]
+   ],
+   "years": [
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS3": 2
+   },
+   "distinct_items": 2,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:bb93549b52ef:-:1:a",
+    "tq:dbc50403c7c7:-:9:b"
+   ],
+   "id": "mis:MM:product_quotient_rule",
+   "mechanism": "product_quotient_rule",
+   "method": "titan-report-rules-v1",
+   "statements": 2,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "circular",
+     1
+    ],
+    [
+     "derivative",
+     1
+    ],
+    [
+     "exponential",
+     1
+    ],
+    [
+     "set_logic_algebra",
+     1
+    ],
+    [
+     "conditional_probability",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ]
+   ],
+   "years": [
+    2022,
+    2023
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS3": 2
+   },
+   "distinct_items": 2,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:499bf79a2290:SectionB:1:e",
+    "tq:ff9f37e27e57:-:1:b"
+   ],
+   "id": "mis:MM:line_geometry",
+   "mechanism": "line_geometry",
+   "method": "titan-report-rules-v1",
+   "statements": 2,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "derivative",
+     2
+    ],
+    [
+     "polynomial",
+     2
+    ],
+    [
+     "antiderivative_integral",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ],
+    [
+     "circular",
+     1
+    ],
+    [
+     "power_function",
+     1
+    ]
+   ],
+   "years": [
+    2022,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 1,
+    "VCE.SM.U34.AOS5": 1
+   },
+   "distinct_items": 2,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:8968e5bec479:SectionB:1:c.ii",
+    "tq:8968e5bec479:SectionB:4:d"
+   ],
+   "id": "mis:SM:domain_or_restriction",
+   "mechanism": "domain_or_restriction",
+   "method": "titan-report-rules-v1",
+   "statements": 2,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "antiderivative_integral",
+     1
+    ],
+    [
+     "polynomial",
+     1
+    ],
+    [
+     "circular",
+     1
+    ],
+    [
+     "kinematics",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ],
+    [
+     "vectors",
+     1
+    ]
+   ],
+   "years": [
+    2022
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS3": 1,
+    "VCE.SM.U34.AOS5": 1
+   },
+   "distinct_items": 2,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:585deac9d6bc:SectionB:4:c.ii",
+    "tq:8968e5bec479:SectionB:2:b"
+   ],
+   "id": "mis:SM:exact_vs_approximate",
+   "mechanism": "exact_vs_approximate",
+   "method": "titan-report-rules-v1",
+   "statements": 2,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "complex_numbers",
+     1
+    ],
+    [
+     "conditional_probability",
+     1
+    ],
+    [
+     "antiderivative_integral",
+     1
+    ],
+    [
+     "circular",
+     1
+    ],
+    [
+     "kinematics",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ]
+   ],
+   "years": [
+    2022,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS4": 1,
+    "VCE.SM.U34.AOS5": 1
+   },
+   "distinct_items": 2,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:585deac9d6bc:SectionB:5:b",
+    "tq:9fc837046cdb:-:1"
+   ],
+   "id": "mis:SM:conditional_probability",
+   "mechanism": "conditional_probability",
+   "method": "titan-report-rules-v1",
+   "statements": 2,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "antiderivative_integral",
+     1
+    ],
+    [
+     "power_function",
+     1
+    ],
+    [
+     "vectors",
+     1
+    ],
+    [
+     "derivative",
+     1
+    ],
+    [
+     "exponential",
+     1
+    ]
+   ],
+   "years": [
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.GM.U34.AOS1": 1
+   },
+   "distinct_items": 1,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1180023cf8ec:-:3:b"
+   ],
+   "id": "mis:GM:transformation_order",
+   "mechanism": "transformation_order",
+   "method": "titan-report-rules-v1",
+   "statements": 2,
+   "subject": "GM",
+   "top_objects": [
+    [
+     "data_statistics",
+     1
+    ],
+    [
+     "exponential",
+     1
+    ]
+   ],
+   "years": [
+    2023,
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.GM.U34.AOS1": 2
+   },
+   "distinct_items": 2,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1180023cf8ec:-:1:d",
+    "tq:94597fa76d99:-:5:a"
+   ],
+   "id": "mis:GM:logarithm_or_exponent_rules",
+   "mechanism": "logarithm_or_exponent_rules",
+   "method": "titan-report-rules-v1",
+   "statements": 2,
+   "subject": "GM",
+   "top_objects": [
+    [
+     "data_statistics",
+     2
+    ],
+    [
+     "expectation_variance",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ]
+   ],
+   "years": [
+    2024,
+    2025
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.MM.U34.AOS1": 1
+   },
+   "distinct_items": 1,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:14413c19382d:SectionB:5:a"
+   ],
+   "id": "mis:MM:units_or_context",
+   "mechanism": "units_or_context",
+   "method": "titan-report-rules-v1",
+   "statements": 1,
+   "subject": "MM",
+   "top_objects": [
+    [
+     "antiderivative_integral",
+     1
+    ],
+    [
+     "exponential",
+     1
+    ],
+    [
+     "logarithmic",
+     1
+    ],
+    [
+     "polynomial",
+     1
+    ],
+    [
+     "power_function",
+     1
+    ],
+    [
+     "transformation",
+     1
+    ]
+   ],
+   "years": [
+    2023
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 1
+   },
+   "distinct_items": 1,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:07c549b0af0d:SectionB:1:d.i"
+   ],
+   "id": "mis:SM:missing_or_extra_solutions",
+   "mechanism": "missing_or_extra_solutions",
+   "method": "titan-report-rules-v1",
+   "statements": 1,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "conditional_probability",
+     1
+    ],
+    [
+     "derivative",
+     1
+    ],
+    [
+     "optimisation",
+     1
+    ]
+   ],
+   "years": [
+    2021
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS5": 1
+   },
+   "distinct_items": 1,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:d3046985e238:-:5:a"
+   ],
+   "id": "mis:SM:transformation_order",
+   "mechanism": "transformation_order",
+   "method": "titan-report-rules-v1",
+   "statements": 1,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "circular",
+     1
+    ],
+    [
+     "kinematics",
+     1
+    ]
+   ],
+   "years": [
+    2022
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 1
+   },
+   "distinct_items": 1,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:64d7f5f7d512:-:3:b"
+   ],
+   "id": "mis:SM:product_quotient_rule",
+   "mechanism": "product_quotient_rule",
+   "method": "titan-report-rules-v1",
+   "statements": 1,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "polynomial",
+     1
+    ]
+   ],
+   "years": [
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.SM.U34.AOS2": 1
+   },
+   "distinct_items": 1,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:585deac9d6bc:SectionB:1:b.i"
+   ],
+   "id": "mis:SM:technology_use_or_interpretation",
+   "mechanism": "technology_use_or_interpretation",
+   "method": "titan-report-rules-v1",
+   "statements": 1,
+   "subject": "SM",
+   "top_objects": [
+    [
+     "antiderivative_integral",
+     1
+    ],
+    [
+     "derivative",
+     1
+    ]
+   ],
+   "years": [
+    2024
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.GM.U34.AOS1": 1
+   },
+   "distinct_items": 1,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:fefb59ae50ec:-:3:d"
+   ],
+   "id": "mis:GM:graph_reading_or_sketching",
+   "mechanism": "graph_reading_or_sketching",
+   "method": "titan-report-rules-v1",
+   "statements": 1,
+   "subject": "GM",
+   "top_objects": [
+    [
+     "data_statistics",
+     1
+    ]
+   ],
+   "years": [
+    2023
+   ]
+  },
+  {
+   "areas_of_study": {
+    "VCE.GM.U34.AOS1": 1
+   },
+   "distinct_items": 1,
+   "evidence_source": "vcaa_examination_report",
+   "example_items": [
+    "tq:1180023cf8ec:-:3:b"
+   ],
+   "id": "mis:GM:method_selection",
+   "mechanism": "method_selection",
+   "method": "titan-report-rules-v1",
+   "statements": 1,
+   "subject": "GM",
+   "top_objects": [
+    [
+     "data_statistics",
+     1
+    ],
+    [
+     "exponential",
+     1
+    ]
+   ],
+   "years": [
+    2024
+   ]
+  }
+ ],
+ "schema": "titan-ki/misconception-patterns/v1",
+ "validation": {
+  "adjudicator": "Claude (not a human gold standard)",
+  "error_statement_precision": 0.975,
+  "error_statement_precision_ci95": [
+   0.8712,
+   0.9956
+  ],
+  "mechanism_usable": 0.7692307692307693,
+  "mechanism_usable_ci95": [
+   0.6166,
+   0.8735
+  ],
+  "note": "fresh sample drawn after the last rule change; seed 20261220",
+  "sample": 40
+ }
+}

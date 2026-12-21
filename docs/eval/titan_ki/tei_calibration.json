@@ -1,0 +1,140 @@
+{
+ "conformance": {
+  "commercial_trials_sd2023": {
+   "E1": {
+    "beyond_real_paper_variation": 1,
+    "within_real_paper_variation": 11
+   },
+   "E2": {
+    "beyond_real_paper_variation": 5,
+    "within_real_paper_variation": 7
+   }
+  },
+  "reading": [
+   "each real VCAA paper is scored against the other five; its warning count shows what 'normal' variation looks like, and a candidate is 'within_real_paper_variation' when it has no more warnings and no larger area-share distance than the worst real paper",
+   "Exam 1 threshold is loose: one real paper (2026 NHT) has six warnings, partly from area labels",
+   "commercial trials are not the VCAA standard; their verdicts show the check has some, limited, discriminating power"
+  ],
+  "vcaa_leave_one_out": {
+   "E1": [
+    {
+     "aos_l1_to_historical_mean": 0.14,
+     "outside_historical_range": 3,
+     "paper": "dbc50403c7c7",
+     "sitting": "main",
+     "warnings": 3,
+     "year": 2023
+    },
+    {
+     "aos_l1_to_historical_mean": 0.15,
+     "outside_historical_range": 6,
+     "paper": "d23a09f61e4c",
+     "sitting": "nht",
+     "warnings": 3,
+     "year": 2023
+    },
+    {
+     "aos_l1_to_historical_mean": 0.16,
+     "outside_historical_range": 1,
+     "paper": "7a4ef92b8c4d",
+     "sitting": "main",
+     "warnings": 1,
+     "year": 2024
+    },
+    {
+     "aos_l1_to_historical_mean": 0.08,
+     "outside_historical_range": 1,
+     "paper": "538ef5971314",
+     "sitting": "nht",
+     "warnings": 0,
+     "year": 2024
+    },
+    {
+     "aos_l1_to_historical_mean": 0.45,
+     "outside_historical_range": 7,
+     "paper": "ff9f37e27e57",
+     "sitting": "main",
+     "warnings": 4,
+     "year": 2025
+    },
+    {
+     "aos_l1_to_historical_mean": 0.51,
+     "outside_historical_range": 6,
+     "paper": "f9eace129a6f",
+     "sitting": "nht",
+     "warnings": 6,
+     "year": 2026
+    }
+   ],
+   "E2": [
+    {
+     "aos_l1_to_historical_mean": 0.105,
+     "outside_historical_range": 3,
+     "paper": "14413c19382d",
+     "sitting": "main",
+     "warnings": 1,
+     "year": 2023
+    },
+    {
+     "aos_l1_to_historical_mean": 0.165,
+     "outside_historical_range": 4,
+     "paper": "ad7ac2359916",
+     "sitting": "nht",
+     "warnings": 2,
+     "year": 2023
+    },
+    {
+     "aos_l1_to_historical_mean": 0.295,
+     "outside_historical_range": 5,
+     "paper": "1449adba0a54",
+     "sitting": "main",
+     "warnings": 2,
+     "year": 2024
+    },
+    {
+     "aos_l1_to_historical_mean": 0.185,
+     "outside_historical_range": 4,
+     "paper": "940c32f4e23f",
+     "sitting": "nht",
+     "warnings": 3,
+     "year": 2024
+    },
+    {
+     "aos_l1_to_historical_mean": 0.21,
+     "outside_historical_range": 3,
+     "paper": "c444350da379",
+     "sitting": "main",
+     "warnings": 2,
+     "year": 2025
+    },
+    {
+     "aos_l1_to_historical_mean": 0.185,
+     "outside_historical_range": 5,
+     "paper": "a3d9b0627b4e",
+     "sitting": "nht",
+     "warnings": 1,
+     "year": 2026
+    }
+   ]
+  }
+ },
+ "contract": "titan-exam-intelligence/v1",
+ "data_version": "tki-6a8ea31066886d26",
+ "originality": {
+  "copy_retrieved_top1": "59/60",
+  "held_out_real_item_risk": {
+   "low": 53,
+   "medium": 7
+  },
+  "held_out_structure_level": {
+   "close_structure": 11,
+   "identical_structure": 1,
+   "none": 30,
+   "related_structure": 18
+  },
+  "population": "VCAA Methods constructed-response items with parts",
+  "reading": "a genuine VCAA item scored against the rest of the corpus is 'medium' this often from structure alone; this is the false-alarm base rate. Text evidence is calibrated separately (similarity_eval.json).",
+  "sample": 60,
+  "seed": 20261221
+ }
+}

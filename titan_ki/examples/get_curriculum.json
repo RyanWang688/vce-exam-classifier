@@ -1,0 +1,161 @@
+{
+ "request": {
+  "subject": "MM",
+  "types": [
+   "area_of_study",
+   "content"
+  ]
+ },
+ "response_trimmed": {
+  "service": "titan-ki",
+  "api_version": "1.1.0",
+  "data_version": "tki-6a8ea31066886d26",
+  "data_class": "real_derived",
+  "capability": "get_curriculum",
+  "request": {
+   "subject": "MM",
+   "types": [
+    "area_of_study",
+    "content"
+   ]
+  },
+  "status": "ok",
+  "result": {
+   "study_design": {
+    "version": "vcaa-mathematics-sd-2023-2027",
+    "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-10/2023MathematicsSD.docx",
+    "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84"
+   },
+   "subject": "MM",
+   "unit": "U34",
+   "year_level": "Year 12 (typical)",
+   "node_counts": {
+    "area_of_study": 4,
+    "content": 44
+   },
+   "nodes": [
+    {
+     "id": "VCE.MM.U34.AOS1",
+     "type": "area_of_study",
+     "name": "Functions, relations and graphs",
+     "confidence": "high",
+     "evidence": "official-structure",
+     "year_level": "Year 12 (typical)",
+     "source_locator": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1984,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84",
+      "locator": "zero-based child index of word/document.xml body"
+     }
+    },
+    {
+     "id": "VCE.MM.U34.AOS1.C01",
+     "type": "content",
+     "name": "graphs of polynomial functions and their key features",
+     "area_of_study": "VCE.MM.U34.AOS1",
+     "level": 1,
+     "math_objects": [
+      "polynomial"
+     ],
+     "operations": [],
+     "confidence": "high",
+     "evidence": "official-structure",
+     "year_level": "Year 12 (typical)",
+     "source_locator": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1987,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84",
+      "locator": "zero-based child index of word/document.xml body"
+     }
+    },
+    {
+     "id": "VCE.MM.U34.AOS1.C02",
+     "type": "content",
+     "name": "graphs of the following functions: power functions, ; exponential …",
+     "area_of_study": "VCE.MM.U34.AOS1",
+     "level": 1,
+     "math_objects": [
+      "circular",
+      "exponential",
+      "logarithmic",
+      "... 1 more"
+     ],
+     "operations": [],
+     "confidence": "high",
+     "evidence": "official-structure",
+     "year_level": "Year 12 (typical)",
+     "source_locator": {
+      "document": "VCE Mathematics Study Design 2023-2027",
+      "paragraph": 1988,
+      "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84",
+      "locator": "zero-based child index of word/document.xml body"
+     }
+    },
+    "... 45 more"
+   ],
+   "names_are_truncated": "node names are short labels for identification; read the Study Design for wording"
+  },
+  "missing": [
+   {
+    "reason": "official source not yet obtained (P2)",
+    "scope": "Victorian Curriculum Mathematics Years 7-10"
+   },
+   {
+    "reason": "out of P0/P1 scope",
+    "scope": "Foundation Mathematics"
+   }
+  ],
+  "provenance": {
+   "manifest": "tki-6a8ea31066886d26",
+   "sources": [
+    {
+     "locator": "zero-based child index of word/document.xml body",
+     "sha256": "ec2c932bf1f302cbc1a8c1da630a685b7520aa0c8e213cc3e99d11b2a0b27f84",
+     "url": "https://www.vcaa.vic.edu.au/sites/default/files/2025-10/2023MathematicsSD.docx"
+    }
+   ]
+  },
+  "read_only": true,
+  "contract_version": "titan-exam-intelligence/v1",
+  "source": {
+   "commit": "98d666538a2516ca11f29af28dae4467e6b25884",
+   "branch": "feature/titan-exam-intelligence",
+   "code_sha256": {
+    "service.py": "565dd9498aebd97f49770160a0828934728b804e2cfa5415842b33c14c935767",
+    "tei.py": "b67c1fb9a5503d2bdbc3d1d7ede9e96edf2a7dc62c06ad3da51659617466a851"
+   },
+   "code_matches_pinned_commit": true,
+   "note": "pin the commit that contains PIN.json; code_matches_pinned_commit=false means local edits"
+  },
+  "scope": {
+   "subject": "MM",
+   "unit": "U34",
+   "area_of_study": null
+  },
+  "data_quality": {
+   "labels": {
+    "math_objects": {
+     "vcaa": {
+      "precision": 0.795,
+      "recall": 0.742,
+      "round": "round6_objects_test",
+      "parts": 40
+     },
+     "trial": {
+      "precision": 0.768,
+      "recall": 0.729,
+      "round": "round11_trial_objects_test",
+      "parts": 40
+     },
+     "confidence": "medium"
+    }
+   },
+   "human_confirmed": false,
+   "adjudicator": "Claude (TITAN); PENDING_HUMAN_REVIEW",
+   "flags": [
+    "year_level is the usual school year, not stated by the Study Design",
+    "math_objects on nodes are TITAN rules over the dot-point wording"
+   ]
+  }
+ }
+}
