@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 
 import sympy as sp
 
+from olympus_platform.solver import tasks
+from olympus_platform.solver.figure import strip_figures
 from olympus_platform.solver.typmath import Unsupported, equation, to_sympy
 
 SOLVER = "olympus-solver/1"
@@ -34,6 +36,7 @@ class Result:
     method: str = ""
     reason: str = ""
     checks: list = field(default_factory=list)
+    primary: tuple = ()  # components that answer the question; the rest (e.g. where a maximum occurs) are working only
 
 
 @dataclass
@@ -44,6 +47,7 @@ class State:
     facts: list = field(default_factory=list)  # expr == 0
     identities: list = field(default_factory=list)  # (expr, var) == 0 for all var
     solved: dict = field(default_factory=dict)
+    extra: dict = field(default_factory=dict)  # figures, stem, and task-family models (see tasks.py)
 
 
 def _segments(text: str) -> list[str]:
@@ -238,6 +242,12 @@ def _task(text: str, st: State, pid: str) -> Result:
         else:
             if "range" in low:
                 comps["range"] = [_interval_text(sp.calculus.util.function_range(lam.expr, v, sp.Interval(lo, hi)), None)]
+            if "asymptote" in low:
+                lims = {sp.limit(lam.expr, v, b) for b in (lo, hi) if not b.is_finite}
+                lims = [z for z in lims if z.is_finite]
+                if len(lims) != 1:
+                    return Result(pid, "abstained", reason="no single horizontal asymptote")
+                comps["asymptote"] = [f"y={_fmt(lims[0])}"]
             if re.search(r"time of maximum|maximum depth", low):
                 tm, _ = _argmax(lam.expr, v, lo, hi)
                 if tm is None:
@@ -306,7 +316,9 @@ def solve_question(student_question: dict) -> list[Result]:
     if leaked:
         raise PermissionError(f"independent solver received teacher-only fields: {leaked}")
     st = State()
-    _read(student_question.get("context_text", ""), st)
+    stem = student_question.get("context_text", "")
+    _read(strip_figures(stem), st)
+    tasks.read_stem(stem, st)
     base = (dict(st.solved), list(st.facts), list(st.identities))  # what the stem itself states
     out = []
     for p in student_question.get("parts", ()):
@@ -315,9 +327,11 @@ def solve_question(student_question: dict) -> list[Result]:
         if not carry:  # "Instead ...": a new scenario built on the stem only, not on earlier parts' givens
             st.solved, st.facts, st.identities = dict(base[0]), list(base[1]), list(base[2])
         try:
-            _read(p.get("text", ""), st, carry=True)
-            r = _task(p.get("text", ""), st, p["id"])
-        except (Unsupported, NotImplementedError, TypeError, ValueError, ZeroDivisionError, AttributeError) as e:
+            text = tasks.preread_path(p.get("text", ""), st)
+            _read(text, st, carry=True)
+            r = tasks.dispatch(text, st, p["id"]) or _task(text, st, p["id"])
+        except (Unsupported, NotImplementedError, TypeError, ValueError, ZeroDivisionError, AttributeError, KeyError,
+                IndexError) as e:
             r = Result(p["id"], "abstained", reason=f"{type(e).__name__}: {str(e)[:120]}")
         r.method = r.method and f"{SOLVER}: {r.method}"
         out.append(r)

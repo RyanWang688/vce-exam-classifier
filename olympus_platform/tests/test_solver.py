@@ -31,7 +31,7 @@ class Isolation(unittest.TestCase):
 
     def test_solver_source_never_reads_teacher_fields(self):
         root = Path(__file__).resolve().parents[1] / "solver"
-        for f in ("independent.py", "typmath.py"):
+        for f in ("independent.py", "typmath.py", "tasks.py", "figure.py"):
             src = (root / f).read_text(encoding="utf-8")
             body = src.split("FORBIDDEN = ", 1)[-1].split("\n", 1)[-1] if "FORBIDDEN = " in src else src
             for word in ("answer_keys", "rubric", "mc_key", "distractors", ".solution"):

@@ -19,11 +19,12 @@ logging.getLogger("math_verify").setLevel(logging.ERROR)  # it warns on every ca
 
 def _key_value(key: str) -> str:
     k = re.sub(r"\bquad\b", " ", key).strip()
-    m = re.match(r"^\s*[^=<>]*\([^=<>]*\)\s*=(?!=)(.+)$", k)  # 'Pr(X>t)=...', "F'(x)=..." -> right-hand side
+    m = re.match(r"^\s*(?:Pr\([^()]*\)|[^=<>]*\([^=<>]*\))\s*=(?!=)(.+)$", k)  # 'Pr(X>t)=...', "F'(x)=..." -> right-hand side
     return m.group(1).strip() if m else k
 
 
 def _sym_equal(a: str, b: str) -> bool | None:
+    a, b = _rhs(a), _rhs(b)
     try:
         ea = to_sympy(a) if not isinstance(a, sp.Basic) else a
         eb = sp.sympify(b) if "Derivative" in b or "**" in b else to_sympy(b)
@@ -35,16 +36,36 @@ def _sym_equal(a: str, b: str) -> bool | None:
         return None
 
 
+def _rhs(x: str) -> str:
+    """Drop a named left-hand side ('t=', 'F(x)=', "u_2'(x)=") so only the value is compared."""
+    return re.sub(r"^\s*(?:Pr\([^()]*\)|[A-Za-z]\w*(?:'?\([^=<>]*\))?)\s*=(?!=)\s*", "", x)
+
+
 def _math_verify(a: str, b: str) -> str:
+    """Second opinion. Both sides are given to Math-Verify as standard LaTeX (from the same typst reading the grader
+    uses), because Math-Verify cannot read the paper's typst notation (implicit products, 'cos^3 (x)')."""
     try:
-        from math_verify import ExprExtractionConfig, parse, verify
+        from math_verify import (
+            ExprExtractionConfig,
+            LatexExtractionConfig,
+            parse,
+            verify,
+        )
     except ImportError:
         return "unavailable"
 
     def mv(x: str):
-        # Plain expressions; timeouts off (Math-Verify's timeout spawns processes, which fail under Windows services).
-        x = re.sub(r"^\s*[A-Za-z]\w*\s*=\s*", "", x).replace("^", "**").replace(";", ",")
-        return parse(x, extraction_config=[ExprExtractionConfig()], parsing_timeout=None)
+        # timeouts off: Math-Verify's timeout spawns processes, which fail under Windows services
+        x = _rhs(x)
+        if "," in x or ";" in x or re.search(r"[<>{}\[\]]|\bor\b|\bin\b", x):
+            return parse(x.replace("^", "**").replace(";", ","), extraction_config=[ExprExtractionConfig()], parsing_timeout=None)
+        try:
+            tex = sp.latex(sp.sympify(x.replace("^", "**")) if "**" in x or "*" in x else to_sympy(x))
+        except (Unsupported, sp.SympifyError, TypeError, SyntaxError):
+            return parse(x.replace("^", "**"), extraction_config=[ExprExtractionConfig()], parsing_timeout=None)
+        return parse(f"${tex}$", extraction_config=[LatexExtractionConfig()], parsing_timeout=None)
+    if any(re.search(r"\w'\(|Derivative\(", x) for x in (a, b)):
+        return "out_of_scope"  # derivatives of unspecified functions: outside what Math-Verify parses reliably
     try:
         pa, pb = mv(a), mv(b)
         if not pa or not pb:
@@ -54,11 +75,48 @@ def _math_verify(a: str, b: str) -> str:
         return "error"
 
 
-def compare(result, key: str) -> dict:
+def _norm_label(s: str) -> str:
+    return re.sub(r"[\s_]|quad", "", s).replace("'", "")
+
+
+def _key_checks(key: str, context: str) -> str | None:
+    """Reasons a key cannot be trusted whatever its final value: a chain of working that does not hold, or a label
+    (event or function) that is not the one the question is about."""
+    k = re.sub(r"\bquad\b", " ", key)
+    sides = re.split(r"(?<![<>!=])=(?!=)", k)
+    if len(sides) >= 3 or (len(sides) == 2 and not re.match(r"^\s*[A-Za-z]\w*('?\([^=<>]*\))?\s*$", sides[0])):
+        vals = []
+        for sd in sides:
+            try:
+                vals.append(to_sympy(sd))
+            except Unsupported:
+                vals = []
+                break  # not a numeric chain (e.g. 'Pr(X=1)=...'); the label checks below still apply
+        if vals and all(v.is_number for v in vals) and any(sp.simplify(v - vals[-1]) != 0 for v in vals):
+            return "the key's own working does not hold (its sides are not equal)"
+    m = re.match(r"^\s*(Pr\([^=]*?[=<>][^)]*\))\s*=", k)
+    asked = re.findall(r"Pr\([^$]*?\)", context)
+    if m and asked and _norm_label(m.group(1)) not in {_norm_label(a) for a in asked}:
+        return f"key is labelled {m.group(1)} but the question asks for {asked[0]}"
+    m = re.match(r"^\s*([A-Za-z](?:_?\d)?)'?\s*\(", k)
+    if m and "'" in k.split("=")[0] and _norm_label(m.group(1)) not in _norm_label(context):
+        return f"key is about {m.group(1)}, which the question does not define"
+    return None
+
+
+def compare(result, key: str, context: str = "") -> dict:
     if result.status != "solved":
         return {"verdict": "no_solution", "reason": result.reason}
+    bad = _key_checks(key, context)
+    if bad:
+        return {"verdict": "key_rejected", "key": key, "reason": bad}
     kv = _key_value(key)
-    cands = [c for vals in result.components.values() for c in vals] or [result.answer]
+    named = {n: v.strip() for n, v in re.findall(r"\b([A-Za-z]|lambda)\s*=\s*([^,;]+?)(?=\s*(?:,|;|$|quad))", re.sub(r"\bquad\b", ",", key))}
+    solved_names = {n for n in result.components if re.fullmatch(r"[A-Za-z]|lambda", n)}
+    if named and set(named) <= solved_names and set(named) != solved_names:
+        return {"verdict": "key_incomplete", "key": key, "reason": f"key gives {sorted(named)} but the part determines {sorted(solved_names)}"}
+    comps = {n: v for n, v in result.components.items() if not result.primary or n in result.primary}
+    cands = [c for vals in comps.values() for c in vals] or [result.answer]
     cands.append(result.answer)
     pk = parse_answer(kv)
     tried = False
@@ -118,8 +176,9 @@ def adjudicate_questions(questions: list) -> tuple[list, dict]:
             row = {"part": prt.id, "marks": prt.marks, "solver": r.status, "solver_answer": r.answer, "solver_reason": r.reason,
                    "key_before": None if fk is None else ("trusted" if fk.verified else "untrusted")}
             if fk is not None:
-                cmp = compare(r, fk.answer)
+                cmp = compare(r, fk.answer, q.context_text + " " + prt.text)
                 row["verdict"] = cmp["verdict"]
+                row["verdict_reason"] = cmp.get("reason", "")
                 row["math_verify"] = cmp.get("math_verify")
                 if cmp["verdict"] == "agree" and not fk.verified:
                     keys = tuple(k.model_copy(update={"verified": True, "engine": f"{SOLVER}+olympus-adjudicate/1"}) if k is fk else k
@@ -138,6 +197,12 @@ def adjudicate_questions(questions: list) -> tuple[list, dict]:
         "solved_marks": sum(r["marks"] for r in rows if r["solver"] == "solved"),
         "agree": sum(r.get("verdict") == "agree" for r in rows),
         "conflicts": [r["part"] for r in rows if r.get("verdict") == "conflict"],
+        "verdicts": {v: sum(r.get("verdict") == v for r in rows) for v in ("agree", "conflict", "key_rejected", "key_incomplete",
+                                                                           "incomparable", "no_solution")},
+        # what the teacher must look at, with the independent result as a suggestion (never applied automatically)
+        "teacher_review": [{"part": r["part"], "verdict": r["verdict"], "solver_suggests": r["solver_answer"],
+                            "why": r.get("verdict_reason", "")} for r in rows
+                           if r.get("verdict") in ("conflict", "key_rejected", "key_incomplete")],
         "newly_trusted_marks": sum(r["marks"] for r in rows if r.get("key_before") == "untrusted" and r.get("key_after") == "trusted"),
         "rows": rows,
     }

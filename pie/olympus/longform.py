@@ -27,7 +27,7 @@ def arch(r):
             p(
                 "Find the equation of the parabola using the graph.",
                 f"The vertex gives $y={h}+a x^2$.",
-                f"At $x={w}$ the height vanishes, so $a=-{h}/{w * w}$.",
+                f"At $x={w}$ the height vanishes, so $a=-{h}/{w * w}$ and $y={h}-{h}/{w * w} x^2$.",
             ),
             p(
                 "Find the area $A(x)$ and the domain giving a non-degenerate fin.",
@@ -174,8 +174,8 @@ def storage(r):
             p(
                 "Instead, a constant load of $p$ kW is connected from the start. Find the smallest non-negative load that prevents any discard. Check that the store never empties.",
                 f"Peak gain is $({b}-p)^2/2$ when $0<=p<={b}$.",
-                f"Set it equal to ${b * b}/4$, giving $p={b}(1-1/sqrt(2))$ kW. Smaller loads overflow.",
-                f"The final content ${4 * b}-{2 * b}p$ is positive, and concavity places the minimum at an endpoint.",
+                f"Set it equal to ${b * b}/4$. Smaller loads overflow.",
+                f"The final content ${4 * b}-{2 * b}p$ is positive and concavity places the minimum at an endpoint, so the store never empties. The smallest load is $p={b}(1-1/sqrt(2))$.",
             ),
         ],
         3,
