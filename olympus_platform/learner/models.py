@@ -130,18 +130,24 @@ class Assessment(Strict):
     created_at: str = Field(default_factory=now)
 
 
+# Size limits on what a student can send: far above any real answer, low enough that one submission cannot tie up
+# the grader (every line of working is parsed).
+MAX_ANSWER_CHARS = 2000
+MAX_STEPS = 80
+
+
 class WorkingStep(Strict):
     index: int
-    text: str
+    text: str = Field(max_length=MAX_ANSWER_CHARS)
     kind: Literal["typed", "ocr", "handwriting_transcribed"] = "typed"
     confidence: float | None = None
 
 
 class PartResponse(Strict):
-    part_id: str
-    final_answer: str = ""
-    steps: tuple[WorkingStep, ...] = ()
-    choice: str | None = None
+    part_id: str = Field(max_length=200)
+    final_answer: str = Field("", max_length=MAX_ANSWER_CHARS)
+    steps: tuple[WorkingStep, ...] = Field((), max_length=MAX_STEPS)
+    choice: str | None = Field(None, max_length=8)
 
 
 class StudentSubmission(Strict):

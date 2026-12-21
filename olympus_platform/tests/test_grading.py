@@ -334,3 +334,27 @@ class JudgementParts(unittest.TestCase):
 
         from olympus_platform.grading.grader import _plausible_factor
         self.assertFalse(_plausible_factor(sp.Integer(0), sp.Integer(0), sp.Rational(4, 5)))
+
+
+class HostileInput(unittest.TestCase):
+    """'9^9^9^9', '(x+1)^5000', '99999999999!' or an exponential tower hung the grader (unbounded evaluation holds the
+    GIL, so no in-process timeout could stop it). They are now refused before evaluation; real answers still parse."""
+
+    def test_refused_quickly(self):
+        import time
+
+        from olympus_platform.grading.answers import parse_answer
+        for raw in ["9^9^9^9", "10^10^10", "x^99999999", "(x+1)^5000", "e^(e^(e^(e^10)))", "10^(10^6)", "99999999999!",
+                    "e^(e^(e^(e^x)))", "x^x^x^x^x", "9" * 5000, "sqrt(" * 30 + "2" + ")" * 30]:
+            with self.subTest(raw=raw[:20]):
+                t = time.time()
+                self.assertIsNone(parse_answer(raw))
+                self.assertLess(time.time() - t, 2)
+
+    def test_real_answers_still_read(self):
+        from olympus_platform.grading.answers import parse_answer
+        self.assertEqual(parse_answer("5!/(2!3!)").value, 10)
+        self.assertIsNone(parse_answer("21!"))
+        for raw in ["2^64", "e^(-50)", "(x+1)^5", "3e^(2x)", "10^20", "x^(1/3)", "2^(-10)", "e^(e^x)", "e^(-x^2/2)", "2^(x^2)", "4!"]:
+            with self.subTest(raw=raw):
+                self.assertIsNotNone(parse_answer(raw))

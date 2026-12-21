@@ -89,7 +89,7 @@ class ScheduleIn(BaseModel):
 
 class SubmissionIn(BaseModel):
     assessment_id: str
-    responses: list[M.PartResponse]
+    responses: list[M.PartResponse] = Field(max_length=400)
     supersedes: str | None = None
     student_id: str | None = None  # only for the system actor submitting for a virtual student
 
@@ -145,9 +145,23 @@ def import_bundle(store: Store, job_id: str, paper_dir: str, school_id: str, tea
     return ids
 
 
+MAX_BODY = 2_000_000  # bytes
+
+
 def create_app(store: Store, gateway: Gateway | None = None, generator=None) -> FastAPI:
     app = FastAPI(title="OLYMPUS API", version=API_VERSION)
     gen = generator or _default_generator
+
+    @app.middleware("http")
+    async def _body_limit(request: Request, call_next):
+        # refuse oversized bodies before they are read; field limits then bound what a single answer can cost
+        try:
+            size = int(request.headers.get("content-length") or 0)
+        except ValueError:
+            size = MAX_BODY + 1
+        if size > MAX_BODY:
+            return JSONResponse({"error": "too_large", "detail": f"request body over {MAX_BODY} bytes"}, status_code=413)
+        return await call_next(request)
 
     @app.exception_handler(AccessDenied)
     async def _denied(_: Request, e: AccessDenied):

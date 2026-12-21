@@ -114,3 +114,21 @@ class Api(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Limits(Api):
+    """One request must not be able to tie up the grader: oversized bodies and fields are refused up front."""
+
+    test_end_to_end = None  # inherited fixture only
+
+    def test_oversized_requests_are_refused(self):
+        c = self.c
+        big = "x" * 2_100_000
+        r = c.post("/v1/submissions", content=big, headers={**self.h("u1"), "content-type": "application/json"})
+        self.assertEqual(r.status_code, 413)
+        many = [{"part_id": "p", "final_answer": "1", "steps": [{"index": i, "text": "1"} for i in range(81)]}]
+        r = c.post("/v1/submissions", json={"assessment_id": "a", "responses": many}, headers=self.h("u1"))
+        self.assertEqual(r.status_code, 422)
+        r = c.post("/v1/submissions", json={"assessment_id": "a", "responses": [{"part_id": "p", "final_answer": "9" * 2001}]},
+                   headers=self.h("u1"))
+        self.assertEqual(r.status_code, 422)

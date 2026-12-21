@@ -7,6 +7,7 @@ cannot be lined up is left to the teacher.
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 from fractions import Fraction
@@ -65,9 +66,70 @@ def _decimals(t: str) -> int | None:
     return min(ds) if ds else None
 
 
+MAX_INPUT = 400  # characters; no VCE answer comes near it
+MAX_DEPTH = 12  # bracket nesting
+MAX_EXPONENT = 100  # |numeric exponent|; 2^64 and e^(-50) are fine, 9^(9^9) and (x+1)^5000 are not
+MAX_DIGITS = 60
+
+
+def _depth(t: str) -> int:
+    d = m = 0
+    for ch in t:
+        if ch in "([{":
+            d += 1
+            m = max(m, d)
+        elif ch in ")]}":
+            d -= 1
+    return m
+
+
+MAX_TOWER = 3  # exponentials nested in exponents: e^(e^x) occurs; e^(e^(e^(e^x))) only stalls numeric checks
+
+
+def _tower(n) -> int:
+    if isinstance(n, sp.Pow):
+        return max(_tower(n.args[0]), 1 + _tower(n.args[1]))
+    if isinstance(n, sp.Function) and n.func is sp.exp:
+        return 1 + _tower(n.args[0])
+    return max((_tower(a) for a in n.args), default=0)
+
+
+def _bounded(e) -> bool:
+    """Check an unevaluated expression before evaluating it: evaluating '9^9^9^9', '(x+1)^5000' or '99999999999!'
+    takes unbounded time and memory in the grading process (a single student answer could stall the server)."""
+    if _tower(e) > MAX_TOWER:
+        return False
+    stack = [e]
+    while stack:
+        n = stack.pop()
+        if isinstance(n, sp.Integer) and len(str(abs(int(n)))) > MAX_DIGITS:
+            return False
+        if isinstance(n, sp.Function) and n.func not in ALLOWED_FUNCS and n.func is not sp.Abs:
+            return False  # factorial, gamma, ... never needed, and their evaluation is unbounded
+        if isinstance(n, (sp.Pow, sp.exp)) or (isinstance(n, sp.Function) and n.func is sp.exp):
+            ex = n.args[0] if not isinstance(n, sp.Pow) else n.args[1]
+            if ex.is_number:
+                if not _bounded(ex):
+                    return False
+                try:
+                    v = complex(sp.N(ex, 15))
+                except (OverflowError, TypeError, ValueError, ZeroDivisionError):
+                    return False
+                if abs(v) > MAX_EXPONENT:
+                    return False
+        stack.extend(n.args)
+    return True
+
+
 def _expr(t: str):
     t = t.strip().rstrip(".").strip()
     if not t or re.search(r"integral|\\int|∫|lim", t):
+        return None
+    if len(t) > MAX_INPUT or _depth(t) > MAX_DEPTH:
+        return None
+    # small factorials ('4!', '5!/(2!3!)') are computed here; any other '!' is refused (its evaluation is unbounded)
+    t = re.sub(r"(?<![\w.])(\d{1,2})!", lambda m: f"({math.factorial(int(m.group(1)))})" if int(m.group(1)) <= 20 else m.group(0), t)
+    if "!" in t:
         return None
     if re.search(r"(?<![A-Za-z])[fghuvFGHUV]'*\s*\(", t) or "'" in t:
         return None  # named function application (u(x), f'(x)) is not a product: abstain
@@ -76,6 +138,9 @@ def _expr(t: str):
     if any(w not in known for w in re.findall(r"[A-Za-z]{3,}", t)):
         return None  # an unknown word (arcsin, 'answer', ...) would be split into a product of letters
     try:
+        raw = parse_expr(t, local_dict=dict(FUNCS), transformations=TRANSFORMS, evaluate=False)
+        if not _bounded(raw):
+            return None
         e = parse_expr(t, local_dict=dict(FUNCS), transformations=TRANSFORMS, evaluate=True)
     except Exception:  # noqa: BLE001 - sympy raises many types; any failure means abstain
         return None
@@ -148,7 +213,7 @@ def parse_answer(text: str | None) -> Answer | None:
     if text is None:
         return None
     raw = str(text).strip()
-    if not raw:
+    if not raw or len(raw) > 2 * MAX_INPUT:
         return None
     dec = _decimals(raw)
     t = _typst(_latex_lite(raw)).strip().rstrip(".")
