@@ -90,6 +90,11 @@ The importer takes an author's stated result to be the last formula of the last 
 
 Papers already generated keep their old keys; for those, adjudication sends both parts to the teacher.
 
+The live acceptance run regenerated seed 402 with the fixed templates (`studio-unified/api-a89fd9b3…`). It
+gave 44 of 44 written parts agreeing, an empty teacher-review list and **118/120 trusted marks**; the
+only untrusted part is I5c, an argument with no key. The strong student had 1 cannot-auto-grade mark.
+Acceptance passed 38/38 with real generation in 201.5 s.
+
 ## 4. Honest limits
 
 - **Narrow wording.** Each family recognises the phrasing the OLYMPUS generator uses. The three papers
