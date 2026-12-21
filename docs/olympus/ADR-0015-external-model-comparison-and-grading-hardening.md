@@ -375,6 +375,32 @@ Notation probes now stand at:
 | Tuned | 447/519 | 0 | 3 |
 | Held-out | 505/591 | 1 | 3 |
 
+### 13. Exact values by default and the second demand (b67f829)
+
+**Exact values.** The papers instruct "Give exact values unless an approximation is requested", and the grader now
+applies that rule:
+
+- A rounded decimal for an exact key, where no approximation is asked, loses the final mark. It is diagnosed as
+  `exact_answer_required`. Method marks stand.
+- A decimal that is the exact value ("0.25", "4.5", "15*(0.25)^(1/3)") still counts.
+- Haiku treated decimals as equivalent, so the notation probes now count those forms as correct answers scored
+  zero. Every such case is a rounded decimal, except one piecewise answer (an open item).
+
+**The second demand.** A correct keyed value on a part that asks for more no longer earns every mark: one mark
+stays with the teacher, because the other demand is unchecked. Named-value lists are the exception when they
+cover the part. The strong virtual student types only keyed values, so it now has 6 marks pending.
+
+**Other fixes**
+
+- A key that repeats a value is a sequence: the same values in another order do not match it.
+- A time given in a unit that is not a time goes to the teacher.
+
+**Checks**
+
+- Live acceptance 38/38 on new seeds 520 and 530.
+- 115/120 keys independently confirmed on each of those seeds.
+- The Sonnet examiner found nothing on seeds 500 and 510 (USD 0.226).
+
 ## Consequences
 
 - Every change has a regression test. The suite has 167 tests, and fast acceptance passes 38/38.
