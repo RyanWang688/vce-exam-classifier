@@ -79,6 +79,71 @@ def rubric_values(part) -> list:
     return out
 
 
+_LABEL_SKIP = r"(?!(?:ln|log|sin|cos|tan|sqrt|exp|pi|oo|inf|infinity|in)\b)"
+_LABEL = re.compile(rf"^\s*(?:(?:{_LABEL_SKIP}[A-Za-z]{{2,}}|of\s+[A-Za-z](?:\^\(?-1\)?)?)\s+)*{_LABEL_SKIP}[A-Za-z]{{2,}}"
+                    rf"(?:\s+of\s+[A-Za-z](?:\^\(?-1\)?)?)?\s*(?::|\bis\b|\bare\b)?\s*")
+
+
+def value_pair_request(text: str) -> bool:
+    """One sentence asking for exactly two values joined by one 'and' ('State the range of f and the equation of its
+    asymptote', 'Find a rule for the inverse function and state its domain'), with nothing to justify, explain,
+    show or sketch. Only for such a part can two verified values stand for the whole answer."""
+    plain = re.sub(r"\$[^$]*\$", "M", text or "").strip()
+    sentences = [x for x in re.split(r"[.?!](?:\s|$)", plain) if x.strip()]
+    return (len(sentences) == 1 and bool(MULTI_REQUEST.search(plain)) and len(re.findall(r"\band\b", plain)) == 1
+            and not JUDGEMENT.search(plain) and not WORKING_REQUIRED.search(plain)
+            and not re.search(r"\b(?:sketch|hence|show|label)\b", plain, re.IGNORECASE))
+
+
+def _top_level_split(text: str) -> list[str]:
+    out, depth, cur = [], 0, ""
+    for tok in re.split(r"(\band\b|[,;()\[\]{}])", text):
+        if tok in ("(", "[", "{"):
+            depth += 1
+        elif tok in (")", "]", "}"):
+            depth -= 1
+        if depth == 0 and tok in (",", ";", "and"):
+            out.append(cur)
+            cur = ""
+        else:
+            cur += tok
+    out.append(cur)
+    return [x.strip(" .") for x in out if x.strip(" .")]
+
+
+def _covers_demands(final: str, demands: list) -> list | None:
+    """'f^(-1)(x) = (1/3)ln(4/(x-1)), domain (1, oo)' against the verified final key and the verified second demand of a
+    two-value part: every piece of the answer is exactly one verified value and every verified value is given. Returns
+    the demands in the order given, or None (the part is then graded as before). Exact values only; no hedges."""
+    if not final or HEDGE.search(final) or len(demands) != 2 \
+            or re.search(r"≠|!=|=/=|≈|~|\b(?:approx\w*|about|around|roughly|nearly|almost|circa|ca)\b", final, re.IGNORECASE):
+        # 'y = 5 (approx.)': an exact value called approximate is not the committed value, and the teacher decides
+        return None
+    pieces = _top_level_split(final)
+    if len(pieces) != len(demands):
+        return None
+    read = []
+    for piece in pieces:
+        body = _LABEL.sub("", piece, count=1) if _LABEL.match(piece) and _LABEL.sub("", piece, count=1).strip() else piece
+        a = parse_answer(body)
+        if a is None or a.decimals is not None:
+            return None
+        read.append((_lhs_name(body), a))
+    want = [(_lhs_name(k.answer), parse_answer(k.answer), k) for k in demands]
+    if any(w[1] is None for w in want):
+        return None
+    for order in ((0, 1), (1, 0)):
+        ok = True
+        for (pname, pa), j in zip(read, order, strict=True):
+            dname, da, _k = want[j]
+            if (pname and dname and pname != dname) or not _safe_equiv(pa, da):
+                ok = False
+                break
+        if ok:
+            return [want[j][2].params.get("demand", "final") for j in order]
+    return None
+
+
 VALUE_REQUEST = re.compile(r"\b(?:state|find|give|write down|determine|obtain|calculate|evaluate|how many|how much|how long|how far|what is|what are|at what|which|when|show that)\b", re.IGNORECASE)
 
 
@@ -522,6 +587,19 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         detail["first_inconsistent_step"] = bad_step
         diags.append({"category": "invalid_step", "explanation": f"Working line {bad_step} states an equality that does not hold.",
                       "confidence": "medium", "step": bad_step, "nodes": nodes})
+
+    demand_keys = [k for k in part.answer_keys if k.verified and k.params.get("demand")]
+    if demand_keys and key.verified and part.marks > 1 and value_pair_request(part.text) \
+            and not _unit_mismatch(resp.final_answer, f"{question.context_text} {part.text}") \
+            and (cov := _covers_demands(resp.final_answer or "", [key, *demand_keys])) is not None:
+        # both values a two-value part asks for, each verified (stated key + independent solver), and nothing else
+        detail.update(final_parsed=True, final_correct=True, demands_covered=cov)
+        awarded = part.marks
+        if part.marks >= 3 and not hits:
+            awarded = 1
+            detail["review"] = "working required for method marks; none matched a verified intermediate"
+            detail["pending_teacher_marks"] = part.marks - awarded
+        return awarded, "symbolic_equivalence", detail, diags
 
     from_sentence = False
     named = _named_list(resp.final_answer or "", key, part) if student is None else None

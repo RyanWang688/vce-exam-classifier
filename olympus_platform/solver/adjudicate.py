@@ -197,6 +197,37 @@ def _adjudicate_mc(q, r):
     return q.model_copy(update={"mc_key_status": status, "parts": parts}), row
 
 
+def second_demand_key(part, result, fk, solver: str):
+    """A part asking for exactly two values ('the range and the asymptote') whose stated key covers one of them: when
+    the independent solver gives both, one equal to the confirmed key and the other equal to a value the marking
+    criteria state, the second value is verified by the same two-source rule and keyed for grading."""
+    from olympus_platform.grading.answers import parse_answer
+    from olympus_platform.grading.grader import (
+        _safe_equiv,
+        rubric_values,
+        value_pair_request,
+    )
+    from olympus_platform.learner import models as M
+
+    if result.status != "solved" or not value_pair_request(part.text) or len(result.components) != 2 \
+            or (result.primary and len(result.primary) != 2):  # a component the solver marks as working is not asked for
+        return None
+    if any(k.params.get("demand") for k in part.answer_keys):
+        return None
+    kv = parse_answer(fk.answer)
+    rv = rubric_values(part)
+    comps = [(n, v[0], parse_answer(v[0])) for n, v in result.components.items() if len(v) == 1]
+    if kv is None or len(comps) != 2 or any(a is None for _n, _v, a in comps):
+        return None
+    keyed = [c for c in comps if _safe_equiv(c[2], kv)]
+    other = [c for c in comps if not _safe_equiv(c[2], kv)]
+    if len(keyed) != 1 or len(other) != 1 or not any(_safe_equiv(other[0][2], v) for v in rv):
+        return None
+    name, value, _a = other[0]
+    return M.AnswerKey(operation=f"demand:{name}", answer=value, role="intermediate", source="rubric", verified=True,
+                       engine=f"{solver}+olympus-adjudicate/1", params={"demand": name})
+
+
 def adjudicate_questions(questions: list) -> tuple[list, dict]:
     """Run the independent solver on each written question's student view; trust a stated final key only when the
     independent result agrees. Returns (questions with updated keys, report)."""
@@ -234,6 +265,9 @@ def adjudicate_questions(questions: list) -> tuple[list, dict]:
                     row["key_after"] = "trusted"
                 else:
                     row["key_after"] = row["key_before"]
+                if cmp["verdict"] == "agree" and (dk := second_demand_key(prt, r, fk, SOLVER)) is not None:
+                    prt = prt.model_copy(update={"answer_keys": (*prt.answer_keys, dk)})
+                    row["second_demand"] = {dk.params["demand"]: dk.answer}
             parts.append(prt)
             rows.append(row)
         out.append(q.model_copy(update={"parts": tuple(parts)}))

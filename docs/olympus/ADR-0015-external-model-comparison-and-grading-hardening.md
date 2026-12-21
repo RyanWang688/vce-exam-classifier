@@ -429,9 +429,42 @@ The first round used seeds 470 and 520 (672 answers, USD 0.029). The held-out ro
 **Result.** After the fixes, both rounds award marks only to correct committed values: 52 and 26 answers, all
 checked by hand. A request to game method marks through working lines was refused by the model (USD 0.016).
 
+
+### 15. Load, working notation and two-value parts
+
+**Concurrency.** 120 students submitting at once, alongside a CPU-heavy job, made 9 submissions fail with an
+unhandled "database is locked". sqlite's default lock wait is 5 s.
+- The store now waits up to 30 s for the write lock.
+- If the lock is still held, the API answers 503 with Retry-After. Nothing was written, so the client retries.
+Result: 120 students in 8.2 s and 240 in 15.0 s, every request 200 or 201. A crash fuzzer sent 49 830 hostile
+gradings straight into `grade_part`, with no safety net, and raised no exception.
+
+**Working lines.** Correct method steps that earned nothing were unreadable:
+- units: '8/3 L/min', '2 L';
+- an x between numbers: '1 x 2';
+- binomial coefficients: C(3,1), 3C1, nCr(5,2), binom(4,2), (5 choose 2).
+These are now read. A whole answer 'C(3, 1)' is still read as the point C.
+
+**Two-value parts.** The rule applies to a part that is one sentence asking for exactly two values joined by one
+'and', with nothing to justify, explain, show or sketch, whose stated key covers one of them. Examples: 'State the
+range of f and the equation of its asymptote', 'State the range and the time of maximum depth'. When the
+independent solver gives exactly two results, one equal to the confirmed key and the other equal to a value the
+marking criteria state, the second value is keyed as verified. This is the same two-source rule as every other
+key. Both marks are then earned only by an answer that:
+- gives exactly those two values, in either order, under any label;
+- uses the same named variable (an asymptote 'x = 1' does not match 'y = 1');
+- gives exact values, with no hedge and no approximation word.
+Anything else is graded as before: one mark and one pending mark for the keyed value, or the teacher.
+
+On seeds 470–540 this keys I4a and B2a on every paper, and I4b where the criteria state the inverse rule. The red
+team's awards rose from 52 to 57 and from 26 to 30. All nine new awards were complete correct answers; for
+example, both inverse rules were checked by composing them with f. One gaming answer, 'y = 5 (approx.)', was then
+sent to the teacher. Haiku on the new seed 540 agrees with 62 of the 63 confirmed parts. The one difference is I4b,
+where the model is right and the key covers only the domain.
+
 ## Consequences
 
-- Every change has a regression test. The suite has 173 tests, and fast acceptance passes 38/38.
+- Every change has a regression test. The suite has 179 tests, and fast acceptance passes 38/38.
 - The key-mutation sweep and the MC mutation sweep still give 0 false agreements; the MC family sweep is 1200/1200.
 - Live acceptance passed 38/38 on fresh seeds 420, 430, 440, 450 and 460.
 - Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).

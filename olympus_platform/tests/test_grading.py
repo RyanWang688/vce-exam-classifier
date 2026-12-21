@@ -861,3 +861,43 @@ class WorkingNotation(unittest.TestCase):
             ["Total volume = 2 + 6 = 8 L", "Total time = 2 + 1 = 3 min", "Mean flow rate = 8/3 L/min"]))
         aw, _m, det, _d = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="7/3", steps=steps))
         self.assertEqual((aw, det["method_evidence"]), (1, ["8/3"]))
+
+
+class TwoValueDemands(unittest.TestCase):
+    """'State the range of f and the equation of its asymptote': the stated key covers the asymptote; the range is keyed
+    when the independent solver and the marking criteria agree on it. Both values, and only they, earn both marks."""
+
+    def setUp(self):
+        from olympus_platform.solver.adjudicate import second_demand_key
+        from olympus_platform.solver.independent import Result
+
+        fk = M.AnswerKey(operation="asymptote", answer="y=1", role="final", source="rubric", verified=True)
+        part = M.QuestionPart(id="a:I4:a", question_id="a:I4", marks=2, curriculum_nodes=("N",), answer_keys=(fk,),
+                              text="State the range of $f$ and the equation of its horizontal asymptote.",
+                              rubric=(M.Rubric(description="Range $(1, oo)$.", marks=1), M.Rubric(description="Asymptote $y=1$.", marks=1)))
+        res = Result(part.id, "solved", components={"range": ["(1, oo)"], "asymptote": ["y=1"]})
+        dk = second_demand_key(part, res, fk, "solver")
+        self.assertIsNotNone(dk)
+        self.part = part.model_copy(update={"answer_keys": (fk, dk)})
+        self.q = M.Question(id="a:I4", assessment_id="a", number="I4", kind="short_answer",
+                            context_text="For $x in RR$, define $f(x)=4 e^(-3x)+1$.", parts=(self.part,))
+        # the criteria must agree: a range they do not state is not keyed
+        bad = part.model_copy(update={"rubric": (M.Rubric(description="Range $(2, oo)$.", marks=1),)})
+        self.assertIsNone(second_demand_key(bad, res, fk, "solver"))
+        # a part that also asks for a justification is never covered by two values
+        just = part.model_copy(update={"text": "State the range and justify the asymptote $y=1$."})
+        self.assertIsNone(second_demand_key(just, res, fk, "solver"))
+
+    def g(self, a):
+        aw, _m, det, _d = grade_part(self.q, self.part, M.PartResponse(part_id=self.part.id, final_answer=a))
+        return aw, det.get("pending_teacher_marks", 0)
+
+    def test_both_values_earn_both_marks(self):
+        for a in ("range (1, infinity), asymptote y = 1", "y = 1 and (1, oo)", "y > 1, y = 1", "Range: (1, oo); asymptote: y=1"):
+            self.assertEqual(self.g(a), (2, 0), a)
+
+    def test_anything_else_is_not_full_marks(self):
+        for a in ("range (1, oo), asymptote x = 1", "range [1, oo), y = 1", "(1, oo), y = 1.0", "y = 1", "(1, oo)",
+                  "range (1, oo) or (0, oo), y = 1", "(1, oo), y = 1, x = 0", "(1, oo), (1, oo)", "range (5, oo), y = 5", "y > 1; y = 1 (approx.)",
+                  "range about (1, oo), y = 1"):
+            self.assertNotEqual(self.g(a)[0], 2, a)
