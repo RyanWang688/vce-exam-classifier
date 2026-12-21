@@ -462,9 +462,28 @@ example, both inverse rules were checked by composing them with f. One gaming an
 sent to the teacher. Haiku on the new seed 540 agrees with 62 of the 63 confirmed parts. The one difference is I4b,
 where the model is right and the key covers only the domain.
 
+### 16. Function notation, branches, and values stated for another quantity
+
+**u(x) and u'(x).** 'Find F'(x) in terms of u(x) and u'(x)' is on every paper. Its key could not be read, so every
+answer went to the teacher. Where a part asks for that form, u(x)/u and u'(x)/u' are now read as two symbols the
+question does not otherwise use. An answer in x, or mixing x with u, is not in the form asked and goes to the
+teacher. Wrong answers are diagnosed (sign_error, missing u'(x)). Held-out notation probe: equivalent answers sent
+to the teacher 82 -> 66, wrong answers sent to the teacher 22 -> 14 (now marked 0 with a diagnosis).
+
+**Branches.** Equivalence sampling skips points where neither expression is real, so '-(1/3)ln((x-1)/4)' equals
+'(1/3)ln(4/(x-1))'. A point where only one is real still separates them, so ln(x^2) and 2ln(x) stay different.
+
+**Another quantity.** A matching value goes to the teacher, never to zero, when it is stated:
+- in a unit of another kind than the one quantity the part names: '24 kW' or '24 hours' for the stored energy;
+- for the argument of the question's functions: 't = 24' for an unnamed key, unless the part asks for a time or
+  for t;
+- at a point: 'E(0) = 24', unless a verified key records that value at that point ('E(4) = 24' is awarded).
+On the probes this also caught 'x = 125/27' for an area and 'x = 3' for a function value, which Haiku had
+labelled equivalent.
+
 ## Consequences
 
-- Every change has a regression test. The suite has 179 tests, and fast acceptance passes 38/38.
+- Every change has a regression test. The suite has 187 tests, and fast acceptance passes 38/38.
 - The key-mutation sweep and the MC mutation sweep still give 0 false agreements; the MC family sweep is 1200/1200.
 - Live acceptance passed 38/38 on fresh seeds 420, 430, 440, 450 and 460.
 - Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).
