@@ -358,3 +358,20 @@ class HostileInput(unittest.TestCase):
         for raw in ["2^64", "e^(-50)", "(x+1)^5", "3e^(2x)", "10^20", "x^(1/3)", "2^(-10)", "e^(e^x)", "e^(-x^2/2)", "2^(x^2)", "4!"]:
             with self.subTest(raw=raw):
                 self.assertIsNotNone(parse_answer(raw))
+
+
+class LeadingFunctionName(unittest.TestCase):
+    """The 'x in {...}' prefix pattern matched the 's'+'in' of a leading 'sin': 'sin(x)' was read as x and
+    'sin(x)^2+cos(x)^2' as x^2+cos(x)^2. A wrong 'sin(x)' against a key of x would have been marked correct."""
+
+    def test_sin_at_the_start_survives(self):
+        import sympy as sp
+
+        from olympus_platform.grading.answers import equivalent, parse_answer
+        x = sp.Symbol("x")
+        self.assertEqual(parse_answer("sin(x)").value, sp.sin(x))
+        self.assertEqual(parse_answer("sin(2x)^2").value, sp.sin(2 * x) ** 2)
+        self.assertTrue(equivalent(parse_answer("sin(x)^2+cos(x)^2"), parse_answer("1")))
+        self.assertFalse(equivalent(parse_answer("sin(x)"), parse_answer("x")))
+        self.assertEqual(parse_answer("x in {1, 2}").value, (1, 2))
+        self.assertEqual(parse_answer("t in (1, 3]").kind, "interval")

@@ -69,6 +69,7 @@ def _decimals(t: str) -> int | None:
 MAX_INPUT = 400  # characters; no VCE answer comes near it
 MAX_DEPTH = 12  # bracket nesting
 MAX_EXPONENT = 100  # |numeric exponent|; 2^64 and e^(-50) are fine, 9^(9^9) and (x+1)^5000 are not
+MAX_SYMBOLIC_EXPONENT = 20  # a power of an expression in variables: VCE never needs more than this
 MAX_DIGITS = 60
 
 
@@ -115,8 +116,9 @@ def _bounded(e) -> bool:
                     v = complex(sp.N(ex, 15))
                 except (OverflowError, TypeError, ValueError, ZeroDivisionError):
                     return False
-                if abs(v) > MAX_EXPONENT:
-                    return False
+                symbolic_base = isinstance(n, sp.Pow) and bool(n.args[0].free_symbols)
+                if abs(v) > (MAX_SYMBOLIC_EXPONENT if symbolic_base else MAX_EXPONENT):
+                    return False  # (x+y+z+1)^100 is cheap to write and very slow to simplify
         stack.extend(n.args)
     return True
 
@@ -239,9 +241,9 @@ def parse_answer(text: str | None) -> Answer | None:
             return None
         return Answer("tuple", tuple(v for _, v in sorted(pairs, key=lambda nv: nv[0])), dec)  # by name: order-free
     # x in {1, 3, 4} | x in [a, b]
-    m = re.match(r"^\s*(?:[a-zA-Z]\s*in\s*)?([\[\(])\s*([^,\[\]\(\)]+)\s*,\s*([^,\[\]\(\)]+)\s*([\]\)])\s*$", t)
+    m = re.match(r"^\s*(?:[a-zA-Z]\s*\bin\s*)?([\[\(])\s*([^,\[\]\(\)]+)\s*,\s*([^,\[\]\(\)]+)\s*([\]\)])\s*$", t)
     # bare "[a, b]", "[a, b)", "(a, b]" are intervals; a bare "(a, b)" stays ambiguous (could be a point)
-    if m and (re.match(r"^\s*[a-zA-Z]\s*in", t) or "[" in t or "]" in t or "oo" in m.group(2) or "oo" in m.group(3)):
+    if m and (re.match(r"^\s*[a-zA-Z]\s*\bin\b", t) or "[" in t or "]" in t or "oo" in m.group(2) or "oo" in m.group(3)):
         lo, hi = _expr(m.group(2)), _expr(m.group(3))
         if lo is None or hi is None:
             return None
@@ -269,7 +271,7 @@ def parse_answer(text: str | None) -> Answer | None:
         if m.group(1) in (">", ">="):
             return Answer("interval", (v, sp.oo, m.group(1) == ">=", False), dec)
         return Answer("interval", (-sp.oo, v, False, m.group(1) == "<="), dec)
-    t = re.sub(r"^\s*[a-zA-Z]\s*in\s*", "", t)
+    t = re.sub(r"^\s*[a-zA-Z]\s*\bin\b\s*", "", t)  # 'x in {...}'; \b keeps 'sin(x)' from losing 'sin'
     t = _strip_lhs(t)
     body = t.strip()
     if body.startswith("{") and body.endswith("}") or body.startswith("(") and body.endswith(")") and "," in body and body.count("(") == 1:
@@ -303,7 +305,8 @@ def same_value(a, b, decimals: int | None = None) -> bool:
     if a.free_symbols or b.free_symbols:
         syms = sorted(a.free_symbols | b.free_symbols, key=str)
         try:
-            if sp.simplify(a - b) == 0:
+            # simplify is the slow step; on a large expression go straight to the numeric samples below
+            if sp.count_ops(a) + sp.count_ops(b) <= 120 and sp.simplify(a - b) == 0:
                 return True
         except Exception:  # noqa: BLE001, S110 - simplify failure falls through to sampling
             pass
