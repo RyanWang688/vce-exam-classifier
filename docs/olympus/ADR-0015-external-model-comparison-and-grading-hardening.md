@@ -121,12 +121,35 @@ Two recomputes in the same instant shared an `as_of`. `current()` then mixed two
 
 This caused the only live-acceptance failure tonight (seed 410, check 10).
 
+### 6. Second run, seeds 420, 430, 440 (50235c2, bb045fe, 968b6f1)
+
+Haiku 5.5 on three fresh papers cost USD 0.048: 152 agree, 23 contains_key and 17 disagree. Re-scoring the
+saved replies after the fixes below cost nothing and gave 155 agree and 14 disagree. Two new defects came out of it.
+
+- **Math-Verify on sets.** Its plain-expression reader keeps only the last element of `{1, -2}`.
+  - Its second opinion on a set therefore compared one value. A correct `1, -2` against `k in {-2, 1}` was
+    flagged as a conflict.
+  - Two different sets ending in the same value would have agreed.
+  - Sets now go to its LaTeX reader.
+- **Judgement parts.** Seed 440 B3e reads "A manager claims the same benefit if both shuttles experience
+  exactly the same delay. Assess this claim quantitatively." It is keyed by the 12/15 saving that its own
+  criteria say "disappears".
+  - Before: the correct conclusion (saving 0, both means 2) was marked 0 and diagnosed as a factor slip,
+    while 12/15 earned a mark.
+  - Before: the adjudicator counted the part as independently confirmed.
+  - Now: a part with a judgement verb that requests no value is never auto-marked, and the grader sends it to
+    the teacher. The adjudicator's verdict for it is `judgement`; the key stays unverified and the part is
+    listed for teacher review.
+  - **Corrected figure: 115/120 marks independently confirmed** on seeds 402, 410, 420, 430 and 440. Earlier
+    reports, including this ADR's first version, said 118/120. The other 5 marks are I5c and B3e, both
+    arguments for the teacher.
+
 ## Consequences
 
-- Every change has a regression test. The suite has 125 tests, and fast acceptance passes 38/38.
+- Every change has a regression test. The suite has 130 tests, and fast acceptance passes 38/38.
 - Live acceptance passed 38/38 on fresh seeds 420, 430 and 440.
-- Seeds 402 and 410 each have 118/120 marks independently confirmed.
-- Spend tonight is about USD 0.47.
+- Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).
+- Spend tonight is about USD 0.52.
 - Open items:
   - The generator should key every demand of a multi-demand part (`pie/olympus/longform.py`). This
     would remove most of §2's teacher load.
