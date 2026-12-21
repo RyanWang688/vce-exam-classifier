@@ -171,13 +171,14 @@ class MultiDemand(unittest.TestCase):
     """Regression (paid model comparison, seed 401 B5b/I4b): a part that asks for several things is keyed by one stated
     result. A student who correctly answered a different demand was marked 0 and given a false diagnosis."""
 
-    def _part(self, text, key, marks=3):
+    def _part(self, text, key, marks=3, rubric=()):
         part = M.QuestionPart(id="a:B5:b", question_id="a:B5", marks=marks, text=text, curriculum_nodes=("N",),
+                              rubric=tuple(M.Rubric(description=d, marks=1) for d in rubric),
                               answer_keys=(M.AnswerKey(operation="x", answer=key, role="final", source="rubric", verified=True),))
         return M.Question(id="a:B5", assessment_id="a", number="B5", kind="extended_response", context_text="", parts=(part,)), part
 
-    def grade(self, text, key, ans):
-        q, p = self._part(text, key)
+    def grade(self, text, key, ans, rubric=()):
+        q, p = self._part(text, key, rubric=rubric)
         aw, method, _, diags = grade_part(q, p, M.PartResponse(part_id=p.id, final_answer=ans))
         return aw, method, [d["category"] for d in diags]
 
@@ -196,3 +197,12 @@ class MultiDemand(unittest.TestCase):
 
     def test_single_demand_unchanged_and_working_is_not_a_demand(self):
         self.assertNotEqual(self.grade("Evaluate $f'(-1)$. Show your working.", "9", "7")[1], "abstained")
+
+    def test_rubric_values_separate_another_demand_from_a_wrong_answer(self):
+        t = "Determine the greatest magnitude of the rate of change, in terms of $T$. Justify the time at which this occurs."
+        crit = ["The rate is $5-4(t/T)^3$.", "Its derivative is $-12/T (t/T)^(2)$.",
+                "The magnitude increases to $12/T$ litres per minute squared at $t=T$."]
+        self.assertEqual(self.grade(t, "t=T", "12/T", crit), (0, "abstained", []), "the maximum, which the criteria state")
+        aw, method, diags = self.grade(t, "t=T", "8/T", crit)
+        self.assertEqual((aw, method != "abstained", bool(diags)), (0, True, True), "matches nothing the criteria state")
+        self.assertIn("sign_error", self.grade(t, "t=T", "-T", crit)[2])

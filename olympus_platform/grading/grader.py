@@ -47,6 +47,26 @@ def same_target(student_raw: str, key_raw: str, student, key) -> bool:
     return na == nb
 
 
+def _safe_equiv(a, b) -> bool:
+    try:
+        return bool(equivalent(a, b))
+    except Exception:  # noqa: BLE001 - an unreadable criterion value is simply not a match
+        return False
+
+
+def rubric_values(part) -> list:
+    """Every readable value the marking criteria state (teacher-only; unverified, so used only to decide whether a
+    mismatch can be judged, never to award marks)."""
+    out = []
+    for c in part.rubric or ():
+        for seg in re.findall(r"\$([^$]+)\$", getattr(c, "description", str(c))):
+            for cand in {seg, re.sub(r"^[^=<>]*=(?!=)", "", seg).strip()}:
+                a = parse_answer(cand)
+                if a is not None:
+                    out.append(a)
+    return out
+
+
 def multi_demand(text: str) -> bool:
     """The part asks for more than one thing (two requests, or a judgement), so its single stated result is only one of
     the things a correct answer contains. A mismatch with that result is then not evidence of an error."""
@@ -237,9 +257,12 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
             detail["pending_teacher_marks"] = part.marks - awarded  # not a deduction: the machine cannot assess these
         return awarded, method, detail, diags
 
-    if multi_demand(part.text) and not same_target(resp.final_answer, key.answer, student, kans):
+    if multi_demand(part.text) and not same_target(resp.final_answer, key.answer, student, kans) and (
+            not (vals := rubric_values(part)) or any(_safe_equiv(student, v) for v in vals)):
         # The stated key is one of several things this part asks for (e.g. the time of a maximum when the maximum itself is
-        # also asked). A student who answered a different demand is not wrong: no mark, no diagnosis; the teacher decides.
+        # also asked), and the answer is something the marking criteria state, or they state nothing readable. Such a
+        # student is not shown to be wrong: no mark, no diagnosis; the teacher decides. An answer that matches nothing
+        # the criteria state is still marked and diagnosed below.
         detail["reason"] = "answer differs from the one checked result, but the part asks for more than that result"
         detail["pending_teacher_marks"] = part.marks
         return 0, "abstained", detail, diags
