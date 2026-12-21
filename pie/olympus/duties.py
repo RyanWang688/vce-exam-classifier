@@ -100,7 +100,25 @@ def execute(payload):
 
         error = None
         try:
-            if family == "graphs":
+            if family == "substitution":
+                t = payload["figures"]["B1"]["opening"]
+                u, end = {
+                    "sin": (s.sin(X), s.pi / 2),
+                    "cos": (s.cos(X), s.pi / 2),
+                    "power": (X**2, 1),
+                }[t["basis"]]
+                base = t["b"] + t["m"] * u
+                g = base ** (t["n"] - 1) * u.diff(X)
+                check(0, "differentiate", base ** t["n"], t["n"] * t["m"] * g)
+                value = R(t["value"])
+                integral(
+                    1,
+                    g if t["direct"] else value * g,
+                    0,
+                    end,
+                    value if t["direct"] else 1,
+                )
+            elif family == "graphs":
                 f, g = payload["figures"]["finite"]
                 feasible = set(range(1, 7))
                 for i, p in enumerate(parts):

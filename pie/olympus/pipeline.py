@@ -11,6 +11,7 @@ import pymupdf
 from engines import (
     HERE,
     HOME,
+    LIVE,
     LOCK,
     author,
     canonical,
@@ -31,6 +32,10 @@ def open_batch(root, *, integrated=False, studio=False):
     root.mkdir(parents=True, exist_ok=False)
     from engines import ARCH
 
+    if LIVE:
+        from qualify import preflight
+
+        return preflight(root, integrated, studio)
     package = prepare()
     update = prepare(ARCH)
     from engines import BRIDGE
@@ -211,6 +216,10 @@ def stage(root, meta, seed, domain="rates", variant=0):
         binding == verify_files(root) and edition["figures"]["B1"]["root"] == w,
         "edition drift",
     )
+    if LIVE:
+        from qualify import author_checks
+
+        author_checks(root, edition, meta)
     if meta.get("arm") == "A":
         require(
             binding == verify_files(HOME / "methods-01" / str(seed)),
@@ -314,6 +323,10 @@ def stage(root, meta, seed, domain="rates", variant=0):
 
         second = shadow(root, edition, evidence, version)
         evidence["secondary"] = second
+    if LIVE:
+        from qualify import adjudicate
+
+        adjudicate(root, edition, evidence, requests)
     report = put(root / "review.json", evidence)
     log("review", "ATHENA", report)
     return {

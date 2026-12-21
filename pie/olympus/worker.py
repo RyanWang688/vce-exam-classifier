@@ -93,6 +93,27 @@ def author(mode, data):
             key,
         )
 
+    if mode in ("difficulty", "identity", "grade"):
+        from mie.service import math_service_v1 as api
+
+        if mode == "identity":
+            from mie.archimedes.student_contract import export_student_input_schema
+
+            return {
+                "math": api.CONTRACT_VERSION,
+                "student": export_student_input_schema(),
+                "sympy": s.__version__,
+            }
+        if mode == "grade":
+            from mie.archimedes.registry import PersistentVerifiedRegistry
+
+            db = Path.cwd().parent / data["registry"]
+            if not db.is_file():
+                raise ValueError("missing registry")
+            return api.grade_trusted_submission(
+                registry=PersistentVerifiedRegistry(db), **data["submission"]
+            )
+        return [api.estimate_difficulty(**item) for item in data]
     if mode == "construct":
         import random
 

@@ -333,6 +333,8 @@ def migrate(data, report, n):
         edges = links.get(row["id"])
         if row["family"] == "calibration":
             edges = [[], [0], [1], [1, 2], [1, 2]]
+        if row["family"] == "substitution":
+            edges = [[], [0]]
         if row["family"] == "graphs":
             edges = [[] for _ in parts[:-1]] + [list(range(len(parts) - 1))]
         if row["family"] == "claim":
@@ -494,7 +496,7 @@ def migrate(data, report, n):
         evidence=[
             VerificationEvidence(
                 binding=sha,
-                backend=LOCK["NEXUS"],
+                backend=data["engines"]["NEXUS"],
                 status="REQUIRES_HUMAN_REVIEW",
                 result_sha256=digest(report),
             )

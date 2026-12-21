@@ -218,6 +218,8 @@ def adapt_mc(mc, seed, ki, pool, previous=None, guided=False):
                 if previous is not None
                 else "none"
             )
+            if guided and layer == "contrast" and not reverse and m == 1:
+                continue
             signature = (reverse, layer, op)
             if signature in seen or (
                 previous is not None and list(signature) in previous

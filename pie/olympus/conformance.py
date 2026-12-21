@@ -10,6 +10,7 @@ from press import put
 
 def code(f, parts, info):
     tags = {
+        "substitution": "33",
         "graphs": "1111",
         "inverse": "113",
         "claim": "222",

@@ -14,6 +14,11 @@ LOCK = json.loads((HERE / "acceptance.json").read_text())
 HOME = Path(os.environ["LOCALAPPDATA"]) / "ATHENA-Olympus"
 NATIVE = "07266220d6618fb044d26e62a22aa804cbb93de8"
 BRIDGE = "f7cced1b33396bc67d50bdcfa0900ec4fbe8221c"
+QUAL = json.loads((HERE / "qualification.json").read_bytes())
+LIVE = os.environ.get("OLYMPUS_PROFILE") == "qualification"
+if LIVE:
+    NATIVE = BRIDGE = QUAL["nexus"]
+    LOCK.update(TITAN=QUAL["titan"], NEXUS=NATIVE)
 NX = HOME / LOCK["NEXUS"]
 
 
@@ -36,7 +41,7 @@ def require(ok, why):
         raise ValueError(why)
 
 
-ARCH = "12256503bdf006021d55edb2aa0805b612a1e35b"
+ARCH = NATIVE if LIVE else "12256503bdf006021d55edb2aa0805b612a1e35b"
 
 
 def prepare(commit=LOCK["NEXUS"]):
@@ -67,6 +72,7 @@ def prepare(commit=LOCK["NEXUS"]):
 
 
 def author(legacy=True):
+    require(not LIVE or not legacy, "legacy classifier disabled")
     cwd = Path(os.environ["OLYMPUS_AUTHOR"])
     require(
         run(["git", "rev-parse", "HEAD"], cwd).decode().strip() == LOCK["ATHENA"],

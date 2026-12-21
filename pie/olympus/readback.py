@@ -21,12 +21,43 @@ def text(page):
         if 50 < s["origin"][1] < 790 and s["text"].strip()
     ]
     out = []
-    skip = False
+    skip = 0
     for i, s in enumerate(spans):
         if skip:
-            skip = False
+            skip -= 1
             continue
         t = norm(s["text"])
+        if t.endswith("∫") and i + 2 < len(spans):
+            top, low = spans[i + 1 : i + 3]
+            y = s["origin"][1]
+            if top["size"] < 7 and low["size"] < 7 and i + 3 < len(spans):
+                bottom = spans[i + 3]
+                if (
+                    top["origin"][1] < low["origin"][1] < y < bottom["origin"][1]
+                    and bottom["size"] < 10
+                ):
+                    out.append(
+                        t
+                        + "_("
+                        + norm(bottom["text"])
+                        + ")^("
+                        + norm(top["text"])
+                        + "/"
+                        + norm(low["text"])
+                        + ")"
+                    )
+                    skip = 3
+                    continue
+            if (
+                top["size"] < 10
+                and low["size"] < 10
+                and top["origin"][1] < y < low["origin"][1]
+            ):
+                out.append(
+                    t + "_(" + norm(low["text"]) + ")^(" + norm(top["text"]) + ")"
+                )
+                skip = 2
+                continue
         if s["size"] < 10 and t.strip() not in ("′", "″"):
             u = spans[i + 1] if i + 1 < len(spans) else None
             if (
@@ -36,7 +67,7 @@ def text(page):
                 and abs(u["origin"][0] - s["origin"][0]) < 16
                 and 7 < u["origin"][1] - s["origin"][1] < 11
             ):
-                t = t + "/" + u["text"]
+                t = t + "/" + norm(u["text"])
                 skip = True
             elif i and spans[i - 1]["origin"][1] - s["origin"][1] > 2:
                 t = "^(" + t + ")"

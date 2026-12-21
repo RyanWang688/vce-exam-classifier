@@ -90,10 +90,25 @@ def one(data, native=False):
         )
         if bool(model.visual_evidence) != request["has_figure"]:
             raise ValueError("lost figure")
+        if sys.argv[1:] == ["unified"]:
+            for visual in model.visual_evidence:
+                if "drawn to scale" in instructions:
+                    visual.scale_status = "to_scale"
+                visual.labels = [visual.x_label, visual.y_label]
+            model.mathematical_expressions.extend(
+                t["text"] for t in parts if re.search(r"[=∈≥≤∫^]|[a-z]\(", t["text"])
+            )
         wire = model.model_dump(mode="json")
         # f7cced1 exposed only the scalar bridge. The newer release consumes the complete contract.
         if native:
-            from mie.archimedes.student_bridge import solve_separated_student_problem
+            if sys.argv[1:] == ["unified"]:
+                from mie.service.math_service_v1 import (
+                    solve_student_problem as solve_separated_student_problem,
+                )
+            else:
+                from mie.archimedes.student_bridge import (
+                    solve_separated_student_problem,
+                )
 
             result = solve_separated_student_problem(model)
         else:
@@ -116,7 +131,10 @@ if __name__ == "__main__":
     print(
         json.dumps(
             [
-                one(base64.b64decode(d, validate=True), sys.argv[1:] == ["native"])
+                one(
+                    base64.b64decode(d, validate=True),
+                    sys.argv[1:] in (["native"], ["unified"]),
+                )
                 for d in docs
             ]
         )

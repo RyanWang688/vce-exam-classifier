@@ -6,9 +6,11 @@ import os
 import sys
 import zipfile
 
-from engines import HERE, HOME, require, run
+from engines import HERE, HOME, LIVE, QUAL, require, run
 
 PROTOCOL = json.loads((HERE / "ki_protocol.json").read_bytes())
+if LIVE:
+    PROTOCOL.update(titan=QUAL["titan"], data=QUAL["data"])
 REF = PROTOCOL["titan"]
 
 
@@ -50,6 +52,11 @@ def query(service, name, **args):
         and response["status"] in ("ok", "empty"),
         "invalid KI envelope",
     )
+    if LIVE:
+        require(
+            response["api_version"] == QUAL["api"] and response["status"] == "ok",
+            "incompatible knowledge",
+        )
     return response
 
 

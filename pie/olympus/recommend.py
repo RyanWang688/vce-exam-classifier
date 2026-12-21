@@ -3,10 +3,10 @@
 import importlib.util
 import os
 
-from engines import HERE, HOME, require, run
+from engines import HERE, HOME, LIVE, QUAL, require, run
 
-PIN = "289f67e351a1ec3c037f9f76fa8128d77ffd6078"
-VERSION = "tki-a9e80586751da787"
+PIN = QUAL["titan"] if LIVE else "289f67e351a1ec3c037f9f76fa8128d77ffd6078"
+VERSION = QUAL["data"] if LIVE else "tki-a9e80586751da787"
 
 
 def client():

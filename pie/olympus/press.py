@@ -28,10 +28,13 @@ def questions(seed, knowledge, domain, variant=0):
         tuple((k, tuple(v)) for k, v in raw["unary"]), tuple(map(tuple, raw["product"]))
     ).audit()
     plan = first.outline(domain)[0][1]
-    if "ki" in knowledge:
+    if "ki" in knowledge and knowledge.get("arm") != "A":
         from compose import budget
 
         plan = budget(knowledge["ki"], domain, seed)
+    active = knowledge.get("arm") in ("B", "C") and "qualification" in knowledge
+    if active:
+        plan = (4, 6, 4, 4, 6, 8, 0)
     rejected = []
     for attempt in [plan] + [
         t for _, t in first.outline(domain) if t != plan and t[1] and t[4] and not t[6]
@@ -42,6 +45,8 @@ def questions(seed, knowledge, domain, variant=0):
             )
             break
         except ValueError as exc:
+            if active:
+                raise
             rejected.append([attempt, str(exc)])
     else:
         raise ValueError(str(rejected))
@@ -50,7 +55,7 @@ def questions(seed, knowledge, domain, variant=0):
             q.continuation = q.stem
     mc = build(random.Random(seed), knowledge["topics"])
     b, fig = investigations(random.Random(seed + 101))
-    if "ki" in knowledge:
+    if "ki" in knowledge and knowledge.get("arm") != "A":
         from compose import adapt_mc, design
         from engines import ARCH, service
 
@@ -68,9 +73,43 @@ def questions(seed, knowledge, domain, variant=0):
             seed,
             knowledge["ki"],
             pool,
-            knowledge.get("arm", "B"),
+            "B" if active else knowledge.get("arm", "B"),
             knowledge.get("advice"),
         )
+        if active:
+            from investigation import build as opening
+
+            short, fig["opening"] = opening(pool, seed, knowledge)
+            items.insert(0, ("substitution", short))
+        if knowledge.get("replace"):
+            target = knowledge["replace"]
+            alternate = build(
+                random.Random(seed + target["nonce"]), knowledge["topics"]
+            )
+            i = int(target["slot"][1:]) - 1
+            choice = next(t for t in alternate if t["family"] == target["family"])
+            choice["id"] = mc[i]["id"]
+            choice["task"]["id"] = choice["id"]
+            mc[i] = choice
+    if active and knowledge["arm"] == "C" and knowledge.get("difficulty_guided", True):
+        predictions = service(
+            "difficulty",
+            [
+                {
+                    "question_type": "exam2_er",
+                    "dependency_in_degree": 2,
+                    "n_steps": count,
+                }
+                for count in (4, 5)
+            ],
+        )
+        rates = [v["estimated_facility"] for v in predictions]
+        require(None not in rates, "written difficulty missing")
+        fig["demand"] = {"estimates": rates, "target": knowledge["target"]}
+        if not variant and abs(rates[1] - knowledge["target"]) < abs(
+            rates[0] - knowledge["target"]
+        ):
+            variant = 1 + seed % 2
     if variant:
         from longform import redesign
 
