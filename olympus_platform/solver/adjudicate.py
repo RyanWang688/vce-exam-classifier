@@ -158,15 +158,43 @@ def student_view(q) -> dict:
     return d
 
 
+def _adjudicate_mc(q, r):
+    """Confirm an MC key only when the independently chosen option is the keyed option AND that option equals the
+    author's value key (when one exists). Anything else is disputed or unchecked, and is not auto-graded."""
+    marks = sum(p.marks for p in q.parts)
+    row = {"part": q.parts[0].id, "marks": marks, "solver": r.status, "solver_answer": f"{r.choice} ({r.value})" if r.choice else r.value,
+           "solver_reason": r.reason, "key_before": "unchecked", "mc": True}
+    fk = next((k for p in q.parts for k in p.answer_keys if k.role == "final"), None)
+    keyed = next((o for o in q.options if o.strip().upper().startswith(f"{q.mc_key}.")), None) if q.mc_key else None
+    status, verdict, why = "unchecked", "no_solution", r.reason
+    if r.status == "solved" and q.mc_key:
+        if r.choice != q.mc_key:
+            status, verdict, why = "disputed", "conflict", f"independent choice {r.choice}, key {q.mc_key}"
+        elif fk is not None and keyed and not _sym_equal(keyed.split(".", 1)[1], fk.answer):
+            status, verdict, why = "disputed", "key_rejected", "keyed option differs from the author's value key"
+        else:
+            status, verdict, why = "confirmed", "agree", ""
+    row.update(verdict=verdict, verdict_reason=why, key_after="trusted" if status == "confirmed" else "untrusted")
+    parts = q.parts
+    if status == "confirmed" and fk is not None:
+        parts = tuple(p.model_copy(update={"answer_keys": tuple(
+            k.model_copy(update={"verified": True, "engine": "olympus-solver/1+olympus-adjudicate/1"}) if k is fk else k
+            for k in p.answer_keys)}) for p in q.parts)
+    return q.model_copy(update={"mc_key_status": status, "parts": parts}), row
+
+
 def adjudicate_questions(questions: list) -> tuple[list, dict]:
     """Run the independent solver on each written question's student view; trust a stated final key only when the
     independent result agrees. Returns (questions with updated keys, report)."""
     from olympus_platform.solver.independent import SOLVER, solve_question
+    from olympus_platform.solver.mc import solve_mc
 
     out, rows = [], []
     for q in questions:
         if q.kind == "multiple_choice":
-            out.append(q)
+            q2, row = _adjudicate_mc(q, solve_mc(student_view(q)))
+            out.append(q2)
+            rows.append(row)
             continue
         res = {r.part_id: r for r in solve_question(student_view(q))}
         parts = []
@@ -203,7 +231,10 @@ def adjudicate_questions(questions: list) -> tuple[list, dict]:
         "teacher_review": [{"part": r["part"], "verdict": r["verdict"], "solver_suggests": r["solver_answer"],
                             "why": r.get("verdict_reason", "")} for r in rows
                            if r.get("verdict") in ("conflict", "key_rejected", "key_incomplete")],
-        "newly_trusted_marks": sum(r["marks"] for r in rows if r.get("key_before") == "untrusted" and r.get("key_after") == "trusted"),
+        "newly_trusted_marks": sum(r["marks"] for r in rows if r.get("key_before") in ("untrusted", "unchecked")
+                                   and r.get("key_after") == "trusted"),
+        "mc": {s: sum(1 for r in rows if r.get("mc") and r.get("verdict") == v) for s, v in
+               (("confirmed", "agree"), ("disputed", "conflict"), ("value_key_mismatch", "key_rejected"), ("unchecked", "no_solution"))},
         "rows": rows,
     }
     return out, summary

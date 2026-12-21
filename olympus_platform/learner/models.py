@@ -102,6 +102,8 @@ class Question(Strict):
     context_text: str
     options: tuple[str, ...] = ()
     mc_key: str | None = None  # teacher-only
+    # teacher-only: None = not machine-generated (teacher-authored key); otherwise the independent check of the key
+    mc_key_status: Literal["confirmed", "disputed", "unchecked"] | None = None
     distractors: dict[str, str] = Field(default_factory=dict)  # teacher-only: option label -> designed misconception
     curriculum_area: str | None = None
     difficulty_target: str | None = None

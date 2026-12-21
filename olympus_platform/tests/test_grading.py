@@ -18,9 +18,9 @@ def write_paper(root: Path):
         return {"id": pid, "marks": marks, "text": text, "obligations": [],
                 "rubric": [{"description": "r", "marks": marks}], "solution": [{"working": "w"}]}
     exam = {"paper_id": "MM-2-G", "version": 1, "blueprint": {"marks": 11, "minutes": 30, "technology": True}, "questions": [
-        {"id": "A1", "context": {"text": "Let f(x) = x^3. Find f'(2)."}, "dependencies": {},
+        {"id": "A1", "context": {"text": "Let $f(x)=x^3$. Find $f'(2)$."}, "dependencies": {},
          "options": [{"label": x, "expression": {"op": "integer", "args": [], "value": v}} for x, v in zip("ABCDE", [12, 8, 6, -12, 4], strict=True)],
-         "parts": [part("A1.a", 1, "Let f(x) = x^3. Find f'(2).")]},
+         "parts": [part("A1.a", 1, "Let $f(x)=x^3$. Find $f'(2)$.")]},
         {"id": "B1", "context": {"text": "Let g(x) = e^(2x) + 1."},
          "dependencies": {"prerequisites": {"B1a": [], "B1b": ["B1a"]}},
          "parts": [part("B1a", 1, "Find g'(x)."), part("B1b", 2, "Find the equation of the tangent to the graph of g at x = 0.")]},
@@ -75,6 +75,15 @@ class Grading(unittest.TestCase):
         self.assertFalse(final.verified, "stated m = 9 is not backed by the verified value 7")
         self.assertTrue(next(k for k in self.parts["B1b"][1].answer_keys if k.role == "final").verified)
         self.assertEqual(self.parts["A1.a"][0].mc_key, "A")
+
+    def test_mc_key_is_independently_confirmed_before_auto_grading(self):
+        q, part = self.parts["A1.a"]
+        self.assertEqual(q.mc_key_status, "confirmed")
+        for status in ("disputed", "unchecked"):
+            awarded, method, detail, _ = grade_part(q.model_copy(update={"mc_key_status": status}), part,
+                                                      M.PartResponse(part_id=part.id, choice="A"))
+            self.assertEqual((awarded, method), (0, "abstained"), status)
+            self.assertIn("key not trusted", detail["reason"])
 
     def test_mc(self):
         self.assertEqual(self.g("A1.a", choice="A")[0], 1)

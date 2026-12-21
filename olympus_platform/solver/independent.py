@@ -19,7 +19,7 @@ from olympus_platform.solver.figure import strip_figures
 from olympus_platform.solver.typmath import Unsupported, equation, to_sympy
 
 SOLVER = "olympus-solver/1"
-FORBIDDEN = ("answer_keys", "rubric", "solution", "verification", "mc_key", "distractors")
+FORBIDDEN = ("answer_keys", "rubric", "solution", "verification", "mc_key", "mc_key_status", "distractors")
 MATH = re.compile(r"\$([^$]+)\$")
 DEF = re.compile(r"^\s*([A-Za-z](?:_?\d)?)\s*\(\s*([a-z])\s*\)\s*=\s*([^=<>]+?)\s*[,.]?\s*$")
 DOMAIN = re.compile(r"^\s*([-\w/.()*+ ]+?)\s*<=\s*([a-z])\s*<=\s*([-\w/.()*+ ]+?)\s*[,.]?\s*$")

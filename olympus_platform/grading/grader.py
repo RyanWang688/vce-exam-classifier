@@ -144,6 +144,10 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
     if question.kind == "multiple_choice":
         if not question.mc_key:
             return 0, "abstained", {**detail, "reason": "no key"}, diags
+        if question.mc_key_status in ("disputed", "unchecked"):
+            why = ("the independent solver chose a different option" if question.mc_key_status == "disputed"
+                   else "the key could not be checked independently")
+            return 0, "abstained", {**detail, "reason": f"key not trusted: {why}", "choice": resp.choice}, diags
         if resp.choice.strip().upper() == question.mc_key:
             return part.marks, "exact_match", {**detail, "choice": resp.choice}, diags
         note = question.distractors.get(resp.choice.strip().upper(), "")
