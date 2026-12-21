@@ -211,13 +211,17 @@ def assessments_from_bundle(paper_dir: str | Path, school_id: str, created_by: s
                 difficulty_target=(q.get("difficulty") or {}).get("target"),
                 parts=tuple(parts),
             ))
+        from olympus_platform.solver.adjudicate import adjudicate_questions
+
+        questions, solver_report = adjudicate_questions(questions)
         bp = exam["blueprint"]
         a = M.Assessment(
             id=aid, school_id=school_id, title=f"Mathematical Methods {exam['paper_id']}", subject=subject, kind="exam",
             total_marks=sum(p.marks for q in questions for p in q.parts), minutes=bp.get("minutes"),
             technology="CAS" if bp.get("technology") else "none",
             source={"bundle_sha256": bsha, "protocol": bundle["protocol"], "engines": bundle.get("edition", {}).get("engines")
-                    if isinstance(bundle.get("edition"), dict) else None, "paper_version": exam.get("version")},
+                    if isinstance(bundle.get("edition"), dict) else None, "paper_version": exam.get("version"),
+                    "independent_solver": {k: v for k, v in solver_report.items() if k != "rows"}},
             created_by=created_by,
         )
         result.append((a, questions))

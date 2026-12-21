@@ -5,6 +5,7 @@ from pathlib import Path
 
 from olympus_platform.learner import models as M
 from olympus_platform.learner.store import AccessDenied, Actor, Rejected, Store
+from olympus_platform.mastery import service as mastery_service
 from olympus_platform.reports import service as R
 from olympus_platform.tests.test_adaptive import bank_assessment
 
@@ -62,7 +63,7 @@ class Reports(unittest.TestCase):
 
     def test_weekly_report(self):
         a, qs = self._graded_quiz()
-        R.mastery.recompute(self.s, SYS, "v1", now=NOW - timedelta(days=1))
+        mastery_service.recompute(self.s, SYS, "v1", now=NOW - timedelta(days=1))
         rep = R.build_report(self.s, SYS, "v1", "weekly", NOW)
         b = rep.body
         self.assertEqual(b["activity"]["submissions"], 1)
