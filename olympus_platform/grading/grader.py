@@ -177,6 +177,28 @@ def _step_values(steps):
     return out
 
 
+RELATION = re.compile(r"(?<![<>!=])=(?!=)|<|>|≤|≥")
+
+
+def _scattershot(steps) -> bool:
+    """Working that lists guesses instead of a method: three or more lines that are a bare value (no '=' or relation),
+    or three or more different values given to the same letter ('x = 1', 'x = 2', 'x = 3')."""
+    bare, by_name = [], {}
+    for st in steps:
+        txt = st.text.strip()
+        if not RELATION.search(txt):
+            a = parse_answer(txt)
+            if a is not None and not any(equivalent(a, b) for b in bare):
+                bare.append(a)
+            continue
+        m = re.match(r"^\s*([A-Za-z])\s*=(?!=)\s*([^=<>]+)$", txt)
+        if m and (a := parse_answer(m.group(2))) is not None:
+            seen = by_name.setdefault(m.group(1), [])
+            if not any(equivalent(a, b) for b in seen):
+                seen.append(a)
+    return len(bare) >= 3 or any(len(v) >= 3 for v in by_name.values())
+
+
 def _first_inconsistent_step(steps):
     """First working line whose own '=' chain is not an identity (only for lines without unknown functions)."""
     for st in steps:
@@ -261,6 +283,11 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         seen = ka is not None and any(equivalent(sa, ka) for _, sa in stepvals)
         if seen and not any(equivalent(ka, parse_answer(h.answer)) for h in hits):
             hits.append(k)
+    if hits and _scattershot(steps):
+        # a list of candidate values is not a method: credit would go to whoever lists the most guesses
+        detail["review"] = "the working lists several candidate values rather than a method; method marks need the teacher"
+        detail["listed_values_matched"] = [k.answer for k in hits]
+        hits = []
     detail["method_evidence"] = [k.answer for k in hits]
     bad_step = _first_inconsistent_step(steps)
     if bad_step is not None:
@@ -314,7 +341,7 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
             detail["review"] = "prompt asks for more than the checked result; remaining mark is the teacher's"
         if part.marks > 1 and (WORKING_REQUIRED.search(part.text) or part.marks >= 3) and not hits:
             awarded = min(awarded, 1)
-            detail["review"] = "working required for method marks; none matched a verified intermediate"
+            detail.setdefault("review", "working required for method marks; none matched a verified intermediate")
         if awarded < part.marks:
             detail["pending_teacher_marks"] = part.marks - awarded  # not a deduction: the machine cannot assess these
         return awarded, method, detail, diags
@@ -332,6 +359,8 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
     diags.append({"category": cat, "explanation": why, "confidence": conf, "nodes": nodes,
                   "step": bad_step if bad_step is not None else (steps[-1].index if steps else None)})
     awarded = min(len(hits), max(part.marks - 1, 0))
+    if "listed_values_matched" in detail and part.marks > 1:
+        detail["pending_teacher_marks"] = part.marks - 1  # the method marks the listed values might have earned
     return awarded, ("rubric_step" if awarded else method), detail, diags
 
 

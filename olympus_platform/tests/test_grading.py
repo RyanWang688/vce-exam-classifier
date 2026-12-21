@@ -411,3 +411,31 @@ class ChoiceLabels(unittest.TestCase):
         for raw in ["B or C", "BC", "F", "", "2", "option"]:
             self.assertIsNone(mc_choice(raw, 5), raw)
         self.assertIsNone(mc_choice("E", 4))
+
+
+class ScattershotWorking(unittest.TestCase):
+    """Listing sqrt(1)..sqrt(14) as 'working' earned full method marks (one of them is the verified intermediate)."""
+
+    def _grade(self, final, steps):
+        keys = (M.AnswerKey(operation="x", answer="sqrt(3)", role="intermediate", source="rubric", verified=True),
+                M.AnswerKey(operation="x", answer="4sqrt(3)/3", role="final", source="rubric", verified=True))
+        part = M.QuestionPart(id="a:B1:c", question_id="a:B1", marks=3, curriculum_nodes=("N",), answer_keys=keys,
+                              text="Find the largest area.")
+        q = M.Question(id="a:B1", assessment_id="a", number="B1", kind="short_answer", context_text="", parts=(part,))
+        st = tuple(M.WorkingStep(index=i, text=t) for i, t in enumerate(steps))
+        return grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=final, steps=st))
+
+    def test_listed_guesses_earn_no_method_marks(self):
+        aw, _, det, _ = self._grade("4sqrt(3)/3", [f"sqrt({i})" for i in range(1, 15)])
+        self.assertEqual((aw, det["pending_teacher_marks"]), (1, 2))
+        self.assertIn("candidate values", det["review"])
+        aw, _, det, _ = self._grade("4sqrt(3)/3", [f"x = sqrt({i})" for i in range(1, 6)])
+        self.assertEqual(aw, 1)
+        aw, _, det, _ = self._grade("1", [f"sqrt({i})" for i in range(1, 15)])
+        self.assertEqual((aw, det["pending_teacher_marks"]), (0, 2))
+
+    def test_genuine_working_keeps_its_marks(self):
+        aw, *_ = self._grade("4sqrt(3)/3", ["A'(x) = 2 - 2x^2/3 = 0", "x = sqrt(3)", "A(sqrt(3)) = 4sqrt(3)/3"])
+        self.assertEqual(aw, 3)
+        aw, *_ = self._grade("4sqrt(3)/3", ["2 - 2x^2/3 = 0", "x^2 = 3", "x = sqrt(3)", "A = 2sqrt(3) - 2(sqrt(3))^3/9 = 4sqrt(3)/3"])
+        self.assertEqual(aw, 3)
