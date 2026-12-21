@@ -443,6 +443,12 @@ def _drop_approximation(raw: str):
     return _NOTE_FAILED
 
 
+_NUMBER_WORDS = {"zero": 0, "one": 1, "once": 1, "two": 2, "twice": 2, "three": 3, "thrice": 3,
+                 "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+_WHOLE_NUMBER_WORD = re.compile(r"\s*(zero|one|once|two|twice|three|thrice|four|five|six|seven|eight|nine|ten)"
+                                r"(?:\s+times?)?\s*\.?\s*", re.IGNORECASE)
+
+
 def parse_answer(text: str | None) -> Answer | None:
     if text is None:
         return None
@@ -450,6 +456,10 @@ def parse_answer(text: str | None) -> Answer | None:
     if not raw or len(raw) > 2 * MAX_INPUT:
         return None
     raw = re.sub(r"^\$([^$]+)\$$", r"\1", raw).strip()  # inline maths delimiters '$12$'
+    word = _WHOLE_NUMBER_WORD.fullmatch(raw)
+    if word:  # the whole answer is one number word: 'two', 'twice', 'Three times' (inside a sentence it is a hedge)
+        return Answer("expr", sp.Integer(_NUMBER_WORDS[word.group(1).lower()]))
+    raw = re.sub(r"\s*\(?\s*\bexact(?:ly)?\b\s*\)?\s*\.?\s*$", "", raw, flags=re.IGNORECASE).strip() or raw  # 'λ = 4 exactly'
     raw = re.sub(r"(?<=[\d)])\s+[x×]\s+(?=[\d(])", " * ", raw)  # '1 x 2', '3 × (2/3)': a times sign between numbers
     if not re.fullmatch(r"\s*C\s*\([^()]*\)\s*", raw):  # a whole answer 'C(3, 1)' may be the point C, not 3C1
         raw = _BINOM_CALL.sub(_binom, raw)  # 'C(3,1)(1/3)', 'nCr(5, 2)', 'binom(4,2)', '(5 choose 2)': the integer

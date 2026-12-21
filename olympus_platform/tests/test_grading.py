@@ -986,3 +986,15 @@ class StatedForAnotherQuantity(unittest.TestCase):
         q = self.q.model_copy(update={"parts": (part,)})
         aw, _m, _d, _g = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="t = 24"))
         self.assertGreaterEqual(aw, 1)
+
+
+class WholeNumberWords(unittest.TestCase):
+    def test_reading(self):
+        import sympy as sp
+
+        from olympus_platform.grading.answers import parse_answer as P
+
+        for a, v in (("two", 2), ("twice", 2), ("Two times", 2), ("once.", 1), ("λ = 4 exactly", 4), ("25/9 (exact)", sp.Rational(25, 9))):
+            self.assertEqual(P(a).value, v, a)
+        for a in ("never", "none", "two or three", "twice as much", "2 exactly or 3", "exactly"):
+            self.assertIsNone(P(a), a)
