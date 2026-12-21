@@ -234,13 +234,54 @@ matched, and a correct key went unconfirmed. A sweep found 59 of 9438 rationals 
 numerically equal; otherwise it becomes the rational the decimal denotes. Every call site in solver and itemgen
 uses it.
 
+### 10. How VCE students actually type (9bfa88c, a72345c, 24dd46e)
+
+**Probe.** Haiku 5.5 typed 12 answers per key, 8 correct and 4 wrong, the way VCE students do. It covered the 75
+distinct keys of seeds 460 and 490 and cost USD 0.018. Each answer went through `grade_part`, so unit removal,
+alternative readings and teacher routing were all exercised.
+
+| | Before | After |
+|---|---|---|
+| Correct answers awarded the mark | 396 | 398 |
+| Correct answers sent to the teacher | 102 | 120 |
+| Correct answers marked zero | 21 | 1 |
+| Wrong answers marked zero | 221 | 221 |
+| Wrong answers sent to the teacher | 30 | 34 |
+| Wrong answers awarded the mark | 8 | 4 |
+
+The 4 wrong answers still awarded all have the right value. One has the wrong unit ('24 kW' for kWh). One gives
+a name the key does not carry ('t = 24'). One is a coarser rounding ('3.9' for 27/7, where the probe's part
+text did not ask for 2 decimal places). The last is 'λ = 1.5 m'. The one correct answer still marked zero is
+'x: A = -1, B = 1/3'.
+
+**What changed**
+
+- **Units.** Unit words are removed after a value, for each item of a list as well. Single-letter units
+  (m, s, h, g, L) are removed only when the key is a plain number, so '2 m' still equals 2m.
+- **Notation.** VCE's `log_e` / `loge` is read as ln. `ln3`, superscripts, vulgar fractions ('½', '2½') and
+  en-dash minus signs are read. So are '±' (two values) and a trailing '(3 dp)'.
+- **Left-hand sides.** A left-hand side must be a name or a mathematical expression. Before, 'rate 3π/2 at t=3'
+  read as 3. If the answer is right but given for a different letter ('x = 4' when the asymptote y = 4 is
+  asked), it goes to the teacher.
+- **Lists.** A mixed number inside a list is read as one number: '-1 5/6, 4.5' had been read with -1 5/6 as -5/6.
+  A bare '(0, 5)' is taken as an interval when an interval is keyed.
+- **Two readings.** Some handwriting-style input is wrong read literally but right as students usually mean it:
+  '2e^2x', '1/2sqrt(x)', 'x-1/x+2', '3x2', '120°', '+ c', '8am'. It goes to the teacher with the alternative
+  reading. An alternative reading never earns the final mark on its own.
+- **Decimal places.** If the question says 'correct to two decimal places', an answer with fewer places is
+  not the answer; it is diagnosed as `arithmetic_or_rounding`. For 'nearest whole number' an integer is
+  accepted.
+
+The wrong-answer fuzz, the round trip, the key mutations and the confirmed-key counts are unchanged.
+
 ## Consequences
 
-- Every change has a regression test. The suite has 143 tests, and fast acceptance passes 38/38.
+- Every change has a regression test. The suite has 151 tests, and fast acceptance passes 38/38.
 - The key-mutation sweep and the MC mutation sweep still give 0 false agreements; the MC family sweep is 1200/1200.
 - Live acceptance passed 38/38 on fresh seeds 420, 430, 440, 450 and 460.
 - Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).
-- Spend tonight is about USD 1.22 (0.52 earlier + 0.016 Haiku on seed 460 + 0.686 Sonnet examiner review).
+- Spend tonight is about USD 1.45: 0.52 earlier, 0.016 Haiku on seed 460, 0.899 Sonnet examiner review
+  (8 papers), 0.018 Haiku notation probe 2.
 - Open items:
   - The generator should key every demand of a multi-demand part (`pie/olympus/longform.py`). This
     would remove most of §2's teacher load.
