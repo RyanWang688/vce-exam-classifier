@@ -306,3 +306,31 @@ class SecondOpinionOnSets(unittest.TestCase):
                            ("1, 2", "k in {-2, 1}", "conflict"), ("1, -2, 3", "k in {-2, 1}", "conflict")]:
             with self.subTest(a=a):
                 self.assertEqual(compare(Result(part_id="p", status="solved", answer=a), k, "")["verdict"], want)
+
+
+class JudgementParts(unittest.TestCase):
+    """Seed 440 B3e: 'Assess this claim quantitatively', keyed by the saving that 'disappears' (12/15). The correct
+    conclusion (saving 0, both means 2) was marked wrong and diagnosed as a factor slip; 12/15 earned a mark."""
+
+    def test_pure_judgement_goes_to_the_teacher(self):
+        from olympus_platform.grading.grader import pure_judgement
+        rubric = (M.Rubric(description="The claimed saving of $12/15$ minutes disappears.", marks=1),)
+        part = M.QuestionPart(id="a:B3:e", question_id="a:B3", marks=3, curriculum_nodes=("N",), rubric=rubric,
+                              text="A manager claims the same benefit if both shuttles experience exactly the same delay. Assess this claim quantitatively.",
+                              answer_keys=(M.AnswerKey(operation="x", answer="12/15", role="final", source="rubric", verified=True),))
+        q = M.Question(id="a:B3", assessment_id="a", number="B3", kind="short_answer", context_text="", parts=(part,))
+        for ans in ["0", "2", "12/15"]:
+            with self.subTest(ans=ans):
+                aw, method, det, diags = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=ans))
+                self.assertEqual((aw, method, diags), (0, "abstained", []))
+                self.assertEqual(det["pending_teacher_marks"], 3)
+        self.assertTrue(pure_judgement("Interpret this value in context."))
+        self.assertFalse(pure_judgement("Find the greatest attainable area and explain why it is attained."))
+        self.assertFalse(pure_judgement("How many times does it return? Justify your answer."))
+        self.assertFalse(pure_judgement("Compare the two runs. At what time do their rates agree?"))
+
+    def test_zero_is_not_a_factor_slip(self):
+        import sympy as sp
+
+        from olympus_platform.grading.grader import _plausible_factor
+        self.assertFalse(_plausible_factor(sp.Integer(0), sp.Integer(0), sp.Rational(4, 5)))

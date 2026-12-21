@@ -67,6 +67,14 @@ def rubric_values(part) -> list:
     return out
 
 
+VALUE_REQUEST = re.compile(r"\b(?:state|find|give|write down|determine|obtain|calculate|evaluate|how many|how much|how long|how far|what is|what are|at what|which|when|show that)\b", re.IGNORECASE)
+
+
+def pure_judgement(text: str) -> bool:
+    """The part asks only for a judgement (assess, interpret, explain, justify a claim...) and requests no value."""
+    return bool(JUDGEMENT.search(text)) and not VALUE_REQUEST.search(text)
+
+
 def multi_demand(text: str) -> bool:
     """The part asks for more than one thing (two requests, or a judgement), so its single stated result is only one of
     the things a correct answer contains. A mismatch with that result is then not evidence of an error."""
@@ -112,6 +120,8 @@ def _plausible_factor(ratio, s, k) -> bool:
     a half, a power of ten) is evidence of a factor error; 7 against a key of 5 is not '7/5 times the value'."""
     if getattr(s, "free_symbols", None) or getattr(k, "free_symbols", None):
         return True
+    if ratio == 0:
+        return False  # 0 is not a multiple of a non-zero key by any slip
     p, q = abs(ratio.p), abs(ratio.q)
     tens = {10 ** i for i in range(1, 7)}
     return max(p, q) <= 4 or (q == 1 and p in tens) or (p == 1 and q in tens)
@@ -246,6 +256,14 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         if hits and key.verified:
             return min(len(hits), part.marks - 1), "rubric_step", {**detail, "reason": "final answer unreadable"}, diags
         return 0, "abstained", {**detail, "reason": "final answer unreadable"}, diags
+
+    if pure_judgement(part.text):
+        # 'Assess this claim quantitatively': the answer is a conclusion. The stated value may be the quantity the
+        # conclusion rejects (seed 440 B3e keys the saving that 'disappears'), so no value can be marked either way.
+        detail["reason"] = "the part asks for a judgement; a value alone cannot be marked"
+        detail["matches_stated_value"] = bool(equivalent(student, kans))
+        detail["pending_teacher_marks"] = part.marks
+        return 0, "abstained", detail, diags
 
     correct = equivalent(student, kans)
     if correct and ordered_part(part) and student.kind == "set" and kans.kind == "set":
