@@ -26,6 +26,7 @@ import sympy as sp
 from olympus_platform.learner import models as M
 
 from .answers import (
+    HEDGE,
     Answer,
     alternative_readings,
     answer_head,
@@ -324,7 +325,7 @@ def _claims_more(rest: str, value) -> bool:
         except (TypeError, ValueError):
             return m.group(0)
     left = _APPROX_CLAUSE.sub(consistent, rest or "")
-    return bool(re.search(r"[\d=<>≤≥]", left))
+    return bool(re.search(r"[\d=<>≤≥]", left) or HEDGE.search(left))
 
 
 _PAIR = re.compile(r"([A-Za-z][\w']*(?:\s*\([^()]*\))?)\s*=(?!=)\s*([^,;=]+?)\s*(?=[,;]|$)")

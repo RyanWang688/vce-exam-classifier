@@ -98,7 +98,16 @@ _COMPOUND_UNIT_TAIL = re.compile(r"(?<=[\d)])\s*[A-Za-z]{1,12}(?:-[A-Za-z]{1,8})
                                  r"[A-Za-z]{1,8}(?:\^-?\d|[²³])?\s*\.?\s*$")
 
 
+# A hedge or a second answer written in words: '(or perhaps four)', ', or possibly five', '(not t = 4)', '(or later)'.
+HEDGE = re.compile(r"\b(?:or|maybe|perhaps|possibly|probably|unless|otherwise|either|alternatively|might|could|not|nor|else|"
+                   r"zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|"
+                   r"seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|hundred|half|halves|thirds?|quarters?|once|twice)\b",
+                   re.IGNORECASE)
+
+
 def _remark(text: str) -> bool:
+    if HEDGE.search(text):
+        return False  # not a harmless remark: it hedges or states another value, so a person reads the answer
     if re.match(r"^\s*(?:i\.?\s*e\.?|e\.?\s*g\.?)\s", text, re.IGNORECASE):
         return True  # '(i.e. 1/32)' restates the value
     words = re.findall(r"[A-Za-z]{2,}", text)
@@ -426,7 +435,8 @@ def parse_answer(text: str | None) -> Answer | None:
         raw = raw[:m.start()].strip()
     raw = _LABEL_HEAD.sub("", raw, count=1).strip() or raw
     raw = re.sub(r"\s+only\s*\.?\s*$", "", raw, flags=re.IGNORECASE).strip() or raw  # 'k = -1 only'
-    raw = re.sub(r"\s+for\s+[^,;]*[<>≤≥][^,;]*$", "", raw).strip() or raw  # '(1-t/8)^2 for 0<=t<=8': the domain
+    raw = re.sub(r"\s+for\s+[^,;]*[<>≤≥][^,;]*$", lambda m: m.group(0) if HEDGE.search(m.group(0)) else "",
+                 raw).strip() or raw  # '(1-t/8)^2 for 0<=t<=8': the domain (not 'for x > 2 or x = 4')
     dec = _decimals(raw)  # after remarks are removed: '32/81 (approx 0.395)' is exact
     raw = _UNIT_TAIL.sub("", _UNIT_MID.sub("", raw)).strip() or raw  # '12 minutes', 'T = 12 minutes', '20 (square units)'
     raw = _MIXED_ITEM.sub(r"\1\2\3(\4+\5/\6)", raw) if re.search(r"[,;]", raw) else raw

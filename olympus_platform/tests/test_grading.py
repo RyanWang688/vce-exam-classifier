@@ -769,3 +769,22 @@ class SeveralDemands(unittest.TestCase):
         aw, method, det, dg = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="A_max = 20/9 cm^2; loss = (12sqrt(3) - 20)/9 cm^2"))
         self.assertEqual((aw, method, det["pending_teacher_marks"], dg), (0, "abstained", 3, []))
         self.assertEqual(det["reason"].split(";")[0], "the part asks for several things and the keyed value is among those given")
+
+
+class WordHedges(unittest.TestCase):
+    """'t = 3 (or perhaps four)' had its bracket dropped as a remark and earned full marks."""
+
+    def _grade(self, final):
+        keys = (M.AnswerKey(operation="x", answer="t=3", role="final", source="rubric", verified=True),)
+        part = M.QuestionPart(id="a:B2:c", question_id="a:B2", marks=2, curriculum_nodes=("N",), answer_keys=keys, text="Find the time.")
+        q = M.Question(id="a:B2", assessment_id="a", number="B2", kind="short_answer", context_text="", parts=(part,))
+        return grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=final))[:2]
+
+    def test_hedges_go_to_the_teacher(self):
+        for a in ("t = 3 (or perhaps four)", "t = 3 (or t = five)", "3 (maybe four)", "t = 3, or possibly five",
+                  "t = 3 (or later)", "t = 3 for t > 2 or t = 4"):
+            self.assertEqual(self._grade(a), (0, "abstained"), a)
+
+    def test_plain_remarks_still_read(self):
+        for a in ("t = 3 (seconds)", "t = 3 (the first time)", "Answer: t = 3 (approximately)"):
+            self.assertEqual(self._grade(a)[0], 2, a)
