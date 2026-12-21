@@ -512,9 +512,23 @@ non-decimal answers scored 0: none on any probe. All 152 decimal zeros were chec
 exactly equal decimal. 240 concurrent students in 14.4 s, alongside the crash fuzzer; hostile inputs at the length
 limit parse in ≤ 5 ms.
 
+## 18. Labels with '=' and direct questions as demands (92e0e32, 9938ea5)
+
+These come from the parts where the method-mark probe's complete, correct solutions still went to the teacher.
+- 'range = [3, 11]; t = 6' is now read as labelled values. The label is two or more letters, so 'asymptote = x = 3'
+  still fails the y = 3 check.
+- 'At what time is the water rising fastest? Give this rate.' asks for two values. Before, 't = 3' alone earned
+  2 of 2.
+  - Demands are counted per sentence, and a direct question counts as one.
+  - A sentence that only says how to write the answer ('Give your answer to 2 decimal places') counts as none.
+  - Over 8 papers this changes exactly one part (B2c, every paper).
+- The 't = 3 metres' rule no longer fires on 't = 3; 2pi/3 m/h'.
+Held-out method-mark probe: complete solutions earning full marks 38 -> 45, sent to the teacher 35 -> 28. Slip and
+wrong solutions gain nothing. The suite has 195 tests.
+
 ## Consequences
 
-- Every change has a regression test. The suite has 192 tests, and fast acceptance passes 38/38.
+- Every change has a regression test. The suite had 192 tests, and fast acceptance passes 38/38.
 - The key-mutation sweep and the MC mutation sweep still give 0 false agreements; the MC family sweep is 1200/1200.
 - Live acceptance passed 38/38 on fresh seeds 420, 430, 440, 450 and 460.
 - Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).
