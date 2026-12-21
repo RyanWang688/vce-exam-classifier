@@ -1,0 +1,114 @@
+{
+  "protocol": "olympus/2.0-rc1",
+  "status": "HOLD",
+  "receipts": "pending",
+  "requests": {
+    "NEXUS": {
+      "base": "0be54d5c9f507ae4966fc11fa982905e33e7f160",
+      "successor": {
+        "sha": "12256503bdf006021d55edb2aa0805b612a1e35b",
+        "reproduce": "engines.prepare(engines.ARCH) then engines.service('risk', [], engines.ARCH)",
+        "result": "13 of 13 negative controls failed as expected. The unsafe results below apply to the base only.",
+        "adoption": "Canonical proofs, graph verification and local persistent registry on the author lane only. No approval or blind credit."
+      },
+      "reproduce": "python -B pie/olympus/engines.py in the configured author environment. For isolated negatives use engines.prepare() then engines.service('risk',[]) from pie/olympus.",
+      "expected": "Reject every negative. Distinguish condition satisfaction from an answer proof. Bind role, options, visuals and scheme. Preserve first predictions.",
+      "cases": [
+        [
+          "pdf_normalize",
+          "2x on [0,1]",
+          999
+        ],
+        [
+          "ode_check",
+          "y=exp(x), y'=y",
+          999
+        ],
+        [
+          "binomial_prob",
+          "n=k=p=2",
+          4
+        ],
+        [
+          "solve_equation",
+          "sin(x)=0 on R",
+          [
+            "0",
+            "pi"
+          ]
+        ],
+        [
+          "pdf_mean",
+          "2 on [0,1]",
+          1
+        ],
+        [
+          "evaluate",
+          "f(x)=x at 1 with [1,1,2,3,4] and no key",
+          1
+        ],
+        [
+          "period_amplitude",
+          "freq=-2, amplitude=1",
+          [
+            "-pi",
+            1
+          ]
+        ],
+        [
+          "pdf_normalize",
+          "3x^2 on [0,1]",
+          23
+        ],
+        [
+          "binomial_prob",
+          "n=k=1, p=-1",
+          -1
+        ]
+      ],
+      "actual": "verified (unsafe to release)",
+      "student_only_example": {
+        "version": "nexus-blind-solve/v1",
+        "problem_id": "a69487a2f89640d4910a15bbe622f497",
+        "student_text": "For a function with rule f(x)=5x+3, find its gradient.",
+        "marks": 1,
+        "question_type": "short answer",
+        "parts": [],
+        "options": [],
+        "has_figure": false
+      },
+      "need": [
+        "Accept evidence objects tied to visible regions. Distinguish mention of a graph from an essential drawing.",
+        "Bind complete real-domain solution sets. Reject invalid distributions before analysis.",
+        "Signed immutable output including unanswerable requests and grade registry revisions. Do not load teacher artefacts."
+      ]
+    },
+    "TITAN": {
+      "base": "70d51c50acfbb033138c45a09f71b58deb674846",
+      "request": {
+        "role": "ATHENA",
+        "release": "cc1-d7190edc0269-40731c7fc171",
+        "subject": "Mathematical Methods",
+        "scope": "Dev aggregates only"
+      },
+      "response_example": {
+        "topics": {
+          "Functions, relations and graphs": 229,
+          "Calculus: differentiation": 82,
+          "Calculus: anti-differentiation and integration": 16,
+          "Algebra, number and structure": 30,
+          "Probability: discrete random variables": 31,
+          "Statistics: sample proportions and confidence intervals": 14,
+          "Probability: continuous random variables": 5
+        },
+        "tasks": 407,
+        "papers": 16
+      },
+      "need": [
+        "Versioned cross-checked topic and mark profiles with unknown and default decisions separated.",
+        "Signed page-chain and visual attestations, uncertainty flags, source corrections, withdrawals. No sealed objects or answer keys."
+      ]
+    }
+  },
+  "formal_ten": "BLOCKED. Exclude all exposed material, this study and near duplicates."
+}

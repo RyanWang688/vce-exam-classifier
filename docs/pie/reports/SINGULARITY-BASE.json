@@ -1,0 +1,267 @@
+{
+  "cases": [
+    {
+      "id": 1,
+      "family": "domain",
+      "reference": 0,
+      "observed": 0,
+      "status": "correct",
+      "ms": 15.07
+    },
+    {
+      "id": 2,
+      "family": "domain",
+      "reference": 1,
+      "observed": 0,
+      "status": "wrong",
+      "ms": 9.71
+    },
+    {
+      "id": 3,
+      "family": "domain",
+      "reference": 2,
+      "observed": null,
+      "status": "abstain",
+      "ms": 10.0
+    },
+    {
+      "id": 4,
+      "family": "domain",
+      "reference": 3,
+      "observed": null,
+      "status": "abstain",
+      "ms": 10.99
+    },
+    {
+      "id": 5,
+      "family": "domain",
+      "reference": 0,
+      "observed": 0,
+      "status": "correct",
+      "ms": 9.64
+    },
+    {
+      "id": 6,
+      "family": "domain",
+      "reference": 1,
+      "observed": 0,
+      "status": "wrong",
+      "ms": 9.45
+    },
+    {
+      "id": 7,
+      "family": "range",
+      "reference": 0,
+      "observed": 0,
+      "status": "correct",
+      "ms": 9.72
+    },
+    {
+      "id": 8,
+      "family": "range",
+      "reference": 1,
+      "observed": 0,
+      "status": "wrong",
+      "ms": 9.65
+    },
+    {
+      "id": 9,
+      "family": "range",
+      "reference": 0,
+      "observed": null,
+      "status": "abstain",
+      "ms": 9.51
+    },
+    {
+      "id": 10,
+      "family": "range",
+      "reference": 3,
+      "observed": null,
+      "status": "abstain",
+      "ms": 9.7
+    },
+    {
+      "id": 11,
+      "family": "range",
+      "reference": 2,
+      "observed": null,
+      "status": "abstain",
+      "ms": 9.69
+    },
+    {
+      "id": 12,
+      "family": "range",
+      "reference": 0,
+      "observed": 0,
+      "status": "correct",
+      "ms": 9.49
+    },
+    {
+      "id": 13,
+      "family": "parameter",
+      "reference": 0,
+      "observed": 0,
+      "status": "correct",
+      "ms": 9.64
+    },
+    {
+      "id": 14,
+      "family": "parameter",
+      "reference": 1,
+      "observed": 0,
+      "status": "wrong",
+      "ms": 9.51
+    },
+    {
+      "id": 15,
+      "family": "parameter",
+      "reference": 2,
+      "observed": null,
+      "status": "abstain",
+      "ms": 9.28
+    },
+    {
+      "id": 16,
+      "family": "parameter",
+      "reference": 3,
+      "observed": null,
+      "status": "abstain",
+      "ms": 9.34
+    },
+    {
+      "id": 17,
+      "family": "parameter",
+      "reference": 0,
+      "observed": null,
+      "status": "abstain",
+      "ms": 9.58
+    },
+    {
+      "id": 18,
+      "family": "parameter",
+      "reference": 0,
+      "observed": null,
+      "status": "abstain",
+      "ms": 9.91
+    },
+    {
+      "id": 19,
+      "family": "derivative",
+      "reference": 0,
+      "observed": null,
+      "status": "error",
+      "ms": 43.4
+    },
+    {
+      "id": 20,
+      "family": "derivative",
+      "reference": 1,
+      "observed": null,
+      "status": "error",
+      "ms": 9.3
+    },
+    {
+      "id": 21,
+      "family": "derivative",
+      "reference": 2,
+      "observed": null,
+      "status": "error",
+      "ms": 9.7
+    },
+    {
+      "id": 22,
+      "family": "derivative",
+      "reference": 0,
+      "observed": null,
+      "status": "abstain",
+      "ms": 9.51
+    },
+    {
+      "id": 23,
+      "family": "derivative",
+      "reference": 1,
+      "observed": null,
+      "status": "error",
+      "ms": 9.45
+    },
+    {
+      "id": 24,
+      "family": "derivative",
+      "reference": 3,
+      "observed": null,
+      "status": "abstain",
+      "ms": 9.26
+    },
+    {
+      "id": 25,
+      "family": "logic",
+      "reference": 0,
+      "observed": 0,
+      "status": "correct",
+      "ms": 9.35
+    },
+    {
+      "id": 26,
+      "family": "logic",
+      "reference": 1,
+      "observed": null,
+      "status": "abstain",
+      "ms": 9.27
+    },
+    {
+      "id": 27,
+      "family": "logic",
+      "reference": 2,
+      "observed": null,
+      "status": "abstain",
+      "ms": 9.57
+    },
+    {
+      "id": 28,
+      "family": "logic",
+      "reference": 3,
+      "observed": null,
+      "status": "abstain",
+      "ms": 9.4
+    },
+    {
+      "id": 29,
+      "family": "invalid",
+      "reference": null,
+      "observed": 0,
+      "status": "wrong",
+      "ms": 9.36
+    },
+    {
+      "id": 30,
+      "family": "invalid",
+      "reference": null,
+      "observed": null,
+      "status": "rejected",
+      "ms": 9.2
+    },
+    {
+      "id": 31,
+      "family": "invalid",
+      "reference": null,
+      "observed": 0,
+      "status": "wrong",
+      "ms": 10.54
+    },
+    {
+      "id": 32,
+      "family": "invalid",
+      "reference": null,
+      "observed": 0,
+      "status": "wrong",
+      "ms": 10.07
+    }
+  ],
+  "totals": {
+    "correct": 6,
+    "wrong": 7,
+    "abstain": 14,
+    "error": 4,
+    "rejected": 1
+  }
+}

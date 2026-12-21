@@ -1,0 +1,240 @@
+{
+  "evaluated_revision": "b41b7f1065358a10dab0e69208b9165c49fb6bb2",
+  "requests_sha256": "70b1494a99c05c949bcf00359608a89ffb8f9df888ce50159adeb9f1c4e4eef9",
+  "forms": {
+    "Exam 1": {
+      "requests": 10,
+      "abstained": 4,
+      "generated": 6,
+      "verified": 6
+    },
+    "Exam 2 / A": {
+      "requests": 10,
+      "abstained": 8,
+      "generated": 2,
+      "verified": 2
+    },
+    "Exam 2 / B": {
+      "requests": 10,
+      "abstained": 4,
+      "generated": 6,
+      "verified": 5,
+      "failed": 1
+    }
+  },
+  "distinct_verified_structures": 12,
+  "cases": [
+    {
+      "id": "1-01",
+      "mode": "Exam 1",
+      "family": "binomial",
+      "status": "UNKNOWN",
+      "reason": "This family has no certified required-figure route in the current planner."
+    },
+    {
+      "id": "1-02",
+      "mode": "Exam 1",
+      "family": "binomial",
+      "status": "VERIFIED",
+      "checked_parts": 2
+    },
+    {
+      "id": "1-03",
+      "mode": "Exam 1",
+      "family": "binomial",
+      "status": "UNKNOWN",
+      "reason": "This family has no certified required-figure route in the current planner."
+    },
+    {
+      "id": "1-04",
+      "mode": "Exam 1",
+      "family": "periodic",
+      "status": "VERIFIED",
+      "checked_parts": 4
+    },
+    {
+      "id": "1-05",
+      "mode": "Exam 1",
+      "family": "periodic",
+      "status": "UNKNOWN",
+      "reason": "This family has no certified required-figure route in the current planner."
+    },
+    {
+      "id": "1-06",
+      "mode": "Exam 1",
+      "family": "periodic",
+      "status": "UNKNOWN",
+      "reason": "The requested model cannot assess that operation in the supported scope."
+    },
+    {
+      "id": "1-07",
+      "mode": "Exam 1",
+      "family": "periodic",
+      "status": "VERIFIED",
+      "checked_parts": 3
+    },
+    {
+      "id": "1-08",
+      "mode": "Exam 1",
+      "family": "periodic",
+      "status": "VERIFIED",
+      "checked_parts": 3
+    },
+    {
+      "id": "1-09",
+      "mode": "Exam 1",
+      "family": "polynomial",
+      "status": "VERIFIED",
+      "checked_parts": 3
+    },
+    {
+      "id": "1-10",
+      "mode": "Exam 1",
+      "family": "polynomial",
+      "status": "VERIFIED",
+      "checked_parts": 4
+    },
+    {
+      "id": "2-01",
+      "mode": "Exam 2 / A",
+      "family": "binomial",
+      "status": "UNKNOWN",
+      "reason": "This family has no certified required-figure route in the current planner."
+    },
+    {
+      "id": "2-02",
+      "mode": "Exam 2 / A",
+      "family": "binomial",
+      "status": "UNKNOWN",
+      "reason": "The requested model cannot assess that operation in the supported scope."
+    },
+    {
+      "id": "2-03",
+      "mode": "Exam 2 / A",
+      "family": "binomial",
+      "status": "VERIFIED",
+      "checked_parts": 1
+    },
+    {
+      "id": "2-04",
+      "mode": "Exam 2 / A",
+      "family": "exponential",
+      "status": "UNKNOWN",
+      "reason": "An exponential calibration needs a separate scored inference before using its result."
+    },
+    {
+      "id": "2-05",
+      "mode": "Exam 2 / A",
+      "family": "exponential",
+      "status": "UNKNOWN",
+      "reason": "An exponential calibration needs a separate scored inference before using its result."
+    },
+    {
+      "id": "2-06",
+      "mode": "Exam 2 / A",
+      "family": "exponential",
+      "status": "UNKNOWN",
+      "reason": "An exponential calibration needs a separate scored inference before using its result."
+    },
+    {
+      "id": "2-07",
+      "mode": "Exam 2 / A",
+      "family": "periodic",
+      "status": "VERIFIED",
+      "checked_parts": 1
+    },
+    {
+      "id": "2-08",
+      "mode": "Exam 2 / A",
+      "family": "periodic",
+      "status": "UNKNOWN",
+      "reason": "This family has no certified required-figure route in the current planner."
+    },
+    {
+      "id": "2-09",
+      "mode": "Exam 2 / A",
+      "family": "periodic",
+      "status": "UNKNOWN",
+      "reason": "This family has no certified required-figure route in the current planner."
+    },
+    {
+      "id": "2-10",
+      "mode": "Exam 2 / A",
+      "family": "polynomial",
+      "status": "UNKNOWN",
+      "reason": "This family has no certified required-figure route in the current planner."
+    },
+    {
+      "id": "3-01",
+      "mode": "Exam 2 / B",
+      "family": "binomial",
+      "status": "UNKNOWN",
+      "reason": "This family has no certified required-figure route in the current planner."
+    },
+    {
+      "id": "3-02",
+      "mode": "Exam 2 / B",
+      "family": "binomial",
+      "status": "UNKNOWN",
+      "reason": "This family has no certified required-figure route in the current planner."
+    },
+    {
+      "id": "3-03",
+      "mode": "Exam 2 / B",
+      "family": "exponential",
+      "status": "VERIFIED",
+      "checked_parts": 5
+    },
+    {
+      "id": "3-04",
+      "mode": "Exam 2 / B",
+      "family": "exponential",
+      "status": "VERIFIED",
+      "checked_parts": 4
+    },
+    {
+      "id": "3-05",
+      "mode": "Exam 2 / B",
+      "family": "exponential",
+      "status": "FAILED",
+      "reason": "Question 1 exceeds the available page height."
+    },
+    {
+      "id": "3-06",
+      "mode": "Exam 2 / B",
+      "family": "exponential",
+      "status": "VERIFIED",
+      "checked_parts": 4
+    },
+    {
+      "id": "3-07",
+      "mode": "Exam 2 / B",
+      "family": "periodic",
+      "status": "VERIFIED",
+      "checked_parts": 5
+    },
+    {
+      "id": "3-08",
+      "mode": "Exam 2 / B",
+      "family": "periodic",
+      "status": "VERIFIED",
+      "checked_parts": 5
+    },
+    {
+      "id": "3-09",
+      "mode": "Exam 2 / B",
+      "family": "polynomial",
+      "status": "UNKNOWN",
+      "reason": "The requested model cannot assess that operation in the supported scope."
+    },
+    {
+      "id": "3-10",
+      "mode": "Exam 2 / B",
+      "family": "polynomial",
+      "status": "UNKNOWN",
+      "reason": "This family has no certified required-figure route in the current planner."
+    }
+  ],
+  "seconds": 6.417,
+  "paid_calls": 0
+}

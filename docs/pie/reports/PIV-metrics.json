@@ -1,0 +1,912 @@
+{
+  "protocol": "PROMETHEUS-C1",
+  "by_request_group": {
+    "existing": {
+      "requests": 25,
+      "planner_supported": 25,
+      "constructed": 25,
+      "semantics": 25,
+      "math": 25,
+      "engineering_delivery": 25
+    },
+    "novel": {
+      "requests": 75,
+      "planner_supported": 70,
+      "constructed": 70,
+      "semantics": 70,
+      "math": 70,
+      "engineering_delivery": 70
+    }
+  },
+  "engineering_structures": 18,
+  "failure_reasons": {
+    "The request includes an unimplemented mathematical operation.": 5
+  },
+  "teacher_approved": 0,
+  "production": "HOLD",
+  "ladders": {
+    "Domain-preserving composition": [
+      {
+        "intended_band": 1,
+        "state": "LOCALLY VERIFIED",
+        "depth": 1,
+        "distinct_decisions": [],
+        "sha256": "9643f990640db72aba3ba1501658c57b98233e4b3e4c66792964e5b06d71214b"
+      },
+      {
+        "intended_band": 3,
+        "state": "LOCALLY VERIFIED",
+        "depth": 1,
+        "distinct_decisions": [
+          "admissibility"
+        ],
+        "sha256": "e6e45ec5d4ddd289ed5a10b6f0822f8b7bd5c85a31b76e7f9f769250a3efe113"
+      },
+      {
+        "intended_band": 5,
+        "state": "LOCALLY VERIFIED",
+        "depth": 2,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set"
+        ],
+        "sha256": "1ae6ddd256019e643a34a1da356839e647541b49eabab7ac647631f68f4457d3"
+      },
+      {
+        "intended_band": 7,
+        "state": "LOCALLY VERIFIED",
+        "depth": 3,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set",
+          "sign partition"
+        ],
+        "sha256": "2b1fab0fa4fd99aa32a97ea54b469d774733b3fba0e76c499c441c2da8098f87"
+      },
+      {
+        "intended_band": 9,
+        "state": "LOCALLY VERIFIED",
+        "depth": 5,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set",
+          "sign partition",
+          "interior critical points",
+          "endpoint comparison"
+        ],
+        "sha256": "57e606d1d4d1fba6e71e6d356d7d80e048912711bb544c523cfb32ba44b05f11"
+      },
+      {
+        "intended_band": 10,
+        "state": "LOCALLY VERIFIED",
+        "depth": 6,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set",
+          "sign partition",
+          "interior critical points",
+          "endpoint comparison",
+          "parameter bands and equality boundaries"
+        ],
+        "sha256": "0212bd391d2bece4dbae465e0f7310fa4226cb90c5df63d6451879e340f69b69"
+      }
+    ],
+    "Find and interpret extreme values": [
+      {
+        "intended_band": 1,
+        "state": "LOCALLY VERIFIED",
+        "depth": 1,
+        "distinct_decisions": [],
+        "sha256": "6720ec02bfb9b297be2d88b7bb2ade80c38c4bb36a6102a3b08d0d10871d38b7"
+      },
+      {
+        "intended_band": 3,
+        "state": "LOCALLY VERIFIED",
+        "depth": 2,
+        "distinct_decisions": [
+          "admissibility",
+          "interior critical points"
+        ],
+        "sha256": "8f2616d8a9bd211f7c436d97047e49a6b2291f38d90975a52a6a81a1a020e435"
+      },
+      {
+        "intended_band": 5,
+        "state": "LOCALLY VERIFIED",
+        "depth": 3,
+        "distinct_decisions": [
+          "admissibility",
+          "interior critical points",
+          "endpoint comparison"
+        ],
+        "sha256": "63de1a79ebd7c7829440ac30f0a9b8b2389c38b6a4927c7c159ab74b39c55170"
+      },
+      {
+        "intended_band": 7,
+        "state": "LOCALLY VERIFIED",
+        "depth": 4,
+        "distinct_decisions": [
+          "admissibility",
+          "interior critical points",
+          "endpoint comparison"
+        ],
+        "sha256": "b75f5eeeed6766fd4da1e3e08401f4179d1a1d10be2b4bbc82cf13992d812e3b"
+      },
+      {
+        "intended_band": 9,
+        "state": "LOCALLY VERIFIED",
+        "depth": 4,
+        "distinct_decisions": [
+          "admissibility",
+          "interior critical points",
+          "endpoint comparison"
+        ],
+        "sha256": "59e08e67539a0e36a603294c8c8e1518dc7791756422752f524fff650f678288"
+      },
+      {
+        "intended_band": 10,
+        "state": "LOCALLY VERIFIED",
+        "depth": 5,
+        "distinct_decisions": [
+          "admissibility",
+          "interior critical points",
+          "endpoint comparison",
+          "parameter bands and equality boundaries"
+        ],
+        "sha256": "fe7fb9308531a329386d671150e8926a462848096759d8bbc9cc8df94255492a"
+      }
+    ],
+    "Accumulate signed and geometric quantities": [
+      {
+        "intended_band": 1,
+        "state": "LOCALLY VERIFIED",
+        "depth": 2,
+        "distinct_decisions": [
+          "admissibility"
+        ],
+        "sha256": "dda2d34a241f773b8252af6c78a34c0d194053c97407f6d4f29b0e764a7a7c4f"
+      },
+      {
+        "intended_band": 3,
+        "state": "LOCALLY VERIFIED",
+        "depth": 2,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set"
+        ],
+        "sha256": "85ec85c12f72741882aa6bc1166c093f4df819ccdb29ba539ef5ced1502b90bb"
+      },
+      {
+        "intended_band": 5,
+        "state": "LOCALLY VERIFIED",
+        "depth": 3,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set",
+          "sign partition"
+        ],
+        "sha256": "6d20c0751c7e894f71d467806ae0b834f74a1ba2f562b2e0963861aa2d7c4759"
+      },
+      {
+        "intended_band": 7,
+        "state": "LOCALLY VERIFIED",
+        "depth": 4,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set",
+          "sign partition"
+        ],
+        "sha256": "ee033dc01a27cf8ae79c00e1b8f9b96edd99acae193c0040766588565d4c5662"
+      },
+      {
+        "intended_band": 9,
+        "state": "LOCALLY VERIFIED",
+        "depth": 5,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set",
+          "sign partition",
+          "separate signed contributions"
+        ],
+        "sha256": "90e709bdc06ec53d70646b942cad08fecc70f2084cb7bc22276988bb8e1a8d69"
+      },
+      {
+        "intended_band": 10,
+        "state": "LOCALLY VERIFIED",
+        "depth": 5,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set",
+          "sign partition",
+          "separate signed contributions",
+          "inverse accumulation"
+        ],
+        "sha256": "b5808feba2f7f1c6cc1d5fd208e80dfbdda8399642e5f67f29bb42c4ab1e2689"
+      }
+    ],
+    "Characterise the preimages of a target": [
+      {
+        "intended_band": 1,
+        "state": "LOCALLY VERIFIED",
+        "depth": 2,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set"
+        ],
+        "sha256": "2851d2fc48af2be2952cfa082ddc11814bd90c50cdbe44f26b5308637ec47a31"
+      },
+      {
+        "intended_band": 3,
+        "state": "LOCALLY VERIFIED",
+        "depth": 2,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set"
+        ],
+        "sha256": "ee4f016b46eec7c87feec15b49092ea0d878699ff6dcaab4b7bbd19eece7215a"
+      },
+      {
+        "intended_band": 5,
+        "state": "LOCALLY VERIFIED",
+        "depth": 3,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set",
+          "sign partition"
+        ],
+        "sha256": "e147ed9d6adea4ced7f729760470af3e0a6ef770a66f680667857336bc1b1237"
+      },
+      {
+        "intended_band": 7,
+        "state": "LOCALLY VERIFIED",
+        "depth": 3,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set",
+          "sign partition",
+          "interior critical points"
+        ],
+        "sha256": "4763b150865b043a698d1ff4b2d11e96e2db045884acb1626fab1639ef10016b"
+      },
+      {
+        "intended_band": 9,
+        "state": "LOCALLY VERIFIED",
+        "depth": 5,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set",
+          "sign partition",
+          "interior critical points",
+          "endpoint comparison"
+        ],
+        "sha256": "cedd6bdf45d903eb650ed6caffbc01ceebc2bebe4512e412e3b35890d9adb07e"
+      },
+      {
+        "intended_band": 10,
+        "state": "LOCALLY VERIFIED",
+        "depth": 6,
+        "distinct_decisions": [
+          "admissibility",
+          "complete root set",
+          "sign partition",
+          "interior critical points",
+          "endpoint comparison",
+          "parameter bands and equality boundaries"
+        ],
+        "sha256": "60780c5597f4280cd2e49d9fee9a93e9575bd50232ec4dd5b4a86fde3aa0a7a1"
+      }
+    ],
+    "Interpret and control a rate model": [
+      {
+        "intended_band": 1,
+        "state": "LOCALLY VERIFIED",
+        "depth": 1,
+        "distinct_decisions": [],
+        "sha256": "dd52ec171fe4630599454444df5e9e33d095be6831e9505fc09d60331106ec83"
+      },
+      {
+        "intended_band": 3,
+        "state": "LOCALLY VERIFIED",
+        "depth": 2,
+        "distinct_decisions": [
+          "admissibility"
+        ],
+        "sha256": "94dc1ef69b5fe94a1f6ed97f24d134fe61e5ad5d66d8a6672abcca4e2f294ccd"
+      },
+      {
+        "intended_band": 5,
+        "state": "LOCALLY VERIFIED",
+        "depth": 2,
+        "distinct_decisions": [
+          "admissibility"
+        ],
+        "sha256": "ee6bce6fa5b55d53279ce7aee8e2ec4d47b47fd0d606830597dddaa7662f2b23"
+      },
+      {
+        "intended_band": 7,
+        "state": "LOCALLY VERIFIED",
+        "depth": 2,
+        "distinct_decisions": [
+          "admissibility",
+          "interior critical points"
+        ],
+        "sha256": "db1269e1951b685ad897d3bf90bc92950483cf37cf3d3ef3ad35ac01e117e9b6"
+      },
+      {
+        "intended_band": 9,
+        "state": "LOCALLY VERIFIED",
+        "depth": 5,
+        "distinct_decisions": [
+          "admissibility",
+          "interior critical points",
+          "complete root set",
+          "sign partition",
+          "separate signed contributions"
+        ],
+        "sha256": "9edf71c3b388acc427276efbee38a08a4f475ee6c0a3052e7886ad65cc7dd1b2"
+      },
+      {
+        "intended_band": 10,
+        "state": "LOCALLY VERIFIED",
+        "depth": 5,
+        "distinct_decisions": [
+          "admissibility",
+          "interior critical points",
+          "complete root set",
+          "sign partition",
+          "separate signed contributions",
+          "inverse accumulation"
+        ],
+        "sha256": "ddde4e6a27676defd555761879db52baa78921cd628241e17ae64150f593b45d"
+      }
+    ],
+    "Reason about a binomial distribution": [
+      {
+        "intended_band": 1,
+        "state": "LOCALLY VERIFIED",
+        "depth": 1,
+        "distinct_decisions": [],
+        "sha256": "15bca43a7fc917ce1dc9b6d00a2c0a18128708fc71de900d21a375eec40bc2de"
+      },
+      {
+        "intended_band": 3,
+        "state": "LOCALLY VERIFIED",
+        "depth": 2,
+        "distinct_decisions": [],
+        "sha256": "78f535a462d35fc5c7d7bc9ff1ec9711c2e619c782e511f8c12df9d12f4ddc0c"
+      },
+      {
+        "intended_band": 5,
+        "state": "LOCALLY VERIFIED",
+        "depth": 3,
+        "distinct_decisions": [
+          "conditioned sample space"
+        ],
+        "sha256": "fd56a89c5334b5029ce79df3c12b6f78857ad1a3c1df3fdedb64154b55eaac92"
+      },
+      {
+        "intended_band": 7,
+        "state": "LOCALLY VERIFIED",
+        "depth": 3,
+        "distinct_decisions": [
+          "conditioned sample space"
+        ],
+        "sha256": "4b79b45bebb0cec4bc59459be77de2ab78853af8078897e4194d1ed582654028"
+      },
+      {
+        "intended_band": 9,
+        "state": "LOCALLY VERIFIED",
+        "depth": 4,
+        "distinct_decisions": [
+          "conditioned sample space",
+          "conditional moments"
+        ],
+        "sha256": "0a8893f5658dcbd4d02d5dd1aee6ebad3439bd8c510d0b12fae5e42de8b93016"
+      },
+      {
+        "intended_band": 10,
+        "state": "LOCALLY VERIFIED",
+        "depth": 4,
+        "distinct_decisions": [
+          "conditioned sample space",
+          "conditional moments",
+          "minimal discrete threshold"
+        ],
+        "sha256": "ba2dc5c7e1243253883ac61c18f7e78c66fd38ce5b1e85d2920c2584f119e646"
+      }
+    ]
+  },
+  "advanced": {
+    "Domain-preserving composition": {
+      "LOCALLY VERIFIED": 10
+    },
+    "Find and interpret extreme values": {
+      "LOCALLY VERIFIED": 10
+    },
+    "Accumulate signed and geometric quantities": {
+      "LOCALLY VERIFIED": 10
+    },
+    "Characterise the preimages of a target": {
+      "LOCALLY VERIFIED": 10
+    },
+    "Interpret and control a rate model": {
+      "LOCALLY VERIFIED": 10
+    },
+    "Reason about a binomial distribution": {
+      "LOCALLY VERIFIED": 10
+    }
+  },
+  "curriculum": {
+    "official_positions": 284,
+    "legacy_micro_skills": 67,
+    "legacy_relationships": 133,
+    "operational_mappings": 25,
+    "distinct_skill_labels": 20,
+    "legacy_semantic_discrepancies": [
+      [
+        "roots",
+        "polynomial-roots",
+        "solve-quadratic",
+        4
+      ],
+      [
+        "positive",
+        "polynomial-roots",
+        "equation-on-domain",
+        4
+      ],
+      [
+        "binomial-variance",
+        "discrete-mean",
+        "discrete-variance",
+        4
+      ],
+      [
+        "binomial-not-all",
+        "event-union",
+        "probability-complement",
+        4
+      ]
+    ]
+  },
+  "wrong_paths": {
+    "root-sign": {
+      "task": "roots",
+      "error_step": "Use the factor constant as its root.",
+      "wrong_result": "{-4, 2}",
+      "correction": "Solve each factor equation.",
+      "possible_explanations": [
+        "root-sign"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "single-root": {
+      "task": "roots",
+      "error_step": "Keep only the larger root.",
+      "wrong_result": "{4}",
+      "correction": "Solve both branches and filter by domain.",
+      "possible_explanations": [
+        "single-root"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "boundary-as-zero": {
+      "task": "roots",
+      "error_step": "Treat domain endpoints as zeros.",
+      "wrong_result": "{-3, -2, 4, 6}",
+      "correction": "Evaluate the function at boundaries.",
+      "possible_explanations": [
+        "boundary-as-zero"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "inner-domain-only": {
+      "task": "domain",
+      "error_step": "Apply only the inner domain.",
+      "wrong_result": "Interval(-5, 8)",
+      "correction": "Take the inverse image of the outer interval and intersect.",
+      "possible_explanations": [
+        "inner-domain-only"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "outer-domain-as-input": {
+      "task": "domain",
+      "error_step": "Copy the outer domain to x.",
+      "wrong_result": "Interval(-6, 3)",
+      "correction": "The outer interval constrains g(x), not x.",
+      "possible_explanations": [
+        "outer-domain-as-input"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "reverse-composition": {
+      "task": "compose",
+      "error_step": "Apply the outer rule first.",
+      "wrong_result": "2*x**2 + 8*x - 13",
+      "correction": "Evaluate g before applying f.",
+      "possible_explanations": [
+        "reverse-composition"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "multiply-functions": {
+      "task": "compose",
+      "error_step": "Multiply the two rules.",
+      "wrong_result": "2*x**3 + 2*x**2 - 34*x + 30",
+      "correction": "Substitute the whole inner expression for each x in f.",
+      "possible_explanations": [
+        "multiply-functions"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "omit-cross-product": {
+      "task": "compose",
+      "error_step": "Drop the linear cross term when expanding a shifted square.",
+      "wrong_result": "2*x**2 - 16",
+      "correction": "Expand both factors and collect like terms.",
+      "possible_explanations": [
+        "omit-cross-product"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "unchanged-power": {
+      "task": "derivative",
+      "error_step": "Retain the exponent upon differentiation.",
+      "wrong_result": "4*x**2 - 4*x",
+      "correction": "Reduce each positive power by one.",
+      "possible_explanations": [
+        "unchanged-power"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "retain-constant": {
+      "task": "derivative",
+      "error_step": "Keep the constant term.",
+      "wrong_result": "4*x - 20",
+      "correction": "A constant differentiates to zero.",
+      "possible_explanations": [
+        "retain-constant"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "leading-term-only": {
+      "task": "derivative",
+      "error_step": "Differentiate only the quadratic term.",
+      "wrong_result": "4*x",
+      "correction": "Apply the rule to every term.",
+      "possible_explanations": [
+        "leading-term-only"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "forget-leading-power": {
+      "task": "derivative",
+      "error_step": "Reduce the power without multiplying by it.",
+      "wrong_result": "2*x - 4",
+      "correction": "Multiply each coefficient by the original power.",
+      "possible_explanations": [
+        "forget-leading-power"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "zero-function-instead": {
+      "task": "stationary",
+      "error_step": "Set the function itself to zero.",
+      "wrong_result": "{-2, 4}",
+      "correction": "Solve f\u2032(x)=0, using the interior domain.",
+      "possible_explanations": [
+        "zero-function-instead"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "stationary-output-as-input": {
+      "task": "stationary",
+      "error_step": "Report the stationary output as an input.",
+      "wrong_result": "{-18}",
+      "correction": "Give the x-coordinate solving f\u2032(x)=0.",
+      "possible_explanations": [
+        "stationary-output-as-input"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "vertex-only": {
+      "task": "extrema",
+      "error_step": "Use the vertex for both extrema.",
+      "wrong_result": "(-18, -18)",
+      "correction": "Also evaluate both endpoints.",
+      "possible_explanations": [
+        "vertex-only"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "endpoints-only": {
+      "task": "extrema",
+      "error_step": "Compare endpoints and skip the vertex.",
+      "wrong_result": "(14, 32)",
+      "correction": "Check every interior stationary point.",
+      "possible_explanations": [
+        "endpoints-only"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "reverse-extrema": {
+      "task": "extrema",
+      "error_step": "Swap the least and greatest values.",
+      "wrong_result": "(32, -18)",
+      "correction": "Order the candidate values and identify each extreme.",
+      "possible_explanations": [
+        "reverse-extrema"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "domain-for-range": {
+      "task": "range",
+      "error_step": "Report the input interval as the range.",
+      "wrong_result": "Interval(-3, 6)",
+      "correction": "Report the attained outputs between the absolute extrema.",
+      "possible_explanations": [
+        "domain-for-range"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "ignore-repeated-root-boundary": {
+      "task": "parameter",
+      "error_step": "Count both quadratic branches at their shared vertex.",
+      "wrong_result": "((Interval.open(-oo, -18), 0), ({-18}, 2), (Interval.open(-18, 14), 2), ({14}, 2), (Interval.open(14, 32), 1), ({32}, 1), (Interval.open(32, oo), 0))",
+      "correction": "Count the shared vertex once.",
+      "possible_explanations": [
+        "ignore-repeated-root-boundary"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "ignore-domain-branch-end": {
+      "task": "parameter",
+      "error_step": "Allow both quadratic branches at every height above the minimum.",
+      "wrong_result": "((Interval.open(-oo, -18), 0), ({-18}, 1), (Interval.open(-18, 14), 2), ({14}, 2), (Interval.open(14, 32), 2), ({32}, 2), (Interval.open(32, oo), 2))",
+      "correction": "Check where each branch meets a domain endpoint.",
+      "possible_explanations": [
+        "ignore-domain-branch-end"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "height-as-intercept": {
+      "task": "tangent",
+      "error_step": "Take the contact height as the y-intercept.",
+      "wrong_result": "6*x",
+      "correction": "Compute the intercept from the actual point and slope.",
+      "possible_explanations": [
+        "height-as-intercept"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "secant-as-tangent": {
+      "task": "tangent",
+      "error_step": "Use the domain-wide average rate.",
+      "wrong_result": "3*x + 12",
+      "correction": "Use the derivative at the contact point.",
+      "possible_explanations": [
+        "secant-as-tangent"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "reverse-bounds": {
+      "task": "integral",
+      "error_step": "Subtract the upper evaluation from the lower.",
+      "wrong_result": "-10/3",
+      "correction": "Use F(upper) \u2212 F(lower).",
+      "possible_explanations": [
+        "reverse-bounds"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "endpoint-trapezoid": {
+      "task": "integral",
+      "error_step": "Treat the chord trapezoid as exact.",
+      "wrong_result": "170",
+      "correction": "Use a verified polynomial antiderivative.",
+      "possible_explanations": [
+        "endpoint-trapezoid"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "omit-lower-value": {
+      "task": "integral",
+      "error_step": "Keep the upper antiderivative value only.",
+      "wrong_result": "0",
+      "correction": "Subtract the lower evaluation.",
+      "possible_explanations": [
+        "omit-lower-value"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "signed-for-area": {
+      "task": "area",
+      "error_step": "Allow negative portions to cancel.",
+      "wrong_result": "10/3",
+      "correction": "Sum magnitudes on each sign region.",
+      "possible_explanations": [
+        "signed-for-area"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "drop-negative-region": {
+      "task": "area",
+      "error_step": "Count only regions above the axis.",
+      "wrong_result": "118/3",
+      "correction": "Add the reflected magnitude of each region below it.",
+      "possible_explanations": [
+        "drop-negative-region"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "double-reflect": {
+      "task": "area",
+      "error_step": "Add the negative region twice after reflecting it.",
+      "wrong_result": "334/3",
+      "correction": "Count each interval once.",
+      "possible_explanations": [
+        "double-reflect"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "omit-interval-length": {
+      "task": "balance",
+      "error_step": "Subtract the integral itself as a constant.",
+      "wrong_result": "-10/3",
+      "correction": "Divide by the interval length to obtain the constant adjustment.",
+      "possible_explanations": [
+        "omit-interval-length"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "move-wrong-sign": {
+      "task": "balance",
+      "error_step": "Move the signed integral without changing its sign.",
+      "wrong_result": "1/3",
+      "correction": "Solve integral(f) + c(b\u2212a)=0 for c.",
+      "possible_explanations": [
+        "move-wrong-sign"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "strict-tail": {
+      "task": "probability",
+      "error_step": "Exclude equality at the threshold.",
+      "wrong_result": "0",
+      "correction": "Include the stated threshold.",
+      "possible_explanations": [
+        "strict-tail"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "opposite-tail": {
+      "task": "probability",
+      "error_step": "Calculate the complementary tail.",
+      "wrong_result": "61741/78125",
+      "correction": "Read the inequality direction.",
+      "possible_explanations": [
+        "opposite-tail"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "unscaled-intersection": {
+      "task": "conditional",
+      "error_step": "Use the joint mass without normalization.",
+      "wrong_result": "16384/78125",
+      "correction": "Divide by the given event's mass.",
+      "possible_explanations": [
+        "unscaled-intersection"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "reverse-conditioning": {
+      "task": "conditional",
+      "error_step": "Use target as the condition.",
+      "wrong_result": "1",
+      "correction": "Write the denominator before evaluating.",
+      "possible_explanations": [
+        "reverse-conditioning"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "assume-event-independence": {
+      "task": "conditional",
+      "error_step": "Substitute the given event's marginal mass.",
+      "wrong_result": "15104/15625",
+      "correction": "These nested events are dependent; use the intersection.",
+      "possible_explanations": [
+        "assume-event-independence"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "conditional-complement": {
+      "task": "conditional",
+      "error_step": "Find the opposite event under the condition.",
+      "wrong_result": "231/295",
+      "correction": "Translate the conditional inequality before taking complements.",
+      "possible_explanations": [
+        "conditional-complement"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "uncentred-moment": {
+      "task": "variance",
+      "error_step": "Use the second raw moment.",
+      "wrong_result": "812/25",
+      "correction": "Subtract the squared mean.",
+      "possible_explanations": [
+        "uncentred-moment"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "variance-is-mean": {
+      "task": "variance",
+      "error_step": "Report the mean as variance.",
+      "wrong_result": "28/5",
+      "correction": "Use np(1\u2212p) rather than np.",
+      "possible_explanations": [
+        "variance-is-mean"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "square-success-chance": {
+      "task": "variance",
+      "error_step": "Use p for both success and failure.",
+      "wrong_result": "112/25",
+      "correction": "Use 1\u2212p for failure.",
+      "possible_explanations": [
+        "square-success-chance"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "sd-for-variance": {
+      "task": "variance",
+      "error_step": "Apply an extra square root.",
+      "wrong_result": "2*sqrt(7)/5",
+      "correction": "Report variance in squared units.",
+      "possible_explanations": [
+        "sd-for-variance"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "ignore-variance-conditioning": {
+      "task": "conditional-variance",
+      "error_step": "Use the unconditioned variance.",
+      "wrong_result": "28/25",
+      "correction": "Discard infeasible outcomes and renormalize their remaining weights.",
+      "possible_explanations": [
+        "ignore-variance-conditioning"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "conditional-first-moment": {
+      "task": "conditional-variance",
+      "error_step": "Report the conditional mean.",
+      "wrong_result": "336/59",
+      "correction": "Find squared deviations about the conditional mean.",
+      "possible_explanations": [
+        "conditional-first-moment"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    },
+    "offbyone-risk-threshold": {
+      "task": "threshold",
+      "error_step": "Stop before checking the risk ceiling.",
+      "wrong_result": "7",
+      "correction": "Check both the selected tail and the preceding tail.",
+      "possible_explanations": [
+        "offbyone-risk-threshold"
+      ],
+      "practice_review": "LOCALLY VERIFIED"
+    }
+  },
+  "examination": {
+    "marks": true,
+    "time": true,
+    "four_areas": true,
+    "multipart_dependency": true,
+    "no_exact_repeats": true,
+    "signatures_distinct": true,
+    "all_locally_verified": true
+  }
+}

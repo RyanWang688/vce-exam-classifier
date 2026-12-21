@@ -1,0 +1,97 @@
+{
+  "valid_changes": 7,
+  "rejected": 7,
+  "tests": [
+    {
+      "case": "initial storage changes",
+      "status": "VERIFIED",
+      "answers": {
+        "1": "17",
+        "3": "21"
+      }
+    },
+    {
+      "case": "compatible units are converted",
+      "status": "VERIFIED",
+      "answers": {
+        "1": "15",
+        "3": "19"
+      }
+    },
+    {
+      "case": "incompatible units are rejected",
+      "status": "REFUSED",
+      "reason": "A stated initial value has incompatible units."
+    },
+    {
+      "case": "sample count changes",
+      "status": "VERIFIED",
+      "answers": {
+        "3": "15961/32768",
+        "4": "5/8"
+      }
+    },
+    {
+      "case": "conditioning group changes",
+      "status": "VERIFIED",
+      "answers": {
+        "1": "1/5"
+      }
+    },
+    {
+      "case": "resource limit changes",
+      "status": "VERIFIED",
+      "answers": {
+        "2": "6",
+        "3": "72",
+        "4": "()"
+      }
+    },
+    {
+      "case": "time boundary changes",
+      "status": "VERIFIED",
+      "answers": {
+        "3": "(0, 3)"
+      }
+    },
+    {
+      "case": "a contradiction in written and graphical meanings",
+      "status": "REFUSED",
+      "reason": "The ordinate names a different function."
+    },
+    {
+      "case": "written measurement contradicts the visible formula",
+      "status": "REFUSED",
+      "reason": "A visible measurement conflicts with the printed rule or unit."
+    },
+    {
+      "case": "figure 1: curve removed, axes and ticks retained",
+      "status": "REFUSED",
+      "reason": "The curve or its axis meaning is missing."
+    },
+    {
+      "case": "figure 2: curve removed, axes and ticks retained",
+      "status": "REFUSED",
+      "reason": "The curve or its axis meaning is missing."
+    },
+    {
+      "case": "figure 3: curve removed, axes and ticks retained",
+      "status": "REFUSED",
+      "reason": "The curve or its axis meaning is missing."
+    },
+    {
+      "case": "figure 4: curve removed, axes and ticks retained",
+      "status": "REFUSED",
+      "reason": "The curve or its axis meaning is missing."
+    },
+    {
+      "case": "same prompt with changed visible curve",
+      "status": "VERIFIED",
+      "answers": {
+        "1": "1"
+      }
+    }
+  ],
+  "seconds": 3.885,
+  "paid_calls": 0
+}

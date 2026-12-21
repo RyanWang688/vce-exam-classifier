@@ -32,3 +32,9 @@ tmp-models/
 *.db-wal
 *.db-shm
 .ruff_cache/
+/output/pdf/virtuoso*/
+/output/pdf/architect*/
+/output/pdf/olympus*/
+/output/pdf/singularity*/
+/output/pdf/teaching*/
+/output/pdf/written*/

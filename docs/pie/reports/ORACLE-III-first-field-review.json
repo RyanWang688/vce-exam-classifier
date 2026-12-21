@@ -1,0 +1,497 @@
+{
+  "G01": {
+    "mechanism": {
+      "knowledge": "三角函数、数值积分和连续概率",
+      "micro_skill": "选择等宽节点并区分估计与精确归一化",
+      "objects_constraints": "有界正三角函数；缩放密度的质量为一",
+      "context_role": "无情景依赖",
+      "visual_role": "B",
+      "reasoning": "规则→梯形估计；精确面积→密度比例",
+      "subpart_dependencies": "两问共享函数与区间；近似答案不能用于归一化",
+      "scoring_evidence": "区间、正确梯形权重、精确质量与系数",
+      "misconceptions": "用梯形估计反求精确比例",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "同一弯曲曲线的离散估计与连续约束",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G01 local original and pinned extraction"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G01 local original and pinned extraction"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G01 local original and pinned extraction"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "G01 local original and pinned extraction"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G01 local original and pinned extraction"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G01 local original and pinned extraction"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G01 local original and pinned extraction"
+      }
+    }
+  },
+  "G02": {
+    "mechanism": {
+      "knowledge": "对数、反解和函数表征",
+      "micro_skill": "先限定对数真数并处理单调反向",
+      "objects_constraints": "自然对数、最大域、渐近线与二侧值约束",
+      "context_role": "无情景依赖",
+      "visual_role": "C",
+      "reasoning": "真数约束→作图→值约束逆像",
+      "subpart_dependencies": "定义域输入到作图及逆像；区间还需独立求解",
+      "scoring_evidence": "定义域、图地标和可行区间",
+      "misconceptions": "遗漏开定义域或反向不等号",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "单调变换与受限区间",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G02 local original and pinned extraction"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G02 local original and pinned extraction"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G02 local original and pinned extraction"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "MISMATCH",
+        "reference": "G02 local original and pinned extraction"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G02 local original and pinned extraction"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G02 local original and pinned extraction"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G02 local original and pinned extraction"
+      }
+    }
+  },
+  "G03": {
+    "mechanism": {
+      "knowledge": "三角函数与有限域图像",
+      "micro_skill": "追踪相位变化、对称峰值和截点",
+      "objects_constraints": "带相位的正弦与闭区间",
+      "context_role": "无情景依赖",
+      "visual_role": "C",
+      "reasoning": "计算端点→用相位移动关键点",
+      "subpart_dependencies": "首问可作端点校验；转折和零点独立求取",
+      "scoring_evidence": "端点值及图形标注",
+      "misconceptions": "平移反方向或标出域外零点",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "用初值约束连续周期图",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G03 local original and pinned extraction"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G03 local original and pinned extraction"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G03 local original and pinned extraction"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "G03 local original and pinned extraction"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G03 local original and pinned extraction"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G03 local original and pinned extraction"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G03 local original and pinned extraction"
+      }
+    }
+  },
+  "G04": {
+    "mechanism": {
+      "knowledge": "输入复合与图像变换",
+      "micro_skill": "反向恢复地标、广延比例和方向",
+      "objects_constraints": "参考曲线、复合输入与等比例选项",
+      "context_role": "无情景依赖",
+      "visual_role": "A",
+      "reasoning": "取触点及低谷→按输入映射还原→比较候选",
+      "subpart_dependencies": "单题",
+      "scoring_evidence": "同时正确识别方向、比例和位移",
+      "misconceptions": "混淆正逆映射或忽略反射",
+      "distractors": "候选地标表现位置、方向和伸缩差异；命题者意图 UNKNOWN",
+      "transfer": "带反射的逆坐标迁移",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G04 local original and pinned extraction"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G04 local original and pinned extraction"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G04 local original and pinned extraction"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "G04 local original and pinned extraction"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G04 local original and pinned extraction"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G04 local original and pinned extraction"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MISMATCH",
+        "reference": "G04 local original and pinned extraction"
+      }
+    }
+  },
+  "G05": {
+    "mechanism": {
+      "knowledge": "复合求导与表格查值",
+      "micro_skill": "以内部函数值为第二次查表的输入",
+      "objects_constraints": "两函数及导数的抽样表",
+      "context_role": "无情景依赖",
+      "visual_role": "A",
+      "reasoning": "确定输出索引→查导数→链式相乘",
+      "subpart_dependencies": "单题",
+      "scoring_evidence": "两个导数因子及正确复合取值",
+      "misconceptions": "外层导数在初始输入求值；遗漏内层导数",
+      "distractors": "零值候选与错索引、漏乘相容；其余具体来源 UNKNOWN",
+      "transfer": "多表查值组成链式依赖",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "G05 local original and pinned extraction"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "G05 local original and pinned extraction"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G05 local original and pinned extraction"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "G05 local original and pinned extraction"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G05 local original and pinned extraction"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G05 local original and pinned extraction"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G05 local original and pinned extraction"
+      }
+    }
+  },
+  "G06": {
+    "mechanism": {
+      "knowledge": "离散概率与极值",
+      "micro_skill": "从非负质量推参数可行域",
+      "objects_constraints": "质量函数、参数、线性期望权重",
+      "context_role": "无情景依赖",
+      "visual_role": "A",
+      "reasoning": "归一核查及非负约束→参数区间→期望极值",
+      "subpart_dependencies": "单题",
+      "scoring_evidence": "写出可行域及最大值形成依据",
+      "misconceptions": "把单一质量最大当均值最大；忽略边界",
+      "distractors": "具体选项的错解来源 UNKNOWN",
+      "transfer": "优化目标与概率可行域同时建模",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G06 local original and pinned extraction"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G06 local original and pinned extraction"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G06 local original and pinned extraction"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "G06 local original and pinned extraction"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G06 local original and pinned extraction"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G06 local original and pinned extraction"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MISMATCH",
+        "reference": "G06 local original and pinned extraction"
+      }
+    }
+  },
+  "G07": {
+    "mechanism": {
+      "knowledge": "条件概率、重复试验、连续概率与抽样",
+      "micro_skill": "识别不同随机对象和各自样本空间",
+      "objects_constraints": "离散工位计数、成本密度、故障样本统计",
+      "context_role": "计量对象约束支持、条件总体与实际解释；重复试验独立性未明写",
+      "visual_role": "A",
+      "reasoning": "经验分布→事件条件化及重复模型；密度→矩；区间→反求抽样量",
+      "subpart_dependencies": "均值供标准差区间；样本比例供置信区间；各分支使用各自模型",
+      "scoring_evidence": "值与概率、统计区间、逆算抽样证据",
+      "misconceptions": "合并不同样本空间；把台数与成本域互换",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "同一现实决策背景切换随机对象",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G07 local original and pinned extraction"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G07 local original and pinned extraction"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G07 local original and pinned extraction"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "G07 local original and pinned extraction"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G07 local original and pinned extraction"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G07 local original and pinned extraction"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G07 local original and pinned extraction"
+      }
+    }
+  },
+  "G08": {
+    "mechanism": {
+      "knowledge": "参数化多项式、切线与几何面积",
+      "micro_skill": "驻点计数作为参数判据，净面积改为几何面积",
+      "objects_constraints": "带实参数的三次曲线及局部切线",
+      "context_role": "无情景依赖",
+      "visual_role": "B",
+      "reasoning": "特例截点与导数→参数分区→切线差→等面积反求",
+      "subpart_dependencies": "切线供积分边界；面积供最后反求",
+      "scoring_evidence": "参数集合、参数化定积分与对称多解",
+      "misconceptions": "遗漏驻点重根或等面积负系数",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "从特例到一般参数并逆向匹配几何量",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G08 local original and pinned extraction"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G08 local original and pinned extraction"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G08 local original and pinned extraction"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "G08 local original and pinned extraction"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G08 local original and pinned extraction"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G08 local original and pinned extraction"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G08 local original and pinned extraction"
+      }
+    }
+  },
+  "G09": {
+    "mechanism": {
+      "knowledge": "奇函数、几何及导数",
+      "micro_skill": "将对角线斜率转为垂直切线约束",
+      "objects_constraints": "参数化曲线、两临界点、阴影及对应矩形",
+      "context_role": "无情景依赖",
+      "visual_role": "A",
+      "reasoning": "解轴交和转折→有界面积→矩形对角线→导数反解",
+      "subpart_dependencies": "矩形边长供距离或斜率；最后依赖对角线方向",
+      "scoring_evidence": "可行参数、区域面积、垂直梯度与实解域",
+      "misconceptions": "用有向面积抵消两个区域；把垂直误读为平行",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "从曲线地标到几何量再反馈局部性质",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G09 local original and pinned extraction"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G09 local original and pinned extraction"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G09 local original and pinned extraction"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "G09 local original and pinned extraction"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G09 local original and pinned extraction"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G09 local original and pinned extraction"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "G09 local original and pinned extraction"
+      }
+    }
+  }
+}

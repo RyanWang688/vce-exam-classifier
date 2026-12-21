@@ -1,0 +1,206 @@
+[
+  {
+    "coordinates": [
+      "x",
+      "y"
+    ],
+    "law": [
+      "flow",
+      "-x*y + x",
+      "x*y - y"
+    ],
+    "polynomial": [],
+    "0": {
+      "state": "conditional",
+      "h": "-x - y + log(x) + log(y)",
+      "strictly_positive": [
+        "x",
+        "y"
+      ],
+      "origin_allowed": false
+    },
+    "1": {
+      "state": "conditional",
+      "h": "-x - y + log(x) + log(y)",
+      "strictly_positive": [
+        "x",
+        "y"
+      ],
+      "origin_allowed": false
+    },
+    "2": {
+      "state": "conditional",
+      "h": "-x - y + log(x) + log(y)",
+      "strictly_positive": [
+        "x",
+        "y"
+      ],
+      "origin_allowed": false
+    },
+    "direction": {
+      "state": "conditional",
+      "h": "-x - y + log(x) + log(y)",
+      "strictly_positive": [
+        "x",
+        "y"
+      ],
+      "origin_allowed": false
+    }
+  },
+  {
+    "coordinates": [
+      "x + 1",
+      "y + 1"
+    ],
+    "law": [
+      "flow",
+      "-x*y - y",
+      "x*y + x"
+    ],
+    "polynomial": [],
+    "0": {
+      "state": "conditional",
+      "h": "-x - y + log(x + 1) + log(y + 1)",
+      "strictly_positive": [
+        "x + 1",
+        "y + 1"
+      ],
+      "origin_allowed": true
+    },
+    "1": {
+      "state": "conditional",
+      "h": "-x - y + log(x + 1) + log(y + 1)",
+      "strictly_positive": [
+        "x + 1",
+        "y + 1"
+      ],
+      "origin_allowed": true
+    },
+    "2": {
+      "state": "conditional",
+      "h": "-x - y + log(x + 1) + log(y + 1)",
+      "strictly_positive": [
+        "x + 1",
+        "y + 1"
+      ],
+      "origin_allowed": true
+    },
+    "direction": {
+      "state": "conditional",
+      "h": "-x - y + log(x + 1) + log(y + 1)",
+      "strictly_positive": [
+        "x + 1",
+        "y + 1"
+      ],
+      "origin_allowed": true
+    }
+  },
+  {
+    "coordinates": [
+      "x + y",
+      "x - y"
+    ],
+    "law": [
+      "flow",
+      "y",
+      "-x**2 + x + y**2"
+    ],
+    "polynomial": [],
+    "0": {
+      "state": "abstain"
+    },
+    "1": {
+      "state": "conditional",
+      "h": "-2*x + log(x - y) + log(x + y)",
+      "strictly_positive": [
+        "x + y",
+        "x - y"
+      ],
+      "origin_allowed": false
+    },
+    "2": {
+      "state": "conditional",
+      "h": "-2*x + log(x - y) + log(x + y)",
+      "strictly_positive": [
+        "x + y",
+        "x - y"
+      ],
+      "origin_allowed": false
+    },
+    "direction": {
+      "state": "conditional",
+      "h": "-2*x + log(x - y) + log(x + y)",
+      "strictly_positive": [
+        "x + y",
+        "x - y"
+      ],
+      "origin_allowed": false
+    }
+  },
+  {
+    "coordinates": [
+      "2*x + y + 1",
+      "x + 2*y + 1"
+    ],
+    "law": [
+      "flow",
+      "-2*x**2 - 5*x*y - 4*x/3 - 2*y**2 - 5*y/3",
+      "2*x**2 + 5*x*y + 5*x/3 + 2*y**2 + 4*y/3"
+    ],
+    "polynomial": [],
+    "0": {
+      "state": "abstain"
+    },
+    "1": {
+      "state": "abstain"
+    },
+    "2": {
+      "state": "conditional",
+      "h": "-3*x - 3*y + log(x + 2*y + 1) + log(2*x + y + 1)",
+      "strictly_positive": [
+        "2*x + y + 1",
+        "x + 2*y + 1"
+      ],
+      "origin_allowed": true
+    },
+    "direction": {
+      "state": "conditional",
+      "h": "-3*x - 3*y + log(x + 2*y + 1) + log(2*x + y + 1)",
+      "strictly_positive": [
+        "2*x + y + 1",
+        "x + 2*y + 1"
+      ],
+      "origin_allowed": true
+    }
+  },
+  {
+    "coordinates": [
+      "3*x + y",
+      "x + 3*y"
+    ],
+    "law": [
+      "flow",
+      "-3*x**2/2 - 5*x*y + 5*x/4 - 3*y**2/2 + 3*y/4",
+      "3*x**2/2 + 5*x*y - 3*x/4 + 3*y**2/2 - 5*y/4"
+    ],
+    "polynomial": [],
+    "0": {
+      "state": "abstain"
+    },
+    "1": {
+      "state": "abstain"
+    },
+    "2": {
+      "state": "abstain"
+    },
+    "direction": {
+      "state": "conditional",
+      "h": "-4*x - 4*y + log(x + 3*y) + log(3*x + y)",
+      "strictly_positive": [
+        "3*x + y",
+        "x + 3*y"
+      ],
+      "origin_allowed": false
+    }
+  }
+]

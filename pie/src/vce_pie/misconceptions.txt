@@ -1,0 +1,56 @@
+# id | incorrect rule | correction | remedial objective
+single-root|Use the principal square root as the only root of a squared equation.|Test both signs and then filter by the stated domain.|solve-quadratic
+zero-divisor|Divide by a factor that may be zero when solving an equation.|Handle the zero case separately before dividing.|factor-polynomial
+cancel-hole|Cancel a denominator factor and restore its excluded input.|Carry the original denominator restriction through cancellation.|function-domain
+squaring-extraneous|Accept every root after squaring an equation.|Substitute proposed roots into the original equation, keeping its sign restrictions.|equation-on-domain
+domain-ignored|Accept algebraic roots outside the stated interval.|Intersect the algebraic solution set with the displayed domain.|equation-on-domain
+open-endpoint|Include endpoints removed by a strict inequality.|Check equality at each endpoint before assigning inclusivity.|equation-on-domain
+negative-division|Divide an inequality by a negative without reversing its direction.|Reverse the order when multiplying or dividing by a negative.|equation-on-domain
+denominator-cross|Cross multiply an inequality without establishing denominator sign.|Partition by denominator sign before multiplication.|function-domain
+discriminant-strict|Use D >= 0 for two distinct real roots.|D = 0 gives one repeated real root.|parameter-case
+linear-degenerate|Divide by a leading parameter when it can be zero.|Separate the zero-coefficient branch where the equation changes type.|parameter-case
+system-parallel|Conclude that equal slopes imply identical lines.|Compare intercepts as well as slopes.|linear-system
+factor-sign|Read x+a = 0 as x=a.|Solve the linear factor equation to get x=-a.|factor-polynomial
+square-cross-term|Expand a square of a sum without the cross term.|Expand the product of the two equal factors.|algebra-expand
+log-sum|Apply the logarithm product law to a sum.|Apply logarithm combination laws to multiplication or division only.|log-laws
+log-nonpositive|Accept a real logarithm with non-positive argument.|Impose positive argument before solving.|log-graph
+index-add|Apply multiplication exponent rules to a sum of powers.|Only combine exponents in products with a common base.|exp-graph
+inverse-reciprocal|Replace inverse function by reciprocal.|Solve for the input in terms of the output and restrict domains.|inverse-function
+inverse-multivalued|Keep both inverse branches of a function restricted to one branch.|Use the specified one-to-one domain to select the inverse branch.|inverse-function
+composition-reversal|Apply the outer function before the inner function.|Evaluate the inner expression first and use its output as input.|composition
+composition-domain|Check the starting input and ignore the intermediate domain.|Check that the inner result is permitted in the outer function.|composition
+shift-sign|Change x to x+h for a translation h units right.|Track the image of a known point to determine the sign.|graph-translate
+scale-mixes-axis|Apply a vertical scale factor to the input coordinates.|Use the input for horizontal changes and the output for vertical changes.|graph-rescale
+range-domain-swap|Use the set of inputs as the range.|Determine the attained output values on the actual domain.|function-range
+range-endpoints-only|Use endpoint outputs without checking interior turning behaviour.|Compare outputs at the endpoints and relevant critical points.|function-range
+degrees-in-radians|Use a degree measure as if it were in radians for arc length.|Convert the angle to radians before using s=r theta.|radians
+quadrant-sign|Reuse a reference-angle value without the sign for its quadrant.|Place the terminal ray on the unit circle and inspect coordinates.|exact-trig
+trig-principal-only|Report only an inverse-trig principal value on a longer interval.|Use symmetry and periodicity to enumerate all solutions in the interval.|trig-equation
+period-reciprocal|Treat the frequency coefficient as the period.|Solve for the change in input producing one full phase cycle.|trig-graph
+growth-factor-rate|Use 0.08 as a multiplier for eight percent growth.|Add the growth rate to one when constructing a growth factor.|exp-model
+difference-spacing|Divide a central difference by h instead of 2h.|Use the full separation of the two sampled inputs.|central-difference
+zero-increment|Set the derivative increment to zero before cancellation.|Simplify the difference quotient for a nonzero increment and take a limit.|derivative-limit
+value-for-rate|Report f(a) when the question asks for f'(a).|Differentiate the function before evaluating at the point.|tangent-rate
+power-exponent|Differentiate x^n as n*x^n.|Multiply by the original power and then reduce the exponent by one.|power-rule
+chain-inner-omitted|Differentiate only the outside of a composition.|Multiply by the derivative of the inner rule.|chain-rule
+product-multiply-derivatives|Multiply the two individual derivatives to differentiate a product.|Use f'g + fg', or expand first for polynomials.|product-rule
+quotient-denominator|Use g instead of g² in the quotient derivative denominator.|Apply the quotient rule with the squared denominator and preserve its original domain.|quotient-rule
+tangent-height-intercept|Treat f(a) as the tangent intercept at a nonzero input.|Derive the intercept from c=f(a)-m*a.|tangent-line
+stationary-always-extremum|Assume a stationary point is automatically a turning point.|Check the sign of the derivative on both sides.|stationary-points
+extremum-no-endpoints|Check only stationary inputs on a closed interval.|Compare all interior candidates with both endpoints.|closed-extremum
+missing-constant|Set the antiderivative constant to zero when an initial value is given.|Use the observed initial condition to determine the constant.|initial-value
+integral-reversed|Subtract F(upper) from F(lower).|Use F(upper)-F(lower) for increasing bounds.|definite-integral
+signed-for-area|Allow areas above and below the axis to cancel.|Split at crossings and add magnitudes of the separate contributions.|area-between
+mean-without-length|Use the integral as the average function value.|Divide the signed integral by the interval length.|definite-integral
+union-double-count|Add event probabilities without subtracting overlap.|Subtract the shared event once.|event-union
+condition-inverted|Divide the intersection by the event being predicted.|Divide by the given event probability.|conditional-event
+condition-unscaled|Report the joint event probability as the conditional probability.|Renormalise by the probability of the condition.|conditional-event
+independent-disjoint|Treat mutually exclusive nonzero events as independent.|Test whether their joint probability is the product.|independence
+replacement-fixed|Keep success odds unchanged after removal without replacement.|Update the probability using the remaining outcomes.|replacement
+binomial-point-for-tail|Use only the boundary mass for an at-least event.|Include all counts from the boundary through the maximum.|binomial-event
+binomial-exclude-bound|Start the sum one count above an inclusive bound.|Use the displayed count as the first included term.|binomial-event
+binomial-all-for-complement|Report the probability of every trial succeeding for the not-all event.|Subtract the all-success probability from one.|binomial-event
+variance-mean-square|Evaluate E[X²] without subtracting (E[X])².|Use the centred second moment or subtract the squared mean.|discrete-mean
+density-height-as-probability|Read a density height as an interval probability.|Integrate the density over the interval.|continuous-event
+z-variance|Divide by the variance when standardising.|Use the standard deviation in the denominator.|normal-standardise
+confidence-fixed-parameter|Assign an interval's confidence level as probability of the fixed parameter lying inside it.|Interpret confidence as repeat-sampling coverage for the method.|proportion-interval

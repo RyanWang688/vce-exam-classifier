@@ -1,5 +1,7 @@
 # VCE 试卷自动分类 Demo
 
+本整合分支的维护入口见 [ATHENA / OLYMPUS 最终交接给 Claude](docs/pie/CLAUDE_HANDOFF.md)，含冻结版本、教师工作台、私有证据迁移和教学平台接口。Production HOLD。
+
 用 Google Gemini 验证 VCE 试卷自动切题和知识点分类的效果。这是一个单文件前端页面（`index.html`），不需要框架和构建工具。
 
 ## 本地运行

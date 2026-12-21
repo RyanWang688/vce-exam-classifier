@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mathematical Methods · 教师校样台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163632;background:#e6ebe8;font:15px/1.6 system-ui,'Microsoft YaHei',sans-serif}
+main{display:grid;grid-template-columns:320px 1fr;min-height:100dvh}aside{background:#fffefb;border-right:1px solid #cad4cf;padding:32px 26px}
+small{font-weight:650;letter-spacing:1.8px;font-size:11px;color:#537269}h1{font:36px/1.06 Georgia,serif;letter-spacing:-1px;margin:16px 0}p{font-size:13px;color:#536660;margin:10px 0 20px}
+label{display:block;font-size:14px;font-weight:600;margin-top:18px}form{border-block:1px solid #d6dfdb;padding:6px 0 22px}
+input,select,a,button{font:inherit;border-radius:5px;border:1px solid #b5c4bd;padding:9px 11px;background:white;color:inherit;min-height:42px}
+form :is(input,select,button){width:100%;margin-top:6px;font-weight:400}
+button,a{cursor:pointer;text-decoration:none;text-align:center}button:disabled{opacity:.45;cursor:default}
+button:hover:enabled,a:hover{border-color:#156753}form button{background:#135243;color:white;border:none;margin-top:22px}form button:hover:enabled{background:#083f32}
+nav{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px;background:#f8faf8;border-bottom:1px solid #ccd5ce;font-size:14px;position:sticky;top:0}
+nav span{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}article{min-width:0}
+img{display:block;width:min(97%,790px);margin:24px auto;box-shadow:0 5px 16px #122d2719}
+[hidden]{display:none}#state{color:#834316}a:not([href]){pointer-events:none;opacity:.45}
+@media(max-width:800px){main{display:block}aside{padding:18px}h1{font-size:28px}form{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{margin-top:0}nav{gap:6px;padding:8px}form button{align-self:end}input,select,a,button{min-width:0;max-width:100%;padding:7px;font-size:13px}nav select{width:145px}img{margin:12px auto}}
+</style>
+<main>
+<aside><small>UNITS 3 &amp; 4　/　教师校样台</small>
+<h1>Mathematical Methods</h1>
+<p>第一卷 40 分　·　第二卷 80 分<br>英文练习卷与逐分评分稿</p>
+<form id="controls">
+<label>第一卷第 2 题<select name="focus"><option value="area">函数零点与面积</option><option value="inverse">限制定义域与反函数</option><option value="level">参数与交点个数</option></select></label>
+<label>第二卷 B2 水箱容量（升）<input type="number" name="capacity" min="27" max="31" value="30" required></label>
+<label>版本号<input type="number" name="seed" min="0" max="99999" value="17" required></label>
+<button>生成并检查整卷</button></form>
+<p id="state" role="status"></p>
+<p>版本号改变二次函数参数与选择题选项顺序。水箱容量改变排水决策的临界时间。其他题目保持不变。</p>
+<p>内部校样。已生成的材料仍需教师审阅、独立求解与原创性核验。请仅向学生发放学生卷和附页。</p>
+<a id="jump" href="#design" onclick="setTimeout(()=>location.reload(),0)">按目标自主设计</a>
+<p><a href="#assessment" id="unit" onclick="setTimeout(()=>location.reload(),0)">规划课堂测验</a></p></aside>
+<article>
+<nav><select id="book" aria-label="文档">
+<option value="exam-1">学生 · 第一卷</option><option value="exam-2">学生 · 第二卷</option>
+<option value="response">学生 · 答题卡</option><option value="reference">学生 · 公式页</option>
+<option value="marking-1">教师 · 第一卷评分</option><option value="marking-2">教师 · 第二卷评分</option></select>
+<button id="prev" aria-label="上一页">←</button><span id="num"></span><button id="next" aria-label="下一页">→</button>
+<a id="save">下载 PDF</a><a id="edit">可编辑源稿</a></nav>
+<img id="page" alt="试卷预览" hidden>
+</article></main>
+<script>
+const el=id=>document.getElementById(id), form=el('controls'),book=el('book');
+const design=['#design','#olympus'].includes(location.hash);
+if(design){el("jump").href="#original";el("jump").textContent="返回常规校样";
+ document.querySelector('h1+p').textContent='按推理目标设计运动问题，或生成一套混合练习卷。';
+ form.innerHTML=`<label>材料<select name="mode"><option value="olympus">整卷 · 条件推断与双图推理</option><option value="task">第二卷 B · 自主综合题</option><option value="level">整卷 · 到达次数与混合反转</option><option value="offset">整卷 · 位置约束与混合平局</option></select></label>
+ <label>考试条件<select name="year"><option value="2027">2027 · 受限 CAS</option><option value="2026">2026 · 常规 CAS</option></select></label>
+ <div id="research">
+ <label>第一卷第 5 题 · 最终目标<select name="transfer"><option value="auto">按整卷负担选择</option><option value="integral">定积分</option><option value="slope">切线斜率</option><option value="value">函数值</option></select></label>
+ <label>双图附题 · 必要条件数<select name="depth"><option>3</option><option>2</option></select></label>
+ <label>搜索种子<input name="seed" inputmode="numeric" value="17"></label>
+ <p>本卷 4 题由程序构造，1 题半自动，28 题继承。附题单独计分。搜索可能无解。仅供研究。</p></div>
+ <div id="constraints">
+ <label>主要目标<select name="goal"><option value="level">反推传感器位置</option><option value="offset">限制初始位置</option><option value="balance">改变速度并返回起点</option><option value="return">计算返回次数</option><option value="peak">最右位置</option></select></label>
+ <label>组合目标<select name="secondary"><option value="sample">随机摄影与条件概率</option><option value="">自动规划</option><option value="distance">总路程</option><option value="turns">辨别折返点</option></select></label>
+ <label>额外约束<select name="conditions"><option value="">不限</option><option value="closed">回到起点</option><option value="touch">有停下但未折返的时刻</option><option value="repeat_peak">重复到达最右位置</option><option value="both_sides">经过原点两侧</option></select></label>
+ <div style="display:flex;gap:6px"><label>分值<input type="number" name="marks" value="12" min="3" max="14" required></label><label>小问<input name="parts" type="number" value="5" min="2" max="5" required></label><label>折返<input name="turns" type="number" min="1" max="3" value="2" required></label></div>
+ <label>速度条件<select name="graph"><option value="yes">从图像获取</option><option value="no">多项式表达</option></select></label></div>
+ <button>搜索并生成</button>`;
+ const original=book.innerHTML;
+ const sync=()=>{
+ const task=form.elements.mode.value==='task';
+ el('constraints').hidden=!task;
+ book.innerHTML=task?'<option value="student">学生题面</option><option value="teacher">教师评分</option>':original;
+ const olympus=form.elements.mode.value==='olympus';
+ el('research').hidden=!olympus;
+ if(olympus)book.insertAdjacentHTML('beforeend','<option value="transfer">双图附题</option><option value="teacher-transfer">附题评分</option>');
+ if(!task)book.value=olympus?'exam-1':'exam-2';
+ }
+ if(location.hash==='#design')form.elements.mode.value='task';
+ form.elements.mode.onchange=sync;sync();
+ el('state').nextElementSibling.textContent='整卷保留既有题目。运动专题卷重新构造或适配 4 个题位。独立验证待完成。';
+}
+
+const written=location.hash==='#written';
+const assessment=location.hash==='#assessment'||written;
+const navLink=document.createElement('a');
+navLink.href=written?'#assessment':'#written';
+navLink.textContent=written?'返回专题测验':'无技术工具练习卷';
+navLink.onclick=()=>setTimeout(()=>location.reload(),0);
+el('unit').parentNode.after(navLink);
+if(assessment){
+ el('unit').hidden=true;
+ document.querySelector('h1+p').textContent='生成英文专题测验和教师评分稿。题目按分值与学习目标组合，允许使用 CAS。';
+ form.innerHTML=`<input type="hidden" name="mode" value="assessment">
+ <label>希望辨别哪种理解？<select name="topic"><option value="gradient">乘积求导 · 算对了是否就懂了</option><option value="conditional">条件概率 · 分母为什么会改变</option><option value="none">常规练习 · 不加诊断题</option></select></label>
+ <label>侧重点<select name="focus"><option value="balanced">均衡安排</option><option value="calculus">函数与微积分</option><option value="probability">概率建模</option></select></label>
+ <div style="display:flex;gap:12px"><label>总分<input min="20" max="40" value="40" name="marks" type="number" required></label><label>版本<input min="0" max="9999" value="10" name="seed" type="number" required></label></div>
+ <label>读图题数<select name="visuals"><option>2</option><option>1</option></select></label>
+ <label>分组概率长题<select name="frame"><option value="no">不采用</option><option value="yes">允许采用人工设计框架</option></select></label>
+ <button>生成测验并检查</button>`;
+ book.innerHTML='<option value="student">学生测验</option><option value="teacher">教师评分稿</option>';
+ el('state').nextElementSibling.textContent='诊断题从多个解法得出相同答案的例子出发，改变一个条件，检验推理。部分组合可能无解。';
+ el('state').textContent='设置好要求后点击生成。首次读取授权规则需要一些时间。';
+}
+if(written){
+ document.querySelector('h1+p').textContent='第一卷练习 · 40 分 · 60 分钟。用两个评分示例确定解释题的给分条件。';
+ form.innerHTML=`<input type="hidden" name="mode" value="written">
+ <label>比较情境<select name="domain"><option value="rates">流量与时间</option><option value="proportions">人数与抽样概率</option></select></label>
+ <label>数值正确，没写计算。给结果分吗？<select name="answer" required><option value="">请选择</option><option value="1">给 1 分</option><option value="0">不给分</option></select></label>
+ <label>判断明确且正确，没有理由。给结论分吗？<select name="decision" required><option value="">请选择</option><option value="0">不给分</option><option value="1">给 1 分</option></select></label>
+ <label>版本<input type="number" name="seed" min="0" max="9999" value="7" required></label>
+ <button>生成练习卷和评分稿</button>`;
+ el('state').nextElementSibling.textContent='示例只影响比较题中的过程和结论要求。等价方法同分。学生版与教师版可分别下载。';
+}
+let docs=null,i=0;
+function view(index){
+ if(!docs)return;
+ const d=docs[book.value];
+ i=Math.min(Math.max(0,index),d.images.length-1);
+ el('num').textContent=(i+1)+' / '+d.images.length;
+ el('page').src='data:image/png;base64,'+d.images[i];el('page').hidden=false;
+ el('prev').disabled=i===0;el('next').disabled=i===d.images.length-1;
+ for(const [id,ext,mime] of [['save','pdf','application/pdf'],['edit','typ','text/plain']]){
+ el(id).download=book.value+'.'+ext;el(id).href='data:'+mime+';base64,'+d[ext]}
+}
+function reset(){
+ docs=null;el('page').hidden=true;el('num').textContent='';
+ for(const id of ['save','edit'])el(id).removeAttribute('href');
+ el('next').disabled=el('prev').disabled=true;
+ el('state').textContent='设置已变更，请重新生成。'
+}
+form.oninput=reset;
+book.onchange=()=>view(0);el('prev').onclick=()=>view(i-1);el('next').onclick=()=>view(i+1);
+form.onsubmit=async e=>{
+ e.preventDefault();reset();
+ let data=Object.fromEntries(new FormData(form));if(data.mode==='olympus')data={mode:data.mode,year:data.year,transfer:data.transfer,seed:data.seed,depth:data.depth};
+ else if(data.mode==='task'){delete data.seed;delete data.depth;delete data.transfer}
+ else if(design)data={mode:data.mode,year:data.year};
+ for(const item of form.elements)item.disabled=true;
+ el('state').textContent='正在排版并逐页回读…';
+ try{
+ const r=await fetch('/methods',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const result=await r.json();if(!r.ok)throw Error(result.error);
+ docs=result;view(data.mode==="olympus"&&book.value==="exam-1"?5:design&&book.value==='exam-2'?12:book.value==='exam-1'?2:0);
+ el('state').textContent=(design?data.year+' 年练习材料':'版本 '+data.seed)+' 已完成版面预检。'
+ if(assessment){
+ if(written){
+ el('state').textContent=result.plan.items.length+' 题 · 40 分 · 已通过版面和局部数学回读，需教师复核。';
+ return;
+ }
+ const frame=result.plan.items.filter(r=>r[1]==='frame').reduce((n,r)=>n+r[2],0);
+ el('state').textContent=result.plan.items.length+' 题 · '+data.marks+' 分 · '+(result.plan.cases?result.plan.cases+' 组诊断数据':'常规练习')+'。分组概率长题 '+frame+' 分。采用预设教学与评分框架，版面预检通过，需教师复核。';
+ }
+ }catch(err){reset();el('state').textContent='未能生成　'+err.message}
+ finally{for(const item of form.elements)item.disabled=false}
+};
+if(!assessment)form.requestSubmit();
+</script></html>

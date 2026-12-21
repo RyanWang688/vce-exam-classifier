@@ -1,0 +1,85 @@
+{
+  "acquisition": {
+    "papers": 36,
+    "text_accepted": 16,
+    "ink_accepted": 30,
+    "text_abstain": 18,
+    "unlocated": 2,
+    "ink_abstain": 4
+  },
+  "mask": {
+    "ink_reject": 30,
+    "text_miss": 16,
+    "text_reject": 14
+  },
+  "transfer": {
+    "empty": {
+      "abstain": 24
+    },
+    "atom_copy": {
+      "correct": 6,
+      "abstain": 18
+    },
+    "no_product": {
+      "correct": 9,
+      "abstain": 15
+    },
+    "compiled": {
+      "correct": 24
+    },
+    "unverified_flip": {
+      "correct": 12,
+      "wrong": 12
+    },
+    "cas": {
+      "correct": 24
+    }
+  },
+  "structured_checks": {
+    "expand": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "product": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "reverse": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "bad_work": [
+      false,
+      true,
+      false,
+      true
+    ],
+    "unsupported": [
+      null,
+      true,
+      null,
+      true
+    ],
+    "carried": [
+      true,
+      false,
+      false,
+      true
+    ],
+    "inconsistent": [
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "examples": 4,
+  "seconds": 19.758,
+  "cpu": 18.812
+}

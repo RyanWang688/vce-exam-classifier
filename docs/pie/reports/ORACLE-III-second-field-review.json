@@ -1,0 +1,497 @@
+{
+  "H01": {
+    "mechanism": {
+      "knowledge": "幂函数与几何优化",
+      "micro_skill": "把非负面积的最大化转成平方目标",
+      "objects_constraints": "开域、单根式与内接矩形",
+      "context_role": "二维尺寸约束目标",
+      "visual_role": "B",
+      "reasoning": "曲线高度→面积→可行区间驻点",
+      "subpart_dependencies": "第一问建立目标供第二问优化",
+      "scoring_evidence": "根式等价性、临界点与可行性",
+      "misconceptions": "混用坐标端点与图形角点",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "从图形限制消去一维并优化",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H01 private source packet"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H01 private source packet"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H01 private source packet"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "H01 private source packet"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H01 private source packet"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H01 private source packet"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H01 private source packet"
+      }
+    }
+  },
+  "H02": {
+    "mechanism": {
+      "knowledge": "对数、交点和坐标变换",
+      "micro_skill": "求对称交点并区分输入与输出变换",
+      "objects_constraints": "两个相关函数及坐标变换",
+      "context_role": "无情景依赖",
+      "visual_role": "B",
+      "reasoning": "等值→反解→检查对称；草图与点变换",
+      "subpart_dependencies": "同组函数供交点及草图；最后使用另给地标",
+      "scoring_evidence": "两根、纵坐标及变换轴向",
+      "misconceptions": "漏负根或把纵向倍率作用于横坐标",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "解析交点和同一图面的反射输出",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H02 private source packet"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H02 private source packet"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H02 private source packet"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "H02 private source packet"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H02 private source packet"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H02 private source packet"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H02 private source packet"
+      }
+    }
+  },
+  "H03": {
+    "mechanism": {
+      "knowledge": "反导、三角函数和奇偶性",
+      "micro_skill": "用图像反证导数形态，用初值定常数",
+      "objects_constraints": "两曲线、过原点、三角相位参数",
+      "context_role": "无情景依赖",
+      "visual_role": "B",
+      "reasoning": "图上矛盾判别→反导定常数；偶性封闭→相位反求",
+      "subpart_dependencies": "偶函数性质为最后识别相移提供判据",
+      "scoring_evidence": "可见反例、积分常数、全域相位集合",
+      "misconceptions": "把某点对称误当全域偶性；漏积分常数",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "从图形反证联接全域恒等条件",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H03 private source packet"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H03 private source packet"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H03 private source packet"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "H03 private source packet"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H03 private source packet"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H03 private source packet"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H03 private source packet"
+      }
+    }
+  },
+  "H04": {
+    "mechanism": {
+      "knowledge": "函数差与离散查表",
+      "micro_skill": "同一自变量下比较函数值",
+      "objects_constraints": "两函数表及差函数截距",
+      "context_role": "无情景依赖",
+      "visual_role": "A",
+      "reasoning": "按列匹配→差为零→选择截点",
+      "subpart_dependencies": "单题",
+      "scoring_evidence": "确定共同自变量",
+      "misconceptions": "把输出值误作横坐标",
+      "distractors": "由非零列、输出值误作索引可生成干扰；具体意图 UNKNOWN",
+      "transfer": "从共享采样键计算差函数零点",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MISMATCH",
+        "reference": "H04 private source packet"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MISMATCH",
+        "reference": "H04 private source packet"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MISMATCH",
+        "reference": "H04 private source packet"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "H04 private source packet"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H04 private source packet"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H04 private source packet"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H04 private source packet"
+      }
+    }
+  },
+  "H05": {
+    "mechanism": {
+      "knowledge": "三角函数与参数化计数",
+      "micro_skill": "将自变量域和周期同时转换到角度域",
+      "objects_constraints": "正整数参数与有界三角函数",
+      "context_role": "无情景依赖",
+      "visual_role": "D",
+      "reasoning": "角度尺度变化→区间长度→局部极小计数",
+      "subpart_dependencies": "单题",
+      "scoring_evidence": "同时处理周期和域对参数的依赖",
+      "misconceptions": "只考虑域长度或只考虑频率",
+      "distractors": "一次与二次参数选项对应只计单边尺度与同时计两方面",
+      "transfer": "从参数双重作用推断事件计数",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H05 private source packet"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H05 private source packet"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H05 private source packet"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "NOT_APPLICABLE",
+        "reference": "H05 private source packet"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H05 private source packet"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H05 private source packet"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MISMATCH",
+        "reference": "H05 private source packet"
+      }
+    }
+  },
+  "H06": {
+    "mechanism": {
+      "knowledge": "复合函数图像",
+      "micro_skill": "读取内层函数的方向并跟踪外层地标",
+      "objects_constraints": "两曲线及图像选项",
+      "context_role": "无情景依赖",
+      "visual_role": "A",
+      "reasoning": "判内层单调方向→逆向映射→验端部及过零行为",
+      "subpart_dependencies": "单题",
+      "scoring_evidence": "用至少一处可辨地标区分选项",
+      "misconceptions": "把横向反射误作纵向反射",
+      "distractors": "图形选项可见轴向反射及局部触点差异，命题者意图 UNKNOWN",
+      "transfer": "从内层映射恢复外层曲线轮廓",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H06 private source packet"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H06 private source packet"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H06 private source packet"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "H06 private source packet"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H06 private source packet"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H06 private source packet"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H06 private source packet"
+      }
+    }
+  },
+  "H07": {
+    "mechanism": {
+      "knowledge": "三次函数变换、逆函数与面积",
+      "micro_skill": "地标识别、分段连续、斜率乘积与平移族",
+      "objects_constraints": "有界边沿、闭合阴影区域与连续拼接",
+      "context_role": "形状和重复性在题面图中限制可用变换",
+      "visual_role": "A",
+      "reasoning": "地标参数化→逆与分段→取边界、面积及梯度→周期平移族",
+      "subpart_dependencies": "已确定边函数用于后续拼接、逆函数和区域；多处回读",
+      "scoring_evidence": "给出可行拼接及域、精确面积、局部角度的代数证明",
+      "misconceptions": "逆支域误换或拼接只对齐一个坐标",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "复用同一边界构造连续、逆与重复结构",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H07 private source packet"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H07 private source packet"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H07 private source packet"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "H07 private source packet"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MISMATCH",
+        "reference": "H07 private source packet"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H07 private source packet"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H07 private source packet"
+      }
+    }
+  },
+  "H08": {
+    "mechanism": {
+      "knowledge": "指数对数与相交参数",
+      "micro_skill": "区分固定点与逆函数交点的必要性",
+      "objects_constraints": "单调性、逆函数、描画坐标和交点计数",
+      "context_role": "无情景依赖",
+      "visual_role": "C",
+      "reasoning": "反解→在各段选择区域边界→切线与草图→比较参数区",
+      "subpart_dependencies": "前问逆函数供积分；特例提示参数普遍变化",
+      "scoring_evidence": "反函数域、区域积分上下界、临界与计数",
+      "misconceptions": "假定所有逆函数交点都在对角线上",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "由局部解和切线条件迁移到参数分区",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H08 private source packet"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H08 private source packet"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "H08 private source packet"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "UNKNOWN",
+        "reference": "H08 private source packet"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H08 private source packet"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H08 private source packet"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H08 private source packet"
+      }
+    }
+  },
+  "H09": {
+    "mechanism": {
+      "knowledge": "二次/一次函数、变换与交点计数",
+      "micro_skill": "按目标转换标准式、因式及复合表示",
+      "objects_constraints": "多项式、轴/驻点/截点约束",
+      "context_role": "无情景依赖",
+      "visual_role": "D",
+      "reasoning": "等价表示→平移条件→和的驻点、积的根重合及复合",
+      "subpart_dependencies": "初始因式帮助根重合；后问各自给独立目标",
+      "scoring_evidence": "明确参数条件、两组可行例和复合地标",
+      "misconceptions": "重根重复计数；忽略零斜率时模型退化",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "同一基础函数经和、积及复合产生不同约束",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE III local review"
+    },
+    "fidelity": {
+      "statement": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H09 private source packet"
+      },
+      "formula": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H09 private source packet"
+      },
+      "conditions": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H09 private source packet"
+      },
+      "figure": {
+        "tier": "SOURCE_CHECK",
+        "value": "NOT_APPLICABLE",
+        "reference": "H09 private source packet"
+      },
+      "parts": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H09 private source packet"
+      },
+      "marks": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H09 private source packet"
+      },
+      "label": {
+        "tier": "SOURCE_CHECK",
+        "value": "MATCH",
+        "reference": "H09 private source packet"
+      }
+    }
+  }
+}

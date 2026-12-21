@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="644" height="369" viewBox="0 0 644 369">
+<title>Tank net inflow over time</title>
+<rect width="644" height="369" fill="#fff"/>
+<style>text{font:14px sans-serif;fill:#1d2b3b} line{stroke:#dde5eb;stroke-width:1} line.axis{stroke:#66798b;stroke-width:1.8}</style>
+<line x1="72" x2="72" y1="28" y2="292"/>
+<text class="x-tick" x="72" y="315" text-anchor="middle">0</text>
+<line x1="120" x2="120" y1="28" y2="292"/>
+<text class="x-tick" x="120" y="315" text-anchor="middle">1</text>
+<line x1="168" x2="168" y1="28" y2="292"/>
+<text class="x-tick" x="168" y="315" text-anchor="middle">2</text>
+<line x1="216" x2="216" y1="28" y2="292"/>
+<text class="x-tick" x="216" y="315" text-anchor="middle">3</text>
+<line x1="264" x2="264" y1="28" y2="292"/>
+<text class="x-tick" x="264" y="315" text-anchor="middle">4</text>
+<line x1="312" x2="312" y1="28" y2="292"/>
+<text class="x-tick" x="312" y="315" text-anchor="middle">5</text>
+<line x1="360" x2="360" y1="28" y2="292"/>
+<text class="x-tick" x="360" y="315" text-anchor="middle">6</text>
+<line x1="408" x2="408" y1="28" y2="292"/>
+<text class="x-tick" x="408" y="315" text-anchor="middle">7</text>
+<line x1="456" x2="456" y1="28" y2="292"/>
+<text class="x-tick" x="456" y="315" text-anchor="middle">8</text>
+<line x1="504" x2="504" y1="28" y2="292"/>
+<text class="x-tick" x="504" y="315" text-anchor="middle">9</text>
+<line x1="552" x2="552" y1="28" y2="292"/>
+<text class="x-tick" x="552" y="315" text-anchor="middle">10</text>
+<line x1="600" x2="600" y1="28" y2="292"/>
+<text class="x-tick" x="600" y="315" text-anchor="middle">11</text>
+<line x1="72" x2="600" y1="292" y2="292"/>
+<text class="y-tick" x="61" y="292" dominant-baseline="middle" text-anchor="end">-5</text>
+<line x1="72" x2="600" y1="270" y2="270"/>
+<text class="y-tick" x="61" y="270" dominant-baseline="middle" text-anchor="end">-4</text>
+<line x1="72" x2="600" y1="248" y2="248"/>
+<text class="y-tick" x="61" y="248" dominant-baseline="middle" text-anchor="end">-3</text>
+<line x1="72" x2="600" y1="226" y2="226"/>
+<text class="y-tick" x="61" y="226" dominant-baseline="middle" text-anchor="end">-2</text>
+<line x1="72" x2="600" y1="204" y2="204"/>
+<text class="y-tick" x="61" y="204" dominant-baseline="middle" text-anchor="end">-1</text>
+<line x1="72" x2="600" y1="182" y2="182"/>
+<text class="y-tick" x="61" y="182" dominant-baseline="middle" text-anchor="end">0</text>
+<line x1="72" x2="600" y1="160" y2="160"/>
+<text class="y-tick" x="61" y="160" dominant-baseline="middle" text-anchor="end">1</text>
+<line x1="72" x2="600" y1="138" y2="138"/>
+<text class="y-tick" x="61" y="138" dominant-baseline="middle" text-anchor="end">2</text>
+<line x1="72" x2="600" y1="116" y2="116"/>
+<text class="y-tick" x="61" y="116" dominant-baseline="middle" text-anchor="end">3</text>
+<line x1="72" x2="600" y1="94" y2="94"/>
+<text class="y-tick" x="61" y="94" dominant-baseline="middle" text-anchor="end">4</text>
+<line x1="72" x2="600" y1="72" y2="72"/>
+<text class="y-tick" x="61" y="72" dominant-baseline="middle" text-anchor="end">5</text>
+<line x1="72" x2="600" y1="50" y2="50"/>
+<text class="y-tick" x="61" y="50" dominant-baseline="middle" text-anchor="end">6</text>
+<line x1="72" x2="600" y1="28" y2="28"/>
+<text class="y-tick" x="61" y="28" dominant-baseline="middle" text-anchor="end">7</text>
+<line class="axis" x1="72" x2="600" y1="182" y2="182"/>
+<text x="336" y="355" text-anchor="middle">Time (min)</text>
+<text x="15" y="164" transform="rotate(-90 15 164)" text-anchor="middle">Net inflow (L/min)</text>
+<polyline points="72,138 168,50 312,226 456,270 600,138" fill="none" stroke="#086e78" stroke-width="3"/>
+<g fill="#086e78">
+<circle cx="72" cy="138" r="4.2"/>
+<circle cx="168" cy="50" r="4.2"/>
+<circle cx="312" cy="226" r="4.2"/>
+<circle cx="456" cy="270" r="4.2"/>
+<circle cx="600" cy="138" r="4.2"/>
+</g>
+</svg>

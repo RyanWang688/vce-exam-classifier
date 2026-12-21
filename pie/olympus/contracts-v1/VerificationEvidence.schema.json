@@ -1,0 +1,57 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "binding": {
+      "title": "Binding",
+      "type": "string"
+    },
+    "backend": {
+      "title": "Backend",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "PARTIALLY_VERIFIED",
+        "REQUIRES_HUMAN_REVIEW",
+        "MATH_VERIFIED"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "result_sha256": {
+      "title": "Result Sha256",
+      "type": "string"
+    },
+    "independent_credit": {
+      "maximum": 120,
+      "minimum": 0,
+      "title": "Independent Credit",
+      "type": "integer"
+    },
+    "total_marks": {
+      "const": 120,
+      "title": "Total Marks",
+      "type": "integer"
+    },
+    "prediction_hash": {
+      "title": "Prediction Hash",
+      "type": "string"
+    },
+    "assessment_hash": {
+      "title": "Assessment Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "binding",
+    "backend",
+    "status",
+    "result_sha256",
+    "independent_credit",
+    "total_marks",
+    "prediction_hash",
+    "assessment_hash"
+  ],
+  "title": "VerificationEvidence",
+  "type": "object"
+}

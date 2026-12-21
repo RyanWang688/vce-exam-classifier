@@ -1,0 +1,86 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+    },
+    "technology": {
+      "title": "Technology",
+      "type": "boolean"
+    },
+    "marks": {
+      "title": "Marks",
+      "type": "integer"
+    },
+    "reading_minutes": {
+      "const": 15,
+      "title": "Reading Minutes",
+      "type": "integer"
+    },
+    "area_marks": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Area Marks",
+      "type": "object"
+    },
+    "historical_task_range": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "title": "Historical Task Range",
+      "type": "array"
+    },
+    "written_facility_reference": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Written Facility Reference",
+      "type": "array"
+    },
+    "observed_task_types": {
+      "title": "Observed Task Types",
+      "type": "integer"
+    },
+    "target_facility": {
+      "title": "Target Facility",
+      "type": "number"
+    },
+    "cognitive_share": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Cognitive Share",
+      "type": "object"
+    }
+  },
+  "required": [
+    "minutes",
+    "technology",
+    "marks",
+    "reading_minutes",
+    "area_marks",
+    "historical_task_range",
+    "written_facility_reference",
+    "observed_task_types",
+    "target_facility",
+    "cognitive_share"
+  ],
+  "title": "ExamBlueprint",
+  "type": "object"
+}

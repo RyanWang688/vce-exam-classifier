@@ -1,0 +1,87 @@
+# id | independent learning objective | official bullet locator | prerequisite ids | operation | misconception
+function-value|Evaluate a rule at a permitted input|U1.F.1||substitute|Confuse the input with the output
+function-domain|Determine the permitted inputs to a function|U1.F.1|function-value|restrict|Treat every formula as unrestricted
+function-range|Determine attained outputs on a specified domain|U1.F.1|function-value function-domain|bound|Report the domain as the range
+graph-read|Read interval, intercept and trend information from a graph|U1.F.2|function-value|interpret|Read across the wrong axis
+power-graph|Predict the shape and symmetry of a power curve|U1.F.3|graph-read|compare|Confuse odd and even powers
+quadratic-vertex|Locate and interpret the vertex of a quadratic|U1.F.4|graph-read power-graph|complete square|Invert the sign of the horizontal displacement
+cubic-graph|Relate cubic turning behaviour and intercepts to a sketch|U1.F.4|graph-read power-graph|sketch|Assume every cubic has two turning points
+algebra-expand|Expand products and collect like terms|U1.A.2|function-value|expand|Drop the cross term
+factor-polynomial|Factor a polynomial to expose its zeros|U1.A.6|algebra-expand|factor|Confuse root sum with root product
+solve-quadratic|Find every real quadratic solution with justification|U1.A.7|factor-polynomial|solve|Drop a root by taking a single square-root branch
+linear-system|Solve a pair of linear equations and interpret the intersection|U1.A.8|algebra-expand graph-read|eliminate|Apply elimination to only one side
+parameter-fit|Find a function parameter from observable constraints|U1.A.4|function-value linear-system|infer|Treat a fitted parameter as independent of conditions
+graph-translate|Predict the image of a graph under a translation|U1.A.5|function-value graph-read|transform|Reverse the sign of a horizontal shift
+graph-rescale|Predict changes in coordinates under dilations and reflections|U1.A.5|graph-translate power-graph|transform|Apply output scaling to the input
+secant-rate|Calculate an average rate with correct units|U1.C.1|function-value graph-read|difference quotient|Omit the input difference
+tangent-rate|Interpret tangent gradient as instantaneous change|U1.C.3|secant-rate|limit|Read the ordinate as the rate
+sample-space|Define outcomes and events for an experiment|U1.P.1||enumerate|Assume outcomes have equal weight without justification
+simulation|Design an experiment that estimates an event probability|U1.P.2|sample-space|simulate|Treat a relative frequency as exact probability
+count-product|Count choices using the product principle|U1.P.3|sample-space|count|Add counts for successive choices
+count-combinations|Count selections with order ignored|U1.P.4|count-product|count|Count ordered arrangements for an unordered selection
+radians|Relate a central angle in radians to arc length|U2.F.1|graph-read|convert|Use degrees in the arc length formula
+exact-trig|Obtain exact circular function values from the unit circle|U2.F.3|radians|evaluate|Choose the wrong sign in a quadrant
+trig-symmetry|Use periodicity and symmetries to transfer circular values|U2.F.4|exact-trig graph-read|transform|Apply a period shift as a reflection
+trig-graph|Read amplitude, period and centre line from a circular rule|U2.F.5|radians graph-rescale|interpret|Use angular frequency as period
+trig-model|Fit a periodic model to stated features|U2.F.6|trig-graph parameter-fit|model|Use the total height as amplitude
+exp-graph|Identify intercept, asymptote and monotonicity of an exponential|U2.F.7|graph-rescale function-range|interpret|Treat all bases as growing
+log-graph|Determine domain and asymptote of a logarithmic rule|U2.F.8|exp-graph function-domain|restrict|Allow a non-positive argument
+exp-model|Infer growth or decay parameters from observed values|U2.F.9|exp-graph parameter-fit|model|Confuse growth factor and growth rate
+trig-equation|Find all circular equation solutions in a specified interval|U2.A.1|trig-symmetry function-domain|solve|Stop at the principal answer
+log-laws|Transform powers and logarithms with valid argument restrictions|U2.A.2|log-graph algebra-expand|simplify|Distribute a logarithm across a sum
+newton-iteration|Perform Newton iteration and explain dependence on initial value|U2.A.3|solve-quadratic tangent-rate|iterate|Use the previous gradient at every step
+derivative-limit|Interpret and use the limit definition of derivative|U2.C.1|secant-rate tangent-rate|take limit|Set the increment to zero before simplifying
+central-difference|Estimate a tangent gradient with symmetric samples|U2.C.2|secant-rate derivative-limit|approximate|Use the one-sided spacing in the denominator
+power-rule|Differentiate a polynomial term by term|U2.C.4|algebra-expand derivative-limit|differentiate|Retain the original exponent
+stationary-points|Locate stationary points and classify via sign change|U2.C.5|power-rule solve-quadratic|solve and classify|Treat a zero derivative as sufficient for an extremum
+anti-power|Find a polynomial antiderivative including the arbitrary constant|U2.C.6|power-rule|integrate|Omit the constant of integration
+initial-value|Find a specific antiderivative from an initial value|U2.C.6|anti-power function-value|recover function|Set the integration constant to zero
+event-union|Compute the probability of a union from overlap evidence|U2.P.2|sample-space|combine|Count the overlap twice
+conditional-event|Compute conditional probability in the reduced sample space|U2.P.3|sample-space event-union|condition|Divide by the wrong event probability
+total-probability|Weight conditional probabilities across a partition|U2.P.4|conditional-event|combine|Average conditionals without population weights
+independence|Determine whether two events are independent|U2.P.5|conditional-event event-union|test equality|Confuse independence and disjointness
+replacement|Compare selections with and without replacement|U2.P.6|independence simulation|model|Keep the same denominator without replacement
+polynomial-roots|Recover the zeros of a higher-degree polynomial|U34.A.1|factor-polynomial solve-quadratic|solve|Ignore repeated roots when classifying crossings
+inverse-function|Determine an inverse with its appropriate domain|U34.A.2|function-domain function-range|invert|Use both inverse branches for a restricted function
+composition|Compose functions in order with valid input domains|U34.A.3|function-domain function-value|compose|Reverse the order of composition
+equation-on-domain|Find a complete solution set on a restricted domain|U34.A.4|solve-quadratic function-domain|restrict solution|Include a root outside the interval
+parameter-case|Determine how root count changes with a parameter|U34.A.5|quadratic-vertex polynomial-roots|classify|Miss the repeated-root boundary
+system-case|Distinguish unique, empty and infinite linear-system solutions|U34.A.6|linear-system parameter-fit|classify|Divide by a parameter that can be zero
+graph-combination|Predict features of sums, products and compositions of graphs|U34.F.5|composition graph-rescale|combine|Combine inputs instead of output values
+derivative-graph|Infer derivative sign from a function graph|U34.C.1|graph-read tangent-rate|translate representation|Infer the slope sign from the y-coordinate sign
+transcendental-derivative|Differentiate elementary exponential, circular and logarithmic rules|U34.C.2|power-rule exp-graph exact-trig|differentiate|Differentiate an exponential as a power
+chain-rule|Differentiate a composition including the inner factor|U34.C.3|power-rule composition|differentiate|Omit the inner derivative
+product-rule|Differentiate a product using both contributions|U34.C.3|power-rule algebra-expand|differentiate|Multiply the two individual derivatives
+quotient-rule|Differentiate a quotient on its original domain|U34.C.3|product-rule function-domain|differentiate|Drop the denominator square
+tangent-line|Construct a tangent using its point and slope|U34.C.4|power-rule tangent-rate|construct line|Use the gradient as the intercept
+closed-extremum|Compare stationary values with endpoints on a closed interval|U34.C.5|stationary-points function-range|optimise|Ignore endpoints
+definite-integral|Evaluate signed accumulation using an antiderivative|U34.C.8|anti-power function-value|integrate|Reverse the order of bounds
+area-between|Find geometric area including required breakpoints|U34.C.10|definite-integral equation-on-domain|split and integrate|Allow signed pieces to cancel
+random-variable|Map outcomes to numerical values and their probabilities|U34.P.1|sample-space|map outcomes|Treat the number of distinct values as the number of outcomes
+discrete-mean|Calculate a probability-weighted expectation|U34.P.4|random-variable function-value|weight outcomes|Use an unweighted mean
+bernoulli-trials|Recognise independent repeated trials with constant success probability|U34.P.5|independence random-variable|check model|Assume constant probability implies independence
+binomial-event|Translate discrete count wording and evaluate its probability|U34.P.7|bernoulli-trials count-combinations|sum probabilities|Confuse a cumulative event with a point event
+density-normalise|Find a density constant using total probability one|U34.P.9|definite-integral random-variable|normalise|Set the height of a density to one
+continuous-event|Determine interval probability by integrating a density|U34.P.14|density-normalise conditional-event|integrate|Identify density height with probability
+normal-standardise|Translate an interval to a standard normal scale|U34.P.12|continuous-event function-value|standardise|Divide by variance instead of standard deviation
+sample-proportion|Distinguish the random sample proportion from its population parameter|U34.P.18|bernoulli-trials discrete-mean|scale counts|Treat the population proportion as varying by sample
+proportion-interval|Interpret a large-sample confidence interval for a population proportion|U34.P.22|sample-proportion normal-standardise|estimate|Assign a frequentist probability to the fixed parameter
+# Authored parallel, progression and transfer edges
+@function-domain|parallel|function-range
+@quadratic-vertex|progression|parameter-case
+@linear-system|transfer|tangent-line
+@trig-graph|parallel|exp-graph
+@exp-graph|parallel|log-graph
+@simulation|parallel|sample-proportion
+@log-laws|transfer|exp-model
+@parameter-fit|transfer|initial-value
+@conditional-event|transfer|continuous-event
+@total-probability|transfer|binomial-event
+@inverse-function|parallel|composition
+@product-rule|parallel|chain-rule
+@closed-extremum|transfer|area-between
+@discrete-mean|parallel|density-normalise
+@stationary-points|transfer|quadratic-vertex
+@central-difference|transfer|derivative-graph
+@function-range|transfer|graph-combination
+@count-combinations|transfer|replacement

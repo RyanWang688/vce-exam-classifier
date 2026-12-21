@@ -1,0 +1,442 @@
+{
+  "J01": {
+    "mechanism": {
+      "knowledge": "离散概率、期望和二项模型",
+      "micro_skill": "匹配区间频率与价格",
+      "objects_constraints": "分类时间、概率和可见价格",
+      "context_role": "计费规则定义随机变量",
+      "visual_role": "A",
+      "reasoning": "文字频率→累加事件，合并表格价格→期望；重复抽取→计数",
+      "subpart_dependencies": "各问重用类别；独立近似来自抽样语境",
+      "scoring_evidence": "正确事件、概率加权、二项概率",
+      "misconceptions": "用平均票价代替加权期望",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "并合图表与文字两个分布维度",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV local review"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J01 private source packet"
+      },
+      "formula": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J01 private source packet"
+      },
+      "conditions": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J01 private source packet"
+      },
+      "figure": {
+        "value": "UNKNOWN",
+        "tier": "SOURCE_CHECK",
+        "reference": "J01 private source packet"
+      },
+      "parts": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J01 private source packet"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J01 private source packet"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J01 private source packet"
+      }
+    }
+  },
+  "J02": {
+    "mechanism": {
+      "knowledge": "参数化离散分布",
+      "micro_skill": "由非负性与归一性反推参数",
+      "objects_constraints": "参数约束、分布表与选定分支",
+      "context_role": "无情景依赖",
+      "visual_role": "A",
+      "reasoning": "质量和为一→方程多解→题面固定支→计算矩与事件",
+      "subpart_dependencies": "第一问解集合；后问主动指定参数",
+      "scoring_evidence": "条件充分、两根及所选分布的数值",
+      "misconceptions": "遗漏第二个可行参数；混淆期望与概率",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "先反求参数再计算新的量",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV local review"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J02 private source packet"
+      },
+      "formula": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J02 private source packet"
+      },
+      "conditions": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J02 private source packet"
+      },
+      "figure": {
+        "value": "UNKNOWN",
+        "tier": "SOURCE_CHECK",
+        "reference": "J02 private source packet"
+      },
+      "parts": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J02 private source packet"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J02 private source packet"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J02 private source packet"
+      }
+    }
+  },
+  "J03": {
+    "mechanism": {
+      "knowledge": "三次多项式与根的重数",
+      "micro_skill": "用因式重数判断图形与符号",
+      "objects_constraints": "已验证根、平方因子和线性相乘",
+      "context_role": "无情景依赖",
+      "visual_role": "C",
+      "reasoning": "验根→因式化→作答截点→三重根与符号",
+      "subpart_dependencies": "分解支撑截距及相乘，“平方→三重”需转移",
+      "scoring_evidence": "根及重数、开放或闭合集合",
+      "misconceptions": "误把接触点当穿越点，遗漏零值边界",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "根的阶次控制曲线行为与符号",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV local review"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J03 private source packet"
+      },
+      "formula": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J03 private source packet"
+      },
+      "conditions": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J03 private source packet"
+      },
+      "figure": {
+        "value": "UNKNOWN",
+        "tier": "SOURCE_CHECK",
+        "reference": "J03 private source packet"
+      },
+      "parts": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J03 private source packet"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J03 private source packet"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J03 private source packet"
+      }
+    }
+  },
+  "J04": {
+    "mechanism": {
+      "knowledge": "离散概率图与期望",
+      "micro_skill": "从高度读取权重并比较加权重心",
+      "objects_constraints": "多张概率质量图、比较准则",
+      "context_role": "无情景依赖",
+      "visual_role": "A",
+      "reasoning": "读曲线标记→求各均值→匹配成对结果",
+      "subpart_dependencies": "单题",
+      "scoring_evidence": "精确加权后选均值相等的组合",
+      "misconceptions": "以众数或对称外形代替均值",
+      "distractors": "相似形状与共同众数可能干扰，具体设计意图 UNKNOWN",
+      "transfer": "同一统计目标在多图间辨别",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV local review"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J04 private source packet"
+      },
+      "formula": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J04 private source packet"
+      },
+      "conditions": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J04 private source packet"
+      },
+      "figure": {
+        "value": "UNKNOWN",
+        "tier": "SOURCE_CHECK",
+        "reference": "J04 private source packet"
+      },
+      "parts": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J04 private source packet"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J04 private source packet"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J04 private source packet"
+      }
+    }
+  },
+  "J05": {
+    "mechanism": {
+      "knowledge": "三角函数变换与拐点",
+      "micro_skill": "区分中心线和相位并处理周期族",
+      "objects_constraints": "切线函数变换、周期与拐点类",
+      "context_role": "无情景依赖",
+      "visual_role": "E",
+      "reasoning": "基础函数拐点族→相移→纵向平移",
+      "subpart_dependencies": "单题",
+      "scoring_evidence": "正确方向、中心线和周期族",
+      "misconceptions": "移相符号错误，纵移反号",
+      "distractors": "误用相位与中心线可以产生其他候选，具体设计意图 UNKNOWN",
+      "transfer": "由周期图像关系生成解析坐标族",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV local review"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J05 private source packet"
+      },
+      "formula": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J05 private source packet"
+      },
+      "conditions": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J05 private source packet"
+      },
+      "figure": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J05 private source packet"
+      },
+      "parts": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J05 private source packet"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J05 private source packet"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J05 private source packet"
+      }
+    }
+  },
+  "J06": {
+    "mechanism": {
+      "knowledge": "函数图像、逆映射、复合与微分",
+      "micro_skill": "把图上单调段和驻点映成输入集合",
+      "objects_constraints": "无解析式的函数、已知内函数、受限域",
+      "context_role": "无情景依赖",
+      "visual_role": "A",
+      "reasoning": "水平线计数→反射与逆域→内函数值域→双来源驻点",
+      "subpart_dependencies": "反复读同一图；早期定义域验证供后续复合极值和导数",
+      "scoring_evidence": "不同单调区段、逆域和两类驻点均有证据",
+      "misconceptions": "仅找内函数驻点，忽略外函数驻点原像",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "图像外函数与代数内函数的双向转换",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV local review"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J06 private source packet"
+      },
+      "formula": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J06 private source packet"
+      },
+      "conditions": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J06 private source packet"
+      },
+      "figure": {
+        "value": "UNKNOWN",
+        "tier": "SOURCE_CHECK",
+        "reference": "J06 private source packet"
+      },
+      "parts": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J06 private source packet"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J06 private source packet"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J06 private source packet"
+      }
+    }
+  },
+  "J07": {
+    "mechanism": {
+      "knowledge": "指数、切线与数值迭代",
+      "micro_skill": "用零导数约束识别不合格迭代输入",
+      "objects_constraints": "指数模型、原点切线、迭代及变参数",
+      "context_role": "无情景依赖",
+      "visual_role": "C",
+      "reasoning": "导数→参数化切线→数值求约束；另一规则检查形状与 Newton",
+      "subpart_dependencies": "切线表达支撑原点约束；迭代与曲线导数有关",
+      "scoring_evidence": "约束方程、迭代值与分母未定义的解释",
+      "misconceptions": "把割线当切线；给 Newton 零导数的起点",
+      "distractors": "NOT_APPLICABLE",
+      "transfer": "逐步披露用途，再从导数反求有效参数",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV local review"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J07 private source packet"
+      },
+      "formula": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J07 private source packet"
+      },
+      "conditions": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J07 private source packet"
+      },
+      "figure": {
+        "value": "UNKNOWN",
+        "tier": "SOURCE_CHECK",
+        "reference": "J07 private source packet"
+      },
+      "parts": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J07 private source packet"
+      },
+      "marks": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J07 private source packet"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J07 private source packet"
+      }
+    }
+  },
+  "J08": {
+    "mechanism": {
+      "knowledge": "连续密度、混合抽样、二项概率和统计推断",
+      "micro_skill": "从个体转移到群组及样本统计量",
+      "objects_constraints": "有界密度、重量阈值、随机样本计数与独立假设",
+      "context_role": "现实定义改变随机变量及条件总体",
+      "visual_role": "C",
+      "reasoning": "积分求个体概率→混合分布→二项样本比例→置信区间宽度",
+      "subpart_dependencies": "后题给替代近似参数以控制误差传播；最终比较区间宽度",
+      "scoring_evidence": "随机单位、区分矩和条件事件、完整抽样约束",
+      "misconceptions": "混淆每件与每人；不当正态近似；把比例区间当样本区间",
+      "distractors": "NOT_APPLICABLE",
+      "tier": "RESEARCH_JUDGMENT",
+      "visual_tier": "SOURCE_CHECK",
+      "origin": "ORACLE IV local review",
+      "transfer": "从连续风险到抽样推断且显式锁定供后续的值"
+    },
+    "fidelity": {
+      "statement": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J08 private source packet"
+      },
+      "formula": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J08 private source packet"
+      },
+      "conditions": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J08 private source packet"
+      },
+      "figure": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J08 private source packet"
+      },
+      "parts": {
+        "value": "MISMATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J08 private source packet"
+      },
+      "marks": {
+        "value": "UNKNOWN",
+        "tier": "SOURCE_CHECK",
+        "reference": "J08 private source packet"
+      },
+      "label": {
+        "value": "MATCH",
+        "tier": "SOURCE_CHECK",
+        "reference": "J08 private source packet"
+      }
+    }
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "$defs": {
+    "StudentPartInput": {
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "marks": {
+          "exclusiveMinimum": 0,
+          "title": "Marks",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "uses": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Uses",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "text",
+        "marks"
+      ],
+      "title": "StudentPartInput",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "VisualEvidenceInput": {
+      "properties": {
+        "asymptotes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Asymptotes",
+          "type": "array"
+        },
+        "claimed_y_intercept": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Claimed Y Intercept"
+        },
+        "figure_id": {
+          "title": "Figure Id",
+          "type": "string"
+        },
+        "kind": {
+          "default": "curve",
+          "title": "Kind",
+          "type": "string"
+        },
+        "labels": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Labels",
+          "type": "array"
+        },
+        "scale_status": {
+          "default": "unknown",
+          "enum": [
+            "to_scale",
+            "not_to_scale",
+            "unknown"
+          ],
+          "title": "Scale Status",
+          "type": "string"
+        },
+        "trace_points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Trace Points",
+          "type": "array"
+        },
+        "x_label": {
+          "default": "x",
+          "title": "X Label",
+          "type": "string"
+        },
+        "y_label": {
+          "default": "y",
+          "title": "Y Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "figure_id"
+      ],
+      "title": "VisualEvidenceInput",
+      "type": "object",
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "contract_version": {
+      "default": "student-problem-input/v2",
+      "title": "Contract Version",
+      "type": "string",
+      "const": "student-problem-input/v2"
+    },
+    "exam_instructions": {
+      "default": "",
+      "title": "Exam Instructions",
+      "type": "string"
+    },
+    "marks": {
+      "exclusiveMinimum": 0,
+      "title": "Marks",
+      "type": "integer"
+    },
+    "mathematical_expressions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Mathematical Expressions",
+      "type": "array"
+    },
+    "options": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Options",
+      "type": "array"
+    },
+    "problem_id": {
+      "title": "Problem Id",
+      "type": "string"
+    },
+    "question_context": {
+      "default": "",
+      "title": "Question Context",
+      "type": "string"
+    },
+    "question_parts": {
+      "items": {
+        "$ref": "#/$defs/StudentPartInput"
+      },
+      "title": "Question Parts",
+      "type": "array"
+    },
+    "student_stem": {
+      "title": "Student Stem",
+      "type": "string"
+    },
+    "visual_evidence": {
+      "items": {
+        "$ref": "#/$defs/VisualEvidenceInput"
+      },
+      "title": "Visual Evidence",
+      "type": "array"
+    }
+  },
+  "required": [
+    "problem_id",
+    "student_stem",
+    "marks"
+  ],
+  "title": "SeparatedStudentProblem",
+  "type": "object",
+  "additionalProperties": false
+}

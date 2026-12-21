@@ -1,0 +1,46 @@
+{
+  "batch": {
+    "requests": 128,
+    "constructed": 128,
+    "understood": 128,
+    "solved": 128,
+    "MATH_VERIFIED": 128
+  },
+  "failure_reasons": {},
+  "adversarial_A1": {
+    "REJECTED": 20,
+    "number/REJECTED": 4,
+    "number, same answer/REJECTED": 1,
+    "ABSTAINED": 10,
+    "omission/ABSTAINED": 5,
+    "domain/REJECTED": 5,
+    "probability boundary/REJECTED": 5,
+    "unit/REJECTED": 4,
+    "unit/ABSTAINED": 1,
+    "multipart/ABSTAINED": 4,
+    "multipart/REJECTED": 1
+  },
+  "curriculum_skills": 67,
+  "curriculum_relationships": 133,
+  "official_locators": 284,
+  "legacy_targets": 3,
+  "new_targets": 25,
+  "union_requests": 26,
+  "operation_construction_pairs": 32,
+  "structural_classes": 27,
+  "constrained_requests": 25,
+  "objective_only_constraint_matches": 22,
+  "graph_constraint_matches": 25,
+  "provisional_demand_levels": {
+    "2": 36,
+    "4": 24,
+    "3": 52,
+    "1": 8,
+    "6": 4,
+    "5": 4
+  },
+  "mechanism_seeds": 55,
+  "active_mechanisms": 13,
+  "non_equivalent_wrong_paths": 54,
+  "production_delivered": 0
+}

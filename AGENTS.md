@@ -107,3 +107,11 @@
 - 严格区分 **已实现 / 离线确定性验证 / 模拟验证 / 独立真实语料验证 / Unverified（真实验证未执行）**，不得将模拟结果包装为生产验收通过。
 - **Local-First & 配额治理**：外部 AI 属于稀缺认知资源，能由确定性数学引擎、VCAA 知识库、结构化记忆与本地 RAG 完成的工作禁止消耗外部 API；未经明确授权不得调用付费或受限免费额度 API。
 - 明确区分持久化结构化记忆、检索增强（RAG）、参数化符号合成与真实模型权重训练；严格执行解析质量门禁与盲测隔离，并保持与主解析引擎的稳定数据契约对接。
+
+## VCE shared corpus · CC1 · ATHENA
+
+(Applies only inside the ATHENA author worktree. The unified branch `feature/olympus-unified-adaptive-platform` is maintained by Claude under the TITAN corpus role; roles are never borrowed across engines.)
+
+Only for RyanWang688/vce-exam-classifier on feature/pedagogical-intelligence-engine. For VCE corpus tasks read D:\workshop\vce-central\bin\CONTRACT.md first. From the project run D:\workshop\vce-central\bin\corpus.cmd ATHENA status and use that role only. The tracked fallback instructions are tools/central_corpus/CONTRACT.md. Use only verified authorised Dev objects. Never bypass the gateway, open sealed material or answer keys, upload protected content, or change frozen assets. Independent evaluation must be isolated from all corpus retrieval. If unavailable or mismatched, fail closed. Production HOLD.
+
+Automation must use D:\workshop\vce-corpus.cmd for reliable exit codes, with the same assigned role and arguments. The original bin\corpus.cmd status is for interactive discovery only. Require valid JSON with the expected role and version. On any failure stop.

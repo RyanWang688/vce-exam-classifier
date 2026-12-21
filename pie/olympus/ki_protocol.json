@@ -1,0 +1,22 @@
+{
+  "version": "olympus-ki/1",
+  "titan": "c0a6d3e1ebc04c6b339612ffa1946b33e23f4a43",
+  "data": "tki-227416690a928238",
+  "legacy": "70d51c50acfbb033138c45a09f71b58deb674846",
+  "A": "Archived 8b9f456 editions; no KI in generation. Rescore with identical classifier and solver.",
+  "B": "Same MM 2026 rates request, KI official sd2023 priors and compositional planning.",
+  "C": "B with one change: reduce exam 2 figure mark share toward half. Same seed, budgets, domains and grading.",
+  "seeds": [
+    401,
+    479,
+    523
+  ],
+  "marks": [
+    40,
+    20,
+    60
+  ],
+  "test": "Per exam pair B must reduce BOTH outside_count and area L1 versus A. C must reduce figure share on exam 2 with all other metrics in range. Report ties and every failure. Compare all items with KI, not just successful proofs. Internal development only.",
+  "repeat": "Compare subsequent papers against earlier in-arm papers on area, task family, marks, visual role, dependency edges and operation; no coefficient or word identity. Compare legacy family key separately. No originality clearance by absence of matches.",
+  "gate": "HOLD. Independently solved marks require frozen anonymous answer, confirmed reconstruction, explicit mapping, valid proof and final key or rubric match. No inferred method marks."
+}

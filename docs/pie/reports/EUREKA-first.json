@@ -1,0 +1,140 @@
+{
+  "seconds": 5.292,
+  "grammar_size": 785,
+  "counts": {
+    "rejected": 12
+  },
+  "first": 4,
+  "bounded": 10,
+  "rows": [
+    {
+      "goal": "position",
+      "extra": [],
+      "seed": 0,
+      "first_harmonic": true,
+      "small_patch": true,
+      "status": "rejected",
+      "reason": "Different printed model"
+    },
+    {
+      "goal": "position",
+      "extra": [
+        "velocity"
+      ],
+      "seed": 1,
+      "first_harmonic": true,
+      "small_patch": true,
+      "status": "rejected",
+      "reason": "Different printed model"
+    },
+    {
+      "goal": "position",
+      "extra": [
+        "mean"
+      ],
+      "seed": 2,
+      "first_harmonic": false,
+      "small_patch": false,
+      "status": "rejected",
+      "reason": "Different printed model"
+    },
+    {
+      "goal": "position",
+      "extra": [
+        "velocity",
+        "mean"
+      ],
+      "seed": 3,
+      "first_harmonic": false,
+      "small_patch": false,
+      "status": "rejected",
+      "reason": "Different printed model"
+    },
+    {
+      "goal": "velocity",
+      "extra": [],
+      "seed": 4,
+      "first_harmonic": false,
+      "small_patch": true,
+      "status": "rejected",
+      "reason": "Different printed model"
+    },
+    {
+      "goal": "velocity",
+      "extra": [
+        "position"
+      ],
+      "seed": 5,
+      "first_harmonic": false,
+      "small_patch": true,
+      "status": "rejected",
+      "reason": "Different printed model"
+    },
+    {
+      "goal": "velocity",
+      "extra": [
+        "mean"
+      ],
+      "seed": 6,
+      "first_harmonic": false,
+      "small_patch": true,
+      "status": "rejected",
+      "reason": "Different printed model"
+    },
+    {
+      "goal": "velocity",
+      "extra": [
+        "position",
+        "mean"
+      ],
+      "seed": 7,
+      "first_harmonic": false,
+      "small_patch": true,
+      "status": "rejected",
+      "reason": "Different printed model"
+    },
+    {
+      "goal": "mean",
+      "extra": [],
+      "seed": 8,
+      "first_harmonic": true,
+      "small_patch": true,
+      "status": "rejected",
+      "reason": "Different printed model"
+    },
+    {
+      "goal": "mean",
+      "extra": [
+        "position"
+      ],
+      "seed": 9,
+      "first_harmonic": false,
+      "small_patch": true,
+      "status": "rejected",
+      "reason": "Different printed model"
+    },
+    {
+      "goal": "mean",
+      "extra": [
+        "velocity"
+      ],
+      "seed": 10,
+      "first_harmonic": true,
+      "small_patch": true,
+      "status": "rejected",
+      "reason": "Different printed model"
+    },
+    {
+      "goal": "mean",
+      "extra": [
+        "position",
+        "velocity"
+      ],
+      "seed": 11,
+      "first_harmonic": false,
+      "small_patch": true,
+      "status": "rejected",
+      "reason": "Different printed model"
+    }
+  ]
+}

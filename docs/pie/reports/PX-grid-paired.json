@@ -1,0 +1,766 @@
+{
+  "counts": {
+    "checked": 40,
+    "abstain": 8
+  },
+  "totals": {
+    "rejected": 40,
+    "other": 40,
+    "after_update": 40,
+    "credible": 40
+  },
+  "rows": [
+    {
+      "id": 1,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 2,
+      "credible": [
+        [
+          1,
+          1,
+          6
+        ],
+        [
+          3,
+          2,
+          3
+        ]
+      ],
+      "sha256": "d9ddb5ead52aaa5e941016804dc69c185cca24b6db700f80a77c26a301415d86",
+      "drops": 5
+    },
+    {
+      "id": 2,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 2,
+      "credible": [
+        [
+          1,
+          1,
+          6
+        ],
+        [
+          3,
+          2,
+          3
+        ]
+      ],
+      "sha256": "97729cbc502ea25a349cea8ac5eed99084d7d937f745b2766855b76b010c6c02",
+      "drops": 5
+    },
+    {
+      "id": 3,
+      "state": "checked",
+      "rejected": true,
+      "other": 4,
+      "after_update": 1,
+      "credible": [
+        [
+          5,
+          2,
+          1
+        ]
+      ],
+      "sha256": "e5b75da6e151e5a94a9e104c100b2d7e4c5f69eee92e711552ac5e9c3f59bb52",
+      "drops": 5
+    },
+    {
+      "id": 4,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 1,
+      "credible": [
+        [
+          4,
+          3,
+          3
+        ]
+      ],
+      "sha256": "6436d004543e6564d45d4ea00a6afe44ead51c74d495e81d941a688f2731faa2",
+      "drops": 5
+    },
+    {
+      "id": 5,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 1,
+      "credible": [
+        [
+          4,
+          3,
+          3
+        ]
+      ],
+      "sha256": "29c82ca6fda47db5716aa4c863e475cde3748c0eafffadcdf3846117d4cea011",
+      "drops": 5
+    },
+    {
+      "id": 6,
+      "state": "checked",
+      "rejected": true,
+      "other": 2,
+      "after_update": 1,
+      "credible": [
+        [
+          3,
+          6,
+          1
+        ]
+      ],
+      "sha256": "cc74363c9a339264c4a5e105d884a023264b750fa37a1186fb82ddb13e8c31e5",
+      "drops": 5
+    },
+    {
+      "id": 7,
+      "state": "checked",
+      "rejected": true,
+      "other": 6,
+      "after_update": 2,
+      "credible": [
+        [
+          2,
+          1,
+          9
+        ],
+        [
+          2,
+          9,
+          1
+        ]
+      ],
+      "sha256": "c8ec1b496c3adb4a3070b76ec0aaa68efb99dd45be99c5c75f2a7b9a2b8a0b99",
+      "drops": 5
+    },
+    {
+      "id": 8,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 1,
+      "credible": [
+        [
+          3,
+          3,
+          6
+        ]
+      ],
+      "sha256": "cc3c0084ae36f0c2ee9766a946330b21cddd0873bf29c18e733b439ddacf3a0e",
+      "drops": 5
+    },
+    {
+      "id": 9,
+      "state": "checked",
+      "rejected": true,
+      "other": 2,
+      "after_update": 1,
+      "credible": [
+        [
+          7,
+          4,
+          1
+        ]
+      ],
+      "sha256": "daebde4152bc0c656615673ea0958cae81cdcbcc7533844c526fff3bd6d90620",
+      "drops": 5
+    },
+    {
+      "id": 10,
+      "state": "checked",
+      "rejected": true,
+      "other": 7,
+      "after_update": 1,
+      "credible": [
+        [
+          7,
+          6,
+          1
+        ]
+      ],
+      "sha256": "82cb3a3b5be672bc272bae07a963b331e242d1630ac2cca9709275e2ed085322",
+      "drops": 5
+    },
+    {
+      "id": 11,
+      "state": "checked",
+      "rejected": true,
+      "other": 7,
+      "after_update": 1,
+      "credible": [
+        [
+          7,
+          6,
+          1
+        ]
+      ],
+      "sha256": "326813207185b9054407e3daf6580f8b25dc47b4499d28ea160c05f5bd8646e6",
+      "drops": 5
+    },
+    {
+      "id": 12,
+      "state": "checked",
+      "rejected": true,
+      "other": 5,
+      "after_update": 2,
+      "credible": [
+        [
+          3,
+          2,
+          9
+        ],
+        [
+          3,
+          10,
+          1
+        ]
+      ],
+      "sha256": "fbbb96a0df4dcc5c996bb3834aa1c8a20fbc7dbc0929b0b4dd22c508dbd81687",
+      "drops": 5
+    },
+    {
+      "id": 13,
+      "state": "checked",
+      "rejected": true,
+      "other": 10,
+      "after_update": 2,
+      "credible": [
+        [
+          2,
+          1,
+          5
+        ],
+        [
+          2,
+          3,
+          3
+        ]
+      ],
+      "sha256": "dd09b62829c86112366375fe7be51fa62f7865fa44e0990732ef81ca7f73e5e2",
+      "drops": 5
+    },
+    {
+      "id": 14,
+      "state": "checked",
+      "rejected": true,
+      "other": 4,
+      "after_update": 2,
+      "credible": [
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          5,
+          1,
+          2
+        ]
+      ],
+      "sha256": "c5d1ddc68b6a739c4809937e37e763105438291fd2a44c986dd6f48f9b8da373",
+      "drops": 5
+    },
+    {
+      "id": 15,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 2,
+      "credible": [
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          5,
+          1,
+          2
+        ]
+      ],
+      "sha256": "6abde2dcfac8d0a6b8285dc725059ee08007f1f8cc619308be5ae85a45486dff",
+      "drops": 5
+    },
+    {
+      "id": 16,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 1,
+      "credible": [
+        [
+          4,
+          3,
+          3
+        ]
+      ],
+      "sha256": "f9863cf5aa723e0bdff5235f70ad6887aa0e70057e882f7a3d9f6011ac53b2e8",
+      "drops": 5
+    },
+    {
+      "id": 17,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 1,
+      "credible": [
+        [
+          4,
+          3,
+          3
+        ]
+      ],
+      "sha256": "c7b38f5c3683a23188006cc4d8008fc819236665315aba9bf4cf34f894e18a49",
+      "drops": 5
+    },
+    {
+      "id": 18,
+      "state": "checked",
+      "rejected": true,
+      "other": 2,
+      "after_update": 1,
+      "credible": [
+        [
+          7,
+          1,
+          2
+        ]
+      ],
+      "sha256": "f5ed54f6d3269a430c91c329f43312d228a642edf6a4eb6898907f9bb98a64ef",
+      "drops": 5
+    },
+    {
+      "id": 19,
+      "state": "checked",
+      "rejected": true,
+      "other": 6,
+      "after_update": 2,
+      "credible": [
+        [
+          2,
+          1,
+          9
+        ],
+        [
+          2,
+          9,
+          1
+        ]
+      ],
+      "sha256": "821a3e34b038ccd0903b084f2bc0f773c2b9575400ca7e19c767d327fbc7f681",
+      "drops": 5
+    },
+    {
+      "id": 20,
+      "state": "checked",
+      "rejected": true,
+      "other": 6,
+      "after_update": 2,
+      "credible": [
+        [
+          2,
+          1,
+          9
+        ],
+        [
+          2,
+          9,
+          1
+        ]
+      ],
+      "sha256": "a7744555c3207cb553239a59eb5fb21311a3a8660981fee52035791a332daa8e",
+      "drops": 5
+    },
+    {
+      "id": 21,
+      "state": "checked",
+      "rejected": true,
+      "other": 4,
+      "after_update": 2,
+      "credible": [
+        [
+          3,
+          6,
+          3
+        ],
+        [
+          8,
+          1,
+          3
+        ]
+      ],
+      "sha256": "19da815343974afc493e3ee0c1772b8989e0363c7dc0823cb3ddcdc5a14ef7e4",
+      "drops": 5
+    },
+    {
+      "id": 22,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 1,
+      "credible": [
+        [
+          6,
+          4,
+          4
+        ]
+      ],
+      "sha256": "472c521ab4d2e142af556bee2823d3cf3249b971135ccd82399784be20d6a662",
+      "drops": 5
+    },
+    {
+      "id": 23,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 1,
+      "credible": [
+        [
+          6,
+          4,
+          4
+        ]
+      ],
+      "sha256": "8ed2ddb7970daaf77903f5b69d83b8d5841be868892d5d5497378bb12c989248",
+      "drops": 5
+    },
+    {
+      "id": 24,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 1,
+      "credible": [
+        [
+          10,
+          1,
+          3
+        ]
+      ],
+      "sha256": "a1516e480e912bdf31bc58340699085df57255cc3edf4130983ebdcd7b1fe17a",
+      "drops": 5
+    },
+    {
+      "id": 25,
+      "state": "abstain"
+    },
+    {
+      "id": 26,
+      "state": "abstain"
+    },
+    {
+      "id": 27,
+      "state": "abstain"
+    },
+    {
+      "id": 28,
+      "state": "checked",
+      "rejected": true,
+      "other": 5,
+      "after_update": 1,
+      "credible": [
+        [
+          7,
+          1,
+          2
+        ]
+      ],
+      "sha256": "c2cfb01d8cf2b20a6a7b2a2328bddde80725702d36e8bf0d935049cc9d1f7ed9",
+      "drops": 5
+    },
+    {
+      "id": 29,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 3,
+      "credible": [
+        [
+          1,
+          1,
+          8
+        ],
+        [
+          7,
+          1,
+          2
+        ],
+        [
+          8,
+          1,
+          1
+        ]
+      ],
+      "sha256": "4851bc98612c1ceef58904e475cf6cb2f69ff3b393d0bba5763b50bd4fe2f4e2",
+      "drops": 5
+    },
+    {
+      "id": 30,
+      "state": "checked",
+      "rejected": true,
+      "other": 5,
+      "after_update": 1,
+      "credible": [
+        [
+          7,
+          1,
+          2
+        ]
+      ],
+      "sha256": "d306a48b30418529d1e5937a9d7ddde0168b006e2188787f48e484890a7ce05d",
+      "drops": 5
+    },
+    {
+      "id": 31,
+      "state": "checked",
+      "rejected": true,
+      "other": 4,
+      "after_update": 2,
+      "credible": [
+        [
+          2,
+          4,
+          6
+        ],
+        [
+          2,
+          9,
+          1
+        ]
+      ],
+      "sha256": "85483528535d574403901e10a131cf09cff0ee0cf00976c5f1a30299c79eec6c",
+      "drops": 5
+    },
+    {
+      "id": 32,
+      "state": "checked",
+      "rejected": true,
+      "other": 4,
+      "after_update": 2,
+      "credible": [
+        [
+          2,
+          4,
+          6
+        ],
+        [
+          2,
+          9,
+          1
+        ]
+      ],
+      "sha256": "4e0ca53473ece94317bfec51ff9dd865b5468410448983d2fa3a0f70e6285a7d",
+      "drops": 5
+    },
+    {
+      "id": 33,
+      "state": "checked",
+      "rejected": true,
+      "other": 4,
+      "after_update": 2,
+      "credible": [
+        [
+          2,
+          4,
+          6
+        ],
+        [
+          2,
+          9,
+          1
+        ]
+      ],
+      "sha256": "8f723fc4fe6a8d2269040a9f5381abea40029c59cd26f33c2ae330f6f8e5c532",
+      "drops": 5
+    },
+    {
+      "id": 34,
+      "state": "checked",
+      "rejected": true,
+      "other": 2,
+      "after_update": 1,
+      "credible": [
+        [
+          2,
+          11,
+          1
+        ]
+      ],
+      "sha256": "bd4b187add6253bc6d780b53e5e7f2bfcd00249390b949a5b2629e78e46d7a03",
+      "drops": 5
+    },
+    {
+      "id": 35,
+      "state": "checked",
+      "rejected": true,
+      "other": 2,
+      "after_update": 1,
+      "credible": [
+        [
+          2,
+          11,
+          1
+        ]
+      ],
+      "sha256": "d8404399470893b41e2335b6900d1d1369e1121c645f3eb94caf1c41a7463941",
+      "drops": 5
+    },
+    {
+      "id": 36,
+      "state": "abstain"
+    },
+    {
+      "id": 37,
+      "state": "abstain"
+    },
+    {
+      "id": 38,
+      "state": "abstain"
+    },
+    {
+      "id": 39,
+      "state": "abstain"
+    },
+    {
+      "id": 40,
+      "state": "abstain"
+    },
+    {
+      "id": 41,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 1,
+      "credible": [
+        [
+          6,
+          1,
+          3
+        ]
+      ],
+      "sha256": "5b4d4960539f111cd7f866cba20c52d773d808db6fb76b068330c0e6931d2a14",
+      "drops": 5
+    },
+    {
+      "id": 42,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 1,
+      "credible": [
+        [
+          6,
+          1,
+          3
+        ]
+      ],
+      "sha256": "86963193b13949c5631745aa8bf95845e6fd70001475059a42447c7d8b605fd3",
+      "drops": 5
+    },
+    {
+      "id": 43,
+      "state": "checked",
+      "rejected": true,
+      "other": 2,
+      "after_update": 2,
+      "credible": [
+        [
+          4,
+          2,
+          6
+        ],
+        [
+          4,
+          6,
+          2
+        ]
+      ],
+      "sha256": "f2dbad68ebcb6686f0e041a75685f65a650be2b9d254444c0e1c4709283f9c18",
+      "drops": 5
+    },
+    {
+      "id": 44,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 1,
+      "credible": [
+        [
+          7,
+          1,
+          4
+        ]
+      ],
+      "sha256": "4cc2dfec67429d79444db24558c85aee0f517098c80aa2bcd6fdf08bfb8d0ea9",
+      "drops": 5
+    },
+    {
+      "id": 45,
+      "state": "checked",
+      "rejected": true,
+      "other": 3,
+      "after_update": 1,
+      "credible": [
+        [
+          7,
+          1,
+          4
+        ]
+      ],
+      "sha256": "fccac253b174888a02a1340e54a2df1d3dbffbb9077a87f564f0df561624ca6e",
+      "drops": 5
+    },
+    {
+      "id": 46,
+      "state": "checked",
+      "rejected": true,
+      "other": 2,
+      "after_update": 1,
+      "credible": [
+        [
+          3,
+          10,
+          1
+        ]
+      ],
+      "sha256": "005eb91b910356c381c835814fd255f1f79b6f1c1f953c24f6c9f6eb9e28202d",
+      "drops": 5
+    },
+    {
+      "id": 47,
+      "state": "checked",
+      "rejected": true,
+      "other": 2,
+      "after_update": 1,
+      "credible": [
+        [
+          3,
+          10,
+          1
+        ]
+      ],
+      "sha256": "e1d490fb1adc49efc15437964d9f604d228339c942cc5fa2769e3d33d09b2ea2",
+      "drops": 5
+    },
+    {
+      "id": 48,
+      "state": "checked",
+      "rejected": true,
+      "other": 4,
+      "after_update": 1,
+      "credible": [
+        [
+          4,
+          9,
+          1
+        ]
+      ],
+      "sha256": "26cf3c54591c126d4523f4020173638ecbcbb3a4f9d92a9575298b4356710bb6",
+      "drops": 5
+    }
+  ]
+}

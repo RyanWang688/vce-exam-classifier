@@ -1,0 +1,6348 @@
+{
+  "total": 48,
+  "subtotal_better": 32,
+  "subtotal_unique": 4,
+  "membership_unique": 4,
+  "tested": 40,
+  "ambiguous": 38,
+  "better": 19,
+  "questions": {
+    "3": 6,
+    "6": 4,
+    "0": 2,
+    "5": 4,
+    "2": 2,
+    "4": 3,
+    "1": 4,
+    "12": 1,
+    "14": 6,
+    "17": 4,
+    "19": 2,
+    "16": 1,
+    "20": 1
+  },
+  "distinct_actions": 29,
+  "mechanisms": 28,
+  "rows": [
+    {
+      "id": 1,
+      "orbit": [
+        10,
+        273,
+        256,
+        68,
+        1
+      ],
+      "k": 2,
+      "replace": true,
+      "counts": [
+        1,
+        6,
+        1
+      ],
+      "answer": "1/64",
+      "observed": [
+        [
+          "11",
+          false
+        ],
+        [
+          "13",
+          false
+        ],
+        [
+          "31",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 0,
+      "left": 2,
+      "outcomes": 2,
+      "worst": 2,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 4,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            3,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "13",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "orbit": [
+        10,
+        273,
+        256,
+        68,
+        1
+      ],
+      "k": 2,
+      "replace": true,
+      "counts": [
+        1,
+        6,
+        1
+      ],
+      "answer": "1/64",
+      "observed": [
+        [
+          "11",
+          false
+        ],
+        [
+          "13",
+          false
+        ],
+        [
+          "31",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 0,
+      "left": 2,
+      "outcomes": 2,
+      "worst": 2,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 4,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            3,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "13",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "orbit": [
+        1,
+        160,
+        273,
+        170,
+        16
+      ],
+      "k": 2,
+      "replace": true,
+      "counts": [
+        1,
+        1,
+        6
+      ],
+      "answer": "19/32",
+      "observed": [
+        [
+          "11",
+          true
+        ],
+        [
+          "12",
+          false
+        ],
+        [
+          "21",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 1,
+      "left": 4,
+      "outcomes": 3,
+      "worst": 4,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 6,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            3,
+            3
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "12",
+          "split": [
+            2,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "21",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "orbit": [
+        10,
+        273,
+        266,
+        68,
+        1
+      ],
+      "k": 2,
+      "replace": true,
+      "counts": [
+        2,
+        2,
+        6
+      ],
+      "answer": "7/25",
+      "observed": [
+        [
+          "13",
+          true
+        ],
+        [
+          "11",
+          false
+        ],
+        [
+          "12",
+          false
+        ],
+        [
+          "21",
+          false
+        ],
+        [
+          "23",
+          false
+        ],
+        [
+          "31",
+          true
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 12,
+      "left": 6,
+      "outcomes": 6,
+      "worst": 6,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 28,
+          "unobservable": [],
+          "ask": "13",
+          "split": [
+            15,
+            13
+          ],
+          "first": 18
+        },
+        {
+          "state": "compatible",
+          "candidates": 13,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            9,
+            4
+          ],
+          "first": 9
+        },
+        {
+          "state": "compatible",
+          "candidates": 9,
+          "unobservable": [],
+          "ask": "12",
+          "split": [
+            6,
+            3
+          ],
+          "first": 6
+        },
+        {
+          "state": "compatible",
+          "candidates": 6,
+          "unobservable": [],
+          "ask": "21",
+          "split": [
+            3,
+            3
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "23",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "orbit": [
+        10,
+        273,
+        256,
+        68,
+        1
+      ],
+      "k": 2,
+      "replace": true,
+      "counts": [
+        2,
+        2,
+        6
+      ],
+      "answer": "1/25",
+      "observed": [
+        [
+          "11",
+          false
+        ],
+        [
+          "12",
+          false
+        ],
+        [
+          "21",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 0,
+      "left": 2,
+      "outcomes": 2,
+      "worst": 2,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 4,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            3,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "12",
+          "split": [
+            2,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "21",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "orbit": [
+        84,
+        273,
+        170,
+        1,
+        10
+      ],
+      "k": 2,
+      "replace": true,
+      "counts": [
+        3,
+        2,
+        5
+      ],
+      "answer": "8/25",
+      "observed": [],
+      "branch": "1",
+      "subtotal": 6,
+      "left": 1,
+      "outcomes": 1,
+      "worst": 1,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "orbit": [
+        10,
+        228,
+        266,
+        68,
+        1
+      ],
+      "k": 2,
+      "replace": true,
+      "counts": [
+        3,
+        3,
+        6
+      ],
+      "answer": "5/16",
+      "observed": [
+        [
+          "11",
+          false
+        ],
+        [
+          "12",
+          false
+        ],
+        [
+          "21",
+          false
+        ],
+        [
+          "13",
+          true
+        ],
+        [
+          "23",
+          false
+        ],
+        [
+          "31",
+          true
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 18,
+      "left": 12,
+      "outcomes": 5,
+      "worst": 14,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 44,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            25,
+            19
+          ],
+          "first": 25
+        },
+        {
+          "state": "compatible",
+          "candidates": 25,
+          "unobservable": [],
+          "ask": "12",
+          "split": [
+            14,
+            11
+          ],
+          "first": 14
+        },
+        {
+          "state": "compatible",
+          "candidates": 14,
+          "unobservable": [],
+          "ask": "21",
+          "split": [
+            7,
+            7
+          ],
+          "first": 8
+        },
+        {
+          "state": "compatible",
+          "candidates": 7,
+          "unobservable": [],
+          "ask": "13",
+          "split": [
+            4,
+            3
+          ],
+          "first": 4
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "23",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "orbit": [
+        10,
+        273,
+        256,
+        68,
+        1
+      ],
+      "k": 2,
+      "replace": true,
+      "counts": [
+        2,
+        1,
+        9
+      ],
+      "answer": "1/144",
+      "observed": [],
+      "branch": "1",
+      "subtotal": 0,
+      "left": 1,
+      "outcomes": 1,
+      "worst": 1,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "orbit": [
+        1,
+        160,
+        273,
+        170,
+        16
+      ],
+      "k": 2,
+      "replace": true,
+      "counts": [
+        2,
+        4,
+        6
+      ],
+      "answer": "7/18",
+      "observed": [
+        [
+          "13",
+          false
+        ],
+        [
+          "11",
+          true
+        ],
+        [
+          "12",
+          false
+        ],
+        [
+          "23",
+          false
+        ],
+        [
+          "31",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 4,
+      "left": 3,
+      "outcomes": 7,
+      "worst": 6,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 23,
+          "unobservable": [],
+          "ask": "13",
+          "split": [
+            12,
+            11
+          ],
+          "first": 13
+        },
+        {
+          "state": "compatible",
+          "candidates": 12,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            6,
+            6
+          ],
+          "first": 6
+        },
+        {
+          "state": "compatible",
+          "candidates": 6,
+          "unobservable": [],
+          "ask": "12",
+          "split": [
+            3,
+            3
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "23",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "orbit": [
+        1,
+        273,
+        160,
+        170,
+        256
+      ],
+      "k": 2,
+      "replace": true,
+      "counts": [
+        1,
+        6,
+        7
+      ],
+      "answer": "3/7",
+      "observed": [
+        [
+          "12",
+          false
+        ],
+        [
+          "21",
+          false
+        ]
+      ],
+      "branch": "2",
+      "subtotal": 42,
+      "left": 2,
+      "outcomes": 4,
+      "worst": 2,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 5,
+          "unobservable": [],
+          "ask": "12",
+          "split": [
+            3,
+            2
+          ],
+          "first": 5
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "21",
+          "split": [
+            1,
+            2
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "orbit": [
+        1,
+        273,
+        160,
+        170,
+        256
+      ],
+      "k": 2,
+      "replace": true,
+      "counts": [
+        1,
+        6,
+        7
+      ],
+      "answer": "3/7",
+      "observed": [
+        [
+          "12",
+          false
+        ],
+        [
+          "21",
+          false
+        ]
+      ],
+      "branch": "2",
+      "subtotal": 42,
+      "left": 2,
+      "outcomes": 4,
+      "worst": 2,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 5,
+          "unobservable": [],
+          "ask": "12",
+          "split": [
+            3,
+            2
+          ],
+          "first": 5
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "21",
+          "split": [
+            1,
+            2
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "orbit": [
+        78,
+        161,
+        273,
+        16,
+        10
+      ],
+      "k": 2,
+      "replace": true,
+      "counts": [
+        3,
+        4,
+        7
+      ],
+      "answer": "37/98",
+      "observed": [
+        [
+          "13",
+          false
+        ],
+        [
+          "23",
+          false
+        ],
+        [
+          "31",
+          false
+        ]
+      ],
+      "branch": "3",
+      "subtotal": 49,
+      "left": 2,
+      "outcomes": 4,
+      "worst": 2,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 5,
+          "unobservable": [],
+          "ask": "13",
+          "split": [
+            3,
+            2
+          ],
+          "first": 5
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "23",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "orbit": [
+        78,
+        273,
+        161,
+        16,
+        10
+      ],
+      "k": 2,
+      "replace": false,
+      "counts": [
+        1,
+        5,
+        2
+      ],
+      "answer": "3/7",
+      "observed": [
+        [
+          "12",
+          false
+        ],
+        [
+          "22",
+          true
+        ],
+        [
+          "13",
+          true
+        ],
+        [
+          "31",
+          true
+        ]
+      ],
+      "branch": "2",
+      "subtotal": 20,
+      "left": 3,
+      "outcomes": 4,
+      "worst": 3,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 12,
+          "unobservable": [
+            "11"
+          ],
+          "ask": "12",
+          "split": [
+            6,
+            6
+          ],
+          "first": 6
+        },
+        {
+          "state": "compatible",
+          "candidates": 6,
+          "unobservable": [
+            "11"
+          ],
+          "ask": "22",
+          "split": [
+            3,
+            3
+          ],
+          "first": 4
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [
+            "11"
+          ],
+          "ask": "13",
+          "split": [
+            1,
+            2
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [
+            "11"
+          ],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": [
+            "11"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "orbit": [
+        84,
+        273,
+        16,
+        1,
+        10
+      ],
+      "k": 2,
+      "replace": false,
+      "counts": [
+        2,
+        2,
+        4
+      ],
+      "answer": "1/28",
+      "observed": [
+        [
+          "11",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 0,
+      "left": 1,
+      "outcomes": 2,
+      "worst": 1,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            1,
+            1
+          ],
+          "first": 1
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "orbit": [
+        84,
+        273,
+        170,
+        1,
+        10
+      ],
+      "k": 2,
+      "replace": false,
+      "counts": [
+        2,
+        2,
+        4
+      ],
+      "answer": "3/7",
+      "observed": [
+        [
+          "11",
+          false
+        ],
+        [
+          "12",
+          true
+        ],
+        [
+          "13",
+          false
+        ],
+        [
+          "21",
+          true
+        ],
+        [
+          "23",
+          true
+        ],
+        [
+          "31",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 4,
+      "left": 6,
+      "outcomes": 8,
+      "worst": 6,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 35,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            18,
+            17
+          ],
+          "first": 18
+        },
+        {
+          "state": "compatible",
+          "candidates": 18,
+          "unobservable": [],
+          "ask": "12",
+          "split": [
+            8,
+            10
+          ],
+          "first": 10
+        },
+        {
+          "state": "compatible",
+          "candidates": 10,
+          "unobservable": [],
+          "ask": "13",
+          "split": [
+            6,
+            4
+          ],
+          "first": 6
+        },
+        {
+          "state": "compatible",
+          "candidates": 6,
+          "unobservable": [],
+          "ask": "21",
+          "split": [
+            3,
+            3
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "23",
+          "split": [
+            1,
+            2
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "orbit": [
+        10,
+        273,
+        266,
+        68,
+        1
+      ],
+      "k": 2,
+      "replace": false,
+      "counts": [
+        2,
+        2,
+        6
+      ],
+      "answer": "13/45",
+      "observed": [
+        [
+          "11",
+          false
+        ],
+        [
+          "13",
+          true
+        ],
+        [
+          "23",
+          false
+        ],
+        [
+          "31",
+          true
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 12,
+      "left": 3,
+      "outcomes": 4,
+      "worst": 3,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 12,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            6,
+            6
+          ],
+          "first": 6
+        },
+        {
+          "state": "compatible",
+          "candidates": 6,
+          "unobservable": [],
+          "ask": "13",
+          "split": [
+            3,
+            3
+          ],
+          "first": 6
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "23",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "orbit": [
+        10,
+        273,
+        256,
+        68,
+        1
+      ],
+      "k": 2,
+      "replace": false,
+      "counts": [
+        2,
+        2,
+        6
+      ],
+      "answer": "1/45",
+      "observed": [
+        [
+          "11",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 0,
+      "left": 1,
+      "outcomes": 2,
+      "worst": 1,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            1,
+            1
+          ],
+          "first": 1
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "orbit": [
+        84,
+        273,
+        170,
+        1,
+        10
+      ],
+      "k": 2,
+      "replace": false,
+      "counts": [
+        2,
+        2,
+        6
+      ],
+      "answer": "16/45",
+      "observed": [
+        [
+          "13",
+          false
+        ],
+        [
+          "12",
+          true
+        ],
+        [
+          "11",
+          false
+        ],
+        [
+          "23",
+          true
+        ],
+        [
+          "31",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 4,
+      "left": 3,
+      "outcomes": 7,
+      "worst": 4,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 20,
+          "unobservable": [],
+          "ask": "13",
+          "split": [
+            11,
+            9
+          ],
+          "first": 13
+        },
+        {
+          "state": "compatible",
+          "candidates": 11,
+          "unobservable": [],
+          "ask": "12",
+          "split": [
+            5,
+            6
+          ],
+          "first": 7
+        },
+        {
+          "state": "compatible",
+          "candidates": 6,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            3,
+            3
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "23",
+          "split": [
+            1,
+            2
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "orbit": [
+        10,
+        228,
+        266,
+        68,
+        16
+      ],
+      "k": 2,
+      "replace": false,
+      "counts": [
+        3,
+        3,
+        6
+      ],
+      "answer": "7/22",
+      "observed": [
+        [
+          "11",
+          false
+        ],
+        [
+          "12",
+          false
+        ],
+        [
+          "13",
+          true
+        ],
+        [
+          "23",
+          false
+        ],
+        [
+          "31",
+          true
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 18,
+      "left": 3,
+      "outcomes": 8,
+      "worst": 4,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 21,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            10,
+            11
+          ],
+          "first": 11
+        },
+        {
+          "state": "compatible",
+          "candidates": 10,
+          "unobservable": [],
+          "ask": "12",
+          "split": [
+            6,
+            4
+          ],
+          "first": 6
+        },
+        {
+          "state": "compatible",
+          "candidates": 6,
+          "unobservable": [],
+          "ask": "13",
+          "split": [
+            3,
+            3
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "23",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "orbit": [
+        10,
+        228,
+        256,
+        68,
+        16
+      ],
+      "k": 2,
+      "replace": false,
+      "counts": [
+        3,
+        3,
+        6
+      ],
+      "answer": "1/22",
+      "observed": [
+        [
+          "11",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 0,
+      "left": 1,
+      "outcomes": 2,
+      "worst": 1,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            1,
+            1
+          ],
+          "first": 1
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "orbit": [
+        84,
+        273,
+        170,
+        1,
+        10
+      ],
+      "k": 2,
+      "replace": false,
+      "counts": [
+        3,
+        3,
+        6
+      ],
+      "answer": "9/22",
+      "observed": [
+        [
+          "33",
+          false
+        ],
+        [
+          "12",
+          true
+        ],
+        [
+          "13",
+          false
+        ],
+        [
+          "23",
+          true
+        ],
+        [
+          "31",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 9,
+      "left": 4,
+      "outcomes": 7,
+      "worst": 4,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 20,
+          "unobservable": [],
+          "ask": "33",
+          "split": [
+            10,
+            10
+          ],
+          "first": 15
+        },
+        {
+          "state": "compatible",
+          "candidates": 10,
+          "unobservable": [],
+          "ask": "12",
+          "split": [
+            4,
+            6
+          ],
+          "first": 10
+        },
+        {
+          "state": "compatible",
+          "candidates": 6,
+          "unobservable": [],
+          "ask": "13",
+          "split": [
+            3,
+            3
+          ],
+          "first": 6
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "23",
+          "split": [
+            1,
+            2
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "orbit": [
+        10,
+        273,
+        266,
+        68,
+        1
+      ],
+      "k": 2,
+      "replace": false,
+      "counts": [
+        3,
+        3,
+        8
+      ],
+      "answer": "27/91",
+      "observed": [
+        [
+          "13",
+          true
+        ],
+        [
+          "11",
+          false
+        ],
+        [
+          "23",
+          false
+        ],
+        [
+          "31",
+          true
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 24,
+      "left": 3,
+      "outcomes": 6,
+      "worst": 3,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 16,
+          "unobservable": [],
+          "ask": "13",
+          "split": [
+            9,
+            7
+          ],
+          "first": 10
+        },
+        {
+          "state": "compatible",
+          "candidates": 7,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            3,
+            4
+          ],
+          "first": 4
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "23",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "orbit": [
+        10,
+        273,
+        256,
+        68,
+        1
+      ],
+      "k": 2,
+      "replace": false,
+      "counts": [
+        3,
+        3,
+        8
+      ],
+      "answer": "3/91",
+      "observed": [
+        [
+          "11",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 0,
+      "left": 1,
+      "outcomes": 2,
+      "worst": 1,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "11",
+          "split": [
+            1,
+            1
+          ],
+          "first": 1
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "orbit": [
+        84,
+        273,
+        170,
+        1,
+        10
+      ],
+      "k": 2,
+      "replace": false,
+      "counts": [
+        3,
+        3,
+        8
+      ],
+      "answer": "33/91",
+      "observed": [
+        [
+          "13",
+          false
+        ],
+        [
+          "23",
+          true
+        ],
+        [
+          "31",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 9,
+      "left": 3,
+      "outcomes": 2,
+      "worst": 3,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 6,
+          "unobservable": [],
+          "ask": "13",
+          "split": [
+            3,
+            3
+          ],
+          "first": 6
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "23",
+          "split": [
+            1,
+            2
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "31",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "orbit": [
+        1,
+        67117057,
+        2656417,
+        4276746,
+        67108864
+      ],
+      "k": 3,
+      "replace": true,
+      "counts": [
+        4,
+        1,
+        5
+      ],
+      "answer": "121/1000",
+      "observed": [
+        [
+          "223",
+          false
+        ],
+        [
+          "112",
+          false
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "232",
+          false
+        ],
+        [
+          "222",
+          true
+        ],
+        [
+          "211",
+          false
+        ],
+        [
+          "123",
+          true
+        ],
+        [
+          "113",
+          false
+        ],
+        [
+          "131",
+          false
+        ],
+        [
+          "233",
+          false
+        ],
+        [
+          "311",
+          false
+        ],
+        [
+          "132",
+          true
+        ]
+      ],
+      "branch": "2",
+      "subtotal": 41,
+      "left": 140,
+      "outcomes": 71,
+      "worst": 476,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 6009,
+          "unobservable": [],
+          "ask": "223",
+          "split": [
+            2946,
+            3063
+          ],
+          "first": 5763
+        },
+        {
+          "state": "compatible",
+          "candidates": 2946,
+          "unobservable": [],
+          "ask": "112",
+          "split": [
+            1402,
+            1544
+          ],
+          "first": 2745
+        },
+        {
+          "state": "compatible",
+          "candidates": 1402,
+          "unobservable": [],
+          "ask": "121",
+          "split": [
+            583,
+            819
+          ],
+          "first": 1291
+        },
+        {
+          "state": "compatible",
+          "candidates": 583,
+          "unobservable": [],
+          "ask": "232",
+          "split": [
+            307,
+            276
+          ],
+          "first": 520
+        },
+        {
+          "state": "compatible",
+          "candidates": 307,
+          "unobservable": [],
+          "ask": "222",
+          "split": [
+            114,
+            193
+          ],
+          "first": 259
+        },
+        {
+          "state": "compatible",
+          "candidates": 193,
+          "unobservable": [],
+          "ask": "211",
+          "split": [
+            79,
+            114
+          ],
+          "first": 178
+        },
+        {
+          "state": "compatible",
+          "candidates": 79,
+          "unobservable": [],
+          "ask": "123",
+          "split": [
+            55,
+            24
+          ],
+          "first": 79
+        },
+        {
+          "state": "compatible",
+          "candidates": 24,
+          "unobservable": [],
+          "ask": "113",
+          "split": [
+            19,
+            5
+          ],
+          "first": 24
+        },
+        {
+          "state": "compatible",
+          "candidates": 19,
+          "unobservable": [],
+          "ask": "131",
+          "split": [
+            14,
+            5
+          ],
+          "first": 19
+        },
+        {
+          "state": "compatible",
+          "candidates": 14,
+          "unobservable": [],
+          "ask": "233",
+          "split": [
+            9,
+            5
+          ],
+          "first": 14
+        },
+        {
+          "state": "compatible",
+          "candidates": 9,
+          "unobservable": [],
+          "ask": "311",
+          "split": [
+            4,
+            5
+          ],
+          "first": 9
+        },
+        {
+          "state": "compatible",
+          "candidates": 4,
+          "unobservable": [],
+          "ask": "132",
+          "split": [
+            3,
+            1
+          ],
+          "first": 4
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "orbit": [
+        267348,
+        67117057,
+        1,
+        8192,
+        42074112
+      ],
+      "k": 3,
+      "replace": true,
+      "counts": [
+        5,
+        1,
+        4
+      ],
+      "answer": "1/8",
+      "observed": [
+        [
+          "223",
+          false
+        ],
+        [
+          "122",
+          false
+        ],
+        [
+          "232",
+          false
+        ],
+        [
+          "322",
+          false
+        ],
+        [
+          "333",
+          false
+        ],
+        [
+          "212",
+          false
+        ],
+        [
+          "221",
+          false
+        ],
+        [
+          "112",
+          false
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "123",
+          false
+        ],
+        [
+          "133",
+          false
+        ],
+        [
+          "313",
+          false
+        ],
+        [
+          "331",
+          false
+        ],
+        [
+          "111",
+          true
+        ]
+      ],
+      "branch": "2",
+      "subtotal": 0,
+      "left": 141,
+      "outcomes": 72,
+      "worst": 612,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 7684,
+          "unobservable": [],
+          "ask": "223",
+          "split": [
+            3869,
+            3815
+          ],
+          "first": 7683
+        },
+        {
+          "state": "compatible",
+          "candidates": 3869,
+          "unobservable": [],
+          "ask": "122",
+          "split": [
+            2127,
+            1742
+          ],
+          "first": 3868
+        },
+        {
+          "state": "compatible",
+          "candidates": 2127,
+          "unobservable": [],
+          "ask": "232",
+          "split": [
+            978,
+            1149
+          ],
+          "first": 2126
+        },
+        {
+          "state": "compatible",
+          "candidates": 978,
+          "unobservable": [],
+          "ask": "322",
+          "split": [
+            392,
+            586
+          ],
+          "first": 977
+        },
+        {
+          "state": "compatible",
+          "candidates": 392,
+          "unobservable": [],
+          "ask": "333",
+          "split": [
+            225,
+            167
+          ],
+          "first": 391
+        },
+        {
+          "state": "compatible",
+          "candidates": 225,
+          "unobservable": [],
+          "ask": "212",
+          "split": [
+            146,
+            79
+          ],
+          "first": 224
+        },
+        {
+          "state": "compatible",
+          "candidates": 146,
+          "unobservable": [],
+          "ask": "221",
+          "split": [
+            82,
+            64
+          ],
+          "first": 145
+        },
+        {
+          "state": "compatible",
+          "candidates": 82,
+          "unobservable": [],
+          "ask": "112",
+          "split": [
+            55,
+            27
+          ],
+          "first": 81
+        },
+        {
+          "state": "compatible",
+          "candidates": 55,
+          "unobservable": [],
+          "ask": "121",
+          "split": [
+            28,
+            27
+          ],
+          "first": 54
+        },
+        {
+          "state": "compatible",
+          "candidates": 28,
+          "unobservable": [],
+          "ask": "123",
+          "split": [
+            20,
+            8
+          ],
+          "first": 27
+        },
+        {
+          "state": "compatible",
+          "candidates": 20,
+          "unobservable": [],
+          "ask": "133",
+          "split": [
+            15,
+            5
+          ],
+          "first": 19
+        },
+        {
+          "state": "compatible",
+          "candidates": 15,
+          "unobservable": [],
+          "ask": "313",
+          "split": [
+            10,
+            5
+          ],
+          "first": 14
+        },
+        {
+          "state": "compatible",
+          "candidates": 10,
+          "unobservable": [],
+          "ask": "331",
+          "split": [
+            5,
+            5
+          ],
+          "first": 9
+        },
+        {
+          "state": "compatible",
+          "candidates": 5,
+          "unobservable": [],
+          "ask": "111",
+          "split": [
+            4,
+            1
+          ],
+          "first": 4
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "orbit": [
+        1,
+        67117057,
+        49006752,
+        4276746,
+        67108864
+      ],
+      "k": 3,
+      "replace": true,
+      "counts": [
+        4,
+        1,
+        5
+      ],
+      "answer": "33/50",
+      "observed": [
+        [
+          "233",
+          false
+        ],
+        [
+          "122",
+          false
+        ],
+        [
+          "123",
+          true
+        ],
+        [
+          "132",
+          true
+        ],
+        [
+          "213",
+          true
+        ],
+        [
+          "223",
+          false
+        ],
+        [
+          "222",
+          false
+        ],
+        [
+          "111",
+          false
+        ],
+        [
+          "112",
+          false
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "113",
+          true
+        ],
+        [
+          "131",
+          true
+        ],
+        [
+          "212",
+          false
+        ],
+        [
+          "232",
+          false
+        ],
+        [
+          "311",
+          true
+        ],
+        [
+          "322",
+          false
+        ],
+        [
+          "211",
+          false
+        ]
+      ],
+      "branch": "2",
+      "subtotal": 40,
+      "left": 2044,
+      "outcomes": 89,
+      "worst": 26260,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 301752,
+          "unobservable": [],
+          "ask": "233",
+          "split": [
+            152770,
+            148982
+          ],
+          "first": 201558
+        },
+        {
+          "state": "compatible",
+          "candidates": 152770,
+          "unobservable": [],
+          "ask": "122",
+          "split": [
+            78369,
+            74401
+          ],
+          "first": 106123
+        },
+        {
+          "state": "compatible",
+          "candidates": 78369,
+          "unobservable": [],
+          "ask": "123",
+          "split": [
+            38133,
+            40236
+          ],
+          "first": 59783
+        },
+        {
+          "state": "compatible",
+          "candidates": 40236,
+          "unobservable": [],
+          "ask": "132",
+          "split": [
+            19923,
+            20313
+          ],
+          "first": 30188
+        },
+        {
+          "state": "compatible",
+          "candidates": 20313,
+          "unobservable": [],
+          "ask": "213",
+          "split": [
+            9919,
+            10394
+          ],
+          "first": 14520
+        },
+        {
+          "state": "compatible",
+          "candidates": 10394,
+          "unobservable": [],
+          "ask": "223",
+          "split": [
+            4889,
+            5505
+          ],
+          "first": 6793
+        },
+        {
+          "state": "compatible",
+          "candidates": 4889,
+          "unobservable": [],
+          "ask": "222",
+          "split": [
+            2514,
+            2375
+          ],
+          "first": 3107
+        },
+        {
+          "state": "compatible",
+          "candidates": 2514,
+          "unobservable": [],
+          "ask": "111",
+          "split": [
+            1283,
+            1231
+          ],
+          "first": 1283
+        },
+        {
+          "state": "compatible",
+          "candidates": 1283,
+          "unobservable": [],
+          "ask": "112",
+          "split": [
+            701,
+            582
+          ],
+          "first": 701
+        },
+        {
+          "state": "compatible",
+          "candidates": 701,
+          "unobservable": [],
+          "ask": "121",
+          "split": [
+            290,
+            411
+          ],
+          "first": 428
+        },
+        {
+          "state": "compatible",
+          "candidates": 290,
+          "unobservable": [],
+          "ask": "113",
+          "split": [
+            120,
+            170
+          ],
+          "first": 170
+        },
+        {
+          "state": "compatible",
+          "candidates": 170,
+          "unobservable": [],
+          "ask": "131",
+          "split": [
+            88,
+            82
+          ],
+          "first": 88
+        },
+        {
+          "state": "compatible",
+          "candidates": 82,
+          "unobservable": [],
+          "ask": "212",
+          "split": [
+            48,
+            34
+          ],
+          "first": 54
+        },
+        {
+          "state": "compatible",
+          "candidates": 48,
+          "unobservable": [],
+          "ask": "232",
+          "split": [
+            19,
+            29
+          ],
+          "first": 32
+        },
+        {
+          "state": "compatible",
+          "candidates": 19,
+          "unobservable": [],
+          "ask": "311",
+          "split": [
+            12,
+            7
+          ],
+          "first": 13
+        },
+        {
+          "state": "compatible",
+          "candidates": 7,
+          "unobservable": [],
+          "ask": "322",
+          "split": [
+            4,
+            3
+          ],
+          "first": 5
+        },
+        {
+          "state": "compatible",
+          "candidates": 4,
+          "unobservable": [],
+          "ask": "211",
+          "split": [
+            1,
+            3
+          ],
+          "first": 4
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "orbit": [
+        18093918,
+        67117057,
+        2656417,
+        8192,
+        67108864
+      ],
+      "k": 3,
+      "replace": true,
+      "counts": [
+        2,
+        6,
+        4
+      ],
+      "answer": "7/24",
+      "observed": [
+        [
+          "111",
+          false
+        ],
+        [
+          "113",
+          false
+        ],
+        [
+          "131",
+          false
+        ],
+        [
+          "311",
+          false
+        ],
+        [
+          "333",
+          false
+        ],
+        [
+          "112",
+          false
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "211",
+          false
+        ],
+        [
+          "123",
+          true
+        ],
+        [
+          "132",
+          true
+        ],
+        [
+          "213",
+          true
+        ],
+        [
+          "231",
+          true
+        ],
+        [
+          "122",
+          false
+        ],
+        [
+          "212",
+          false
+        ],
+        [
+          "133",
+          false
+        ],
+        [
+          "233",
+          false
+        ],
+        [
+          "323",
+          false
+        ],
+        [
+          "312",
+          true
+        ],
+        [
+          "221",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 96,
+      "left": 35627,
+      "outcomes": 37,
+      "worst": 35627,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 506231,
+          "unobservable": [],
+          "ask": "111",
+          "split": [
+            261767,
+            244464
+          ],
+          "first": 261767
+        },
+        {
+          "state": "compatible",
+          "candidates": 261767,
+          "unobservable": [],
+          "ask": "113",
+          "split": [
+            142664,
+            119103
+          ],
+          "first": 143546
+        },
+        {
+          "state": "compatible",
+          "candidates": 142664,
+          "unobservable": [],
+          "ask": "131",
+          "split": [
+            76166,
+            66498
+          ],
+          "first": 78022
+        },
+        {
+          "state": "compatible",
+          "candidates": 76166,
+          "unobservable": [],
+          "ask": "311",
+          "split": [
+            37088,
+            39078
+          ],
+          "first": 41543
+        },
+        {
+          "state": "compatible",
+          "candidates": 37088,
+          "unobservable": [],
+          "ask": "333",
+          "split": [
+            18332,
+            18756
+          ],
+          "first": 20195
+        },
+        {
+          "state": "compatible",
+          "candidates": 18332,
+          "unobservable": [],
+          "ask": "112",
+          "split": [
+            9878,
+            8454
+          ],
+          "first": 9878
+        },
+        {
+          "state": "compatible",
+          "candidates": 9878,
+          "unobservable": [],
+          "ask": "121",
+          "split": [
+            5305,
+            4573
+          ],
+          "first": 5305
+        },
+        {
+          "state": "compatible",
+          "candidates": 5305,
+          "unobservable": [],
+          "ask": "211",
+          "split": [
+            2881,
+            2424
+          ],
+          "first": 3238
+        },
+        {
+          "state": "compatible",
+          "candidates": 2881,
+          "unobservable": [],
+          "ask": "123",
+          "split": [
+            1635,
+            1246
+          ],
+          "first": 1777
+        },
+        {
+          "state": "compatible",
+          "candidates": 1246,
+          "unobservable": [],
+          "ask": "132",
+          "split": [
+            713,
+            533
+          ],
+          "first": 779
+        },
+        {
+          "state": "compatible",
+          "candidates": 533,
+          "unobservable": [],
+          "ask": "213",
+          "split": [
+            306,
+            227
+          ],
+          "first": 337
+        },
+        {
+          "state": "compatible",
+          "candidates": 227,
+          "unobservable": [],
+          "ask": "231",
+          "split": [
+            136,
+            91
+          ],
+          "first": 145
+        },
+        {
+          "state": "compatible",
+          "candidates": 91,
+          "unobservable": [],
+          "ask": "122",
+          "split": [
+            59,
+            32
+          ],
+          "first": 59
+        },
+        {
+          "state": "compatible",
+          "candidates": 59,
+          "unobservable": [],
+          "ask": "212",
+          "split": [
+            32,
+            27
+          ],
+          "first": 40
+        },
+        {
+          "state": "compatible",
+          "candidates": 32,
+          "unobservable": [],
+          "ask": "133",
+          "split": [
+            22,
+            10
+          ],
+          "first": 22
+        },
+        {
+          "state": "compatible",
+          "candidates": 22,
+          "unobservable": [],
+          "ask": "233",
+          "split": [
+            14,
+            8
+          ],
+          "first": 18
+        },
+        {
+          "state": "compatible",
+          "candidates": 14,
+          "unobservable": [],
+          "ask": "323",
+          "split": [
+            8,
+            6
+          ],
+          "first": 11
+        },
+        {
+          "state": "compatible",
+          "candidates": 8,
+          "unobservable": [],
+          "ask": "312",
+          "split": [
+            4,
+            4
+          ],
+          "first": 6
+        },
+        {
+          "state": "compatible",
+          "candidates": 4,
+          "unobservable": [],
+          "ask": "221",
+          "split": [
+            1,
+            3
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "orbit": [
+        18093918,
+        67117057,
+        1,
+        8192,
+        262212
+      ],
+      "k": 3,
+      "replace": true,
+      "counts": [
+        2,
+        6,
+        4
+      ],
+      "answer": "1/8",
+      "observed": [
+        [
+          "111",
+          false
+        ],
+        [
+          "113",
+          false
+        ],
+        [
+          "131",
+          false
+        ],
+        [
+          "311",
+          false
+        ],
+        [
+          "112",
+          false
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "211",
+          false
+        ],
+        [
+          "122",
+          false
+        ],
+        [
+          "212",
+          false
+        ],
+        [
+          "333",
+          false
+        ],
+        [
+          "123",
+          false
+        ],
+        [
+          "132",
+          false
+        ],
+        [
+          "213",
+          false
+        ],
+        [
+          "231",
+          false
+        ],
+        [
+          "312",
+          false
+        ],
+        [
+          "321",
+          false
+        ],
+        [
+          "221",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 0,
+      "left": 193,
+      "outcomes": 27,
+      "worst": 944,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 8954,
+          "unobservable": [],
+          "ask": "111",
+          "split": [
+            4895,
+            4059
+          ],
+          "first": 4895
+        },
+        {
+          "state": "compatible",
+          "candidates": 4895,
+          "unobservable": [],
+          "ask": "113",
+          "split": [
+            3007,
+            1888
+          ],
+          "first": 3090
+        },
+        {
+          "state": "compatible",
+          "candidates": 3007,
+          "unobservable": [],
+          "ask": "131",
+          "split": [
+            1816,
+            1191
+          ],
+          "first": 1885
+        },
+        {
+          "state": "compatible",
+          "candidates": 1816,
+          "unobservable": [],
+          "ask": "311",
+          "split": [
+            976,
+            840
+          ],
+          "first": 1130
+        },
+        {
+          "state": "compatible",
+          "candidates": 976,
+          "unobservable": [],
+          "ask": "112",
+          "split": [
+            605,
+            371
+          ],
+          "first": 605
+        },
+        {
+          "state": "compatible",
+          "candidates": 605,
+          "unobservable": [],
+          "ask": "121",
+          "split": [
+            368,
+            237
+          ],
+          "first": 368
+        },
+        {
+          "state": "compatible",
+          "candidates": 368,
+          "unobservable": [],
+          "ask": "211",
+          "split": [
+            197,
+            171
+          ],
+          "first": 290
+        },
+        {
+          "state": "compatible",
+          "candidates": 197,
+          "unobservable": [],
+          "ask": "122",
+          "split": [
+            131,
+            66
+          ],
+          "first": 131
+        },
+        {
+          "state": "compatible",
+          "candidates": 131,
+          "unobservable": [],
+          "ask": "212",
+          "split": [
+            66,
+            65
+          ],
+          "first": 97
+        },
+        {
+          "state": "compatible",
+          "candidates": 66,
+          "unobservable": [],
+          "ask": "333",
+          "split": [
+            48,
+            18
+          ],
+          "first": 49
+        },
+        {
+          "state": "compatible",
+          "candidates": 48,
+          "unobservable": [],
+          "ask": "123",
+          "split": [
+            34,
+            14
+          ],
+          "first": 34
+        },
+        {
+          "state": "compatible",
+          "candidates": 34,
+          "unobservable": [],
+          "ask": "132",
+          "split": [
+            24,
+            10
+          ],
+          "first": 24
+        },
+        {
+          "state": "compatible",
+          "candidates": 24,
+          "unobservable": [],
+          "ask": "213",
+          "split": [
+            17,
+            7
+          ],
+          "first": 20
+        },
+        {
+          "state": "compatible",
+          "candidates": 17,
+          "unobservable": [],
+          "ask": "231",
+          "split": [
+            12,
+            5
+          ],
+          "first": 14
+        },
+        {
+          "state": "compatible",
+          "candidates": 12,
+          "unobservable": [],
+          "ask": "312",
+          "split": [
+            8,
+            4
+          ],
+          "first": 10
+        },
+        {
+          "state": "compatible",
+          "candidates": 8,
+          "unobservable": [],
+          "ask": "321",
+          "split": [
+            4,
+            4
+          ],
+          "first": 7
+        },
+        {
+          "state": "compatible",
+          "candidates": 4,
+          "unobservable": [],
+          "ask": "221",
+          "split": [
+            1,
+            3
+          ],
+          "first": 4
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "orbit": [
+        2656416,
+        18093918,
+        49006752,
+        8192,
+        67108864
+      ],
+      "k": 3,
+      "replace": true,
+      "counts": [
+        2,
+        6,
+        4
+      ],
+      "answer": "1/4",
+      "observed": [
+        [
+          "111",
+          false
+        ],
+        [
+          "113",
+          true
+        ],
+        [
+          "133",
+          true
+        ],
+        [
+          "313",
+          true
+        ],
+        [
+          "131",
+          true
+        ],
+        [
+          "331",
+          true
+        ],
+        [
+          "112",
+          false
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "211",
+          false
+        ],
+        [
+          "123",
+          true
+        ],
+        [
+          "132",
+          true
+        ],
+        [
+          "213",
+          true
+        ],
+        [
+          "231",
+          true
+        ],
+        [
+          "311",
+          true
+        ],
+        [
+          "233",
+          false
+        ],
+        [
+          "312",
+          true
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 160,
+      "left": 8450,
+      "outcomes": 37,
+      "worst": 19159,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 258826,
+          "unobservable": [],
+          "ask": "111",
+          "split": [
+            135111,
+            123715
+          ],
+          "first": 135111
+        },
+        {
+          "state": "compatible",
+          "candidates": 135111,
+          "unobservable": [],
+          "ask": "113",
+          "split": [
+            75056,
+            60055
+          ],
+          "first": 75949
+        },
+        {
+          "state": "compatible",
+          "candidates": 60055,
+          "unobservable": [],
+          "ask": "133",
+          "split": [
+            33288,
+            26767
+          ],
+          "first": 33889
+        },
+        {
+          "state": "compatible",
+          "candidates": 26767,
+          "unobservable": [],
+          "ask": "313",
+          "split": [
+            15005,
+            11762
+          ],
+          "first": 15191
+        },
+        {
+          "state": "compatible",
+          "candidates": 11762,
+          "unobservable": [],
+          "ask": "131",
+          "split": [
+            5881,
+            5881
+          ],
+          "first": 6730
+        },
+        {
+          "state": "compatible",
+          "candidates": 5881,
+          "unobservable": [],
+          "ask": "331",
+          "split": [
+            3162,
+            2719
+          ],
+          "first": 3365
+        },
+        {
+          "state": "compatible",
+          "candidates": 2719,
+          "unobservable": [],
+          "ask": "112",
+          "split": [
+            1578,
+            1141
+          ],
+          "first": 1578
+        },
+        {
+          "state": "compatible",
+          "candidates": 1578,
+          "unobservable": [],
+          "ask": "121",
+          "split": [
+            907,
+            671
+          ],
+          "first": 907
+        },
+        {
+          "state": "compatible",
+          "candidates": 907,
+          "unobservable": [],
+          "ask": "211",
+          "split": [
+            527,
+            380
+          ],
+          "first": 659
+        },
+        {
+          "state": "compatible",
+          "candidates": 527,
+          "unobservable": [],
+          "ask": "123",
+          "split": [
+            335,
+            192
+          ],
+          "first": 408
+        },
+        {
+          "state": "compatible",
+          "candidates": 192,
+          "unobservable": [],
+          "ask": "132",
+          "split": [
+            124,
+            68
+          ],
+          "first": 156
+        },
+        {
+          "state": "compatible",
+          "candidates": 68,
+          "unobservable": [],
+          "ask": "213",
+          "split": [
+            46,
+            22
+          ],
+          "first": 58
+        },
+        {
+          "state": "compatible",
+          "candidates": 22,
+          "unobservable": [],
+          "ask": "231",
+          "split": [
+            16,
+            6
+          ],
+          "first": 20
+        },
+        {
+          "state": "compatible",
+          "candidates": 6,
+          "unobservable": [],
+          "ask": "311",
+          "split": [
+            2,
+            4
+          ],
+          "first": 6
+        },
+        {
+          "state": "compatible",
+          "candidates": 4,
+          "unobservable": [],
+          "ask": "233",
+          "split": [
+            3,
+            1
+          ],
+          "first": 4
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "312",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "orbit": [
+        267348,
+        67117057,
+        42074112,
+        67108864,
+        20744676
+      ],
+      "k": 3,
+      "replace": true,
+      "counts": [
+        2,
+        8,
+        4
+      ],
+      "answer": "12/343",
+      "observed": [
+        [
+          "113",
+          false
+        ],
+        [
+          "112",
+          true
+        ],
+        [
+          "121",
+          true
+        ],
+        [
+          "131",
+          false
+        ],
+        [
+          "133",
+          false
+        ],
+        [
+          "211",
+          true
+        ]
+      ],
+      "branch": "3",
+      "subtotal": 0,
+      "left": 30,
+      "outcomes": 7,
+      "worst": 30,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 128,
+          "unobservable": [],
+          "ask": "113",
+          "split": [
+            84,
+            44
+          ],
+          "first": 128
+        },
+        {
+          "state": "compatible",
+          "candidates": 84,
+          "unobservable": [],
+          "ask": "112",
+          "split": [
+            62,
+            22
+          ],
+          "first": 84
+        },
+        {
+          "state": "compatible",
+          "candidates": 22,
+          "unobservable": [],
+          "ask": "121",
+          "split": [
+            17,
+            5
+          ],
+          "first": 22
+        },
+        {
+          "state": "compatible",
+          "candidates": 5,
+          "unobservable": [],
+          "ask": "131",
+          "split": [
+            4,
+            1
+          ],
+          "first": 5
+        },
+        {
+          "state": "compatible",
+          "candidates": 4,
+          "unobservable": [],
+          "ask": "133",
+          "split": [
+            3,
+            1
+          ],
+          "first": 4
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "211",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "orbit": [
+        267348,
+        67117057,
+        522,
+        67108864,
+        20744676
+      ],
+      "k": 3,
+      "replace": true,
+      "counts": [
+        2,
+        8,
+        4
+      ],
+      "answer": "48/343",
+      "observed": [
+        [
+          "113",
+          false
+        ],
+        [
+          "112",
+          false
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "131",
+          false
+        ],
+        [
+          "133",
+          false
+        ],
+        [
+          "211",
+          false
+        ],
+        [
+          "123",
+          false
+        ],
+        [
+          "132",
+          false
+        ],
+        [
+          "213",
+          false
+        ],
+        [
+          "231",
+          false
+        ],
+        [
+          "312",
+          false
+        ],
+        [
+          "313",
+          false
+        ],
+        [
+          "122",
+          false
+        ],
+        [
+          "212",
+          false
+        ],
+        [
+          "221",
+          false
+        ],
+        [
+          "233",
+          true
+        ],
+        [
+          "321",
+          false
+        ],
+        [
+          "223",
+          false
+        ],
+        [
+          "232",
+          false
+        ],
+        [
+          "322",
+          false
+        ]
+      ],
+      "branch": "3",
+      "subtotal": 256,
+      "left": 825,
+      "outcomes": 25,
+      "worst": 2264,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 27302,
+          "unobservable": [],
+          "ask": "113",
+          "split": [
+            14934,
+            12368
+          ],
+          "first": 27302
+        },
+        {
+          "state": "compatible",
+          "candidates": 14934,
+          "unobservable": [],
+          "ask": "112",
+          "split": [
+            8750,
+            6184
+          ],
+          "first": 14934
+        },
+        {
+          "state": "compatible",
+          "candidates": 8750,
+          "unobservable": [],
+          "ask": "121",
+          "split": [
+            5098,
+            3652
+          ],
+          "first": 8750
+        },
+        {
+          "state": "compatible",
+          "candidates": 5098,
+          "unobservable": [],
+          "ask": "131",
+          "split": [
+            2954,
+            2144
+          ],
+          "first": 5098
+        },
+        {
+          "state": "compatible",
+          "candidates": 2954,
+          "unobservable": [],
+          "ask": "133",
+          "split": [
+            1704,
+            1250
+          ],
+          "first": 2954
+        },
+        {
+          "state": "compatible",
+          "candidates": 1704,
+          "unobservable": [],
+          "ask": "211",
+          "split": [
+            990,
+            714
+          ],
+          "first": 1704
+        },
+        {
+          "state": "compatible",
+          "candidates": 990,
+          "unobservable": [],
+          "ask": "123",
+          "split": [
+            633,
+            357
+          ],
+          "first": 990
+        },
+        {
+          "state": "compatible",
+          "candidates": 633,
+          "unobservable": [],
+          "ask": "132",
+          "split": [
+            399,
+            234
+          ],
+          "first": 633
+        },
+        {
+          "state": "compatible",
+          "candidates": 399,
+          "unobservable": [],
+          "ask": "213",
+          "split": [
+            248,
+            151
+          ],
+          "first": 399
+        },
+        {
+          "state": "compatible",
+          "candidates": 248,
+          "unobservable": [],
+          "ask": "231",
+          "split": [
+            152,
+            96
+          ],
+          "first": 248
+        },
+        {
+          "state": "compatible",
+          "candidates": 152,
+          "unobservable": [],
+          "ask": "312",
+          "split": [
+            92,
+            60
+          ],
+          "first": 152
+        },
+        {
+          "state": "compatible",
+          "candidates": 92,
+          "unobservable": [],
+          "ask": "313",
+          "split": [
+            56,
+            36
+          ],
+          "first": 92
+        },
+        {
+          "state": "compatible",
+          "candidates": 56,
+          "unobservable": [],
+          "ask": "122",
+          "split": [
+            38,
+            18
+          ],
+          "first": 56
+        },
+        {
+          "state": "compatible",
+          "candidates": 38,
+          "unobservable": [],
+          "ask": "212",
+          "split": [
+            25,
+            13
+          ],
+          "first": 38
+        },
+        {
+          "state": "compatible",
+          "candidates": 25,
+          "unobservable": [],
+          "ask": "221",
+          "split": [
+            16,
+            9
+          ],
+          "first": 25
+        },
+        {
+          "state": "compatible",
+          "candidates": 16,
+          "unobservable": [],
+          "ask": "233",
+          "split": [
+            10,
+            6
+          ],
+          "first": 16
+        },
+        {
+          "state": "compatible",
+          "candidates": 6,
+          "unobservable": [],
+          "ask": "321",
+          "split": [
+            4,
+            2
+          ],
+          "first": 6
+        },
+        {
+          "state": "compatible",
+          "candidates": 4,
+          "unobservable": [],
+          "ask": "223",
+          "split": [
+            3,
+            1
+          ],
+          "first": 4
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [],
+          "ask": "232",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [],
+          "ask": "322",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "orbit": [
+        2656417,
+        67117057,
+        1,
+        8192,
+        5136
+      ],
+      "k": 3,
+      "replace": false,
+      "counts": [
+        2,
+        5,
+        3
+      ],
+      "answer": "1/12",
+      "observed": [
+        [
+          "113",
+          false
+        ],
+        [
+          "133",
+          false
+        ],
+        [
+          "313",
+          false
+        ],
+        [
+          "112",
+          false
+        ],
+        [
+          "123",
+          false
+        ],
+        [
+          "131",
+          false
+        ],
+        [
+          "132",
+          false
+        ],
+        [
+          "213",
+          false
+        ],
+        [
+          "231",
+          false
+        ],
+        [
+          "233",
+          false
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "312",
+          false
+        ],
+        [
+          "321",
+          false
+        ],
+        [
+          "222",
+          true
+        ]
+      ],
+      "branch": "3",
+      "subtotal": 0,
+      "left": 27,
+      "outcomes": 11,
+      "worst": 48,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 299,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "113",
+          "split": [
+            178,
+            121
+          ],
+          "first": 260
+        },
+        {
+          "state": "compatible",
+          "candidates": 178,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "133",
+          "split": [
+            108,
+            70
+          ],
+          "first": 151
+        },
+        {
+          "state": "compatible",
+          "candidates": 108,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "313",
+          "split": [
+            68,
+            40
+          ],
+          "first": 88
+        },
+        {
+          "state": "compatible",
+          "candidates": 68,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "112",
+          "split": [
+            52,
+            16
+          ],
+          "first": 52
+        },
+        {
+          "state": "compatible",
+          "candidates": 52,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "123",
+          "split": [
+            43,
+            9
+          ],
+          "first": 49
+        },
+        {
+          "state": "compatible",
+          "candidates": 43,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "131",
+          "split": [
+            35,
+            8
+          ],
+          "first": 40
+        },
+        {
+          "state": "compatible",
+          "candidates": 35,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "132",
+          "split": [
+            28,
+            7
+          ],
+          "first": 32
+        },
+        {
+          "state": "compatible",
+          "candidates": 28,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "213",
+          "split": [
+            22,
+            6
+          ],
+          "first": 25
+        },
+        {
+          "state": "compatible",
+          "candidates": 22,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "231",
+          "split": [
+            17,
+            5
+          ],
+          "first": 19
+        },
+        {
+          "state": "compatible",
+          "candidates": 17,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "233",
+          "split": [
+            13,
+            4
+          ],
+          "first": 14
+        },
+        {
+          "state": "compatible",
+          "candidates": 13,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "121",
+          "split": [
+            10,
+            3
+          ],
+          "first": 10
+        },
+        {
+          "state": "compatible",
+          "candidates": 10,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "312",
+          "split": [
+            7,
+            3
+          ],
+          "first": 10
+        },
+        {
+          "state": "compatible",
+          "candidates": 7,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "321",
+          "split": [
+            5,
+            2
+          ],
+          "first": 7
+        },
+        {
+          "state": "compatible",
+          "candidates": 5,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "222",
+          "split": [
+            4,
+            1
+          ],
+          "first": 5
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": [
+            "111"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "orbit": [
+        2656417,
+        67117057,
+        49006752,
+        8192,
+        5136
+      ],
+      "k": 3,
+      "replace": false,
+      "counts": [
+        2,
+        5,
+        3
+      ],
+      "answer": "13/40",
+      "observed": [
+        [
+          "113",
+          true
+        ],
+        [
+          "112",
+          false
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "131",
+          true
+        ],
+        [
+          "133",
+          true
+        ],
+        [
+          "313",
+          true
+        ],
+        [
+          "311",
+          true
+        ],
+        [
+          "123",
+          true
+        ],
+        [
+          "132",
+          true
+        ],
+        [
+          "213",
+          true
+        ],
+        [
+          "231",
+          true
+        ],
+        [
+          "233",
+          false
+        ],
+        [
+          "312",
+          true
+        ],
+        [
+          "321",
+          true
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 84,
+      "left": 984,
+      "outcomes": 65,
+      "worst": 14496,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 221620,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "113",
+          "split": [
+            115049,
+            106571
+          ],
+          "first": 115148
+        },
+        {
+          "state": "compatible",
+          "candidates": 106571,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "112",
+          "split": [
+            51228,
+            55343
+          ],
+          "first": 55343
+        },
+        {
+          "state": "compatible",
+          "candidates": 51228,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "121",
+          "split": [
+            23904,
+            27324
+          ],
+          "first": 27324
+        },
+        {
+          "state": "compatible",
+          "candidates": 23904,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "131",
+          "split": [
+            13376,
+            10528
+          ],
+          "first": 16344
+        },
+        {
+          "state": "compatible",
+          "candidates": 10528,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "133",
+          "split": [
+            6084,
+            4444
+          ],
+          "first": 7280
+        },
+        {
+          "state": "compatible",
+          "candidates": 4444,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "313",
+          "split": [
+            2028,
+            2416
+          ],
+          "first": 3212
+        },
+        {
+          "state": "compatible",
+          "candidates": 2416,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "311",
+          "split": [
+            1208,
+            1208
+          ],
+          "first": 1856
+        },
+        {
+          "state": "compatible",
+          "candidates": 1208,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "123",
+          "split": [
+            776,
+            432
+          ],
+          "first": 928
+        },
+        {
+          "state": "compatible",
+          "candidates": 432,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "132",
+          "split": [
+            285,
+            147
+          ],
+          "first": 360
+        },
+        {
+          "state": "compatible",
+          "candidates": 147,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "213",
+          "split": [
+            100,
+            47
+          ],
+          "first": 132
+        },
+        {
+          "state": "compatible",
+          "candidates": 47,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "231",
+          "split": [
+            33,
+            14
+          ],
+          "first": 45
+        },
+        {
+          "state": "compatible",
+          "candidates": 14,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "233",
+          "split": [
+            10,
+            4
+          ],
+          "first": 14
+        },
+        {
+          "state": "compatible",
+          "candidates": 10,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "312",
+          "split": [
+            7,
+            3
+          ],
+          "first": 10
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "321",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": [
+            "111"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "orbit": [
+        522,
+        67117057,
+        22102272,
+        67108864,
+        20744676
+      ],
+      "k": 3,
+      "replace": false,
+      "counts": [
+        3,
+        5,
+        4
+      ],
+      "answer": "21/110",
+      "observed": [
+        [
+          "133",
+          false
+        ],
+        [
+          "111",
+          false
+        ],
+        [
+          "113",
+          true
+        ],
+        [
+          "112",
+          false
+        ],
+        [
+          "131",
+          true
+        ],
+        [
+          "311",
+          true
+        ],
+        [
+          "333",
+          false
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "122",
+          true
+        ],
+        [
+          "123",
+          false
+        ],
+        [
+          "132",
+          false
+        ],
+        [
+          "212",
+          true
+        ],
+        [
+          "213",
+          false
+        ],
+        [
+          "221",
+          true
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 108,
+      "left": 440,
+      "outcomes": 37,
+      "worst": 1540,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 10718,
+          "unobservable": [],
+          "ask": "133",
+          "split": [
+            5941,
+            4777
+          ],
+          "first": 6259
+        },
+        {
+          "state": "compatible",
+          "candidates": 5941,
+          "unobservable": [],
+          "ask": "111",
+          "split": [
+            2834,
+            3107
+          ],
+          "first": 3107
+        },
+        {
+          "state": "compatible",
+          "candidates": 2834,
+          "unobservable": [],
+          "ask": "113",
+          "split": [
+            1040,
+            1794
+          ],
+          "first": 2002
+        },
+        {
+          "state": "compatible",
+          "candidates": 1794,
+          "unobservable": [],
+          "ask": "112",
+          "split": [
+            1274,
+            520
+          ],
+          "first": 1274
+        },
+        {
+          "state": "compatible",
+          "candidates": 1274,
+          "unobservable": [],
+          "ask": "131",
+          "split": [
+            364,
+            910
+          ],
+          "first": 1014
+        },
+        {
+          "state": "compatible",
+          "candidates": 910,
+          "unobservable": [],
+          "ask": "311",
+          "split": [
+            364,
+            546
+          ],
+          "first": 728
+        },
+        {
+          "state": "compatible",
+          "candidates": 546,
+          "unobservable": [],
+          "ask": "333",
+          "split": [
+            364,
+            182
+          ],
+          "first": 442
+        },
+        {
+          "state": "compatible",
+          "candidates": 364,
+          "unobservable": [],
+          "ask": "121",
+          "split": [
+            286,
+            78
+          ],
+          "first": 286
+        },
+        {
+          "state": "compatible",
+          "candidates": 286,
+          "unobservable": [],
+          "ask": "122",
+          "split": [
+            220,
+            66
+          ],
+          "first": 220
+        },
+        {
+          "state": "compatible",
+          "candidates": 66,
+          "unobservable": [],
+          "ask": "123",
+          "split": [
+            55,
+            11
+          ],
+          "first": 55
+        },
+        {
+          "state": "compatible",
+          "candidates": 55,
+          "unobservable": [],
+          "ask": "132",
+          "split": [
+            45,
+            10
+          ],
+          "first": 45
+        },
+        {
+          "state": "compatible",
+          "candidates": 45,
+          "unobservable": [],
+          "ask": "212",
+          "split": [
+            36,
+            9
+          ],
+          "first": 45
+        },
+        {
+          "state": "compatible",
+          "candidates": 9,
+          "unobservable": [],
+          "ask": "213",
+          "split": [
+            8,
+            1
+          ],
+          "first": 9
+        },
+        {
+          "state": "compatible",
+          "candidates": 8,
+          "unobservable": [],
+          "ask": "221",
+          "split": [
+            7,
+            1
+          ],
+          "first": 8
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": []
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "orbit": [
+        2656417,
+        67117057,
+        1,
+        8192,
+        5136
+      ],
+      "k": 3,
+      "replace": false,
+      "counts": [
+        2,
+        6,
+        4
+      ],
+      "answer": "1/11",
+      "observed": [
+        [
+          "112",
+          false
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "113",
+          false
+        ],
+        [
+          "133",
+          false
+        ],
+        [
+          "313",
+          false
+        ],
+        [
+          "211",
+          false
+        ],
+        [
+          "331",
+          false
+        ],
+        [
+          "333",
+          false
+        ],
+        [
+          "233",
+          false
+        ],
+        [
+          "323",
+          false
+        ],
+        [
+          "332",
+          false
+        ],
+        [
+          "122",
+          false
+        ],
+        [
+          "212",
+          false
+        ],
+        [
+          "222",
+          true
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 0,
+      "left": 62,
+      "outcomes": 20,
+      "worst": 82,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 635,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "112",
+          "split": [
+            382,
+            253
+          ],
+          "first": 382
+        },
+        {
+          "state": "compatible",
+          "candidates": 382,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "121",
+          "split": [
+            239,
+            143
+          ],
+          "first": 263
+        },
+        {
+          "state": "compatible",
+          "candidates": 239,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "113",
+          "split": [
+            163,
+            76
+          ],
+          "first": 163
+        },
+        {
+          "state": "compatible",
+          "candidates": 163,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "133",
+          "split": [
+            112,
+            51
+          ],
+          "first": 149
+        },
+        {
+          "state": "compatible",
+          "candidates": 112,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "313",
+          "split": [
+            79,
+            33
+          ],
+          "first": 101
+        },
+        {
+          "state": "compatible",
+          "candidates": 79,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "211",
+          "split": [
+            58,
+            21
+          ],
+          "first": 70
+        },
+        {
+          "state": "compatible",
+          "candidates": 58,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "331",
+          "split": [
+            40,
+            18
+          ],
+          "first": 56
+        },
+        {
+          "state": "compatible",
+          "candidates": 40,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "333",
+          "split": [
+            25,
+            15
+          ],
+          "first": 38
+        },
+        {
+          "state": "compatible",
+          "candidates": 25,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "233",
+          "split": [
+            19,
+            6
+          ],
+          "first": 23
+        },
+        {
+          "state": "compatible",
+          "candidates": 19,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "323",
+          "split": [
+            13,
+            6
+          ],
+          "first": 17
+        },
+        {
+          "state": "compatible",
+          "candidates": 13,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "332",
+          "split": [
+            7,
+            6
+          ],
+          "first": 11
+        },
+        {
+          "state": "compatible",
+          "candidates": 7,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "122",
+          "split": [
+            5,
+            2
+          ],
+          "first": 5
+        },
+        {
+          "state": "compatible",
+          "candidates": 5,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "212",
+          "split": [
+            4,
+            1
+          ],
+          "first": 5
+        },
+        {
+          "state": "compatible",
+          "candidates": 4,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "222",
+          "split": [
+            3,
+            1
+          ],
+          "first": 4
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": [
+            "111"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "orbit": [
+        2656417,
+        67117057,
+        49006752,
+        8192,
+        5136
+      ],
+      "k": 3,
+      "replace": false,
+      "counts": [
+        2,
+        6,
+        4
+      ],
+      "answer": "16/55",
+      "observed": [
+        [
+          "112",
+          false
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "211",
+          false
+        ],
+        [
+          "113",
+          true
+        ],
+        [
+          "133",
+          true
+        ],
+        [
+          "313",
+          true
+        ],
+        [
+          "331",
+          true
+        ],
+        [
+          "123",
+          true
+        ],
+        [
+          "333",
+          false
+        ],
+        [
+          "233",
+          false
+        ],
+        [
+          "323",
+          false
+        ],
+        [
+          "332",
+          false
+        ],
+        [
+          "122",
+          false
+        ],
+        [
+          "212",
+          false
+        ],
+        [
+          "222",
+          false
+        ],
+        [
+          "223",
+          false
+        ],
+        [
+          "132",
+          true
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 136,
+      "left": 3342,
+      "outcomes": 36,
+      "worst": 7950,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 117913,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "112",
+          "split": [
+            62826,
+            55087
+          ],
+          "first": 62826
+        },
+        {
+          "state": "compatible",
+          "candidates": 62826,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "121",
+          "split": [
+            33383,
+            29443
+          ],
+          "first": 35491
+        },
+        {
+          "state": "compatible",
+          "candidates": 33383,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "211",
+          "split": [
+            17651,
+            15732
+          ],
+          "first": 18821
+        },
+        {
+          "state": "compatible",
+          "candidates": 17651,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "113",
+          "split": [
+            9901,
+            7750
+          ],
+          "first": 9901
+        },
+        {
+          "state": "compatible",
+          "candidates": 7750,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "133",
+          "split": [
+            4390,
+            3360
+          ],
+          "first": 5386
+        },
+        {
+          "state": "compatible",
+          "candidates": 3360,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "313",
+          "split": [
+            1862,
+            1498
+          ],
+          "first": 2388
+        },
+        {
+          "state": "compatible",
+          "candidates": 1498,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "331",
+          "split": [
+            802,
+            696
+          ],
+          "first": 1086
+        },
+        {
+          "state": "compatible",
+          "candidates": 696,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "123",
+          "split": [
+            441,
+            255
+          ],
+          "first": 512
+        },
+        {
+          "state": "compatible",
+          "candidates": 255,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "333",
+          "split": [
+            154,
+            101
+          ],
+          "first": 197
+        },
+        {
+          "state": "compatible",
+          "candidates": 154,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "233",
+          "split": [
+            99,
+            55
+          ],
+          "first": 116
+        },
+        {
+          "state": "compatible",
+          "candidates": 99,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "323",
+          "split": [
+            54,
+            45
+          ],
+          "first": 71
+        },
+        {
+          "state": "compatible",
+          "candidates": 54,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "332",
+          "split": [
+            19,
+            35
+          ],
+          "first": 36
+        },
+        {
+          "state": "compatible",
+          "candidates": 19,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "122",
+          "split": [
+            11,
+            8
+          ],
+          "first": 11
+        },
+        {
+          "state": "compatible",
+          "candidates": 11,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "212",
+          "split": [
+            7,
+            4
+          ],
+          "first": 11
+        },
+        {
+          "state": "compatible",
+          "candidates": 7,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "222",
+          "split": [
+            4,
+            3
+          ],
+          "first": 7
+        },
+        {
+          "state": "compatible",
+          "candidates": 4,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "223",
+          "split": [
+            2,
+            2
+          ],
+          "first": 4
+        },
+        {
+          "state": "compatible",
+          "candidates": 2,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "132",
+          "split": [
+            1,
+            1
+          ],
+          "first": 2
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": [
+            "111"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "orbit": [
+        18093918,
+        67117057,
+        2656417,
+        8192,
+        17826048
+      ],
+      "k": 3,
+      "replace": false,
+      "counts": [
+        2,
+        9,
+        3
+      ],
+      "answer": "69/182",
+      "observed": [
+        [
+          "133",
+          false
+        ],
+        [
+          "123",
+          true
+        ],
+        [
+          "112",
+          false
+        ],
+        [
+          "113",
+          false
+        ],
+        [
+          "132",
+          true
+        ],
+        [
+          "131",
+          false
+        ],
+        [
+          "311",
+          false
+        ],
+        [
+          "213",
+          true
+        ],
+        [
+          "231",
+          true
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "211",
+          false
+        ],
+        [
+          "233",
+          false
+        ],
+        [
+          "122",
+          false
+        ],
+        [
+          "333",
+          false
+        ],
+        [
+          "312",
+          true
+        ],
+        [
+          "321",
+          true
+        ],
+        [
+          "212",
+          false
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 108,
+      "left": 7735,
+      "outcomes": 53,
+      "worst": 15824,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 364650,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "133",
+          "split": [
+            183078,
+            181572
+          ],
+          "first": 191307
+        },
+        {
+          "state": "compatible",
+          "candidates": 183078,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "123",
+          "split": [
+            93003,
+            90075
+          ],
+          "first": 94905
+        },
+        {
+          "state": "compatible",
+          "candidates": 90075,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "112",
+          "split": [
+            46236,
+            43839
+          ],
+          "first": 46236
+        },
+        {
+          "state": "compatible",
+          "candidates": 46236,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "113",
+          "split": [
+            23931,
+            22305
+          ],
+          "first": 23931
+        },
+        {
+          "state": "compatible",
+          "candidates": 23931,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "132",
+          "split": [
+            12806,
+            11125
+          ],
+          "first": 12906
+        },
+        {
+          "state": "compatible",
+          "candidates": 11125,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "131",
+          "split": [
+            5945,
+            5180
+          ],
+          "first": 6120
+        },
+        {
+          "state": "compatible",
+          "candidates": 5945,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "311",
+          "split": [
+            2860,
+            3085
+          ],
+          "first": 3305
+        },
+        {
+          "state": "compatible",
+          "candidates": 2860,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "213",
+          "split": [
+            1546,
+            1314
+          ],
+          "first": 1595
+        },
+        {
+          "state": "compatible",
+          "candidates": 1314,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "231",
+          "split": [
+            678,
+            636
+          ],
+          "first": 697
+        },
+        {
+          "state": "compatible",
+          "candidates": 636,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "121",
+          "split": [
+            328,
+            308
+          ],
+          "first": 328
+        },
+        {
+          "state": "compatible",
+          "candidates": 328,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "211",
+          "split": [
+            180,
+            148
+          ],
+          "first": 202
+        },
+        {
+          "state": "compatible",
+          "candidates": 180,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "233",
+          "split": [
+            92,
+            88
+          ],
+          "first": 100
+        },
+        {
+          "state": "compatible",
+          "candidates": 92,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "122",
+          "split": [
+            48,
+            44
+          ],
+          "first": 48
+        },
+        {
+          "state": "compatible",
+          "candidates": 48,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "333",
+          "split": [
+            24,
+            24
+          ],
+          "first": 30
+        },
+        {
+          "state": "compatible",
+          "candidates": 24,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "312",
+          "split": [
+            12,
+            12
+          ],
+          "first": 18
+        },
+        {
+          "state": "compatible",
+          "candidates": 12,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "321",
+          "split": [
+            8,
+            4
+          ],
+          "first": 9
+        },
+        {
+          "state": "compatible",
+          "candidates": 4,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "212",
+          "split": [
+            1,
+            3
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": [
+            "111"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "orbit": [
+        18093918,
+        67117057,
+        1,
+        8192,
+        17826048
+      ],
+      "k": 3,
+      "replace": false,
+      "counts": [
+        2,
+        9,
+        3
+      ],
+      "answer": "3/13",
+      "observed": [
+        [
+          "133",
+          false
+        ],
+        [
+          "313",
+          false
+        ],
+        [
+          "113",
+          false
+        ],
+        [
+          "112",
+          false
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "123",
+          false
+        ],
+        [
+          "132",
+          false
+        ],
+        [
+          "131",
+          false
+        ],
+        [
+          "213",
+          false
+        ],
+        [
+          "231",
+          false
+        ],
+        [
+          "311",
+          false
+        ],
+        [
+          "233",
+          false
+        ],
+        [
+          "312",
+          false
+        ],
+        [
+          "321",
+          false
+        ],
+        [
+          "211",
+          false
+        ],
+        [
+          "122",
+          false
+        ],
+        [
+          "223",
+          false
+        ],
+        [
+          "212",
+          false
+        ],
+        [
+          "222",
+          true
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 0,
+      "left": 1194,
+      "outcomes": 53,
+      "worst": 7950,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 133101,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "133",
+          "split": [
+            66805,
+            66296
+          ],
+          "first": 69232
+        },
+        {
+          "state": "compatible",
+          "candidates": 66805,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "313",
+          "split": [
+            32897,
+            33908
+          ],
+          "first": 35390
+        },
+        {
+          "state": "compatible",
+          "candidates": 32897,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "113",
+          "split": [
+            16773,
+            16124
+          ],
+          "first": 17817
+        },
+        {
+          "state": "compatible",
+          "candidates": 16773,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "112",
+          "split": [
+            9070,
+            7703
+          ],
+          "first": 9070
+        },
+        {
+          "state": "compatible",
+          "candidates": 9070,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "121",
+          "split": [
+            4767,
+            4303
+          ],
+          "first": 4767
+        },
+        {
+          "state": "compatible",
+          "candidates": 4767,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "123",
+          "split": [
+            2564,
+            2203
+          ],
+          "first": 3696
+        },
+        {
+          "state": "compatible",
+          "candidates": 2564,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "132",
+          "split": [
+            1410,
+            1154
+          ],
+          "first": 1930
+        },
+        {
+          "state": "compatible",
+          "candidates": 1410,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "131",
+          "split": [
+            808,
+            602
+          ],
+          "first": 1019
+        },
+        {
+          "state": "compatible",
+          "candidates": 808,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "213",
+          "split": [
+            457,
+            351
+          ],
+          "first": 571
+        },
+        {
+          "state": "compatible",
+          "candidates": 457,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "231",
+          "split": [
+            274,
+            183
+          ],
+          "first": 311
+        },
+        {
+          "state": "compatible",
+          "candidates": 274,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "311",
+          "split": [
+            161,
+            113
+          ],
+          "first": 183
+        },
+        {
+          "state": "compatible",
+          "candidates": 161,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "233",
+          "split": [
+            99,
+            62
+          ],
+          "first": 105
+        },
+        {
+          "state": "compatible",
+          "candidates": 99,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "312",
+          "split": [
+            61,
+            38
+          ],
+          "first": 65
+        },
+        {
+          "state": "compatible",
+          "candidates": 61,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "321",
+          "split": [
+            35,
+            26
+          ],
+          "first": 40
+        },
+        {
+          "state": "compatible",
+          "candidates": 35,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "211",
+          "split": [
+            18,
+            17
+          ],
+          "first": 22
+        },
+        {
+          "state": "compatible",
+          "candidates": 18,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "122",
+          "split": [
+            10,
+            8
+          ],
+          "first": 10
+        },
+        {
+          "state": "compatible",
+          "candidates": 10,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "223",
+          "split": [
+            5,
+            5
+          ],
+          "first": 7
+        },
+        {
+          "state": "compatible",
+          "candidates": 5,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "212",
+          "split": [
+            3,
+            2
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "222",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": [
+            "111"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "orbit": [
+        1,
+        18093918,
+        49006752,
+        4276224,
+        17826048
+      ],
+      "k": 3,
+      "replace": false,
+      "counts": [
+        2,
+        9,
+        3
+      ],
+      "answer": "9/52",
+      "observed": [
+        [
+          "112",
+          false
+        ],
+        [
+          "133",
+          true
+        ],
+        [
+          "113",
+          true
+        ],
+        [
+          "131",
+          true
+        ],
+        [
+          "121",
+          false
+        ],
+        [
+          "311",
+          true
+        ],
+        [
+          "123",
+          true
+        ],
+        [
+          "132",
+          true
+        ],
+        [
+          "213",
+          true
+        ],
+        [
+          "211",
+          false
+        ],
+        [
+          "231",
+          true
+        ],
+        [
+          "233",
+          false
+        ],
+        [
+          "312",
+          true
+        ],
+        [
+          "321",
+          true
+        ]
+      ],
+      "branch": "1",
+      "subtotal": 132,
+      "left": 1090,
+      "outcomes": 53,
+      "worst": 4210,
+      "history": [
+        {
+          "state": "compatible",
+          "candidates": 56862,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "112",
+          "split": [
+            28599,
+            28263
+          ],
+          "first": 28599
+        },
+        {
+          "state": "compatible",
+          "candidates": 28599,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "133",
+          "split": [
+            13989,
+            14610
+          ],
+          "first": 14748
+        },
+        {
+          "state": "compatible",
+          "candidates": 14610,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "113",
+          "split": [
+            7239,
+            7371
+          ],
+          "first": 7371
+        },
+        {
+          "state": "compatible",
+          "candidates": 7371,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "131",
+          "split": [
+            3984,
+            3387
+          ],
+          "first": 4092
+        },
+        {
+          "state": "compatible",
+          "candidates": 3387,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "121",
+          "split": [
+            1545,
+            1842
+          ],
+          "first": 1842
+        },
+        {
+          "state": "compatible",
+          "candidates": 1545,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "311",
+          "split": [
+            882,
+            663
+          ],
+          "first": 1323
+        },
+        {
+          "state": "compatible",
+          "candidates": 663,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "123",
+          "split": [
+            416,
+            247
+          ],
+          "first": 561
+        },
+        {
+          "state": "compatible",
+          "candidates": 247,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "132",
+          "split": [
+            150,
+            97
+          ],
+          "first": 217
+        },
+        {
+          "state": "compatible",
+          "candidates": 97,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "213",
+          "split": [
+            54,
+            43
+          ],
+          "first": 90
+        },
+        {
+          "state": "compatible",
+          "candidates": 43,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "211",
+          "split": [
+            20,
+            23
+          ],
+          "first": 42
+        },
+        {
+          "state": "compatible",
+          "candidates": 20,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "231",
+          "split": [
+            10,
+            10
+          ],
+          "first": 20
+        },
+        {
+          "state": "compatible",
+          "candidates": 10,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "233",
+          "split": [
+            6,
+            4
+          ],
+          "first": 10
+        },
+        {
+          "state": "compatible",
+          "candidates": 6,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "312",
+          "split": [
+            3,
+            3
+          ],
+          "first": 6
+        },
+        {
+          "state": "compatible",
+          "candidates": 3,
+          "unobservable": [
+            "111"
+          ],
+          "ask": "321",
+          "split": [
+            2,
+            1
+          ],
+          "first": 3
+        },
+        {
+          "state": "compatible",
+          "candidates": 1,
+          "unobservable": [
+            "111"
+          ]
+        }
+      ]
+    }
+  ]
+}
