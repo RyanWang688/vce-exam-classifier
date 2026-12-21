@@ -230,3 +230,33 @@ class StudentNotation(unittest.TestCase):
         from olympus_platform.grading.answers import parse_answer
         for raw in ["arcsin(x)", "the answer is 4", "cost(x)"]:
             self.assertIsNone(parse_answer(raw), raw)
+
+
+class NotationProbe(unittest.TestCase):
+    """Regression from the paid notation probe (Haiku wrote realistic student forms of 97 confirmed keys)."""
+
+    def test_equivalent_forms(self):
+        from olympus_platform.grading.answers import equivalent, parse_answer
+        for a, k in [("t>=16/3 and t<=32/3", "t in [16/3,32/3]"), ("16/3<=t and t<=32/3", "t in [16/3,32/3]"),
+                     ("1<=a, a<=4", "1<=a<=4"), ("5>=a>=1", "1<=a<=5"), ("3<x", "x>3"), ("(3,inf)", "x>3"),
+                     ("A=1/3; B=-1/3", "A=1/3, quad B=-1/3"), ("A=1/3 B=-1/3", "A=1/3, quad B=-1/3"),
+                     ("B=1/3, A=-1", "A=-1, quad B=1/3"), ("5 1/3", "16/3"), ("t=6÷2", "t=6/2"), ("d=sqrt2-1", "d=2(sqrt(2)-1)/2"),
+                     ("(20sqrt3)/9", "20/(3 sqrt(3))"), ("u_2'(x)=3cos^3x-2cosx", "u_2'(x)=3 cos^3 (x) - 2 cos(x)"),
+                     ("k=0 or k=-1", "k in {-1, 0}")]:
+            with self.subTest(a=a):
+                self.assertTrue(equivalent(parse_answer(a), parse_answer(k)))
+
+    def test_different_forms_stay_different(self):
+        from olympus_platform.grading.answers import equivalent, parse_answer
+        for a, k in [("B=-1, A=1/3", "A=-1, quad B=1/3"), ("x>3", "x>=3"), ("x<3", "x>3"), ("1<=a<=4", "1<a<=4"),
+                     ("t>=1 and t<=5", "t in [1,4]")]:
+            with self.subTest(a=a):
+                self.assertFalse(equivalent(parse_answer(a), parse_answer(k)))
+
+    def test_right_value_for_the_wrong_event_is_not_marked_correct(self):
+        part = M.QuestionPart(id="a:I2:a", question_id="a:I2", marks=1, text="Find $Pr(X=1)$.", curriculum_nodes=("N",),
+                              answer_keys=(M.AnswerKey(operation="p", answer="Pr(X=1)=4/9", role="final", source="rubric", verified=True),))
+        q = M.Question(id="a:I2", assessment_id="a", number="I2", kind="short_answer", context_text="", parts=(part,))
+        self.assertEqual(grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="Pr(X=2)=4/9"))[:2], (0, "abstained"))
+        self.assertEqual(grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="Pr(X=1)=4/9"))[0], 1)
+        self.assertEqual(grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="4/9"))[0], 1)

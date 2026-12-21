@@ -51,8 +51,11 @@ def _typst(t: str) -> str:
     # a function name glued to what precedes it ('3cos^3(x)', 'xcos(x)') is a product: separate it, or the parser splits
     # 'xcos' into x*c*o*s
     t = re.sub(r"(?<=[0-9A-Za-z)])(?<!arc)(?=(?:sin|cos|tan|ln|log|exp|sqrt)(?:\b|[\^(]|[a-z0-9]\b))", " ", t)
-    # cos^3 (x) -> cos(x)^3
+    t = t.replace("÷", "/")
+    t = re.sub(r"\bsqrt\s*(\d+|[a-z])(?![\w(.])", r"sqrt(\1)", t)  # sqrt2, sqrt x -> sqrt(2), sqrt(x)
+    # cos^3 (x) -> cos(x)^3; cos^3 x -> cos(x)^3
     t = re.sub(r"\b(sin|cos|tan)\^(\d+)\s*\(([^()]*)\)", r"(\1(\3))^\2", t)
+    t = re.sub(r"\b(sin|cos|tan)\^(\d+)\s*([a-z0-9])(?![\w(])", r"(\1(\3))^\2", t)
     t = re.sub(r"\b(sin|cos|tan)\s*([a-z0-9])(?![\w(])", r"\1(\2)", t)  # "cos x", "cosx" -> cos(x); not "cost(x)"
     return t
 
@@ -105,6 +108,42 @@ def _strip_lhs(t: str) -> str:
     return t[cut + 1:] if cut >= 0 else t
 
 
+_REL = r"(<=|>=|<|>)"
+_FLIP = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
+
+
+def _one_sided(piece: str):
+    """'x > a' or 'a < x' -> (var, op normalised so the variable is on the left, value text); else None."""
+    m = re.match(rf"^\s*([a-zA-Z])\s*{_REL}\s*(.+?)\s*$", piece)
+    if m and not re.search(_REL, m.group(3)):
+        return m.group(1), m.group(2), m.group(3)
+    m = re.match(rf"^\s*(.+?)\s*{_REL}\s*([a-zA-Z])\s*$", piece)
+    if m and not re.search(_REL, m.group(1)):
+        return m.group(3), _FLIP[m.group(2)], m.group(1)
+    return None
+
+
+def _interval_from(pieces: list[str], dec):
+    """One or two one-sided inequalities on the same variable ('t>=1 and t<=4', '3<x') -> interval."""
+    sides = [_one_sided(x) for x in pieces]
+    if not sides or any(x is None for x in sides) or len({x[0] for x in sides}) != 1 or len(sides) > 2:
+        return None
+    lo, hi, lo_in, hi_in = -sp.oo, sp.oo, False, False
+    for _, op, val in sides:
+        v = _expr(val)
+        if v is None:
+            return None
+        if op in (">", ">="):
+            if lo != -sp.oo:
+                return None
+            lo, lo_in = v, op == ">="
+        else:
+            if hi != sp.oo:
+                return None
+            hi, hi_in = v, op == "<="
+    return Answer("interval", (lo, hi, lo_in, hi_in), dec)
+
+
 def parse_answer(text: str | None) -> Answer | None:
     if text is None:
         return None
@@ -113,7 +152,12 @@ def parse_answer(text: str | None) -> Answer | None:
         return None
     dec = _decimals(raw)
     t = _typst(_latex_lite(raw)).strip().rstrip(".")
+    m = re.match(r"^\s*(-?)(\d+)\s+(\d+)\s*/\s*(\d+)\s*$", t)  # mixed number '5 1/3' is 16/3, not 5*(1/3)
+    if m:
+        t = f"{m.group(1)}({m.group(2)}+{m.group(3)}/{m.group(4)})"
+    t = t.replace(";", ",")
     t = re.sub(r"\s+(or|and)\s+", ", ", t)
+    t = re.sub(r"(?<=[\w)])\s+(?=[A-Za-z]\w*\s*=(?!=))", ", ", t)  # 'A=-1 B=1/3' -> 'A=-1, B=1/3'
     t = re.sub(r",\s*,", ",", t).strip().strip(",")
     pieces = [x for x in t.split(",") if x.strip()]
     lhs = {m.group(1) for x in pieces if (m := re.match(r"^\s*([A-Za-z])\s*=(?!=)", x))}
@@ -122,17 +166,30 @@ def parse_answer(text: str | None) -> Answer | None:
     # several named assignments "A=1/3, B=-1/3" -> tuple in order
     names = re.findall(r"(?:^|,)\s*([A-Za-z]\w*)\s*=", t)
     if len(names) > 1 and len(set(names)) > 1:
-        vals = [_expr(_strip_lhs(x)) for x in t.split(",")]
-        return Answer("tuple", tuple(vals), dec) if all(v is not None for v in vals) else None
+        pairs = []
+        for x in t.split(","):
+            m = re.match(r"^\s*([A-Za-z]\w*)\s*=", x)
+            pairs.append((m.group(1) if m else "", _expr(_strip_lhs(x))))
+        if any(v is None for _, v in pairs) or len({n for n, _ in pairs}) != len(pairs):
+            return None
+        return Answer("tuple", tuple(v for _, v in sorted(pairs, key=lambda nv: nv[0])), dec)  # by name: order-free
     # x in {1, 3, 4} | x in [a, b]
     m = re.match(r"^\s*(?:[a-zA-Z]\s*in\s*)?([\[\(])\s*([^,\[\]\(\)]+)\s*,\s*([^,\[\]\(\)]+)\s*([\]\)])\s*$", t)
     # bare "[a, b]", "[a, b)", "(a, b]" are intervals; a bare "(a, b)" stays ambiguous (could be a point)
-    if m and (re.match(r"^\s*[a-zA-Z]\s*in", t) or "[" in t or "]" in t):
+    if m and (re.match(r"^\s*[a-zA-Z]\s*in", t) or "[" in t or "]" in t or "oo" in m.group(2) or "oo" in m.group(3)):
         lo, hi = _expr(m.group(2)), _expr(m.group(3))
         if lo is None or hi is None:
             return None
         return Answer("interval", (lo, hi, m.group(1) == "[", m.group(4) == "]"), dec)
     # a < x < b, a <= x <= b, x > a
+    m = re.match(r"^\s*(.+?)\s*(>=|>)\s*([a-zA-Z])\s*(>=|>)\s*(.+?)\s*$", t)  # b >= x >= a -> a <= x <= b
+    if m:
+        t = f"{m.group(5)} {_FLIP[m.group(4)]} {m.group(3)} {_FLIP[m.group(2)]} {m.group(1)}"
+    ineq = [x for x in t.split(",") if x.strip()]
+    if 1 <= len(ineq) <= 2 and all(re.search(_REL, x) for x in ineq) and not re.search(rf"{_REL}.*{_REL}", t if len(ineq) == 1 else ""):
+        iv = _interval_from(ineq, dec)
+        if iv is not None:
+            return iv
     m = re.match(r"^\s*(.+?)\s*(<=|<)\s*[a-zA-Z]\s*(<=|<)\s*(.+?)\s*$", t)
     if m:
         lo, hi = _expr(m.group(1)), _expr(m.group(4))

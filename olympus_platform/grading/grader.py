@@ -243,6 +243,12 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         return 0, "abstained", detail, diags
 
     if correct:
+        pl = [re.match(r"^\s*(Pr\([^()]*\))\s*=", x or "") for x in (resp.final_answer, key.answer)]
+        if all(pl) and re.sub(r"\s", "", pl[0].group(1)) != re.sub(r"\s", "", pl[1].group(1)):
+            # right number under the wrong event (Pr(X=2)=4/9 when Pr(X=1) was asked): not shown to be correct
+            detail["reason"] = "the value matches, but it is stated for a different event"
+            detail["pending_teacher_marks"] = part.marks
+            return 0, "abstained", detail, diags
         if part.show_that and not hits and len(steps) < 2:
             detail["reason"] = "show-that needs working"
             return 0, "rubric_step", detail, diags
