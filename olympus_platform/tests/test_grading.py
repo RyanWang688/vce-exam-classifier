@@ -386,3 +386,18 @@ class HighPrecisionEquality(unittest.TestCase):
         self.assertFalse(equivalent(parse_answer("x e^(64)+1/7"), parse_answer("x e^(64)")))
         self.assertTrue(equivalent(parse_answer("(sqrt(2)+1)^2"), parse_answer("3+2sqrt(2)")))
         self.assertTrue(equivalent(parse_answer("ln(8)"), parse_answer("3ln(2)")))
+
+
+class IntervalNotation(unittest.TestCase):
+    """Found by the interval/set fuzz: endpoints containing brackets ('x in (2/7, sqrt(2))', '[sqrt(2), oo)') were
+    unreadable."""
+
+    def test_endpoints_with_brackets(self):
+        import sympy as sp
+
+        from olympus_platform.grading.answers import equivalent, parse_answer
+        self.assertEqual(parse_answer("x in (2/7, sqrt(2))").value, (sp.Rational(2, 7), sp.sqrt(2), False, False))
+        self.assertTrue(equivalent(parse_answer("x in [sqrt(2), oo)"), parse_answer("x>=sqrt(2)")))
+        self.assertTrue(equivalent(parse_answer("(-oo, log(3)]"), parse_answer("x<=ln(3)")))
+        self.assertEqual(parse_answer("(1, 2)").kind, "set")  # a bare (a, b) stays ambiguous
+        self.assertIsNone(parse_answer("(1, 2) + (3, 4)"))

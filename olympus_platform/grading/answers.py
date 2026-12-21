@@ -211,6 +211,28 @@ def _interval_from(pieces: list[str], dec):
     return Answer("interval", (lo, hi, lo_in, hi_in), dec)
 
 
+def _interval_notation(t: str):
+    """'x in [a, b)' or '(a, b]' -> (open, a, b, close), with endpoints that may contain brackets ('sqrt(2)',
+    'log(3)'): split at the one comma outside nested brackets. None if it is not of that shape."""
+    m = re.match(r"^\s*(?:[a-zA-Z]\s*\bin\s*)?([\[\(])(.*)([\]\)])\s*$", t)
+    if not m:
+        return None
+    inner, depth, cuts = m.group(2), 0, []
+    for i, ch in enumerate(inner):
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth < 0:
+                return None  # '(1, 2) + (3, 4)': the outer brackets do not enclose the whole
+        elif ch == "," and depth == 0:
+            cuts.append(i)
+    if depth != 0 or len(cuts) != 1:
+        return None
+    lo, hi = inner[: cuts[0]].strip(), inner[cuts[0] + 1 :].strip()
+    return (m.group(1), lo, hi, m.group(3)) if lo and hi else None
+
+
 def parse_answer(text: str | None) -> Answer | None:
     if text is None:
         return None
@@ -241,13 +263,13 @@ def parse_answer(text: str | None) -> Answer | None:
             return None
         return Answer("tuple", tuple(v for _, v in sorted(pairs, key=lambda nv: nv[0])), dec)  # by name: order-free
     # x in {1, 3, 4} | x in [a, b]
-    m = re.match(r"^\s*(?:[a-zA-Z]\s*\bin\s*)?([\[\(])\s*([^,\[\]\(\)]+)\s*,\s*([^,\[\]\(\)]+)\s*([\]\)])\s*$", t)
+    iv = _interval_notation(t)
     # bare "[a, b]", "[a, b)", "(a, b]" are intervals; a bare "(a, b)" stays ambiguous (could be a point)
-    if m and (re.match(r"^\s*[a-zA-Z]\s*\bin\b", t) or "[" in t or "]" in t or "oo" in m.group(2) or "oo" in m.group(3)):
-        lo, hi = _expr(m.group(2)), _expr(m.group(3))
+    if iv and (re.match(r"^\s*[a-zA-Z]\s*\bin\b", t) or iv[0] == "[" or iv[3] == "]" or "oo" in iv[1] or "oo" in iv[2]):
+        lo, hi = _expr(iv[1]), _expr(iv[2])
         if lo is None or hi is None:
             return None
-        return Answer("interval", (lo, hi, m.group(1) == "[", m.group(4) == "]"), dec)
+        return Answer("interval", (lo, hi, iv[0] == "[", iv[3] == "]"), dec)
     # a < x < b, a <= x <= b, x > a
     m = re.match(r"^\s*(.+?)\s*(>=|>)\s*([a-zA-Z])\s*(>=|>)\s*(.+?)\s*$", t)  # b >= x >= a -> a <= x <= b
     if m:
