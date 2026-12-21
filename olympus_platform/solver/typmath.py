@@ -108,7 +108,8 @@ def to_sympy(text: str, env: dict | None = None):
                 local[f"{name}__d"] = sp.Lambda(sp.Symbol("x_"), sp.Derivative(f(sp.Symbol("x_")), sp.Symbol("x_")))
     try:
         expr = parse_expr(s, local_dict=local, transformations=TRANSFORMS, evaluate=True)
-    except (SyntaxError, TypeError, ValueError, AttributeError, sp.SympifyError, tokenize.TokenError) as e:
+    except (SyntaxError, TypeError, ValueError, AttributeError, IndexError, KeyError, RecursionError, OverflowError,
+            NotImplementedError, sp.SympifyError, tokenize.TokenError) as e:  # malformed input is unsupported, never a crash
         raise Unsupported(f"parse: {s!r}") from e
     if isinstance(expr, sp.Basic):
         for sym in expr.free_symbols:

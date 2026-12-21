@@ -183,7 +183,10 @@ def score(item: Item, answers: dict | None) -> dict:
         else:
             def same(x, lab=lab):
                 x = re.sub(r"\s*(<=|>=|<|>|=)\s*", r"\1", x.strip())  # Math-Verify misreads spaced relations
-                return compare(Result(part_id=item.labels[lab], status="solved", answer=x), item.gold[lab], item.prompt)["verdict"] == "agree"
+                try:
+                    return compare(Result(part_id=item.labels[lab], status="solved", answer=x), item.gold[lab], item.prompt)["verdict"] == "agree"
+                except Exception:  # an unreadable fragment of a model's answer is simply not a match
+                    return False
             if same(got):
                 out[lab] = "agree"
             else:
@@ -235,6 +238,11 @@ def run_model(client, model: str, items: list[Item], budget: Budget, out: Path) 
         if not budget.allows(model, it.prompt):
             print(f"budget cap reached before {it.qid}; stopping {model}", file=sys.stderr)
             break
+        saved = out / "replies" / f"{model}__{re.sub(r'[^\w-]', '_', it.qid)}.txt"
+        if saved.is_file():  # resume: an answer already paid for is re-scored, not bought again
+            ans = parse_reply(saved.read_text(encoding="utf-8"))
+            results[it.qid] = {"stop_reason": "saved", "answers": ans, "verdicts": score(it, ans), "usd": 0.0}
+            continue
         try:
             r = call(client, model, it.prompt)
         except Exception as e:  # any API or network error: stop spending, keep what was measured

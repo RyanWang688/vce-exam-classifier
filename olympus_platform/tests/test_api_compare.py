@@ -125,3 +125,22 @@ class Harness(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MalformedAnswers(unittest.TestCase):
+    """Regression: an unbalanced ')' in a model's or student's answer crashed to_sympy with IndexError."""
+
+    def test_parsers_never_crash(self):
+        from olympus_platform.grading.answers import parse_answer
+        from olympus_platform.solver.adjudicate import compare
+        from olympus_platform.solver.independent import Result
+        from olympus_platform.solver.typmath import Unsupported, to_sympy
+
+        for x in [")", "x^2)/3 +", "3x=)", "$x$)", "(((", "1/(", "2]", "sqrt(", "{x", "e^", "^2", "**", ")(", "", " "]:
+            with self.subTest(x=x):
+                try:
+                    to_sympy(x)
+                except Unsupported:
+                    pass
+                parse_answer(x)
+                compare(Result(part_id="p", status="solved", answer=x), "3", "")
