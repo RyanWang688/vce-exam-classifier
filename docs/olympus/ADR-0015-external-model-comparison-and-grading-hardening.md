@@ -501,9 +501,20 @@ the exact-value rule), and 65 sent to the teacher. Wrong answers: 267 scored 0, 
 awarded, which is a probe artefact: '4 minutes', graded against the probe's synthetic part text 'Find it.'; on the
 real part it goes to the teacher. Red team round 3: all 44 awards checked by hand are correct committed values.
 
+**Then (d27d0a3).** More fixes from the same round's teacher-routed answers:
+- Superscripts were half read: '2⁻³' and 'e⁻²ˣ' became products with symbols named ⁻ and ˣ. Every superscript run
+  is now a power.
+- A reading that leaves any symbol other than a letter, a Greek letter or ° is unreadable. '±1' and '15 ∪ 20' no
+  longer become products.
+- '25%', and 'between 1 and 3 inclusive' / 'exclusive', are read.
+Equivalent answers awarded: 443, 465 and 404 on the three probes. Wrong answers awarded unchanged. Correct
+non-decimal answers scored 0: none on any probe. All 152 decimal zeros were checked: each is a rounding, never an
+exactly equal decimal. 240 concurrent students in 14.4 s, alongside the crash fuzzer; hostile inputs at the length
+limit parse in ≤ 5 ms.
+
 ## Consequences
 
-- Every change has a regression test. The suite has 191 tests, and fast acceptance passes 38/38.
+- Every change has a regression test. The suite has 192 tests, and fast acceptance passes 38/38.
 - The key-mutation sweep and the MC mutation sweep still give 0 false agreements; the MC family sweep is 1200/1200.
 - Live acceptance passed 38/38 on fresh seeds 420, 430, 440, 450 and 460.
 - Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).
