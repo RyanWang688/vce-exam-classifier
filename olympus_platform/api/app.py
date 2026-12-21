@@ -26,6 +26,7 @@ from olympus_platform.gateway.gateway import Request as GReq
 from olympus_platform.grading import service as grading
 from olympus_platform.learner import importers
 from olympus_platform.learner import models as M
+from olympus_platform.learner.states import submission_states
 from olympus_platform.learner.store import AccessDenied, Actor, Rejected, Store
 from olympus_platform.mastery import service as mastery
 from olympus_platform.reports import service as reports
@@ -272,6 +273,14 @@ def create_app(store: Store, gateway: Gateway | None = None, generator=None) -> 
         sub = store.submission_internal(sid)
         return {"submission": sid, "feedback": _feedback(store, a, sub)}
 
+    @app.get("/v1/submissions/{sid}/status")
+    def submission_status(sid: str, a: Actor = Depends(teacher)):
+        """Every mark in exactly one state: correct/partial/incorrect/not_attempted/not_yet_graded/cannot_auto_grade."""
+        sub = store.submission_internal(sid)
+        store.student(a, sub.student_id)
+        ev = [e for e in store.records(a, "marking_evidence", sub.student_id) if e.submission_id == sid]
+        return {"submission": sid, **submission_states(store.questions_internal(sub.assessment_id), ev)}
+
     def _feedback(st: Store, a: Actor, sub: M.StudentSubmission):
         ev = [e for e in st.records(a, "marking_evidence", sub.student_id) if e.submission_id == sub.id]
         dg = [d for d in st.records(a, "error_diagnosis", sub.student_id) if d.submission_id == sub.id]
@@ -322,6 +331,10 @@ def create_app(store: Store, gateway: Gateway | None = None, generator=None) -> 
     @app.post("/v1/reports/{rid}/decision")
     def decide_report(rid: str, body: DecideIn, a: Actor = Depends(teacher)):
         return store.teacher_decide(a, "report", rid, body.status, body.note).model_dump(mode="json")
+
+    @app.get("/v1/students/{sid}/intervention-signals")
+    def signals(sid: str, a: Actor = Depends(teacher)):
+        return {"student": sid, **reports.intervention_signals(store, a, sid)}
 
     @app.post("/v1/students/{sid}/interventions", status_code=201)
     def interventions(sid: str, a: Actor = Depends(teacher)):

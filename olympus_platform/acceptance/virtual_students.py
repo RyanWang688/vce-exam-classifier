@@ -73,7 +73,7 @@ class Run:
         out.mkdir(parents=True, exist_ok=False)
         self.store = Store(out / "store.sqlite")
         self.gw = Gateway(out / "ledger.sqlite")
-        self.checks, self.log = [], []
+        self.checks, self.log, self.states = [], [], {}
         sysa = self.sys = Actor("system", "system", "pilot")
         s = self.store
         s.add_school(sysa, "pilot", "Pilot school (virtual)")
@@ -130,6 +130,8 @@ class Run:
             sub = r.json()["submission"]
             g = self.call("post", f"/v1/submissions/{sub}/grade", "teacher").json()
             subs[sid] = (sub, g)
+            stt = self.call("get", f"/v1/submissions/{sub}/status", "teacher").json()
+            self.states.setdefault(sid, []).append(stt["marks_by_state"])
             hidden = self.call("get", f"/v1/submissions/{sub}/feedback", f"u-{sid}").json()["feedback"]
             tf = self.call("get", f"/v1/submissions/{sub}/feedback", "teacher").json()["feedback"]
             decisions = [{"kind": "marking_evidence", "id": f"{sub}:{f['part']}:m", "status": "TEACHER_CONFIRMED"} for f in tf]
@@ -191,6 +193,9 @@ class Run:
                 results.setdefault(sid, []).append(g)
         tot = {sid: sum(g["awarded"] for g in gs) for sid, gs in results.items()}
         abst = {sid: sum(g["abstained_marks"] for g in gs) for sid, gs in results.items()}
+        by_state = {sid: {k: sum(m[k] for m in ms[:len(aids)]) for k in ms[0]} for sid, ms in self.states.items()}
+        self.check("6a every one of the 120 marks has exactly one state for every student",
+                   all(sum(v.values()) == 120 for v in by_state.values()), json.dumps(by_state))
         self.check("6 strong student outscores both error profiles", tot["S1"] > tot["S2"] and tot["S1"] > tot["S3"], f"awarded {tot} abstained {abst}")
         diag = {sid: [d for g in gs for d in g["diagnoses"]] for sid, gs in results.items()}
         self.check("7 sign profile diagnosed as sign errors", diag["S2"].count("sign_error") >= 3,
@@ -240,8 +245,9 @@ class Run:
                 self.call("post", f"/v1/interventions/{iv['id']}/decision", "teacher", json={"status": "TEACHER_APPROVED"})
             self.log.append({"intervention": sid, "nodes": iv["nodes"] if iv else [], "actions": len(iv["actions"]) if iv else 0})
         ivs = [x for x in self.log if "intervention" in x]
-        self.check("12b interventions proposed for weaker profiles, none needed or fewer for strong",
-                   sum(1 for x in ivs if x["intervention"] != "S1" and x["nodes"]) >= 1, json.dumps(ivs))
+        got = {x["intervention"]: bool(x["nodes"]) for x in ivs}
+        self.check("12b interventions for both error profiles (incl. spread errors), none for the strong student",
+                   got == {"S1": False, "S2": True, "S3": True}, json.dumps(ivs))
         # 13 integrity, privacy, cost
         cross = self.call("get", "/v1/students/S2/learning-history", "u-S1").status_code
         st = self.store.student(self.sys, "S1")

@@ -1,0 +1,47 @@
+"""The six response states every graded or ungraded part is in (shown to teachers, counted in reports).
+
+correct / incorrect (with `partial` when some but not all marks were earned), not_attempted, not_yet_graded,
+cannot_auto_grade, and the orthogonal `teacher_reviewed` flag. Only correct/partial/incorrect states that are
+machine-graded or teacher-reviewed are learning evidence; the rest never move mastery.
+"""
+
+from __future__ import annotations
+
+from olympus_platform.learner import models as M
+
+STATES = ("correct", "partial", "incorrect", "not_attempted", "not_yet_graded", "cannot_auto_grade")
+EVIDENCE_STATES = ("correct", "partial", "incorrect")
+
+
+def part_state(e: M.MarkingEvidence | None) -> dict:
+    if e is None:
+        return {"state": "not_yet_graded", "teacher_reviewed": False}
+    reviewed = e.status in ("TEACHER_CONFIRMED", "TEACHER_OVERRIDDEN")
+    marked_by_teacher = e.status == "TEACHER_OVERRIDDEN"
+    if e.method == "not_attempted" and not marked_by_teacher:
+        state = "not_attempted"
+    elif e.method == "abstained" and not marked_by_teacher:
+        state = "cannot_auto_grade"  # stays here until a teacher enters a mark (confirming the abstention is not a mark)
+    elif e.awarded >= e.available:
+        state = "correct"
+    elif e.awarded > 0:
+        state = "partial"
+    else:
+        state = "incorrect"
+    return {"state": state, "teacher_reviewed": reviewed, "awarded": e.awarded, "available": e.available,
+            "method": e.method, "status": e.status, "reason": e.detail.get("reason", "")}
+
+
+def submission_states(questions: list[M.Question], evidence: list[M.MarkingEvidence]) -> dict:
+    by_part = {e.part_id: e for e in evidence}
+    rows, marks = [], {s: 0 for s in STATES}
+    reviewed = 0
+    for q in questions:
+        for p in q.parts:
+            st = part_state(by_part.get(p.id))
+            rows.append({"part": p.id, "marks": p.marks, **st})
+            marks[st["state"]] += p.marks
+            reviewed += p.marks if st["teacher_reviewed"] else 0
+    total = sum(r["marks"] for r in rows)
+    assert sum(marks.values()) == total  # every mark is in exactly one state
+    return {"parts": rows, "marks_by_state": marks, "teacher_reviewed_marks": reviewed, "total_marks": total}

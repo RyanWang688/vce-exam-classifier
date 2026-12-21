@@ -15,7 +15,7 @@ from datetime import UTC, date, datetime, timedelta
 from olympus_platform.adaptive import service as adaptive
 from olympus_platform.learner import models as M
 from olympus_platform.learner.store import Actor, Store
-from olympus_platform.mastery import service as mastery
+from olympus_platform.reports import triggers
 
 REPORTER = "olympus-reports/1"
 PERIOD_DAYS = {"weekly": 7, "monthly": 30, "annual": 365}
@@ -160,26 +160,53 @@ ACTIONS = {
 }
 
 
-def propose_interventions(store: Store, actor: Actor, student_id: str, max_nodes=3):
-    """PROPOSED plans for the weakest nodes with enough evidence; a teacher approves before anything reaches the student."""
+def intervention_signals(store: Store, actor: Actor, student_id: str) -> dict:
+    """All trigger signals for a student (teacher/system view), with reasons."""
+    allm = sorted(store.records(actor, "mastery", student_id), key=lambda m: m.as_of)
+    current, history = {}, {}
+    for m in allm:
+        if m.node_id in current:
+            history[m.node_id] = current[m.node_id]
+        current[m.node_id] = m
+    subs = store.records(actor, "submission", student_id)
+    superseded = {x.supersedes for x in subs if x.supersedes}
+    part_nodes = {}
+    for aid in {x.assessment_id for x in subs}:
+        for q in store.questions_internal(aid):
+            for prt in q.parts:
+                part_nodes[prt.id] = prt.curriculum_nodes
+    diags = [d for d in store.records(actor, "error_diagnosis", student_id) if d.submission_id not in superseded]
+    return triggers.evaluate(current, history, diags, part_nodes, {x.id: x.submitted_at for x in subs})
+
+
+def propose_interventions(store: Store, actor: Actor, student_id: str, max_targets=4):
+    """PROPOSED plan from the multi-signal triggers (olympus-triggers/1); a teacher approves before anything reaches the student."""
     if actor.role not in ("system", "teacher"):
         raise PermissionError("interventions are proposed by the system or a teacher")
     st = store.student(actor, student_id)
-    cur = sorted(mastery.current(store, actor, student_id).values(), key=lambda m: m.estimate)
-    weak = [m for m in cur if m.level in ("not_yet", "emerging")][:max_nodes]
-    if not weak:
+    sig = intervention_signals(store, actor, student_id)
+    chosen = [t for t in sig["targets"] if t["propose"]][:max_targets]
+    if not chosen:
         return None
-    actions = []
-    for m in weak:
-        top = sorted(m.misconceptions.items(), key=lambda kv: -kv[1])
-        for cat, _ in top[:2]:
-            if cat in ACTIONS:
-                actions.append({"node": m.node_id, "type": "targeted_practice", "misconception": cat, "detail": ACTIONS[cat]})
-        actions.append({"node": m.node_id, "type": "adaptive_quiz", "detail": "Include this node in the next personal block."})
+    actions, nodes = [], []
+    for t in chosen:
+        if t["kind"] == "error":
+            for n in t["nodes"]:
+                actions.append({"node": n, "type": "targeted_practice", "misconception": t["target"],
+                                "detail": ACTIONS.get(t["target"], "Practise this error pattern with worked contrasts.")})
+        elif t["kind"] == "diagnose":
+            actions.append({"node": t["target"], "type": "diagnostic_item", "detail": "Too little graded evidence: ask one diagnostic question first."})
+        else:
+            for cat in t["misconceptions"]:
+                if cat in ACTIONS:
+                    actions.append({"node": t["target"], "type": "targeted_practice", "misconception": cat, "detail": ACTIONS[cat]})
+            actions.append({"node": t["target"], "type": "adaptive_quiz", "detail": "Include this node in the next personal block."})
+        nodes += t["nodes"]
+    nodes = tuple(dict.fromkeys(nodes))
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:8]
+    rationale = "; ".join(f"{t['kind']}:{t['target']} p={t['priority']} ({', '.join(r['signal'] for r in t['reasons'])})" for t in chosen)
     plan = M.InterventionPlan(id=f"{student_id}:iv:{stamp}", school_id=st.school_id, student_id=student_id,
-                              nodes=tuple(m.node_id for m in weak), actions=tuple(actions),
-                              rationale="; ".join(f"{m.node_id}: {m.explanation}" for m in weak),
+                              nodes=nodes, actions=tuple(actions), rationale=f"{triggers.MODEL}: {rationale}",
                               created_by=actor.user_id)
     store.add_records(actor, "intervention", [plan])
     return plan

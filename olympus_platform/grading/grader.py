@@ -121,14 +121,29 @@ def _first_inconsistent_step(steps):
     return None
 
 
+NON_ANSWER = re.compile(r"^\s*(?:|-+|\?+|n/?a|none|skip(?:ped)?|i\s*(?:do\s*not|don'?t)\s*know|(?:i\s*am\s*)?not\s*sure|no\s*idea)\s*\.?\s*$",
+                        re.IGNORECASE)
+
+
+def attempted(question: M.Question, resp: M.PartResponse | None) -> bool:
+    """A blank or explicit non-answer is 'not attempted' (no evidence), never 'cannot auto-grade'."""
+    if resp is None:
+        return False
+    if question.kind == "multiple_choice":
+        return bool(resp.choice and resp.choice.strip())
+    return not NON_ANSWER.match(resp.final_answer or "") or any(s.text.strip() for s in resp.steps)
+
+
 def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse):
     detail: dict = {"grader": GRADER}
     diags: list[dict] = []
     nodes = part.curriculum_nodes
+    if not attempted(question, resp):
+        return 0, "not_attempted", {**detail, "reason": "blank or explicit non-answer"}, diags
 
     if question.kind == "multiple_choice":
-        if not question.mc_key or not resp.choice:
-            return 0, "abstained", {**detail, "reason": "no key or no choice"}, diags
+        if not question.mc_key:
+            return 0, "abstained", {**detail, "reason": "no key"}, diags
         if resp.choice.strip().upper() == question.mc_key:
             return part.marks, "exact_match", {**detail, "choice": resp.choice}, diags
         note = question.distractors.get(resp.choice.strip().upper(), "")
@@ -201,12 +216,18 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
 
 
 def grade_submission(store_questions, sub: M.StudentSubmission, engine: str = GRADER):
-    """Returns (MarkingEvidence list, ErrorDiagnosis list) for every response in the submission."""
+    """Returns (MarkingEvidence list, ErrorDiagnosis list) for every part of the assessment.
+
+    A part with no response gets a `not_attempted` record, so every mark ends up in exactly one state."""
     parts = {p.id: (q, p) for q in store_questions for p in q.parts}
+    given = {r.part_id: r for r in sub.responses}
     evid, diag = [], []
-    for r in sub.responses:
-        q, p = parts[r.part_id]
-        awarded, method, detail, ds = grade_part(q, p, r)
+    for pid, (q, p) in parts.items():
+        r = given.get(pid)
+        if r is None:
+            awarded, method, detail, ds = 0, "not_attempted", {"grader": GRADER, "reason": "no response"}, []
+        else:
+            awarded, method, detail, ds = grade_part(q, p, r)
         eid = f"{sub.id}:{p.id}:m"
         evid.append(M.MarkingEvidence(id=eid, school_id=sub.school_id, submission_id=sub.id, part_id=p.id,
                                       awarded=float(awarded), available=p.marks, method=method, detail=detail, engine=engine))

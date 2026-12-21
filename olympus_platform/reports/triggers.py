@@ -1,0 +1,98 @@
+"""Intervention triggers (olympus-triggers/1): several independent signals, not one mastery threshold.
+
+Each signal produces a scored, explained reason. A node or misconception is proposed when its combined
+priority clears PROPOSE_AT. A teacher still approves every plan.
+
+Signals
+  weak_node        mastery level not_yet/emerging, scaled by how far below 0.6 and by evidence confidence
+  recurring_error  the same error category, weighted, on >= 2 distinct parts, even when it is spread
+                   across many nodes (catches the "S3" pattern of no single weak node)
+  severe_error     a high-severity category confirmed by a teacher or diagnosed with high confidence
+  declining        a node's estimate fell by >= 0.15 since its previous estimate (recent vs history)
+  thin_evidence    negative signals on a node with insufficient evidence: diagnose first, do not drill
+
+Diagnosis weight = confidence (high 1.0 / medium 0.7 / low 0.4) x status (teacher-confirmed 1.0 /
+provisional 0.5 / rejected 0) x recency (half-life 60 days).
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from datetime import UTC, datetime
+
+MODEL = "olympus-triggers/1"
+PROPOSE_AT = 1.0
+SEVERITY = {
+    "domain_restriction_ignored": 1.0, "missing_solutions": 1.0, "solution_set_wrong": 1.0, "invalid_step": 1.0,
+    "chain_rule_or_factor_omitted": 0.9, "sign_error": 0.8, "interval_wrong": 0.8, "constant_factor_error": 0.7,
+    "endpoint_inclusion": 0.6, "exact_answer_required": 0.5, "arithmetic_or_rounding": 0.4,
+}
+CONF = {"high": 1.0, "medium": 0.7, "low": 0.4}
+STATUS = {"TEACHER_CONFIRMED": 1.0, "PROVISIONAL": 0.5, "REJECTED": 0.0}
+HALF_LIFE = 60.0
+
+
+def _age(at: str, now: datetime) -> float:
+    try:
+        t = datetime.fromisoformat(at)
+    except (TypeError, ValueError):
+        return 0.0
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=UTC)
+    return max(0.0, (now - t).total_seconds() / 86400)
+
+
+def evaluate(current: dict, history: dict, diagnoses: list, part_nodes: dict, sub_time: dict, now: datetime | None = None) -> dict:
+    """current: node -> latest MasteryEstimate; history: node -> previous MasteryEstimate (or absent);
+    diagnoses: ErrorDiagnosis list; part_nodes: part_id -> nodes; sub_time: submission_id -> submitted_at."""
+    now = now or datetime.now(UTC)
+    reasons = defaultdict(list)  # target -> [{signal, score, why}]
+    # weak nodes
+    for node, m in current.items():
+        if m.level in ("not_yet", "emerging"):
+            conf = min(1.0, m.weighted_marks / 6.0)
+            score = round((1.0 + (0.6 - m.estimate) * 2) * (0.5 + 0.5 * conf), 2)
+            reasons[("node", node)].append({"signal": "weak_node", "score": score,
+                                            "why": f"estimate {m.estimate} ({m.level}) on {m.weighted_marks} weighted marks"})
+    # declining
+    for node, m in current.items():
+        prev = history.get(node)
+        if prev and prev.level != "insufficient_evidence" and m.level != "insufficient_evidence" and prev.estimate - m.estimate >= 0.15:
+            reasons[("node", node)].append({"signal": "declining", "score": 1.0,
+                                            "why": f"fell from {prev.estimate} to {m.estimate}"})
+    # error-category signals
+    cat_w, cat_parts, cat_nodes = defaultdict(float), defaultdict(set), defaultdict(lambda: defaultdict(float))
+    for d in diagnoses:
+        w = CONF.get(d.confidence, 0.4) * STATUS.get(d.status, 0.0) * 0.5 ** (_age(sub_time.get(d.submission_id, ""), now) / HALF_LIFE)
+        if w == 0:
+            continue
+        cat_w[d.category] += w
+        cat_parts[d.category].add(d.part_id)
+        for n in d.curriculum_nodes or part_nodes.get(d.part_id, ()):
+            cat_nodes[d.category][n] += w
+        sev = SEVERITY.get(d.category, 0.6)
+        if sev >= 0.9 and (d.status == "TEACHER_CONFIRMED" or d.confidence == "high"):
+            reasons[("error", d.category)].append({"signal": "severe_error", "score": round(sev * w, 2),
+                                                   "why": f"{d.category} on {d.part_id.split(':')[-1]}"})
+    for cat, w in cat_w.items():
+        if len(cat_parts[cat]) >= 2:
+            score = round(w * SEVERITY.get(cat, 0.6), 2)
+            reasons[("error", cat)].append({"signal": "recurring_error", "score": score,
+                                            "why": f"{len(cat_parts[cat])} parts, weight {w:.2f}, across {len(cat_nodes[cat])} nodes"})
+    # thin evidence with negative signals -> diagnose, not drill
+    for cat, nodes in cat_nodes.items():
+        for n in nodes:
+            m = current.get(n)
+            if m is None or m.level == "insufficient_evidence":
+                reasons[("diagnose", n)].append({"signal": "thin_evidence", "score": 0.5,
+                                                 "why": f"{cat} seen but too little graded evidence on this node"})
+    targets = []
+    for (kind, key), rs in reasons.items():
+        total = round(sum(r["score"] for r in rs), 2)
+        targets.append({"kind": kind, "target": key, "priority": total, "reasons": rs,
+                        "nodes": sorted(cat_nodes[key], key=lambda n: -cat_nodes[key][n])[:3] if kind == "error" else [key],
+                        "misconceptions": [c for c, _ in sorted(current[key].misconceptions.items(), key=lambda kv: -kv[1])[:2]]
+                        if kind == "node" and key in current else [],
+                        "propose": total >= PROPOSE_AT or (kind == "diagnose" and total >= 1.0)})
+    targets.sort(key=lambda t: -t["priority"])
+    return {"model": MODEL, "targets": targets}

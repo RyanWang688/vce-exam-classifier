@@ -68,7 +68,10 @@ def accumulate(items, now: datetime | None = None):
     now = now or datetime.now(UTC)
     states: dict[str, NodeState] = {}
     for it in items:
-        sw = 0.0 if it.method == "abstained" else STATUS_WEIGHT.get(it.status, 0.0)
+        # Only valid learning evidence: abstentions and unanswered parts carry no information about mastery, even when a
+        # teacher confirms them. Only a teacher override (a mark the teacher entered) turns one into evidence.
+        machine_silent = it.method in ("abstained", "not_attempted") and it.status != "TEACHER_OVERRIDDEN"
+        sw = 0.0 if machine_silent else STATUS_WEIGHT.get(it.status, 0.0)
         if sw == 0 or it.available <= 0:
             continue
         rec = 0.5 ** (_age_days(it.at, now) / HALF_LIFE_DAYS)

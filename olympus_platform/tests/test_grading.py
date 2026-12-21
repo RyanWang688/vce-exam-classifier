@@ -133,10 +133,12 @@ class Grading(unittest.TestCase):
                 M.PartResponse(part_id=self.parts["A1.a"][1].id, choice="A")))
             s.submit(stu, sub)
             out = G.grade(s, SYS, "sub1")
-            self.assertEqual((out["awarded"], out["available"]), (1, 2))
+            self.assertEqual((out["awarded"], out["available"]), (1, 11))  # every part of the paper gets a state
+            self.assertEqual(out["marks_by_state"]["not_attempted"], 9)
+            self.assertEqual(sum(out["marks_by_state"].values()), 11)
             self.assertIn("constant_factor_error", out["diagnoses"])
             self.assertEqual(s.records(stu, "marking_evidence", "v1"), [])
-            self.assertEqual(len(s.records(t, "marking_evidence", "v1")), 2)
+            self.assertEqual(len(s.records(t, "marking_evidence", "v1")), sum(len(q.parts) for q in self.qs))
             with self.assertRaises(PermissionError):
                 G.grade(s, t, "sub1")
 

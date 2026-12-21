@@ -81,7 +81,8 @@ class Api(unittest.TestCase):
         sub = r.json()["submission"]
         self.assertEqual(c.post(f"/v1/submissions/{sub}/grade", headers=self.h("u1")).status_code, 403)
         g = c.post(f"/v1/submissions/{sub}/grade", headers=self.h("t1")).json()
-        self.assertEqual((g["awarded"], g["available"]), (1, 4))
+        self.assertEqual((g["awarded"], g["available"]), (1, 11))
+        self.assertEqual(sum(g["marks_by_state"].values()), 11)
         self.assertIn("domain_restriction_ignored", g["diagnoses"])
         self.assertEqual(c.get(f"/v1/submissions/{sub}/feedback", headers=self.h("u1")).json()["feedback"], [])
         tf = c.get(f"/v1/submissions/{sub}/feedback", headers=self.h("t1")).json()["feedback"]
@@ -91,7 +92,7 @@ class Api(unittest.TestCase):
         r = c.post(f"/v1/submissions/{sub}/feedback", json={"decisions": decisions}, headers=self.h("t1"))
         self.assertEqual(r.status_code, 200, r.text)
         sf = c.get(f"/v1/submissions/{sub}/feedback", headers=self.h("u1")).json()["feedback"]
-        self.assertEqual(len(sf), 3)
+        self.assertEqual(len([f for f in sf if f["status"] != "PROVISIONAL"]), len(tf))
         b2 = next(f for f in sf if f["part"] == parts["B2a"])
         self.assertIn("domain", b2["comment"].lower())
         self.assertEqual(c.get("/v1/students/v1/mastery", headers=self.h("u1")).status_code, 403)

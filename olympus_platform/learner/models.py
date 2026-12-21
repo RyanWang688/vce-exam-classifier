@@ -162,7 +162,8 @@ class MarkingEvidence(Strict):
     part_id: str
     awarded: float
     available: int
-    method: Literal["exact_match", "symbolic_equivalence", "numeric_tolerance", "rubric_step", "teacher", "abstained"]
+    method: Literal["exact_match", "symbolic_equivalence", "numeric_tolerance", "rubric_step", "teacher", "abstained",
+                    "not_attempted"]
     detail: dict = Field(default_factory=dict)
     engine: str = ""  # pinned engine commit / grader version
     status: Literal["PROVISIONAL", "TEACHER_CONFIRMED", "TEACHER_OVERRIDDEN"] = "PROVISIONAL"

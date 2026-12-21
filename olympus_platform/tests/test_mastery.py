@@ -30,7 +30,7 @@ class Mastery(unittest.TestCase):
     def test_weights_explainable(self):
         s = self.summ([item(1, "N", 2, status="PROVISIONAL"), item(2, "N", 2, method="abstained"),
                        item(3, "N", 0, nodes=("M", "N"))])["N"]
-        self.assertEqual([e["weight"] for e in s["evidence"]], [0.5, 0.5])
+        self.assertEqual([e["weight"] for e in s["evidence"]], [0.5, 0.5])  # teacher-confirmed abstention is not evidence
         self.assertAlmostEqual(s["weighted_marks"], 2.0)
         self.assertIn("1.0 of 2.0 weighted marks", s["explanation"])
 
