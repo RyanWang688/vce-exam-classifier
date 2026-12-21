@@ -558,6 +558,15 @@ def _num(e):
     return v if abs(v.imag) < 1e-12 else None
 
 
+def _nonreal(e) -> bool:
+    """A finite value with a non-zero imaginary part (not undefined, not infinite)."""
+    try:
+        v = complex(sp.N(e, 30))
+    except (TypeError, ValueError):
+        return False
+    return abs(v.imag) >= 1e-12 and math.isfinite(abs(v))
+
+
 def _zero_difference(a, b, vb: complex) -> bool:
     """a - b is zero, judged at 50 significant digits relative to the size of b. Double precision is not enough:
     e^64 - e^5 + 1/7 and e^64 - e^5 agree to every bit of a float."""
@@ -585,13 +594,23 @@ def same_value(a, b, decimals: int | None = None) -> bool:
                 return True
         except Exception:  # noqa: BLE001, S110 - simplify failure falls through to sampling
             pass
-        rng = [Fraction(1, 3), Fraction(7, 5), Fraction(-2, 7), Fraction(5, 2), Fraction(11, 13)]
-        for k in range(4):
+        rng = [Fraction(1, 3), Fraction(7, 5), Fraction(-2, 7), Fraction(5, 2), Fraction(11, 13),
+               Fraction(13, 4), Fraction(9, 2), Fraction(-17, 5), Fraction(31, 7), Fraction(6, 1)]
+        agree = 0
+        for k in range(len(rng)):
             sub = {s: sp.Rational(rng[(i + k) % len(rng)].numerator, rng[(i + k) % len(rng)].denominator) for i, s in enumerate(syms)}
-            va, vb = _num(a.subs(sub)), _num(b.subs(sub))
-            if va is None or vb is None or not _zero_difference(a.subs(sub), b.subs(sub), vb):
+            ea, eb = a.subs(sub), b.subs(sub)
+            va, vb = _num(ea), _num(eb)
+            if va is None and vb is None and _nonreal(ea) and _nonreal(eb):
+                # neither is a real number here ('ln(4/(x-1))' and '-ln((x-1)/4)' at x = 1/3): outside both real domains,
+                # where principal complex branches can differ. A point where only one of them is real still counts below.
+                continue
+            if va is None or vb is None or not _zero_difference(ea, eb, vb):
                 return False
-        return True
+            agree += 1
+            if agree == 4:
+                return True
+        return False
     va, vb = _num(a), _num(b)
     if va is None or vb is None:
         return False

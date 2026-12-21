@@ -901,3 +901,20 @@ class TwoValueDemands(unittest.TestCase):
                   "range (1, oo) or (0, oo), y = 1", "(1, oo), y = 1, x = 0", "(1, oo), (1, oo)", "range (5, oo), y = 5", "y > 1; y = 1 (approx.)",
                   "range about (1, oo), y = 1"):
             self.assertNotEqual(self.g(a)[0], 2, a)
+
+
+class OutsideTheRealDomain(unittest.TestCase):
+    """Sample points where neither expression is real are skipped; a point where only one is real still separates them."""
+
+    def test_equal_logarithm_forms(self):
+        from olympus_platform.grading.answers import equivalent as E
+        from olympus_platform.grading.answers import parse_answer as P
+
+        key = P("log(2^(2/3)*(1/(x - 1))^(1/3))")
+        for a in ("-(1/3)ln((x-1)/4)", "(1/3)ln(4/(x-1))", "(1/3)ln(4) - (1/3)ln(x-1)"):
+            self.assertTrue(E(P(a), key), a)
+        for a in ("(1/3)ln(4/(x+1))", "-(1/3)ln((x+1)/4)", "(1/3)ln(4/(x-1)) + 1/10000"):
+            self.assertFalse(E(P(a), key), a)
+        self.assertFalse(E(P("2ln(x)"), P("ln(x^2)")))  # equal only where x > 0
+        self.assertFalse(E(P("ln(-x)"), P("ln(x)")))
+        self.assertFalse(E(P("sqrt(x-100)"), P("2*sqrt(x-100)")))  # too few real sample points: not shown equal
