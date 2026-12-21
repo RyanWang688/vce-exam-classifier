@@ -191,7 +191,7 @@ The importer keys a part by the last value in its last criterion.
 A seeded slice of the round-trip and wrong-answer fuzz now runs in the suite (`test_parser_fuzz.py`, about
 5 s).
 
-### 9. Gaming, load and an examiner's read (4bbf4a0, a881d1c, 14f3eca, this commit)
+### 9. Gaming, load and an examiner's read (4bbf4a0, a881d1c, 14f3eca, d14dfd3)
 
 **Multiple-choice labels (4bbf4a0).** "(B)", "B.", "option b" and "b" are all read as B. Anything that is not
 one of the paper's option labels is sent to the teacher; it is never scored as wrong.
@@ -215,8 +215,8 @@ commentary. Haiku on seed 460 (new templates; USD 0.016) scored 51 agree / 10 co
 Haiku's B5b answer matches the new key. The two disagreements are the known I4b (two demands) and I6b (values
 given with their intervals).
 
-**Examiner review (`acceptance/paper_review.py`).** Claude Sonnet 5.5 read seeds 450 and 460 as a senior
-examiner (USD 0.227). It found one real defect: seed 460 B5d. That part asked for a time without saying that
+**Examiner review (`acceptance/paper_review.py`).** Claude Sonnet 5.5 read seeds 402, 420, 430, 440, 450 and 460
+as a senior examiner (USD 0.686). It found one real defect, three times: B5d (seeds 430, 440, 460). That part asked for a time without saying that
 it uses the T from part c, so a student working with general T would be marked against a number. The prompt
 now says "Using the value of T found in part c", in both variants. The same model confirmed every MC key and
 every criterion it checked on both papers.
@@ -225,13 +225,22 @@ It also noticed that split questions print their stem twice in the edition recor
 page, not a defect, and the review prompt now shows only what the continuation adds. The review uses the same
 guard as api_compare, so only OLYMPUS-generated papers can be sent.
 
+**Exact values (d14dfd3).** Seed 490 A11 asks for the mean value of 6x^4+5 on [0, 4], which is 1561/5. The solver
+computed 1561/5, but it then passed the value through sympy's `nsimplify`. On some exact rationals that function
+returns a different number: here a product of fractional powers that only approximates 1561/5. So no option
+matched, and a correct key went unconfirmed. A sweep found 59 of 9438 rationals changed this way.
+
+`solver/exact.py` now leaves exact values unchanged. A float becomes a short closed form only when that form is
+numerically equal; otherwise it becomes the rational the decimal denotes. Every call site in solver and itemgen
+uses it.
+
 ## Consequences
 
-- Every change has a regression test. The suite has 142 tests, and fast acceptance passes 38/38.
+- Every change has a regression test. The suite has 143 tests, and fast acceptance passes 38/38.
 - The key-mutation sweep and the MC mutation sweep still give 0 false agreements; the MC family sweep is 1200/1200.
 - Live acceptance passed 38/38 on fresh seeds 420, 430, 440, 450 and 460.
 - Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).
-- Spend tonight is about USD 0.76 (0.52 + 0.016 Haiku on seed 460 + 0.227 Sonnet examiner review).
+- Spend tonight is about USD 1.22 (0.52 earlier + 0.016 Haiku on seed 460 + 0.686 Sonnet examiner review).
 - Open items:
   - The generator should key every demand of a multi-demand part (`pie/olympus/longform.py`). This
     would remove most of §2's teacher load.
