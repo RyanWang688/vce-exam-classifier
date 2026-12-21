@@ -893,12 +893,13 @@ class TwoValueDemands(unittest.TestCase):
         return aw, det.get("pending_teacher_marks", 0)
 
     def test_both_values_earn_both_marks(self):
-        for a in ("range (1, infinity), asymptote y = 1", "y = 1 and (1, oo)", "y > 1, y = 1", "Range: (1, oo); asymptote: y=1"):
+        for a in ("range (1, infinity), asymptote y = 1", "y = 1 and (1, oo)", "y > 1, y = 1", "Range: (1, oo); asymptote: y=1",
+                  "range = (1, ∞); horizontal asymptote = y = 1"):
             self.assertEqual(self.g(a), (2, 0), a)
 
     def test_anything_else_is_not_full_marks(self):
         for a in ("range (1, oo), asymptote x = 1", "range [1, oo), y = 1", "(1, oo), y = 1.0", "y = 1", "(1, oo)",
-                  "range (1, oo) or (0, oo), y = 1", "(1, oo), y = 1, x = 0", "(1, oo), (1, oo)", "range (5, oo), y = 5", "y > 1; y = 1 (approx.)",
+                  "range (1, oo) or (0, oo), y = 1", "(1, oo), y = 1, x = 0", "(1, oo), (1, oo)", "range (5, oo), y = 5", "y > 1; y = 1 (approx.)", "range = (1, oo); horizontal asymptote = x = 1",
                   "range about (1, oo), y = 1"):
             self.assertNotEqual(self.g(a)[0], 2, a)
 

@@ -81,7 +81,7 @@ def rubric_values(part) -> list:
 
 _LABEL_SKIP = r"(?!(?:ln|log|sin|cos|tan|sqrt|exp|pi|oo|inf|infinity|in)\b)"
 _LABEL = re.compile(rf"^\s*(?:(?:{_LABEL_SKIP}[A-Za-z]{{2,}}|of\s+[A-Za-z](?:\^\(?-1\)?)?)\s+)*{_LABEL_SKIP}[A-Za-z]{{2,}}"
-                    rf"(?:\s+of\s+[A-Za-z](?:\^\(?-1\)?)?)?\s*(?::|\bis\b|\bare\b)?\s*")
+                    rf"(?:\s+of\s+[A-Za-z](?:\^\(?-1\)?)?)?\s*(?::|=(?!=)|\bis\b|\bare\b)?\s*")
 
 
 _FN_REQUEST = re.compile(r"in terms of \$?\s*([a-z])\s*\(\s*x\s*\)\s*\$?\s*(?:and|,)\s*\$?\s*\1\s*'\s*\(\s*x\s*\)", re.IGNORECASE)
