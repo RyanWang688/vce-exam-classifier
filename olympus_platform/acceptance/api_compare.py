@@ -39,6 +39,10 @@ SYSTEM = (
     "inside $...$. A figure, if present, is given as Typst drawing code. Work the question out fully, then give your "
     "final answers. Write each final answer as one exact value or expression in plain ASCII maths, e.g. 3/2, "
     "2*sqrt(3), e^(2*x) - 1, pi/6, (1, 3), x = 2 or x = -1. Do not round unless the question asks you to.\n"
+    "In the JSON, each value is ONLY the final answer itself: a number, expression, equation, interval or a "
+    "comma-separated list of values. No words, units, reasons or working. If a part asks for a function or rule, give "
+    "just that rule; if it asks for a value where something happens, give just that value; if it asks you to show or "
+    "justify a result, give just the value the part establishes.\n"
     "End your reply with a fenced ```json block holding a single object: for multiple choice "
     '{"choice": "<letter>"}; otherwise {"<part label>": "<final answer>", ...}, using the part labels given.'
 )
@@ -123,8 +127,47 @@ def parse_reply(text: str) -> dict | None:
     return None
 
 
+def _answer_for(lab: str, answers: dict | None):
+    """Accept the part label as given ('B1a') or without its question number ('a'), any case."""
+    if not answers:
+        return None
+    norm = {re.sub(r"[\s().]", "", k).lower(): v for k, v in answers.items()}
+    short = re.sub(r"^[A-Za-z]+\d+", "", lab).lower()
+    return norm.get(lab.lower()) or (norm.get(short) if short else None)
+
+
+MATH_WORDS = {"sqrt", "sin", "cos", "tan", "log", "ln", "exp", "pi", "abs", "Pr", "in"}
+
+
+def components(answer: str) -> list[str]:
+    """Pieces of a multi-component answer ('A(x)=..., domain 0<x<3'; 'maximum 42 at t = 6'; '[0,1]: -4/3; ...'),
+    split at top-level commas/semicolons and at ordinary words, plus the right-hand side of each equation."""
+    unlabelled = re.sub(r"\[[^\]]*\]\s*:\s*", "", answer)
+    pieces, depth, cur = [unlabelled.replace(";", ",")], 0, ""
+    for ch in answer:
+        depth += ch in "([{"
+        depth -= ch in ")]}"
+        if ch in ",;" and depth == 0:
+            pieces.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    pieces.append(cur)
+    out = []
+    for piece in pieces:
+        for w in re.split(r"\b(?!(?:{})\b)[A-Za-z]{{2,}}\b".format("|".join(MATH_WORDS)), piece):
+            w = w.strip(" :,")
+            if w:
+                out.append(w)
+                if "=" in w and "<" not in w and ">" not in w:
+                    out.append(w.rsplit("=", 1)[1].strip())
+    return list(dict.fromkeys(out))
+
+
 def score(item: Item, answers: dict | None) -> dict:
-    """Per-part verdicts against the confirmed keys only: agree | disagree | missing | no_gold."""
+    """Per-part verdicts against the confirmed keys only: agree | contains_key | disagree | missing | no_gold.
+    contains_key: the whole answer differs (it states more than the key records), but one of its components equals the
+    key. Reported separately; never counted as agree."""
     from olympus_platform.solver.adjudicate import compare
 
     out = {}
@@ -132,14 +175,19 @@ def score(item: Item, answers: dict | None) -> dict:
         if lab not in item.gold:
             out[lab] = "no_gold"
             continue
-        got = (answers or {}).get(lab)
+        got = _answer_for(lab, answers)
         if not got:
             out[lab] = "missing"
         elif item.kind == "mc":
             out[lab] = "agree" if got.strip().upper().rstrip(".") == item.gold[lab] else "disagree"
         else:
-            v = compare(Result(part_id=item.labels[lab], status="solved", answer=got), item.gold[lab], item.prompt)["verdict"]
-            out[lab] = "agree" if v == "agree" else "disagree"
+            def same(x, lab=lab):
+                x = re.sub(r"\s*(<=|>=|<|>|=)\s*", r"\1", x.strip())  # Math-Verify misreads spaced relations
+                return compare(Result(part_id=item.labels[lab], status="solved", answer=x), item.gold[lab], item.prompt)["verdict"] == "agree"
+            if same(got):
+                out[lab] = "agree"
+            else:
+                out[lab] = "contains_key" if any(same(c) for c in components(got) if c != got) else "disagree"
     return out
 
 
@@ -187,7 +235,13 @@ def run_model(client, model: str, items: list[Item], budget: Budget, out: Path) 
         if not budget.allows(model, it.prompt):
             print(f"budget cap reached before {it.qid}; stopping {model}", file=sys.stderr)
             break
-        r = call(client, model, it.prompt)
+        try:
+            r = call(client, model, it.prompt)
+        except Exception as e:  # any API or network error: stop spending, keep what was measured
+            if e.__class__.__module__.split(".")[0] != "anthropic":
+                raise
+            print(f"API error on {it.qid} ({e.__class__.__name__}: {getattr(e, 'message', e)}); stopping {model}", file=sys.stderr)
+            break
         answers = None if r["stop_reason"] == "refusal" else parse_reply(r["text"])
         verdicts = score(it, answers)
         budget.charge({"t": time.time(), "model": model, "served_by": r["model"], "qid": it.qid,
@@ -199,8 +253,8 @@ def run_model(client, model: str, items: list[Item], budget: Budget, out: Path) 
 
 
 def summarise(items: list[Item], results: dict) -> dict:
-    s = {"agree": 0, "disagree": 0, "missing": 0, "no_gold": 0, "not_run": 0}
-    marks = {"agree": 0, "gold": 0}
+    s = {"agree": 0, "contains_key": 0, "disagree": 0, "missing": 0, "no_gold": 0, "not_run": 0}
+    marks = {"agree": 0, "contains_key": 0, "gold": 0}
     for it in items:
         r = results.get(it.qid)
         for lab in it.labels:
@@ -209,7 +263,8 @@ def summarise(items: list[Item], results: dict) -> dict:
             if lab in it.gold:
                 marks["gold"] += it.marks[lab]
                 marks["agree"] += it.marks[lab] if v == "agree" else 0
-    s["marks_agree"], s["marks_with_confirmed_key"] = marks["agree"], marks["gold"]
+                marks["contains_key"] += it.marks[lab] if v == "contains_key" else 0
+    s["marks_agree"], s["marks_contains_key"], s["marks_with_confirmed_key"] = marks["agree"], marks["contains_key"], marks["gold"]
     s["usd"] = round(sum(r["usd"] for r in results.values()), 4)
     return s
 
@@ -237,17 +292,35 @@ def main(argv=None) -> int:
     ap.add_argument("--model", default="claude-haiku-5-5")
     ap.add_argument("--escalate", default=None, help="re-ask this model only where the first model disagreed or gave nothing")
     ap.add_argument("--limit", type=int, default=0, help="only the first N items (pilot)")
+    ap.add_argument("--only", default="", help="comma-separated question numbers, e.g. A3,A12,I2,B1 (pilot sample)")
     ap.add_argument("--assume-output", type=int, default=4000)
     ap.add_argument("--run", action="store_true", help="make paid API calls (default: dry run, nothing sent)")
     ap.add_argument("--max-usd", type=float, default=None)
+    ap.add_argument("--rescore", action="store_true", help="re-score the replies saved in OUT; no API calls")
     a = ap.parse_args(argv)
     logging.disable(logging.INFO)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     items = build_items(a.paper)
+    if a.only:
+        want = {x.strip() for x in a.only.split(",") if x.strip()}
+        items = [it for it in items if it.qid.rsplit(":", 1)[-1] in want]
     if a.limit:
         items = items[: a.limit]
     models = [a.model] + ([a.escalate] if a.escalate else [])
+    if a.rescore:
+        rep = {}
+        for m in models:
+            res = {}
+            for it in items:
+                f = out / "replies" / f"{m}__{re.sub(r'[^\w-]', '_', it.qid)}.txt"
+                if f.is_file():
+                    ans = parse_reply(f.read_text(encoding="utf-8"))
+                    res[it.qid] = {"answers": ans, "verdicts": score(it, ans), "usd": 0.0}
+            rep[m] = {**summarise([it for it in items if it.qid in res], res), "details": res}
+        (out / "rescore.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+        print(json.dumps({m: {k: v for k, v in s.items() if k != "details"} for m, s in rep.items()}, indent=1))
+        return 0
     if not a.run:
         rep = dry_run(items, models, a.assume_output, out)
         (out / "dry_run.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
@@ -267,7 +340,7 @@ def main(argv=None) -> int:
     first = run_model(client, a.model, items, budget, out)
     report["models"][a.model] = summarise(items, first)
     if a.escalate:
-        redo = [it for it in items if it.qid in first and any(v in ("disagree", "missing") for v in first[it.qid]["verdicts"].values())]
+        redo = [it for it in items if it.qid in first and any(v in ("disagree", "missing", "contains_key") for v in first[it.qid]["verdicts"].values())]
         second = run_model(client, a.escalate, redo, budget, out)
         report["models"][a.escalate] = {"re_asked": len(redo), **summarise(redo, second)}
         report["models"][a.model]["details"] = first

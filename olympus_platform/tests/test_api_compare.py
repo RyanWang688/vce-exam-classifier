@@ -57,6 +57,18 @@ class Harness(unittest.TestCase):
         self.assertEqual(AC.score(m, {"choice": "b"})["choice"], "agree")
         self.assertEqual(AC.score(m, {"choice": "A"})["choice"], "disagree")
 
+    def test_labels_without_question_number_and_multi_component_answers(self):
+        w = AC.Item("p:B4", "p", "written", "Part B4a (1 mark): Find the maximum of $E(t)=24+6t-t^2/2$.", {"B4a": "p:B4:a"},
+                    {"B4a": "42"}, {"B4a": 1})
+        self.assertEqual(AC.score(w, {"a": "42"}), {"B4a": "agree"})
+        self.assertEqual(AC.score(w, {"(a)": "E(t) = 24 + 6*t - t^2/2, maximum 42 at t = 6"}), {"B4a": "contains_key"})
+        self.assertEqual(AC.score(w, {"a": "E(t) = 24 + 6*t - t^2/2, maximum 40 at t = 6"}), {"B4a": "disagree"})
+        self.assertIn("-4/3, 4/3, -4/3", AC.components("[0,1]: -4/3; [1,3]: 4/3; [3,4]: -4/3"))
+        i = AC.Item("p:B1", "p", "written", "Part B1b (1 mark): State the domain.", {"B1b": "p:B1:b"}, {"B1b": "0<x<3"}, {"B1b": 1})
+        self.assertEqual(AC.score(i, {"b": "0 < x < 3"}), {"B1b": "agree"})
+        s = AC.summarise([w], {"p:B4": {"verdicts": {"B4a": "contains_key"}, "usd": 0.0}})
+        self.assertEqual((s["marks_agree"], s["marks_contains_key"]), (0, 1), "contains_key is never counted as agree")
+
     def test_run_records_usage_and_uses_fallback_for_sonnet(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)
