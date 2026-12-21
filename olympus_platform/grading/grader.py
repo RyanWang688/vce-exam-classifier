@@ -301,6 +301,41 @@ def _claims_more(rest: str, value) -> bool:
     return bool(re.search(r"[\d=<>≤≥]", left))
 
 
+_PAIR = re.compile(r"([A-Za-z][\w']*(?:\s*\([^()]*\))?)\s*=(?!=)\s*([^,;=]+?)\s*(?=[,;]|$)")
+
+
+def _norm_name(n: str) -> str:
+    return re.sub(r"[_\s]|\([^()]*\)", "", n or "").lower()
+
+
+def _named_list(text: str, key, part):
+    """(value of the keyed name, whether every other named value is a verified value of the part), or None when the
+    answer is not a list of at least two 'name = value' pairs that includes the key's name."""
+    km = re.match(r"^\s*([A-Za-z][\w']*(?:\s*\([^()]*\))?)\s*=(?!=)", key.answer or "")
+    name = km.group(1) if km and "," not in key.answer and ";" not in key.answer else None
+    pairs = _PAIR.findall(text)
+    if not name or len(pairs) < 2 or len(pairs) != len([x for x in re.split(r"[,;]", text) if x.strip()]):
+        return None
+    mine = [parse_answer(v) for n, v in pairs if _norm_name(n) == _norm_name(name)]
+    if len(mine) != 1 or mine[0] is None:
+        return None
+    verified = [parse_answer(k.answer) for k in part.answer_keys if k.verified]
+    others = [parse_answer(v) for n, v in pairs if _norm_name(n) != _norm_name(name)]
+    ok = all(o is not None and any(_safe_equiv(o, k) for k in verified if k is not None) for o in others)
+    return mine[0], ok
+
+
+def _in_terms_of_givens(student, kans, question, part) -> bool:
+    try:
+        free = {str(x) for x in student.value.free_symbols}
+        if not free or kans.value.free_symbols:
+            return False
+    except AttributeError:
+        return False
+    named = set(re.findall(r"\$\s*([A-Za-z])\s*\$", f"{question.context_text} {part.text}"))
+    return free <= named
+
+
 def _first_inconsistent_step(steps):
     """First working line whose own '=' chain is not an identity (only for lines without unknown functions)."""
     budget = MAX_STEP_VALUES
@@ -447,6 +482,16 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
                       "confidence": "medium", "step": bad_step, "nodes": nodes})
 
     from_sentence = False
+    named = _named_list(resp.final_answer or "", key, part) if student is None else None
+    if named is not None:
+        # "u1' = -sin(2x), u2' = -4sin(x)cos^3(x)" for a key on u2': that value is graded; every other value given
+        # must equal a verified value of this part, or the part goes to the teacher below
+        student, others_ok = named
+        detail["final_parsed"], detail["named_values"] = True, True
+        if not others_ok:
+            detail["reason"] = "several named values were given; the keyed one is graded, the others are not all verified"
+            detail["pending_teacher_marks"] = part.marks
+            return 0, "abstained", detail, diags
     if student is None and (hr := answer_head(resp.final_answer or "")) is not None:
         # 'Smallest p = 4 - 2sqrt(2) ≈ 1.17 kW': read the value the sentence opens with. Read this way an answer can
         # earn the mark, but a mismatch is never marked wrong (the reading may have picked the wrong piece).
@@ -500,6 +545,17 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         correct = False
     method = "numeric_tolerance" if student.decimals is not None else "symbolic_equivalence"
     detail["final_correct"] = correct
+    if not correct and student.kind == "expr" and kans.kind == "expr" and _in_terms_of_givens(student, kans, question, part):
+        # 't = T/4^(1/3)' when T was found earlier: right or wrong depends on that value, which a person substitutes
+        detail["reason"] = "the answer is in terms of a quantity the question names, not a number; the teacher substitutes it"
+        detail["pending_teacher_marks"] = part.marks
+        return 0, "abstained", detail, diags
+    if named is not None and not correct:
+        # the other values are verified, the keyed one is not: part of the answer is right, and how the marks divide
+        # between the values is the teacher's call
+        detail["reason"] = "one named value differs from the key; the others are verified; the teacher divides the marks"
+        detail["pending_teacher_marks"] = part.marks
+        return 0, "abstained", detail, diags
     wrong_unit = _unit_mismatch(resp.final_answer, f"{question.context_text} {part.text}")
     if correct and wrong_unit:
         # '6 minutes' where the question is in hours, '24 kW' for an amount in kWh

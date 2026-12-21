@@ -705,3 +705,38 @@ class ApproximationNotes(unittest.TestCase):
         self.assertIsNone(P("5 (2)"))  # the note does not match the value: which is meant cannot be told
         self.assertIsNone(P("1/4 (0.5)"))
         self.assertEqual(P("3(x+1)").value, 3 * sp.Symbol("x") + 3)  # brackets with a variable are still a product
+
+
+class NamedValueLists(unittest.TestCase):
+    """"u1' = -2sin(2x), u2' = -4sin(x)cos^3(x)" was read as its last value only, so a wrong u1' earned full marks."""
+
+    def _grade(self, final):
+        keys = (M.AnswerKey(operation="x", answer="-sin(2*x)", role="intermediate", source="rubric", verified=True),
+                M.AnswerKey(operation="x", answer="-4*sin(x)*cos(x)**3", role="intermediate", source="rubric", verified=True),
+                M.AnswerKey(operation="x", answer="u_2'(x)=-4 cos^3 (x) sin(x)", role="final", source="rubric", verified=True))
+        part = M.QuestionPart(id="a:I8:a", question_id="a:I8", marks=2, curriculum_nodes=("N",), answer_keys=keys,
+                              text="Differentiate each of the given functions.")
+        q = M.Question(id="a:I8", assessment_id="a", number="I8", kind="short_answer", context_text="", parts=(part,))
+        aw, method, _d, _g = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=final))
+        return aw, method
+
+    def test_lists(self):
+        self.assertEqual(self._grade("u1' = -2 sin(2x), u2' = -4 sin(x) cos^3(x)"), (0, "abstained"))
+        self.assertEqual(self._grade("u_1'(x) = -sin(2x), u_2'(x) = -4 sin(x) cos^3(x)"), (2, "symbolic_equivalence"))
+        self.assertEqual(self._grade("u1' = -2sin(x)cos(x); u2' = -4cos^3(x)sin(x)")[0], 2)
+        self.assertEqual(self._grade("u1' = -sin(2x), u2' = 4 sin(x) cos^3(x)"), (0, "abstained"))
+        from olympus_platform.grading.answers import parse_answer as P
+
+        self.assertIsNone(P("u1' = 1, u2' = 2"))  # not 2
+
+
+class InTermsOfGivens(unittest.TestCase):
+    def test_answer_in_terms_of_an_earlier_quantity_goes_to_the_teacher(self):
+        keys = (M.AnswerKey(operation="x", answer="t=15 (1/4)^(1/3)", role="final", source="rubric", verified=True),)
+        part = M.QuestionPart(id="a:B5:d", question_id="a:B5", marks=3, curriculum_nodes=("N",), answer_keys=keys,
+                              text="Using the value of $T$ found in part c, at what time are the rates equal?")
+        q = M.Question(id="a:B5", assessment_id="a", number="B5", kind="short_answer", context_text="", parts=(part,))
+        aw, method, _d, _g = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="t = T/4^(1/3)"))
+        self.assertEqual((aw, method), (0, "abstained"))
+        aw, method, _d, _g = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="t = 4"))
+        self.assertEqual(method, "symbolic_equivalence")  # a wrong number is still marked

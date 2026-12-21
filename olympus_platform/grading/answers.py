@@ -289,6 +289,8 @@ def _strip_lhs(t: str) -> str:
     for seg in _top_level_split(t[:cut], "="):
         if not _lhs_ok(seg):
             return ""  # 'rate 3pi/2 at t=3' is a sentence, not 'something = 3': unreadable, so a person reads it
+        if len(_top_level_split(seg, ",")) > 1 or ";" in seg:
+            return ""  # "u1' = -2sin(2x), u2' = ...": several values, not the last one alone
     return t[cut + 1:]
 
 
