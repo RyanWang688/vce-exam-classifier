@@ -295,6 +295,16 @@ def _num(e):
     return v if abs(v.imag) < 1e-12 else None
 
 
+def _zero_difference(a, b, vb: complex) -> bool:
+    """a - b is zero, judged at 50 significant digits relative to the size of b. Double precision is not enough:
+    e^64 - e^5 + 1/7 and e^64 - e^5 agree to every bit of a float."""
+    try:
+        d = complex(sp.N(a - b, 50))
+    except (TypeError, ValueError, OverflowError):
+        return False
+    return abs(d) <= 1e-30 * max(1.0, abs(vb))
+
+
 def same_value(a, b, decimals: int | None = None) -> bool:
     """Exact symbolic equality; numeric tolerance only when the writer used decimals."""
     if a is None or b is None:
@@ -314,7 +324,7 @@ def same_value(a, b, decimals: int | None = None) -> bool:
         for k in range(4):
             sub = {s: sp.Rational(rng[(i + k) % len(rng)].numerator, rng[(i + k) % len(rng)].denominator) for i, s in enumerate(syms)}
             va, vb = _num(a.subs(sub)), _num(b.subs(sub))
-            if va is None or vb is None or abs(va - vb) > 1e-9 * max(1, abs(vb)):
+            if va is None or vb is None or not _zero_difference(a.subs(sub), b.subs(sub), vb):
                 return False
         return True
     va, vb = _num(a), _num(b)
@@ -322,10 +332,7 @@ def same_value(a, b, decimals: int | None = None) -> bool:
         return False
     if decimals is not None:
         return abs(va - vb) <= 0.5 * 10 ** (-decimals) + 1e-12
-    try:
-        return sp.nsimplify(a - b) == 0 or abs(va - vb) < 1e-12
-    except Exception:  # noqa: BLE001 - sympy raises many types; any failure means abstain
-        return abs(va - vb) < 1e-12
+    return _zero_difference(a, b, vb)
 
 
 def equivalent(student: Answer | None, key: Answer | None) -> bool:

@@ -375,3 +375,14 @@ class LeadingFunctionName(unittest.TestCase):
         self.assertFalse(equivalent(parse_answer("sin(x)"), parse_answer("x")))
         self.assertEqual(parse_answer("x in {1, 2}").value, (1, 2))
         self.assertEqual(parse_answer("t in (1, 3]").kind, "interval")
+
+
+class HighPrecisionEquality(unittest.TestCase):
+    """Found by fuzzing: e^64 - e^5 + 1/7 was accepted for e^64 - e^5 (equal as doubles)."""
+
+    def test_large_values_compared_exactly(self):
+        from olympus_platform.grading.answers import equivalent, parse_answer
+        self.assertFalse(equivalent(parse_answer("-e^5+e^64+1/7"), parse_answer("e^64-e^5")))
+        self.assertFalse(equivalent(parse_answer("x e^(64)+1/7"), parse_answer("x e^(64)")))
+        self.assertTrue(equivalent(parse_answer("(sqrt(2)+1)^2"), parse_answer("3+2sqrt(2)")))
+        self.assertTrue(equivalent(parse_answer("ln(8)"), parse_answer("3ln(2)")))
