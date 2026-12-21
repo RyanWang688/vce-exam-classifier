@@ -45,7 +45,28 @@ def _latex_lite(t: str) -> str:
     return t.replace("\\", " ")
 
 
+# Unit words that are never a product of variables in a VCE answer. Single-letter units (m, s, h, g, L) are
+# stripped only by `strip_units`, which the grader uses when the key is a plain number.
+UNIT_WORDS = (r"(?:minutes?|mins?|hours?|hrs?|seconds?|secs?|days?|weeks?|months?|years?|metres?|meters?|centimetres?|"
+              r"centimeters?|millimetres?|kilometres?|kilometers?|cm|mm|km|kg|kWh|kW|litres?|liters?|mL|ml|"
+              r"(?:square |sq\.? |cubic )?units?|degrees?|dollars?|cents?|people|students|items|kilograms?|grams?)")
+_UNIT_TAIL = re.compile(r"(?<=[\d)\s])\s*(?:\(\s*" + UNIT_WORDS + r"(?:\s*(?:\^\s*[23]|[²³]))?\s*\)|" + UNIT_WORDS +
+                        r"(?:\s*(?:\^\s*[23]|[²³]))?)\s*\.?\s*$", re.IGNORECASE)
+_SHORT_UNIT_TAIL = re.compile(r"(?<=[\d)])\s*(?:m|s|h|g|L)(?:\s*(?:\^\s*[23]|[²³]))?\s*\.?\s*$")
+# a leading 'approximately' / '≈' says the value is rounded; the decimal policy already allows for that
+_APPROX = re.compile(r"^\s*(?:≈|~|approx(?:imately|\.)?|about|roughly)\s*", re.IGNORECASE)
+
+
+def strip_units(text: str) -> str | None:
+    """The answer without a trailing unit, including single-letter ones ('12 m^2', '3.5 s'); None if it has none."""
+    t = _UNIT_TAIL.sub("", text)
+    t = _SHORT_UNIT_TAIL.sub("", t)
+    return t.strip() if t.strip() and t != text else None
+
+
 def _typst(t: str) -> str:
+    t = t.replace("–", "-").replace("—", "-")  # an en or em dash typed as a minus sign
+    t = re.sub(r"\s*≈\s*", "=", _APPROX.sub("", t))
     t = t.replace("dif ", "d").replace("quad", ",").replace("≤", "<=").replace("≥", ">=").replace("∈", " in ").replace("−", "-")
     t = t.replace("×", "*").replace("·", "*").replace("π", "pi").replace("√", "sqrt").replace("∞", "oo")
     t = re.sub(r"\b(?:infinity|inf)\b", "oo", t, flags=re.IGNORECASE)
@@ -240,6 +261,8 @@ def parse_answer(text: str | None) -> Answer | None:
     if not raw or len(raw) > 2 * MAX_INPUT:
         return None
     dec = _decimals(raw)
+    raw = re.sub(r"^\$([^$]+)\$$", r"\1", raw).strip()  # inline maths delimiters '$12$'
+    raw = _UNIT_TAIL.sub("", raw).strip() or raw  # '12 minutes', 'T = 12 minutes', '20 (square units)'
     t = _typst(_latex_lite(raw)).strip().rstrip(".")
     m = re.match(r"^\s*(-?)(\d+)\s+(\d+)\s*/\s*(\d+)\s*$", t)  # mixed number '5 1/3' is 16/3, not 5*(1/3)
     if m:

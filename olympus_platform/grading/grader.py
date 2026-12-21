@@ -24,7 +24,7 @@ import sympy as sp
 
 from olympus_platform.learner import models as M
 
-from .answers import Answer, equivalent, parse_answer, same_value, values
+from .answers import Answer, equivalent, parse_answer, same_value, strip_units, values
 
 GRADER = "olympus-grader/1"
 MULTI_REQUEST = re.compile(r"\b(?:state|find|give|write down|determine)\b[^.?]*\band\b[^.?]*\b(?:the|its|state|find)\b", re.IGNORECASE)
@@ -180,6 +180,13 @@ def _step_values(steps):
 RELATION = re.compile(r"(?<![<>!=])=(?!=)|<|>|≤|≥")
 
 
+def _numeric(ans) -> bool:
+    vals = values(ans) if ans is not None else []
+    if ans is not None and ans.kind == "interval":
+        vals = [ans.value[0], ans.value[1]]
+    return bool(vals) and all(getattr(v, "free_symbols", None) == set() for v in vals)
+
+
 def _scattershot(steps) -> bool:
     """Working that lists guesses instead of a method: three or more lines that are a bare value (no '=' or relation),
     or three or more different values given to the same letter ('x = 1', 'x = 2', 'x = 3')."""
@@ -272,6 +279,11 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
     kans = parse_answer(key.answer)
     if kans is None:
         return 0, "abstained", {**detail, "reason": "key not machine-readable"}, diags
+    if _numeric(kans) and not _numeric(student) and (bare := strip_units(resp.final_answer or "")) is not None:
+        # '12 m^2' against a plain-number key: the letters are a unit, not a variable
+        alt = parse_answer(bare)
+        if _numeric(alt):
+            student, detail["final_parsed"], detail["unit_removed"] = alt, True, True
     detail["key_trusted"] = key.verified
 
     steps = resp.steps

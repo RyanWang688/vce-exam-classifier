@@ -439,3 +439,27 @@ class ScattershotWorking(unittest.TestCase):
         self.assertEqual(aw, 3)
         aw, *_ = self._grade("4sqrt(3)/3", ["2 - 2x^2/3 = 0", "x^2 = 3", "x = sqrt(3)", "A = 2sqrt(3) - 2(sqrt(3))^3/9 = 4sqrt(3)/3"])
         self.assertEqual(aw, 3)
+
+
+class UnitsAndApproximations(unittest.TestCase):
+    """'12 m^2' was marked wrong against 12, and '–11/6' (an en dash) against -11/6; '12 minutes' was unreadable."""
+
+    def _grade(self, key, final):
+        keys = (M.AnswerKey(operation="x", answer=key, role="final", source="rubric", verified=True),)
+        part = M.QuestionPart(id="a:B1:c", question_id="a:B1", marks=1, curriculum_nodes=("N",), answer_keys=keys, text="Find it.")
+        q = M.Question(id="a:B1", assessment_id="a", number="B1", kind="short_answer", context_text="", parts=(part,))
+        return grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=final))[0]
+
+    def test_units_and_dashes(self):
+        for final in ("12 minutes", "T = 12 minutes", "12 (minutes)", "12 m^2", "12 kWh", "12 square units", "≈ 12",
+                      "approximately 12", "$12$", "x = 12 hours"):
+            self.assertEqual(self._grade("12", final), 1, final)
+        for final in ("13 minutes", "120 minutes", "1.2 m"):
+            self.assertEqual(self._grade("12", final), 0, final)
+        self.assertEqual(self._grade("-11/6", "–11/6"), 1)
+        self.assertEqual(self._grade("2.31", "2.31 square units"), 1)
+
+    def test_a_letter_is_only_a_unit_when_the_key_is_a_number(self):
+        self.assertEqual(self._grade("2*m", "2 m"), 1)
+        self.assertEqual(self._grade("2*m", "2"), 0)
+        self.assertEqual(self._grade("5*s", "5 s"), 1)
