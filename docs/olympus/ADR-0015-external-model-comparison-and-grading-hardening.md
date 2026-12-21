@@ -1,0 +1,130 @@
+# ADR-0015 — External model comparison, and grading hardening from its findings
+
+Status: accepted (2026-12-22). Production status: HOLD.
+
+## Context
+
+The adjudicator (ADR-0011, ADR-0014) confirms answer keys with our own symbolic solver. A key the solver
+cannot reach goes to the teacher. A key the solver and the generator agree on could still be wrong in
+the same way in both. We had no second, independent reader of the generated papers.
+
+The user approved paid Claude API calls on a small budget. The ceiling set tonight was USD 5 of USD 20.
+
+## Decision
+
+### 1. Comparison harness
+
+The harness is `olympus_platform/acceptance/api_compare.py`.
+
+**Which papers it reads, and what it sends**
+
+- It reads only papers that OLYMPUS generated. `check_generated_paper` fails closed unless all of these
+  hold:
+  - an `olympus/` edition protocol with an integer seed;
+  - an `olympus-unified/1` or `olympus-qualification/1` bundle;
+  - a similarity report;
+  - a path that names no corpus, sealed, CC1 or split location.
+- It sends only the student view. Every item is checked against the FORBIDDEN fields.
+- It sends no student records and no protected or real exam material.
+
+**How it runs, and what it costs**
+
+- It is a dry run unless `--run` is given, and `--run` requires `--max-usd`.
+- Before each call it checks the worst-case cost of that call against the cap.
+- It stops on any API error.
+- Saved replies are reused, so a resumed or re-scored run costs nothing.
+
+**Grading the model's answers**
+
+- An answer is scored only where the key is confirmed: the adjudication verdict is `agree`, and for MC
+  items `mc_key_status` is `confirmed`.
+- The verdicts are agree / contains_key / disagree / missing / no_gold.
+- Haiku 5.5 runs first. Sonnet 5.5, with the server-side fallback, is used only on Haiku's non-agreements.
+
+**Results**
+
+- Haiku 5.5 on three generated papers (402, 401, bank 5549): 153 agree, 23 contains_key, 12 disagree,
+  out of 188 parts with confirmed keys. Sonnet re-checked 24.
+- Total spend: USD 0.429.
+- No confirmed key was found to be wrong.
+- Every disagreement was one of these:
+  - a platform defect (§2);
+  - an equivalent answer the comparison failed to recognise (§3);
+  - a model answer that was still correct but less reduced.
+
+### 2. Multi-demand parts (2010f45, a63fbb0)
+
+Some parts ask for more than one thing. Two examples from seed 401:
+
+- B5b asks for the time *and* the maximum rate. Its key holds only the time.
+- I4b asks for the inverse rule *and* its domain. Its key holds only the domain.
+
+A correct answer to the other demand was given 0 marks and a false diagnosis.
+
+**The rule now.** Take an answer that does not match the key, on a part with more than one demand, where
+the answer is not about the key's target. The part goes to the teacher if either of these holds:
+
+- the answer equals a value that the marking criteria state;
+- the criteria state no value that can be read.
+
+Otherwise the answer is marked and diagnosed as before.
+
+The values in the criteria are not verified. They never award marks; they only decide between "teacher"
+and "diagnose". With this rule, the number of teacher-review marks for the sign-error virtual student
+went back from 23 to 5.
+
+### 3. Student notation (92cb6e3, face7ab)
+
+**The probe.** Haiku wrote 8 correct and 4 wrong student-style forms for each of 97 confirmed keys,
+for USD 0.023. Only generated keys were sent.
+
+**What the parser got wrong, and what it does now**
+
+- **Misread values.** `xcos(x)` was read as `c*o*s*x**2`; a correct answer would have been marked
+  wrong. `arcsin`, `cost` and similar words were split into products of letters.
+  - Now: a function name glued to what precedes it is separated.
+  - A named function must survive parsing.
+  - Unknown words of three or more letters make an answer unreadable, so it goes to the teacher. It is
+    never read as a different value.
+- **Unread forms.** These are now read:
+  - joined inequalities (`t>=1 and t<=4`);
+  - reversed and descending inequalities (`3<x`, `5>=a>=1`);
+  - `(3, inf)`;
+  - named values in any order, or separated by `;` or spaces;
+  - mixed numbers (`5 1/3` had been read as `5/3`);
+  - `÷`, `sqrt2`, `cos^3x`.
+- **The right value for the wrong event.** `Pr(X=2)=4/9`, where `Pr(X=1)` is asked, was marked correct.
+  It now goes to the teacher.
+
+**Result**
+
+- Correct forms read as equivalent: 509/552 before, 539/552 after.
+- Wrong forms accepted: none.
+- What is left (`T=t`, `16 div 3`, `k=-1 only`, a repeated root in a key) is unreadable or abstains,
+  so it goes to the teacher. It is never mis-marked.
+
+### 4. Diagnosis (e07cb05)
+
+Any two different numbers have a rational ratio. So every wrong numeric answer had been called a
+"constant factor error". Between plain numbers, the factor must now be slip-sized: 2, 3, 4, their
+reciprocals, or a power of ten.
+
+### 5. Mastery snapshots (5422b48)
+
+Two recomputes in the same instant shared an `as_of`. `current()` then mixed two snapshots.
+
+- `as_of` is now unique per student.
+- `current()` returns the latest complete snapshot.
+
+This caused the only live-acceptance failure tonight (seed 410, check 10).
+
+## Consequences
+
+- Every change has a regression test. The suite has 125 tests, and fast acceptance passes 38/38.
+- Live acceptance passed 38/38 on fresh seeds 420, 430 and 440.
+- Seeds 402 and 410 each have 118/120 marks independently confirmed.
+- Spend tonight is about USD 0.47.
+- Open items:
+  - The generator should key every demand of a multi-demand part (`pie/olympus/longform.py`). This
+    would remove most of §2's teacher load.
+  - A key containing a repeated root (seed 410 I6b) should be de-duplicated at the source.
