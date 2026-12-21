@@ -260,3 +260,18 @@ class NotationProbe(unittest.TestCase):
         self.assertEqual(grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="Pr(X=2)=4/9"))[:2], (0, "abstained"))
         self.assertEqual(grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="Pr(X=1)=4/9"))[0], 1)
         self.assertEqual(grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="4/9"))[0], 1)
+
+
+class FactorDiagnosis(unittest.TestCase):
+    def test_only_slip_sized_factors_between_numbers(self):
+        import sympy as sp
+
+        from olympus_platform.grading.grader import _plausible_factor
+        r = sp.Rational
+        self.assertTrue(_plausible_factor(r(2), r(8), r(4)))
+        self.assertTrue(_plausible_factor(r(1, 3), r(100, 27), r(100, 9)))
+        self.assertTrue(_plausible_factor(r(1, 100), r(3, 100), r(3)))
+        self.assertFalse(_plausible_factor(r(7, 5), r(7), r(5)))
+        self.assertFalse(_plausible_factor(r(12, 19), r(12, 19), r(1)))
+        x = sp.Symbol("x")
+        self.assertTrue(_plausible_factor(r(7, 5), 7 * x, 5 * x))

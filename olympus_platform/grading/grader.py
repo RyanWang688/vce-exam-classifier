@@ -99,6 +99,16 @@ def _final_key(part: M.QuestionPart):
     return None
 
 
+def _plausible_factor(ratio, s, k) -> bool:
+    """Any two different numbers have a rational ratio, so between plain numbers only a slip-sized factor (2, 3, 4,
+    a half, a power of ten) is evidence of a factor error; 7 against a key of 5 is not '7/5 times the value'."""
+    if getattr(s, "free_symbols", None) or getattr(k, "free_symbols", None):
+        return True
+    p, q = abs(ratio.p), abs(ratio.q)
+    tens = {10 ** i for i in range(1, 7)}
+    return max(p, q) <= 4 or (q == 1 and p in tens) or (p == 1 and q in tens)
+
+
 def _diagnose_value(student: Answer, key: Answer, part: M.QuestionPart) -> tuple[str, str, str]:
     """(category, explanation, confidence) for a wrong final answer."""
     sv, kv = values(student), values(key)
@@ -125,7 +135,7 @@ def _diagnose_value(student: Answer, key: Answer, part: M.QuestionPart) -> tuple
             ratio = sp.simplify(s / k) if k != 0 else None
         except Exception:  # noqa: BLE001 - sympy raises many types; any failure means abstain
             ratio = None
-        if ratio is not None and ratio.is_number and ratio.is_rational and ratio != 1:
+        if ratio is not None and ratio.is_number and ratio.is_rational and ratio != 1 and _plausible_factor(ratio, s, k):
             return "constant_factor_error", f"The answer is {ratio} times the required value (coefficient or factor slip).", "medium"
         if ratio is not None and not ratio.is_number and part.answer_keys and any(
                 k_.operation in ("differentiate", "tangent_gradient") for k_ in part.answer_keys):
