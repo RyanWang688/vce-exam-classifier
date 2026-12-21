@@ -110,9 +110,13 @@ def value_pair_request(text: str) -> bool:
     show or sketch. Only for such a part can two verified values stand for the whole answer."""
     plain = re.sub(r"\$[^$]*\$", "M", text or "").strip()
     sentences = [x for x in re.split(r"[.?!](?:\s|$)", plain) if x.strip()]
-    return (len(sentences) == 1 and bool(MULTI_REQUEST.search(plain)) and len(re.findall(r"\band\b", plain)) == 1
-            and not JUDGEMENT.search(plain) and not WORKING_REQUIRED.search(plain)
-            and not re.search(r"\b(?:sketch|hence|show|label)\b", plain, re.IGNORECASE))
+    if JUDGEMENT.search(plain) or WORKING_REQUIRED.search(plain) or re.search(r"\b(?:sketch|hence|show|label)\b", plain, re.IGNORECASE):
+        return False
+    if len(sentences) == 1:
+        return bool(MULTI_REQUEST.search(plain)) and len(re.findall(r"\band\b", plain)) == 1
+    # 'At what time is the water rising fastest? Give this rate.': two sentences, one request each, no 'and'
+    full = _sentences(text)
+    return (len(full) == 2 and all(_requests_in(x) == 1 for x in full) and not re.search(r"\band\b", plain, re.IGNORECASE))
 
 
 def _top_level_split(text: str) -> list[str]:
@@ -146,6 +150,8 @@ def _covers_demands(final: str, demands: list) -> list | None:
     for piece in pieces:
         body = _LABEL.sub("", piece, count=1) if _LABEL.match(piece) and _LABEL.sub("", piece, count=1).strip() else piece
         a = parse_answer(body)
+        if (a is None or _free(a)) and (bare := strip_units(body)) is not None and _numeric(b := parse_answer(bare)):
+            a = b  # '2pi/3 m/h': the unit, not m divided by h
         if a is None or a.decimals is not None:
             return None
         read.append((_lhs_name(body), a))
@@ -172,11 +178,33 @@ def pure_judgement(text: str) -> bool:
     return bool(JUDGEMENT.search(text)) and not VALUE_REQUEST.search(text)
 
 
+_INTERROGATIVE = re.compile(r"^\s*(?:at what|for what|what|when|how (?:many|much|long|far)|which|where)\b", re.IGNORECASE)
+
+
+def _sentences(text: str) -> list[str]:
+    plain = re.sub(r"\$[^$]*\$", "M", text or "").strip()
+    return [x.strip() for x in re.split(r"(?<=[.?!])\s+", plain) if x.strip()]
+
+
+_INSTRUCTION = re.compile(r"\bgive (?:your |the |each |all |both )?(?:answers?|values?|results?)\b|decimal places?|significant figures?|"
+                          r"correct to|exact (?:form|value|answer)|nearest|in (?:simplest|exact) form", re.IGNORECASE)
+
+
+def _requests_in(sentence: str) -> int:
+    """Requests in one sentence: imperative verbs ('Find', 'Give'), or one direct question ('At what time ...?'). A
+    sentence that only says how to write the answer ('Give your answer to 2 decimal places') asks for nothing new."""
+    if _INSTRUCTION.search(sentence):
+        return 0
+    verbs = len(REQUEST_VERBS.findall(sentence))
+    return verbs or int(sentence.endswith("?") and bool(_INTERROGATIVE.search(sentence)))
+
+
 def multi_demand(text: str) -> bool:
     """The part asks for more than one thing (two requests, or a judgement), so its single stated result is only one of
-    the things a correct answer contains. A mismatch with that result is then not evidence of an error."""
+    the things a correct answer contains. A mismatch with that result is then not evidence of an error. A direct
+    question counts as a request: 'At what time is the water rising fastest? Give this rate.' asks for two values."""
     asks = re.sub(r"\bshow(?:ing)? (?:all |your |full )?working\b", "", text, flags=re.IGNORECASE)  # method, not another answer
-    return bool(MULTI_REQUEST.search(asks) or JUDGEMENT.search(asks) or len(REQUEST_VERBS.findall(asks)) >= 2)
+    return bool(MULTI_REQUEST.search(asks) or JUDGEMENT.search(asks) or sum(_requests_in(x) for x in _sentences(asks)) >= 2)
 
 DISTRACTOR_CATEGORIES = [
     (r"sign|negat", "sign_error"),
@@ -389,8 +417,9 @@ def _unit_mismatch(answer: str | None, question_text: str, part_text: str = "") 
     # in the question only whole words count: a single letter there is usually a variable
     named = {_UNIT_CANON[m.group(1).lower()] for m in _UNIT_RE.finditer(question_text or "") if len(m.group(1)) > 1}
     odd = sorted(stated - named)
-    if stated and re.match(r"^\s*[tT]\s*=(?!=)", answer or "") and stated - _TIME_UNITS:
-        return ", ".join(sorted(stated - _TIME_UNITS))  # 't = 3 metres': a time given in another unit
+    simple = {_UNIT_CANON[m.group(1).lower()] for m in found if not m.group(2)}
+    if simple - _TIME_UNITS and re.match(r"^\s*[tT]\s*=(?!=)", answer or "") and len(_top_level_split(answer or "")) == 1:
+        return ", ".join(sorted(simple - _TIME_UNITS))  # 't = 3 metres': a time given in another unit (not 't = 3; 2 m/h')
     return ", ".join(odd) if stated and named and odd else None
 
 

@@ -1054,3 +1054,42 @@ class SuperscriptsPercentBetween(unittest.TestCase):
         self.assertEqual(P("x between 0 and 4 exclusive").value, (0, 4, False, False))
         for a in ("between 1 and 3", "between 1 and 3 inclusive or 5", "x→2", "x = 25%"):
             self.assertIsNone(P(a), a)
+
+
+class QuestionAndInstruction(unittest.TestCase):
+    """'At what time is the water rising fastest? Give this rate.' asks for two values. 't = 3' alone earned 2 of 2,
+    and the complete answer went to the teacher whole."""
+
+    def setUp(self):
+        from olympus_platform.solver.adjudicate import second_demand_key
+        from olympus_platform.solver.independent import Result
+
+        fk = M.AnswerKey(operation="t", answer="t=6/2", role="final", source="rubric", verified=True)
+        part = M.QuestionPart(id="a:B2:c", question_id="a:B2", marks=2, curriculum_nodes=("N",), answer_keys=(fk,),
+                              text="At what time is the water rising fastest? Give this rate.",
+                              rubric=(M.Rubric(description="Rate $2 pi/3$.", marks=1),))
+        dk = second_demand_key(part, Result(part.id, "solved", components={"time": ["t=3"], "rate": ["2*pi/3"]}), fk, "s")
+        self.assertIsNotNone(dk)
+        self.part = part.model_copy(update={"answer_keys": (fk, dk)})
+        self.q = M.Question(id="a:B2", assessment_id="a", number="B2", kind="short_answer",
+                            context_text="The depth in metres is $D(t)=7-4 cos((pi t)/6)$, $t$ in hours.", parts=(self.part,))
+
+    def g(self, a):
+        aw, _m, det, _d = grade_part(self.q, self.part, M.PartResponse(part_id=self.part.id, final_answer=a))
+        return aw, det.get("pending_teacher_marks", 0)
+
+    def test_one_value_is_one_mark(self):
+        self.assertEqual(self.g("t = 3"), (1, 1))
+
+    def test_both_values(self):
+        for a in ("t = 3; rate = 2pi/3 m/h", "t = 3, rate 2π/3", "2π/3 m/h; t = 3", "t = 3 hours; 2π/3 m/h"):
+            self.assertEqual(self.g(a), (2, 0), a)
+        for a in ("t = 3; rate = 5", "t = 3; rate = 2pi/3 km/h"):
+            self.assertNotEqual(self.g(a)[0], 2, a)
+
+    def test_an_instruction_is_not_a_demand(self):
+        from olympus_platform.grading.grader import multi_demand
+
+        for t in ("What is the mean? Give your answer to 2 decimal places.",
+                  "Find the mean. Give your answer correct to two decimal places.", "Find the probability. Give the exact value."):
+            self.assertFalse(multi_demand(t), t)
