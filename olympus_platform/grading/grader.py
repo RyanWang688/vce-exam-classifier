@@ -99,6 +99,14 @@ def _final_key(part: M.QuestionPart):
     return None
 
 
+ORDERED = re.compile(r"\b(?:successive|in (?:that |this )?order|in turn|respectively|in sequence)\b", re.IGNORECASE)
+
+
+def ordered_part(part: M.QuestionPart) -> bool:
+    """The answer is a sequence, not a set: the question or its marking criteria say the order matters."""
+    return bool(ORDERED.search(part.text) or any(ORDERED.search(r.description or "") for r in part.rubric))
+
+
 def _plausible_factor(ratio, s, k) -> bool:
     """Any two different numbers have a rational ratio, so between plain numbers only a slip-sized factor (2, 3, 4,
     a half, a power of ten) is evidence of a factor error; 7 against a key of 5 is not '7/5 times the value'."""
@@ -240,6 +248,10 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         return 0, "abstained", {**detail, "reason": "final answer unreadable"}, diags
 
     correct = equivalent(student, kans)
+    if correct and ordered_part(part) and student.kind == "set" and kans.kind == "set":
+        # "successive displacements", "in order": the same values in another order are not the answer
+        correct = len(student.value) == len(kans.value) and all(
+            _safe_equiv(Answer("expr", a, student.decimals), Answer("expr", b)) for a, b in zip(student.value, kans.value, strict=True))
     exact_needed = bool(re.search(r"\bexact", part.text, re.IGNORECASE))
     if correct and exact_needed and student.decimals is not None:
         diags.append({"category": "exact_answer_required", "explanation": "An exact value was required; a decimal was given.",

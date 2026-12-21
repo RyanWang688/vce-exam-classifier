@@ -130,5 +130,6 @@ This caused the only live-acceptance failure tonight (seed 410, check 10).
 - Open items:
   - The generator should key every demand of a multi-demand part (`pie/olympus/longform.py`). This
     would remove most of §2's teacher load.
-  - An ordered answer such as successive displacements (seed 410 I6b) is compared as a multiset, so
-    the right values in the wrong order would be accepted. Ordered keys should be marked as ordered.
+  - Done after this ADR's first commit: an ordered answer, such as successive displacements (seed 410 I6b),
+    is now compared in order whenever the question or its criteria say "successive", "in order",
+    "in turn" or "respectively". Generators should still say so explicitly.

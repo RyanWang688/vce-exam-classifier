@@ -275,3 +275,21 @@ class FactorDiagnosis(unittest.TestCase):
         self.assertFalse(_plausible_factor(r(12, 19), r(12, 19), r(1)))
         x = sp.Symbol("x")
         self.assertTrue(_plausible_factor(r(7, 5), 7 * x, 5 * x))
+
+
+class OrderedAnswers(unittest.TestCase):
+    """Seed 410 I6b: 'the successive signed displacements are -11/6, 9/2, -11/6' is a sequence, not a set."""
+
+    def _grade(self, ans):
+        rubric = (M.Rubric(description="The successive signed displacements, in metres, are $-11/6, 9/2, -11/6$.", marks=1),)
+        part = M.QuestionPart(id="a:I6:b", question_id="a:I6", marks=2, text="Find the displacement over each interval.",
+                              curriculum_nodes=("N",), rubric=rubric,
+                              answer_keys=(M.AnswerKey(operation="x", answer="-11/6, 9/2, -11/6", role="final", source="rubric", verified=True),))
+        q = M.Question(id="a:I6", assessment_id="a", number="I6", kind="short_answer", context_text="", parts=(part,))
+        return grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=ans))[0]
+
+    def test_order_matters_when_the_criteria_say_successive(self):
+        self.assertEqual(self._grade("-11/6, 9/2, -11/6"), 2)
+        self.assertEqual(self._grade("-11/6, 4.5, -11/6"), 2)  # 4.5 is exactly 9/2 and the order is right
+        self.assertEqual(self._grade("9/2, -11/6, -11/6"), 0)
+        self.assertEqual(self._grade("-11/6, 9/2"), 0)
