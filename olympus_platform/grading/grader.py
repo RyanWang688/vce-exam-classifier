@@ -188,6 +188,33 @@ def _step_values(steps):
 RELATION = re.compile(r"(?<![<>!=])=(?!=)|<|>|≤|≥")
 
 
+_WORD_NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+PLACES = re.compile(r"(?:correct\s+)?to\s+(?:the\s+)?(?:(\d+|one|two|three|four|five)\s+(?:decimal\s+places?|d\.?\s*p\.?)"
+                    r"|nearest\s+(whole\s+number|integer|tenth|hundredth|thousandth))", re.IGNORECASE)
+
+
+def required_places(text: str) -> int | None:
+    """Decimal places the question asks for ('correct to two decimal places' -> 2, 'nearest whole number' -> 0)."""
+    m = PLACES.search(text or "")
+    if not m:
+        return None
+    if m.group(1):
+        return int(m.group(1)) if m.group(1).isdigit() else _WORD_NUM[m.group(1).lower()]
+    return {"whole number": 0, "integer": 0, "tenth": 1, "hundredth": 2, "thousandth": 3}[re.sub(r"\s+", " ", m.group(2).lower())]
+
+
+def _lhs_name(text) -> str | None:
+    """The single letter a whole answer is stated for ('y = 4' -> 'y'); None for a bare value or a longer name."""
+    m = re.match(r"^\s*([A-Za-z])\s*=(?!=)", text or "")
+    return m.group(1) if m and "," not in text and ";" not in text and not re.search(r"\b(?:and|or)\b", text) else None
+
+
+def _named_value(text, name: str, kans) -> bool:
+    pieces = [x for x in re.split(r"[,;]|\band\b", text or "") if x.strip()]
+    mine = [x for x in pieces if re.match(rf"^\s*{re.escape(name)}\s*=(?!=)", x)]
+    return len(pieces) > 1 and len(mine) == 1 and equivalent(parse_answer(mine[0]), kans)
+
+
 def _numeric(ans) -> bool:
     vals = values(ans) if ans is not None else []
     if ans is not None and ans.kind == "interval":
@@ -287,6 +314,12 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
     kans = parse_answer(key.answer)
     if kans is None:
         return 0, "abstained", {**detail, "reason": "key not machine-readable"}, diags
+    if kans.kind == "interval" and student is not None and student.kind == "set" and len(student.value) == 2 \
+            and re.match(r"^\s*\(", resp.final_answer or ""):
+        # a bare '(0, 5)' is ambiguous between a point and an interval; where an interval is asked, it is one
+        alt = parse_answer("x in " + resp.final_answer.strip())
+        if alt is not None and alt.kind == "interval":
+            student = alt
     if _numeric(kans) and not _numeric(student) and (bare := strip_units(resp.final_answer or "")) is not None:
         # '12 m^2' against a plain-number key: the letters are a unit, not a variable
         alt = parse_answer(bare)
@@ -333,6 +366,16 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         # "successive displacements", "in order": the same values in another order are not the answer
         correct = len(student.value) == len(kans.value) and all(
             _safe_equiv(Answer("expr", a, student.decimals), Answer("expr", b)) for a, b in zip(student.value, kans.value, strict=True))
+    places = required_places(part.text)
+    if not correct and places == 0 and student.kind == "expr" and kans.kind == "expr" and student.decimals is None \
+            and getattr(student.value, "is_Integer", False):
+        # '312' for 1561/5 when the nearest whole number is asked: the integer is a rounded value
+        correct = _safe_equiv(Answer("expr", student.value, 0), kans)
+    if correct and places is not None and student.decimals is not None and student.decimals < places:
+        # '3.9' when the question asks for two decimal places: the value is not given as asked
+        diags.append({"category": "arithmetic_or_rounding", "explanation": f"The answer is rounded to {student.decimals} decimal "
+                      f"place(s); the question asks for {places}.", "confidence": "high", "nodes": nodes})
+        correct = False
     exact_needed = bool(re.search(r"\bexact", part.text, re.IGNORECASE))
     if correct and exact_needed and student.decimals is not None:
         diags.append({"category": "exact_answer_required", "explanation": "An exact value was required; a decimal was given.",
@@ -340,6 +383,17 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         correct = False
     method = "numeric_tolerance" if student.decimals is not None else "symbolic_equivalence"
     detail["final_correct"] = correct
+    names = [_lhs_name(x) for x in (resp.final_answer, key.answer)]
+    if correct and all(names) and names[0] != names[1]:
+        # right value for the wrong quantity: 'x = 4' when the asymptote is y = 4
+        detail["reason"] = f"the value matches, but it is given for {names[0]} where the key is for {names[1]}; the teacher decides"
+        detail["pending_teacher_marks"] = part.marks
+        return 0, "abstained", detail, diags
+    if not correct and key.verified and names[1] and _named_value(resp.final_answer, names[1], kans):
+        # 't=4, rate = pi/4' when the key is t = 4: the key's quantity is right, the rest is not keyed
+        detail["reason"] = f"the answer gives {names[1]} correctly together with other values; the teacher decides"
+        detail["pending_teacher_marks"] = part.marks
+        return 0, "abstained", detail, diags
     if not correct and key.verified and not exact_needed:
         alt = next((a for a in alternative_readings(resp.final_answer or "") if equivalent(parse_answer(a), kans)), None)
         if alt is not None:

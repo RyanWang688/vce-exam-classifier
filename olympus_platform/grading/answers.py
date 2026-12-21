@@ -65,6 +65,9 @@ _ALTERNATIVES = (
     (re.compile(r"^\s*([^/()]*)/([^/()]*[+-][^/()]*)\s*$"), r"(\1)/(\2)"),
     (re.compile(r"(\d+(?:\.\d+)?)\s*°"), r"(\1*pi/180)"),  # degrees for a radian key
     (re.compile(r"\s*(?:\+\s*[cC]|d[a-z])\s*$"), ""),  # '+ c' on an antiderivative, a trailing 'dx'
+    # a clock time for 'hours after midnight': '8am' -> 8, '2:30 pm' -> 14.5
+    (re.compile(r"^\s*(\d{1,2})(?::(\d\d))?\s*([ap])\.?\s*m\.?\s*$", re.IGNORECASE),
+     lambda m: str((int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)) + int(m.group(2) or 0) / 60)),
 )
 
 
@@ -79,9 +82,22 @@ def alternative_readings(text: str) -> list[str]:
     return out
 
 
+_VULGAR = {"½": "1/2", "⅓": "1/3", "⅔": "2/3", "¼": "1/4", "¾": "3/4", "⅕": "1/5", "⅙": "1/6", "⅛": "1/8"}
+# a note after the answer: '-0.039 (3 dp)', '2.31 (correct to 2 decimal places)', '0.25 (approx)'
+_NOTE_TAIL = re.compile(r"\s*\(\s*(?:correct\s+)?(?:to\s+)?(?:\d+\s*)?(?:dp|d\.\s*p\.?|decimal places?|sf|s\.\s*f\.?|"
+                        r"sig\.?\s*figs?\.?|significant figures?|approx\.?|approximately|exact)\s*\)\s*$", re.IGNORECASE)
+# unit words before a separator: 't=1 seconds and t=4 seconds'
+_UNIT_MID = re.compile(r"(?<=[\d)])\s*" + UNIT_WORDS + r"(?:\s*(?:\^\s*[23]|[²³]))?(?=\s*(?:[,;]|\band\b|\bor\b))",
+                       re.IGNORECASE)
+_SHORT_UNIT_MID = re.compile(r"(?<=[\d)])\s*(?:m|s|h|g|L)(?:\s*(?:\^\s*[23]|[²³]))?(?=\s*(?:[,;]|\band\b|\bor\b))")
+# a mixed number as one item of a list: '-1 5/6, 4.5' is -11/6 and 9/2, not -5/6
+_MIXED_ITEM = re.compile(r"(^|[,;])(\s*)(-?)(\d+)\s+(\d+)\s*/\s*(\d+)(?=\s*(?:[,;]|$))")
+
+
 def strip_units(text: str) -> str | None:
     """The answer without a trailing unit, including single-letter ones ('12 m^2', '3.5 s'); None if it has none."""
-    t = _UNIT_TAIL.sub("", text)
+    t = _SHORT_UNIT_MID.sub("", _UNIT_MID.sub("", text))
+    t = _UNIT_TAIL.sub("", t)
     t = _SHORT_UNIT_TAIL.sub("", t)
     return t.strip() if t.strip() and t != text else None
 
@@ -91,6 +107,9 @@ def _typst(t: str) -> str:
     # VCE writes the natural logarithm log_e: 'log_e(3)', 'loge 3', 'log_{e} x', 'log_(e)(x)'
     t = re.sub(r"\blog\s*_?\s*(?:\{\s*e\s*\}|\(\s*e\s*\)|e)(?![a-z])\s*", "ln", t)
     t = t.replace("²", "^2").replace("³", "^3")
+    for ch, fr in _VULGAR.items():
+        t = re.sub(r"(\d)\s*" + ch, r"(\1+" + fr + ")", t)  # '2½' is 5/2
+        t = t.replace(ch, "(" + fr + ")")
     t = re.sub(r"\s*≈\s*", "=", _APPROX.sub("", t))
     t = t.replace("dif ", "d").replace("quad", ",").replace("≤", "<=").replace("≥", ">=").replace("∈", " in ").replace("−", "-")
     t = t.replace("×", "*").replace("·", "*").replace("π", "pi").replace("√", "sqrt").replace("∞", "oo")
@@ -219,7 +238,38 @@ def _strip_lhs(t: str) -> str:
             depth -= 1
         elif ch == "=" and depth == 0 and t[i - 1:i] not in ("<", ">", "!") and t[i + 1:i + 2] != "=":
             cut = i
-    return t[cut + 1:] if cut >= 0 else t
+    if cut < 0:
+        return t
+    for seg in _top_level_split(t[:cut], "="):
+        if not _lhs_ok(seg):
+            return ""  # 'rate 3pi/2 at t=3' is a sentence, not 'something = 3': unreadable, so a person reads it
+    return t[cut + 1:]
+
+
+_MATH_WORDS = {"sin", "cos", "tan", "ln", "log", "exp", "sqrt", "pi", "pr", "var", "sd", "oo", "lambda", "mu", "sigma",
+               "theta", "alpha", "beta", "arcsin", "arccos", "arctan", "abs"}
+_NAME = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_']*\s*'*(?:\s*\([^()]*\))?|d\w*\s*/\s*d\w+|d\s*/\s*d\w+(?:\s*\([^()]*\))?)\s*$")
+
+
+def _lhs_ok(seg: str) -> bool:
+    """A left-hand side is a name ('k', 'Total', "f'(x)", 'Pr(X=1)', 'dy/dx') or an expression whose words are all
+    mathematical. Words next to values ('rate 3pi/2 at t') make it a sentence."""
+    if _NAME.match(seg):
+        return True
+    return all(w.lower() in _MATH_WORDS for w in re.findall(r"[A-Za-z]{2,}", seg))
+
+
+def _top_level_split(t: str, sep: str) -> list[str]:
+    out, depth, cur = [], 0, ""
+    for i, ch in enumerate(t):
+        depth += ch in "([{"
+        depth -= ch in ")]}"
+        if ch == sep and depth == 0 and t[i - 1:i] not in ("<", ">", "!") and t[i + 1:i + 2] != "=":
+            out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    return [*out, cur]
 
 
 _REL = r"(<=|>=|<|>)"
@@ -288,7 +338,17 @@ def parse_answer(text: str | None) -> Answer | None:
         return None
     dec = _decimals(raw)
     raw = re.sub(r"^\$([^$]+)\$$", r"\1", raw).strip()  # inline maths delimiters '$12$'
-    raw = _UNIT_TAIL.sub("", raw).strip() or raw  # '12 minutes', 'T = 12 minutes', '20 (square units)'
+    raw = _NOTE_TAIL.sub("", raw).strip() or raw
+    raw = _UNIT_TAIL.sub("", _UNIT_MID.sub("", raw)).strip() or raw  # '12 minutes', 'T = 12 minutes', '20 (square units)'
+    raw = _MIXED_ITEM.sub(r"\1\2\3(\4+\5/\6)", raw) if re.search(r"[,;]", raw) else raw
+    pm = re.split(r"±|\+/-|\+-(?=\s*[\w(√])", raw)
+    if len(pm) == 2 and pm[0].strip() and not re.search(r"[,;]", raw):
+        # 'k = ±1', 'x = 2 ± sqrt(3)': the two values
+        lhs, _, head = pm[0].rpartition("=")
+        name = (lhs + "=") if lhs.strip() else ""
+        raw = f"{name}{head}+{pm[1]}, {name}{head}-({pm[1].strip()})" if head.strip() else f"{name}{pm[1]}, {name}-({pm[1].strip()})"
+    elif len(pm) == 2 and not pm[0].strip():
+        raw = f"{pm[1]}, -({pm[1].strip()})"
     t = _typst(_latex_lite(raw)).strip().rstrip(".")
     m = re.match(r"^\s*(-?)(\d+)\s+(\d+)\s*/\s*(\d+)\s*$", t)  # mixed number '5 1/3' is 16/3, not 5*(1/3)
     if m:

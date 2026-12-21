@@ -472,7 +472,7 @@ class VceNotation(unittest.TestCase):
         keys = (M.AnswerKey(operation="x", answer=key, role="final", source="rubric", verified=True),)
         part = M.QuestionPart(id="a:B1:c", question_id="a:B1", marks=marks, curriculum_nodes=("N",), answer_keys=keys, text="Find it.")
         q = M.Question(id="a:B1", assessment_id="a", number="B1", kind="short_answer", context_text="", parts=(part,))
-        aw, method, det, _ = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=final))
+        aw, _method, det, _ = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=final))
         return aw, det.get("pending_teacher_marks", 0)
 
     def test_log_e_and_superscripts(self):
@@ -488,3 +488,39 @@ class VceNotation(unittest.TestCase):
         self.assertEqual(self._grade("2*e^(2*x)", "2e^(2x)", marks=2), (2, 0))
         for key, final in (("2*e^(2*x)", "2e^3x"), ("(x-1)/(x+2)", "x-1/x+3"), ("2*pi/3", "60°"), ("x^3", "x^4 + c")):
             self.assertEqual(self._grade(key, final), (0, 0), final)
+
+
+class StudentTyping(unittest.TestCase):
+    """Found by asking a model to type answers the way VCE students do (notation probe 2)."""
+
+    def _grade(self, key, final, text="Find it."):
+        keys = (M.AnswerKey(operation="x", answer=key, role="final", source="rubric", verified=True),)
+        part = M.QuestionPart(id="a:B1:c", question_id="a:B1", marks=1, curriculum_nodes=("N",), answer_keys=keys, text=text)
+        q = M.Question(id="a:B1", assessment_id="a", number="B1", kind="short_answer", context_text="", parts=(part,))
+        aw, _m, det, _d = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=final))
+        return aw, det.get("pending_teacher_marks", 0)
+
+    def test_right_value_for_the_wrong_quantity(self):
+        self.assertEqual(self._grade("y=4", "x = 4"), (0, 1))
+        self.assertEqual(self._grade("y=4", "y = 4"), (1, 0))
+        self.assertEqual(self._grade("t=6/2", "rate 3π/2 at t=3"), (0, 0))  # a sentence is unreadable, not 3
+
+    def test_correct_forms_that_were_marked_zero(self):
+        for key, final in (("0<x<5", "(0, 5)"), ("-11/6, 9/2, -26/3", "-11/6 m, 9/2 m, -26/3 m"),
+                           ("-11/6, 9/2, -26/3", "-1.833 m, 4.5 m, -8.667 m"), ("-11/6, 9/2, -11/6", "-1 5/6, 4.5, -1 5/6"),
+                           ("k in {-1, 1}", "k = ±1"), ("C-(t-4)^2/2", "E = C − ½(t−4)²"), ("k=-3/76", "k = -0.039 (3 dp)"),
+                           ("t=1, 4", "t=1 s and t=4 s"), ("A=-1, B=1/3", "A=-1 and B=⅓")):
+            self.assertEqual(self._grade(key, final)[0], 1, final)
+        for key, final in (("t=8", "8am"), ("t=8/2", "t=4, rate = pi/4")):
+            self.assertEqual(self._grade(key, final), (0, 1), final)
+
+    def test_a_listed_mixed_number_is_not_a_product(self):
+        self.assertEqual(self._grade("-5/6, 9/2", "-1 5/6, 4.5")[0], 0)
+
+    def test_decimal_places_asked_for(self):
+        asked = "Find the mean rate, correct to two decimal places."
+        self.assertEqual(self._grade("27/7", "3.9", asked)[0], 0)
+        self.assertEqual(self._grade("27/7", "3.86", asked)[0], 1)
+        self.assertEqual(self._grade("27/7", "3.857", asked)[0], 1)
+        self.assertEqual(self._grade("27/7", "3.9")[0], 1)
+        self.assertEqual(self._grade("1561/5", "312", "Give the answer to the nearest whole number.")[0], 1)
