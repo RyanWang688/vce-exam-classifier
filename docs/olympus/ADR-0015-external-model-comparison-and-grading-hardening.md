@@ -309,9 +309,34 @@ The 3 wrong answers awarded are:
 - a time given in metres on a question that uses metres elsewhere.
 
 
+### 11. Teacher view, multiple choice and cost bounds (6abbca7, 4c8948d, a486e14)
+
+**Teacher status view (6abbca7).** Each part row now carries `review_notes`: what a pending mark rests on. That
+is the alternative reading, the listed values that matched, whether a unit was removed, the first inconsistent
+working line and the method evidence. The status view is teacher-only.
+
+A wrong final answer whose method marks await the teacher had all its marks counted as incorrect. The pending
+marks now count as not_yet_graded.
+
+**Multiple choice (4c8948d)**
+
+- More than one option ('B, C', 'B or C') scores 0, as the VCE rule says. It is diagnosed as `several_options`,
+  which has a low trigger weight because it is exam technique.
+- An option's value typed instead of its label ('1/2', 'C. 1/2') counts as that option when exactly one option
+  has that value and any label written agrees.
+- A bare number that could be either the option's position or its value goes to the teacher.
+
+**Cost bounds (a486e14).** Reading working lines with connectives made hostile working expensive. To bound it:
+
+- step values are de-duplicated, with at most 60 compared per part;
+- each line has caps on segments and pieces, and each part a cap on parses;
+- one submission stops after 30 s, and the rest goes to the teacher unmarked.
+
+A fully hostile submission (65 parts, each with 80 working lines of 2000 characters) grades in 22 s.
+
 ## Consequences
 
-- Every change has a regression test. The suite has 156 tests, and fast acceptance passes 38/38.
+- Every change has a regression test. The suite has 159 tests, and fast acceptance passes 38/38.
 - The key-mutation sweep and the MC mutation sweep still give 0 false agreements; the MC family sweep is 1200/1200.
 - Live acceptance passed 38/38 on fresh seeds 420, 430, 440, 450 and 460.
 - Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).
