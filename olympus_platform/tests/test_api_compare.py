@@ -144,3 +144,10 @@ class MalformedAnswers(unittest.TestCase):
                     pass
                 parse_answer(x)
                 compare(Result(part_id="p", status="solved", answer=x), "3", "")
+
+
+class TrailingNotes(unittest.TestCase):
+    def test_bracketed_commentary_is_a_component(self):
+        from olympus_platform.acceptance.api_compare import components
+        self.assertIn("18/T", components("18/T (at t = T)"))
+        self.assertIn("4*sqrt(3)/3", components("4*sqrt(3)/3 (attained at x = sqrt(3))"))

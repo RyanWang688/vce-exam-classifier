@@ -143,7 +143,9 @@ def components(answer: str) -> list[str]:
     """Pieces of a multi-component answer ('A(x)=..., domain 0<x<3'; 'maximum 42 at t = 6'; '[0,1]: -4/3; ...'),
     split at top-level commas/semicolons and at ordinary words, plus the right-hand side of each equation."""
     unlabelled = re.sub(r"\[[^\]]*\]\s*:\s*", "", answer)
-    pieces, depth, cur = [unlabelled.replace(";", ",")], 0, ""
+    # a trailing note in brackets that contains words ('18/T (at t = T)', '20/9 (at x = 2)') is commentary
+    bare = re.sub(r"\s+\((?=\s*[A-Za-z]{2,}\b)(?!\s*(?:sqrt|sin|cos|tan|ln|log|exp|pi)\b).*\)\s*$", "", answer).strip()
+    pieces, depth, cur = [unlabelled.replace(";", ","), bare], 0, ""
     for ch in answer:
         depth += ch in "([{"
         depth -= ch in ")]}"
