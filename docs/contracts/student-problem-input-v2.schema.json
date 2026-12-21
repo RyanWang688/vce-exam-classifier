@@ -70,6 +70,48 @@
             },
             "title": "Trace Points",
             "type": "array"
+          },
+          "scale_status": {
+            "default": "unknown",
+            "enum": [
+              "to_scale",
+              "not_to_scale",
+              "unknown"
+            ],
+            "title": "Scale Status",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "asymptotes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Asymptotes",
+            "type": "array"
+          },
+          "claimed_y_intercept": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Claimed Y Intercept"
           }
         },
         "required": [
