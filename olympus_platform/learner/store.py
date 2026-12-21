@@ -465,6 +465,8 @@ class Store:
                 out = [r for r in out if r.status == "RELEASED"]
             elif kind in ("intervention",):
                 out = [r for r in out if r.status in ("TEACHER_APPROVED", "ACTIVE", "DONE")]
+            elif kind == "mastery":
+                raise AccessDenied("students see mastery through teacher-released reports")
             elif kind in ("marking_evidence", "error_diagnosis"):
                 out = [r for r in out if r.status != "PROVISIONAL" and r.status != "REJECTED"]
         return out
