@@ -509,7 +509,7 @@ def _redact(request):
     """Never echo candidate wording (top level or inside candidate/paper items)."""
     def red(v):
         if isinstance(v, dict):
-            return {k: (f"<{len(x)} chars, not echoed>" if k in ("text", "student_text") and isinstance(x, str) else red(x))
+            return {k: (f"<{len(x)} chars, not echoed>" if k in ("text", "student_text", "stem") and isinstance(x, str) else red(x))
                     for k, x in v.items()}
         if isinstance(v, list):
             return [red(x) for x in v]
@@ -538,11 +538,14 @@ def call(capability, request=None):
     request = dict(request or {})
     if capability == "capabilities":
         return {"service": SERVICE, "api_version": API_VERSION, "contract_version": tei.CONTRACT,
-                "capabilities": sorted(set(CAPABILITIES) | set(tei.CAPABILITIES)),
+                "capabilities": sorted(set(CAPABILITIES) | set(tei.CAPABILITIES) | {"classify_item"}),
                 "contract_capabilities": sorted(tei.CAPABILITIES),
                 "schema": "titan_ki/schemas/titan-ki.v1.schema.json",
                 "contract_schema": "titan_ki/schemas/titan-exam-intelligence.v1.schema.json"}
-    if capability in tei.CAPABILITIES:
+    if capability == "classify_item":
+        from titan_ki import item
+        result, missing, sources, meta = item.classify_item(request)
+    elif capability in tei.CAPABILITIES:
         result, missing, sources, meta = tei.CAPABILITIES[capability](request)
     else:
         fn = CAPABILITIES.get(capability)
