@@ -29,6 +29,29 @@ from .answers import Answer, equivalent, parse_answer, same_value, values
 GRADER = "olympus-grader/1"
 MULTI_REQUEST = re.compile(r"\b(?:state|find|give|write down|determine)\b[^.?]*\band\b[^.?]*\b(?:the|its|state|find)\b", re.IGNORECASE)
 WORKING_REQUIRED = re.compile(r"show (?:your )?working|show that|justify|explain", re.IGNORECASE)
+REQUEST_VERBS = re.compile(r"\b(?:state|find|give|write down|determine|obtain|calculate|evaluate|sketch|show|showing|justify|"
+                           r"explain|assess|compare|verify|interpret|describe|deduce|hence)\b", re.IGNORECASE)
+JUDGEMENT = re.compile(r"\b(?:assess|compare|interpret|describe|explain|justify|verify)\b", re.IGNORECASE)
+
+
+LHS = re.compile(r"^\s*([A-Za-z]\w*(?:\^\(?-1\)?)?(?:'*\([^()=]*\))?|Pr\([^()]*\))\s*=(?!=)")
+
+
+def same_target(student_raw: str, key_raw: str, student, key) -> bool:
+    """Whether the student answered the thing the stated key is about: same kind of answer and the same named quantity
+    (if either names one). 'x>3' vs 'x>1' is the same target; '8/T' vs 't=T' (the maximum vs the time) is not."""
+    if student.kind != key.kind:
+        return False
+    a, b = LHS.match(student_raw or ""), LHS.match(key_raw or "")
+    na, nb = (re.sub(r"\s", "", m.group(1)) if m else None for m in (a, b))
+    return na == nb
+
+
+def multi_demand(text: str) -> bool:
+    """The part asks for more than one thing (two requests, or a judgement), so its single stated result is only one of
+    the things a correct answer contains. A mismatch with that result is then not evidence of an error."""
+    asks = re.sub(r"\bshow(?:ing)? (?:all |your |full )?working\b", "", text, flags=re.IGNORECASE)  # method, not another answer
+    return bool(MULTI_REQUEST.search(asks) or JUDGEMENT.search(asks) or len(REQUEST_VERBS.findall(asks)) >= 2)
 
 DISTRACTOR_CATEGORIES = [
     (r"sign|negat", "sign_error"),
@@ -214,6 +237,12 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
             detail["pending_teacher_marks"] = part.marks - awarded  # not a deduction: the machine cannot assess these
         return awarded, method, detail, diags
 
+    if multi_demand(part.text) and not same_target(resp.final_answer, key.answer, student, kans):
+        # The stated key is one of several things this part asks for (e.g. the time of a maximum when the maximum itself is
+        # also asked). A student who answered a different demand is not wrong: no mark, no diagnosis; the teacher decides.
+        detail["reason"] = "answer differs from the one checked result, but the part asks for more than that result"
+        detail["pending_teacher_marks"] = part.marks
+        return 0, "abstained", detail, diags
     cat, why, conf = _diagnose_value(student, kans, part)
     diags.append({"category": cat, "explanation": why, "confidence": conf, "nodes": nodes,
                   "step": bad_step if bad_step is not None else (steps[-1].index if steps else None)})

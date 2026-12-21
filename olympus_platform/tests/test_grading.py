@@ -165,3 +165,34 @@ class Intervals(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MultiDemand(unittest.TestCase):
+    """Regression (paid model comparison, seed 401 B5b/I4b): a part that asks for several things is keyed by one stated
+    result. A student who correctly answered a different demand was marked 0 and given a false diagnosis."""
+
+    def _part(self, text, key, marks=3):
+        part = M.QuestionPart(id="a:B5:b", question_id="a:B5", marks=marks, text=text, curriculum_nodes=("N",),
+                              answer_keys=(M.AnswerKey(operation="x", answer=key, role="final", source="rubric", verified=True),))
+        return M.Question(id="a:B5", assessment_id="a", number="B5", kind="extended_response", context_text="", parts=(part,)), part
+
+    def grade(self, text, key, ans):
+        q, p = self._part(text, key)
+        aw, method, _, diags = grade_part(q, p, M.PartResponse(part_id=p.id, final_answer=ans))
+        return aw, method, [d["category"] for d in diags]
+
+    def test_other_demand_goes_to_the_teacher(self):
+        t = "Determine the greatest magnitude of the rate of change, in terms of $T$. Justify the time at which this occurs."
+        self.assertEqual(self.grade(t, "t=T", "8/T"), (0, "abstained", []))
+        self.assertEqual(self.grade("Find a rule for the inverse function and state its domain.", "x>1",
+                                    "f^(-1)(x) = -(1/3) ln((x-1)/5)")[1:], ("abstained", []))
+
+    def test_same_target_is_still_marked_and_diagnosed(self):
+        t = "Determine the greatest magnitude of the rate of change, in terms of $T$. Justify the time at which this occurs."
+        aw, method, diags = self.grade(t, "t=T", "t=T/2")
+        self.assertEqual((aw, method != "abstained"), (0, True))
+        self.assertTrue(diags)
+        self.assertEqual(self.grade("Find a rule for the inverse function and state its domain.", "x>1", "x>3")[2], ["interval_wrong"])
+
+    def test_single_demand_unchanged_and_working_is_not_a_demand(self):
+        self.assertNotEqual(self.grade("Evaluate $f'(-1)$. Show your working.", "9", "7")[1], "abstained")
