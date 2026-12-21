@@ -96,5 +96,11 @@ class Reports(unittest.TestCase):
         self.s.teacher_decide(self.t, "intervention", plan.id, "TEACHER_APPROVED")
         self.assertEqual(len(self.s.records(self.stu, "intervention", "v1")), 1)
 
+    def test_regenerated_report_is_a_new_version(self):
+        r1 = R.build_report(self.s, self.t, "v1", "weekly", NOW)
+        r2 = R.build_report(self.s, self.t, "v1", "weekly", NOW)
+        self.assertNotEqual(r1.id, r2.id)
+        self.assertTrue(r2.id.endswith(":v2"))
+
 if __name__ == "__main__":
     unittest.main()

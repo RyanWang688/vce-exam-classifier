@@ -206,6 +206,8 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         if part.marks > 1 and (WORKING_REQUIRED.search(part.text) or part.marks >= 3) and not hits:
             awarded = min(awarded, 1)
             detail["review"] = "working required for method marks; none matched a verified intermediate"
+        if awarded < part.marks:
+            detail["pending_teacher_marks"] = part.marks - awarded  # not a deduction: the machine cannot assess these
         return awarded, method, detail, diags
 
     cat, why, conf = _diagnose_value(student, kans, part)

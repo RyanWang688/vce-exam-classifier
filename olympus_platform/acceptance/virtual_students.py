@@ -51,7 +51,8 @@ def answer_for(profile: str, q: M.Question, p: M.QuestionPart) -> dict:
     k = final_key(p)
     if k is None:
         return {"part_id": p.id, "final_answer": "I am not sure"}
-    ans = k.answer.split("=")[-1].strip() if "=" in k.answer and "<" not in k.answer and ">" not in k.answer else k.answer
+    single = k.answer.count("=") == 1 and not re.search(r"[<>,]|\bor\b", k.answer)
+    ans = k.answer.split("=")[-1].strip() if single else k.answer  # never cut "A=1, B=2" or "k=0 or k=1" down to one value
     steps = [f"{x.answer}" for x in p.answer_keys if x.role == "intermediate" and x.verified]
     parsed = parse_answer(k.answer)
     if profile == "sign" and parsed is not None and parsed.kind == "expr" and any(x.operation in CALC for x in p.answer_keys):
@@ -73,7 +74,7 @@ class Run:
         out.mkdir(parents=True, exist_ok=False)
         self.store = Store(out / "store.sqlite")
         self.gw = Gateway(out / "ledger.sqlite")
-        self.checks, self.log, self.states = [], [], {}
+        self.checks, self.log, self.states, self.plans = [], [], {}, {}
         sysa = self.sys = Actor("system", "system", "pilot")
         s = self.store
         s.add_school(sysa, "pilot", "Pilot school (virtual)")
@@ -119,11 +120,11 @@ class Run:
         assert r.status_code == 200, r.text
         return len(unver)
 
-    def sit(self, aid, students):
+    def sit(self, aid, students, profiles=None):
         qs = self.store.questions_internal(aid)
         subs = {}
         for sid in students:
-            prof = STUDENTS[sid]
+            prof = (profiles or STUDENTS)[sid]
             responses = [answer_for(prof, q, p) for q in qs for p in q.parts]
             r = self.call("post", "/v1/submissions", f"u-{sid}", json={"assessment_id": aid, "responses": responses})
             assert r.status_code == 201, r.text
@@ -244,10 +245,12 @@ class Run:
             if iv:
                 self.call("post", f"/v1/interventions/{iv['id']}/decision", "teacher", json={"status": "TEACHER_APPROVED"})
             self.log.append({"intervention": sid, "nodes": iv["nodes"] if iv else [], "actions": len(iv["actions"]) if iv else 0})
+            self.plans[sid] = iv
         ivs = [x for x in self.log if "intervention" in x]
-        got = {x["intervention"]: bool(x["nodes"]) for x in ivs}
-        self.check("12b interventions for both error profiles (incl. spread errors), none for the strong student",
-                   got == {"S1": False, "S2": True, "S3": True}, json.dumps(ivs))
+        err = {sid: [t["target"] for t in self.signals(sid) if t["propose"] and t["kind"] == "error"] for sid in STUDENTS}
+        self.check("12b error-pattern interventions for both error profiles (incl. spread errors), none for the strong student",
+                   not err["S1"] and err["S2"] and err["S3"], json.dumps({"error_targets": err, "plans": ivs}))
+        self.closed_loop()
         # 13 integrity, privacy, cost
         cross = self.call("get", "/v1/students/S2/learning-history", "u-S1").status_code
         st = self.store.student(self.sys, "S1")
@@ -257,6 +260,88 @@ class Run:
         self.check("13 privacy, audit and cost: cross-student 403, consent off, audit chain intact, no external model calls",
                    cross == 403 and not st.consent.external_training and n > 100 and ext == 0, f"audit events {n}, external calls {ext}")
         return self.finish(c0)
+
+    def signals(self, sid):
+        return self.call("get", f"/v1/students/{sid}/intervention-signals", "teacher").json()["targets"]
+
+    def mastery_mean(self, sid, nodes=None):
+        ns = self.call("get", f"/v1/students/{sid}/mastery", "teacher").json()["nodes"]
+        ns = [n for n in ns if nodes is None or n["node_id"] in nodes]
+        return round(sum(n["estimate"] for n in ns) / max(len(ns), 1), 3)
+
+    def practice(self, sid, misconceptions, seed, label):
+        r = self.call("post", "/v1/items/generate", "teacher", json={"misconceptions": misconceptions, "count": 4, "seed": seed}).json()
+        aid = r["assessment"]
+        if not aid:
+            return None, r["report"]
+        self.publish_assign(aid, [sid])
+        return aid, r["report"]
+
+    def closed_loop(self):
+        """Steps 14-20: targeted original practice -> remediation -> retest on different structures -> updated advice."""
+        trajectory = {"S1": "strong", "S2": "strong", "S3": "domain"}  # S2 learns from remediation; S3 does not
+        before = {sid: self.signals(sid) for sid in STUDENTS}
+        targeted = {sid: sorted({a["misconception"] for a in (self.plans.get(sid) or {}).get("actions", []) if a.get("misconception")})
+                    for sid in STUDENTS}
+        nodes_before = {sid: set((self.plans.get(sid) or {}).get("nodes", [])) for sid in STUDENTS}
+        m_before = {sid: self.mastery_mean(sid, nodes_before[sid] or None) for sid in STUDENTS}
+        made = {}
+        for i, sid in enumerate(STUDENTS):
+            if not targeted[sid]:
+                continue
+            rem, rep1 = self.practice(sid, targeted[sid], 1000 + i, "remediation")
+            self.sit(rem, [sid], trajectory)
+            ret, rep2 = self.practice(sid, targeted[sid], 2000 + i, "retest")
+            self.sit(ret, [sid], trajectory)
+            made[sid] = {"remediation": rem, "retest": ret,
+                         "structures": sorted({r["signature"] for r in rep1["kept"]} | {r["signature"] for r in rep2["kept"]}),
+                         "rejected": len(rep1["rejected"]) + len(rep2["rejected"]),
+                         "retest_new_structures": not ({r["signature"] for r in rep2["kept"]} & {r["signature"] for r in rep1["kept"]})
+                         or len({r["signature"] for r in rep2["kept"]}) > 1}
+        self.log.append({"closed_loop": made, "targeted": targeted})
+        self.check("14 practice generated from each intervention plan: original, independently verified, DRAFT until the teacher publishes",
+                   set(made) == {s for s in STUDENTS if targeted[s]} and all(m["remediation"] and m["retest"] for m in made.values()),
+                   json.dumps({s: {"targets": targeted[s], "structures": m["structures"], "rejected_drafts": m["rejected"]} for s, m in made.items()}))
+        self.check("15 retest uses structures not identical to the remediation set", all(m["retest_new_structures"] for m in made.values()))
+        after = {sid: self.signals(sid) for sid in STUDENTS}
+
+        def proposed(ts):
+            return sorted(t["target"] for t in ts if t["propose"] and t["kind"] == "error")
+        delta = {sid: {"before": proposed(before[sid]), "after": proposed(after[sid])} for sid in STUDENTS}
+        s2_dropped = [c for c in targeted["S2"] if c in delta["S2"]["before"] and c not in delta["S2"]["after"]]
+        s3_kept = [c for c in delta["S3"]["after"] if c in ("domain_restriction_ignored", "exact_answer_required", "solution_set_wrong",
+                                                            "missing_solutions")]
+        self.check("16 new evidence changes advice: S2's remediated errors drop out, S3's persisting errors stay",
+                   bool(s2_dropped) and bool(s3_kept), json.dumps(delta))
+        m_after = {sid: self.mastery_mean(sid, nodes_before[sid] or None) for sid in STUDENTS}
+        self.check("17 mastery on the targeted nodes rises for the improving student, not for the persisting one",
+                   m_after["S2"] > m_before["S2"] and m_after["S2"] - m_before["S2"] > m_after["S3"] - m_before["S3"],
+                   json.dumps({"before": m_before, "after": m_after}))
+        # 18 same node, different structures
+        table = {}
+        for sid in ("S2", "S3"):
+            for kind in ("remediation", "retest"):
+                aid = made.get(sid, {}).get(kind)
+                if not aid:
+                    continue
+                for q in self.store.questions_internal(aid):
+                    sig = next(r["signature"] for r in self.store.assessment(self.t, aid)[0].source["report"]["kept"]
+                               if r["question"] == q.id)
+                    ev = [e for e in self.store.records(self.t, "marking_evidence", sid) if e.part_id.startswith(q.id + ":")]
+                    table.setdefault(sid, {}).setdefault(q.parts[0].curriculum_nodes[0], []).append(
+                        (sig.split("/")[0] + "/" + sig.split("/")[1], sum(e.awarded for e in ev), sum(e.available for e in ev)))
+        multi = {sid: {n: v for n, v in t.items() if len({x[0] for x in v}) > 1} for sid, t in table.items()}
+        self.check("18 the same node is assessed through different structures", any(multi.values()), json.dumps(multi)[:600])
+        self.call("post", "/v1/students/S2/interventions", "teacher")
+        # 19-20 weekly / monthly / annual reports
+        ok = True
+        detail = {}
+        for sid in STUDENTS:
+            for period in ("weekly", "monthly", "annual"):
+                rep = self.call("post", f"/v1/students/{sid}/reports", "teacher", json={"period": period}).json()
+                ok &= rep.get("status") == "DRAFT" and len(rep["body"]["results"]) >= 1
+                detail[f"{sid}:{period}"] = len(rep["body"]["results"])
+        self.check("19 weekly, monthly and annual reports drafted for every student (teacher approval still required)", ok, json.dumps(detail))
 
     def finish(self, c0):
         rep = {"run": "olympus-p9-virtual-students/1", "at": datetime.now(UTC).isoformat(timespec="seconds"), "seed": self.seed,

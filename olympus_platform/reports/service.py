@@ -14,6 +14,7 @@ from datetime import UTC, date, datetime, timedelta
 
 from olympus_platform.adaptive import service as adaptive
 from olympus_platform.learner import models as M
+from olympus_platform.learner import states
 from olympus_platform.learner.store import Actor, Store
 from olympus_platform.reports import triggers
 
@@ -141,7 +142,9 @@ def build_report(store: Store, actor: Actor, student_id: str, period: str, end: 
         "caveats": ["Curriculum mapping is rule-derived; teacher corrections override it.",
                     "Estimates are evidence summaries, not predictions of exam scores."],
     }
-    rid = f"{student_id}:{period}:{end.date().isoformat()}"
+    base = f"{student_id}:{period}:{end.date().isoformat()}"
+    n = sum(1 for r in store.records(actor, "report", student_id) if r.id == base or r.id.startswith(base + ":v"))
+    rid = base if n == 0 else f"{base}:v{n + 1}"  # regenerating after new evidence makes a new version, never overwrites
     rep = M.LearningReport(id=rid, school_id=st.school_id, student_id=student_id, period=period if period in PERIOD_DAYS or period == "assessment" else "weekly",
                            period_start=start.date().isoformat(), period_end=end.date().isoformat(), body=body)
     store.add_records(actor, "report", [rep])
@@ -176,7 +179,18 @@ def intervention_signals(store: Store, actor: Actor, student_id: str) -> dict:
             for prt in q.parts:
                 part_nodes[prt.id] = prt.curriculum_nodes
     diags = [d for d in store.records(actor, "error_diagnosis", student_id) if d.submission_id not in superseded]
-    return triggers.evaluate(current, history, diags, part_nodes, {x.id: x.submitted_at for x in subs})
+    times = {x.id: x.submitted_at for x in subs}
+    cats = defaultdict(set)
+    for d in diags:
+        if d.status != "REJECTED":
+            cats[(d.submission_id, d.part_id)].add(d.category)
+    attempts = []
+    for e in store.records(actor, "marking_evidence", student_id):
+        if e.submission_id in superseded or states.part_state(e)["state"] not in states.EVIDENCE_STATES:
+            continue
+        attempts.append({"at": times.get(e.submission_id, e.created_at), "nodes": part_nodes.get(e.part_id, ()),
+                         "categories": cats.get((e.submission_id, e.part_id), set())})
+    return triggers.evaluate(current, history, diags, part_nodes, times, attempts=attempts)
 
 
 def propose_interventions(store: Store, actor: Actor, student_id: str, max_targets=4):

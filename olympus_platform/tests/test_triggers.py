@@ -57,5 +57,16 @@ class Triggers(unittest.TestCase):
         self.assertGreater(strong_ev, weak_ev)
 
 
+    def test_new_clean_evidence_lowers_a_recurring_error(self):
+        cur = {f"N{i}": est(f"N{i}", 0.7, "developing") for i in range(3)}
+        ds = [diag(i, "sign_error", f"N{i % 3}") for i in range(12)]
+        before = [{"at": "2027-02-01", "nodes": (f"N{i % 3}",), "categories": {"sign_error"}} for i in range(12)]
+        after = before + [{"at": "2027-02-20", "nodes": (f"N{i % 3}",), "categories": set()} for i in range(6)]
+        t1 = next(t for t in T.evaluate(cur, {}, ds, {}, {}, NOW, attempts=before)["targets"] if t["target"] == "sign_error")
+        t2 = next(t for t in T.evaluate(cur, {}, ds, {}, {}, NOW, attempts=after)["targets"] if t["target"] == "sign_error")
+        self.assertTrue(t1["propose"])
+        self.assertFalse(t2["propose"])
+        self.assertIn("historical", t2["reasons"][-1]["why"])
+
 if __name__ == "__main__":
     unittest.main()

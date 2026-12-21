@@ -10,7 +10,9 @@ from __future__ import annotations
 from olympus_platform.learner import models as M
 
 STATES = ("correct", "partial", "incorrect", "not_attempted", "not_yet_graded", "cannot_auto_grade")
-EVIDENCE_STATES = ("correct", "partial", "incorrect")
+# part-level only: assessed marks correct, the rest left to the teacher (split into correct + not_yet_graded marks)
+PART_ONLY_STATES = ("correct_pending_teacher",)
+EVIDENCE_STATES = ("correct", "partial", "incorrect", "correct_pending_teacher")
 
 
 def part_state(e: M.MarkingEvidence | None) -> dict:
@@ -28,7 +30,10 @@ def part_state(e: M.MarkingEvidence | None) -> dict:
         state = "partial"
     else:
         state = "incorrect"
-    return {"state": state, "teacher_reviewed": reviewed, "awarded": e.awarded, "available": e.available,
+    pending = e.detail.get("pending_teacher_marks", 0) if e.status == "PROVISIONAL" else 0
+    if pending and state == "partial" and e.awarded + pending >= e.available:
+        state = "correct_pending_teacher"  # everything the machine could assess is right; the rest awaits the teacher
+    return {"state": state, "pending_teacher_marks": pending, "teacher_reviewed": reviewed, "awarded": e.awarded, "available": e.available,
             "method": e.method, "status": e.status, "reason": e.detail.get("reason", "")}
 
 
@@ -40,7 +45,11 @@ def submission_states(questions: list[M.Question], evidence: list[M.MarkingEvide
         for p in q.parts:
             st = part_state(by_part.get(p.id))
             rows.append({"part": p.id, "marks": p.marks, **st})
-            marks[st["state"]] += p.marks
+            if st["state"] == "correct_pending_teacher":  # split the part: assessed marks correct, the rest not yet graded
+                marks["correct"] += p.marks - st["pending_teacher_marks"]
+                marks["not_yet_graded"] += st["pending_teacher_marks"]
+            else:
+                marks[st["state"]] += p.marks
             reviewed += p.marks if st["teacher_reviewed"] else 0
     total = sum(r["marks"] for r in rows)
     assert sum(marks.values()) == total  # every mark is in exactly one state

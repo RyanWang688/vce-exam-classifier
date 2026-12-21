@@ -30,6 +30,8 @@ SEVERITY = {
 CONF = {"high": 1.0, "medium": 0.7, "low": 0.4}
 STATUS = {"TEACHER_CONFIRMED": 1.0, "PROVISIONAL": 0.5, "REJECTED": 0.0}
 HALF_LIFE = 60.0
+SATURATE = 4.0  # repeated evidence of one error saturates: 27 sign errors are not 27x the concern of 4
+RECENT = 6  # how many latest valid attempts on the affected nodes define the "recent pattern"
 
 
 def _age(at: str, now: datetime) -> float:
@@ -42,9 +44,21 @@ def _age(at: str, now: datetime) -> float:
     return max(0.0, (now - t).total_seconds() / 86400)
 
 
-def evaluate(current: dict, history: dict, diagnoses: list, part_nodes: dict, sub_time: dict, now: datetime | None = None) -> dict:
+def _recent_rate(cat: str, nodes: set, attempts: list) -> tuple[float, int]:
+    """Share of the latest RECENT valid attempts on these nodes that still show this error."""
+    mine = [a for a in attempts if nodes & set(a["nodes"])]
+    mine.sort(key=lambda a: a["at"])
+    last = mine[-RECENT:]
+    if not last:
+        return 1.0, 0
+    return sum(cat in a["categories"] for a in last) / len(last), len(last)
+
+
+def evaluate(current: dict, history: dict, diagnoses: list, part_nodes: dict, sub_time: dict, now: datetime | None = None,
+             attempts: list | None = None) -> dict:
     """current: node -> latest MasteryEstimate; history: node -> previous MasteryEstimate (or absent);
-    diagnoses: ErrorDiagnosis list; part_nodes: part_id -> nodes; sub_time: submission_id -> submitted_at."""
+    diagnoses: ErrorDiagnosis list; part_nodes: part_id -> nodes; sub_time: submission_id -> submitted_at;
+    attempts: valid graded attempts [{at, nodes, categories}] used for the recent pattern (None = no recency info)."""
     now = now or datetime.now(UTC)
     reasons = defaultdict(list)  # target -> [{signal, score, why}]
     # weak nodes
@@ -76,9 +90,13 @@ def evaluate(current: dict, history: dict, diagnoses: list, part_nodes: dict, su
                                                    "why": f"{d.category} on {d.part_id.split(':')[-1]}"})
     for cat, w in cat_w.items():
         if len(cat_parts[cat]) >= 2:
-            score = round(w * SEVERITY.get(cat, 0.6), 2)
+            rate, n = _recent_rate(cat, set(cat_nodes[cat]), attempts) if attempts is not None else (1.0, 0)
+            factor = 0.25 + 0.75 * rate
+            score = round(min(w, SATURATE) * SEVERITY.get(cat, 0.6) * factor, 2)
+            trend = "persisting" if rate >= 0.34 else "historical (recent attempts are clean)" if n else "no recent attempts"
             reasons[("error", cat)].append({"signal": "recurring_error", "score": score,
-                                            "why": f"{len(cat_parts[cat])} parts, weight {w:.2f}, across {len(cat_nodes[cat])} nodes"})
+                                            "why": f"{len(cat_parts[cat])} parts, weight {w:.2f}, across {len(cat_nodes[cat])} nodes; "
+                                                   f"in {round(rate * 100)}% of the last {n} attempts on these nodes: {trend}"})
     # thin evidence with negative signals -> diagnose, not drill
     for cat, nodes in cat_nodes.items():
         for n in nodes:

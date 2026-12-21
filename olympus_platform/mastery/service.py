@@ -32,7 +32,8 @@ def items_for(store: Store, actor: Actor, student_id: str):
         out.append(model.Item(evidence_id=e.id, part_id=e.part_id, nodes=parts[e.part_id].curriculum_nodes,
                               awarded=e.awarded, available=e.available, status=e.status, method=e.method,
                               at=subs[e.submission_id].submitted_at if e.submission_id in subs else e.created_at,
-                              diagnoses=tuple(by_part.get((e.submission_id, e.part_id), ()))))
+                              diagnoses=tuple(by_part.get((e.submission_id, e.part_id), ())),
+                              pending=float(e.detail.get("pending_teacher_marks", 0))))
     return out
 
 

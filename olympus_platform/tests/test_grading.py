@@ -143,5 +143,16 @@ class Grading(unittest.TestCase):
                 G.grade(s, t, "sub1")
 
 
+
+class Intervals(unittest.TestCase):
+    """Regression: x>3 used to be judged different from itself (infinite endpoint compared numerically)."""
+
+    def test_unbounded_and_bracket_intervals(self):
+        from olympus_platform.grading.answers import equivalent, parse_answer
+        cases = [("x>3", "x>3", True), ("x<2", "x<2", True), ("x>=3", "x>3", False), ("x>3", "x>4", False),
+                 ("[3, 11]", "3<=y<=11", True), ("[3, 11)", "[3, 11]", False), ("x>3", "(3, 4)", False)]
+        for a, b, want in cases:
+            self.assertEqual(equivalent(parse_answer(a), parse_answer(b)), want, (a, b))
+
 if __name__ == "__main__":
     unittest.main()

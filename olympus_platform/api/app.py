@@ -24,6 +24,7 @@ from olympus_platform.adaptive import service as adaptive
 from olympus_platform.gateway.gateway import Gateway, PolicyRefused
 from olympus_platform.gateway.gateway import Request as GReq
 from olympus_platform.grading import service as grading
+from olympus_platform.itemgen import service as itemgen
 from olympus_platform.learner import importers
 from olympus_platform.learner import models as M
 from olympus_platform.learner.states import submission_states
@@ -53,6 +54,13 @@ class AdaptiveIn(BaseModel):
 class DiagnosticIn(BaseModel):
     max_marks: int = Field(16, ge=4, le=60)
     quiz_id: str | None = None
+
+
+class ItemsIn(BaseModel):
+    nodes: list[str] = []
+    misconceptions: list[str] = []
+    count: int = Field(4, ge=1, le=20)
+    seed: int | None = None
 
 
 class ReviewIn(BaseModel):
@@ -201,6 +209,13 @@ def create_app(store: Store, gateway: Gateway | None = None, generator=None) -> 
     @app.post("/v1/assessments/diagnostic")
     def make_diagnostic(body: DiagnosticIn, a: Actor = Depends(teacher)):
         return adaptive.diagnostic_quiz(store, a, body.quiz_id or f"DQ-{uuid.uuid4().hex[:8]}", max_marks=body.max_marks)
+
+    @app.post("/v1/items/generate", status_code=201)
+    def generate_items(body: ItemsIn, a: Actor = Depends(teacher)):
+        """Original, independently verified practice items as a DRAFT set (teacher review before any use)."""
+        aid, rep = itemgen.generate_practice(store, a, nodes=body.nodes, misconceptions=body.misconceptions, count=body.count,
+                                             seed=body.seed)
+        return {"assessment": aid, "status": "DRAFT" if aid else None, "report": rep}
 
     @app.get("/v1/assessments/{aid}")
     def get_assessment(aid: str, a: Actor = Depends(actor)):

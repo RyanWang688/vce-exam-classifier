@@ -194,13 +194,27 @@ def _task(text: str, st: State, pid: str) -> Result:
         if not fn:
             return Result(pid, "abstained", reason="no function defined")
         lam = fn[1]
-        x, y = lam.variables[0], sp.Symbol("y", positive=True)
+        x, y = lam.variables[0], sp.Symbol("y")
         xr = sp.Symbol(x.name, real=True)
-        inv = [r for r in sp.solve(sp.Eq(y, lam.expr.subs(x, xr)), xr) if not r.has(sp.I)]
-        if len(inv) != 1:
-            return Result(pid, "abstained", reason="inverse not unique")
         dom = st.domains.get(x, (-sp.oo, sp.oo))
         rng = sp.calculus.util.function_range(lam.expr, x, sp.Interval(*dom))
+        if not isinstance(rng, sp.Interval):
+            return Result(pid, "abstained", reason="range is not a single interval")
+        # pick the branch that really inverts f at two interior points of the range (numerical check)
+        lo_r = rng.start if rng.start.is_finite else rng.end - 10
+        hi_r = rng.end if rng.end.is_finite else rng.start + 10
+        probes = [lo_r + (hi_r - lo_r) * sp.Rational(1, 3), lo_r + (hi_r - lo_r) * sp.Rational(2, 3)]
+        inv = []
+        for cand in sp.solve(sp.Eq(y, lam.expr.subs(x, xr)), xr):
+            ok = True
+            for y0 in probes:
+                v = complex(sp.N(cand.subs(y, y0)))
+                if abs(v.imag) > 1e-9 or abs(complex(sp.N(lam.expr.subs(x, v.real))) - complex(sp.N(y0))) > 1e-7:
+                    ok = False
+            if ok:
+                inv.append(cand)
+        if len(inv) != 1:
+            return Result(pid, "abstained", reason=f"{len(inv)} candidate inverse branches passed the check")
         rule = _fmt(inv[0].subs(y, sp.Symbol(x.name)))
         dom_txt = _interval_text(rng, "x")
         return Result(pid, "solved", answer=dom_txt, components={"rule": [rule], "domain": [dom_txt]},

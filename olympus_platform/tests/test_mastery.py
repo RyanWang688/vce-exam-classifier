@@ -34,6 +34,15 @@ class Mastery(unittest.TestCase):
         self.assertAlmostEqual(s["weighted_marks"], 2.0)
         self.assertIn("1.0 of 2.0 weighted marks", s["explanation"])
 
+    def test_teacher_pending_marks_are_not_failures(self):
+        it = item(1, "N", 1)
+        it.available, it.pending, it.status = 2, 1.0, "PROVISIONAL"
+        st = model.accumulate([it])["N"]
+        self.assertEqual((st.s, st.f, st.marks), (0.5, 0.0, 0.5))
+        it.status = "TEACHER_CONFIRMED"  # the teacher accepted 1/2: now the missing mark is a real deduction
+        st = model.accumulate([it])["N"]
+        self.assertEqual((st.s, st.f, st.marks), (1.0, 1.0, 2.0))
+
     def test_recency(self):
         old = self.summ([item(i, "N", 0, days=365) for i in range(4)] + [item(9 + i, "N", 2) for i in range(4)])["N"]
         self.assertGreater(old["estimate"], 0.75, "recent success outweighs year-old failures")

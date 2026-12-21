@@ -42,6 +42,7 @@ class Item:
     method: str
     at: str
     diagnoses: tuple[str, ...] = ()
+    pending: float = 0.0  # marks the machine left to the teacher (provisional only): unassessed, not failed
 
 
 @dataclass
@@ -78,9 +79,10 @@ def accumulate(items, now: datetime | None = None):
         for i, node in enumerate(it.nodes[: len(MAP_WEIGHT)]):
             w = sw * MAP_WEIGHT[i] * rec
             st = states.setdefault(node, NodeState(node))
+            pend = it.pending if it.status == "PROVISIONAL" else 0.0
             st.s += w * it.awarded
-            st.f += w * (it.available - it.awarded)
-            st.marks += w * it.available
+            st.f += w * (it.available - it.awarded - pend)
+            st.marks += w * (it.available - pend)
             st.evidence.append({"evidence": it.evidence_id, "part": it.part_id, "weight": round(w, 3),
                                 "awarded": it.awarded, "available": it.available, "status": it.status})
             for d in it.diagnoses:

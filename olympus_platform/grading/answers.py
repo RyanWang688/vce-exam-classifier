@@ -114,7 +114,8 @@ def parse_answer(text: str | None) -> Answer | None:
         return Answer("tuple", tuple(vals), dec) if all(v is not None for v in vals) else None
     # x in {1, 3, 4} | x in [a, b]
     m = re.match(r"^\s*(?:[a-zA-Z]\s*in\s*)?([\[\(])\s*([^,\[\]\(\)]+)\s*,\s*([^,\[\]\(\)]+)\s*([\]\)])\s*$", t)
-    if m and re.match(r"^\s*[a-zA-Z]\s*in", t):
+    # bare "[a, b]", "[a, b)", "(a, b]" are intervals; a bare "(a, b)" stays ambiguous (could be a point)
+    if m and (re.match(r"^\s*[a-zA-Z]\s*in", t) or "[" in t or "]" in t):
         lo, hi = _expr(m.group(2)), _expr(m.group(3))
         if lo is None or hi is None:
             return None
@@ -163,6 +164,8 @@ def same_value(a, b, decimals: int | None = None) -> bool:
     if a is None or b is None:
         return False
     a, b = sp.sympify(a), sp.sympify(b)
+    if a.is_infinite or b.is_infinite:  # interval endpoints: oo == oo, -oo == -oo, never "close to"
+        return a == b
     if a.free_symbols or b.free_symbols:
         syms = sorted(a.free_symbols | b.free_symbols, key=str)
         try:
