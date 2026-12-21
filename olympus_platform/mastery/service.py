@@ -45,7 +45,8 @@ def recompute(store: Store, actor: Actor, student_id: str, now: datetime | None 
     stamp = now.strftime("%Y%m%dT%H%M%S")
     recs = [M.MasteryEstimate(id=f"{student_id}:{s['node']}:{stamp}", school_id=st.school_id, student_id=student_id,
                               node_id=s["node"], model=s["model"], estimate=s["estimate"], lower=s["lower"], upper=s["upper"],
-                              evidence_count=len(s["evidence"]), evidence=tuple(x["evidence"] for x in s["evidence"]),
+                              evidence_count=len(s["evidence"]), weighted_marks=s["weighted_marks"], level=s["level"],
+                              misconceptions=s["misconceptions"], explanation=s["explanation"], evidence=tuple(x["evidence"] for x in s["evidence"]),
                               as_of=now.isoformat(timespec="seconds"))
             for s in summaries]
     if recs:

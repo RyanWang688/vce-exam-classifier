@@ -193,6 +193,10 @@ class MasteryEstimate(Strict):
     lower: float
     upper: float
     evidence_count: int
+    weighted_marks: float = 0.0
+    level: str = "insufficient_evidence"
+    misconceptions: dict[str, float] = Field(default_factory=dict)
+    explanation: str = ""
     evidence: tuple[str, ...] = ()
     as_of: str = Field(default_factory=now)
 

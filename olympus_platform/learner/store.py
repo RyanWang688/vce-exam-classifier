@@ -386,6 +386,13 @@ class Store:
         with closing(self._db()) as db:
             return self._questions(db, assessment_id)
 
+    def assessments_internal(self, school_id: str, statuses=("REVIEWED", "PUBLISHED"), kinds=None):
+        """Assessments of one school (engine use: item bank, scheduling)."""
+        with closing(self._db()) as db:
+            rows = db.execute("select body from records where kind='assessment' and school_id=?", (school_id,)).fetchall()
+        out = [M.Assessment.model_validate_json(r["body"]) for r in rows]
+        return [a for a in out if a.status in statuses and (kinds is None or a.kind in kinds)]
+
     def submission_internal(self, submission_id: str) -> M.StudentSubmission:
         """For the grading engine only."""
         with closing(self._db()) as db:
