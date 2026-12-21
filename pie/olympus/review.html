@@ -4,8 +4,8 @@
 </style>
 <header><b>ATHENA　/　OLYMPUS</b><small>内部审核 · 暂停发布</small><input aria-label="访问令牌" type=password id=key placeholder="本机访问令牌" autocomplete=off><button id=login>进入工作台</button></header>
 <main><h1>Mathematical Methods</h1><p>Units 3 &amp; 4　 ·　 2026 模拟考试　 /　第一卷 40 分　 +　第二卷 80 分</p><p id=msg role=status>请使用本机签发的访问令牌。学生账号仅可查看已分配内容。</p>
-<div hidden id=panel><form id=make><label>第一卷诊断任务<select id=domain><option value=rates>流量与加权平均</option><option value=proportions>抽样与加权概率</option></select></label><label>整卷种子<input id=seed type=number min=0 max=9999 value=401 required></label><label>第二卷 B4 局部版本<input id=variant type=number min=0 max=9999 value=0 required></label><button>生成两卷与评分稿</button></form>
-<div class=grid><aside><article><h2>生成记录</h2><div id=jobs></div></article><article id=details hidden><h2>证据与复核</h2><pre id=info></pre><details><summary>逐项状态</summary><pre id=parts></pre></details><textarea id=note rows=3 maxlength=800 placeholder="记录题号、问题和修改依据"></textarea><div class=bar><button id=comment>保存意见</button><button id=reject>驳回</button></div><pre id=history></pre><button disabled>批准与分配已锁定</button></article></aside>
+<div hidden id=panel><form id=make><label>第一卷诊断任务<select id=domain><option value=rates>流量与加权平均</option><option value=proportions>抽样与加权概率</option></select></label><label>卷一复合函数<select id=focus><option value=mixed>自动选择</option><option value=sin>正弦</option><option value=cos>余弦</option><option value=power>幂函数</option></select></label><label>书面题难度目标<select id=difficulty><option value=standard>历史参照</option><option value=foundation>基础</option><option value=stretch>进阶</option></select></label><label>整卷种子<input id=seed type=number min=0 max=9999 value=401 required></label><label>第二卷 B4 局部版本<input id=variant type=number min=0 max=9999 value=0 required></label><button>生成两卷与评分稿</button></form>
+<div class=grid><aside><article><h2>生成记录</h2><div id=jobs></div></article><article id=details hidden><h2>证据与复核</h2><pre id=info></pre><details><summary>逐项状态</summary><pre id=parts></pre></details><label>题号<select id=slot></select></label><textarea id=note rows=3 maxlength=800 placeholder="记录题号、问题和修改依据"></textarea><div class=bar><button id=comment>保存意见</button><button id=reject>驳回</button></div><div class=bar><button id=accept>认可本题</button><button id=revise>要求修订</button></div><p>单题替换支持选择题及 B4，每套原卷可派生多个版本。</p><div class=bar><label>修订种子<input type=number min=1 max=9999 id=nonce value=1></label><button id=replace>生成新版本</button></div><div class=bar><label>试评选择题<select id=letter><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></label><button id=grade>核对答案</button></div><output id=out></output><pre id=history></pre><button disabled>批准与分配已锁定</button></article></aside>
 <article><div class=bar><label>预览与下载<select id=book><option value=exam1-student>第一卷 · 学生</option><option value=exam1-teacher>第一卷 · 教师</option><option value=exam2-student>第二卷 · 学生</option><option value=exam2-teacher>第二卷 · 教师</option><option value=reference>公式页</option><option value=response>答题卡</option></select></label><button id=save>下载 PDF</button></div><p id=hint>选择已生成的版本。更改参数后会创建独立审核记录。</p><iframe title="试卷预览" id=preview></iframe></article></div></div></main>
 <script>
 const $=id=>document.getElementById(id)
@@ -30,11 +30,14 @@ async function show(j){
  const r=await api('detail',{id})
  if(selected!==id)return
  binding=r.binding;$('details').hidden=false;$('note').value=''
- const req=JSON.parse(j.request);for(let k in req)$(k).value=req[k]
+ const req=JSON.parse(j.request);for(let k of ['seed','domain','variant','focus','difficulty'])$(k).value=req[k]
+ $('slot').replaceChildren(...r.questions.map(k=>new Option(k,k)))
+ $('replace').disabled=!!req.parent||r.state==='REJECTED'
+ $('out').textContent=''
  $('hint').textContent='版本 '+req.seed+' · B4 修订 '+req.variant+' · '+r.binding.slice(0,12)
  $('info').textContent=r.state+'\n选择题结构计算 '+r.claims+'/20\n学生卷首测 '+r.verified+'/120 分\n新版独解复测 '+(r.secondary??'未执行')+'/120 分\n\n书面题局部复算涉及 \u00a0'+r.written+'/100 分，仍需审阅。\n\n'+(r.conformance?r.conformance.titan+' · 相似度检查\n'+JSON.stringify(r.conformance.similarity)+'\n蓝图权重':'历史分类记录')+'\n'+Object.entries(r.source).map(([k,v])=>k+'  '+v).join('\n')
- $('parts').textContent=r.parts.map(p=>p.id+' · '+p.marks+' 分 · '+p.comparison+' · '+(p.author_status||'待复核')).join('\n')
- $('history').textContent=r.history.map(x=>x.decision+' · '+x.note).join('\n')
+ $('parts').textContent=(r.qualified?.parts||r.parts).map(p=>p.id+' · '+p.marks+' 分 · '+(p.decision||p.comparison)+' · '+(p.author||p.author_status||'待复核')).join('\n')
+ $('history').textContent=[...r.history,...r.item_history].map(x=>(x.slot||'整卷')+' · '+x.decision+' · '+x.note).join('\n')
  await preview()
 }
 async function refresh(){
@@ -48,9 +51,13 @@ async function refresh(){
 $('login').onclick=async()=>{clearTimeout(timer);clear();$('panel').hidden=true;$('jobs').replaceChildren();token=$('key').value;$('key').value=''
  try{await refresh();$('panel').hidden=false;message('教师工作台 · 生成期间可离开页面，待审核时选择左侧记录。')}
  catch{await api('assignments');message('学生作业 · 暂无获准发布的考试。')}}
-$('make').onsubmit=async e=>{e.preventDefault();clear();await api('generate',{domain:$('domain').value,seed:+$('seed').value,variant:+$('variant').value});await refresh()}
+$('make').onsubmit=async e=>{e.preventDefault();clear();await api('generate',{focus:$('focus').value,difficulty:$('difficulty').value,domain:$('domain').value,seed:+$('seed').value,variant:+$('variant').value});await refresh()}
 $('book').onchange=preview
 $('save').onclick=()=>{if(url){let a=document.createElement('a');a.href=url;a.download=$('book').value+'.pdf';a.click()}}
 for(const [btn,decision] of [['comment','COMMENT'],['reject','REJECTED']])$(btn).onclick=async()=>{await api('review',{id,binding,decision,note:$('note').value});let j=(await api('list')).find(x=>x.id===id);await show(j);await refresh()}
+const scope=()=>({id,binding,slot:$('slot').value})
+for(const [btn,decision] of [['accept','ACCEPT'],['revise','REVISE']])$(btn).onclick=async()=>{await api('item_review',{...scope(),decision,note:$('note').value});let j=(await api('list')).find(x=>x.id===id);await show(j)}
+$('grade').onclick=async()=>{let r=await api('grade',{...scope(),value:$('letter').value});$('out').textContent=r.slot+' · '+r.credit+'/1 分，仅供教师试评'}
+$('replace').onclick=async()=>{await api('replace',{...scope(),nonce:+$('nonce').value});message('修订任务已提交，原卷和评语保留。');await refresh()}
 window.onunhandledrejection=e=>message(e.reason.message)
 </script></html>

@@ -11,7 +11,7 @@ import uuid
 from contextlib import closing
 
 from audit import inspect
-from engines import HERE, HOME, LOCK, canonical, digest, require
+from engines import HERE, HOME, LIVE, LOCK, canonical, digest, require
 from exchange import migrate
 from pipeline import code_id, open_batch, stage
 
@@ -20,7 +20,7 @@ from http.server import ThreadingHTTPServer
 
 from studio import Studio
 
-AREA = HOME / "studio"
+AREA = HOME / ("studio-qualified" if LIVE else "studio")
 STATE = (
     "DRAFT",
     "GENERATED",
@@ -43,6 +43,8 @@ class Store:
             db.executescript("""
             CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, actor TEXT, request TEXT, status TEXT, attempt INTEGER, folder TEXT, report TEXT, error TEXT);
             CREATE TABLE IF NOT EXISTS reviews(id TEXT, actor TEXT, binding TEXT, decision TEXT, note TEXT, at REAL);
+            CREATE TABLE IF NOT EXISTS item_reviews(job TEXT,actor TEXT,binding TEXT,slot TEXT,fingerprint TEXT,decision TEXT,note TEXT,at REAL);
+            CREATE TABLE IF NOT EXISTS submissions(actor TEXT,job TEXT,binding TEXT,slot TEXT,result TEXT,at REAL);
             CREATE TABLE IF NOT EXISTS accounts(token TEXT PRIMARY KEY,role TEXT,actor TEXT);
             """)
 
@@ -80,6 +82,10 @@ class Store:
                         (actor,),
                     )
                 ]
+            if LIVE and op == "generate":
+                from workbench import submit
+
+                return submit(db, actor, args)
             if op == "generate":
                 require(
                     set(args) == {"seed", "domain", "variant"}
@@ -115,10 +121,25 @@ class Store:
             )
             root = self.path / row["folder"] / "paper"
             edition, review = inspect(root, row["report"])
+            if LIVE and op in ("bundle", "replace", "item_review", "grade"):
+                from workbench import action
+
+                return action(db, row, actor, op, args, root, edition, review)
             if op == "detail":
                 return {
                     "binding": review["binding"],
                     "state": row["status"],
+                    "questions": [
+                        v["id"] for v in edition["questions"] + edition["mc"]
+                    ],
+                    "qualified": review.get("qualification"),
+                    "item_history": [
+                        dict(x)
+                        for x in db.execute(
+                            "select * from item_reviews where job=? and actor=? and binding=?",
+                            (uid, actor, review["binding"]),
+                        )
+                    ],
                     "source": edition["knowledge"]["topics"],
                     "verified": review["verified_marks"],
                     "secondary": review.get("secondary", {}).get("verified_marks"),
@@ -197,9 +218,14 @@ class Store:
                     try:
                         root = self.path / folder
                         info = open_batch(root, integrated=True, studio=True)
-                        result = stage(
-                            root / "paper", info, **json.loads(row["request"])
-                        )
+                        args = json.loads(row["request"])
+                        if LIVE:
+                            from workbench import request_options, seal
+
+                            args = request_options(info, args)
+                        result = stage(root / "paper", info, **args)
+                        if LIVE:
+                            seal(root / "paper", result["report"], info, db)
                         db.execute(
                             "update jobs set status='REQUIRES_HUMAN_REVIEW',report=? where id=?",
                             (result["report"], uid),
@@ -269,6 +295,7 @@ class ReviewStudio(Studio):
             OSError,
             sqlite3.Error,
             RecursionError,
+            subprocess.SubprocessError,
         ):
             return self.send_error(422)
 

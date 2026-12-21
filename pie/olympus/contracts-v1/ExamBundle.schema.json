@@ -1,0 +1,989 @@
+{
+  "$defs": {
+    "Constraint": {
+      "additionalProperties": false,
+      "properties": {
+        "relation": {
+          "$ref": "#/$defs/MathematicalExpression"
+        }
+      },
+      "required": [
+        "relation"
+      ],
+      "title": "Constraint",
+      "type": "object"
+    },
+    "CurriculumNode": {
+      "additionalProperties": false,
+      "properties": {
+        "subject": {
+          "const": "Methods 3/4",
+          "title": "Subject",
+          "type": "string"
+        },
+        "area": {
+          "title": "Area",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "area"
+      ],
+      "title": "CurriculumNode",
+      "type": "object"
+    },
+    "DataTable": {
+      "additionalProperties": false,
+      "properties": {
+        "headers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Headers",
+          "type": "array"
+        },
+        "cells": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Cells",
+          "type": "array"
+        }
+      },
+      "required": [
+        "headers",
+        "cells"
+      ],
+      "title": "DataTable",
+      "type": "object"
+    },
+    "DependencyGraph": {
+      "additionalProperties": false,
+      "properties": {
+        "prerequisites": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Prerequisites",
+          "type": "object"
+        }
+      },
+      "required": [
+        "prerequisites"
+      ],
+      "title": "DependencyGraph",
+      "type": "object"
+    },
+    "DifficultyEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "predicted": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Predicted"
+        },
+        "observed_facility": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed Facility"
+        },
+        "teacher_rating": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Teacher Rating"
+        },
+        "discrimination": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Discrimination"
+        }
+      },
+      "required": [
+        "target",
+        "predicted"
+      ],
+      "title": "DifficultyEvidence",
+      "type": "object"
+    },
+    "Domain": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "real",
+            "complex"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "restriction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MathematicalExpression"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "title": "Domain",
+      "type": "object"
+    },
+    "Envelope": {
+      "additionalProperties": false,
+      "properties": {
+        "exam": {
+          "$ref": "#/$defs/Exam"
+        },
+        "binding": {
+          "title": "Binding",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/exchange__VerificationEvidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "reviews": {
+          "items": {
+            "$ref": "#/$defs/TeacherReviewRecord"
+          },
+          "title": "Reviews",
+          "type": "array"
+        }
+      },
+      "required": [
+        "exam",
+        "binding",
+        "evidence",
+        "reviews"
+      ],
+      "title": "Envelope",
+      "type": "object"
+    },
+    "Exam": {
+      "additionalProperties": false,
+      "properties": {
+        "protocol": {
+          "const": "olympus/2.0-rc1",
+          "title": "Protocol",
+          "type": "string"
+        },
+        "paper_id": {
+          "title": "Paper Id",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        },
+        "seed": {
+          "title": "Seed",
+          "type": "integer"
+        },
+        "blueprint": {
+          "$ref": "#/$defs/exchange__ExamBlueprint"
+        },
+        "provenance": {
+          "$ref": "#/$defs/SourceProvenance"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/QuestionSpec"
+          },
+          "title": "Questions",
+          "type": "array"
+        },
+        "artifacts": {
+          "items": {
+            "$ref": "#/$defs/PublicationArtifact"
+          },
+          "title": "Artifacts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "protocol",
+        "paper_id",
+        "version",
+        "seed",
+        "blueprint",
+        "provenance",
+        "questions",
+        "artifacts"
+      ],
+      "title": "Exam",
+      "type": "object"
+    },
+    "FigureSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "workspace",
+            "essential",
+            "supporting"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "graph": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GraphSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifact": {
+          "title": "Artifact",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "graph",
+        "artifact"
+      ],
+      "title": "FigureSpec",
+      "type": "object"
+    },
+    "GraphSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "object_id": {
+          "title": "Object Id",
+          "type": "string"
+        },
+        "ranges": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Ranges",
+          "type": "array"
+        },
+        "labels": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Labels",
+          "type": "array"
+        }
+      },
+      "required": [
+        "object_id",
+        "ranges",
+        "labels"
+      ],
+      "title": "GraphSpec",
+      "type": "object"
+    },
+    "MCQOption": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "title": "Label",
+          "type": "string"
+        },
+        "expression": {
+          "$ref": "#/$defs/MathematicalExpression"
+        }
+      },
+      "required": [
+        "label",
+        "expression"
+      ],
+      "title": "MCQOption",
+      "type": "object"
+    },
+    "MarkingCriterion": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "marks": {
+          "exclusiveMinimum": 0,
+          "title": "Marks",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "description",
+        "marks"
+      ],
+      "title": "MarkingCriterion",
+      "type": "object"
+    },
+    "MathematicalExpression": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "enum": [
+            "integer",
+            "symbol",
+            "parameter",
+            "pi",
+            "e",
+            "i",
+            "infinity",
+            "add",
+            "mul",
+            "div",
+            "pow",
+            "root",
+            "sin",
+            "cos",
+            "exp",
+            "log",
+            "piecewise",
+            "case",
+            "lt",
+            "le",
+            "eq",
+            "set",
+            "union",
+            "vector",
+            "interval",
+            "distribution",
+            "differentiate",
+            "integrate",
+            "function"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "args": {
+          "items": {
+            "$ref": "#/$defs/MathematicalExpression"
+          },
+          "maxItems": 64,
+          "title": "Args",
+          "type": "array"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "MathematicalExpression",
+      "type": "object"
+    },
+    "MathematicalObject": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "domain": {
+          "$ref": "#/$defs/Domain"
+        },
+        "expression": {
+          "$ref": "#/$defs/MathematicalExpression"
+        },
+        "constraints": {
+          "items": {
+            "$ref": "#/$defs/Constraint"
+          },
+          "title": "Constraints",
+          "type": "array"
+        },
+        "units": {
+          "title": "Units",
+          "type": "string"
+        },
+        "precision": {
+          "title": "Precision",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "domain",
+        "expression",
+        "constraints",
+        "units",
+        "precision"
+      ],
+      "title": "MathematicalObject",
+      "type": "object"
+    },
+    "ProofObligation": {
+      "additionalProperties": false,
+      "properties": {
+        "part": {
+          "title": "Part",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "part",
+        "target"
+      ],
+      "title": "ProofObligation",
+      "type": "object"
+    },
+    "PublicationArtifact": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "title": "PublicationArtifact",
+      "type": "object"
+    },
+    "QuestionContext": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "tables": {
+          "items": {
+            "$ref": "#/$defs/DataTable"
+          },
+          "title": "Tables",
+          "type": "array"
+        },
+        "figures": {
+          "items": {
+            "$ref": "#/$defs/FigureSpec"
+          },
+          "title": "Figures",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "tables",
+        "figures"
+      ],
+      "title": "QuestionContext",
+      "type": "object"
+    },
+    "QuestionPart": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "marks": {
+          "title": "Marks",
+          "type": "integer"
+        },
+        "solution": {
+          "items": {
+            "$ref": "#/$defs/SolutionStep"
+          },
+          "title": "Solution",
+          "type": "array"
+        },
+        "rubric": {
+          "items": {
+            "$ref": "#/$defs/MarkingCriterion"
+          },
+          "title": "Rubric",
+          "type": "array"
+        },
+        "obligations": {
+          "items": {
+            "$ref": "#/$defs/ProofObligation"
+          },
+          "title": "Obligations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "marks",
+        "solution",
+        "rubric",
+        "obligations"
+      ],
+      "title": "QuestionPart",
+      "type": "object"
+    },
+    "QuestionSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "curriculum": {
+          "$ref": "#/$defs/CurriculumNode"
+        },
+        "context": {
+          "$ref": "#/$defs/QuestionContext"
+        },
+        "objects": {
+          "items": {
+            "$ref": "#/$defs/MathematicalObject"
+          },
+          "title": "Objects",
+          "type": "array"
+        },
+        "parts": {
+          "items": {
+            "$ref": "#/$defs/QuestionPart"
+          },
+          "title": "Parts",
+          "type": "array"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/DependencyGraph"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/MCQOption"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "difficulty": {
+          "$ref": "#/$defs/DifficultyEvidence"
+        }
+      },
+      "required": [
+        "id",
+        "curriculum",
+        "context",
+        "objects",
+        "parts",
+        "dependencies",
+        "options",
+        "difficulty"
+      ],
+      "title": "QuestionSpec",
+      "type": "object"
+    },
+    "SolutionStep": {
+      "additionalProperties": false,
+      "properties": {
+        "working": {
+          "title": "Working",
+          "type": "string"
+        }
+      },
+      "required": [
+        "working"
+      ],
+      "title": "SolutionStep",
+      "type": "object"
+    },
+    "SourceProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "engines": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Engines",
+          "type": "object"
+        },
+        "source_version": {
+          "title": "Source Version",
+          "type": "string"
+        },
+        "aggregate_sha256": {
+          "title": "Aggregate Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "engines",
+        "source_version",
+        "aggregate_sha256"
+      ],
+      "title": "SourceProvenance",
+      "type": "object"
+    },
+    "TeacherReviewRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "title": "Binding",
+          "type": "string"
+        },
+        "actor": {
+          "title": "Actor",
+          "type": "string"
+        },
+        "decision": {
+          "title": "Decision",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "binding",
+        "actor",
+        "decision",
+        "reason"
+      ],
+      "title": "TeacherReviewRecord",
+      "type": "object"
+    },
+    "bundle__ExamBlueprint": {
+      "additionalProperties": false,
+      "properties": {
+        "minutes": {
+          "title": "Minutes",
+          "type": "integer"
+        },
+        "technology": {
+          "title": "Technology",
+          "type": "boolean"
+        },
+        "marks": {
+          "title": "Marks",
+          "type": "integer"
+        },
+        "reading_minutes": {
+          "const": 15,
+          "title": "Reading Minutes",
+          "type": "integer"
+        },
+        "area_marks": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Area Marks",
+          "type": "object"
+        },
+        "historical_task_range": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Historical Task Range",
+          "type": "array"
+        },
+        "written_facility_reference": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Written Facility Reference",
+          "type": "array"
+        },
+        "observed_task_types": {
+          "title": "Observed Task Types",
+          "type": "integer"
+        },
+        "target_facility": {
+          "title": "Target Facility",
+          "type": "number"
+        },
+        "cognitive_share": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Cognitive Share",
+          "type": "object"
+        }
+      },
+      "required": [
+        "minutes",
+        "technology",
+        "marks",
+        "reading_minutes",
+        "area_marks",
+        "historical_task_range",
+        "written_facility_reference",
+        "observed_task_types",
+        "target_facility",
+        "cognitive_share"
+      ],
+      "title": "ExamBlueprint",
+      "type": "object"
+    },
+    "bundle__VerificationEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "title": "Binding",
+          "type": "string"
+        },
+        "backend": {
+          "title": "Backend",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PARTIALLY_VERIFIED",
+            "REQUIRES_HUMAN_REVIEW",
+            "MATH_VERIFIED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "result_sha256": {
+          "title": "Result Sha256",
+          "type": "string"
+        },
+        "independent_credit": {
+          "maximum": 120,
+          "minimum": 0,
+          "title": "Independent Credit",
+          "type": "integer"
+        },
+        "total_marks": {
+          "const": 120,
+          "title": "Total Marks",
+          "type": "integer"
+        },
+        "prediction_hash": {
+          "title": "Prediction Hash",
+          "type": "string"
+        },
+        "assessment_hash": {
+          "title": "Assessment Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "binding",
+        "backend",
+        "status",
+        "result_sha256",
+        "independent_credit",
+        "total_marks",
+        "prediction_hash",
+        "assessment_hash"
+      ],
+      "title": "VerificationEvidence",
+      "type": "object"
+    },
+    "exchange__ExamBlueprint": {
+      "additionalProperties": false,
+      "properties": {
+        "minutes": {
+          "title": "Minutes",
+          "type": "integer"
+        },
+        "technology": {
+          "title": "Technology",
+          "type": "boolean"
+        },
+        "marks": {
+          "title": "Marks",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "minutes",
+        "technology",
+        "marks"
+      ],
+      "title": "ExamBlueprint",
+      "type": "object"
+    },
+    "exchange__VerificationEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "title": "Binding",
+          "type": "string"
+        },
+        "backend": {
+          "title": "Backend",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PARTIALLY_VERIFIED",
+            "REQUIRES_HUMAN_REVIEW",
+            "MATH_VERIFIED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "result_sha256": {
+          "title": "Result Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "binding",
+        "backend",
+        "status",
+        "result_sha256"
+      ],
+      "title": "VerificationEvidence",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "protocol": {
+      "const": "olympus-qualification/1",
+      "title": "Protocol",
+      "type": "string"
+    },
+    "production": {
+      "const": "HOLD",
+      "title": "Production",
+      "type": "string"
+    },
+    "edition": {
+      "title": "Edition",
+      "type": "string"
+    },
+    "papers": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/Envelope"
+        },
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "title": "Papers",
+      "type": "array"
+    },
+    "blueprint": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/bundle__ExamBlueprint"
+        },
+        {
+          "$ref": "#/$defs/bundle__ExamBlueprint"
+        }
+      ],
+      "title": "Blueprint",
+      "type": "array"
+    },
+    "evidence": {
+      "$ref": "#/$defs/bundle__VerificationEvidence"
+    },
+    "manifest": {
+      "title": "Manifest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "protocol",
+    "production",
+    "edition",
+    "papers",
+    "blueprint",
+    "evidence",
+    "manifest"
+  ],
+  "title": "ExamBundle",
+  "type": "object"
+}
