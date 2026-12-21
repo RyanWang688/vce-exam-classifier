@@ -481,9 +481,29 @@ to the teacher 82 -> 66, wrong answers sent to the teacher 22 -> 14 (now marked 
 On the probes this also caught 'x = 125/27' for an area and 'x = 3' for a function value, which Haiku had
 labelled equivalent.
 
+### 17. A held-out round after the night's changes
+
+After sections 11–16, Haiku ran a new notation probe and red team on seeds 540 and 510, which no probe had used
+before (USD 0.041).
+
+**Found and fixed**
+- Mixed numbers outside a bare answer were products: 'x = 3 1/4' was 3/4, and '5 1/3 <= t <= 10 2/3' was
+  [5/3, 20/3]. Correct answers scored 0. A whole number followed by a proper fraction is now a mixed number
+  everywhere. '2 1/2 x' is ambiguous and goes to the teacher.
+- A value put in place of a quantity the key keeps by name ('57/4 - (t-3)^2/2' for 'C - (t-3)^2/2') scored 0. It
+  now goes to the teacher.
+- '4 minutes' and '4 L' were awarded for a mean flow rate. A plain time or volume now goes to the teacher when a
+  rate is asked; compound units and kW are rates.
+- Whole-answer number words ('two', 'twice') and a trailing 'exactly' are read.
+
+**Result.** Notation probe 4: 438 equivalent answers awarded, 37 scored 0 (all but a handful are decimals under
+the exact-value rule), and 65 sent to the teacher. Wrong answers: 267 scored 0, 8 sent to the teacher, and 1
+awarded, which is a probe artefact: '4 minutes', graded against the probe's synthetic part text 'Find it.'; on the
+real part it goes to the teacher. Red team round 3: all 44 awards checked by hand are correct committed values.
+
 ## Consequences
 
-- Every change has a regression test. The suite has 187 tests, and fast acceptance passes 38/38.
+- Every change has a regression test. The suite has 191 tests, and fast acceptance passes 38/38.
 - The key-mutation sweep and the MC mutation sweep still give 0 false agreements; the MC family sweep is 1200/1200.
 - Live acceptance passed 38/38 on fresh seeds 420, 430, 440, 450 and 460.
 - Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).
