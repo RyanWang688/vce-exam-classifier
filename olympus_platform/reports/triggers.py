@@ -26,6 +26,7 @@ SEVERITY = {
     "domain_restriction_ignored": 1.0, "missing_solutions": 1.0, "solution_set_wrong": 1.0, "invalid_step": 1.0,
     "chain_rule_or_factor_omitted": 0.9, "sign_error": 0.8, "interval_wrong": 0.8, "constant_factor_error": 0.7,
     "endpoint_inclusion": 0.6, "exact_answer_required": 0.5, "arithmetic_or_rounding": 0.4,
+    "several_options": 0.1,  # an exam-technique slip, not a misconception about the mathematics
 }
 CONF = {"high": 1.0, "medium": 0.7, "low": 0.4}
 STATUS = {"TEACHER_CONFIRMED": 1.0, "PROVISIONAL": 0.5, "REJECTED": 0.0}

@@ -157,6 +157,7 @@ ACTIONS = {
     "sign_error": "Short drill: expand and simplify with signs tracked; check each line by substitution.",
     "domain_restriction_ignored": "Re-solve with the domain written first; reject solutions outside it explicitly.",
     "exact_answer_required": "Practice leaving answers in surd/π/log form; only round when asked.",
+    "several_options": "In multiple choice, mark exactly one option: more than one earns no mark.",
     "constant_factor_error": "Re-derive coefficients step by step (chain rule factor, product rule terms).",
     "chain_rule_or_factor_omitted": "Worked examples on composite functions; identify inner function and its derivative.",
     "invalid_step": "Line-by-line checking habit: verify each equality numerically at one x value.",

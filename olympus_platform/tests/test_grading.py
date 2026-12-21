@@ -613,3 +613,23 @@ class TeacherReviewView(unittest.TestCase):
         out = submission_states([q], [ev])
         self.assertEqual((out["marks_by_state"]["incorrect"], out["marks_by_state"]["not_yet_graded"]), (1, 2))
         self.assertIn("listed_values_matched", out["parts"][0]["review_notes"])
+
+
+class ChoiceForms(unittest.TestCase):
+    """Several options earn no mark (the VCE rule); a value typed for one option is that option."""
+
+    def _grade(self, choice, options=("A. 1", "B. 2", "C. 1/2", "D. 8", "E. 1/4")):
+        part = M.QuestionPart(id="a:A1:a", question_id="a:A1", marks=1, curriculum_nodes=("N",), answer_keys=(), text="")
+        q = M.Question(id="a:A1", assessment_id="a", number="A1", kind="multiple_choice", context_text="The period is",
+                       parts=(part,), mc_key="C", options=options)
+        aw, method, _d, dg = grade_part(q, part, M.PartResponse(part_id=part.id, choice=choice))
+        return aw, method, [d["category"] for d in dg]
+
+    def test_forms(self):
+        for c in ("B, C", "B or C", "C/B", "A and B"):
+            self.assertEqual(self._grade(c), (0, "exact_match", ["several_options"]), c)
+        for c in ("1/2", "0.5", "C. 1/2", "the answer is C", "Answer: C"):
+            self.assertEqual(self._grade(c)[:2], (1, "exact_match"), c)
+        self.assertEqual(self._grade("B. 1/2")[1], "abstained")  # label and value disagree
+        self.assertEqual(self._grade("3")[1], "abstained")  # no option is 3
+        self.assertEqual(self._grade("2", ("A. 3", "B. 1", "C. 2", "D. 8", "E. 4"))[1], "abstained")  # 2nd option or value 2

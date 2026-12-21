@@ -147,7 +147,7 @@ class PartResponse(Strict):
     part_id: str = Field(max_length=200)
     final_answer: str = Field("", max_length=MAX_ANSWER_CHARS)
     steps: tuple[WorkingStep, ...] = Field((), max_length=MAX_STEPS)
-    choice: str | None = Field(None, max_length=8)
+    choice: str | None = Field(None, max_length=40)
 
 
 class StudentSubmission(Strict):

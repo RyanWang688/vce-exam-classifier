@@ -293,7 +293,30 @@ NON_ANSWER = re.compile(r"^\s*(?:|-+|\?+|n/?a|none|skip(?:ped)?|i\s*(?:do\s*not|
                         re.IGNORECASE)
 
 
-MC_CHOICE = re.compile(r"^\s*(?:option\s*)?\(?\s*([A-Za-z])\s*[).:]?\s*$", re.IGNORECASE)
+MC_CHOICE = re.compile(r"^\s*(?:(?:the\s+)?answer\s*(?:is|:)?\s*)?(?:option\s*)?\(?\s*([A-Za-z])\s*[).:]?\s*$", re.IGNORECASE)
+# 'B, C', 'B or C', 'C/B', 'B & C': more than one option. The VCE rule is no mark for more than one answer.
+MC_SEVERAL = re.compile(r"^\s*\(?([A-Ea-e])\)?(?:\s*(?:,|/|&|\band\b|\bor\b)\s*\(?([A-Ea-e])\)?)+\s*$", re.IGNORECASE)
+
+
+def mc_by_value(raw: str | None, options) -> str | None:
+    """'1/2' or 'C. 1/2' typed for the option whose value is 1/2: that option's label, when exactly one matches and
+    a written label agrees."""
+    m = re.match(r"^\s*\(?([A-Ea-e])[).:]\s+(.+)$", raw or "")
+    label, text = (m.group(1).upper(), m.group(2)) if m else (None, raw or "")
+    val = parse_answer(text)
+    if val is None:
+        return None
+    hits = []
+    for opt in options:
+        om = re.match(r"^\s*([A-E])\.\s*(.+)$", opt)
+        if om and equivalent(parse_answer(om.group(2)), Answer(val.kind, val.value, None)):
+            hits.append(om.group(1))
+    if len(hits) != 1 or (label and label != hits[0]):
+        return None
+    k = text.strip()
+    if not label and k.isdigit() and 1 <= int(k) <= len(options) and chr(64 + int(k)) != hits[0]:
+        return None  # '2' could be the second option or the option worth 2: a person reads it
+    return hits[0]
 
 
 def mc_choice(raw: str | None, n_options: int = 0) -> str | None:
@@ -330,6 +353,12 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
                    else "the key could not be checked independently")
             return 0, "abstained", {**detail, "reason": f"key not trusted: {why}", "choice": resp.choice}, diags
         choice = mc_choice(resp.choice, len(question.options))
+        if choice is None and MC_SEVERAL.match(resp.choice or "") and len(set(re.findall(r"[A-Ea-e]", resp.choice.upper()))) > 1:
+            diags.append({"category": "several_options", "explanation": "More than one option was chosen; no mark is given.",
+                          "confidence": "high", "nodes": nodes})
+            return 0, "exact_match", {**detail, "choice": resp.choice, "reason": "more than one option chosen"}, diags
+        if choice is None and (choice := mc_by_value(resp.choice, question.options)) is not None:
+            detail["choice_from_value"] = True
         if choice is None:
             return 0, "abstained", {**detail, "reason": "the choice is not one option label", "choice": resp.choice}, diags
         if choice == question.mc_key:
