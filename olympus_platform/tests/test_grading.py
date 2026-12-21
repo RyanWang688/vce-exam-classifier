@@ -954,3 +954,35 @@ class FunctionNotation(unittest.TestCase):
         self.assertIsNone(_function_notation("Find the derivative of u(x) = x^2."))
         self.assertIsNone(_function_notation("Find F'(x) in terms of x."))
         self.assertEqual(_function_notation("Find $F'(x)$ in terms of $u(x)$ and $u'(x)$.")[0], "u")
+
+
+class StatedForAnotherQuantity(unittest.TestCase):
+    """Seed 460 B4a: 'Write the stored energy E(t) and find its maximum', key 24 (kWh, at t = 4). The value right but
+    given for t, at an unverified point, or in a unit of another kind goes to the teacher."""
+
+    def setUp(self):
+        keys = (M.AnswerKey(operation="max", answer="24", role="intermediate", source="rubric", verified=True, params={"at": "4"}),
+                M.AnswerKey(operation="max", answer="24", role="final", source="rubric", verified=True))
+        self.part = M.QuestionPart(id="a:B4:a", question_id="a:B4", marks=3, curriculum_nodes=("N",), answer_keys=keys,
+                                   text="Write the stored energy $E(t)$ and find its maximum.")
+        self.q = M.Question(id="a:B4", assessment_id="a", number="B4", kind="short_answer",
+                            context_text="An energy store initially holds $16$ kWh. For the next $8$ hours its net input rate in kW "
+                                         "is $r(t)=4-t$, with $t$ in hours.", parts=(self.part,))
+
+    def g(self, a):
+        aw, m, _d, _g = grade_part(self.q, self.part, M.PartResponse(part_id=self.part.id, final_answer=a))
+        return aw, m
+
+    def test_stated_for_the_quantity(self):
+        for a in ("24", "24 kWh", "E = 24", "E(t) = 24", "E(4) = 24", "maximum 24 kWh"):
+            self.assertEqual(self.g(a)[0], 1, a)  # the final mark; method marks need working
+
+    def test_stated_for_something_else(self):
+        for a in ("24 kW", "24 hours", "t = 24", "E(0) = 24"):
+            self.assertEqual(self.g(a), (0, "abstained"), a)
+
+    def test_a_part_that_asks_for_a_time_accepts_t(self):
+        part = self.part.model_copy(update={"text": "When is the stored energy greatest?"})
+        q = self.q.model_copy(update={"parts": (part,)})
+        aw, _m, _d, _g = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="t = 24"))
+        self.assertGreaterEqual(aw, 1)

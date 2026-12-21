@@ -360,9 +360,27 @@ def _exactly_equal(student, kans, raw: str | None = None) -> bool:
     return False
 
 
-def _unit_mismatch(answer: str | None, question_text: str) -> str | None:
-    """A unit written after a value that the question never uses, when the question does name units."""
+_DIMENSION = {"kWh": "energy", "kW": "power", "s": "time", "min": "time", "h": "time", "day": "time", "week": "time",
+              "year": "time", "m": "length", "cm": "length", "mm": "length", "km": "length", "kg": "mass", "g": "mass",
+              "L": "volume", "mL": "volume"}
+_ASKED_DIMENSION = [(re.compile(r"\b(?:energy|stored|charge)\b", re.IGNORECASE), "energy"),
+                    (re.compile(r"\bpower\b", re.IGNORECASE), "power"),
+                    (re.compile(r"\b(?:when|how long|duration|what time|how many (?:hours|minutes|seconds|days|years))\b",
+                                re.IGNORECASE), "time"),
+                    (re.compile(r"\b(?:distance|length|height|depth|displacement|width)\b", re.IGNORECASE), "length"),
+                    (re.compile(r"\b(?:volume|litres?)\b", re.IGNORECASE), "volume"),
+                    (re.compile(r"\b(?:mass|weight)\b", re.IGNORECASE), "mass")]
+
+
+def _unit_mismatch(answer: str | None, question_text: str, part_text: str = "") -> str | None:
+    """A unit written after a value that the question never uses, when the question does name units; or a unit of
+    another kind than the one quantity the part asks for ('24 kW' or '24 hours' for the stored energy)."""
     stated = {_UNIT_CANON[m.group(1).lower()] for m in re.finditer(r"(?<=[\d)])\s*" + _UNIT_RE.pattern, answer or "", re.IGNORECASE)}
+    asked = {dim for rx, dim in _ASKED_DIMENSION if rx.search(re.sub(r"\$[^$]*\$", " ", part_text or ""))}
+    if stated and len(asked) == 1:
+        other = sorted(u for u in stated if _DIMENSION.get(u) not in (None, *asked))
+        if other:
+            return ", ".join(other)
     # in the question only whole words count: a single letter there is usually a variable
     named = {_UNIT_CANON[m.group(1).lower()] for m in _UNIT_RE.finditer(question_text or "") if len(m.group(1)) > 1}
     odd = sorted(stated - named)
@@ -375,6 +393,34 @@ def _lhs_name(text) -> str | None:
     """The single letter a whole answer is stated for ('y = 4' -> 'y'); None for a bare value or a longer name."""
     m = re.match(r"^\s*([A-Za-z])\s*=(?!=)", text or "")
     return m.group(1) if m and "," not in text and ";" not in text and not re.search(r"\b(?:and|or)\b", text) else None
+
+
+def _named_for_other(text, question, part) -> str | None:
+    """'t = 24' for an unnamed key where t is the argument of the question's functions (E(t), r(t)) and the part does not
+    ask for a time or a value of t; or 'E(0) = 24', a value stated at a particular point, which is not checked here."""
+    if not text or "," in text or ";" in text or re.search(r"\b(?:and|or)\b", text):
+        return None
+    m = re.match(r"^\s*([A-Za-z])\s*(?:\(\s*([^()=]*?)\s*\))?\s*=(?!=)", text)
+    if not m:
+        return None
+    name, arg = m.group(1), m.group(2)
+    if arg is not None and not re.fullmatch(r"[A-Za-z]", arg):
+        # 'E(4) = 24' is checked against a verified value recorded at that point; any other point is the teacher's
+        rhs = parse_answer(text.split("=", 1)[1])
+        pt = parse_answer(arg)
+        for k in part.answer_keys:
+            at = k.params.get("at") if k.verified else None
+            if at is not None and pt is not None and rhs is not None and _safe_equiv(pt, parse_answer(str(at))) \
+                    and _safe_equiv(rhs, parse_answer(k.answer)):
+                return None
+        return f"{name}({arg})"
+    if arg is not None:
+        return None  # 'E(t) = 24': the function, named with its argument
+    args = set(re.findall(r"[A-Za-z]\(\s*([a-z])\s*\)", f"{question.context_text} {part.text}"))
+    plain = re.sub(r"\$[^$]*\$", " ", part.text)
+    asks_for_it = re.search(r"\b(?:when|time|how long|at what|which value|for what value)\b", plain, re.IGNORECASE) \
+        or re.search(rf"\$\s*{re.escape(name)}\s*\$", part.text)
+    return name if name in args and not asks_for_it else None
 
 
 def _named_value(text, name: str, kans) -> bool:
@@ -621,7 +667,7 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
 
     demand_keys = [k for k in part.answer_keys if k.verified and k.params.get("demand")]
     if demand_keys and key.verified and part.marks > 1 and value_pair_request(part.text) \
-            and not _unit_mismatch(resp.final_answer, f"{question.context_text} {part.text}") \
+            and not _unit_mismatch(resp.final_answer, f"{question.context_text} {part.text}", part.text) \
             and (cov := _covers_demands(resp.final_answer or "", [key, *demand_keys])) is not None:
         # both values a two-value part asks for, each verified (stated key + independent solver), and nothing else
         detail.update(final_parsed=True, final_correct=True, demands_covered=cov)
@@ -716,7 +762,7 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         detail["reason"] = "one named value differs from the key; the others are verified; the teacher divides the marks"
         detail["pending_teacher_marks"] = part.marks
         return 0, "abstained", detail, diags
-    wrong_unit = _unit_mismatch(resp.final_answer, f"{question.context_text} {part.text}")
+    wrong_unit = _unit_mismatch(resp.final_answer, f"{question.context_text} {part.text}", part.text)
     if correct and wrong_unit:
         # '6 minutes' where the question is in hours, '24 kW' for an amount in kWh
         detail["reason"] = f"the value matches, but its unit ({wrong_unit}) is not the question's; the teacher decides"
@@ -731,6 +777,11 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
     if correct and all(names) and names[0] != names[1]:
         # right value for the wrong quantity: 'x = 4' when the asymptote is y = 4
         detail["reason"] = f"the value matches, but it is given for {names[0]} where the key is for {names[1]}; the teacher decides"
+        detail["pending_teacher_marks"] = part.marks
+        return 0, "abstained", detail, diags
+    if correct and names[1] is None and (other := _named_for_other(resp.final_answer, question, part)):
+        # 't = 24' when the stored energy's maximum is 24: the value is stated for t, the function's argument
+        detail["reason"] = f"the value matches, but it is stated for {other}, not for the quantity asked; the teacher decides"
         detail["pending_teacher_marks"] = part.marks
         return 0, "abstained", detail, diags
     if not correct and key.verified and names[1] and _named_value(resp.final_answer, names[1], kans):
