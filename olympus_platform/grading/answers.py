@@ -49,7 +49,7 @@ def _latex_lite(t: str) -> str:
 # stripped only by `strip_units`, which the grader uses when the key is a plain number.
 UNIT_WORDS = (r"(?:minutes?|mins?|hours?|hrs?|seconds?|secs?|days?|weeks?|months?|years?|metres?|meters?|centimetres?|"
               r"centimeters?|millimetres?|kilometres?|kilometers?|cm|mm|km|kg|kWh|kW|litres?|liters?|mL|ml|"
-              r"(?:square |sq\.? |cubic )?units?|degrees?|dollars?|cents?|people|students|items|kilograms?|grams?)")
+              r"(?:square |sq\.? |cubic )?units?|degrees?|dollars?|cents?|people|students|items|kilograms?|grams?|kilowatt-hours?|kilowatts?|watts?)")
 _UNIT_TAIL = re.compile(r"(?<=[\d)\s])\s*(?:\(\s*" + UNIT_WORDS + r"(?:\s*(?:\^\s*[23]|[²³]))?\s*\)|" + UNIT_WORDS +
                         r"(?:\s*(?:\^\s*[23]|[²³]))?)\s*\.?\s*$", re.IGNORECASE)
 _SHORT_UNIT_TAIL = re.compile(r"(?<=[\d)])\s*(?:m|s|h|g|L)(?:\s*(?:\^\s*[23]|[²³]))?\s*\.?\s*$")
@@ -68,6 +68,8 @@ _ALTERNATIVES = (
     # a clock time for 'hours after midnight': '8am' -> 8, '2:30 pm' -> 14.5
     (re.compile(r"^\s*(\d{1,2})(?::(\d\d))?\s*([ap])\.?\s*m\.?\s*$", re.IGNORECASE),
      lambda m: str((int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)) + int(m.group(2) or 0) / 60)),
+    (re.compile(r"^\s*(?:at\s+)?(\d{1,2}):(\d\d)\s*(?:hrs?|h)?\s*$", re.IGNORECASE),  # '06:00', 'at 14:30'
+     lambda m: str(int(m.group(1)) + int(m.group(2)) / 60)),
 )
 
 
@@ -80,6 +82,24 @@ def alternative_readings(text: str) -> list[str]:
         if alt != text and alt not in out:
             out.append(alt)
     return out
+
+
+# a trailing remark in brackets made of words: 'y = 4 (horizontal asymptote)', '1/32 (i.e. k)', '0.395 (approx)'
+_REMARK_TAIL = re.compile(r"\s*\(([^()]*)\)\s*$")
+# a leading label: 'domain x > 4', 'Dom: x>4', 'value 3', 'asymptote y = 4', 'max: 24'
+_LABEL_HEAD = re.compile(r"^\s*(?:(?:the\s+)?(?:domain|dom|range|ran|value|answer|ans|asymptote|maximum|minimum|max|min|area|"
+                         r"total|probability|prob|gradient|solution|solutions|result)\b\s*(?:is\b)?\s*:?|[A-Za-z][\w ]{0,20}:)\s*",
+                         re.IGNORECASE)
+# a compound unit: '4 L/min', '3.86 litres per minute', '0.785 m/h', '4 L min^-1' (stripped only for a plain-number key)
+_COMPOUND_UNIT_TAIL = re.compile(r"(?<=[\d)])\s*[A-Za-z]{1,12}(?:-[A-Za-z]{1,8})?(?:\^-?\d|[²³])?\s*(?:/|\bper\b|\s)\s*"
+                                 r"[A-Za-z]{1,8}(?:\^-?\d|[²³])?\s*\.?\s*$")
+
+
+def _remark(text: str) -> bool:
+    if re.match(r"^\s*(?:i\.?\s*e\.?|e\.?\s*g\.?)\s", text, re.IGNORECASE):
+        return True  # '(i.e. 1/32)' restates the value
+    words = re.findall(r"[A-Za-z]{2,}", text)
+    return any(w.lower() not in _MATH_WORDS for w in words)
 
 
 _VULGAR = {"½": "1/2", "⅓": "1/3", "⅔": "2/3", "¼": "1/4", "¾": "3/4", "⅕": "1/5", "⅙": "1/6", "⅛": "1/8"}
@@ -98,6 +118,7 @@ def strip_units(text: str) -> str | None:
     """The answer without a trailing unit, including single-letter ones ('12 m^2', '3.5 s'); None if it has none."""
     t = _SHORT_UNIT_MID.sub("", _UNIT_MID.sub("", text))
     t = _UNIT_TAIL.sub("", t)
+    t = _COMPOUND_UNIT_TAIL.sub("", t)
     t = _SHORT_UNIT_TAIL.sub("", t)
     return t.strip() if t.strip() and t != text else None
 
@@ -246,7 +267,7 @@ def _strip_lhs(t: str) -> str:
     return t[cut + 1:]
 
 
-_MATH_WORDS = {"sin", "cos", "tan", "ln", "log", "exp", "sqrt", "pi", "pr", "var", "sd", "oo", "lambda", "mu", "sigma",
+_MATH_WORDS = {"sin", "cos", "tan", "ln", "log", "exp", "sqrt", "pi", "pr", "var", "sd", "oo", "infinity", "inf", "lambda", "mu", "sigma",
                "theta", "alpha", "beta", "arcsin", "arccos", "arctan", "abs"}
 _NAME = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_']*\s*'*(?:\s*\([^()]*\))?|d\w*\s*/\s*d\w+|d\s*/\s*d\w+(?:\s*\([^()]*\))?)\s*$")
 
@@ -336,9 +357,15 @@ def parse_answer(text: str | None) -> Answer | None:
     raw = str(text).strip()
     if not raw or len(raw) > 2 * MAX_INPUT:
         return None
-    dec = _decimals(raw)
     raw = re.sub(r"^\$([^$]+)\$$", r"\1", raw).strip()  # inline maths delimiters '$12$'
     raw = _NOTE_TAIL.sub("", raw).strip() or raw
+    m = _REMARK_TAIL.search(raw)
+    if m and m.start() > 0 and _remark(m.group(1)) and not re.search(r"(?:[<>≤≥=∈]|\bin)\s*$", raw[:m.start()]):
+        raw = raw[:m.start()].strip()
+    raw = _LABEL_HEAD.sub("", raw, count=1).strip() or raw
+    raw = re.sub(r"\s+only\s*\.?\s*$", "", raw, flags=re.IGNORECASE).strip() or raw  # 'k = -1 only'
+    raw = re.sub(r"\s+for\s+[^,;]*[<>≤≥][^,;]*$", "", raw).strip() or raw  # '(1-t/8)^2 for 0<=t<=8': the domain
+    dec = _decimals(raw)  # after remarks are removed: '32/81 (approx 0.395)' is exact
     raw = _UNIT_TAIL.sub("", _UNIT_MID.sub("", raw)).strip() or raw  # '12 minutes', 'T = 12 minutes', '20 (square units)'
     raw = _MIXED_ITEM.sub(r"\1\2\3(\4+\5/\6)", raw) if re.search(r"[,;]", raw) else raw
     pm = re.split(r"±|\+/-|\+-(?=\s*[\w(√])", raw)

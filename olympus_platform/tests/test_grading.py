@@ -228,8 +228,9 @@ class StudentNotation(unittest.TestCase):
 
     def test_unknown_words_are_unreadable_not_misread(self):
         from olympus_platform.grading.answers import parse_answer
-        for raw in ["arcsin(x)", "the answer is 4", "cost(x)"]:
+        for raw in ["arcsin(x)", "the answer is probably 4", "cost(x)"]:
             self.assertIsNone(parse_answer(raw), raw)
+        self.assertEqual(parse_answer("the answer is 4").value, 4)  # a leading label, not a product of letters
 
 
 class NotationProbe(unittest.TestCase):
@@ -542,3 +543,22 @@ class WordedWorking(unittest.TestCase):
         self.assertEqual(self._grade("4√3/3", ["Let A'(x)=0", "x=√3 since x>0"]), 3)
         self.assertEqual(self._grade("5", ["x² = 3 hence x = √3 (x > 0)"]), 1)
         self.assertEqual(self._grade("4√3/3", [f"so sqrt({i})" for i in range(1, 9)]), 1)
+
+
+class RemarksAndLabels(unittest.TestCase):
+    """Correct answers with a label or a remark went to the teacher (a quarter of correct answers in probe 2)."""
+
+    def test_read(self):
+        from olympus_platform.grading.answers import equivalent, parse_answer
+        for raw, value in (("y = 4 (horizontal asymptote)", "4"), ("k = 2/64 (i.e. 1/32)", "1/32"), ("Dom: x>4", "x>4"),
+                           ("domain x > 4", "x>4"), ("value 3", "3"), ("k=-1 only", "-1"), ("24 kilowatt-hours", "24"),
+                           ("Pr(X>t) = (1-t/8)^2 for 0<=t<=8", "(1-t/8)^2"), ("x in (1, infinity)", "x>1")):
+            self.assertTrue(equivalent(parse_answer(raw), parse_answer(value)), raw)
+        self.assertIsNone(parse_answer("32/81 (approx 0.395)").decimals)  # the remark's decimal does not make it inexact
+
+    def test_compound_units_against_a_number(self):
+        keys = (M.AnswerKey(operation="x", answer="4", role="final", source="rubric", verified=True),)
+        part = M.QuestionPart(id="a:I5:a", question_id="a:I5", marks=1, curriculum_nodes=("N",), answer_keys=keys, text="Find it.")
+        q = M.Question(id="a:I5", assessment_id="a", number="I5", kind="short_answer", context_text="", parts=(part,))
+        for final in ("4 L/min", "4 litres per minute", "4 L min^-1"):
+            self.assertEqual(grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=final))[0], 1, final)
