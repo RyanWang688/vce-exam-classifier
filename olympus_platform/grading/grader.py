@@ -190,6 +190,13 @@ CONNECTOR = re.compile(r"\b(?:since|because|as|for|when|where|hence|so|therefore
                        r"with|but|i\.e\.?)\b|∴|⇒|=>|→", re.IGNORECASE)
 
 
+def _free(a) -> bool:
+    try:
+        return bool(a.value.free_symbols) if a.kind == "expr" else False
+    except AttributeError:
+        return False
+
+
 def _step_values(steps):
     """Every value a working line states: each side of each '=', with connective words ('so', 'since x > 0',
     'hence') and a trailing condition in brackets ('(x > 0)') taken off."""
@@ -203,6 +210,9 @@ def _step_values(steps):
                     return out  # a working line is a few equalities; past this it is not working worth parsing
                 piece = re.sub(r"\s*\([^()]*[<>≤≥][^()]*\)\s*$", "", piece).strip(" ,.;:")
                 a = parse_answer(piece) if piece else None
+                if (a is None or _free(a)) and piece and (bare := strip_units(piece)) is not None:
+                    b = parse_answer(bare)  # '8/3 L/min', '2 L': a unit in working, not a variable
+                    a = b if b is not None and not _free(b) else a
                 if a is not None:
                     out.append((st.index, a))
                     seen = True

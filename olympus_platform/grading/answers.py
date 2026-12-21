@@ -410,6 +410,16 @@ _APPROX_NOTE = re.compile(r"^(?P<head>.*?\S)\s*(?:\(\s*(?:≈|~|approx(?:imately
 _NOTE_FAILED = object()
 
 
+_BINOM_CALL = re.compile(r"(?<![A-Za-z])(?:C|nCr|binom|ncr)\s*\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)|\(\s*(\d{1,3})\s+choose\s+(\d{1,3})\s*\)",
+                         re.IGNORECASE)
+_BINOM_INFIX = re.compile(r"(?<![\w.])(\d{1,3})\s*C\s*(\d{1,3})(?![\w.])")
+
+
+def _binom(m) -> str:
+    n, k = (int(g) for g in m.groups() if g is not None)
+    return f"({math.comb(n, k)})" if 0 <= k <= n <= 200 else m.group(0)
+
+
 def _drop_approximation(raw: str):
     """'1/4 (0.25)' -> '1/4'. The note is dropped only when the exact value before it rounds to it; when it does not,
     which of the two the student means cannot be told, so the answer is unreadable (a person reads it). Text with
@@ -440,6 +450,10 @@ def parse_answer(text: str | None) -> Answer | None:
     if not raw or len(raw) > 2 * MAX_INPUT:
         return None
     raw = re.sub(r"^\$([^$]+)\$$", r"\1", raw).strip()  # inline maths delimiters '$12$'
+    raw = re.sub(r"(?<=[\d)])\s+[x×]\s+(?=[\d(])", " * ", raw)  # '1 x 2', '3 × (2/3)': a times sign between numbers
+    if not re.fullmatch(r"\s*C\s*\([^()]*\)\s*", raw):  # a whole answer 'C(3, 1)' may be the point C, not 3C1
+        raw = _BINOM_CALL.sub(_binom, raw)  # 'C(3,1)(1/3)', 'nCr(5, 2)', 'binom(4,2)', '(5 choose 2)': the integer
+    raw = _BINOM_INFIX.sub(_binom, raw)
     if "≠" in raw or "!=" in raw or "=/=" in raw:
         return None  # 'x = 4 (x ≠ 0)' was read as 4*(x != 0) = 0: a condition is not a value, a person reads it
     raw = _NOTE_TAIL.sub("", raw).strip() or raw  # '(3 dp)' first: it is not an approximation note

@@ -834,3 +834,30 @@ class GraderNeverCrashes(unittest.TestCase):
         with mock.patch.object(G, "grade_part", side_effect=RuntimeError("boom")), self.assertLogs("olympus.grader", "ERROR"):
             ev, _ = G.grade_submission([q], sub)
         self.assertEqual((ev[0].method, ev[0].detail["pending_teacher_marks"]), ("abstained", 2))
+
+
+class WorkingNotation(unittest.TestCase):
+    """Method-mark probe: correct working that earned nothing because it could not be read."""
+
+    def test_reading(self):
+        import sympy as sp
+
+        from olympus_platform.grading.answers import parse_answer as P
+
+        self.assertEqual(P("C(3,1)(1/3)^1(2/3)^2").value, sp.Rational(4, 9))
+        self.assertEqual(P("3C1 (1/3)(2/3)^2").value, sp.Rational(4, 9))
+        self.assertEqual(P("(5 choose 2)").value, 10)
+        self.assertNotEqual(getattr(P("C(3, 1)"), "value", None), 3)  # the point C, not a binomial coefficient
+        self.assertEqual(P("1 x 2").value, 2)  # a times sign between numbers
+        self.assertEqual(P("2 x").value, 2 * sp.Symbol("x"))
+
+    def test_units_in_working_count_as_evidence(self):
+        keys = (M.AnswerKey(operation="x", answer="8/3", role="intermediate", source="rubric", verified=True),
+                M.AnswerKey(operation="x", answer="8/3", role="final", source="rubric", verified=True))
+        part = M.QuestionPart(id="a:I5:b", question_id="a:I5", marks=2, curriculum_nodes=("N",), answer_keys=keys,
+                              text="Show the calculation for the new mean flow rate.")
+        q = M.Question(id="a:I5", assessment_id="a", number="I5", kind="short_answer", context_text="", parts=(part,))
+        steps = tuple(M.WorkingStep(index=i, text=t) for i, t in enumerate(
+            ["Total volume = 2 + 6 = 8 L", "Total time = 2 + 1 = 3 min", "Mean flow rate = 8/3 L/min"]))
+        aw, _m, det, _d = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="7/3", steps=steps))
+        self.assertEqual((aw, det["method_evidence"]), (1, ["8/3"]))
