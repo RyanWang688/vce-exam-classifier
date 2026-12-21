@@ -171,7 +171,9 @@ def _typst(t: str) -> str:
     t = t.replace("–", "-").replace("—", "-")  # an en or em dash typed as a minus sign
     # VCE writes the natural logarithm log_e: 'log_e(3)', 'loge 3', 'log_{e} x', 'log_(e)(x)'
     t = re.sub(r"\blog\s*_?\s*(?:\{\s*e\s*\}|\(\s*e\s*\)|e)(?![a-z])\s*", "ln", t)
-    t = t.replace("²", "^2").replace("³", "^3")
+    sup = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ˣⁿᵗʸᵏᵃᵇ", "0123456789-+xntykab")
+    t = re.sub(r"[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ˣⁿᵗʸᵏᵃᵇ]+", lambda m: "^" + (d if len(d := m.group(0).translate(sup)) == 1 else f"({d})"),
+               t)  # 'cos³x' as before ('cos^3x'); 'T⁻¹', 'e⁻²ˣ' grouped
     t = re.sub(r"∛\s*(\([^()]*\)|[\w.]+)", r"(\1)^(1/3)", t)  # cube root
     t = re.sub(r"∜\s*(\([^()]*\)|[\w.]+)", r"(\1)^(1/4)", t)
     for ch, fr in _VULGAR.items():
@@ -461,7 +463,7 @@ _WHOLE_NUMBER_WORD = re.compile(r"\s*(zero|one|once|two|twice|three|thrice|four|
                                 r"(?:\s+times?)?\s*\.?\s*", re.IGNORECASE)
 
 
-def parse_answer(text: str | None) -> Answer | None:
+def _parse_answer(text: str | None) -> Answer | None:
     if text is None:
         return None
     raw = str(text).strip()
@@ -472,6 +474,15 @@ def parse_answer(text: str | None) -> Answer | None:
     if word:  # the whole answer is one number word: 'two', 'twice', 'Three times' (inside a sentence it is a hedge)
         return Answer("expr", sp.Integer(_NUMBER_WORDS[word.group(1).lower()]))
     raw = re.sub(r"\s*\(?\s*\bexact(?:ly)?\b\s*\)?\s*\.?\s*$", "", raw, flags=re.IGNORECASE).strip() or raw  # 'λ = 4 exactly'
+    pc = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*%\s*", raw)
+    if pc:  # '25%' for a probability of 1/4: the exact decimal it writes, rounded or not
+        dec = len(pc.group(1).split(".")[1]) + 2 if "." in pc.group(1) else None
+        return Answer("expr", sp.Rational(pc.group(1)) / 100, dec)
+    bw = re.fullmatch(r"\s*(?:([A-Za-z])\s+(?:is\s+)?)?between\s+(\S+)\s+and\s+(\S+)\s+(inclusive|exclusive)\s*\.?\s*", raw,
+                      re.IGNORECASE)
+    if bw:  # 'a between 1 and 3 inclusive': the endpoints are said; without 'inclusive'/'exclusive' a person reads it
+        rel = "<=" if bw.group(4).lower() == "inclusive" else "<"
+        raw = f"{bw.group(2)} {rel} {bw.group(1) or 'x'} {rel} {bw.group(3)}"
     raw = re.sub(r"(?<=[\d)])\s+[x×]\s+(?=[\d(])", " * ", raw)  # '1 x 2', '3 × (2/3)': a times sign between numbers
     if re.search(r"(?:^|[=<>≤≥(\[{,;:+\-−])\s*\d+\s+\d+\s*/\s*\d+\s*[A-Za-z](?![A-Za-z])", raw):
         return None  # '2 1/2 x': five halves of x, or one x? A person reads it
@@ -573,6 +584,22 @@ def parse_answer(text: str | None) -> Answer | None:
         return Answer("set", tuple(parts), dec) if len(parts) > 1 else Answer("expr", parts[0], dec)
     e = _expr(body)
     return Answer("expr", e, dec) if e is not None else None
+
+
+_SYMBOL_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]*|[α-ωΑ-Ω]|°")  # ° stays a symbol: degrees are read further on
+
+
+def parse_answer(text: str | None) -> Answer | None:
+    """The answer a student or key states, or None when it cannot be read with confidence (a person reads it)."""
+    a = _parse_answer(text)
+    if a is None:
+        return None
+    vals = [a.value[0], a.value[1]] if a.kind == "interval" else (list(a.value) if a.kind in ("set", "tuple") else [a.value])
+    for v in vals:
+        for sym in getattr(v, "free_symbols", ()):
+            if not _SYMBOL_NAME.fullmatch(str(sym)):
+                return None  # 'e⁻²ˣ' read as ˣ*exp(-2): a character the reader does not know became a symbol
+    return a
 
 
 def _num(e):

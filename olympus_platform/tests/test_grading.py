@@ -1035,3 +1035,21 @@ class MixedNumbersAndGivens(unittest.TestCase):
              ("4", "4 L/min", "4 litres per minute", "4 minutes", "4 L")}
         self.assertEqual([g[a][0] for a in ("4", "4 L/min", "4 litres per minute")], [1, 1, 1])
         self.assertEqual([g[a] for a in ("4 minutes", "4 L")], [(0, "abstained")] * 2)
+
+
+class SuperscriptsPercentBetween(unittest.TestCase):
+    def test_reading(self):
+        import sympy as sp
+
+        from olympus_platform.grading.answers import parse_answer as P
+
+        x, T = sp.symbols("x T")
+        self.assertEqual(P("8T⁻¹").value, 8 / T)
+        self.assertEqual(P("2⁻³").value, sp.Rational(1, 8))  # was 2·(symbol ⁻)³
+        self.assertEqual(P("e⁻²ˣ").value, sp.exp(-2 * x))  # was ˣ·e⁻²
+        self.assertEqual(P("25%").value, sp.Rational(1, 4))
+        self.assertEqual(P("12.5%").decimals, 3)
+        self.assertEqual(P("a between 1 and 3 inclusive").value, (1, 3, True, True))
+        self.assertEqual(P("x between 0 and 4 exclusive").value, (0, 4, False, False))
+        for a in ("between 1 and 3", "between 1 and 3 inclusive or 5", "x→2", "x = 25%"):
+            self.assertIsNone(P(a), a)
