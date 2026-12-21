@@ -144,10 +144,58 @@ saved replies after the fixes below cost nothing and gave 155 agree and 14 disag
     reports, including this ADR's first version, said 118/120. The other 5 marks are I5c and B3e, both
     arguments for the teacher.
 
+### 7. Generator templates (db7ba19)
+
+The importer keys a part by the last value in its last criterion.
+
+- **B5b** asks for the greatest magnitude, but its criterion ended at `t=T`. It now ends with the magnitude.
+  On fresh seed 460 the key is 18/T, and the solver confirms it independently.
+- **B3e** now ends with its conclusion (saving 0). It stays a teacher-judged part.
+- **I4b** genuinely asks for two things, the inverse rule and its domain. Its criterion is unchanged, and the
+  part goes to the teacher under the multi-demand rule.
+
+### 8. Robustness: what a single answer can cost, and fuzzing (3d01262, 041520d, fb8955c, ee10965)
+
+**Denial of service.** Some answers made the parser evaluate without bound: `9^9^9^9`, `10^10^10`,
+`(x+1)^5000`, `99999999999!`, a tower of exponentials, and later `(x+y+z+1)^100`.
+
+- Each ran past 20 s and was still running when killed. Pure-Python big-integer work holds the GIL, so no
+  in-process timeout could stop it, and one student could stall the server.
+- The parser now checks the unevaluated expression before evaluating it. The input is treated as unreadable
+  (so it goes to the teacher) if it has any of:
+  - a numeric exponent above 100, or above 20 on an expression in variables;
+  - more than 3 nested exponentials;
+  - an integer of more than 60 digits;
+  - a disallowed function;
+  - more than 400 characters, or brackets nested more than 12 deep.
+- `n!` for n ≤ 20 is computed directly.
+- `simplify` is skipped on very large expressions; numeric sampling still decides.
+- The API refuses a body over 2 MB (413). It refuses an answer or working line over 2000 characters, more
+  than 80 working lines, or more than 400 responses (422).
+
+**A leading `sin` was stripped.** The pattern that removes an `x in` prefix also matched the "s" + "in" of
+`sin`.
+
+- `sin(x)` was read as `x`, and `sin(x)^2+cos(x)^2` as `x^2+cos(x)^2`.
+- A wrong `sin(x)` against a key of `x` would have been marked correct. This had been in the parser from the
+  start.
+
+**Fuzzing.** All free, no API calls.
+
+| Fuzz | Result |
+|---|---|
+| Round trip of random expressions written in student styles | 1995/2000 read back correctly, 5 unreadable, 0 misread |
+| Wrong answers: 6175 mutants (sign, factor, +1/7, argument shift) | One accepted: `e^64-e^5+1/7` for `e^64-e^5`, equal as doubles. Equality is now judged at 50 significant digits, and after the fix 0 are accepted |
+| Intervals, inequalities and sets | 139 correct forms with bracketed endpoints (`x in (2/7, sqrt(2))`) were unreadable; they are now read, 3186/3186. No real false acceptance |
+
+A seeded slice of the round-trip and wrong-answer fuzz now runs in the suite (`test_parser_fuzz.py`, about
+5 s).
+
 ## Consequences
 
-- Every change has a regression test. The suite has 130 tests, and fast acceptance passes 38/38.
-- Live acceptance passed 38/38 on fresh seeds 420, 430 and 440.
+- Every change has a regression test. The suite has 138 tests, and fast acceptance passes 38/38.
+- The key-mutation sweep and the MC mutation sweep still give 0 false agreements; the MC family sweep is 1200/1200.
+- Live acceptance passed 38/38 on fresh seeds 420, 430, 440, 450 and 460.
 - Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).
 - Spend tonight is about USD 0.52.
 - Open items:
