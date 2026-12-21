@@ -33,8 +33,15 @@ def part_state(e: M.MarkingEvidence | None) -> dict:
     pending = e.detail.get("pending_teacher_marks", 0) if e.status == "PROVISIONAL" else 0
     if pending and state == "partial" and e.awarded + pending >= e.available:
         state = "correct_pending_teacher"  # everything the machine could assess is right; the rest awaits the teacher
+    notes = {k: e.detail[k] for k in REVIEW_NOTES if e.detail.get(k) not in (None, "", [], False)}
     return {"state": state, "pending_teacher_marks": pending, "teacher_reviewed": reviewed, "awarded": e.awarded, "available": e.available,
-            "method": e.method, "status": e.status, "reason": e.detail.get("reason", "")}
+            "method": e.method, "status": e.status, "reason": e.detail.get("reason", "") or e.detail.get("review", ""),
+            "review_notes": notes}
+
+
+# what a teacher needs to decide a pending mark (teacher-only: the status view is not served to students)
+REVIEW_NOTES = ("alternative_reading", "listed_values_matched", "unit_removed", "first_inconsistent_step", "method_evidence",
+                "matches_stated_value", "choice")
 
 
 def submission_states(questions: list[M.Question], evidence: list[M.MarkingEvidence]) -> dict:
@@ -45,8 +52,10 @@ def submission_states(questions: list[M.Question], evidence: list[M.MarkingEvide
         for p in q.parts:
             st = part_state(by_part.get(p.id))
             rows.append({"part": p.id, "marks": p.marks, **st})
-            if st["state"] == "correct_pending_teacher":  # split the part: assessed marks correct, the rest not yet graded
-                marks["correct"] += p.marks - st["pending_teacher_marks"]
+            if st["state"] in ("correct_pending_teacher", "partial", "incorrect") and st.get("pending_teacher_marks"):
+                # split the part: the assessed marks keep their state, the marks left to the teacher are not yet graded
+                assessed = "correct" if st["state"] == "correct_pending_teacher" else st["state"]
+                marks[assessed] += p.marks - st["pending_teacher_marks"]
                 marks["not_yet_graded"] += st["pending_teacher_marks"]
             else:
                 marks[st["state"]] += p.marks

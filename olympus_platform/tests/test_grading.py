@@ -589,3 +589,27 @@ class HeldOutProbe(unittest.TestCase):
             self.assertEqual(self._grade(key, final), (1, 0), final)
         self.assertEqual(self._grade("t in [4, 8]", "4 to 8 hours"), (0, 1))
         self.assertEqual(self._grade("x/3", "0.333x"), (0, 0))
+
+
+class TeacherReviewView(unittest.TestCase):
+    """The status view gives the teacher what a pending mark rests on, and pending marks are not counted as wrong."""
+
+    def test_notes_and_split(self):
+        from olympus_platform.learner.states import submission_states
+
+        keys = (M.AnswerKey(operation="x", answer="sqrt(3)", role="intermediate", source="rubric", verified=True),
+                M.AnswerKey(operation="x", answer="2*e^(2*x)", role="final", source="rubric", verified=True))
+        part = M.QuestionPart(id="a:B1:c", question_id="a:B1", marks=3, curriculum_nodes=("N",), answer_keys=keys, text="Find it.")
+        q = M.Question(id="a:B1", assessment_id="a", number="B1", kind="short_answer", context_text="", parts=(part,))
+        aw, method, det, _ = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="2e^2x"))
+        ev = M.MarkingEvidence(id="e", school_id="s", submission_id="sub", part_id=part.id, awarded=aw, available=3,
+                               method=method, detail=det)
+        out = submission_states([q], [ev])
+        self.assertEqual(out["parts"][0]["review_notes"]["alternative_reading"], "2e^(2x)")
+        self.assertEqual(out["marks_by_state"]["cannot_auto_grade"], 3)
+        steps = tuple(M.WorkingStep(index=i, text=f"sqrt({i})") for i in range(1, 6))
+        aw, method, det, _ = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="7", steps=steps))
+        ev = ev.model_copy(update={"awarded": aw, "method": method, "detail": det})
+        out = submission_states([q], [ev])
+        self.assertEqual((out["marks_by_state"]["incorrect"], out["marks_by_state"]["not_yet_graded"]), (1, 2))
+        self.assertIn("listed_values_matched", out["parts"][0]["review_notes"])
