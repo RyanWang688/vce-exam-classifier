@@ -24,7 +24,15 @@ import sympy as sp
 
 from olympus_platform.learner import models as M
 
-from .answers import Answer, equivalent, parse_answer, same_value, strip_units, values
+from .answers import (
+    Answer,
+    alternative_readings,
+    equivalent,
+    parse_answer,
+    same_value,
+    strip_units,
+    values,
+)
 
 GRADER = "olympus-grader/1"
 MULTI_REQUEST = re.compile(r"\b(?:state|find|give|write down|determine)\b[^.?]*\band\b[^.?]*\b(?:the|its|state|find)\b", re.IGNORECASE)
@@ -332,6 +340,15 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         correct = False
     method = "numeric_tolerance" if student.decimals is not None else "symbolic_equivalence"
     detail["final_correct"] = correct
+    if not correct and key.verified and not exact_needed:
+        alt = next((a for a in alternative_readings(resp.final_answer or "") if equivalent(parse_answer(a), kans)), None)
+        if alt is not None:
+            # 'e^2x', '1/2sqrt(x)', 'x-1/x+2': read literally it is wrong, read as many students mean it, it is right
+            detail["reason"] = "the notation can be read two ways and one of them is the key; the teacher decides"
+            detail["alternative_reading"] = alt
+            awarded = min(len(hits), part.marks - 1)
+            detail["pending_teacher_marks"] = part.marks - awarded
+            return awarded, "abstained", detail, diags
 
     if not key.verified:
         detail["reason"] = "untrusted_key: rubric result not cross-checked by NEXUS"

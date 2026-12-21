@@ -57,6 +57,28 @@ _SHORT_UNIT_TAIL = re.compile(r"(?<=[\d)])\s*(?:m|s|h|g|L)(?:\s*(?:\^\s*[23]|[²
 _APPROX = re.compile(r"^\s*(?:≈|~|approx(?:imately|\.)?|about|roughly)\s*", re.IGNORECASE)
 
 
+_ALTERNATIVES = (
+    (re.compile(r"e\^\s*(-?\d*\.?\d*[a-z]\w*|-?\d+(?:\.\d+)?[a-z]\w*)"), r"e^(\1)"),  # 'e^2x' written for e^(2x)
+    (re.compile(r"(?<![a-z^_])([a-z])(\d)(?![\d.])"), r"\1^\2"),  # 'x2' written for x^2
+    (re.compile(r"(\d+(?:\.\d+)?)\s*/\s*(\d*\s*(?:sqrt\s*\([^()]*\)|√\s*\w+|[a-z](?:\^\w+)?))"), r"\1/(\2)"),  # '1/2sqrt(x)', '1/2x'
+    (re.compile(r"^\s*([^/()]*[+-][^/()]*)/([^/()]*)\s*$"), r"(\1)/(\2)"),  # 'x-1/x+2' written for (x-1)/(x+2)
+    (re.compile(r"^\s*([^/()]*)/([^/()]*[+-][^/()]*)\s*$"), r"(\1)/(\2)"),
+    (re.compile(r"(\d+(?:\.\d+)?)\s*°"), r"(\1*pi/180)"),  # degrees for a radian key
+    (re.compile(r"\s*(?:\+\s*[cC]|d[a-z])\s*$"), ""),  # '+ c' on an antiderivative, a trailing 'dx'
+)
+
+
+def alternative_readings(text: str) -> list[str]:
+    """Other ways a reader could take the same writing. Used only to send a mismatch to the teacher instead of
+    marking it wrong; an alternative reading never earns a mark by itself."""
+    out = []
+    for pat, rep in _ALTERNATIVES:
+        alt = pat.sub(rep, text)
+        if alt != text and alt not in out:
+            out.append(alt)
+    return out
+
+
 def strip_units(text: str) -> str | None:
     """The answer without a trailing unit, including single-letter ones ('12 m^2', '3.5 s'); None if it has none."""
     t = _UNIT_TAIL.sub("", text)
@@ -66,6 +88,9 @@ def strip_units(text: str) -> str | None:
 
 def _typst(t: str) -> str:
     t = t.replace("–", "-").replace("—", "-")  # an en or em dash typed as a minus sign
+    # VCE writes the natural logarithm log_e: 'log_e(3)', 'loge 3', 'log_{e} x', 'log_(e)(x)'
+    t = re.sub(r"\blog\s*_?\s*(?:\{\s*e\s*\}|\(\s*e\s*\)|e)(?![a-z])\s*", "ln", t)
+    t = t.replace("²", "^2").replace("³", "^3")
     t = re.sub(r"\s*≈\s*", "=", _APPROX.sub("", t))
     t = t.replace("dif ", "d").replace("quad", ",").replace("≤", "<=").replace("≥", ">=").replace("∈", " in ").replace("−", "-")
     t = t.replace("×", "*").replace("·", "*").replace("π", "pi").replace("√", "sqrt").replace("∞", "oo")
@@ -75,6 +100,7 @@ def _typst(t: str) -> str:
     t = re.sub(r"(?<=[0-9A-Za-z)])(?<!arc)(?=(?:sin|cos|tan|ln|log|exp|sqrt)(?:\b|[\^(]|[a-z0-9]\b))", " ", t)
     t = t.replace("÷", "/")
     t = re.sub(r"\bsqrt\s*(\d+|[a-z])(?![\w(.])", r"sqrt(\1)", t)  # sqrt2, sqrt x -> sqrt(2), sqrt(x)
+    t = re.sub(r"\b(ln|log)\s*(\d+|[a-z])(?![\w(.^])", r"\1(\2)", t)  # ln3, ln x -> ln(3), ln(x)
     # cos^3 (x) -> cos(x)^3; cos^3 x -> cos(x)^3
     t = re.sub(r"\b(sin|cos|tan)\^(\d+)\s*\(([^()]*)\)", r"(\1(\3))^\2", t)
     t = re.sub(r"\b(sin|cos|tan)\^(\d+)\s*([a-z0-9])(?![\w(])", r"(\1(\3))^\2", t)

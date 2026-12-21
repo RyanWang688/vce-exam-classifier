@@ -463,3 +463,28 @@ class UnitsAndApproximations(unittest.TestCase):
         self.assertEqual(self._grade("2*m", "2 m"), 1)
         self.assertEqual(self._grade("2*m", "2"), 0)
         self.assertEqual(self._grade("5*s", "5 s"), 1)
+
+
+class VceNotation(unittest.TestCase):
+    """log_e is VCE's natural logarithm and was unreadable; 'e^2x' or 'x-1/x+2' was marked wrong outright."""
+
+    def _grade(self, key, final, marks=1):
+        keys = (M.AnswerKey(operation="x", answer=key, role="final", source="rubric", verified=True),)
+        part = M.QuestionPart(id="a:B1:c", question_id="a:B1", marks=marks, curriculum_nodes=("N",), answer_keys=keys, text="Find it.")
+        q = M.Question(id="a:B1", assessment_id="a", number="B1", kind="short_answer", context_text="", parts=(part,))
+        aw, method, det, _ = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=final))
+        return aw, det.get("pending_teacher_marks", 0)
+
+    def test_log_e_and_superscripts(self):
+        for final in ("1/2 log_e(3)", "1/2 loge 3", "(1/2)ln3", "log_e(sqrt3)", "\\frac{1}{2}\\log_e 3", "log_{e}(3)/2"):
+            self.assertEqual(self._grade("log(3)/2", final), (1, 0), final)
+        self.assertEqual(self._grade("log(3)/2", "1/2 log_e(4)"), (0, 0))
+        self.assertEqual(self._grade("3*x^2 - 4*x", "3x² - 4x"), (1, 0))
+
+    def test_two_readings_go_to_the_teacher(self):
+        for key, final in (("2*e^(2*x)", "2e^2x"), ("(x-1)/(x+2)", "x-1/x+2"), ("1/(2*sqrt(x))", "1/2sqrt(x)"),
+                           ("3*x^2 - 4*x", "3x2 - 4x"), ("2*pi/3", "120°"), ("x^3", "x^3 + c")):
+            self.assertEqual(self._grade(key, final), (0, 1), final)
+        self.assertEqual(self._grade("2*e^(2*x)", "2e^(2x)", marks=2), (2, 0))
+        for key, final in (("2*e^(2*x)", "2e^3x"), ("(x-1)/(x+2)", "x-1/x+3"), ("2*pi/3", "60°"), ("x^3", "x^4 + c")):
+            self.assertEqual(self._grade(key, final), (0, 0), final)
