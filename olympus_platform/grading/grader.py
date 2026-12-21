@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import itertools
 import re
+import time
 
 import sympy as sp
 
@@ -175,6 +176,12 @@ def _diagnose_value(student: Answer, key: Answer, part: M.QuestionPart) -> tuple
     return "unclassified", "Incorrect; no common error pattern recognised.", "low"
 
 
+GRADE_BUDGET_S = 30.0  # wall-clock seconds for one submission; an ordinary paper grades in well under a second
+MAX_STEP_VALUES = 60  # distinct values from one part's working that are compared with the keys
+MAX_SEGMENTS = 12  # '='-separated pieces read from one working line
+MAX_PIECES = 4  # connective-separated pieces read from one segment
+MAX_STEP_PARSES = 240  # parses for all the working of one part
+
 CONNECTOR = re.compile(r"\b(?:since|because|as|for|when|where|hence|so|therefore|thus|gives|giving|which|then|and|"
                        r"with|but|i\.e\.?)\b|∴|⇒|=>|→", re.IGNORECASE)
 
@@ -182,11 +189,14 @@ CONNECTOR = re.compile(r"\b(?:since|because|as|for|when|where|hence|so|therefore
 def _step_values(steps):
     """Every value a working line states: each side of each '=', with connective words ('so', 'since x > 0',
     'hence') and a trailing condition in brackets ('(x > 0)') taken off."""
-    out = []
+    out, budget = [], MAX_STEP_PARSES
     for st in steps:
-        for seg in re.split(r"(?<![<>!=])=(?!=)", st.text):
+        for seg in re.split(r"(?<![<>!=])=(?!=)", st.text)[:MAX_SEGMENTS]:
             seen = False
-            for piece in [seg, *CONNECTOR.split(seg)]:
+            for piece in [seg, *CONNECTOR.split(seg)[:MAX_PIECES]]:
+                budget -= 1
+                if budget < 0:
+                    return out  # a working line is a few equalities; past this it is not working worth parsing
                 piece = re.sub(r"\s*\([^()]*[<>≤≥][^()]*\)\s*$", "", piece).strip(" ,.;:")
                 a = parse_answer(piece) if piece else None
                 if a is not None:
@@ -276,10 +286,14 @@ def _scattershot(steps) -> bool:
 
 def _first_inconsistent_step(steps):
     """First working line whose own '=' chain is not an identity (only for lines without unknown functions)."""
+    budget = MAX_STEP_VALUES
     for st in steps:
-        segs = [s for s in re.split(r"(?<![<>!=])=(?!=)", st.text) if s.strip()]
+        segs = [s for s in re.split(r"(?<![<>!=])=(?!=)", st.text) if s.strip()][:MAX_SEGMENTS]
         if len(segs) < 2:
             continue
+        budget -= len(segs)
+        if budget < 0:
+            return None
         parsed = [parse_answer(s) for s in segs]
         if any(p is None or p.kind != "expr" for p in parsed):
             continue
@@ -390,7 +404,12 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
     detail["key_trusted"] = key.verified
 
     steps = resp.steps
-    stepvals = _step_values(steps)
+    stepvals, seen_vals = [], set()
+    for i, a in _step_values(steps):  # 'x = ...' repeated forty times is one value to compare, not forty
+        sig = (a.kind, str(a.value))
+        if sig not in seen_vals and len(seen_vals) < MAX_STEP_VALUES:
+            seen_vals.add(sig)
+            stepvals.append((i, a))
     inter = [k for k in part.answer_keys if k.role == "intermediate" and k.verified]
     hits = []
     for k in inter:
@@ -528,10 +547,16 @@ def grade_submission(store_questions, sub: M.StudentSubmission, engine: str = GR
     parts = {p.id: (q, p) for q in store_questions for p in q.parts}
     given = {r.part_id: r for r in sub.responses}
     evid, diag = [], []
+    started = time.monotonic()
     for pid, (q, p) in parts.items():
         r = given.get(pid)
         if r is None:
             awarded, method, detail, ds = 0, "not_attempted", {"grader": GRADER, "reason": "no response"}, []
+        elif time.monotonic() - started > GRADE_BUDGET_S:
+            # one submission must not hold the grader: whatever is left goes to the teacher, unmarked
+            awarded, method, ds = 0, "abstained", []
+            detail = {"grader": GRADER, "reason": "grading time limit for this submission reached; the teacher marks this part",
+                      "pending_teacher_marks": p.marks}
         else:
             awarded, method, detail, ds = grade_part(q, p, r)
         eid = f"{sub.id}:{p.id}:m"

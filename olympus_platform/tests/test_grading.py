@@ -633,3 +633,30 @@ class ChoiceForms(unittest.TestCase):
         self.assertEqual(self._grade("B. 1/2")[1], "abstained")  # label and value disagree
         self.assertEqual(self._grade("3")[1], "abstained")  # no option is 3
         self.assertEqual(self._grade("2", ("A. 3", "B. 1", "C. 2", "D. 8", "E. 4"))[1], "abstained")  # 2nd option or value 2
+
+
+class GradingBudget(unittest.TestCase):
+    """A submission whose working repeats long chains must not hold the grader."""
+
+    def test_repeated_working_is_cheap_and_the_budget_hands_over(self):
+        import time as _t
+
+        from olympus_platform.grading import grader as G
+
+        keys = (M.AnswerKey(operation="x", answer="sqrt(3)", role="intermediate", source="rubric", verified=True),
+                M.AnswerKey(operation="x", answer="4sqrt(3)/3", role="final", source="rubric", verified=True))
+        part = M.QuestionPart(id="a:B1:c", question_id="a:B1", marks=3, curriculum_nodes=("N",), answer_keys=keys, text="Find it.")
+        q = M.Question(id="a:B1", assessment_id="a", number="B1", kind="short_answer", context_text="", parts=(part,))
+        line = "so x = " * 250
+        steps = tuple(M.WorkingStep(index=i, text=line[:1990]) for i in range(10))
+        t0 = _t.monotonic()
+        G.grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="1", steps=steps))
+        self.assertLess(_t.monotonic() - t0, 5)
+        sub = M.StudentSubmission(id="s", school_id="s", student_id="v", assessment_id="a",
+                                  responses=(M.PartResponse(part_id=part.id, final_answer="4sqrt(3)/3"),))
+        old, G.GRADE_BUDGET_S = G.GRADE_BUDGET_S, -1.0
+        try:
+            ev, _ = G.grade_submission([q], sub)
+        finally:
+            G.GRADE_BUDGET_S = old
+        self.assertEqual((ev[0].method, ev[0].detail["pending_teacher_marks"]), ("abstained", 3))
