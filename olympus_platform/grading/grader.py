@@ -175,13 +175,25 @@ def _diagnose_value(student: Answer, key: Answer, part: M.QuestionPart) -> tuple
     return "unclassified", "Incorrect; no common error pattern recognised.", "low"
 
 
+CONNECTOR = re.compile(r"\b(?:since|because|as|for|when|where|hence|so|therefore|thus|gives|giving|which|then|and|"
+                       r"with|but|i\.e\.?)\b|∴|⇒|=>|→", re.IGNORECASE)
+
+
 def _step_values(steps):
+    """Every value a working line states: each side of each '=', with connective words ('so', 'since x > 0',
+    'hence') and a trailing condition in brackets ('(x > 0)') taken off."""
     out = []
     for st in steps:
         for seg in re.split(r"(?<![<>!=])=(?!=)", st.text):
-            a = parse_answer(seg)
-            if a is not None:
-                out.append((st.index, a))
+            seen = False
+            for piece in [seg, *CONNECTOR.split(seg)]:
+                piece = re.sub(r"\s*\([^()]*[<>≤≥][^()]*\)\s*$", "", piece).strip(" ,.;:")
+                a = parse_answer(piece) if piece else None
+                if a is not None:
+                    out.append((st.index, a))
+                    seen = True
+                if seen and piece is seg:
+                    break
     return out
 
 
@@ -227,7 +239,7 @@ def _scattershot(steps) -> bool:
     or three or more different values given to the same letter ('x = 1', 'x = 2', 'x = 3')."""
     bare, by_name = [], {}
     for st in steps:
-        txt = st.text.strip()
+        txt = CONNECTOR.sub(" ", st.text).strip()  # 'so sqrt(3)', 'hence 4' are still bare values
         if not RELATION.search(txt):
             a = parse_answer(txt)
             if a is not None and not any(equivalent(a, b) for b in bare):

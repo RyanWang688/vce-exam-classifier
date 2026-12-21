@@ -524,3 +524,21 @@ class StudentTyping(unittest.TestCase):
         self.assertEqual(self._grade("27/7", "3.857", asked)[0], 1)
         self.assertEqual(self._grade("27/7", "3.9")[0], 1)
         self.assertEqual(self._grade("1561/5", "312", "Give the answer to the nearest whole number.")[0], 1)
+
+
+class WordedWorking(unittest.TestCase):
+    """'x=√3 since x>0' and 'hence x = √3 (x > 0)' are working that states the intermediate value."""
+
+    def _grade(self, final, steps):
+        keys = (M.AnswerKey(operation="x", answer="sqrt(3)", role="intermediate", source="rubric", verified=True),
+                M.AnswerKey(operation="x", answer="4sqrt(3)/3", role="final", source="rubric", verified=True))
+        part = M.QuestionPart(id="a:B1:c", question_id="a:B1", marks=3, curriculum_nodes=("N",), answer_keys=keys,
+                              text="Find the largest area.")
+        q = M.Question(id="a:B1", assessment_id="a", number="B1", kind="short_answer", context_text="", parts=(part,))
+        st = tuple(M.WorkingStep(index=i, text=t) for i, t in enumerate(steps))
+        return grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=final, steps=st))[0]
+
+    def test_connectives_and_conditions(self):
+        self.assertEqual(self._grade("4√3/3", ["Let A'(x)=0", "x=√3 since x>0"]), 3)
+        self.assertEqual(self._grade("5", ["x² = 3 hence x = √3 (x > 0)"]), 1)
+        self.assertEqual(self._grade("4√3/3", [f"so sqrt({i})" for i in range(1, 9)]), 1)
