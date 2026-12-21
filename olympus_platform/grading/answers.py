@@ -49,9 +49,11 @@ def _latex_lite(t: str) -> str:
 # stripped only by `strip_units`, which the grader uses when the key is a plain number.
 UNIT_WORDS = (r"(?:minutes?|mins?|hours?|hrs?|seconds?|secs?|days?|weeks?|months?|years?|metres?|meters?|centimetres?|"
               r"centimeters?|millimetres?|kilometres?|kilometers?|cm|mm|km|kg|kWh|kW|litres?|liters?|mL|ml|"
-              r"(?:square |sq\.? |cubic )?units?|degrees?|dollars?|cents?|people|students|items|kilograms?|grams?|kilowatt-hours?|kilowatts?|watts?)")
-_UNIT_TAIL = re.compile(r"(?<=[\d)\s])\s*(?:\(\s*" + UNIT_WORDS + r"(?:\s*(?:\^\s*[23]|[²³]))?\s*\)|" + UNIT_WORDS +
-                        r"(?:\s*(?:\^\s*[23]|[²³]))?)\s*\.?\s*$", re.IGNORECASE)
+              r"(?:square |sq\.? |cubic )?units?|degrees?|dollars?|cents?|people|students|items|kilograms?|grams?|kilowatt-hours?|kilowatts?|watts?|times?)")
+_UNIT_ONE = UNIT_WORDS + r"(?:\s*(?:\^\s*[23]|[²³]|squared|cubed))?"
+_UNIT_COMPOUND = _UNIT_ONE + r"(?:\s*(?:/|\bper\b)\s*" + _UNIT_ONE + r")?"  # 'kg per minute squared', 'litres/minute'
+_UNIT_TAIL = re.compile(r"(?<=[\w)\s])\s+(?:\(\s*" + _UNIT_COMPOUND + r"\s*\)|" + _UNIT_COMPOUND + r")\s*\.?\s*$|"
+                        r"(?<=[\d)])(?:\(\s*" + _UNIT_COMPOUND + r"\s*\)|" + _UNIT_COMPOUND + r")\s*\.?\s*$", re.IGNORECASE)
 _SHORT_UNIT_TAIL = re.compile(r"(?<=[\d)])\s*(?:m|s|h|g|L)(?:\s*(?:\^\s*[23]|[²³]))?\s*\.?\s*$")
 # a leading 'approximately' / '≈' says the value is rounded; the decimal policy already allows for that
 _APPROX = re.compile(r"^\s*(?:≈|~|approx(?:imately|\.)?|about|roughly)\s*", re.IGNORECASE)
@@ -113,6 +115,24 @@ _UNIT_MID = re.compile(r"(?<=[\d)])\s*" + UNIT_WORDS + r"(?:\s*(?:\^\s*[23]|[²�
 _SHORT_UNIT_MID = re.compile(r"(?<=[\d)])\s*(?:m|s|h|g|L)(?:\s*(?:\^\s*[23]|[²³]))?(?=\s*(?:[,;]|\band\b|\bor\b))")
 # a mixed number as one item of a list: '-1 5/6, 4.5' is -11/6 and 9/2, not -5/6
 _MIXED_ITEM = re.compile(r"(^|[,;])(\s*)(-?)(\d+)\s+(\d+)\s*/\s*(\d+)(?=\s*(?:[,;]|$))")
+
+
+_QUALIFIER = re.compile(r"\s*;|,\s+(?=[A-Za-z])|\s*[≈~]|\s+(?:approx\.?|approximately|about|roughly|i\.e\.?|at|occurring|occurs|"
+                        r"when|which|so|since|because|where|giving|attained|reached|with)\b|\s+\((?=[^()]*[A-Za-z]{2,})|\.\s+[A-Z]",
+                        re.IGNORECASE)
+_LEADING_WORDS = re.compile(r"^\s*(?:(?!(?:sin|cos|tan|ln|log|exp|sqrt|pi)\b)[A-Za-z]{2,}\s+){1,4}"
+                            r"(?=[-+\d(√.]|sqrt|pi\b|[A-Za-z](?:\([^()]*\))?\s*(?:=|<|>|≤|≥))")
+
+
+def answer_head(text: str) -> tuple[str, str] | None:
+    """A final answer written as a sentence: the value it opens with, and the rest. 'Smallest p = 4 - 2sqrt(2)
+    ≈ 1.17 kW' -> ('p = 4 - 2sqrt(2)', '≈ 1.17 kW'); 'Safe interval 16/3 <= t <= 32/3, i.e. 5:20am to 10:40am' ->
+    ('16/3 <= t <= 32/3', ...). None if there is nothing to take off."""
+    t = (text or "").strip()
+    m = _QUALIFIER.search(t)
+    head, rest = (t[:m.start()], t[m.start():]) if m and m.start() > 0 else (t, "")
+    head = _LEADING_WORDS.sub("", head, count=1).strip()
+    return (head, rest) if head and head != t else None
 
 
 def strip_units(text: str) -> str | None:
@@ -229,6 +249,8 @@ def _expr(t: str):
     known = {"sin", "cos", "tan", "ln", "log", "exp", "sqrt", "pi", "abs", "oo", "Abs"}
     if any(w not in known for w in re.findall(r"[A-Za-z]{3,}", t)):
         return None  # an unknown word (arcsin, 'answer', ...) would be split into a product of letters
+    if _SHORT_WORD.search(t):
+        return None  # 'at t = 3' is a*t*t: a short English word is not a product of two letters either
     try:
         raw = parse_expr(t, local_dict=dict(FUNCS), transformations=TRANSFORMS, evaluate=False)
         if not _bounded(raw):
@@ -270,6 +292,8 @@ def _strip_lhs(t: str) -> str:
     return t[cut + 1:]
 
 
+_SHORT_WORD = re.compile(r"(?<![A-Za-z_^'])(?:at|is|so|if|to|be|by|on|of|as|it|we|an|am|pm|do|no|up|my|or)(?=\s|$|[,;.])",
+                         re.IGNORECASE)
 _MATH_WORDS = {"sin", "cos", "tan", "ln", "log", "exp", "sqrt", "pi", "pr", "var", "sd", "oo", "infinity", "inf", "lambda", "mu", "sigma",
                "theta", "alpha", "beta", "arcsin", "arccos", "arctan", "abs"}
 _NAME = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_']*\s*'*(?:\s*\([^()]*\))?|d\w*\s*/\s*d\w+|d\s*/\s*d\w+(?:\s*\([^()]*\))?)\s*$")
@@ -354,6 +378,36 @@ def _interval_notation(t: str):
     return (m.group(1), lo, hi, m.group(3)) if lo and hi else None
 
 
+# An exact value followed by its decimal approximation: '1/4 (0.25)', '4 - 2sqrt(2) hours ≈ 1.17 h', 'sqrt(3) approx 1.73'.
+_APPROX_NOTE = re.compile(r"^(?P<head>.*?\S)\s*(?:\(\s*(?:≈|~|approx(?:imately|\.)?|about)?\s*(?P<a>-?\d*\.\d+|-?\d+)\s*"
+                          r"(?:[A-Za-z]+(?:\s*/\s*[A-Za-z]+)?\s*)?\)|(?:≈|~|\bapprox(?:imately|\.)?|\babout)\s*"
+                          r"(?P<b>-?\d*\.\d+|-?\d+)\s*(?:[A-Za-z]+(?:\s*/\s*[A-Za-z]+)?)?)\s*\.?\s*$", re.IGNORECASE)
+_NOTE_FAILED = object()
+
+
+def _drop_approximation(raw: str):
+    """'1/4 (0.25)' -> '1/4'. The note is dropped only when the exact value before it rounds to it; when it does not,
+    which of the two the student means cannot be told, so the answer is unreadable (a person reads it). Text with
+    no such note is returned unchanged."""
+    m = _APPROX_NOTE.match(raw)
+    if not m or not re.search(r"[\d)]", m.group("head")) or re.search(r"[,;]", raw):
+        return raw
+    note = m.group("a") or m.group("b")
+    head = parse_answer(m.group("head"))
+    if head is None or head.kind != "expr":
+        return raw
+    try:
+        v = complex(sp.N(head.value))
+    except (TypeError, ValueError):
+        return raw  # a symbolic head ('18/T (about 2)') is not an exact value with an approximation
+    if abs(v.imag) > 1e-12:
+        return raw
+    places = len(note.split(".")[1]) if "." in note else 0
+    if abs(v.real - float(note)) <= 0.5 * 10 ** -places + 1e-9:
+        return m.group("head")
+    return _NOTE_FAILED
+
+
 def parse_answer(text: str | None) -> Answer | None:
     if text is None:
         return None
@@ -361,7 +415,10 @@ def parse_answer(text: str | None) -> Answer | None:
     if not raw or len(raw) > 2 * MAX_INPUT:
         return None
     raw = re.sub(r"^\$([^$]+)\$$", r"\1", raw).strip()  # inline maths delimiters '$12$'
-    raw = _NOTE_TAIL.sub("", raw).strip() or raw
+    raw = _NOTE_TAIL.sub("", raw).strip() or raw  # '(3 dp)' first: it is not an approximation note
+    raw = _drop_approximation(raw)
+    if raw is _NOTE_FAILED:
+        return None
     m = _REMARK_TAIL.search(raw)
     if m and m.start() > 0 and _remark(m.group(1)) and not re.search(r"(?:[<>≤≥=∈]|\bin)\s*$", raw[:m.start()]):
         raw = raw[:m.start()].strip()

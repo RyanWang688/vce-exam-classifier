@@ -40,7 +40,7 @@ def part_state(e: M.MarkingEvidence | None) -> dict:
 
 
 # what a teacher needs to decide a pending mark (teacher-only: the status view is not served to students)
-REVIEW_NOTES = ("alternative_reading", "listed_values_matched", "unit_removed", "first_inconsistent_step", "method_evidence",
+REVIEW_NOTES = ("read_from_sentence", "alternative_reading", "listed_values_matched", "unit_removed", "first_inconsistent_step", "method_evidence",
                 "matches_stated_value", "choice")
 
 

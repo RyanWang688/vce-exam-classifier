@@ -28,6 +28,7 @@ from olympus_platform.learner import models as M
 from .answers import (
     Answer,
     alternative_readings,
+    answer_head,
     equivalent,
     parse_answer,
     same_value,
@@ -284,6 +285,22 @@ def _scattershot(steps) -> bool:
     return len(bare) >= 3 or any(len(v) >= 3 for v in by_name.values())
 
 
+_APPROX_CLAUSE = re.compile(r"(?:≈|~|\bapprox(?:imately|\.)?|\babout|\broughly)\s*(-?\d*\.?\d+)", re.IGNORECASE)
+
+
+def _claims_more(rest: str, value) -> bool:
+    """The rest of a sentence answer states a number or relation beyond an approximation of the value read."""
+    def consistent(m):
+        try:
+            v, note = complex(sp.N(value.value)).real, m.group(1)
+            places = len(note.split(".")[1]) if "." in note else 0
+            return "" if abs(v - float(note)) <= 0.5 * 10 ** -places + 1e-9 else m.group(0)
+        except (TypeError, ValueError):
+            return m.group(0)
+    left = _APPROX_CLAUSE.sub(consistent, rest or "")
+    return bool(re.search(r"[\d=<>≤≥]", left))
+
+
 def _first_inconsistent_step(steps):
     """First working line whose own '=' chain is not an identity (only for lines without unknown functions)."""
     budget = MAX_STEP_VALUES
@@ -429,10 +446,23 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         diags.append({"category": "invalid_step", "explanation": f"Working line {bad_step} states an equality that does not hold.",
                       "confidence": "medium", "step": bad_step, "nodes": nodes})
 
+    from_sentence = False
+    if student is None and (hr := answer_head(resp.final_answer or "")) is not None:
+        # 'Smallest p = 4 - 2sqrt(2) ≈ 1.17 kW': read the value the sentence opens with. Read this way an answer can
+        # earn the mark, but a mismatch is never marked wrong (the reading may have picked the wrong piece).
+        head, rest = hr
+        alt = parse_answer(head)
+        name = _lhs_name(key.answer)
+        clash = name and any(not _safe_equiv(parse_answer(v), kans)
+                             for v in re.findall(rf"(?<![A-Za-z]){re.escape(name)}\s*=(?!=)\s*([^,;()]+)", rest))
+        if alt is not None and not clash:
+            student, from_sentence = alt, True
+            detail["final_parsed"], detail["read_from_sentence"] = True, head
     if student is None:
-        if hits and key.verified:
-            return min(len(hits), part.marks - 1), "rubric_step", {**detail, "reason": "final answer unreadable"}, diags
-        return 0, "abstained", {**detail, "reason": "final answer unreadable"}, diags
+        awarded = min(len(hits), part.marks - 1) if hits and key.verified else 0
+        # the final mark is not lost: the machine cannot read it, so the teacher marks it
+        detail["pending_teacher_marks"] = part.marks - awarded
+        return awarded, ("rubric_step" if awarded else "abstained"), {**detail, "reason": "final answer unreadable"}, diags
 
     if pure_judgement(part.text):
         # 'Assess this claim quantitatively': the answer is a conclusion. The stated value may be the quantity the
@@ -474,6 +504,11 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
     if correct and wrong_unit:
         # '6 minutes' where the question is in hours, '24 kW' for an amount in kWh
         detail["reason"] = f"the value matches, but its unit ({wrong_unit}) is not the question's; the teacher decides"
+        detail["pending_teacher_marks"] = part.marks
+        return 0, "abstained", detail, diags
+    if from_sentence and correct and _claims_more(rest, student):
+        # 't=4 with rate 2' when the part also asks for the rate: the value read is right, the rest is unchecked
+        detail["reason"] = "the value read from the sentence matches, but the sentence states more; the teacher checks the rest"
         detail["pending_teacher_marks"] = part.marks
         return 0, "abstained", detail, diags
     names = [_lhs_name(x) for x in (resp.final_answer, key.answer)]
@@ -522,6 +557,11 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
             detail["pending_teacher_marks"] = part.marks - awarded  # not a deduction: the machine cannot assess these
         return awarded, method, detail, diags
 
+    if from_sentence:
+        detail.setdefault("reason", "the answer is a sentence and the value read from it differs from the key; the teacher decides")
+        awarded = min(len(hits), part.marks - 1)
+        detail["pending_teacher_marks"] = part.marks - awarded
+        return awarded, ("rubric_step" if awarded else "abstained"), detail, diags
     if multi_demand(part.text) and not same_target(resp.final_answer, key.answer, student, kans) and (
             not (vals := rubric_values(part)) or any(_safe_equiv(student, v) for v in vals)):
         # The stated key is one of several things this part asks for (e.g. the time of a maximum when the maximum itself is

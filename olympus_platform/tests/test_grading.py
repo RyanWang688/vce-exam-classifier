@@ -504,7 +504,7 @@ class StudentTyping(unittest.TestCase):
     def test_right_value_for_the_wrong_quantity(self):
         self.assertEqual(self._grade("y=4", "x = 4"), (0, 1))
         self.assertEqual(self._grade("y=4", "y = 4"), (1, 0))
-        self.assertEqual(self._grade("t=6/2", "rate 3π/2 at t=3"), (0, 0))  # a sentence is unreadable, not 3
+        self.assertEqual(self._grade("t=6/2", "rate 3π/2 at t=3"), (0, 1))  # never read as 3; a person reads the sentence
 
     def test_correct_forms_that_were_marked_zero(self):
         for key, final in (("0<x<5", "(0, 5)"), ("-11/6, 9/2, -26/3", "-11/6 m, 9/2 m, -26/3 m"),
@@ -660,3 +660,48 @@ class GradingBudget(unittest.TestCase):
         finally:
             G.GRADE_BUDGET_S = old
         self.assertEqual((ev[0].method, ev[0].detail["pending_teacher_marks"]), ("abstained", 3))
+
+
+class SentenceAnswers(unittest.TestCase):
+    """Full correct working probe (Haiku): final answers written as a sentence were unreadable, and an unreadable final
+    after creditable working lost its final mark silently (neither awarded nor left to the teacher)."""
+
+    def _grade(self, key, final, steps=(), marks=3, text="Find it."):
+        keys = (M.AnswerKey(operation="x", answer="sqrt(2)", role="intermediate", source="rubric", verified=True),
+                M.AnswerKey(operation="x", answer=key, role="final", source="rubric", verified=True))
+        part = M.QuestionPart(id="a:B4:e", question_id="a:B4", marks=marks, curriculum_nodes=("N",), answer_keys=keys, text=text)
+        q = M.Question(id="a:B4", assessment_id="a", number="B4", kind="short_answer", context_text="", parts=(part,))
+        st = tuple(M.WorkingStep(index=i, text=t) for i, t in enumerate(steps))
+        aw, _m, det, _d = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer=final, steps=st))
+        return aw, det.get("pending_teacher_marks", 0)
+
+    def test_value_read_from_the_sentence(self):
+        work = ["p^2 - 8p + 8 = 0", "r = sqrt(2)", "p = 4 - 2r"]
+        self.assertEqual(self._grade("p=4-2sqrt(2)", "Smallest p = 4 - 2sqrt(2) ≈ 1.17 kW", work), (3, 0))
+        self.assertEqual(self._grade("sqrt(2)-1", "Largest d = sqrt(2) - 1 approx 0.414 m. In the limiting case it touches.", work), (3, 0))
+        # the sentence goes on to state clock times: the interval is right, the rest is the teacher's
+        self.assertEqual(self._grade("t in [16/3, 32/3]", "Safe interval 16/3 <= t <= 32/3, i.e. 5:20am to 10:40am", work), (0, 3))
+        self.assertEqual(self._grade("t=4", "t=4 with rate 2", work), (0, 3))
+
+    def test_a_sentence_is_never_marked_wrong_by_the_reading(self):
+        self.assertEqual(self._grade("p=4-2sqrt(2)", "Smallest p = 4 + 2sqrt(2) ≈ 6.83 kW", ["sqrt(2) = 1.414"]), (1, 2))
+        self.assertEqual(self._grade("p=4-2sqrt(2)", "p = 4 - 2sqrt(2), but p = 6 is also fine", ["sqrt(2) = 1.414"])[0], 1)
+
+    def test_unreadable_final_after_working_is_left_to_the_teacher(self):
+        self.assertEqual(self._grade("p=4-2sqrt(2)", "the smaller of the two roots", ["sqrt(2) = 1.414"]), (1, 2))
+
+
+class ApproximationNotes(unittest.TestCase):
+    """An exact answer followed by its decimal: '1/4 (0.25)' was read as 1/4 * 0.25 and marked wrong."""
+
+    def test_notes(self):
+        import sympy as sp
+
+        from olympus_platform.grading.answers import parse_answer as P
+
+        self.assertEqual(P("Probability = 1/4 (0.25)").value, sp.Rational(1, 4))
+        self.assertEqual(P("t = 4 - 2sqrt(2) hours ≈ 1.17 h").value, 4 - 2 * sp.sqrt(2))
+        self.assertEqual(P("e^2 (7.39)").value, sp.exp(2))
+        self.assertIsNone(P("5 (2)"))  # the note does not match the value: which is meant cannot be told
+        self.assertIsNone(P("1/4 (0.5)"))
+        self.assertEqual(P("3(x+1)").value, 3 * sp.Symbol("x") + 3)  # brackets with a variable are still a product
