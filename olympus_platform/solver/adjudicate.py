@@ -66,6 +66,19 @@ def _math_verify(a: str, b: str) -> str:
         return parse(f"${tex}$", extraction_config=[LatexExtractionConfig()], parsing_timeout=None)
     if any(re.search(r"\w'\(|Derivative\(", x) for x in (a, b)):
         return "out_of_scope"  # derivatives of unspecified functions: outside what Math-Verify parses reliably
+    sa, sb = parse_answer(a), parse_answer(b)
+    if sa is not None and sb is not None and sa.kind == sb.kind == "set":
+        # a set of values in any spelling ('k in {-2, 1}', '1, -2', 'k=2 or k=-1'): Math-Verify reads 'k in {..}' and
+        # "or" unreliably, so each side is given as its own values, in its own order, as one LaTeX set
+        # (its plain-expression reader keeps only the last element of '{1, -2}'; its LaTeX reader reads sets)
+        try:
+            ta, tb = (parse(r"$\{" + ", ".join(sp.latex(v) for v in x.value) + r"\}$", extraction_config=[LatexExtractionConfig()],
+                            parsing_timeout=None) for x in (sa, sb))
+            if not ta or not tb:
+                return "unparsed"
+            return "agree" if verify(ta, tb, timeout_seconds=None) else "disagree"
+        except Exception:  # noqa: BLE001 - third-party parser; any failure means "no opinion"
+            return "error"
     try:
         pa, pb = mv(a), mv(b)
         if not pa or not pb:

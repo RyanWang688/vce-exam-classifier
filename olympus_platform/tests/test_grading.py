@@ -293,3 +293,16 @@ class OrderedAnswers(unittest.TestCase):
         self.assertEqual(self._grade("-11/6, 4.5, -11/6"), 2)  # 4.5 is exactly 9/2 and the order is right
         self.assertEqual(self._grade("9/2, -11/6, -11/6"), 0)
         self.assertEqual(self._grade("-11/6, 9/2"), 0)
+
+
+class SecondOpinionOnSets(unittest.TestCase):
+    """Math-Verify's plain reader keeps only the last element of '{1, -2}', so a correct set answer was flagged as a
+    conflict ('1, -2' against 'k in {-2, 1}') and two different sets ending in the same value could agree."""
+
+    def test_sets_in_any_spelling(self):
+        from olympus_platform.solver.adjudicate import compare
+        from olympus_platform.solver.independent import Result
+        for a, k, want in [("1, -2", "k in {-2, 1}", "agree"), ("k=2 or k=-1", "k in {-1, 2}", "agree"),
+                           ("1, 2", "k in {-2, 1}", "conflict"), ("1, -2, 3", "k in {-2, 1}", "conflict")]:
+            with self.subTest(a=a):
+                self.assertEqual(compare(Result(part_id="p", status="solved", answer=a), k, "")["verdict"], want)
