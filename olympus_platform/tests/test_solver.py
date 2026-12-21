@@ -97,6 +97,16 @@ class Adjudication(unittest.TestCase):
         self.assertEqual(rep["newly_trusted_marks"], 2)
         self.assertEqual(len(rep["conflicts"]), 1)
 
+    def test_judgement_part_is_never_confirmed(self):
+        """Seed 440 B3e: the key 12/15 is the saving the conclusion rejects; agreeing on it confirms nothing."""
+        q = Q("A delay $X$ has density $f(x)=k(6-x)$ for $0<=x<=6$.", "Find $k$.",
+              "A manager claims the same benefit if both shuttles experience exactly the same delay. Assess this claim quantitatively.",
+              keys=("k=2/36", "12/15"))
+        q2, rep = adjudicate_questions([q])
+        self.assertEqual([p.answer_keys[0].verified for p in q2[0].parts], [True, False])
+        self.assertEqual(rep["verdicts"]["judgement"], 1)
+        self.assertIn("judgement", [t["verdict"] for t in rep["teacher_review"]])
+
     def test_compare_uses_rhs_of_named_lhs(self):
         r = solve(Q("A delay $X$ has density $f(x)=k(6-x)$ for $0<=x<=6$.", "Find $k$.", "Obtain a formula for $Pr(X>t)$."))
         self.assertEqual(compare(r["b"], "Pr(X>t)=(1-t/6)^2")["verdict"], "agree")

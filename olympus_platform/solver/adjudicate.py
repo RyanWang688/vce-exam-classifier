@@ -12,6 +12,7 @@ import re
 import sympy as sp
 
 from olympus_platform.grading.answers import equivalent, parse_answer
+from olympus_platform.grading.grader import pure_judgement
 from olympus_platform.solver.typmath import Unsupported, to_sympy
 
 logging.getLogger("math_verify").setLevel(logging.ERROR)  # it warns on every call when its own timeouts are off
@@ -216,7 +217,12 @@ def adjudicate_questions(questions: list) -> tuple[list, dict]:
             fk = next((k for k in prt.answer_keys if k.role == "final"), None)
             row = {"part": prt.id, "marks": prt.marks, "solver": r.status, "solver_answer": r.answer, "solver_reason": r.reason,
                    "key_before": None if fk is None else ("trusted" if fk.verified else "untrusted")}
-            if fk is not None:
+            if fk is not None and pure_judgement(prt.text):
+                # 'Assess this claim': the answer is a conclusion, and the stated value may be the quantity the
+                # conclusion rejects. Agreement on that value confirms nothing, so the key stays as it was.
+                row.update(verdict="judgement", verdict_reason="the part asks for a judgement; a value cannot confirm it",
+                           key_after=row["key_before"])
+            elif fk is not None:
                 cmp = compare(r, fk.answer, q.context_text + " " + prt.text)
                 row["verdict"] = cmp["verdict"]
                 row["verdict_reason"] = cmp.get("reason", "")
@@ -238,12 +244,12 @@ def adjudicate_questions(questions: list) -> tuple[list, dict]:
         "solved_marks": sum(r["marks"] for r in rows if r["solver"] == "solved"),
         "agree": sum(r.get("verdict") == "agree" for r in rows),
         "conflicts": [r["part"] for r in rows if r.get("verdict") == "conflict"],
-        "verdicts": {v: sum(r.get("verdict") == v for r in rows) for v in ("agree", "conflict", "key_rejected", "key_incomplete",
+        "verdicts": {v: sum(r.get("verdict") == v for r in rows) for v in ("agree", "conflict", "key_rejected", "key_incomplete", "judgement",
                                                                            "incomparable", "no_solution")},
         # what the teacher must look at, with the independent result as a suggestion (never applied automatically)
         "teacher_review": [{"part": r["part"], "verdict": r["verdict"], "solver_suggests": r["solver_answer"],
                             "why": r.get("verdict_reason", "")} for r in rows
-                           if r.get("verdict") in ("conflict", "key_rejected", "key_incomplete")],
+                           if r.get("verdict") in ("conflict", "key_rejected", "key_incomplete", "judgement")],
         "newly_trusted_marks": sum(r["marks"] for r in rows if r.get("key_before") in ("untrusted", "unchecked")
                                    and r.get("key_after") == "trusted"),
         "mc": {s: sum(1 for r in rows if r.get("mc") and r.get("verdict") == v) for s, v in
