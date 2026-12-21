@@ -60,8 +60,9 @@ MIGRATIONS = [
     """,
 ]
 
-STUDENT_HIDDEN_PART_FIELDS = ("rubric", "solution", "verification", "answer_keys")
-STUDENT_HIDDEN_QUESTION_FIELDS = ("mc_key", "distractors")
+# Marking material, and labels that would hint at the method (topic/operator path, skills, nodes).
+STUDENT_HIDDEN_PART_FIELDS = ("rubric", "solution", "verification", "answer_keys", "curriculum_nodes", "skills")
+STUDENT_HIDDEN_QUESTION_FIELDS = ("mc_key", "distractors", "curriculum_area", "difficulty_target", "origin")
 PRODUCTION = "HOLD"
 
 

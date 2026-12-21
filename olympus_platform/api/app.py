@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import uuid
@@ -109,11 +110,15 @@ class DecideIn(BaseModel):
 def _default_generator(store: Store, job_id: str, req: dict, school_id: str, teacher_id: str):
     """Runs the OLYMPUS pipeline in a subprocess under the unified profile, then imports the sealed bundle."""
     out = Path(os.environ.get("LOCALAPPDATA", ROOT)) / "ATHENA-Olympus" / "studio-unified" / f"api-{job_id}"
-    env = {**os.environ, "OLYMPUS_PROFILE": "unified", "PYTHONUTF8": "1", "OPENBLAS_NUM_THREADS": "1",
+    env = {**os.environ, "OLYMPUS_PROFILE": "unified", "PYTHONUTF8": "1", "PYTHONNOUSERSITE": "1", "OPENBLAS_NUM_THREADS": "1",
            "PYTHONPATH": os.pathsep.join([str(ROOT / "pie" / "src"), str(ROOT)])}
+    if shutil.which("git") is None:  # same requirement as pie/olympus/start-unified.cmd
+        found = sorted(Path(os.environ.get("LOCALAPPDATA", "")).glob("GitHubDesktop/app-*/resources/app/git/cmd/git.exe"))
+        if found:
+            env["PATH"] = str(found[-1].parent) + os.pathsep + env.get("PATH", "")
     store.update_job(job_id, "RUNNING")
     p = subprocess.run([sys.executable, "-B", str(ROOT / "olympus_platform" / "api" / "generate_worker.py"), str(out), json.dumps(req)],
-                       capture_output=True, text=True, encoding="utf-8", env=env, cwd=str(ROOT / "pie" / "olympus"), timeout=1800, check=False)
+                       capture_output=True, text=True, encoding="utf-8", env=env, cwd=str(ROOT), timeout=1800, check=False)
     if p.returncode != 0:
         store.update_job(job_id, "FAILED", {"error": (p.stderr or "")[-2000:]})
         return
