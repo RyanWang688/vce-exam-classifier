@@ -185,7 +185,7 @@ def score(item: Item, answers: dict | None) -> dict:
                 x = re.sub(r"\s*(<=|>=|<|>|=)\s*", r"\1", x.strip())  # Math-Verify misreads spaced relations
                 try:
                     return compare(Result(part_id=item.labels[lab], status="solved", answer=x), item.gold[lab], item.prompt)["verdict"] == "agree"
-                except Exception:  # an unreadable fragment of a model's answer is simply not a match
+                except Exception:  # noqa: BLE001 - an unreadable fragment of a model's answer is simply not a match
                     return False
             if same(got):
                 out[lab] = "agree"

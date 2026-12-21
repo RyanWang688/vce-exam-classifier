@@ -34,6 +34,11 @@ STEMS = [
     ("A batch contains $6$ independent trials with success probability $1/5$. The probability of exactly one success is",
      sp.Rational(6144, 15625)),
     ("The mean value of $f(x)=3x^2+5$ on $[0,4]$ is", 21),
+    ("For $f(x)=4x+3$ and $g(x)=x^4$, the value of $f(g(3))$ is", 327),
+    (("Two independent switches each close with probability $4/9$. A circuit operates only when both close, and always then. "
+     "Its operating probability is"), sp.Rational(16, 81)),
+    ("A sequence starts with $u_0=4$ and satisfies $u_(n+1)=3u_n+5$. Find $u_2$.", 56),
+    ("A sequence starts with $a_1=2$ and satisfies $a_(n+1)=a_n/2 - 1$. Find $a_4$.", sp.Rational(-3, 2)),
 ]
 
 

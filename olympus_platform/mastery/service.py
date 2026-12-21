@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from olympus_platform.learner import models as M
 from olympus_platform.learner.store import Actor, Store
@@ -44,12 +44,19 @@ def recompute(store: Store, actor: Actor, student_id: str, now: datetime | None 
     st = store.student(actor, student_id)
     now = now or datetime.now(UTC)
     summaries = [model.summarise(s) for s in model.accumulate(items_for(store, actor, student_id), now).values()]
-    stamp = now.strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:8]  # unique even for recomputes within one second
+    # Each recompute is one complete snapshot with its own as_of (microseconds; nudged past any snapshot that already
+    # has the same time), so current() can always tell snapshots apart. A backdated recompute stays historical.
+    taken = {m.as_of for m in store.records(actor, "mastery", student_id)}
+    as_of = now.isoformat(timespec="microseconds")
+    while as_of in taken:
+        now += timedelta(microseconds=1)
+        as_of = now.isoformat(timespec="microseconds")
+    stamp = now.strftime("%Y%m%dT%H%M%S%f") + "-" + uuid.uuid4().hex[:8]
     recs = [M.MasteryEstimate(id=f"{student_id}:{s['node']}:{stamp}", school_id=st.school_id, student_id=student_id,
                               node_id=s["node"], model=s["model"], estimate=s["estimate"], lower=s["lower"], upper=s["upper"],
                               evidence_count=len(s["evidence"]), weighted_marks=s["weighted_marks"], level=s["level"],
                               misconceptions=s["misconceptions"], explanation=s["explanation"], evidence=tuple(x["evidence"] for x in s["evidence"]),
-                              as_of=now.isoformat(timespec="seconds"))
+                              as_of=as_of)
             for s in summaries]
     if recs:
         store.add_records(actor, "mastery", recs)
@@ -57,9 +64,11 @@ def recompute(store: Store, actor: Actor, student_id: str, now: datetime | None 
 
 
 def current(store: Store, actor: Actor, student_id: str):
-    """Latest estimate per node."""
-    latest = {}
-    for m in store.records(actor, "mastery", student_id):
-        if m.node_id not in latest or m.as_of >= latest[m.node_id].as_of:
-            latest[m.node_id] = m
-    return latest
+    """The latest complete snapshot, per node. A node that has no evidence in the latest recompute is not carried over
+    from an older snapshot, and two recomputes in the same second can no longer mix (records were ordered by a
+    second-resolution time and a random id)."""
+    recs = store.records(actor, "mastery", student_id)
+    if not recs:
+        return {}
+    last = max(m.as_of for m in recs)
+    return {m.node_id: m for m in recs if m.as_of == last}

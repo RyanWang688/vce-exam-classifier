@@ -161,7 +161,23 @@ def solve_stem(text: str):
         if sp.simplify(sp.integrate(dens, (var, lo, hi)) - 1) != 0:
             raise Unsupported("density does not integrate to 1")
         return sp.integrate(var * dens, (var, lo, hi)), "E(X) = integral of x f(x)"
-    m = re.search(r"\bFind \$([^$]+)\$\.", text)
+    m = re.search(r"starts with \$([a-z])_(\d+)\s*=\s*([^$]+)\$ and satisfies \$\1_\(n\s*\+\s*1\)\s*=\s*([^$]+)\$\. "
+                  r"Find \$\1_(\d+)\$", text)
+    if m:
+        name, start, target = m.group(1), int(m.group(2)), int(m.group(5))
+        rule = to_sympy(re.sub(rf"(?<![A-Za-z]){name}_n(?![A-Za-z0-9])", "U", m.group(4)))
+        if target < start or target - start > 50 or rule.free_symbols - {sp.Symbol("U")}:
+            raise Unsupported("recurrence outside the supported form")
+        u = _v(m.group(3))
+        for _ in range(target - start):
+            u = sp.nsimplify(rule.subs(sp.Symbol("U"), u))
+        return u, "iterate the first-order recurrence"
+    m = re.search(r"\b(Two|Three|Four|Five|\d+) independent \w+ each \w+ with probability \$([^$]+)\$\. [^.]*?\bonly when "
+                  r"(?:both|all|every one) \w+, and always then\.", text)
+    if m:  # 'only when all ..., and always then': the event is exactly the intersection of n independent events
+        n = {"two": 2, "three": 3, "four": 4, "five": 5}.get(m.group(1).lower()) or int(m.group(1))
+        return _v(m.group(2)) ** n, "product of independent probabilities"
+    m = re.search(r"\bFind \$([^$]+)\$\.", text) or re.search(r"\bthe value of \$([^$]+)\$ is\s*$", text.strip())
     if m and env:
         e = sp.nsimplify(sp.simplify(to_sympy(m.group(1), env).doit()))
         if e.free_symbols:

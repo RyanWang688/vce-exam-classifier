@@ -104,3 +104,22 @@ class Reports(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MasterySnapshots(unittest.TestCase):
+    """Regression (live acceptance, seed 410): two recomputes in the same second mixed old and new node estimates,
+    because records were ordered by a second-resolution time and a random id."""
+
+    setUp, tearDown, _graded_quiz = Reports.setUp, Reports.tearDown, Reports._graded_quiz
+
+    def test_current_is_the_latest_complete_snapshot(self):
+        self._graded_quiz()
+        first = mastery_service.recompute(self.s, SYS, "v1", now=NOW)
+        self.s.add_records(SYS, "marking_evidence", [M.MarkingEvidence(
+            id="extra", school_id="s1", submission_id="sub1", part_id=ev.part_id, awarded=0, available=2,
+            method="symbolic_equivalence") for ev in self.s.records(SYS, "marking_evidence", "v1")[:1]])
+        second = mastery_service.recompute(self.s, SYS, "v1", now=NOW)  # same instant
+        cur = mastery_service.current(self.s, SYS, "v1")
+        self.assertEqual({n: m.estimate for n, m in cur.items()}, {x["node"]: x["estimate"] for x in second})
+        self.assertNotEqual(sorted(x["estimate"] for x in first), sorted(x["estimate"] for x in second))
+        self.assertEqual(len({m.as_of for m in self.s.records(SYS, "mastery", "v1")}), 2)
