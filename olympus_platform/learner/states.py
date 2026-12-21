@@ -41,7 +41,7 @@ def part_state(e: M.MarkingEvidence | None) -> dict:
 
 # what a teacher needs to decide a pending mark (teacher-only: the status view is not served to students)
 REVIEW_NOTES = ("read_from_sentence", "alternative_reading", "listed_values_matched", "unit_removed", "first_inconsistent_step", "method_evidence",
-                "matches_stated_value", "choice")
+                "matches_stated_value", "choice", "choice_from_value", "named_values")
 
 
 def submission_states(questions: list[M.Question], evidence: list[M.MarkingEvidence]) -> dict:

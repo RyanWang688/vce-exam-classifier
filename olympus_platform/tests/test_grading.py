@@ -508,8 +508,8 @@ class StudentTyping(unittest.TestCase):
 
     def test_correct_forms_that_were_marked_zero(self):
         for key, final in (("0<x<5", "(0, 5)"), ("-11/6, 9/2, -26/3", "-11/6 m, 9/2 m, -26/3 m"),
-                           ("-11/6, 9/2, -26/3", "-1.833 m, 4.5 m, -8.667 m"), ("-11/6, 9/2, -11/6", "-1 5/6, 4.5, -1 5/6"),
-                           ("k in {-1, 1}", "k = ±1"), ("C-(t-4)^2/2", "E = C − ½(t−4)²"), ("k=-3/76", "k = -0.039 (3 dp)"),
+                           ("-11/6, 9/2, -11/6", "-1 5/6, 4.5, -1 5/6"),
+                           ("k in {-1, 1}", "k = ±1"), ("C-(t-4)^2/2", "E = C − ½(t−4)²"),
                            ("t=1, 4", "t=1 s and t=4 s"), ("A=-1, B=1/3", "A=-1 and B=⅓")):
             self.assertEqual(self._grade(key, final)[0], 1, final)
         for key, final in (("t=8", "8am"), ("t=8/2", "t=4, rate = pi/4")):
@@ -526,7 +526,14 @@ class StudentTyping(unittest.TestCase):
         self.assertEqual(self._grade("27/7", "3.9")[0], 0)  # no precision asked: one place is too coarse for 3.857...
         self.assertEqual(self._grade("9/2", "4.5")[0], 1)  # one place that is exact
         self.assertEqual(self._grade("32/65", "0.5")[0], 0)
-        self.assertEqual(self._grade("32/65", "0.49")[0], 1)
+        # 'Give exact values unless an approximation is requested': a rounding is not the exact value
+        self.assertEqual(self._grade("32/65", "0.49")[0], 0)
+        self.assertEqual(self._grade("k=-3/76", "k = -0.039 (3 dp)")[0], 0)
+        self.assertEqual(self._grade("-11/6, 9/2, -26/3", "-1.833 m, 4.5 m, -8.667 m")[0], 0)
+        self.assertEqual(self._grade("32/65", "0.49", "Find the probability, correct to two decimal places.")[0], 1)
+        self.assertEqual(self._grade("1/4", "0.25")[0], 1)  # a decimal that is the exact value
+        self.assertEqual(self._grade("t=15 (1/4)^(1/3)", "t = 15*(0.25)^(1/3)")[0], 1)
+        self.assertEqual(self._grade("t=15 (1/4)^(1/3)", "t ≈ 9.45")[0], 0)
         self.assertEqual(self._grade("1561/5", "312", "Give the answer to the nearest whole number.")[0], 1)
 
 

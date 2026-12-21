@@ -238,12 +238,38 @@ _UNIT_RE = re.compile(r"(?<![A-Za-z])(" + "|".join(sorted(map(re.escape, _UNIT_C
                       re.IGNORECASE)
 
 
+_TIME_UNITS = {"s", "min", "h", "day", "week", "year"}
+APPROX_REQUEST = re.compile(r"decimal|significant figure|nearest|correct to|approximat|estimate|\bround", re.IGNORECASE)
+
+
+def _exactly_equal(student, kans, raw: str | None = None) -> bool:
+    """A decimal that is the key's exact value ('0.25' for 1/4, '4.5' for 9/2, '15*(0.25)^(1/3)'), not a rounding
+    of it. The decimals are read as the fractions they write, and the result must equal the key exactly."""
+    if raw:
+        frac = re.sub(r"(?<![\d.])(\d+)\.(\d+)(?![\d.])", lambda m: f"({int(m.group(1) + m.group(2))}/{10 ** len(m.group(2))})", raw)
+        if frac != raw:
+            a = parse_answer(frac)
+            return a is not None and a.decimals is None and bool(_safe_equiv(a, kans))
+    def rat(v):
+        return v.xreplace({f: sp.Rational(str(f)) for f in v.atoms(sp.Float)})
+    try:
+        if student.kind == "expr":
+            return kans.kind == "expr" and bool(sp.simplify(rat(student.value) - kans.value) == 0)
+        if student.kind in ("set", "tuple") and isinstance(student.value, tuple):
+            return bool(equivalent(Answer(student.kind, tuple(rat(v) for v in student.value), None), kans))
+    except (TypeError, ValueError, AttributeError, sp.SympifyError):
+        return False
+    return False
+
+
 def _unit_mismatch(answer: str | None, question_text: str) -> str | None:
     """A unit written after a value that the question never uses, when the question does name units."""
     stated = {_UNIT_CANON[m.group(1).lower()] for m in re.finditer(r"(?<=[\d)])\s*" + _UNIT_RE.pattern, answer or "", re.IGNORECASE)}
     # in the question only whole words count: a single letter there is usually a variable
     named = {_UNIT_CANON[m.group(1).lower()] for m in _UNIT_RE.finditer(question_text or "") if len(m.group(1)) > 1}
     odd = sorted(stated - named)
+    if stated and re.match(r"^\s*[tT]\s*=(?!=)", answer or "") and stated - _TIME_UNITS:
+        return ", ".join(sorted(stated - _TIME_UNITS))  # 't = 3 metres': a time given in another unit
     return ", ".join(odd) if stated and named and odd else None
 
 
@@ -518,7 +544,9 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         return 0, "abstained", detail, diags
 
     correct = equivalent(student, kans)
-    if correct and ordered_part(part) and student.kind == "set" and kans.kind == "set":
+    repeats = kans.kind == "set" and len({str(v) for v in kans.value}) < len(kans.value)
+    if correct and (ordered_part(part) or repeats) and student.kind == "set" and kans.kind == "set":
+        # a key that repeats a value ('-4/3, 4/3, -4/3') is a sequence, not a set
         # "successive displacements", "in order": the same values in another order are not the answer
         correct = len(student.value) == len(kans.value) and all(
             _safe_equiv(Answer("expr", a, student.decimals), Answer("expr", b)) for a, b in zip(student.value, kans.value, strict=True))
@@ -539,6 +567,13 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
                       f"place(s); the question asks for {places}.", "confidence": "high", "nodes": nodes})
         correct = False
     exact_needed = bool(re.search(r"\bexact", part.text, re.IGNORECASE))
+    if correct and places is None and student.decimals is not None and not exact_needed \
+            and not APPROX_REQUEST.search(f"{part.text} {question.context_text}") \
+            and not _exactly_equal(student, kans, detail.get("read_from_sentence") or resp.final_answer):
+        # the paper's rule: 'Give exact values unless an approximation is requested'. '0.4' for 32/81 is a rounding
+        diags.append({"category": "exact_answer_required", "explanation": "Exact values are required unless an "
+                      "approximation is asked for; a rounded decimal was given.", "confidence": "high", "nodes": nodes})
+        correct = False
     if correct and exact_needed and student.decimals is not None:
         diags.append({"category": "exact_answer_required", "explanation": "An exact value was required; a decimal was given.",
                       "confidence": "high", "nodes": nodes})
@@ -603,7 +638,7 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
             detail["reason"] = "show-that needs working"
             return 0, "rubric_step", detail, diags
         awarded = part.marks
-        if part.marks > 1 and MULTI_REQUEST.search(part.text):
+        if part.marks > 1 and (MULTI_REQUEST.search(part.text) or multi_demand(part.text)) and not detail.get("named_values"):
             awarded = part.marks - 1
             detail["review"] = "prompt asks for more than the checked result; remaining mark is the teacher's"
         if part.marks > 1 and (WORKING_REQUIRED.search(part.text) or part.marks >= 3) and not hits:
