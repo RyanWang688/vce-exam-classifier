@@ -196,6 +196,19 @@ NON_ANSWER = re.compile(r"^\s*(?:|-+|\?+|n/?a|none|skip(?:ped)?|i\s*(?:do\s*not|
                         re.IGNORECASE)
 
 
+MC_CHOICE = re.compile(r"^\s*(?:option\s*)?\(?\s*([A-Za-z])\s*[).:]?\s*$", re.IGNORECASE)
+
+
+def mc_choice(raw: str | None, n_options: int = 0) -> str | None:
+    """'b', '(B)', 'B.', 'B)', 'option b' -> 'B'. Anything else ('B or C', 'Z' when there are five options) is not
+    one option label: None."""
+    m = MC_CHOICE.match(raw or "")
+    if not m:
+        return None
+    letter = m.group(1).upper()
+    return letter if ord(letter) - ord("A") < (n_options or 5) else None
+
+
 def attempted(question: M.Question, resp: M.PartResponse | None) -> bool:
     """A blank or explicit non-answer is 'not attempted' (no evidence), never 'cannot auto-grade'."""
     if resp is None:
@@ -219,9 +232,12 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
             why = ("the independent solver chose a different option" if question.mc_key_status == "disputed"
                    else "the key could not be checked independently")
             return 0, "abstained", {**detail, "reason": f"key not trusted: {why}", "choice": resp.choice}, diags
-        if resp.choice.strip().upper() == question.mc_key:
+        choice = mc_choice(resp.choice, len(question.options))
+        if choice is None:
+            return 0, "abstained", {**detail, "reason": "the choice is not one option label", "choice": resp.choice}, diags
+        if choice == question.mc_key:
             return part.marks, "exact_match", {**detail, "choice": resp.choice}, diags
-        note = question.distractors.get(resp.choice.strip().upper(), "")
+        note = question.distractors.get(choice, "")
         diags.append({"category": _distractor_category(note), "explanation": note or "Chose a distractor.",
                       "confidence": "medium" if note else "low", "nodes": nodes})
         return 0, "exact_match", {**detail, "choice": resp.choice, "key": question.mc_key}, diags

@@ -401,3 +401,13 @@ class IntervalNotation(unittest.TestCase):
         self.assertTrue(equivalent(parse_answer("(-oo, log(3)]"), parse_answer("x<=ln(3)")))
         self.assertEqual(parse_answer("(1, 2)").kind, "set")  # a bare (a, b) stays ambiguous
         self.assertIsNone(parse_answer("(1, 2) + (3, 4)"))
+
+
+class ChoiceLabels(unittest.TestCase):
+    def test_decorated_labels_read_and_others_are_not_marked(self):
+        from olympus_platform.grading.grader import mc_choice
+        for raw in ["b", "B", " (B) ", "B.", "b)", "option B", "B:"]:
+            self.assertEqual(mc_choice(raw, 5), "B", raw)
+        for raw in ["B or C", "BC", "F", "", "2", "option"]:
+            self.assertIsNone(mc_choice(raw, 5), raw)
+        self.assertIsNone(mc_choice("E", 4))
