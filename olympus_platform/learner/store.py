@@ -393,6 +393,38 @@ class Store:
         out = [M.Assessment.model_validate_json(r["body"]) for r in rows]
         return [a for a in out if a.status in statuses and (kinds is None or a.kind in kinds)]
 
+    # ---- schedules -----------------------------------------------------------------------
+    def add_schedule(self, actor: Actor, entries):
+        self._need(actor, "teacher")
+        with closing(self._tx()) as db:
+            for e in entries:
+                self._same_school(actor, e.school_id)
+                if e.teacher_id != actor.user_id:
+                    raise AccessDenied("teachers schedule only for themselves")
+                for sid in e.student_ids:
+                    st, _ = self._get(db, "student", sid)
+                    self._can_see_student(actor, st)
+                self._put(db, actor, "schedule", e, status=e.status)
+            db.execute("commit")
+
+    def schedules(self, actor: Actor, status: str | None = None):
+        with closing(self._db()) as db:
+            rows = db.execute("select body from records where kind='schedule' and school_id=? order by id", (actor.school_id,)).fetchall()
+        out = [M.ScheduleEntry.model_validate_json(r["body"]) for r in rows]
+        if actor.role == "teacher":
+            out = [e for e in out if e.teacher_id == actor.user_id]
+        elif actor.role not in ("system", "school_admin"):
+            raise AccessDenied("schedules are staff-only")
+        return [e for e in out if status is None or e.status == status]
+
+    def update_schedule(self, actor: Actor, entry):
+        self._need(actor, "system", "teacher")
+        with closing(self._tx()) as db:
+            old, _ = self._get(db, "schedule", entry.id)
+            self._same_school(actor, old.school_id)
+            self._put(db, actor, "schedule", entry, status=entry.status, action="update")
+            db.execute("commit")
+
     def submission_internal(self, submission_id: str) -> M.StudentSubmission:
         """For the grading engine only."""
         with closing(self._db()) as db:

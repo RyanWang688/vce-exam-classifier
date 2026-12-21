@@ -38,15 +38,17 @@ def _area(node: str, known: dict[str, str]) -> str:
     return known.get(node) or node.rsplit(".", 1)[0]
 
 
-def adaptive_quizzes(store: Store, teacher: Actor, quiz_id: str, student_ids, *, common_marks=6, personal_marks=10, seed=None):
-    if teacher.role != "teacher":
-        raise PermissionError("a teacher builds quizzes")
+def adaptive_quizzes(store: Store, teacher: Actor, quiz_id: str, student_ids, *, common_marks=6, personal_marks=10, seed=None,
+                     on_behalf_of: str | None = None):
+    """A teacher builds quizzes; the scheduler (system actor) drafts them on a teacher's behalf."""
+    if teacher.role not in ("teacher", "system") or (teacher.role == "system" and not on_behalf_of):
+        raise PermissionError("a teacher builds quizzes (system only on a teacher's behalf)")
     per = {}
     for sid in student_ids:
         store.student(teacher, sid)
         per[sid] = {n: {"estimate": m.estimate, "level": m.level} for n, m in mastery.current(store, teacher, sid).items()}
     seen_by = {sid: seen(store, teacher, sid) for sid in student_ids}
-    built = assemble.build_quizzes(quiz_id=quiz_id, school_id=teacher.school_id, created_by=teacher.user_id,
+    built = assemble.build_quizzes(quiz_id=quiz_id, school_id=teacher.school_id, created_by=on_behalf_of or teacher.user_id,
                                    bank=bank(store, teacher.school_id), per_student_mastery=per, seen=seen_by,
                                    common_marks=common_marks, personal_marks=personal_marks, seed=seed or quiz_id)
     out = []
@@ -58,13 +60,13 @@ def adaptive_quizzes(store: Store, teacher: Actor, quiz_id: str, student_ids, *,
     return out
 
 
-def diagnostic_quiz(store: Store, teacher: Actor, quiz_id: str, *, max_marks=16, seed=None):
-    if teacher.role != "teacher":
-        raise PermissionError("a teacher builds quizzes")
+def diagnostic_quiz(store: Store, teacher: Actor, quiz_id: str, *, max_marks=16, seed=None, on_behalf_of: str | None = None):
+    if teacher.role not in ("teacher", "system") or (teacher.role == "system" and not on_behalf_of):
+        raise PermissionError("a teacher builds quizzes (system only on a teacher's behalf)")
     known = node_area(store)
     b = bank(store, teacher.school_id)
     areas = {n: _area(n, known) for q in b for n in assemble.q_nodes(q)}
-    a, qs = assemble.build_diagnostic(quiz_id=quiz_id, school_id=teacher.school_id, created_by=teacher.user_id, bank=b,
+    a, qs = assemble.build_diagnostic(quiz_id=quiz_id, school_id=teacher.school_id, created_by=on_behalf_of or teacher.user_id, bank=b,
                                       node_area=areas, max_marks=max_marks, seed=seed or quiz_id)
     if qs:
         store.add_assessment(teacher, a, qs)

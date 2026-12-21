@@ -225,6 +225,20 @@ class LearningReport(Strict):
     created_at: str = Field(default_factory=now)
 
 
+class ScheduleEntry(Strict):
+    id: str
+    school_id: str
+    teacher_id: str
+    student_ids: tuple[str, ...]
+    kind: Literal["adaptive", "diagnostic"]
+    due: str  # ISO date the quiz should be ready for teacher review
+    common_marks: int = 6
+    personal_marks: int = 10
+    status: Literal["PLANNED", "DRAFTED", "CANCELLED"] = "PLANNED"
+    assessment_ids: tuple[str, ...] = ()
+    created_at: str = Field(default_factory=now)
+
+
 ENTITIES = {
     "student": StudentProfile,
     "curriculum_node": CurriculumNode,
@@ -236,4 +250,5 @@ ENTITIES = {
     "mastery": MasteryEstimate,
     "intervention": InterventionPlan,
     "report": LearningReport,
+    "schedule": ScheduleEntry,
 }
