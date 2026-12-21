@@ -19,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import re
 import secrets
 import sqlite3
 from contextlib import closing
@@ -61,6 +62,19 @@ MIGRATIONS = [
 ]
 
 # Marking material, and labels that would hint at the method (topic/operator path, skills, nodes).
+def answer_format(kind: str, text: str) -> str:
+    """How to type the final answer so the grader can read it (shown to students; reveals nothing about the key)."""
+    if kind == "multiple_choice":
+        return "Choose exactly one option letter (A to E). More than one option scores zero."
+    tips = ["Final answer box: the value or expression only, e.g. 't = 3', '2/5' or '(1, 4]'.",
+            "Put reasons, checks and other values in your working, one step per line."]
+    if re.search(r"\b(?:and|each|both)\b", text or "", re.IGNORECASE):
+        tips.append("If several things are asked, give each as name = value, separated by ';'.")
+    if not re.search(r"decimal place|significant figure|nearest", text or "", re.IGNORECASE):
+        tips.append("Give exact values (fractions, surds, pi, e, ln) unless the part asks for decimals.")
+    return " ".join(tips)
+
+
 STUDENT_HIDDEN_PART_FIELDS = ("rubric", "solution", "verification", "answer_keys", "curriculum_nodes", "skills")
 STUDENT_HIDDEN_QUESTION_FIELDS = ("mc_key", "mc_key_status", "distractors", "curriculum_area", "difficulty_target", "origin")
 PRODUCTION = "HOLD"
@@ -435,6 +449,7 @@ class Store:
                 for p in d["parts"]:
                     for k in STUDENT_HIDDEN_PART_FIELDS:
                         p.pop(k, None)
+                    p["answer_format"] = answer_format(q.kind, p.get("text", ""))
             out.append(d)
         return a, out
 

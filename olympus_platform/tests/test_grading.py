@@ -740,3 +740,25 @@ class InTermsOfGivens(unittest.TestCase):
         self.assertEqual((aw, method), (0, "abstained"))
         aw, method, _d, _g = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="t = 4"))
         self.assertEqual(method, "symbolic_equivalence")  # a wrong number is still marked
+
+
+class AnswerFormatHint(unittest.TestCase):
+    def test_hint_reveals_nothing_and_matches_the_part(self):
+        from olympus_platform.learner.store import answer_format
+
+        self.assertIn("exactly one option", answer_format("multiple_choice", ""))
+        h = answer_format("short_answer", "Find the time and the rate.")
+        self.assertIn("name = value", h)
+        self.assertIn("exact values", h)
+        self.assertNotIn("exact values", answer_format("short_answer", "Give the answer correct to two decimal places."))
+
+
+class SeveralDemands(unittest.TestCase):
+    def test_keyed_value_among_several_goes_to_the_teacher(self):
+        keys = (M.AnswerKey(operation="x", answer="20/9", role="final", source="rubric", verified=True),)
+        part = M.QuestionPart(id="a:B1:d", question_id="a:B1", marks=3, curriculum_nodes=("N",), answer_keys=keys,
+                              text="Find the greatest attainable area and explain the loss.")
+        q = M.Question(id="a:B1", assessment_id="a", number="B1", kind="short_answer", context_text="", parts=(part,))
+        aw, method, det, dg = grade_part(q, part, M.PartResponse(part_id=part.id, final_answer="A_max = 20/9 cm^2; loss = (12sqrt(3) - 20)/9 cm^2"))
+        self.assertEqual((aw, method, det["pending_teacher_marks"], dg), (0, "abstained", 3, []))
+        self.assertEqual(det["reason"].split(";")[0], "the part asks for several things and the keyed value is among those given")

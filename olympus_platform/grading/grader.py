@@ -618,6 +618,12 @@ def grade_part(question: M.Question, part: M.QuestionPart, resp: M.PartResponse)
         awarded = min(len(hits), part.marks - 1)
         detail["pending_teacher_marks"] = part.marks - awarded
         return awarded, ("rubric_step" if awarded else "abstained"), detail, diags
+    if (multi_demand(part.text) and student.kind in ("tuple", "set") and kans.kind == "expr"
+            and any(_safe_equiv(Answer("expr", v, student.decimals), kans) for v in student.value)):
+        # 'A_max = 20/9; loss = ...' when the part asks for the area and the loss: the keyed value is among them
+        detail["reason"] = "the part asks for several things and the keyed value is among those given; the teacher checks the rest"
+        detail["pending_teacher_marks"] = part.marks - min(len(hits), part.marks - 1)
+        return min(len(hits), part.marks - 1), ("rubric_step" if hits else "abstained"), detail, diags
     if multi_demand(part.text) and not same_target(resp.final_answer, key.answer, student, kans) and (
             not (vals := rubric_values(part)) or any(_safe_equiv(student, v) for v in vals)):
         # The stated key is one of several things this part asks for (e.g. the time of a maximum when the maximum itself is
