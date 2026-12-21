@@ -86,7 +86,7 @@ class Import(Base):
         self.assertTrue(all(n.source_sha256 for n in self.db.curriculum("MM") if n.type == "content"))
 
     def test_migrations_idempotent(self):
-        self.assertEqual(Store(self.db.path).schema_version(), 1)
+        self.assertEqual(Store(self.db.path).schema_version(), 2)
 
 
 class Isolation(Base):

@@ -8,6 +8,7 @@ report states how much of its evidence is still machine-provisional.
 from __future__ import annotations
 
 import hashlib
+import uuid
 from collections import Counter, defaultdict
 from datetime import UTC, date, datetime, timedelta
 
@@ -175,7 +176,7 @@ def propose_interventions(store: Store, actor: Actor, student_id: str, max_nodes
             if cat in ACTIONS:
                 actions.append({"node": m.node_id, "type": "targeted_practice", "misconception": cat, "detail": ACTIONS[cat]})
         actions.append({"node": m.node_id, "type": "adaptive_quiz", "detail": "Include this node in the next personal block."})
-    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:8]
     plan = M.InterventionPlan(id=f"{student_id}:iv:{stamp}", school_id=st.school_id, student_id=student_id,
                               nodes=tuple(m.node_id for m in weak), actions=tuple(actions),
                               rationale="; ".join(f"{m.node_id}: {m.explanation}" for m in weak),

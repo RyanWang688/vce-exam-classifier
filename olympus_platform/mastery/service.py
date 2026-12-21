@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import uuid
 from datetime import UTC, datetime
 
 from olympus_platform.learner import models as M
@@ -42,7 +43,7 @@ def recompute(store: Store, actor: Actor, student_id: str, now: datetime | None 
     st = store.student(actor, student_id)
     now = now or datetime.now(UTC)
     summaries = [model.summarise(s) for s in model.accumulate(items_for(store, actor, student_id), now).values()]
-    stamp = now.strftime("%Y%m%dT%H%M%S")
+    stamp = now.strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:8]  # unique even for recomputes within one second
     recs = [M.MasteryEstimate(id=f"{student_id}:{s['node']}:{stamp}", school_id=st.school_id, student_id=student_id,
                               node_id=s["node"], model=s["model"], estimate=s["estimate"], lower=s["lower"], upper=s["upper"],
                               evidence_count=len(s["evidence"]), weighted_marks=s["weighted_marks"], level=s["level"],

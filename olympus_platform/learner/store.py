@@ -51,6 +51,13 @@ MIGRATIONS = [
     create trigger submissions_immutable before update on records when old.kind='submission'
         begin select raise(abort,'submissions are immutable'); end;
     """,
+    # 2: API tokens (hashed) and background jobs
+    """
+    create table tokens(sha256 text primary key, user_id text not null references users(id), issued_at text not null,
+        revoked integer not null default 0);
+    create table jobs(id text primary key, school_id text not null, kind text not null, status text not null,
+        request text not null, result text, created_by text not null, created_at text not null, updated_at text not null);
+    """,
 ]
 
 STUDENT_HIDDEN_PART_FIELDS = ("rubric", "solution", "verification", "answer_keys")
@@ -211,6 +218,55 @@ class Store:
         if not u:
             raise AccessDenied("unknown user")
         return Actor(u["id"], u["role"], u["school_id"], tuple(json.loads(u["class_ids"])), u["student_id"])
+
+    def issue_token(self, actor: Actor, user_id: str) -> str:
+        """Bearer token for a user; only its hash is stored. System or a school admin of the same school."""
+        self._need(actor, "system", "school_admin")
+        target = self.actor(user_id)
+        if actor.role != "system":
+            self._same_school(actor, target.school_id)
+        tok = secrets.token_urlsafe(32)
+        with closing(self._tx()) as db:
+            db.execute("insert into tokens values(?,?,?,0)", (hashlib.sha256(tok.encode()).hexdigest(), user_id, M.now()))
+            self._event(db, actor, "issue_token", "user", user_id, {})
+            db.execute("commit")
+        return tok
+
+    def actor_for_token(self, token: str) -> Actor:
+        with closing(self._db()) as db:
+            row = db.execute("select user_id from tokens where sha256=? and revoked=0",
+                             (hashlib.sha256(token.encode()).hexdigest(),)).fetchone()
+        if not row:
+            raise AccessDenied("invalid token")
+        return self.actor(row["user_id"])
+
+    # ---- jobs ----------------------------------------------------------------------------
+    def add_job(self, actor: Actor, job_id: str, kind: str, request: dict):
+        with closing(self._tx()) as db:
+            ts = M.now()
+            db.execute("insert into jobs values(?,?,?,?,?,?,?,?,?)",
+                       (job_id, actor.school_id, kind, "QUEUED", json.dumps(request), None, actor.user_id, ts, ts))
+            self._event(db, actor, "job_queued", kind, job_id, request)
+            db.execute("commit")
+
+    def update_job(self, job_id: str, status: str, result: dict | None = None):
+        with closing(self._tx()) as db:
+            db.execute("update jobs set status=?, result=?, updated_at=? where id=?",
+                       (status, json.dumps(result) if result is not None else None, M.now(), job_id))
+            db.execute("commit")
+
+    def job(self, actor: Actor, job_id: str) -> dict:
+        with closing(self._db()) as db:
+            row = db.execute("select * from jobs where id=?", (job_id,)).fetchone()
+        if not row:
+            raise KeyError(job_id)
+        self._same_school(actor, row["school_id"])
+        if actor.role == "student":
+            raise AccessDenied("jobs are staff-only")
+        d = dict(row)
+        d["request"] = json.loads(d["request"])
+        d["result"] = json.loads(d["result"]) if d["result"] else None
+        return d
 
     # ---- students ------------------------------------------------------------------------
     def add_student(self, actor: Actor, student: M.StudentProfile):
