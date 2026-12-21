@@ -334,9 +334,50 @@ marks now count as not_yet_graded.
 
 A fully hostile submission (65 parts, each with 80 working lines of 2000 characters) grades in 22 s.
 
+### 12. Method-mark probe (6e6fd8f, d6fc6bd, b1e29a5)
+
+**The probe.** For every written part worth 2 marks or more on four generated papers, Haiku saw the student view
+only and wrote three responses:
+
+- full correct working;
+- a slip near the end;
+- a wrong method.
+
+Seeds 460 and 500 were used to tune; seeds 470 and 490 were held out. The probe cost USD 0.171. Before the fixes,
+only 32 of 76 full correct responses earned full marks, and 20 scored zero. Defects found:
+
+- An unreadable final answer after creditable working lost its final mark silently. Every unread mark is now the
+  teacher's.
+- Sentence answers ("Smallest p = 4 - 2sqrt(2) ≈ 1.17 kW") were unreadable.
+  - `answer_head` now reads the value the sentence opens with.
+  - The marks are awarded only when the rest of the sentence states nothing more, apart from a consistent
+    approximation.
+  - Otherwise the teacher decides; a sentence is never marked wrong by this reading.
+- "1/4 (0.25)" was read as a product. An approximation note is now dropped when the exact value rounds to it;
+  otherwise the answer is unreadable.
+- "at t = 3" was read as a·t·t. Short English words now make an expression unreadable.
+- A list of named values was read as its last value, so a wrong u1' earned full marks.
+  - The value under the keyed name is graded.
+  - The other values must equal verified values of the part, or the teacher divides the marks.
+- An answer in terms of a quantity the question names ("t = T/4^(1/3)") goes to the teacher.
+- A keyed value given among several demanded values goes to the teacher.
+- Each part now has an answer-format hint in the student view. On the held-out seeds it moved full correct
+  responses from 33 to 40 full marks and from 41 to 33 teacher referrals.
+
+**Result.** Across 228 probe parts, no slip or wrong-method response earns full marks, except where the model's
+"wrong" answer equals the verified key. Every full correct response that is neither awarded nor left to the
+teacher is one where the model's own answer differs from the independently verified key.
+
+Notation probes now stand at:
+
+| Probe | Awarded | Correct marked zero | Wrong awarded |
+|---|---|---|---|
+| Tuned | 447/519 | 0 | 3 |
+| Held-out | 505/591 | 1 | 3 |
+
 ## Consequences
 
-- Every change has a regression test. The suite has 159 tests, and fast acceptance passes 38/38.
+- Every change has a regression test. The suite has 167 tests, and fast acceptance passes 38/38.
 - The key-mutation sweep and the MC mutation sweep still give 0 false agreements; the MC family sweep is 1200/1200.
 - Live acceptance passed 38/38 on fresh seeds 420, 430, 440, 450 and 460.
 - Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).
