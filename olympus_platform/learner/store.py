@@ -534,8 +534,10 @@ class Store:
         st = self.student(actor, sub.student_id)
         if actor.role == "student" and actor.student_id != sub.student_id:
             raise AccessDenied("students submit only for themselves")
-        if actor.role not in ("student", "system"):
-            raise AccessDenied("only the student (or the virtual-student system actor) submits")
+        if actor.role == "teacher" and sub.channel != "upload":
+            raise AccessDenied("a teacher submits only scanned paper work (channel upload) for a student they teach")
+        if actor.role not in ("student", "system", "teacher"):
+            raise AccessDenied("only the student, the virtual-student system actor, or a teacher with paper scans submits")
         if actor.role == "system" and st.labels.get("kind") != "virtual":
             raise AccessDenied("system actor submits only for virtual students")
         with closing(self._tx()) as db:
@@ -552,6 +554,65 @@ class Store:
                     raise Rejected("supersedes another student's or assessment's submission")
             self._put(db, actor, "submission", sub, student_id=sub.student_id, assessment_id=sub.assessment_id)
             db.execute("commit")
+
+    # ---- handwritten uploads ---------------------------------------------------------------
+    def blob_dir(self) -> Path:
+        d = Path(self.path).with_suffix(".blobs")
+        d.mkdir(exist_ok=True)
+        return d
+
+    def put_blob(self, data: bytes) -> str:
+        sha = hashlib.sha256(data).hexdigest()
+        f = self.blob_dir() / sha
+        if not f.exists():
+            f.write_bytes(data)
+        return sha
+
+    def blob(self, actor: Actor, upload_id: str, page: int) -> tuple[bytes, str]:
+        up = self.upload(actor, upload_id)
+        pg = next((p for p in up.pages if p["page"] == page), None)
+        if pg is None:
+            raise KeyError(f"page {page}")
+        return (self.blob_dir() / pg["sha256"]).read_bytes(), pg["media_type"]
+
+    def add_upload(self, actor: Actor, up: M.HandwrittenUpload):
+        st = self.student(actor, up.student_id)
+        if actor.role == "student" and actor.student_id != up.student_id:
+            raise AccessDenied("students upload only their own work")
+        if actor.role == "system" and st.labels.get("kind") != "virtual":
+            raise AccessDenied("system actor uploads only for virtual students")
+        if actor.role not in ("student", "teacher", "system"):
+            raise AccessDenied("uploads come from the student, their teacher or the virtual-student system")
+        with closing(self._tx()) as db:
+            if not db.execute("select 1 from assignments where assessment_id=? and student_id=?",
+                              (up.assessment_id, up.student_id)).fetchone():
+                raise Rejected("assessment not assigned to this student")
+            self._put(db, actor, "upload", up, student_id=up.student_id, assessment_id=up.assessment_id, status=up.status)
+            db.execute("commit")
+
+    def update_upload(self, actor: Actor, up: M.HandwrittenUpload, note: str = ""):
+        """Engine (system) or teacher updates; the previous transcription is kept in history."""
+        self._need(actor, "system", "teacher")
+        with closing(self._tx()) as db:
+            old, row = self._get(db, "upload", up.id)
+            st, _ = self._get(db, "student", row["student_id"])
+            self._can_see_student(actor, st)
+            if old.transcription and [t.model_dump() for t in old.transcription] != [t.model_dump() for t in up.transcription]:
+                up = up.model_copy(update={"history": (*old.history, {"at": M.now(), "by": actor.user_id, "role": actor.role,
+                                                                     "note": note, "transcription": [t.model_dump(mode="json") for t in old.transcription]})})
+            self._put(db, actor, "upload", up, student_id=row["student_id"], status=up.status, action="update")
+            db.execute("commit")
+        return up
+
+    def upload(self, actor: Actor, upload_id: str) -> M.HandwrittenUpload:
+        with closing(self._db()) as db:
+            up, row = self._get(db, "upload", upload_id)
+            st, _ = self._get(db, "student", row["student_id"])
+        self._same_school(actor, up.school_id)
+        self._can_see_student(actor, st)
+        if actor.role == "student" and actor.student_id != up.student_id:
+            raise AccessDenied("not your upload")
+        return up
 
     def add_records(self, actor: Actor, kind: str, recs):
         """Marking evidence, diagnoses, mastery estimates, interventions, reports (engine or teacher)."""

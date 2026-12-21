@@ -47,6 +47,10 @@ ROUTES: dict[str, Route] = {
     "error_diagnosis": Route("anthropic", "claude-haiku-5-5", "medium", 4000),
     "feedback_draft": Route("anthropic", "claude-haiku-5-5", "low", 3000),
     "task_tagging": Route("anthropic", "claude-haiku-5-5", "low", 4000),
+    # synthetic learners for acceptance runs only (never real students)
+    "student_simulation": Route("anthropic", "claude-haiku-5-5", "medium", 12000),
+    # reference marking of simulated work for acceptance (a model reference, not a human one)
+    "reference_marking": Route("anthropic", "claude-opus-5-5", "medium", 12000),
 }
 
 

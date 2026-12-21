@@ -248,6 +248,41 @@ class ScheduleEntry(Strict):
     created_at: str = Field(default_factory=now)
 
 
+class TranscribedLine(Strict):
+    text: str = Field("", max_length=MAX_ANSWER_CHARS)
+    confidence: float = 0.0
+    crossed_out: bool = False
+    page: int = 0
+    region: tuple[float, float, float, float] | None = None  # x0, y0, x1, y1 as fractions of the page
+
+
+class PartTranscription(Strict):
+    part_id: str
+    lines: tuple[TranscribedLine, ...] = ()
+    final_answer: str = Field("", max_length=MAX_ANSWER_CHARS)
+    final_confidence: float = 0.0
+    illegible: bool = False
+    blank: bool = False
+    source: Literal["machine", "teacher"] = "machine"
+
+
+class HandwrittenUpload(Strict):
+    """Original pages of a paper answer, what the reader saw on them, and every teacher correction (versions kept)."""
+    id: str
+    school_id: str
+    student_id: str
+    assessment_id: str
+    pages: tuple[dict, ...]  # {sha256, media_type, bytes, page}
+    status: Literal["RECEIVED", "TRANSCRIBED", "TEACHER_CORRECTED", "GRADED", "FAILED"] = "RECEIVED"
+    transcription: tuple[PartTranscription, ...] = ()
+    unmatched: tuple[dict, ...] = ()  # writing the reader could not link to a part (shown to the teacher)
+    reader: dict = Field(default_factory=dict)  # model, prompt version, ledger ids, seconds
+    submission_id: str | None = None
+    history: tuple[dict, ...] = ()  # earlier transcriptions with who changed them and why
+    synthetic: bool = False  # simulated handwriting used for system acceptance, never real student work
+    created_at: str = Field(default_factory=now)
+
+
 ENTITIES = {
     "student": StudentProfile,
     "curriculum_node": CurriculumNode,
@@ -260,4 +295,5 @@ ENTITIES = {
     "intervention": InterventionPlan,
     "report": LearningReport,
     "schedule": ScheduleEntry,
+    "upload": HandwrittenUpload,
 }

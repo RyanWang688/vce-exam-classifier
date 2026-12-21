@@ -42,6 +42,8 @@ re-skin a familiar textbook template. Every question must sit inside the current
 Mathematical Methods Units 3&4 and match the requested technology condition, marks and difficulty.
 
 Return ONE JSON object in the required schema.
+- In every SymPy field use only SymPy syntax and the helpers max, min, round, sorted (no list comprehensions,
+  no lambda, no strings). Do not name a definition after a SymPy function or constant (E, N, S, I, pi are taken).
 - `definitions`: the hidden mathematical objects (SymPy syntax, e.g. "3*exp(-x/2)+1"), each with its variable
   ("" for a constant). Use only SymPy functions such as exp, log, sin, cos, tan, sqrt, Piecewise, Rational, pi.
 - `assertions`: SymPy claims that must hold for the question to be well posed, e.g.
@@ -58,6 +60,10 @@ Return ONE JSON object in the required schema.
 - Multiple choice: kind "multiple_choice", exactly five options A–E in `options` (Typst text), a single correct
   option letter, one part (label "a", marks 1) whose answer_sympy is the correct value, and one designed
   misconception per distractor.
+- Each part asks for exactly ONE result (one value, expression, interval, set, equation or coordinate pair). If a VCE
+  part would ask for two things (e.g. a rule and its domain), make them two parts.
+- Every part that builds on an earlier part must restate what it uses (e.g. "For the value of k found in part a, ...")
+  and list that part in depends_on.
 - All information a student needs must be in the text; any figure is supportive (it is drawn from your definitions).
 - Contexts must be realistic and internally consistent: units, ranges, probabilities in [0, 1], times positive.
 - Technology-free questions must have hand-workable numbers.
@@ -156,6 +162,14 @@ def close_decimal(a, b, places: int = 4) -> bool:
         return False
 
 
+def places_of(*texts: str) -> int | None:
+    """Fewest decimal places written in any of the texts (a rounded answer is compared at its own precision)."""
+    import re
+
+    found = [len(m) for t in texts for m in re.findall(r"\d\.(\d+)", t or "")]
+    return min(found) if found else None
+
+
 # --------------------------------------------------------------------------------------- verification
 def verify(item: dict, slot: Slot) -> dict:
     """Author-side mathematical verification. Returns {'ok': bool, 'findings': [...], 'parts': {label: status}}."""
@@ -199,11 +213,16 @@ def verify(item: dict, slot: Slot) -> dict:
         disp = parse_answer(p["answer_display"])
         if disp is None:
             findings.append(f"({lab}) the grader cannot read answer_display {p['answer_display']!r}")
+        elif disp.kind == "expr" and getattr(ans, "is_number", False) and getattr(disp.value, "is_number", False):
+            pl = places_of(p["answer_display"])
+            if not (same_math(disp.value, ans) or (pl is not None and close_decimal(disp.value, ans, pl))):
+                findings.append(f"({lab}) answer_display {p['answer_display']!r} is not the value of answer_sympy {str(ans)[:40]}")
         status = "unchecked"
         if p["check"].strip():
             try:
                 chk = SM.evaluate(p["check"], names)
-                if same_math(chk, ans) or close_decimal(chk, ans, 4) and any(ch in p["answer_sympy"] for ch in "."):
+                pl = places_of(p["answer_sympy"])
+                if same_math(chk, ans) or (pl is not None and close_decimal(chk, ans, pl)):
                     status = "cas_verified"
                 else:
                     status = "failed"
@@ -211,6 +230,16 @@ def verify(item: dict, slot: Slot) -> dict:
             except Exception as e:  # noqa: BLE001
                 findings.append(f"({lab}) check unreadable: {p['check'][:60]} ({type(e).__name__})")
         parts[lab] = status
+    try:
+        from olympus_platform.authoring.render import figure_svg, typesets
+
+        err = typesets(item)
+        if err:
+            findings.append(f"the question text does not typeset in Typst: {err}")
+        if (item.get("figure") or {}).get("show") and figure_svg(item) is None:
+            findings.append("figure.show is true but no listed function can be drawn over the given ranges")
+    except Exception as e:  # noqa: BLE001
+        findings.append(f"typesetting check failed: {type(e).__name__}: {str(e)[:120]}")
     if item["kind"] == "multiple_choice":
         opts = item.get("options", [])
         if len(opts) != 5 or len(set(opts)) != 5:
@@ -232,7 +261,11 @@ may enter an examination. Judge strictly against the current VCAA Study Design a
 Check: curriculum scope; technology condition; mathematical soundness of the question, answers, worked solutions and
 rubric; realism and consistency of context, units and conditions; ambiguity; whether the student text leaks an answer;
 for multiple choice whether exactly one option is correct; difficulty (1 = routine recall, 5 = hardest discriminating
-VCE task); realistic minutes for a well-prepared student; teaching value. `accept` only if it could be printed as is."""
+VCE task); realistic minutes for a well-prepared student; teaching value. `accept` only if it could be printed as is.
+Notation: mathematics is written in Typst math syntax inside $...$ (e.g. $frac(2, 3)$, $e^(-x/2)$, $log_e (x)$,
+$integral_0^2 f(x) dif x$, $RR$); it is typeset correctly by the publishing system. Do NOT ask for LaTeX and do not
+treat Typst notation as an error. Rubric wording that is clear to a VCE marker is acceptable; only request changes
+that affect correctness, fairness, clarity to students, curriculum fit or marking reliability."""
 
 
 def solve(gw, item: dict, school_id: str, route=None) -> dict:
@@ -264,7 +297,8 @@ def compare_solution(item: dict, sol: dict, verification: dict) -> dict:
         try:
             mine = SM.evaluate(p["answer_sympy"], names)
             theirs = SM.evaluate(g["answer_sympy"], {})
-            ok = same_math(mine, theirs) or ("." in p["answer_sympy"] + g["answer_sympy"] and close_decimal(mine, theirs, 3))
+            pl = places_of(p["answer_sympy"], g["answer_sympy"])
+            ok = same_math(mine, theirs) or (pl is not None and close_decimal(mine, theirs, pl))
         except Exception as e:  # noqa: BLE001
             ok = False
             g = {**g, "note": f"unreadable: {type(e).__name__}"}
@@ -312,7 +346,7 @@ def produce(gw, slot: Slot, nodes_text: dict, out_dir: Path, school_id: str = "o
         except (SchemaError, Exception) as e:  # noqa: BLE001 - a failed call is a recorded failed attempt
             rec.update(status="AUTHOR_FAILED", error=f"{type(e).__name__}: {str(e)[:200]}", cost=round(cost, 5))
             _append(log, rec)
-            feedback, previous = [f"the reply could not be used: {str(e)[:200]}"], previous
+            feedback = [f"the reply could not be used: {str(e)[:200]}"]
             continue
         ver = verify(item, slot)
         rec["verification"] = ver

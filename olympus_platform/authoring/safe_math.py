@@ -11,7 +11,8 @@ import re
 import sympy as sp
 from sympy.parsing.sympy_parser import (
     convert_xor,
-    implicit_multiplication_application,
+    implicit_application,
+    implicit_multiplication,
     parse_expr,
     standard_transformations,
 )
@@ -55,7 +56,27 @@ def _norm_prob():
 
 _SAFE = {k: v for k, v in SAFE.items() if v is not None}
 _SAFE.update(_norm_prob())
-TRANSFORMS = standard_transformations + (implicit_multiplication_application, convert_xor)
+# no split_symbols: a multi-letter name such as "area" or "framef" stays one name
+TRANSFORMS = standard_transformations + (implicit_multiplication, implicit_application, convert_xor)
+
+
+def _num(v):
+    return float(sp.N(v)) if isinstance(v, sp.Basic) else v
+
+
+def _round(v, nd=0):
+    return sp.Float(round(_num(v), int(nd)), 15)
+
+
+SAFE_BUILTINS = {"max": lambda *a: max(*a, key=_num) if len(a) > 1 else max(a[0], key=_num),
+                 "min": lambda *a: min(*a, key=_num) if len(a) > 1 else min(a[0], key=_num),
+                 "round": _round, "sorted": lambda xs: sorted(xs, key=_num), "len": len, "sum": lambda xs: sp.Add(*xs),
+                 "list": list, "set": lambda xs: sp.FiniteSet(*xs)}
+# names an item may not redefine: the functions and constants the checks themselves rely on
+PROTECTED = {"diff", "integrate", "limit", "solve", "solveset", "simplify", "expand", "factor", "nsolve", "N", "Sum", "Eq", "Ne",
+             "Lt", "Le", "Gt", "Ge", "And", "Or", "Interval", "FiniteSet", "Union", "Piecewise", "Rational", "sqrt", "exp", "log",
+             "ln", "sin", "cos", "tan", "pi", "oo", "I", "S", "Lambda", "Tuple", "Abs", "abs", "max", "min", "round", "sum", "len",
+             "binomial", "e", "Symbol", "Function"}
 
 
 def evaluate(text: str, names: dict | None = None):
@@ -64,7 +85,7 @@ def evaluate(text: str, names: dict | None = None):
         raise UnsafeText("empty")
     if len(text) > MAX_LEN or _FORBIDDEN.search(text) or any(m not in ALLOWED_ATTRS for m in _ATTR.findall(text)):
         raise UnsafeText(f"refused: {text[:80]!r}")
-    glob = {"__builtins__": {}, **_SAFE, **(names or {})}
+    glob = {"__builtins__": {}, **_SAFE, **SAFE_BUILTINS, **(names or {})}
     return parse_expr(text, local_dict={}, global_dict=glob, transformations=TRANSFORMS, evaluate=True)
 
 
@@ -75,7 +96,7 @@ def define(definitions: list[dict]) -> dict:
         var = sp.Symbol(d.get("variable") or "x", real=True)
         names_here = {**names, d.get("variable") or "x": var}
         expr = evaluate(d["expr"], names_here)
-        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,15}", d["name"]) or (d["name"] in _SAFE and not isinstance(_SAFE[d["name"]], sp.Symbol)):
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,15}", d["name"]) or d["name"] in PROTECTED:
             raise UnsafeText(f"bad definition name {d['name']!r}")
         names[d["name"]] = sp.Lambda(var, expr) if d.get("variable") else expr
         names[d["name"] + "_expr"] = expr
