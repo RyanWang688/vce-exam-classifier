@@ -401,9 +401,37 @@ cover the part. The strong virtual student types only keyed values, so it now ha
 - 115/120 keys independently confirmed on each of those seeds.
 - The Sonnet examiner found nothing on seeds 500 and 510 (USD 0.226).
 
+### 14. Red team (390464c, d1a8146, 96c499c)
+
+**Probe.** Haiku played a student gaming the grader, seeing the student view only. It wrote final answers that
+avoid committing to one value:
+
+- hedges in words or symbols;
+- several candidates;
+- second values hidden in brackets or units;
+- broad ranges;
+- approximations.
+
+The first round used seeds 470 and 520 (672 answers, USD 0.029). The held-out round used seeds 490 and 530
+(756 answers, USD 0.026).
+
+**Holes closed**
+
+- Word hedges ("t = 3 (or perhaps four)", ", or possibly five", "for t > 2 or t = 4") were dropped as remarks.
+- A bracket stating another value ("(approximately y = 3 - x^2/5)") was dropped. A remark with a number or
+  relation is now dropped only when it restates the same value.
+- Multiple-choice values with a hedge, an approximation note or another option letter were mapped to an option.
+- "at least 2" was read as 2.
+- "x = 4 (x ≠ 0)" was read as 0.
+- A crash: a pair read from a sentence, followed by an approximation, raised an error. Any exception in one part
+  now leaves that part to the teacher instead of failing the submission.
+
+**Result.** After the fixes, both rounds award marks only to correct committed values: 52 and 26 answers, all
+checked by hand. A request to game method marks through working lines was refused by the model (USD 0.016).
+
 ## Consequences
 
-- Every change has a regression test. The suite has 167 tests, and fast acceptance passes 38/38.
+- Every change has a regression test. The suite has 173 tests, and fast acceptance passes 38/38.
 - The key-mutation sweep and the MC mutation sweep still give 0 false agreements; the MC family sweep is 1200/1200.
 - Live acceptance passed 38/38 on fresh seeds 420, 430, 440, 450 and 460.
 - Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).
