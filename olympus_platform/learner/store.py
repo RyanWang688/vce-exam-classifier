@@ -102,6 +102,9 @@ def _canon(obj) -> bytes:
     return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
+BUSY_S = 30.0
+
+
 class Store:
     def __init__(self, path: str | Path):
         self.path = str(path)
@@ -110,7 +113,8 @@ class Store:
 
     # ---- plumbing -------------------------------------------------------------------------
     def _db(self):
-        db = sqlite3.connect(self.path, isolation_level=None)
+        # many students submit at once: a writer waits up to BUSY_S for the lock instead of sqlite's default 5 s
+        db = sqlite3.connect(self.path, isolation_level=None, timeout=BUSY_S)
         db.row_factory = sqlite3.Row
         db.execute("pragma foreign_keys=on")
         db.execute("pragma journal_mode=wal")

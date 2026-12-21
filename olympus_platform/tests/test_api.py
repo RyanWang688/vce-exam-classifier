@@ -132,3 +132,16 @@ class Limits(Api):
         r = c.post("/v1/submissions", json={"assessment_id": "a", "responses": [{"part_id": "p", "final_answer": "9" * 2001}]},
                    headers=self.h("u1"))
         self.assertEqual(r.status_code, 422)
+
+
+class BusyDatabase(Api):
+    def test_a_locked_database_is_a_retryable_503_not_a_500(self):
+        import sqlite3
+        from unittest import mock
+
+        with mock.patch.object(self.s, "submission_internal", side_effect=sqlite3.OperationalError("database is locked")):
+            r = self.c.post("/v1/submissions/x/grade", headers=self.h("t1"))
+        self.assertEqual((r.status_code, r.headers.get("Retry-After")), (503, "2"))
+        from olympus_platform.learner.store import BUSY_S
+
+        self.assertGreaterEqual(BUSY_S, 30)

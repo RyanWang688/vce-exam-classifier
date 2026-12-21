@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import uuid
@@ -174,6 +175,14 @@ def create_app(store: Store, gateway: Gateway | None = None, generator=None) -> 
     @app.exception_handler(Rejected)
     async def _rejected(_: Request, e: Rejected):
         return JSONResponse({"error": "rejected", "detail": str(e)}, status_code=409)
+
+    @app.exception_handler(sqlite3.OperationalError)
+    async def _busy(_: Request, e: sqlite3.OperationalError):
+        if "locked" in str(e) or "busy" in str(e):
+            # nothing was written (the transaction never began or was rolled back): the client may simply retry
+            return JSONResponse({"error": "busy", "detail": "the service is busy; retry shortly"}, status_code=503,
+                                headers={"Retry-After": "2"})
+        raise e
 
     @app.exception_handler(KeyError)
     async def _missing(_: Request, e: KeyError):
