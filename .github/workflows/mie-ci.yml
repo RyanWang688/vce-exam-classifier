@@ -1,0 +1,39 @@
+name: Mathematical Intelligence Engine CI
+
+on:
+  push:
+    branches: [feature/mathematical-intelligence-engine, main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Set up Python 3.13 and dependencies
+        run: uv sync --frozen || uv sync
+      - name: Static lint check (ruff)
+        run: uv run ruff check src tests benchmarks
+      - name: Test suite & >=95% coverage gate
+        run: uv run pytest --cov=mie --cov-fail-under=95 --cov-report=term-missing
+      - name: Mathematical verification benchmark gate (200 cases)
+        run: uv run python benchmarks/bench_math_engines.py
+      - name: QA platform benchmark smoke gate
+        run: uv run python benchmarks/run_qa_benchmarks.py
+      - name: Repo copyright & secret hygiene check
+        working-directory: .
+        run: |
+          python3 -c "
+          import subprocess, sys
+          files = subprocess.check_output(['git', 'ls-files']).decode().splitlines()
+          bad = [f for f in files if f.lower().endswith(('.pdf','.docx','.doc','.png','.jpg','.sqlite','.db'))]
+          if bad:
+              print('Forbidden tracked files:', bad); sys.exit(1)
+          print('Hygiene check passed:', len(files), 'tracked files')
+          "

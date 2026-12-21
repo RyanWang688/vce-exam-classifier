@@ -1,0 +1,174 @@
+{
+  "$defs": {
+    "QuestionType": {
+      "enum": [
+        "multiple choice",
+        "short answer",
+        "extended response"
+      ],
+      "title": "QuestionType",
+      "type": "string"
+    },
+    "RulePolarity": {
+      "enum": [
+        "require",
+        "forbid",
+        "prefer"
+      ],
+      "title": "RulePolarity",
+      "type": "string"
+    },
+    "RuleScope": {
+      "enum": [
+        "global",
+        "subject",
+        "topic",
+        "question_type",
+        "teacher"
+      ],
+      "title": "RuleScope",
+      "type": "string"
+    },
+    "RuleStatus": {
+      "enum": [
+        "draft_proposed",
+        "active_approved",
+        "deprecated",
+        "rolled_back"
+      ],
+      "title": "RuleStatus",
+      "type": "string"
+    },
+    "Subject": {
+      "enum": [
+        "Mathematical Methods",
+        "Specialist Mathematics",
+        "General Mathematics",
+        "Further Mathematics",
+        "Foundation Mathematics",
+        "Chemistry",
+        "Physics",
+        "Biology",
+        "Other"
+      ],
+      "title": "Subject",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "rule_id": {
+      "title": "Rule Id",
+      "type": "string"
+    },
+    "scope": {
+      "$ref": "#/$defs/RuleScope"
+    },
+    "subject": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Subject"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "topic": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Topic"
+    },
+    "question_type": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QuestionType"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "teacher_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Teacher Id"
+    },
+    "priority": {
+      "default": 50,
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Priority",
+      "type": "integer"
+    },
+    "polarity": {
+      "$ref": "#/$defs/RulePolarity",
+      "default": "require"
+    },
+    "conflict_key": {
+      "title": "Conflict Key",
+      "type": "string"
+    },
+    "statement": {
+      "maxLength": 600,
+      "minLength": 5,
+      "title": "Statement",
+      "type": "string"
+    },
+    "version": {
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "status": {
+      "$ref": "#/$defs/RuleStatus",
+      "default": "draft_proposed"
+    },
+    "source_origin": {
+      "default": "seed_vcaa",
+      "title": "Source Origin",
+      "type": "string"
+    },
+    "reviewer_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reviewer Id"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "rule_id",
+    "scope",
+    "conflict_key",
+    "statement"
+  ],
+  "title": "MemoryRule",
+  "type": "object"
+}

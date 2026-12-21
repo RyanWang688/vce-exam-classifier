@@ -1,0 +1,41 @@
+{
+  "source": "authorized_vcaa_dev_only",
+  "subjects": {
+    "General Mathematics": {
+      "dev_count": 167,
+      "facility_mean": 0.6051,
+      "facility_median": 0.62,
+      "facility_min": 0.18,
+      "facility_max": 0.93,
+      "easy_share": 0.4611,
+      "medium_share": 0.3054,
+      "hard_share": 0.2335,
+      "figure_rate": 0.6228,
+      "high_discrimination_lt_0_35_count": 12
+    },
+    "Mathematical Methods": {
+      "dev_count": 67,
+      "facility_mean": 0.5505,
+      "facility_median": 0.57,
+      "facility_min": 0.14,
+      "facility_max": 0.91,
+      "easy_share": 0.3134,
+      "medium_share": 0.4478,
+      "hard_share": 0.2388,
+      "figure_rate": 0.3433,
+      "high_discrimination_lt_0_35_count": 5
+    },
+    "Specialist Mathematics": {
+      "dev_count": 55,
+      "facility_mean": 0.5898,
+      "facility_median": 0.6,
+      "facility_min": 0.267,
+      "facility_max": 0.833,
+      "easy_share": 0.4182,
+      "medium_share": 0.4727,
+      "hard_share": 0.1091,
+      "figure_rate": 0.2,
+      "high_discrimination_lt_0_35_count": 2
+    }
+  }
+}

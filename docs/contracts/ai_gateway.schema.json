@@ -1,0 +1,183 @@
+{
+  "request": {
+    "$defs": {
+      "TaskComplexity": {
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "title": "TaskComplexity",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "request_id": {
+        "title": "Request Id",
+        "type": "string"
+      },
+      "idempotency_key": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Idempotency Key"
+      },
+      "tenant_id": {
+        "default": "shared_vcaa",
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "task_name": {
+        "title": "Task Name",
+        "type": "string"
+      },
+      "complexity": {
+        "$ref": "#/$defs/TaskComplexity",
+        "default": "medium"
+      },
+      "system_prompt": {
+        "default": "",
+        "title": "System Prompt",
+        "type": "string"
+      },
+      "user_payload": {
+        "additionalProperties": true,
+        "title": "User Payload",
+        "type": "object"
+      },
+      "output_schema_name": {
+        "default": "generic_json",
+        "title": "Output Schema Name",
+        "type": "string"
+      },
+      "preferred_model": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Preferred Model"
+      },
+      "temperature": {
+        "default": 0.2,
+        "maximum": 2.0,
+        "minimum": 0.0,
+        "title": "Temperature",
+        "type": "number"
+      },
+      "max_tokens": {
+        "default": 2048,
+        "maximum": 16384,
+        "minimum": 64,
+        "title": "Max Tokens",
+        "type": "integer"
+      },
+      "timeout_sec": {
+        "default": 30.0,
+        "exclusiveMinimum": 0.1,
+        "maximum": 120.0,
+        "title": "Timeout Sec",
+        "type": "number"
+      }
+    },
+    "required": [
+      "request_id",
+      "task_name"
+    ],
+    "title": "AIGatewayRequest",
+    "type": "object"
+  },
+  "response": {
+    "$defs": {
+      "ProviderKind": {
+        "enum": [
+          "mock",
+          "gemini",
+          "openai",
+          "anthropic",
+          "ollama_local"
+        ],
+        "title": "ProviderKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "request_id": {
+        "title": "Request Id",
+        "type": "string"
+      },
+      "provider": {
+        "$ref": "#/$defs/ProviderKind"
+      },
+      "model_id": {
+        "title": "Model Id",
+        "type": "string"
+      },
+      "parsed_output": {
+        "additionalProperties": true,
+        "title": "Parsed Output",
+        "type": "object"
+      },
+      "prompt_tokens": {
+        "default": 0,
+        "title": "Prompt Tokens",
+        "type": "integer"
+      },
+      "completion_tokens": {
+        "default": 0,
+        "title": "Completion Tokens",
+        "type": "integer"
+      },
+      "cost_usd": {
+        "default": 0.0,
+        "title": "Cost Usd",
+        "type": "number"
+      },
+      "latency_ms": {
+        "default": 0.0,
+        "title": "Latency Ms",
+        "type": "number"
+      },
+      "cache_hit": {
+        "default": false,
+        "title": "Cache Hit",
+        "type": "boolean"
+      },
+      "failover_used": {
+        "default": false,
+        "title": "Failover Used",
+        "type": "boolean"
+      },
+      "attempts": {
+        "default": 1,
+        "title": "Attempts",
+        "type": "integer"
+      },
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      }
+    },
+    "required": [
+      "request_id",
+      "provider",
+      "model_id",
+      "parsed_output"
+    ],
+    "title": "AIGatewayResponse",
+    "type": "object"
+  }
+}

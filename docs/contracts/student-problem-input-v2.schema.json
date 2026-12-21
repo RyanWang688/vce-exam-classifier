@@ -1,0 +1,190 @@
+{
+  "contract_version": "student-problem-input/v2",
+  "schema": {
+    "$defs": {
+      "StudentPartInput": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "marks": {
+            "exclusiveMinimum": 0,
+            "title": "Marks",
+            "type": "integer"
+          },
+          "uses": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Uses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "text",
+          "marks"
+        ],
+        "title": "StudentPartInput",
+        "type": "object"
+      },
+      "VisualEvidenceInput": {
+        "properties": {
+          "figure_id": {
+            "title": "Figure Id",
+            "type": "string"
+          },
+          "kind": {
+            "default": "curve",
+            "title": "Kind",
+            "type": "string"
+          },
+          "x_label": {
+            "default": "x",
+            "title": "X Label",
+            "type": "string"
+          },
+          "y_label": {
+            "default": "y",
+            "title": "Y Label",
+            "type": "string"
+          },
+          "trace_points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Trace Points",
+            "type": "array"
+          },
+          "scale_status": {
+            "default": "unknown",
+            "enum": [
+              "to_scale",
+              "not_to_scale",
+              "unknown"
+            ],
+            "title": "Scale Status",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "asymptotes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Asymptotes",
+            "type": "array"
+          },
+          "claimed_y_intercept": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Claimed Y Intercept"
+          }
+        },
+        "required": [
+          "figure_id"
+        ],
+        "title": "VisualEvidenceInput",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "contract_version": {
+        "default": "student-problem-input/v2",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "problem_id": {
+        "title": "Problem Id",
+        "type": "string"
+      },
+      "exam_instructions": {
+        "default": "",
+        "title": "Exam Instructions",
+        "type": "string"
+      },
+      "question_context": {
+        "default": "",
+        "title": "Question Context",
+        "type": "string"
+      },
+      "student_stem": {
+        "title": "Student Stem",
+        "type": "string"
+      },
+      "mathematical_expressions": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Mathematical Expressions",
+        "type": "array"
+      },
+      "question_parts": {
+        "items": {
+          "$ref": "#/$defs/StudentPartInput"
+        },
+        "title": "Question Parts",
+        "type": "array"
+      },
+      "options": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Options",
+        "type": "array"
+      },
+      "visual_evidence": {
+        "items": {
+          "$ref": "#/$defs/VisualEvidenceInput"
+        },
+        "title": "Visual Evidence",
+        "type": "array"
+      },
+      "marks": {
+        "exclusiveMinimum": 0,
+        "title": "Marks",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "problem_id",
+      "student_stem",
+      "marks"
+    ],
+    "title": "SeparatedStudentProblem",
+    "type": "object"
+  }
+}

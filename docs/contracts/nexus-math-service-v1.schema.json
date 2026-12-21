@@ -1,0 +1,763 @@
+{
+  "contract_version": "nexus-math-service/v1",
+  "schemas": {
+    "QuestionVerificationRequest": {
+      "$defs": {
+        "ConstraintInput": {
+          "properties": {
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "int_sample_count",
+                "domain_nonneg",
+                "fencing_inequality",
+                "quadratic_roots",
+                "linear_solution",
+                "linear_system_coincident",
+                "pythagorean_triple",
+                "vector_dot"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "params": {
+              "additionalProperties": true,
+              "title": "Params",
+              "type": "object"
+            },
+            "target_part_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Target Part Id"
+            },
+            "target_obligation_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Target Obligation Id"
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "params"
+          ],
+          "title": "ConstraintInput",
+          "type": "object"
+        },
+        "PartInput": {
+          "properties": {
+            "part_id": {
+              "title": "Part Id",
+              "type": "string"
+            },
+            "prompt_text": {
+              "title": "Prompt Text",
+              "type": "string"
+            },
+            "marks": {
+              "exclusiveMinimum": 0,
+              "title": "Marks",
+              "type": "integer"
+            },
+            "target": {
+              "default": "general",
+              "title": "Target",
+              "type": "string"
+            },
+            "uses": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Uses",
+              "type": "array"
+            },
+            "claimed_answer_text": {
+              "title": "Claimed Answer Text",
+              "type": "string"
+            },
+            "claimed_answer_latex": {
+              "default": "",
+              "title": "Claimed Answer Latex",
+              "type": "string"
+            },
+            "claimed_answer_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Claimed Answer Value"
+            }
+          },
+          "required": [
+            "part_id",
+            "prompt_text",
+            "marks",
+            "claimed_answer_text"
+          ],
+          "title": "PartInput",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "contract_version": {
+          "default": "nexus-math-service/v1",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "subject": {
+          "title": "Subject",
+          "type": "string"
+        },
+        "aos": {
+          "title": "Aos",
+          "type": "string"
+        },
+        "context": {
+          "title": "Context",
+          "type": "string"
+        },
+        "conditions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "constraints": {
+          "items": {
+            "$ref": "#/$defs/ConstraintInput"
+          },
+          "title": "Constraints",
+          "type": "array"
+        },
+        "parts": {
+          "items": {
+            "$ref": "#/$defs/PartInput"
+          },
+          "title": "Parts",
+          "type": "array"
+        },
+        "options": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Key"
+        },
+        "is_mock_fixture": {
+          "default": false,
+          "title": "Is Mock Fixture",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "question_id",
+        "subject",
+        "aos",
+        "context",
+        "parts"
+      ],
+      "title": "QuestionVerificationRequest",
+      "type": "object"
+    },
+    "QuestionVerificationResponse": {
+      "$defs": {
+        "BackendEvidence": {
+          "properties": {
+            "backend": {
+              "title": "Backend",
+              "type": "string"
+            },
+            "check_name": {
+              "title": "Check Name",
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "unverified",
+                "failed",
+                "unavailable"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "detail": {
+              "title": "Detail",
+              "type": "string"
+            },
+            "elapsed_ms": {
+              "default": 0.0,
+              "title": "Elapsed Ms",
+              "type": "number"
+            }
+          },
+          "required": [
+            "backend",
+            "check_name",
+            "status",
+            "detail"
+          ],
+          "title": "BackendEvidence",
+          "type": "object"
+        },
+        "PartVerificationEvidence": {
+          "properties": {
+            "part_id": {
+              "title": "Part Id",
+              "type": "string"
+            },
+            "obligation_id": {
+              "title": "Obligation Id",
+              "type": "string"
+            },
+            "marks": {
+              "title": "Marks",
+              "type": "integer"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "unverified",
+                "failed",
+                "unavailable"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "backends": {
+              "items": {
+                "$ref": "#/$defs/BackendEvidence"
+              },
+              "title": "Backends",
+              "type": "array"
+            },
+            "detail": {
+              "default": "",
+              "title": "Detail",
+              "type": "string"
+            }
+          },
+          "required": [
+            "part_id",
+            "obligation_id",
+            "marks",
+            "status"
+          ],
+          "title": "PartVerificationEvidence",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "contract_version": {
+          "default": "nexus-math-service/v1",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "overall_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "failed",
+            "unavailable"
+          ],
+          "title": "Overall Status",
+          "type": "string"
+        },
+        "feasibility_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "failed",
+            "unavailable"
+          ],
+          "title": "Feasibility Status",
+          "type": "string"
+        },
+        "total_marks": {
+          "title": "Total Marks",
+          "type": "integer"
+        },
+        "verified_marks": {
+          "title": "Verified Marks",
+          "type": "integer"
+        },
+        "unverified_marks": {
+          "title": "Unverified Marks",
+          "type": "integer"
+        },
+        "failed_marks": {
+          "title": "Failed Marks",
+          "type": "integer"
+        },
+        "parts": {
+          "items": {
+            "$ref": "#/$defs/PartVerificationEvidence"
+          },
+          "title": "Parts",
+          "type": "array"
+        },
+        "is_mock_fixture": {
+          "default": false,
+          "title": "Is Mock Fixture",
+          "type": "boolean"
+        },
+        "production_status": {
+          "const": "HOLD",
+          "default": "HOLD",
+          "title": "Production Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question_id",
+        "overall_status",
+        "feasibility_status",
+        "total_marks",
+        "verified_marks",
+        "unverified_marks",
+        "failed_marks",
+        "parts"
+      ],
+      "title": "QuestionVerificationResponse",
+      "type": "object"
+    },
+    "StudentAnswerEvalRequest": {
+      "properties": {
+        "contract_version": {
+          "default": "nexus-math-service/v1",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "part_id": {
+          "title": "Part Id",
+          "type": "string"
+        },
+        "obligation_id": {
+          "default": "",
+          "title": "Obligation Id",
+          "type": "string"
+        },
+        "gold_latex": {
+          "title": "Gold Latex",
+          "type": "string"
+        },
+        "student_answer_latex": {
+          "title": "Student Answer Latex",
+          "type": "string"
+        },
+        "marks_possible": {
+          "exclusiveMinimum": 0,
+          "title": "Marks Possible",
+          "type": "integer"
+        },
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "question_id",
+        "part_id",
+        "gold_latex",
+        "student_answer_latex",
+        "marks_possible"
+      ],
+      "title": "StudentAnswerEvalRequest",
+      "type": "object"
+    },
+    "StudentAnswerEvalResponse": {
+      "$defs": {
+        "BackendEvidence": {
+          "properties": {
+            "backend": {
+              "title": "Backend",
+              "type": "string"
+            },
+            "check_name": {
+              "title": "Check Name",
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "unverified",
+                "failed",
+                "unavailable"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "detail": {
+              "title": "Detail",
+              "type": "string"
+            },
+            "elapsed_ms": {
+              "default": 0.0,
+              "title": "Elapsed Ms",
+              "type": "number"
+            }
+          },
+          "required": [
+            "backend",
+            "check_name",
+            "status",
+            "detail"
+          ],
+          "title": "BackendEvidence",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "contract_version": {
+          "default": "nexus-math-service/v1",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "part_id": {
+          "title": "Part Id",
+          "type": "string"
+        },
+        "obligation_id": {
+          "title": "Obligation Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "failed",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "marks_awarded": {
+          "title": "Marks Awarded",
+          "type": "integer"
+        },
+        "marks_possible": {
+          "title": "Marks Possible",
+          "type": "integer"
+        },
+        "feedback": {
+          "title": "Feedback",
+          "type": "string"
+        },
+        "backends": {
+          "items": {
+            "$ref": "#/$defs/BackendEvidence"
+          },
+          "title": "Backends",
+          "type": "array"
+        }
+      },
+      "required": [
+        "question_id",
+        "part_id",
+        "obligation_id",
+        "status",
+        "marks_awarded",
+        "marks_possible",
+        "feedback"
+      ],
+      "title": "StudentAnswerEvalResponse",
+      "type": "object"
+    },
+    "ExamBundleVerificationResponse": {
+      "$defs": {
+        "BackendEvidence": {
+          "properties": {
+            "backend": {
+              "title": "Backend",
+              "type": "string"
+            },
+            "check_name": {
+              "title": "Check Name",
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "unverified",
+                "failed",
+                "unavailable"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "detail": {
+              "title": "Detail",
+              "type": "string"
+            },
+            "elapsed_ms": {
+              "default": 0.0,
+              "title": "Elapsed Ms",
+              "type": "number"
+            }
+          },
+          "required": [
+            "backend",
+            "check_name",
+            "status",
+            "detail"
+          ],
+          "title": "BackendEvidence",
+          "type": "object"
+        },
+        "PartVerificationEvidence": {
+          "properties": {
+            "part_id": {
+              "title": "Part Id",
+              "type": "string"
+            },
+            "obligation_id": {
+              "title": "Obligation Id",
+              "type": "string"
+            },
+            "marks": {
+              "title": "Marks",
+              "type": "integer"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "unverified",
+                "failed",
+                "unavailable"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "backends": {
+              "items": {
+                "$ref": "#/$defs/BackendEvidence"
+              },
+              "title": "Backends",
+              "type": "array"
+            },
+            "detail": {
+              "default": "",
+              "title": "Detail",
+              "type": "string"
+            }
+          },
+          "required": [
+            "part_id",
+            "obligation_id",
+            "marks",
+            "status"
+          ],
+          "title": "PartVerificationEvidence",
+          "type": "object"
+        },
+        "QuestionVerificationResponse": {
+          "properties": {
+            "contract_version": {
+              "default": "nexus-math-service/v1",
+              "title": "Contract Version",
+              "type": "string"
+            },
+            "question_id": {
+              "title": "Question Id",
+              "type": "string"
+            },
+            "overall_status": {
+              "enum": [
+                "verified",
+                "unverified",
+                "failed",
+                "unavailable"
+              ],
+              "title": "Overall Status",
+              "type": "string"
+            },
+            "feasibility_status": {
+              "enum": [
+                "verified",
+                "unverified",
+                "failed",
+                "unavailable"
+              ],
+              "title": "Feasibility Status",
+              "type": "string"
+            },
+            "total_marks": {
+              "title": "Total Marks",
+              "type": "integer"
+            },
+            "verified_marks": {
+              "title": "Verified Marks",
+              "type": "integer"
+            },
+            "unverified_marks": {
+              "title": "Unverified Marks",
+              "type": "integer"
+            },
+            "failed_marks": {
+              "title": "Failed Marks",
+              "type": "integer"
+            },
+            "parts": {
+              "items": {
+                "$ref": "#/$defs/PartVerificationEvidence"
+              },
+              "title": "Parts",
+              "type": "array"
+            },
+            "is_mock_fixture": {
+              "default": false,
+              "title": "Is Mock Fixture",
+              "type": "boolean"
+            },
+            "production_status": {
+              "const": "HOLD",
+              "default": "HOLD",
+              "title": "Production Status",
+              "type": "string"
+            }
+          },
+          "required": [
+            "question_id",
+            "overall_status",
+            "feasibility_status",
+            "total_marks",
+            "verified_marks",
+            "unverified_marks",
+            "failed_marks",
+            "parts"
+          ],
+          "title": "QuestionVerificationResponse",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "contract_version": {
+          "default": "nexus-math-service/v1",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "exam_name": {
+          "title": "Exam Name",
+          "type": "string"
+        },
+        "total_questions": {
+          "title": "Total Questions",
+          "type": "integer"
+        },
+        "total_marks": {
+          "title": "Total Marks",
+          "type": "integer"
+        },
+        "verified_marks": {
+          "title": "Verified Marks",
+          "type": "integer"
+        },
+        "unverified_marks": {
+          "title": "Unverified Marks",
+          "type": "integer"
+        },
+        "failed_marks": {
+          "title": "Failed Marks",
+          "type": "integer"
+        },
+        "complete_verified": {
+          "title": "Complete Verified",
+          "type": "boolean"
+        },
+        "maxima_available": {
+          "title": "Maxima Available",
+          "type": "boolean"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/QuestionVerificationResponse"
+          },
+          "title": "Questions",
+          "type": "array"
+        },
+        "production_status": {
+          "const": "HOLD",
+          "default": "HOLD",
+          "title": "Production Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "exam_name",
+        "total_questions",
+        "total_marks",
+        "verified_marks",
+        "unverified_marks",
+        "failed_marks",
+        "complete_verified",
+        "maxima_available",
+        "questions"
+      ],
+      "title": "ExamBundleVerificationResponse",
+      "type": "object"
+    }
+  }
+}
