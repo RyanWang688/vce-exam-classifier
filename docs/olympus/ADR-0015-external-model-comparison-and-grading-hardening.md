@@ -234,7 +234,7 @@ matched, and a correct key went unconfirmed. A sweep found 59 of 9438 rationals 
 numerically equal; otherwise it becomes the rational the decimal denotes. Every call site in solver and itemgen
 uses it.
 
-### 10. How VCE students actually type (9bfa88c, a72345c, 24dd46e)
+### 10. How VCE students actually type (9bfa88c, a72345c, 24dd46e, df69b4a, 3deb2cf, 14786ad)
 
 **Probe.** Haiku 5.5 typed 12 answers per key, 8 correct and 4 wrong, the way VCE students do. It covered the 75
 distinct keys of seeds 460 and 490 and cost USD 0.018. Each answer went through `grade_part`, so unit removal,
@@ -274,14 +274,49 @@ text did not ask for 2 decimal places). The last is 'λ = 1.5 m'. The one correc
 
 The wrong-answer fuzz, the round trip, the key mutations and the confirmed-key counts are unchanged.
 
+**More forms read directly (df69b4a, 3deb2cf).**
+
+- Working lines with words: 'x=√3 since x>0' and 'hence x = √3 (x > 0)'.
+- Leading labels ('Dom: x>4') and trailing remarks ('y = 4 (horizontal asymptote)').
+- Compound units against a plain-number key ('4 L/min').
+- A domain after a rule ('... for 0<=t<=8').
+
+With these, the tuned probe awards 437 of 519 correct answers.
+
+**Held-out check (14786ad).** A fresh probe on seeds 470 and 500 cost USD 0.016 and was not used for tuning. It
+found three more problems:
+
+- A coarse rounding was awarded ('0.5' for 32/65). With no precision asked, an answer to one decimal place or
+  fewer must now be within 0.005 of the value.
+- A unit the question never uses ('6 minutes' for hours) was accepted. It now goes to the teacher.
+- `∛`, a decimal coefficient inside an expression ('(1-0.1t)^2') and 'domain = (3, inf)' were not read
+  correctly. They are now.
+
+Results with the question text supplied:
+
+| Held-out probe (seeds 470, 500) | Count |
+|---|---|
+| Correct answers awarded | 501 / 591 (85%) |
+| Correct answers sent to the teacher | 88 (15%) |
+| Correct answers marked zero | 2: a two-function answer, and C already replaced by its value |
+| Wrong answers awarded | 3 / 298 |
+
+The 3 wrong answers awarded are:
+
+- '0.4' for 0.395, which is within 0.005;
+- values in the wrong order, which the probe could not catch because it supplied no part text saying
+  "successive";
+- a time given in metres on a question that uses metres elsewhere.
+
+
 ## Consequences
 
-- Every change has a regression test. The suite has 151 tests, and fast acceptance passes 38/38.
+- Every change has a regression test. The suite has 156 tests, and fast acceptance passes 38/38.
 - The key-mutation sweep and the MC mutation sweep still give 0 false agreements; the MC family sweep is 1200/1200.
 - Live acceptance passed 38/38 on fresh seeds 420, 430, 440, 450 and 460.
 - Seeds 402, 410, 420, 430 and 440 each have 115/120 marks independently confirmed (see §6).
-- Spend tonight is about USD 1.45: 0.52 earlier, 0.016 Haiku on seed 460, 0.899 Sonnet examiner review
-  (8 papers), 0.018 Haiku notation probe 2.
+- Spend tonight is about USD 1.47: 0.52 earlier, 0.016 Haiku on seed 460, 0.899 Sonnet examiner review
+  (8 papers), 0.018 + 0.016 Haiku notation probes 2 and 3.
 - Open items:
   - The generator should key every demand of a multi-demand part (`pie/olympus/longform.py`). This
     would remove most of §2's teacher load.
