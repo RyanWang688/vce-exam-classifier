@@ -15,4 +15,4 @@ def document() -> dict:
 
 
 if __name__ == "__main__":
-    Path(sys.argv[1]).write_text(json.dumps(document(), indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    Path(sys.argv[1]).write_bytes((json.dumps(document(), indent=1, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"))
