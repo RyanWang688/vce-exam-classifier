@@ -43,7 +43,8 @@ Mathematical Methods Units 3&4 and match the requested technology condition, mar
 
 Return ONE JSON object in the required schema.
 - In every SymPy field use only SymPy syntax and the helpers max, min, round, sorted (no list comprehensions,
-  no lambda, no strings). Do not name a definition after a SymPy function or constant (E, N, S, I, pi are taken).
+  no lambda, no strings). For sums use Sum(binomial(20, k)*p**k*(1-p)**(20-k), (k, 0, 3)).doit(); for binomial
+  or normal probabilities you may also use the closed form with erf. Do not name a definition after a SymPy function or constant (E, N, S, I, pi are taken).
 - `definitions`: the hidden mathematical objects (SymPy syntax, e.g. "3*exp(-x/2)+1"), each with its variable
   ("" for a constant). Use only SymPy functions such as exp, log, sin, cos, tan, sqrt, Piecewise, Rational, pi.
 - `assertions`: SymPy claims that must hold for the question to be well posed, e.g.
@@ -155,8 +156,24 @@ def same_math(a, b) -> bool:
     return False
 
 
+def _endpoints(x):
+    """An interval or a pair written as a tuple, list or two-element set -> its numbers in order (else None)."""
+    if isinstance(x, sp.Interval):
+        return [x.start, x.end]
+    if isinstance(x, (sp.Tuple, list, tuple)):
+        return list(x)
+    if isinstance(x, sp.FiniteSet):
+        return sorted(x, key=lambda v: float(sp.N(v)))
+    return None
+
+
 def close_decimal(a, b, places: int = 4) -> bool:
+    """Equal at `places` decimals; an interval and the same pair of endpoints (a confidence interval written either
+    way) compare endpoint by endpoint."""
     try:
+        ea, eb = _endpoints(a), _endpoints(b)
+        if ea is not None and eb is not None:
+            return len(ea) == len(eb) and all(close_decimal(x, y, places) for x, y in zip(ea, eb, strict=True))
         return abs(float(sp.N(a)) - float(sp.N(b))) <= 0.5 * 10 ** (-places) + 1e-12
     except (TypeError, ValueError):
         return False

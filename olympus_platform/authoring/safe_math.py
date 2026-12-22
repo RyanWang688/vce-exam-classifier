@@ -31,7 +31,7 @@ SAFE = {
     "pi": sp.pi, "E": sp.E, "e": sp.E, "oo": sp.oo, "I": sp.I, "Rational": sp.Rational, "Integer": sp.Integer, "Float": sp.Float,
     "sqrt": sp.sqrt, "exp": sp.exp, "log": sp.log, "ln": sp.log, "sin": sp.sin, "cos": sp.cos, "tan": sp.tan, "asin": sp.asin,
     "acos": sp.acos, "atan": sp.atan, "Abs": sp.Abs, "abs": sp.Abs, "floor": sp.floor, "ceiling": sp.ceiling, "Min": sp.Min,
-    "Max": sp.Max, "Piecewise": sp.Piecewise, "binomial": sp.binomial, "factorial": sp.factorial, "erf": sp.erf,
+    "Max": sp.Max, "Piecewise": sp.Piecewise, "binomial": sp.binomial, "factorial": sp.factorial, "erf": sp.erf, "erfc": sp.erfc,
     "diff": sp.diff, "integrate": sp.integrate, "limit": sp.limit, "solve": sp.solve, "solveset": sp.solveset,
     "simplify": sp.simplify, "expand": sp.expand, "factor": sp.factor, "nsolve": sp.nsolve, "N": sp.N, "Sum": sp.Sum,
     "summation": sp.summation, "Interval": sp.Interval, "FiniteSet": sp.FiniteSet, "Union": sp.Union, "Reals": sp.S.Reals,
