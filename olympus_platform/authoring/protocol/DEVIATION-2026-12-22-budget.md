@@ -34,3 +34,13 @@ So a simulated teacher review of those cycles was applied afterwards (labelled).
 with 2 common and 2 personal questions per student, with the review inside each cycle. Cycles 1-4 also had a
 harness defect: the MC letter was not always written on the page. It is fixed for cycles 5-6 (HARNESS=2).
 Budget: the teaching ledger cap goes to USD 2.00. The criteria are unchanged.
+
+## Addendum: Exam 2 completion
+
+The owner approved up to USD 1.50 more to fill B3 and B5. The run used a stop at 4.93 on the exam2 ledger (+1.20),
+because the cap is only checked before a slot run starts. Actual cost: USD 0.366; round total USD 11.48.
+
+B3 was filled by judging stored attempts again after the verifier fixes (`exam --recheck`), instead of authoring a new
+question. Every gate still applied: CAS verification, the stored independent solution and a new quality review. The
+order of the attempts was fixed before the run. After acceptance, B5's figure was removed because it gave away an
+answer. Acceptance criteria and slot count are unchanged.

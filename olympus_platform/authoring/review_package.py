@@ -53,6 +53,8 @@ def build(exam_dir: Path) -> Path:
             f"- Reviewer (model): verdict {rv.get('verdict', '?')}, difficulty {rv.get('difficulty_1_to_5', '?')}/5, "
             f"about {rv.get('estimated_minutes', '?')} min, teaching value: {str(rv.get('teaching_value', ''))[:200]}\n"
             f"- Reviewer issues: {'; '.join(str(x) for x in (rv.get('issues') or [])) or 'none'}\n"
+            f"- Edits after acceptance: {'; '.join(rec.get('edits', [])) or 'none'}\n"
+            f"- Notes for the teacher: {'; '.join(rec.get('teacher_notes', [])) or 'none'}\n"
             f"- Design: {item.get('design', {}).get('reasoning_path', '')[:400]}\n")
         form["items"].append({"slot": slot.id, "item": rec["id"], "marks": slot.marks, "model_difficulty": rv.get("difficulty_1_to_5"),
                               "mathematically_correct": None, "curriculum_fit": None, "unambiguous": None,

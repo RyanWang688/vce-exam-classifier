@@ -38,6 +38,7 @@ OLYMPUS_ROUTES='{"item_authoring": {"provider": "anthropic", "model": "claude-op
 |---|---|
 | Diversity study (frozen protocol) | `python -m olympus_platform.authoring.run_diversity OUT --max-usd N` |
 | Exam 1 / Exam 2 | `python -m olympus_platform.authoring.exam OUT --exam 1 --max-usd N` |
+| Judge stored attempts again after a verifier fix (paid review) | `python -m olympus_platform.authoring.exam OUT --exam 2 --recheck SLOT:ID,ID --max-usd N` |
 | Typeset a complete exam | `python -m olympus_platform.authoring.exam OUT --exam 1 --press` |
 | Teaching-loop acceptance (simulated) | `python -m olympus_platform.acceptance.teaching_cycle OUT --exam1 E1DIR --bank DIRS --cycles 4 --max-usd N` |
 | Score acceptance | `python -m olympus_platform.acceptance.analyse OUT` |

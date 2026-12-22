@@ -14,7 +14,7 @@ import argparse
 import json
 from pathlib import Path
 
-from olympus_platform.authoring.pipeline import Slot, produce
+from olympus_platform.authoring.pipeline import Slot, produce, recheck
 from olympus_platform.gateway.gateway import Gateway
 from olympus_platform.gateway.tasks import live_providers, spent
 
@@ -112,11 +112,37 @@ def build(out: Path, exam_no: int, max_usd: float, slot_tries: int = 3) -> dict:
         print(slot.id, st.get("final", {}).get("status", "UNFILLED"), "spent", spent(gw), flush=True)
         state_path.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
     filled = [s for s in bp["slots"] if state["slots"][s.id].get("final")]
+    state.pop("stopped", None)
     state["complete"] = len(filled) == len(bp["slots"])
     state["marks_filled"] = sum(s.marks for s in filled)
     state["spent_usd"] = spent(gw)
     state_path.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
     return state
+
+
+def recheck_slot(out: Path, exam_no: int, slot_id: str, ids: list[str], max_usd: float) -> dict:
+    """Judge stored attempts of an unfilled slot again, in the given order; the first that passes fills the slot."""
+    gw = Gateway(out / "ledger.sqlite", providers=live_providers())
+    slot = next(s for s in blueprint(exam_no)["slots"] if s.id == slot_id)
+    state_path = out / "exam.json"
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    st = state["slots"][slot_id]
+    if st.get("final"):
+        raise ValueError(f"{slot_id} is already filled")
+    lines = (out / "slots" / slot_id / "attempts.jsonl").read_text(encoding="utf-8").splitlines()
+    stored = {r["id"]: r for r in map(json.loads, lines)}
+    for i in ids:
+        if spent(gw) >= max_usd:
+            break
+        rec = recheck(gw, slot, stored[i], out / "slots" / slot_id)
+        st.setdefault("rechecks", []).append({"status": rec["status"], "id": rec["id"], "recheck_of": i, "cost": rec["cost"]})
+        print(i, rec["status"], rec.get("findings", []), "spent", spent(gw), flush=True)
+        if rec["status"] in ("ACCEPTED", "TEACHER_REVIEW_PARTS"):
+            st["final"] = rec
+        state_path.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+        if st.get("final"):
+            break
+    return st
 
 
 def paper(out: Path) -> dict:
@@ -154,7 +180,12 @@ def main():
     ap.add_argument("--max-usd", type=float, default=2.0)
     ap.add_argument("--slot-tries", type=int, default=3)
     ap.add_argument("--press", action="store_true", help="typeset a complete examination (no model calls)")
+    ap.add_argument("--recheck", metavar="SLOT:ID,ID", help="judge stored attempts of an unfilled slot again after a verifier fix")
     a = ap.parse_args()
+    if a.recheck:
+        slot_id, ids = a.recheck.split(":")
+        recheck_slot(Path(a.out), a.exam, slot_id, ids.split(","), a.max_usd)
+        return
     if a.press:
         from olympus_platform.authoring.render import press
 

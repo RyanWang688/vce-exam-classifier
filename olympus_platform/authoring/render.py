@@ -60,7 +60,29 @@ def _nice_step(span: float) -> float:
     return 10 * mag
 
 
+def _curve(text: str, names: dict):
+    """A figure function -> (label, variable, expression). The author may write a definition's name (f) or its rule
+    (x**3 - 3*x + 2); a rule equal to a definition takes that definition's label. None when it cannot be drawn."""
+    f = names.get(text)
+    if isinstance(f, sp.Lambda):
+        return text, f.variables[0], f.expr
+    try:
+        expr = SM.evaluate(text, names)
+    except Exception:  # noqa: BLE001 - unreadable model text is reported by the caller
+        return None
+    if isinstance(expr, sp.Lambda):
+        expr = expr.expr
+    if not isinstance(expr, sp.Expr) or len(expr.free_symbols) > 1:
+        return None
+    var = next(iter(expr.free_symbols), sp.Symbol("x", real=True))
+    for name, d in names.items():
+        if isinstance(d, sp.Lambda) and sp.simplify(d.expr.subs(d.variables[0], var) - expr) == 0:
+            return name, d.variables[0], d.expr
+    return "", var, expr
+
+
 def figure_svg(item: dict) -> str | None:
+    """The item's figure, or None when there is none or when any listed function cannot be drawn."""
     fig = item.get("figure") or {}
     if not fig.get("show") or not fig.get("functions"):
         return None
@@ -68,6 +90,10 @@ def figure_svg(item: dict) -> str | None:
     x0, x1, y0, y1 = float(fig["x_min"]), float(fig["x_max"]), float(fig["y_min"]), float(fig["y_max"])
     if not (x1 > x0 and y1 > y0):
         return None
+    curves = [_curve(t, names) for t in fig["functions"]]
+    if None in curves:
+        return None
+    axis_name = str(curves[0][1])
     W, H, P = 420, 300, 34
     sx = lambda v: P + (v - x0) / (x1 - x0) * (W - 2 * P)
     sy = lambda v: H - P - (v - y0) / (y1 - y0) * (H - 2 * P)
@@ -76,7 +102,7 @@ def figure_svg(item: dict) -> str | None:
     ax_x = min(max(0.0, y0), y1)
     out.append(f'<line x1="{P}" y1="{sy(ax_x):.1f}" x2="{W - P + 10}" y2="{sy(ax_x):.1f}" stroke="black" stroke-width="0.8"/>')
     out.append(f'<line x1="{sx(ax_y):.1f}" y1="{H - P}" x2="{sx(ax_y):.1f}" y2="{P - 10}" stroke="black" stroke-width="0.8"/>')
-    out.append(f'<text x="{W - P + 12}" y="{sy(ax_x) + 4:.1f}" font-style="italic">x</text>')
+    out.append(f'<text x="{W - P + 12}" y="{sy(ax_x) + 4:.1f}" font-style="italic">{axis_name}</text>')
     out.append(f'<text x="{sx(ax_y) - 4:.1f}" y="{P - 14}" font-style="italic">y</text>')
     for axis, lo, hi in (("x", x0, x1), ("y", y0, y1)):
         st = _nice_step(hi - lo)
@@ -92,13 +118,8 @@ def figure_svg(item: dict) -> str | None:
                     out.append(f'<text x="{sx(ax_y) - 8 - 6 * len(lab):.1f}" y="{sy(v) + 4:.1f}">{lab}</text>')
             v += st
     out.append(f'<text x="{sx(ax_y) - 12:.1f}" y="{sy(ax_x) + 15:.1f}" font-style="italic">O</text>')
-    for fname in fig["functions"]:
-        f = names.get(fname)
-        if f is None:
-            continue
-        fn = sp.lambdify(f.variables[0], f.expr, "math") if isinstance(f, sp.Lambda) else None
-        if fn is None:
-            continue
+    for fname, var, expr in curves:
+        fn = sp.lambdify(var, expr, "math")
         segs, cur = [], []
         for i in range(401):
             xv = x0 + (x1 - x0) * i / 400
@@ -116,9 +137,13 @@ def figure_svg(item: dict) -> str | None:
         for sgm in segs:
             if len(sgm) > 1:
                 out.append(f'<polyline points="{" ".join(sgm)}" fill="none" stroke="black" stroke-width="1.6"/>')
-        if segs and segs[-1]:
-            lx, ly = segs[-1][-1].split(",")
-            out.append(f'<text x="{float(lx) - 24:.1f}" y="{float(ly) - 6:.1f}" font-style="italic">y = {fname}(x)</text>')
+        if not any(len(sgm) > 1 for sgm in segs):
+            return None
+        if fname:
+            pts = [tuple(map(float, q.split(","))) for q in segs[-1]]
+            lx = pts[-1][0]
+            ly = min(q[1] for q in pts if q[0] >= lx - 28)  # above the end of a falling curve, not across it
+            out.append(f'<text x="{lx - 24:.1f}" y="{ly - 6:.1f}" font-style="italic">y = {fname}({var})</text>')
     out.append("</svg>")
     return "\n".join(out)
 
@@ -147,16 +172,18 @@ def _status_line(rec: dict, lab: str) -> str:
 
 def item_typst(rec: dict, number: str, teacher: bool, figdir: Path) -> str:
     item = rec["item"]
+    fid = rec.get("id", number)
     total = sum(p["marks"] for p in item["parts"])
     out = []
     if item["kind"] == "multiple_choice":
-        out.append(f"*Question {number}*\n\n{item['stem']}\n")
+        out.append(f"#block(breakable: false)[*Question {number}*\n\n{item['stem']}\n")
         svg = figure_svg(item)
         if svg:
-            (figdir / f"fig-{number}.svg").write_text(svg, encoding="utf-8")
-            out.append(f'#align(center)[#image("{figdir.name}/fig-{number}.svg", width: 55%)]\n')
+            (figdir / f"fig-{fid}.svg").write_text(svg, encoding="utf-8")
+            out.append(f'#align(center)[#image("{figdir.name}/fig-{fid}.svg", width: 55%)]\n')
         for i, o in enumerate(item["options"]):
             out.append(f"#h(12pt) *{chr(65 + i)}.* #h(4pt) {o} \\")
+        out.append("]")
         if teacher:
             out.append(f"\n#block(fill: luma(238), inset: 6pt, width: 100%)[*Answer: {item['correct_option']}* — "
                        f"{_status_line(rec, 'a')} \\")
@@ -170,9 +197,9 @@ def item_typst(rec: dict, number: str, teacher: bool, figdir: Path) -> str:
     out.append(f"*Question {number}* #h(1fr) ({_marks(total)})\n\n{item['stem']}\n")
     svg = figure_svg(item)
     if svg:
-        (figdir / f"fig-{number}.svg").write_text(svg, encoding="utf-8")
+        (figdir / f"fig-{fid}.svg").write_text(svg, encoding="utf-8")
         cap = (item.get("figure") or {}).get("caption", "")
-        out.append(f'#align(center)[#image("{figdir.name}/fig-{number}.svg", width: 62%) #text(size: 9pt)[{cap}]]\n')
+        out.append(f'#align(center)[#image("{figdir.name}/fig-{fid}.svg", width: 62%) #text(size: 9pt)[{cap}]]\n')
     for p in item["parts"]:
         out.append(f"#grid(columns: (22pt, 1fr, auto), gutter: 4pt, [*{p['label']}.*], [{p['text']}], [_{_marks(p['marks'])}_])")
         if teacher:
@@ -243,10 +270,17 @@ def _quote_in_math(src: str, word: str) -> str:
     return "".join(pat.sub(f'"{word}"', x) if x.startswith("$") else x for x in parts)
 
 
+def _subscript_calls(src: str) -> str:
+    """Typst reads f_a(x) as f with subscript a(x); a space keeps the argument on the line (single letters only, so
+    e^sqrt(x) is untouched)."""
+    return re.sub(r"\$[^$]*\$", lambda m: re.sub(r"([_^][A-Za-z])\(", r"\1 (", m.group(0)), src)
+
+
 def compile_typst(src: str, typ: Path, pdf: Path, root: Path, tries: int = 25) -> str:
     """Compile; words Typst does not know inside maths (dom, ran, var, sd, ...) are set as upright text and retried."""
     import typst
 
+    src = _subscript_calls(src)
     for _ in range(tries):
         typ.write_text(src, encoding="utf-8")
         try:

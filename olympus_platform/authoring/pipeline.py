@@ -87,6 +87,9 @@ class Slot:
 
 def student_view(item: dict) -> str:
     lines = [item["stem"]]
+    fig = item.get("figure") or {}
+    if fig.get("show"):
+        lines.append(f"[Figure: graph of {', '.join(fig['functions'])} for {fig['x_min']} to {fig['x_max']}. Caption: {fig['caption']}]")
     if item["kind"] == "multiple_choice":
         lines += [f"{chr(65 + i)}. {o}" for i, o in enumerate(item.get("options", []))]
     else:
@@ -254,7 +257,7 @@ def verify(item: dict, slot: Slot) -> dict:
         if err:
             findings.append(f"the question text does not typeset in Typst: {err}")
         if (item.get("figure") or {}).get("show") and figure_svg(item) is None:
-            findings.append("figure.show is true but no listed function can be drawn over the given ranges")
+            findings.append("figure.show is true but a listed function cannot be drawn over the given ranges")
     except Exception as e:  # noqa: BLE001
         findings.append(f"typesetting check failed: {type(e).__name__}: {str(e)[:120]}")
     if item["kind"] == "multiple_choice":
@@ -335,6 +338,45 @@ def review(gw, item: dict, school_id: str, verification: dict, comparison: dict)
     return {"data": r.data, "cost": r.cost_usd or 0.0, "model": r.model}
 
 
+def review_findings(d: dict) -> list[str]:
+    """The reasons a quality review does not accept an item (empty when it does)."""
+    if d["verdict"] != "accept" or d["curriculum_fit"] == "out_of_scope" or d["technology_fit"] != "fits" \
+            or not d["mathematically_sound"] or d["answer_leak_in_student_text"] or d["mc_single_correct"] == "no":
+        return [f"review: {x}" for x in (d["required_changes"] or d["issues"] or [d["verdict"]])]
+    return []
+
+
+def recheck(gw, slot: Slot, old: dict, out_dir: Path, school_id: str = "olympus-dev") -> dict:
+    """Judge a stored attempt again, unchanged, after a verifier fix: the same checks in the same order as produce().
+    The stored solver answers are reused; only the quality review is a new model call. Appended, never replaced."""
+    item = old["item"]
+    ver = verify(item, slot)
+    findings = list(ver["findings"])
+    rec = {"slot": slot.__dict__, "engine": ENGINE, "prompt_version": old.get("prompt_version"), "recheck_of": old["id"],
+           "id": f"{slot.id}-{uuid.uuid4().hex[:6]}", "item": item, "author_model": old.get("author_model"),
+           "verification": ver, "cost": 0.0}
+    if not old.get("solver"):
+        findings.append("no stored independent solution to compare")
+    elif ver["ok"]:
+        comp = compare_solution(item, old["solver"]["answers"], ver)
+        rec["solver"] = {**old["solver"], "comparison": comp}
+        if old.get("solver_problems"):
+            rec["solver_problems"] = old["solver_problems"]
+        findings += [f"({lab}) independent solver disagrees ({comp['parts'][lab]})" for lab in comp["disagree"]]
+    if not findings:
+        try:
+            rec["review"] = review(gw, item, school_id, ver, comp)
+            rec["cost"] = round(rec["review"]["cost"], 5)
+            findings += review_findings(rec["review"]["data"])
+        except Exception as e:  # noqa: BLE001
+            findings.append(f"review failed: {type(e).__name__}")
+    pending = [lab for lab, s in ver["parts"].items() if s == "teacher_review"]
+    rec.update({"status": "REJECTED", "findings": findings} if findings else
+               {"status": "TEACHER_REVIEW_PARTS" if pending else "ACCEPTED", "teacher_review_parts": pending})
+    _append(out_dir / "attempts.jsonl", rec)
+    return rec
+
+
 def author_once(gw, slot: Slot, nodes_text, school_id: str, feedback: list[str] | None = None, previous: dict | None = None):
     prompt = slot_prompt(slot, nodes_text)
     if feedback:
@@ -387,10 +429,7 @@ def produce(gw, slot: Slot, nodes_text: dict, out_dir: Path, school_id: str = "o
                 rv = review(gw, item, school_id, ver, comp)
                 cost += rv["cost"]
                 rec["review"] = rv
-                d = rv["data"]
-                if d["verdict"] != "accept" or d["curriculum_fit"] == "out_of_scope" or d["technology_fit"] != "fits" \
-                        or not d["mathematically_sound"] or d["answer_leak_in_student_text"] or d["mc_single_correct"] == "no":
-                    findings += [f"review: {x}" for x in (d["required_changes"] or d["issues"] or [d["verdict"]])]
+                findings += review_findings(rv["data"])
             except Exception as e:  # noqa: BLE001
                 findings.append(f"review failed: {type(e).__name__}")
         rec["seconds"] = round(time.time() - t0, 1)
