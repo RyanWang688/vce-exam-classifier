@@ -42,15 +42,15 @@ ROUTES: dict[str, Route] = {
     "independent_solve": Route("anthropic", "claude-haiku-5-5", "high", 12000),
     "independent_solve_strong": Route("anthropic", "claude-sonnet-5-5", "high", 16000),
     "quality_review": Route("anthropic", "claude-opus-5-5", "medium", 8000),
-    "handwriting_read": Route("anthropic", "claude-sonnet-5-5", "medium", 6000),
-    "step_grading_assist": Route("anthropic", "claude-sonnet-5-5", "medium", 6000),
-    "error_diagnosis": Route("anthropic", "claude-haiku-5-5", "medium", 4000),
+    "handwriting_read": Route("anthropic", "claude-sonnet-5-5", "medium", 12000),
+    "step_grading_assist": Route("anthropic", "claude-sonnet-5-5", "medium", 16000),
+    "error_diagnosis": Route("anthropic", "claude-haiku-5-5", "low", 16000),
     "feedback_draft": Route("anthropic", "claude-haiku-5-5", "low", 3000),
     "task_tagging": Route("anthropic", "claude-haiku-5-5", "low", 4000),
     # synthetic learners for acceptance runs only (never real students)
     "student_simulation": Route("anthropic", "claude-haiku-5-5", "low", 32000),
     # reference marking of simulated work for acceptance (a model reference, not a human one)
-    "reference_marking": Route("anthropic", "claude-opus-5-5", "medium", 12000),
+    "reference_marking": Route("anthropic", "claude-opus-5-5", "low", 16000),
 }
 
 

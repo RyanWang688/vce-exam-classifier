@@ -91,6 +91,9 @@ def analyse(run: Path) -> dict:
         "teacher_loop": {"value": all(s["teacher_regrade"] for s in teacher_loop) if teacher_loop else None, "n": len(teacher_loop)},
         "seconds_per_paper": {"mean": rate(sum(s["seconds"] for s in sittings), len(sittings)), "max": max((s["seconds"] for s in sittings), default=None)},
         "pages": sum(s["pages"] for s in sittings), "sittings": len(sittings), "parts": len(rows),
+        "model_step_failures": [{"cycle": int(c), "student": sid, **f} for c, cyc in R["cycles"].items()
+                                for sid, st in cyc.get("sittings", {}).items()
+                                for g in (st["first_grading"], st["teacher_regrade"] or {}) for f in g.get("model_failures", [])],
     }
     proto = json.loads(PROTOCOL.read_text(encoding="utf-8"))["criteria"]
     verdict = {}

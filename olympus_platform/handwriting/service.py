@@ -172,7 +172,7 @@ def grade_upload(store: Store, system: Actor, upload_id: str, submitter: Actor, 
             e = e.model_copy(update={"detail": {**e.detail, "unclear_lines": True,
                                                 "review": "some working lines could not be read reliably and were not used"}})
         fixed.append(e)
-    cost = 0.0
+    cost, model_failures = 0.0, []
     if gw is not None:
         from olympus_platform.grading import diagnosis, step_assist
 
@@ -181,17 +181,25 @@ def grade_upload(store: Store, system: Actor, upload_id: str, submitter: Actor, 
         else:
             classes = frozenset({"learner"})
             env = store.external_payload(system, up.student_id, "processing", {"task": "step_grading", "upload": up.id})
-        fixed, c1 = step_assist.assist(gw, qs, sub, fixed, school_id=up.school_id, data_classes=classes, envelope=env)
-        model_diags = diagnosis.diagnose(gw, qs, sub, fixed, school_id=up.school_id, data_classes=classes, envelope=env)
-        cost += c1
-        diagnoses = list(diagnoses) + model_diags
+        # A failed model step never blocks marking: the CAS marks stand, and the failure is recorded for the teacher.
+        try:
+            fixed, c1 = step_assist.assist(gw, qs, sub, fixed, school_id=up.school_id, data_classes=classes, envelope=env)
+            cost += c1
+        except Exception as e:  # noqa: BLE001 - any provider or schema failure degrades to CAS-only marking
+            model_failures.append({"step": "step_assist", "error": f"{type(e).__name__}: {e}"[:300]})
+        try:
+            diagnoses = list(diagnoses) + diagnosis.diagnose(gw, qs, sub, fixed, school_id=up.school_id, data_classes=classes,
+                                                             envelope=env)
+        except Exception as e:  # noqa: BLE001 - rule diagnoses stay; the model's are simply absent
+            model_failures.append({"step": "diagnosis", "error": f"{type(e).__name__}: {e}"[:300]})
     store.add_records(system, "marking_evidence", fixed)
     if diagnoses:
         store.add_records(system, "error_diagnosis", diagnoses)
     store.update_upload(system, up.model_copy(update={"status": "GRADED", "submission_id": sub.id}))
     return {"upload": up.id, "submission": sub.id, "awarded": sum(e.awarded for e in fixed),
             "available": sum(e.available for e in fixed), "withheld_for_reading": [p for p, f in flags.items() if f == "unclear_reading"],
-            "not_attempted": [p for p, f in flags.items() if f == "blank"], "model_cost_usd": round(cost, 5)}
+            "not_attempted": [p for p, f in flags.items() if f == "blank"], "model_cost_usd": round(cost, 5),
+            "model_failures": model_failures}
 
 
 def teacher_correct(store: Store, teacher: Actor, upload_id: str, corrections: dict, note: str) -> M.HandwrittenUpload:

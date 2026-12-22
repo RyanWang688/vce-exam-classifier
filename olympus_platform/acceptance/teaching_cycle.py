@@ -198,10 +198,9 @@ class Run:
         for q in qs:
             for p in q.parts:
                 w = truth.get(p.id)
-                todo.append({"part_id": p.id, "question": q.context_text[:1500], "part": p.text, "marks": p.marks,
+                todo.append({"part_id": p.id, "question": q.context_text[:900], "part": p.text, "marks": p.marks,
                              "options": list(q.options), "correct_option": q.mc_key, "marking_guide": [r.description + f" [{r.marks}]" for r in p.rubric],
                              "correct_answer": next((x.answer for x in p.answer_keys if x.role == "final"), ""),
-                             "worked_solution": list(p.solution)[:10],
                              "student_work": [] if not w or w["blank"] else [ln["text"] for ln in w["lines"] if not ln["crossed_out"]],
                              "student_final": "" if not w or w["blank"] else w["final"]})
         ref = run_task(self.gw, "reference_marking", school_id=SCHOOL, prompt=json.dumps(todo, ensure_ascii=False), system=REF_SYSTEM,
