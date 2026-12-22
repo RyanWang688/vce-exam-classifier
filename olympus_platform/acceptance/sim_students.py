@@ -49,6 +49,9 @@ faithfully: make the kinds of mistakes the profile describes, where such a stude
 every part), and otherwise solve correctly. Occasionally (at most twice per paper) cross out a wrong start
 (crossed_out true) and continue. A student may leave a hard part blank (blank true, no lines). `final` is the
 student's final answer line exactly as written (it must also appear as the last non-crossed line).
+Labels: "question" is the question number only ("3"), "part" is the part letter only ("b"); for a multiple-choice
+question use part "a" and write only the chosen letter as final. Give one entry for every part of every question,
+in order. Keep working concise: the lines a student would actually write, not commentary.
 For every part declare intended_errors ("none" if the student answers correctly) and a short error_note."""
 
 
@@ -73,5 +76,5 @@ def simulate(gw, profile_key: str, questions, technology: str, school_id="olympu
     from olympus_platform.gateway.tasks import run_task
 
     r = run_task(gw, "student_simulation", school_id=school_id, prompt=work_prompt(profile_key, questions_text(questions), technology),
-                 system=SYSTEM, schema=WORK_SCHEMA, prompt_version="simstudent-v1")
+                 system=SYSTEM, schema=WORK_SCHEMA, prompt_version="simstudent-v2")
     return r.data, (r.cost_usd or 0.0)

@@ -160,7 +160,7 @@ def create_app(store: Store, gateway: Gateway | None = None, generator=None) -> 
             size = int(request.headers.get("content-length") or 0)
         except ValueError:
             size = MAX_BODY + 1
-        if size > MAX_BODY:
+        if size > (25_000_000 if request.url.path == "/v1/uploads" else MAX_BODY):
             return JSONResponse({"error": "too_large", "detail": f"request body over {MAX_BODY} bytes"}, status_code=413)
         return await call_next(request)
 
@@ -382,6 +382,10 @@ def create_app(store: Store, gateway: Gateway | None = None, generator=None) -> 
     @app.post("/v1/interventions/{iid}/decision")
     def decide_intervention(iid: str, body: DecideIn, a: Actor = Depends(teacher)):
         return store.teacher_decide(a, "intervention", iid, body.status, body.note).model_dump(mode="json")
+
+    from olympus_platform.api import teaching
+
+    teaching.register(app, store, gateway, actor, teacher, system_for)
 
     @app.exception_handler(PolicyRefused)
     async def _policy(_: Request, e: PolicyRefused):

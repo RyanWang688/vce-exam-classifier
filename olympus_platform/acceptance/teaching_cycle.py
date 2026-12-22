@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import time
 import traceback
 from datetime import UTC, datetime, timedelta
@@ -20,7 +21,7 @@ from olympus_platform.adaptive import builder as B
 from olympus_platform.adaptive import service as adaptive
 from olympus_platform.authoring.to_platform import assessment_from
 from olympus_platform.gateway.gateway import Gateway
-from olympus_platform.gateway.tasks import run_task, spent
+from olympus_platform.gateway.tasks import live_providers, run_task, spent
 from olympus_platform.grading.answers import parse_answer, same_value
 from olympus_platform.handwriting import service as HW
 from olympus_platform.handwriting import synth
@@ -87,7 +88,7 @@ class Run:
         out.mkdir(parents=True, exist_ok=True)
         fresh = not (out / "store.sqlite").exists()
         self.store = Store(out / "store.sqlite")
-        self.gw = Gateway(out / "ledger.sqlite")
+        self.gw = Gateway(out / "ledger.sqlite", providers=live_providers())
         self.sys = Actor("system", "system", SCHOOL)
         s = self.store
         if fresh:
@@ -150,19 +151,22 @@ class Run:
         qs = s.questions_internal(aid)
         t0 = time.time()
         work, _ = SS.simulate(self.gw, k, qs, a.technology or "cas", school_id=SCHOOL)
-        label = {(q.number, p.id.rsplit(":", 1)[-1]): p.id for q in qs for p in q.parts}
-        mc = {q.number: q.parts[0].id for q in qs if q.kind == "multiple_choice"}
+        look = HW.part_lookup(qs)  # the same label rules the handwriting reader uses
+        mc = {HW._norm_q(q.number): q.parts[0].id for q in qs if q.kind == "multiple_choice"}
         truth, entries = {}, []
         for w in work["parts"]:
-            qn, pl = w["question"].strip().lstrip("Qq").strip(". "), w["part"].strip("(). ").lower()
-            pid = label.get((qn, pl)) or mc.get(qn)
+            qn, pl = HW._norm_q(w["question"]), HW._norm_p(re.sub(r"(?i)^part", "", w["part"]))
+            pid = mc.get(qn) or look.get((qn, pl)) or look.get((qn, ""))
             if pid is None:
+                self.R.setdefault("unmapped_simulated", []).append({"assessment": aid, "student": sid, "question": w["question"], "part": w["part"]})
                 continue
             truth[pid] = w
             if w["blank"]:
                 continue
             entries.append({"question": qn, "part": "" if qn in mc else pl, "lines": [(ln["text"], ln["crossed_out"]) for ln in w["lines"]]
                             or [(w["final"], False)], "final": w["final"], "box_final": True})
+        if not truth:
+            raise RuntimeError(f"simulated work for {sid} on {aid} maps to no part: harness defect, sitting not recorded")
         name, photo = WRITERS[k]
         pages = synth.render(entries, title=a.title[:60], student_label=f"Student {k}",
                              writer=synth.Writer(name, int(hashlib.sha256(f"{aid}{sid}".encode()).hexdigest()[:6], 16), photo=photo))

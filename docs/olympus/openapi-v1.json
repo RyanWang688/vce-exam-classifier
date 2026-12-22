@@ -1,0 +1,2591 @@
+{
+ "components": {
+  "schemas": {
+   "AdaptiveIn": {
+    "properties": {
+     "common_marks": {
+      "default": 6,
+      "maximum": 40.0,
+      "minimum": 0.0,
+      "title": "Common Marks",
+      "type": "integer"
+     },
+     "personal_marks": {
+      "default": 10,
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Personal Marks",
+      "type": "integer"
+     },
+     "quiz_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quiz Id"
+     },
+     "student_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Student Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "student_ids"
+    ],
+    "title": "AdaptiveIn",
+    "type": "object"
+   },
+   "AssignIn": {
+    "properties": {
+     "due": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due"
+     },
+     "student_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Student Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "student_ids"
+    ],
+    "title": "AssignIn",
+    "type": "object"
+   },
+   "AuthorIn": {
+    "properties": {
+     "context_hint": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Context Hint",
+      "type": "string"
+     },
+     "difficulty": {
+      "default": "standard",
+      "enum": [
+       "foundation",
+       "standard",
+       "discriminating"
+      ],
+      "title": "Difficulty",
+      "type": "string"
+     },
+     "emphasis": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Emphasis",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "multiple_choice",
+       "short_answer",
+       "extended_response"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "marks": {
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Marks",
+      "type": "integer"
+     },
+     "max_revisions": {
+      "default": 2,
+      "maximum": 3.0,
+      "minimum": 0.0,
+      "title": "Max Revisions",
+      "type": "integer"
+     },
+     "nodes": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Nodes",
+      "type": "array"
+     },
+     "technology": {
+      "enum": [
+       "free",
+       "cas"
+      ],
+      "title": "Technology",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "marks",
+     "technology",
+     "nodes"
+    ],
+    "title": "AuthorIn",
+    "type": "object"
+   },
+   "BuildIn": {
+    "properties": {
+     "chapter_nodes": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Chapter Nodes",
+      "type": "array"
+     },
+     "n_common": {
+      "default": 6,
+      "maximum": 40.0,
+      "minimum": 0.0,
+      "title": "N Common",
+      "type": "integer"
+     },
+     "n_personal": {
+      "default": 2,
+      "maximum": 20.0,
+      "minimum": 0.0,
+      "title": "N Personal",
+      "type": "integer"
+     },
+     "period": {
+      "enum": [
+       "daily",
+       "class_quiz",
+       "weekly",
+       "monthly",
+       "term",
+       "annual",
+       "mock_exam"
+      ],
+      "title": "Period",
+      "type": "string"
+     },
+     "quiz_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quiz Id"
+     },
+     "student_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 60,
+      "minItems": 1,
+      "title": "Student Ids",
+      "type": "array"
+     },
+     "teacher_targets": {
+      "additionalProperties": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "title": "Teacher Targets",
+      "type": "object"
+     },
+     "title": {
+      "default": "",
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "period",
+     "student_ids"
+    ],
+    "title": "BuildIn",
+    "type": "object"
+   },
+   "CorrectionIn": {
+    "properties": {
+     "corrections": {
+      "additionalProperties": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "description": "{part_id: {final_answer, lines?}}",
+      "title": "Corrections",
+      "type": "object"
+     },
+     "note": {
+      "maxLength": 500,
+      "minLength": 3,
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "required": [
+     "corrections",
+     "note"
+    ],
+    "title": "CorrectionIn",
+    "type": "object"
+   },
+   "DecideIn": {
+    "properties": {
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "DecideIn",
+    "type": "object"
+   },
+   "Decision": {
+    "properties": {
+     "awarded": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Awarded"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "marking_evidence",
+       "error_diagnosis"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "id",
+     "status"
+    ],
+    "title": "Decision",
+    "type": "object"
+   },
+   "DiagnosticIn": {
+    "properties": {
+     "max_marks": {
+      "default": 16,
+      "maximum": 60.0,
+      "minimum": 4.0,
+      "title": "Max Marks",
+      "type": "integer"
+     },
+     "quiz_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quiz Id"
+     }
+    },
+    "title": "DiagnosticIn",
+    "type": "object"
+   },
+   "ExamIn": {
+    "properties": {
+     "exam": {
+      "enum": [
+       1,
+       2
+      ],
+      "title": "Exam",
+      "type": "integer"
+     },
+     "max_usd": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 5.0,
+      "title": "Max Usd",
+      "type": "number"
+     }
+    },
+    "required": [
+     "exam",
+     "max_usd"
+    ],
+    "title": "ExamIn",
+    "type": "object"
+   },
+   "FeedbackIn": {
+    "properties": {
+     "decisions": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/Decision"
+      },
+      "title": "Decisions",
+      "type": "array"
+     }
+    },
+    "title": "FeedbackIn",
+    "type": "object"
+   },
+   "GenerateIn": {
+    "properties": {
+     "difficulty": {
+      "default": "standard",
+      "enum": [
+       "foundation",
+       "standard",
+       "stretch"
+      ],
+      "title": "Difficulty",
+      "type": "string"
+     },
+     "domain": {
+      "default": "rates",
+      "title": "Domain",
+      "type": "string"
+     },
+     "focus": {
+      "default": "mixed",
+      "title": "Focus",
+      "type": "string"
+     },
+     "seed": {
+      "title": "Seed",
+      "type": "integer"
+     },
+     "variant": {
+      "default": 0,
+      "title": "Variant",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "title": "GenerateIn",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "ItemsIn": {
+    "properties": {
+     "count": {
+      "default": 4,
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Count",
+      "type": "integer"
+     },
+     "misconceptions": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Misconceptions",
+      "type": "array"
+     },
+     "nodes": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Nodes",
+      "type": "array"
+     },
+     "seed": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seed"
+     }
+    },
+    "title": "ItemsIn",
+    "type": "object"
+   },
+   "PartResponse": {
+    "additionalProperties": false,
+    "properties": {
+     "choice": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Choice"
+     },
+     "final_answer": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Final Answer",
+      "type": "string"
+     },
+     "part_id": {
+      "maxLength": 200,
+      "title": "Part Id",
+      "type": "string"
+     },
+     "steps": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/WorkingStep"
+      },
+      "maxItems": 80,
+      "title": "Steps",
+      "type": "array"
+     }
+    },
+    "required": [
+     "part_id"
+    ],
+    "title": "PartResponse",
+    "type": "object"
+   },
+   "PublishIn": {
+    "properties": {
+     "acknowledged_unverified": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Acknowledged Unverified",
+      "type": "array"
+     },
+     "reason": {
+      "default": "",
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "title": "PublishIn",
+    "type": "object"
+   },
+   "ReportIn": {
+    "properties": {
+     "end": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End"
+     },
+     "period": {
+      "default": "weekly",
+      "enum": [
+       "weekly",
+       "monthly",
+       "annual",
+       "assessment"
+      ],
+      "title": "Period",
+      "type": "string"
+     }
+    },
+    "title": "ReportIn",
+    "type": "object"
+   },
+   "ReviewIn": {
+    "properties": {
+     "notes": {
+      "title": "Notes",
+      "type": "string"
+     }
+    },
+    "required": [
+     "notes"
+    ],
+    "title": "ReviewIn",
+    "type": "object"
+   },
+   "ScheduleIn": {
+    "properties": {
+     "common_marks": {
+      "default": 6,
+      "title": "Common Marks",
+      "type": "integer"
+     },
+     "count": {
+      "default": 4,
+      "maximum": 52.0,
+      "minimum": 1.0,
+      "title": "Count",
+      "type": "integer"
+     },
+     "every_days": {
+      "default": 7,
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Every Days",
+      "type": "integer"
+     },
+     "kind": {
+      "default": "adaptive",
+      "enum": [
+       "adaptive",
+       "diagnostic"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "personal_marks": {
+      "default": 10,
+      "title": "Personal Marks",
+      "type": "integer"
+     },
+     "start": {
+      "format": "date",
+      "title": "Start",
+      "type": "string"
+     },
+     "student_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Student Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "student_ids",
+     "start"
+    ],
+    "title": "ScheduleIn",
+    "type": "object"
+   },
+   "SubmissionIn": {
+    "properties": {
+     "assessment_id": {
+      "title": "Assessment Id",
+      "type": "string"
+     },
+     "responses": {
+      "items": {
+       "$ref": "#/components/schemas/PartResponse"
+      },
+      "maxItems": 400,
+      "title": "Responses",
+      "type": "array"
+     },
+     "student_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Student Id"
+     },
+     "supersedes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supersedes"
+     }
+    },
+    "required": [
+     "assessment_id",
+     "responses"
+    ],
+    "title": "SubmissionIn",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "WorkingStep": {
+    "additionalProperties": false,
+    "properties": {
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "index": {
+      "title": "Index",
+      "type": "integer"
+     },
+     "kind": {
+      "default": "typed",
+      "enum": [
+       "typed",
+       "ocr",
+       "handwriting_transcribed"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "text": {
+      "maxLength": 2000,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "index",
+     "text"
+    ],
+    "title": "WorkingStep",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "OLYMPUS API",
+  "version": "olympus-api/1.0.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/v1/assessments/adaptive": {
+   "post": {
+    "operationId": "make_adaptive_v1_assessments_adaptive_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AdaptiveIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Make Adaptive"
+   }
+  },
+  "/v1/assessments/build": {
+   "post": {
+    "description": "Common block for the class + personal block per student; DRAFT assessments for teacher review.",
+    "operationId": "build_v1_assessments_build_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BuildIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Build"
+   }
+  },
+  "/v1/assessments/diagnostic": {
+   "post": {
+    "operationId": "make_diagnostic_v1_assessments_diagnostic_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DiagnosticIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Make Diagnostic"
+   }
+  },
+  "/v1/assessments/generate": {
+   "post": {
+    "operationId": "generate_v1_assessments_generate_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GenerateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Generate"
+   }
+  },
+  "/v1/assessments/schedule": {
+   "post": {
+    "operationId": "schedule_v1_assessments_schedule_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScheduleIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Schedule"
+   }
+  },
+  "/v1/assessments/{aid}": {
+   "get": {
+    "operationId": "get_assessment_v1_assessments__aid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "aid",
+      "required": true,
+      "schema": {
+       "title": "Aid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Assessment"
+   }
+  },
+  "/v1/assessments/{aid}/assign": {
+   "post": {
+    "operationId": "assign_v1_assessments__aid__assign_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "aid",
+      "required": true,
+      "schema": {
+       "title": "Aid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssignIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Assign"
+   }
+  },
+  "/v1/assessments/{aid}/publish": {
+   "post": {
+    "operationId": "publish_v1_assessments__aid__publish_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "aid",
+      "required": true,
+      "schema": {
+       "title": "Aid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PublishIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Publish"
+   }
+  },
+  "/v1/assessments/{aid}/review": {
+   "post": {
+    "operationId": "review_v1_assessments__aid__review_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "aid",
+      "required": true,
+      "schema": {
+       "title": "Aid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Review"
+   }
+  },
+  "/v1/authoring/items": {
+   "post": {
+    "description": "One original item through author -> CAS verification -> independent solve -> review -> revise.\nThe result is a record for teacher review, never a published question.",
+    "operationId": "author_v1_authoring_items_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AuthorIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Author"
+   }
+  },
+  "/v1/exams/blueprints/{n}": {
+   "get": {
+    "operationId": "blueprint_v1_exams_blueprints__n__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "n",
+      "required": true,
+      "schema": {
+       "title": "N",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Blueprint"
+   }
+  },
+  "/v1/exams/generate": {
+   "post": {
+    "description": "A complete original Methods Examination 1 or 2 from the TITAN blueprint (resumable, budget-capped).",
+    "operationId": "exam_v1_exams_generate_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExamIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Exam"
+   }
+  },
+  "/v1/health": {
+   "get": {
+    "operationId": "health_v1_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/v1/interventions/{iid}/decision": {
+   "post": {
+    "operationId": "decide_intervention_v1_interventions__iid__decision_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "iid",
+      "required": true,
+      "schema": {
+       "title": "Iid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecideIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Decide Intervention"
+   }
+  },
+  "/v1/items/generate": {
+   "post": {
+    "description": "Original, independently verified practice items as a DRAFT set (teacher review before any use).",
+    "operationId": "generate_items_v1_items_generate_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ItemsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Generate Items"
+   }
+  },
+  "/v1/jobs/{job_id}": {
+   "get": {
+    "operationId": "job_v1_jobs__job_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Job"
+   }
+  },
+  "/v1/reports/{rid}/decision": {
+   "post": {
+    "operationId": "decide_report_v1_reports__rid__decision_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "rid",
+      "required": true,
+      "schema": {
+       "title": "Rid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecideIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Decide Report"
+   }
+  },
+  "/v1/schedule/run": {
+   "post": {
+    "operationId": "run_schedule_v1_schedule_run_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "on",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "On"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Run Schedule"
+   }
+  },
+  "/v1/students/{sid}/intervention-signals": {
+   "get": {
+    "operationId": "signals_v1_students__sid__intervention_signals_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Signals"
+   }
+  },
+  "/v1/students/{sid}/interventions": {
+   "post": {
+    "operationId": "interventions_v1_students__sid__interventions_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Interventions"
+   }
+  },
+  "/v1/students/{sid}/knowledge-states": {
+   "get": {
+    "operationId": "knowledge_v1_students__sid__knowledge_states_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Knowledge"
+   }
+  },
+  "/v1/students/{sid}/learning-history": {
+   "get": {
+    "operationId": "history_v1_students__sid__learning_history_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "History"
+   }
+  },
+  "/v1/students/{sid}/mastery": {
+   "get": {
+    "operationId": "get_mastery_v1_students__sid__mastery_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Mastery"
+   }
+  },
+  "/v1/students/{sid}/reports": {
+   "get": {
+    "operationId": "get_reports_v1_students__sid__reports_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Reports"
+   },
+   "post": {
+    "operationId": "make_report_v1_students__sid__reports_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Make Report"
+   }
+  },
+  "/v1/submissions": {
+   "post": {
+    "operationId": "submit_v1_submissions_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubmissionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Submit"
+   }
+  },
+  "/v1/submissions/{sid}/assessment-report": {
+   "get": {
+    "operationId": "assessment_rep_v1_submissions__sid__assessment_report_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Assessment Rep"
+   }
+  },
+  "/v1/submissions/{sid}/feedback": {
+   "get": {
+    "operationId": "get_feedback_v1_submissions__sid__feedback_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Feedback"
+   },
+   "post": {
+    "operationId": "feedback_v1_submissions__sid__feedback_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FeedbackIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Feedback"
+   }
+  },
+  "/v1/submissions/{sid}/grade": {
+   "post": {
+    "operationId": "grade_v1_submissions__sid__grade_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Grade"
+   }
+  },
+  "/v1/submissions/{sid}/status": {
+   "get": {
+    "description": "Every mark in exactly one state: correct/partial/incorrect/not_attempted/not_yet_graded/cannot_auto_grade.",
+    "operationId": "submission_status_v1_submissions__sid__status_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Submission Status"
+   }
+  },
+  "/v1/uploads": {
+   "post": {
+    "description": "Raw file body (PDF or image); Content-Type names it. A student uploads their own work, a teacher a class's.",
+    "operationId": "upload_v1_uploads_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "student_id",
+      "required": true,
+      "schema": {
+       "title": "Student Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "assessment_id",
+      "required": true,
+      "schema": {
+       "title": "Assessment Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Upload"
+   }
+  },
+  "/v1/uploads/{uid}": {
+   "get": {
+    "operationId": "get_upload_v1_uploads__uid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "uid",
+      "required": true,
+      "schema": {
+       "title": "Uid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Upload"
+   }
+  },
+  "/v1/uploads/{uid}/corrections": {
+   "post": {
+    "operationId": "correct_v1_uploads__uid__corrections_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "uid",
+      "required": true,
+      "schema": {
+       "title": "Uid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CorrectionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Correct"
+   }
+  },
+  "/v1/uploads/{uid}/grade": {
+   "post": {
+    "operationId": "grade_v1_uploads__uid__grade_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "uid",
+      "required": true,
+      "schema": {
+       "title": "Uid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "assist",
+      "required": false,
+      "schema": {
+       "default": true,
+       "title": "Assist",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Grade"
+   }
+  },
+  "/v1/uploads/{uid}/pages/{n}": {
+   "get": {
+    "operationId": "page_v1_uploads__uid__pages__n__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "uid",
+      "required": true,
+      "schema": {
+       "title": "Uid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "n",
+      "required": true,
+      "schema": {
+       "title": "N",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Page"
+   }
+  },
+  "/v1/uploads/{uid}/transcribe": {
+   "post": {
+    "operationId": "transcribe_v1_uploads__uid__transcribe_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "uid",
+      "required": true,
+      "schema": {
+       "title": "Uid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Transcribe"
+   }
+  }
+ }
+}

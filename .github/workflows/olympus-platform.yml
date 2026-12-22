@@ -1,0 +1,27 @@
+name: OLYMPUS platform
+on:
+  push:
+    branches: [feature/olympus-unified-adaptive-platform]
+  pull_request:
+    paths: ["olympus_platform/**", ".github/workflows/olympus-platform.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+      OLYMPUS_GATEWAY_LIVE: "0"   # CI never calls a paid model; model-backed paths are tested with fakes or refusals
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r olympus_platform/requirements.lock.txt ruff
+      - run: ruff check olympus_platform
+      - run: python -B -W ignore -m unittest discover -s olympus_platform/tests -t .
+      - name: OpenAPI document is current
+        run: |
+          python -m olympus_platform.api.openapi /tmp/openapi.json
+          diff -q /tmp/openapi.json docs/olympus/openapi-v1.json
