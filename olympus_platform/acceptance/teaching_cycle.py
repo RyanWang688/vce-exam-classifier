@@ -34,6 +34,7 @@ from olympus_platform.reports import assessment_report
 from olympus_platform.reports import service as reports
 
 SCHOOL = "accept"
+HARNESS = 2  # 1: cycles 0-4 of run 3 (MC letter not always written); 2: final answer always written on the page
 START = datetime(2027, 2, 1, 9, 0, tzinfo=UTC)
 WRITERS = {"A": ("inkfree", False), "B": ("segoeprint", True), "C": ("lucida", False)}
 FAMILY = {
@@ -113,6 +114,7 @@ class Run:
                 s.add_user(self.sys, f"u{k}", SCHOOL, "student", ["12M"], student_id=f"S{k}")
         self.t = s.actor("t1")
         self.names = {n.id: n.name for n in s.curriculum("MM")}
+        self.review_marks = False
         self.state_path = out / "results.json"
         self.R = json.loads(self.state_path.read_text(encoding="utf-8")) if self.state_path.exists() else {"cycles": {}, "errors": []}
 
@@ -174,8 +176,12 @@ class Run:
             truth[pid] = w
             if w["blank"]:
                 continue
-            entries.append({"question": qn, "part": "" if qn in mc else pl, "lines": [(ln["text"], ln["crossed_out"]) for ln in w["lines"]]
-                            or [(w["final"], False)], "final": w["final"], "box_final": True})
+            lines = [(ln["text"], ln["crossed_out"]) for ln in w["lines"]]
+            final = f"Answer: {w['final'].strip()}" if qn in mc and len(w["final"].strip()) <= 2 else w["final"]
+            if HARNESS >= 2 and not any(not x and HW._norm_p(t) == HW._norm_p(final) for t, x in lines):
+                lines.append((final, False))  # the student writes the answer they give
+            entries.append({"question": qn, "part": "" if qn in mc else pl, "lines": lines or [(final, False)], "final": final,
+                            "box_final": True})
         if not truth:
             raise RuntimeError(f"simulated work for {sid} on {aid} maps to no part: harness defect, sitting not recorded")
         name, photo = WRITERS[k]
@@ -242,6 +248,42 @@ class Run:
         return {"student": sid, "assessment": aid, "pages": len(pages), "upload": up.id, "first_grading": g1, "teacher_regrade": g2,
                 "seconds_machine": machine_seconds, "reference_ledger": ref.ledger_id, "parts": parts}
 
+    # ---------------------------------------------------------------- simulated teacher review of machine marks
+    def teacher_review(self, c: int):
+        """The (simulated) teacher reviews every machine mark of a cycle: confirm when it is within half a mark of the
+        reference, otherwise override with the reference mark. The reference is a model's marking of the true text,
+        standing in for the teacher's judgement (labelled; not a human)."""
+        rec = self.R["cycles"][str(c)]
+        if rec.get("teacher_review"):
+            return
+        out = {"confirmed": 0, "overridden": 0, "skipped": 0, "note": "simulated teacher; reference = model marking of the true text"}
+        for sid, st in rec["sittings"].items():
+            final_sub = (st["teacher_regrade"] or st["first_grading"])["submission"]
+            ref = {p["part"]: p["reference"] for p in st["parts"]}
+            for e in self.store.records(self.sys, "marking_evidence", sid):
+                if e.submission_id != final_sub or e.status != "PROVISIONAL" or ref.get(e.part_id) is None:
+                    out["skipped"] += e.submission_id == final_sub
+                    continue
+                r = max(0.0, min(float(e.available), float(ref[e.part_id])))
+                if e.method not in ("abstained",) and abs(e.awarded - r) <= 0.5:
+                    self.store.teacher_decide(self.t, "marking_evidence", e.id, "TEACHER_CONFIRMED", "simulated teacher review")
+                    out["confirmed"] += 1
+                else:
+                    self.store.teacher_decide(self.t, "marking_evidence", e.id, "TEACHER_OVERRIDDEN", "simulated teacher review",
+                                              update={"awarded": r})
+                    out["overridden"] += 1
+        rec["teacher_review"] = out
+        self.save()
+
+    def states_now(self, when: datetime, label: str):
+        out = {}
+        for k in SS.PROFILES:
+            sid = f"S{k}"
+            mastery.recompute(self.store, self.sys, sid, now=when)
+            out[sid] = self.states(sid, when)
+        self.R.setdefault("state_snapshots", {})[label] = out
+        self.save()
+
     # ---------------------------------------------------------------- after a sitting: mastery, states, reports
     def update_models(self, cycle: int, when: datetime, period: str):
         out = {}
@@ -295,6 +337,8 @@ class Run:
                 raise RuntimeError(f"budget cap {self.max_usd} reached")
             rec["sittings"][sid] = self.sit(c, sid, aids[sid], when + timedelta(hours=sids.index(sid)))
             self.save()
+        if self.review_marks:
+            self.teacher_review(c)
         rec["states"] = self.update_models(c, when, period)
         rec["isolation"] = self.isolation(aids if c else None)
         rec["done"] = True
@@ -376,8 +420,18 @@ def main():
     ap.add_argument("--max-usd", type=float, default=1.6)
     ap.add_argument("--common", type=int, default=1)
     ap.add_argument("--personal", type=int, default=1)
+    ap.add_argument("--teacher-review", action="store_true",
+                    help="simulated teacher reviews machine marks: done cycles are reviewed once, new cycles before the model update")
     a = ap.parse_args()
     run = Run(Path(a.out), a.max_usd)
+    if a.teacher_review:
+        done = sorted(int(k) for k, v in run.R["cycles"].items() if v.get("done"))
+        todo = [c for c in done if not run.R["cycles"][str(c)].get("teacher_review")]
+        for c in todo:
+            run.teacher_review(c)
+        if todo:
+            run.states_now(START + timedelta(days=7 * max(done) + 1), f"after_review_of_cycles_{todo[0]}-{todo[-1]}")
+        run.review_marks = True
     try:
         run.setup(a.exam1)
         run.cycle(0, "assessment", 0, 0)

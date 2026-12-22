@@ -15,3 +15,22 @@ Rather than ship an incomplete exam or shrink the acceptance, the round cap is r
 
 The projected round total is about USD 10.3 of the USD 20 credit the user authorised. Model choices, acceptance
 criteria and denominators are unchanged. Every cost is listed in the final report.
+
+## Addendum: diversity group G5
+
+The diversity run reached its USD 2.60 cap before G5 started. G4 also had 2 of its 4 items rejected; the
+rejections are kept. The protocol requires five groups, so G5 runs on its own with +0.60 (to 3.20 on the
+diversity ledger). The evaluation method and pass rule are unchanged.
+
+## Addendum: teaching-loop cycles 5-6
+
+Run 3, cycles 0-4, is kept as recorded; a snapshot is in teaching-run3-snapshot-before-review. It left almost
+every node at insufficient evidence for two reasons:
+
+- machine marks stayed PROVISIONAL, at half weight, with no teacher review;
+- each weekly paper carried only about 2 marks.
+
+So a simulated teacher review of those cycles was applied afterwards (labelled). Two more cycles were then run
+with 2 common and 2 personal questions per student, with the review inside each cycle. Cycles 1-4 also had a
+harness defect: the MC letter was not always written on the page. It is fixed for cycles 5-6 (HARNESS=2).
+Budget: the teaching ledger cap goes to USD 2.00. The criteria are unchanged.
