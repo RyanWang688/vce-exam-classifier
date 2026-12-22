@@ -573,17 +573,44 @@ def _parse_answer(text: str | None) -> Answer | None:
     t = re.sub(r"^\s*[a-zA-Z]\s*\bin\b\s*", "", t)  # 'x in {...}'; \b keeps 'sin(x)' from losing 'sin'
     t = _strip_lhs(t)
     body = t.strip()
-    if body.startswith("{") and body.endswith("}") or body.startswith("(") and body.endswith(")") and "," in body and body.count("(") == 1:
-        body = body[1:-1]
+    if body.startswith("{") and body.endswith("}") or body.startswith("(") and body.endswith(")") and _wraps(body) and \
+            len(_top_split(body[1:-1])) > 1:
+        body = body[1:-1]  # '(1/k, -log(k) - 1)': a point whose coordinates contain brackets of their own
     elif body.startswith("(") and body.endswith(",)"):
         body = body[1:-2]
-    if "," in body:
-        parts = [_expr(_strip_lhs(x)) for x in body.split(",") if x.strip()]
+    if len(_top_split(body)) > 1:
+        parts = [_expr(_strip_lhs(x)) for x in _top_split(body) if x.strip()]
         if not parts or any(v is None for v in parts):
             return None
         return Answer("set", tuple(parts), dec) if len(parts) > 1 else Answer("expr", parts[0], dec)
     e = _expr(body)
     return Answer("expr", e, dec) if e is not None else None
+
+
+def _wraps(body: str) -> bool:
+    """The first bracket closes at the very end: '(k, log(k))' yes, '(1)(2)' no."""
+    depth = 0
+    for i, ch in enumerate(body):
+        depth += ch in "([{"
+        depth -= ch in ")]}"
+        if depth == 0:
+            return i == len(body) - 1
+    return False
+
+
+def _top_split(body: str) -> list[str]:
+    """Split on commas outside any bracket: 'log(2), f(1, 2)' is two items, not three."""
+    out, depth, cur = [], 0, ""
+    for ch in body:
+        depth += ch in "([{"
+        depth -= ch in ")]}"
+        if ch == "," and depth == 0:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    out.append(cur)
+    return [x for x in out if x.strip()]
 
 
 _SYMBOL_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]*|[α-ωΑ-Ω]|°")  # ° stays a symbol: degrees are read further on

@@ -57,6 +57,10 @@ def targets_for(states: dict[str, dict], diagnoses: list[str], plan: Plan, stude
     out = [{"node": s["node"], "reason": s["state"], "errors": list(s["misconceptions"])} for s in weak]
     learning = sorted((s for s in states.values() if s["state"] == "learning" and s["misconceptions"]), key=lambda s: s["estimate"] or 0)
     out += [{"node": s["node"], "reason": "learning, recurring errors", "errors": list(s["misconceptions"])} for s in learning]
+    # not enough graded evidence to judge: probe (lost marks first), never treated as weak
+    probe = sorted((s for s in states.values() if s["state"] in ("insufficient_evidence", "pending_grading")),
+                   key=lambda s: (-(len(s["misconceptions"])), s["recent_rate"] if s["recent_rate"] is not None else 1.0, s["node"]))
+    out += [{"node": s["node"], "reason": f"probe: {s['state'].replace('_', ' ')}", "errors": list(s["misconceptions"])} for s in probe]
     return out
 
 

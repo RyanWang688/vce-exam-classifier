@@ -150,14 +150,14 @@ def responses_from(up: M.HandwrittenUpload, questions) -> tuple[list[M.PartRespo
     return out, flags
 
 
-def grade_upload(store: Store, system: Actor, upload_id: str, submitter: Actor) -> dict:
+def grade_upload(store: Store, system: Actor, upload_id: str, submitter: Actor, submitted_at: str | None = None, gw=None) -> dict:
     """Submit the current transcription (superseding the last one) and grade it with reading safeguards."""
     up = store.upload(system, upload_id)
     qs = store.questions_internal(up.assessment_id)
     responses, flags = responses_from(up, qs)
     sub = M.StudentSubmission(id=f"sub-{uuid.uuid4().hex[:12]}", school_id=up.school_id, student_id=up.student_id,
                               assessment_id=up.assessment_id, responses=tuple(responses), channel="upload",
-                              supersedes=up.submission_id)
+                              supersedes=up.submission_id, **({"submitted_at": submitted_at} if submitted_at else {}))
     store.submit(submitter, sub)
     evidence, diagnoses = grade_submission(qs, sub)
     fixed = []
@@ -172,13 +172,26 @@ def grade_upload(store: Store, system: Actor, upload_id: str, submitter: Actor) 
             e = e.model_copy(update={"detail": {**e.detail, "unclear_lines": True,
                                                 "review": "some working lines could not be read reliably and were not used"}})
         fixed.append(e)
+    cost = 0.0
+    if gw is not None:
+        from olympus_platform.grading import diagnosis, step_assist
+
+        if up.synthetic:
+            classes, env = frozenset({"generated_original"}), None
+        else:
+            classes = frozenset({"learner"})
+            env = store.external_payload(system, up.student_id, "processing", {"task": "step_grading", "upload": up.id})
+        fixed, c1 = step_assist.assist(gw, qs, sub, fixed, school_id=up.school_id, data_classes=classes, envelope=env)
+        model_diags = diagnosis.diagnose(gw, qs, sub, fixed, school_id=up.school_id, data_classes=classes, envelope=env)
+        cost += c1
+        diagnoses = list(diagnoses) + model_diags
     store.add_records(system, "marking_evidence", fixed)
     if diagnoses:
         store.add_records(system, "error_diagnosis", diagnoses)
     store.update_upload(system, up.model_copy(update={"status": "GRADED", "submission_id": sub.id}))
     return {"upload": up.id, "submission": sub.id, "awarded": sum(e.awarded for e in fixed),
             "available": sum(e.available for e in fixed), "withheld_for_reading": [p for p, f in flags.items() if f == "unclear_reading"],
-            "not_attempted": [p for p, f in flags.items() if f == "blank"]}
+            "not_attempted": [p for p, f in flags.items() if f == "blank"], "model_cost_usd": round(cost, 5)}
 
 
 def teacher_correct(store: Store, teacher: Actor, upload_id: str, corrections: dict, note: str) -> M.HandwrittenUpload:

@@ -119,13 +119,48 @@ def build(out: Path, exam_no: int, max_usd: float, slot_tries: int = 3) -> dict:
     return state
 
 
+def paper(out: Path) -> dict:
+    """exam.json -> the press format (sections in blueprint order). Refuses an incomplete examination."""
+    state = json.loads((out / "exam.json").read_text(encoding="utf-8"))
+    n = state["exam"]
+    bp = blueprint(n)
+    missing = [s.id for s in bp["slots"] if not state["slots"].get(s.id, {}).get("final")]
+    if missing:
+        raise ValueError(f"examination incomplete, unfilled slots: {missing}")
+    recs = {s.id: state["slots"][s.id]["final"] for s in bp["slots"]}
+    if n == 1:
+        sections = [{"name": "Questions", "prefix": "", "items": [recs[s.id] for s in bp["slots"]],
+                     "instructions": "Answer all questions in the spaces provided. Working must be shown where more than one mark is available."}]
+        meta = {"minutes": 60, "reading": 15, "technology": "free", "mc_sheet": 0}
+    else:
+        mc = [recs[s.id] for s in bp["slots"] if s.kind == "multiple_choice"]
+        er = [recs[s.id] for s in bp["slots"] if s.kind != "multiple_choice"]
+        sections = [{"name": "Section A — Multiple choice", "prefix": "", "items": mc,
+                     "instructions": "Answer all questions on the answer sheet. Choose the response that is correct for the question. "
+                                     "A correct answer scores 1; an incorrect answer scores 0. No marks are given for more than one answer."},
+                    {"name": "Section B — Extended response", "prefix": "", "items": er,
+                     "instructions": "Answer all questions in the spaces provided. Unless otherwise specified, an exact answer is required. "
+                                     "In questions where more than one mark is available, appropriate working must be shown."}]
+        meta = {"minutes": 120, "reading": 15, "technology": "cas", "mc_sheet": len(mc)}
+    return {"paper_id": f"MM-E{n}-{state['slots'][bp['slots'][0].id]['final']['id'][-6:]}",
+            "title": f"Examination {n} (original)", "file_stem": f"olympus-methods-exam{n}",
+            "marks": sum(s.marks for s in bp["slots"]), "sections": sections, **meta}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("--exam", type=int, choices=(1, 2), required=True)
     ap.add_argument("--max-usd", type=float, default=2.0)
     ap.add_argument("--slot-tries", type=int, default=3)
+    ap.add_argument("--press", action="store_true", help="typeset a complete examination (no model calls)")
     a = ap.parse_args()
+    if a.press:
+        from olympus_platform.authoring.render import press
+
+        ex = paper(Path(a.out))
+        print(json.dumps(press(ex, Path(a.out) / "press")))
+        return
     st = build(Path(a.out), a.exam, a.max_usd, a.slot_tries)
     print(json.dumps({k: st.get(k) for k in ("complete", "marks_filled", "spent_usd", "stopped")}))
 

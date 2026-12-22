@@ -36,7 +36,7 @@ def node_states(items: list[model.Item], structure_of: dict | None = None, now: 
     summaries = {n: model.summarise(s) for n, s in model.accumulate(items, now).items()}
     by_node: dict[str, list[model.Item]] = {}
     for it in items:
-        for n in it.nodes[:1]:
+        for n in it.nodes[: len(model.MAP_WEIGHT)]:
             by_node.setdefault(n, []).append(it)
     out = {}
     for node, its in by_node.items():

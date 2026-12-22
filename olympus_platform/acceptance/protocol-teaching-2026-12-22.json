@@ -1,0 +1,25 @@
+{
+  "protocol": "olympus-teaching-acceptance/1",
+  "frozen": "2026-12-22, before any acceptance run",
+  "synthetic": "Every student, every page of handwriting and every teacher action in this run is SIMULATED. No real student data is used. The reference marks come from a model marking the simulated student's TRUE text against the item's rubric: a machine reference, not a human one.",
+  "students": {
+    "A": "weak at complex modelling",
+    "B": "frequent algebra and sign errors",
+    "C": "ignores domains and exact-value requirements"
+  },
+  "cycles": "cycle 0 = the full generated Methods Exam 1 (multi-page handwritten); cycles 1-3 = weekly adaptive assessments; cycle 4 = monthly assessment. Common block for the class plus a personal block per student, set by the (simulated) teacher.",
+  "denominators": "every part of every paper sat; nothing is removed. Withheld or unreadable parts stay in the denominator of reading metrics and are reported separately for marking metrics.",
+  "criteria": {
+    "ocr_final_answer_accuracy": {"metric": "share of answered parts whose machine-read final answer equals the true final (exact text or CAS-equivalent)", "pass": ">= 0.90"},
+    "part_linking": {"metric": "share of answered parts whose transcription was linked to the right question part", "pass": ">= 0.95"},
+    "marking_agreement": {"metric": "share of machine-marked parts (not withheld) within 0.5 mark of the reference", "pass": ">= 0.80"},
+    "false_award_rate": {"metric": "share of machine-marked parts where the machine awards at least 1 mark more than the reference", "pass": "<= 0.05"},
+    "abstention_rate": {"metric": "share of answered parts withheld for the teacher", "pass": "reported, no threshold"},
+    "diagnosis_recall": {"metric": "share of parts with a declared intended error and lost marks where some diagnosis falls in the same error family", "pass": ">= 0.60"},
+    "personal_targeting": {"metric": "share of personal-block targets in cycles 2-4 that are nodes where that student had lost marks with a declared error", "pass": ">= 0.50"},
+    "transfer_structure": {"metric": "share of personal questions whose structure the student had not met before", "pass": "= 1.0"},
+    "isolation": {"metric": "a student cannot read another student's records; common block identical for the class", "pass": "all checks pass"},
+    "teacher_loop": {"metric": "every withheld part corrected by the teacher is regraded on a new submission that supersedes the old one", "pass": "all"}
+  },
+  "budget_usd": 1.6
+}
