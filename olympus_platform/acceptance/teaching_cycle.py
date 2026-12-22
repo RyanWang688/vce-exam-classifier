@@ -75,8 +75,19 @@ def same_final(a: str, b: str) -> bool:
     if pa is None or pb is None or pa.kind != pb.kind:
         return False
     try:
+        dec = min(x for x in (pa.decimals, pb.decimals, 9) if x is not None)
         if pa.kind == "expr":
-            return same_value(pa.value, pb.value, min(x for x in (pa.decimals, pb.decimals, 9) if x is not None))
+            return same_value(pa.value, pb.value, dec)
+        if pa.kind == "set":  # a set of solutions is order-free: 'x = 0, 2pi/3' is '2pi/3, 0'
+            left = list(pb.value)
+            if len(pa.value) != len(left):
+                return False
+            for v in pa.value:
+                j = next((i for i, w in enumerate(left) if same_value(v, w, dec)), None)
+                if j is None:
+                    return False
+                left.pop(j)
+            return True
         return str(pa.value) == str(pb.value)
     except Exception:  # noqa: BLE001 - an unparsable reading is simply not a match
         return False

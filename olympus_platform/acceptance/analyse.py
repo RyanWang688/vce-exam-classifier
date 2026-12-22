@@ -67,7 +67,17 @@ def analyse(run: Path) -> dict:
                 tgt_hit += ch["target"]["node"] in earlier
     iso = [i for cyc in R["cycles"].values() for i in cyc.get("isolation", [])]
     teacher_loop = [s for s in sittings if s["withheld"]]
+    # POST-HOC diagnostic (not a protocol criterion): was the final LINE transcribed faithfully, even when the reader
+    # kept words written around the result ('local max (0, 4)' for the result '(0, 4)')?
+    def _n(x):
+        return "".join((x or "").replace("^(-1)", "^-1").replace("$", "").split()).lower()
+
+    faithful = [r for r in answered if r["ocr_ok"] or (_n(r["true_final"]) and _n(r["true_final"]) in _n(r["read_final"]))]
     m = {
+        "posthoc_final_line_faithful": {"value": rate(len(faithful), len(answered)), "n": len(answered),
+                                        "note": "post-hoc diagnostic, not a pre-registered criterion",
+                                        "remaining": [{k: r[k] for k in ("cycle", "student", "part", "true_final", "read_final")}
+                                                      for r in answered if r not in faithful]},
         "ocr_final_answer_accuracy": {"value": rate(len(answered) - len(ocr_fail), len(answered)), "n": len(answered),
                                       "failures": [{k: r[k] for k in ("cycle", "student", "part", "true_final", "read_final")} for r in ocr_fail][:40]},
         "part_linking": {"value": rate(len(answered) - len(link_fail), len(answered)), "n": len(answered),
