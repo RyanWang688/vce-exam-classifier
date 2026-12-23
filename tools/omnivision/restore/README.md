@@ -72,3 +72,8 @@ uv run --no-project --python 3.12 python tools/omnivision/restore/run_scans.py -
 ## 仍留在本机的
 
 `D:\workshop\vce-omni` 里的评测输出、日志、测试输入和运行脚本，以及 `D:\workshop\vce-paddle` 的缓存，都是证据，不删除、不入库。
+
+## 模型备份（下载来源失效时用）
+
+2026-12-23 删除 D 盘副本后，移动硬盘 `I:\workshop\vce-omni\weights` 仍留有完整的 116 个模型文件（5.8 GB），已用 `models.json` 逐个核对 SHA-256。
+恢复前先把这个文件夹复制到 `D:\workshop\vce-omni\weights`，`restore.py` 会跳过哈希一致的文件，只下载其余部分。软件包没有备份，仍需联网下载。
